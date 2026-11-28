@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 28.11.2026 · Version 14.87
+Stand: 28.11.2026 · Version 14.88
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1767,3 +1767,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 14.85: iPhone: Fenster des Test-Assistenten verrutschen nicht mehr, Zurück/Weiter mit Abstand zum Rand; Lernkontrolle: „Alle iPad-Tests“ statt „Ergebnisse und Abgaben“
 14.86: Notenspiegel der Tests: bei eingeblendetem 1. Quartal Umschalter „Q2 | Q1 + Q2“ – zählt dann die Spalte „Testmittel Q1 + Q2“ mit deren Schalter (2 | 2− | 2,3)
 14.87: Notenspiegel: Säule antippen (iPad) oder mit der Maus darauf zeigen – zeigt, wer diese Note hat, beste zuerst; für alle Notenspiegel, auch Q1 + Q2 und Live-Notenspiegel
+14.88: Notenspiegel: doppelte Vornamen werden in der ganzen Klasse erkannt – dann steht der erste Buchstabe des Nachnamens dabei (Mia A., Mia B.)
