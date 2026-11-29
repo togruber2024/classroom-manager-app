@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 14.96
+Stand: 29.11.2026 · Version 14.97
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1776,3 +1776,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 14.94: „Mein Stand“ in der Schülerübersicht: Blatt je Schüler als PDF (einzeln oder für alle) mit Gesamtstand, Klassenarbeiten, Tests, Mitarbeit, Hausaufgaben, Fehltagen und zwei eigenen Sätzen; Gesamtstand ohne Klassenarbeit korrekt (auch für gefährdete Leistungen)
 14.95: „Auffällig“: Heute-Kachel und Liste im Noten-Manager mit gemeinsamen Regeln (Tests und Mitarbeit dreimal in Folge schwächer, Fehltage mit Muster). Sitzplan: neuer Knopf „Hausaufgaben“ (zur heutigen und zur nächsten Stunde), Suchfeld wächst beim Tippen mit. Aus „Heute“: „Zurück zu Heute“ in der Schülerübersicht, „Ergebnisse freigeben“ hervorgehoben. Kopfleiste neu geordnet, nach einem Update kurz die volle Versionsnummer. ✕ bleibt in allen Fenstern sichtbar.
 14.96: Heute: „Auffällig“ zeigt höchstens 4 Schüler, der Rest per Scrollen. Nachschreiben: leere Felder und „A“ in Tests mit Noten zählen als verpasst, auch ohne Fehltag im Sitzplan; iPad-Tests auch vor der Übernahme in die Notentabelle. Nach einem Update erscheint die volle Versionsnummer jetzt zuverlässig für 2 Sekunden.
+14.97: Heute: Digitale Lerneinheiten (Übersetzungs-Trainer) zählen nicht mehr als Tests – Nachschreiben und „Auffällig“ nur noch mit den Tests aus der Notentabelle. Nach einem Update blendet im Kopf nur die letzte Ziffer der Versionsnummer aus.

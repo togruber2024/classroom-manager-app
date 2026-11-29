@@ -6548,7 +6548,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
   const content=groups.filter(g=>(g.halfYearId||null)===(year.id||null)),studs=new Map();
   const grab=(d,kind,q,out)=>{for(const t of d?.tasks||[]){const gr={};for(const st of d.students||[]){const v=st.grades?.[t.id];if(v!==undefined&&v!==null&&v!=='')gr[st.name]=v}out.push({kind,q,id:t.id,name:t.name||'',date:t.date||'',locked:!!t.testDetail?.locked,grades:gr})}};
   const tests=[],mm=[],hw=[],ka=[];
-  for(const g of content){if(g.type==='tests')(g.pages||[]).forEach((k,q)=>grab(values[k],'test',q,tests));
+  for(const g of content){/* 14.97: „Digitale Lerneinheit“ (Übersetzungs-Trainer usw.) ist kein geschriebener Test */if(g.type==='tests'&&g.digital)continue;if(g.type==='tests')(g.pages||[]).forEach((k,q)=>grab(values[k],'test',q,tests));
    else if(g.type==='performance')(g.pages||[]).forEach((k,q)=>grab(values[k],'mm',q,mm));
    else if(g.type==='homework'&&!g.material)(g.pages||[]).forEach((k,q)=>{const d=values[k]||{};for(const a of d.assignments||[])hw.push({q,id:a.id,name:a.name||'',date:a.date||'',missing:(d.students||[]).filter(st=>st.statuses?.[a.id]==='missing').map(st=>st.name)})});
    else if(!classroomNonExamTypes.includes(g.type)){const k=g.lastPage||(g.pages||[]).at(-1),d=values[k];const gr={};if(d)for(const st of d.students||[]){try{const v=taskStudentResult(d,st);if(v!==null&&v!==undefined&&Number.isFinite(Number(v)))gr[st.name]=Number(v)}catch{}}ka.push({label:g.label||'Klassenarbeit',date:g.examDate||'',locked:!!g.locked,lockedAt:g.lockedAt||'',grades:gr})}
