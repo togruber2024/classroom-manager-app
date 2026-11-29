@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 15.21
+Stand: 29.11.2026 · Version 15.22
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1801,3 +1801,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.19: Leere Eingabefelder heißen genauer: „Notenpunkte“, wenn Notenpunkte direkt eingetragen werden, und „Rohpunkte“ bei Berechnungsseiten (statt „Punkte“). Platzhalter sind immer hellgrau.
 15.20: „Unterschrift fehlt“ (Heute und Glocke): Aufgeführt werden nur noch Noten 5 und 6, in der Oberstufe 03 Punkte und weniger.
 15.21: Navigation: „＋ Klasse“ und „＋ Aus Listen“ sind zu „＋ Klasse ▾“ zusammengefasst – im Menü „Neue Klasse“ oder „Aus Klassen-/Kurslisten“.
+15.22: Navigation: Plus-Knöpfe zeigen nur noch „＋“ (Name beim Darüberfahren). Fenster der Plus-Knöpfe und der Zahnräder öffnen am iPad/iPhone ohne Tastatur; nach dem Entfernen springt sie nicht mehr auf. Halbjahre-Fenster: Datumsfeld bleibt im Rahmen. Drucker in Schülerübersicht und Vokabeltest ohne Pfeil.
