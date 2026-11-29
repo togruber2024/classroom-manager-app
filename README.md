@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 15.16
+Stand: 29.11.2026 · Version 15.17
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1796,3 +1796,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.14: Kopfzeile: Passt sie nicht in die Breite (z. B. aufgeklapptes iPhone Duo), werden der Dreifachschalter und danach die Knöpfe rechts nur so weit schmaler wie nötig – im Querformat ist so auch der Titel wieder ganz zu sehen.
 15.15: Mündliche Mitarbeit: Im Kopf jedes Termins steht die Bezeichnung oben, darunter das Datum, dann das schmalere Prozentfeld mit dem Minus daneben. Tests: Der Knopf „Schülerübersicht“ steht auf dem iPad hochkant wieder rechts bei den anderen Knöpfen.
 15.16: Tabellenkopf bei Mündlicher Mitarbeit und Tests: alle Zeilen mittig über der Spalte – Name bzw. Bezeichnung oben, darunter das Datum, dann das schmale Prozentfeld mit dem Minus daneben (auch in Tests mit „Öffnen“). Behebt den verrutschten Test-Kopf aus 15.15.
+15.17: Mündliche Mitarbeit und Tests: Der Hinweis „Leere Termine/Tests werden … nicht mitgerechnet“ steht jetzt unter der Tabelle (wie bei der Klassenarbeit) – die Tabelle rückt nach oben.
