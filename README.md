@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 15.19
+Stand: 29.11.2026 · Version 15.20
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1799,3 +1799,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.17: Mündliche Mitarbeit und Tests: Der Hinweis „Leere Termine/Tests werden … nicht mitgerechnet“ steht jetzt unter der Tabelle (wie bei der Klassenarbeit) – die Tabelle rückt nach oben.
 15.18: Live-Notenspiegel: Er erscheint nur noch auf der Seite, auf der er eingeschaltet wurde (je Fach, Lerngruppe und Seite), nicht mehr auf allen Seiten.
 15.19: Leere Eingabefelder heißen genauer: „Notenpunkte“, wenn Notenpunkte direkt eingetragen werden, und „Rohpunkte“ bei Berechnungsseiten (statt „Punkte“). Platzhalter sind immer hellgrau.
+15.20: „Unterschrift fehlt“ (Heute und Glocke): Aufgeführt werden nur noch Noten 5 und 6, in der Oberstufe 03 Punkte und weniger.
