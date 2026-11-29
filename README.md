@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 14.94
+Stand: 29.11.2026 · Version 14.95
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1774,3 +1774,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 14.92: Neu: „Heute“-Blatt je Stunde aus dem Stundenplan (Knopf oben, am iPhone im Stundenplan „Was heute ansteht“) – gefährdete Leistungen ab 2 Monate vor Halbjahresende, Aufmerksamkeit, Nachschreiben, Hausaufgaben, Zurückgeben, Unterschriften unter Klassenarbeiten (Note 4 und schlechter, mit Erinnerung in der Glocke), Mitarbeit offen, letzte Stunde gefehlt
 14.93: Gefährdete Leistungen: 2 Monate vor Halbjahresende Hinweis in der Glocke, Übersicht aller Lerngruppen (unter 4 bzw. unter 5 Punkten, knapp darüber) und Mitteilung an die Eltern als PDF mit eigenem Briefkopf
 14.94: „Mein Stand“ in der Schülerübersicht: Blatt je Schüler als PDF (einzeln oder für alle) mit Gesamtstand, Klassenarbeiten, Tests, Mitarbeit, Hausaufgaben, Fehltagen und zwei eigenen Sätzen; Gesamtstand ohne Klassenarbeit korrekt (auch für gefährdete Leistungen)
+14.95: „Auffällig“: Heute-Kachel und Liste im Noten-Manager mit gemeinsamen Regeln (Tests und Mitarbeit dreimal in Folge schwächer, Fehltage mit Muster). Sitzplan: neuer Knopf „Hausaufgaben“ (zur heutigen und zur nächsten Stunde), Suchfeld wächst beim Tippen mit. Aus „Heute“: „Zurück zu Heute“ in der Schülerübersicht, „Ergebnisse freigeben“ hervorgehoben. Kopfleiste neu geordnet, nach einem Update kurz die volle Versionsnummer. ✕ bleibt in allen Fenstern sichtbar.

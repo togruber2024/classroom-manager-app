@@ -288,7 +288,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
   if(!x&&hasOwnX(d))return;
   for(const b of btns)b.classList.add('cm-xh');
   if(!x){x=document.createElement('button');x.type='button';x.className='cm-x';x.title='Schließen';x.setAttribute('aria-label','Schließen');x.innerHTML=X;d.prepend(x)}
-  requestAnimationFrame(()=>clear(d,x));x.onclick=e=>{e.preventDefault();e.stopPropagation();const t=[...d.querySelectorAll('button.cm-xh')].find(b=>d.contains(b));if(t)t.click();else d.close()};d.classList.add('cm-hasx')}
+  /* 14.95: scrollt das Fenster selbst, bleibt das ✕ oben rechts sichtbar */if(!d.__cmxs){d.__cmxs=1;const fx=()=>{const xx=d.querySelector(':scope>.cm-x');if(xx)xx.style.transform=d.scrollTop>0?'translateY('+d.scrollTop+'px)':''};d.addEventListener('scroll',fx,{passive:true});requestAnimationFrame(fx)}requestAnimationFrame(()=>clear(d,x));x.onclick=e=>{e.preventDefault();e.stopPropagation();const t=[...d.querySelectorAll('button.cm-xh')].find(b=>d.contains(b));if(t)t.click();else d.close()};d.classList.add('cm-hasx')}
  /* Was oben rechts unter dem ✕ liegt (z. B. „Am Smartboard zeigen“), rückt nach links */
  function clear(d,x){if(!x.isConnected)return;let r=x.getBoundingClientRect(),D=d.getBoundingClientRect();if(!r.width)return;const seen=new Set();
   for(const [px,py] of [[r.left+4,r.top+r.height/2],[r.left+r.width/2,r.top+4],[r.left+r.width/2,r.bottom-4],[r.left+4,r.bottom-4],[r.left+4,r.top+4]]){for(let el of document.elementsFromPoint(px,py)){if(el===x||x.contains(el)||el===d||!d.contains(el))continue;
@@ -296,7 +296,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
   /* 14.79: rückt eine ganze Leiste (z. B. Assistent-Banner), ihre Knöpfe darin nicht zusätzlich verschieben */for(const el of [...seen])if([...seen].some(o=>o!==el&&o.contains(el)))seen.delete(el);
   /* 14.79: ✕ rechtsbündig mit dem Inhalt (innerstes breites Element unter dem ✕), nicht darüber hinaus */{let cr=0;for(const el of document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2)){if(el===x||x.contains(el)||el===d||!d.contains(el))continue;const R=el.getBoundingClientRect();if(R.width>=D.width*0.5){cr=R.right;break}}if(cr>r.left&&cr<r.right-1){x.style.right=Math.round(D.right-cr)+'px';r=x.getBoundingClientRect()}}
   for(const el of seen){const cur=parseFloat(getComputedStyle(el).marginRight)||0,need=el.getBoundingClientRect().right-(r.left-12);if(need>0)el.style.setProperty('margin-right',(cur+need)+'px','important')}
-  /* 14.65: ✕ auf eine Linie mit dem Knopf daneben (gleiche Mitte) */const near=[...seen].map(el=>el.matches('button,a')?el:el.querySelector('button,a')||el)[0];if(near){const al=()=>{const R=near.getBoundingClientRect(),xr=x.getBoundingClientRect(),cur=parseFloat(x.style.top||getComputedStyle(x).top)||0,dy=(R.top+R.height/2)-(xr.top+xr.height/2);if(Math.abs(dy)>.5)x.style.top=(cur+dy)+'px'};al();requestAnimationFrame(al)}}
+  /* 14.65: ✕ auf eine Linie mit dem Knopf daneben (gleiche Mitte) */const near=[...seen].map(el=>el.matches('button,a')?el:el.querySelector('button,a')||el)[0];if(near){const al=()=>{const R=near.getBoundingClientRect(),xr=x.getBoundingClientRect(),cur=parseFloat(x.style.top||getComputedStyle(x).top)||0,dy=(R.top+R.height/2)-(xr.top+xr.height/2);/* 14.95: nie über den Fensterrand hinaus (sonst kaum sichtbar) */if(Math.abs(dy)>.5)x.style.top=Math.max(8,cur+dy)+'px'};al();requestAnimationFrame(al)}}
  let tm=0;const run=()=>{clearTimeout(tm);tm=setTimeout(()=>document.querySelectorAll('dialog[open]').forEach(fix),30)};
  new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});})();
 ;
@@ -3915,6 +3915,82 @@ document.addEventListener('keydown',event=>{
 })();
 ;
 
+/* ==== sitzplan/homework-pop.js ==== */
+/* 14.95: Knopf „Hausaufgaben“ in der unteren Leiste des Sitzplans. Ein kleines Fenster zeigt
+   – „Zur heutigen Stunde“: was in der letzten Stunde dieser Lerngruppe aufgegeben wurde,
+   – „Zur nächsten Stunde“: Eingabefeld für die neue Hausaufgabe (nächster Termin laut Stundenplan).
+   Gespeichert je Lerngruppe und Datum der Stunde, in der aufgegeben wurde: classroom-hausaufgaben-v1 {gruppe:{datum:text}}. */
+(()=>{
+ const KEY='classroom-hausaufgaben-v1';
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+ const all=()=>read(KEY)||{},store=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+ const DAYS=['So','Mo','Di','Mi','Do','Fr','Sa'];
+ const nice=s=>{const d=parse(s);return DAYS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'};
+ const group=()=>{try{return typeof classroomCurrentGroup==='function'?classroomCurrentGroup():null}catch{return null}};
+ const gkey=()=>group()?.id||(typeof aktuelleKlasse!=='undefined'?aktuelleKlasse:'')||'';
+ const day=()=>{const v=window.classroomDateInput?.value;return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:iso(new Date())};
+ function refs(){const g=group(),sc=(typeof classroomLinkedModel!=='undefined'&&classroomLinkedModel?.sourceClasses)||read('classroom-manager-common-v2')?.sourceClasses||{};return g?Object.keys(sc).filter(k=>sc[k]===g.id):[]}
+ function hasLesson(date){const r=new Set(refs());if(!r.size)return false;let tt=null;try{tt=parent.classroomTimetableFor?.(parse(date))}catch{}tt??=read('notenrechner-stundenplan-v1');
+  return Object.values(tt?.days?.[parse(date).getDay()]||{}).some(e=>e&&!e.ab&&r.has(e.ref))}
+ function nextLesson(from){const d=parse(from);for(let i=1;i<=21;i++){d.setDate(d.getDate()+1);const s=iso(d);if(hasLesson(s))return s}return ''}
+ function due(today){const m=all()[gkey()]||{};const k=Object.keys(m).filter(x=>x<today&&String(m[x]||'').trim()).sort().at(-1);return k?{date:k,text:m[k]}:null}
+
+ const IC='<svg class="spi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg>';
+ const btn=document.createElement('button');btn.type='button';btn.id='classroomHomeworkButton';btn.className='btn btn-secondary spi-btn hwp-btn';btn.dataset.beamerHide='1';
+ btn.title='Hausaufgaben';btn.setAttribute('aria-label','Hausaufgaben');btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');
+ btn.innerHTML=IC+'<span class="spi-lbl">Hausaufgaben</span><span class="hwp-dot" hidden></span>';
+ window.classroomHomeworkButton=btn;
+
+ const st=document.createElement('style');st.textContent=`
+ .hwp-btn{position:relative}
+ .hwp-btn[aria-expanded=true] .hwp-dot{display:none}
+ .hwp-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#2f5f9b;box-shadow:0 0 0 2px #fff}
+ html body .hwp-btn[aria-expanded=true]:not(#_):not(#__):not(#___){background:#2f5f9b!important;border-color:#2f5f9b!important;color:#fff!important}
+ .hwp{position:fixed;z-index:20000;width:min(360px,calc(100vw - 16px));background:#fff;border:1px solid #dce3ef;border-radius:14px;box-shadow:0 12px 32px rgba(35,61,96,.18);padding:12px 14px 14px;color:#243247;font:14px/1.4 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;animation:hwpIn .12s ease-out}
+ @keyframes hwpIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+ .hwp-hd{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+ .hwp-hd h3{margin:0;font-size:15px;flex:1}.hwp-hd small{display:block;font-weight:400;color:#66758a;font-size:12.5px}
+ .hwp-x{width:32px;height:32px;flex:none;border:1px solid #dce3ef;border-radius:10px;background:#fff;color:#243247;display:grid;place-items:center;cursor:pointer;padding:0}
+ .hwp-x svg{width:16px;height:16px}
+ .hwp-sec{border-top:1px solid #eef2f7;padding:9px 0 0;margin-top:9px}.hwp-sec:first-of-type{border-top:0;margin-top:0;padding-top:0}
+ .hwp-k{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#2f5f9b;margin-bottom:4px}
+ .hwp-k span{font-weight:500;letter-spacing:0;text-transform:none;color:#66758a}
+ .hwp-txt{white-space:pre-wrap;background:#f6f8fc;border-radius:10px;padding:8px 10px}
+ .hwp-none{color:#8a97aa;font-size:13px}
+ .hwp textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;border:1px solid #c9d6e8;border-radius:10px;padding:8px 10px;font:inherit;color:inherit}
+ .hwp textarea:focus{outline:none;border-color:#2f5f9b;box-shadow:0 0 0 3px #d9e7fb}
+ .hwp-ok{font-size:12px;color:#1f7a45;min-height:16px;margin-top:3px}
+ @media print{.hwp,.hwp-btn{display:none!important}}`;
+ document.head.append(st);
+
+ let pop=null;
+ function close(){pop?.remove();pop=null;btn.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',onKey,true)}
+ const outside=e=>{if(pop&&!pop.contains(e.target)&&!btn.contains(e.target))close()};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();close();btn.focus()}};
+ function place(){if(!pop)return;const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.top-h-8;if(y<8)y=Math.min(r.bottom+8,innerHeight-h-8);pop.style.left=x+'px';pop.style.top=y+'px'}
+ function open(){
+  close();const today=day(),g=group(),k=gkey(),d=due(today),next=nextLesson(today),cur=(all()[k]||{})[today]||'';
+  pop=document.createElement('div');pop.className='hwp';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Hausaufgaben');
+  pop.innerHTML='<div class="hwp-hd"><h3>Hausaufgaben<small>'+esc(g?.name||k||'')+'</small></h3><button type="button" class="hwp-x" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+   +'<div class="hwp-sec"><div class="hwp-k">Zur heutigen Stunde<span>'+(d?'aufgegeben '+nice(d.date):nice(today))+'</span></div>'+(d?'<div class="hwp-txt">'+esc(d.text)+'</div>':'<div class="hwp-none">Keine Hausaufgabe eingetragen.</div>')+'</div>'
+   +'<div class="hwp-sec"><div class="hwp-k">Zur nächsten Stunde<span>'+(next?nice(next):'laut Stundenplan offen')+'</span></div><textarea placeholder="z. B. S. 112 Nr. 3" aria-label="Hausaufgabe zur nächsten Stunde">'+esc(cur)+'</textarea><div class="hwp-ok" aria-live="polite"></div></div>';
+  document.body.append(pop);btn.setAttribute('aria-expanded','true');place();
+  pop.querySelector('.hwp-x').onclick=()=>{close();btn.focus()};
+  const ta=pop.querySelector('textarea'),ok=pop.querySelector('.hwp-ok');let t=0;
+  ta.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{const o=all(),m=o[k]||(o[k]={});const v=ta.value.trim();if(v)m[today]=ta.value;else delete m[today];if(!Object.keys(m).length)delete o[k];store(o);ok.textContent=v?'Gespeichert':'';dot()},350)};
+  document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',onKey,true);
+ }
+ btn.onclick=e=>{e.stopPropagation();pop?close():open()};
+ addEventListener('resize',()=>pop&&place());
+ function dot(){const d=btn.querySelector('.hwp-dot');if(!d)return;const t=day(),h=due(t);d.hidden=!(h&&nextLesson(h.date)===t)}
+ window.classroomDateInput?.addEventListener('change',()=>{close();dot()});
+ setInterval(dot,30000);setTimeout(dot,800);
+})();
+;
+
 /* ==== sitzplan/plan-actions.js ==== */
 /* Buttonreihe unter dem Sitzplan geordnet, immer in einer Zeile:
    [Schüler zuweisen] │ [Perspektive] [Schüler finden] [Zufallsauswahl] [Zufallsgruppen] │ [Rollen] │ [Drucken] [Mehr ▾] [Verteilen]
@@ -3940,7 +4016,7 @@ document.addEventListener('keydown',event=>{
   if(!start)return;
   /* 11.01: Vorlage speichern, Zurücksetzen, Alle Namen vom Plan nehmen stehen als Symbolknöpfe in der Zeile; nur bei Platzmangel wandern sie (zuerst) ins Menü „Mehr“ */
   const clr=clearButton();
-  /* 11.03: ohne Trennstriche; Drucken rechts neben „Vorlage speichern“ */const expected=[assign,persp,finder,random,groupsBtn,roll,save,print,reset,clr,'more','right',document.getElementById('spLegendActions')].filter(Boolean);
+  /* 11.03: ohne Trennstriche; Drucken rechts neben „Vorlage speichern“ */const expected=[assign,persp,finder,random,groupsBtn,window.classroomHomeworkButton||null,roll,save,print,reset,clr,'more','right',document.getElementById('spLegendActions')].filter(Boolean);
   const right0=bar.querySelector(':scope > .plan-actions-right'),more0=bar.querySelector(':scope > .plan-actions-more'),current=[...bar.children].filter(c=>c!==legacy&&!c.matches('.plan-actions-sep'));
   const want=expected.map(x=>x==='more'?more0:x==='right'?right0:x).filter(x=>x!=='sep');
   if(right0&&more0&&right0.lastElementChild===start&&start.textContent==='Verteilen'&&current.length===want.length&&current.every((c,i)=>c===want[i]))return;
@@ -3970,7 +4046,7 @@ document.addEventListener('keydown',event=>{
  // Reihenfolge beim Einklappen: zuletzt „Schüler finden“ (nicht während der Suche) und „Schüler zuweisen“ (nicht während des Zuweisens).
  let forceFinder=false;
  function collapsibles(bar){const finder=bar.querySelector(':scope > .student-finder'),assign=bar.querySelector(':scope > [data-assign-student]');
-  return [document.getElementById('classroomClearNamesButton'),document.getElementById('classroomResetButton'),[...bar.querySelectorAll(':scope > .btn')].find(b=>label(b)==='Drucken'),bar.querySelector(':scope > .grid-save-button'),bar.querySelector(':scope > .classroom-roll-split'),window.classroomRandomGroupsButton,(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),document.getElementById('classroomRotateButton'),
+  return [document.getElementById('classroomClearNamesButton'),document.getElementById('classroomResetButton'),[...bar.querySelectorAll(':scope > .btn')].find(b=>label(b)==='Drucken'),bar.querySelector(':scope > .grid-save-button'),bar.querySelector(':scope > .classroom-roll-split'),window.classroomRandomGroupsButton,window.classroomHomeworkButton,(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),document.getElementById('classroomRotateButton'),
    finder&&finder.dataset.open!=='true'&&!forceFinder?finder:null,assign&&assign.getAttribute('aria-pressed')!=='true'?assign:null].filter(el=>el&&el.parentElement===bar)}
  function proxy(text,target){const b=document.createElement('button');b.type='button';b.className='plan-actions-proxy'+(/^(classroomResetButton|classroomClearNamesButton)$/.test(target.id)?' pa-danger':'');b.setAttribute('role','menuitem');/* 12.07: nur Symbole – der Name steht als Infotext (Finger halten oder „i“) */const t=String(text).replace(/\s*…$/,'');b.setAttribute('aria-label',t);b.title=t;const ic=target.querySelector?.(':scope>.pa-mi-ic')||target.querySelector?.('svg');if(ic){const c=ic.cloneNode(true);c.removeAttribute('style');c.setAttribute('class','pa-mi-ic');b.append(c)}else if(/^Drucken/.test(t))b.innerHTML='<svg class="pa-mi-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><path d="M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></svg>';else b.innerHTML='<span class="pa-ictxt">'+(/↓/.test(t)?'↓':/↑/.test(t)?'↑':t.slice(0,2))+'</span>';b.disabled=!!target.disabled;b.onclick=()=>target.click();b._target=target;return b}
  function fit(){
@@ -6109,7 +6185,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
  const INFO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
  const st=document.createElement('style');st.textContent='.room-grid .cell.si-lpc:not(#_){background:var(--lpf)!important;border-color:var(--lpb)!important;box-shadow:inset 0 0 0 1px var(--lpb)}.si-lp{position:absolute;right:-6px;top:-8px;z-index:3;min-width:22px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.45;text-align:center;background:#fff;color:#243247;border:1.5px solid var(--lpb,#9fb3cc);box-shadow:0 1px 3px #0002;pointer-events:none}.si-lpb{margin-left:8px;height:30px;padding:0 12px;border-radius:9px;border:1px solid #c9d6e8;background:#fff;color:#2f5f9b;font:inherit;font-weight:650;cursor:pointer}.si-lpb.on{background:#fff4e8;border-color:#e8a25a;color:#b45309}.si-lpn{margin-left:8px;color:#66758a;font-size:.9em}.si-lpw{display:flex;align-items:center;gap:8px;margin:4px 0 6px 28px;font-size:.92rem;color:#66758a}.si-lpw[hidden]{display:none}.si-lpw select{flex:0 1 auto;width:auto;max-width:100%;min-width:0;height:36px;border:1px solid #c9d6e8;border-radius:9px;padding:0 8px;font:inherit;color:#243247;background:#fff}@media print{.si-lp{display:none}}'+
   /* 14.89: „i“ der unteren Leiste eckig wie die Knöpfe daneben */'html body .classroom-plan-actions>.sp-lg-btn:not(#_):not(#__):not(#___):not(#____){border-radius:10px!important;border-color:#a8bdd8!important}'+
-  'html body .classroom-plan-actions>.student-finder:not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;border-radius:10px!important}html body .sp-lg-btn:not(#_):not(#__):not(#___){order:100;flex:none;width:32px!important;min-width:32px!important;height:32px!important;min-height:0!important;padding:0!important;margin:0 0 0 2px!important;border-radius:999px!important;border:1px solid #cfd8e6!important;background:#fff!important;color:#2f5f9b!important;display:inline-grid!important;place-items:center;box-shadow:none!important;cursor:pointer;align-self:center}'
+  /* 14.95: offenes Suchfeld wächst mit */'html body .classroom-plan-actions>.student-finder[data-open=true]:not(#_):not(#__):not(#___):not(#____){width:auto!important;min-width:40px!important}html body .classroom-plan-actions>.student-finder:not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;border-radius:10px!important}html body .sp-lg-btn:not(#_):not(#__):not(#___){order:100;flex:none;width:32px!important;min-width:32px!important;height:32px!important;min-height:0!important;padding:0!important;margin:0 0 0 2px!important;border-radius:999px!important;border:1px solid #cfd8e6!important;background:#fff!important;color:#2f5f9b!important;display:inline-grid!important;place-items:center;box-shadow:none!important;cursor:pointer;align-self:center}'
   +'html body .classroom-plan-zoom>.sp-lg-btn:not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;border:0!important;background:#e7edf6!important;margin-left:6px!important}'
   +'html body .sp-lg-btn[aria-expanded=true]:not(#_):not(#__):not(#___){background:#2f5f9b!important;border-color:#2f5f9b!important;color:#fff!important}.sp-lg-btn svg{width:19px;height:19px}'
   +'html.ph-lite .sp-lg-btn,html.classroom-beamer .sp-lg-btn{display:none!important}@media print{.sp-lg-btn,.sp-lg{display:none!important}}'
