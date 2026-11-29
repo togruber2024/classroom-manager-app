@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 14.90
+Stand: 29.11.2026 · Version 14.91
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1770,3 +1770,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 14.88: Notenspiegel: doppelte Vornamen werden in der ganzen Klasse erkannt – dann steht der erste Buchstabe des Nachnamens dabei (Mia A., Mia B.)
 14.89: Sitzplan: Legende-Knopf „i“ der unteren Leiste eckig wie die Knöpfe daneben
 14.90: Aufräumen ohne sichtbare Änderung: gemeinsame Funktionen für AirDrop-Teilen, Notenspiegel-Rundung und Namenskürzel; ungenutzte CSS-Regeln entfernt
+14.91: Aufräumen ohne sichtbare Änderung: nicht mehr benötigte Selektoren in den Datenschutz-Regeln entfernt
