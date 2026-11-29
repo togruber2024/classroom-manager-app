@@ -9630,22 +9630,25 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
 
 /* ==== noten/notenspiegel-live.js ==== */
 /* 12.97: Live-Notenspiegel – rechts neben der Ergebnistabelle (unter dem Fortschrittsbalken), aktualisiert sich beim Eintragen.
-   Eingeschaltet im Notenspiegel-Fenster mit „Neben der Tabelle“, ausgeschaltet dort oder mit ✕. Je Gerät gemerkt (classroom-ns-live-v1).
+   Eingeschaltet im Notenspiegel-Fenster mit „Neben der Tabelle“, ausgeschaltet dort oder mit ✕. Je Gerät und je Seite gemerkt (15.18: classroom-ns-live-v2, vorher app-weit v1).
    Berechnung wie im Notenspiegel: renderNotenspiegelTable füllt die (versteckte) Tabelle, die Säulen lesen deren Werte.
    Ist zu wenig Platz neben der Tabelle, steht der Spiegel darüber. */
 (()=>{
  const KEY='classroom-ns-live-v1',$=id=>document.getElementById(id);
  const table=$('notenspiegelTable'),dialog=$('notenspiegelDialog');if(!table||!dialog||typeof renderNotenspiegelTable!=='function')return;
  const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const on=()=>{try{return localStorage.getItem(KEY)==='1'}catch{return false}};
- const setOn=v=>{try{localStorage.setItem(KEY,v?'1':'0')}catch{}};
+ /* 15.18: nur auf der Seite, auf der er eingeschaltet wurde (Fach · Lerngruppe · Seite), nicht mehr für alle Seiten */
+ const KEY2='classroom-ns-live-v2',pid=k=>{try{return currentSubject+'|'+currentClassId+'|'+(k||panel()?.dataset.customPanel||'')}catch{return ''}};
+ const S=()=>{try{return JSON.parse(localStorage.getItem(KEY2)||'{}')||{}}catch{return {}}};
+ const on=k=>{const id=pid(k);return !!id&&!id.endsWith('|')&&!!S()[id]};
+ const setOn=(v,k)=>{const id=pid(k);if(!id||id.endsWith('|'))return;const o=S();if(v)o[id]=1;else delete o[id];try{localStorage.setItem(KEY2,JSON.stringify(o));localStorage.removeItem(KEY)}catch{}};
  /* Knopf im Notenspiegel-Fenster, links neben „Vergleichen“ */
  const btn=document.createElement('button');btn.type='button';btn.id='nsLiveButton';btn.className='ns-live-btn';btn.textContent='Live-Notenspiegel';btn.title='Den Notenspiegel live rechts neben der Ergebnistabelle zeigen – er aktualisiert sich beim Eintragen.';
  const place=()=>{const cmp=$('compareNotenspiegel');if(cmp&&btn.nextElementSibling!==cmp)cmp.before(btn)};
  const ctx=()=>{try{return typeof notenspiegelContext!=='undefined'?notenspiegelContext:null}catch{return null}};
  function syncBtn(){place();const c=ctx(),p=panel();btn.hidden=!(c&&p&&p.dataset.customPanel===c.pageKey&&!window.classroomNsTask);btn.classList.toggle('is-on',on());btn.setAttribute('aria-pressed',String(on()))}
  new MutationObserver(()=>{if(dialog.open)syncBtn()}).observe(dialog,{attributes:true,attributeFilter:['open']});
- btn.onclick=()=>{const v=!on();setOn(v);syncBtn();if(v){dialog.close()}refresh(true)};
+ btn.onclick=()=>{const k=ctx()?.pageKey,v=!on(k);setOn(v,k);syncBtn();if(v){dialog.close()}refresh(true)};
  /* sichtbare Seite mit Ergebnistabelle */
  function panel(){return [...document.querySelectorAll('[data-custom-panel]')].find(p=>p.offsetParent&&p.querySelector('.task-table'))||null}
  let box=null,last='';
