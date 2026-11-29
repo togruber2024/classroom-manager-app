@@ -2370,7 +2370,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
  const R1=':is(.panel>.section-title>.oral-display-actions,.test-results-head)';
  const st=document.createElement('style');st.textContent=
   /* feste Reihenfolge rechts, Extras links */
-  R2+'>.student-overview-button:not(#_){order:21!important;margin-left:auto!important}'+R2+'>.exam-progress-btn:not(#_){order:23!important}'+R2+'>.cm-ro-open:not(#_){order:24!important}'+R2+'>.notenspiegel-button:not(#_){order:25!important}'+R2+'>:is(.page-print-button,.test-results-print):not(#_){order:28!important}'+R2+'>.ew-btn:not(#_){order:29!important}'+R2+'>.clear-students-button:not(#_){order:30!important}'
+  R2+'>.student-overview-button:not(#_){order:21!important;margin-left:auto!important}'+R2+'>.student-overview-button.tr-est:not(#_){margin-left:0!important}'/* 15.15: der Elternsprechtag-Knopf trägt dieselbe Klasse – zwei „auto“-Ränder rissen die Schülerübersicht nach links */+R2+'>.exam-progress-btn:not(#_){order:23!important}'+R2+'>.cm-ro-open:not(#_){order:24!important}'+R2+'>.notenspiegel-button:not(#_){order:25!important}'+R2+'>:is(.page-print-button,.test-results-print):not(#_){order:28!important}'+R2+'>.ew-btn:not(#_){order:29!important}'+R2+'>.clear-students-button:not(#_){order:30!important}'
   /* gleiche Abstände: 10 px */
   +'html:not(.ph-lite) body[data-module=noten] '+R2+':not(#_){display:flex;flex-wrap:wrap;align-items:center;gap:10px!important;justify-content:flex-end}html:not(.ph-lite) body[data-module=noten] '+R2+'>*:not(#_):not(#__){margin-top:0!important;margin-bottom:0!important;margin-right:0!important}html:not(.ph-lite) body[data-module=noten] '+R2+'>:not(.student-overview-button):not(#_):not(#__){margin-left:0!important}'
   +'html:not(.ph-lite) body[data-module=noten] .panel>.section-title>.oral-display-actions:not(#_){gap:10px!important}html:not(.ph-lite) body[data-module=noten] '+R1+'>:is(button,label,.mean-seg,span.mean-seg):not(h3):not(.test-entry-seg):not(#_):not(#__):not(#___){margin-top:0!important;margin-bottom:0!important;margin-right:0!important}'
@@ -3202,6 +3202,14 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  .sd-bar{position:fixed;z-index:30;height:30px;overflow:hidden;pointer-events:none;background:#fff;border-bottom:1px solid #dce3ef;box-shadow:0 4px 10px rgba(35,61,96,.08);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
  .sd-bar[hidden]{display:none}
  .sd-bar span{position:absolute;top:5px;height:20px;padding:0 8px;border-radius:999px;background:#eaf0fa;color:#2f5f9b;font:600 12.5px/20px ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;white-space:nowrap;transform:translateX(-50%)}
+ /* 15.15: Mündliche Mitarbeit – Kopf je Termin: Datum oben, darunter Anteil (schmal) und rechts daneben das Minus; „Bezeichnung“ in eigener Zeile oben */
+ html body th.task-assessment-column .task-header-editor:not(#_):not(#__){grid-template-columns:auto auto!important;grid-template-rows:auto auto auto!important;justify-content:center!important;column-gap:8px!important}
+ html body th.task-assessment-column .task-header-editor:not(#_):not(#__) .task-date-input{grid-column:1/-1!important;grid-row:2!important}
+ html body th.task-assessment-column .task-header-editor:not(#_):not(#__) .task-weight-control{grid-column:1!important;grid-row:3!important}
+ html body th.task-assessment-column .task-header-editor:not(#_):not(#__) .task-remove{grid-column:2!important;grid-row:3!important}
+ html body th.task-assessment-column .task-header-editor:not(#_):not(#__) .task-label-input{grid-column:1/-1!important;grid-row:1!important}
+ html body th.task-assessment-column .task-header-editor:not(#_):not(#__) .task-weight-control input{width:44px!important;max-width:44px!important;text-align:center!important;padding:4px 2px!important;-moz-appearance:textfield}
+ html body th.task-assessment-column .task-header-editor .task-weight-control input::-webkit-inner-spin-button,html body th.task-assessment-column .task-header-editor .task-weight-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
  @media print{.sd-bar{display:none!important}}`;
  document.head.append(st);document.body.append(bar);
  const DAYS=['So','Mo','Di','Mi','Do','Fr','Sa'];
