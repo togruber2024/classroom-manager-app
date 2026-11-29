@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 15.24
+Stand: 29.11.2026 · Version 15.25
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1804,3 +1804,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.22: Navigation: Plus-Knöpfe zeigen nur noch „＋“ (Name beim Darüberfahren). Fenster der Plus-Knöpfe und der Zahnräder öffnen am iPad/iPhone ohne Tastatur; nach dem Entfernen springt sie nicht mehr auf. Halbjahre-Fenster: Datumsfeld bleibt im Rahmen. Drucker in Schülerübersicht und Vokabeltest ohne Pfeil.
 15.23: Navigation: Die Plus-Knöpfe sind quadratisch.
 15.24: Elternsprechtag: Seitenleiste mit Uhrzeit und Namen; rechts nur der gewählte Termin mit den Notenkacheln wie in der Schülerübersicht (‹ › oder Pfeiltasten). Notenkarten (iPhone, Sitzplan): im 2. Quartal oben die Halbjahresnote; Tendenzen jetzt aus den genauen Werten – wie in der Schülerübersicht.
+15.25: Elternsprechtag: Die Pfeile zum Zurück- und Weiterblättern sitzen mittig im Knopf.
