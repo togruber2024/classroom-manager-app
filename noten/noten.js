@@ -2460,6 +2460,17 @@ document.addEventListener('keydown',event=>{
  const panel=table.closest('[data-custom-panel]'),rowIndex=[...table.tBodies[0].rows].indexOf(row);event.preventDefault();input.dispatchEvent(new Event('change',{bubbles:true}));if(!input.validity.valid){input.reportValidity();return}
  const current=table.isConnected?table:panel?.querySelector('table.task-table'),newRow=current?.tBodies[0]?.rows[rowIndex],target=newRow&&editable(newRow)[next];if(target){target.focus();if(typeof target.select==='function')try{target.select()}catch{}}
 });
+
+// 15.06: Notenpunkte 0–15 – eine eindeutige Eingabe springt sofort weiter (wie Enter):
+// 0 und 2–9 sofort, 10–15 nach der zweiten Ziffer; nach „1“ wird auf eine zweite Ziffer (0–5) gewartet.
+document.addEventListener('input',event=>{
+ const input=event.target;
+ if(!(input instanceof HTMLInputElement)||input.type!=='number'||input.max!=='15'||input.min!=='0'||!input.closest('table'))return;
+ if(event.inputType&&event.inputType!=='insertText')return;
+ const v=String(input.value||'').trim();
+ if(!/^(0|[2-9]|1[0-5])$/.test(v))return;
+ setTimeout(()=>{if(document.activeElement!==input||String(input.value).trim()!==v)return;input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))},0);
+});
 ;
 
 /* ==== noten/quarter-navigation.js ==== */

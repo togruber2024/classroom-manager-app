@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 15.05
+Stand: 29.11.2026 · Version 15.06
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1785,3 +1785,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.03: Klausuren und Klassenarbeiten: Aufgabenkarten kompakter (Aufgabe volle Breite, darunter Gewicht und Minus), „+ Aufgabe“ wieder quadratisch, Auswahlpfeil mit Abstand zum Rand. Gewichte im eingefügten Text („(25 %)“, „20 BE“, „12 Punkte“) werden ins Gewichtsfeld übernommen und aus der Aufgabenstellung entfernt.
 15.04: Klausuren und Klassenarbeiten: Der Fortschritt erkennt, ob aufgabenweise korrigiert wird, und zeigt dann den Stand der aktuellen Aufgabe (z. B. „1. Beschreibung · 6 / 22“) mit einer Übersicht aller Aufgaben.
 15.05: Nach einem Update blendet die letzte Ziffer der Versionsnummer im Kopf langsam aus.
+15.06: Notenpunkte 0–15: Eine eindeutige Eingabe (0, 2–9, 10–15) wird sofort übernommen wie mit Enter; nach einer 1 wartet die App auf eine mögliche zweite Ziffer.
