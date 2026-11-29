@@ -1040,3 +1040,8 @@ html:not(.ph-lite) body[data-module=noten] .panel>.section-title>.task-actions>.
 /* 11.96: längere Namen – „Zwischenstände löschen“ darf zweizeilig werden; Reiter teilen sich die Breite nach Textlänge („Feste Plätze“) */
 body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions .classroom-history-delete:not(#_){white-space:normal!important;line-height:1.12!important;text-align:center;overflow-wrap:anywhere}
 body[data-module=sitzplan] .tab-btn:not(#_){flex:1 1 auto;padding-left:6px;padding-right:6px;white-space:nowrap}
+/* 14.99: Symbole einheitlich – Maß wie die Kopfleiste (20 px, Strich 2 ≈ 1,67 px sichtbar) */
+html body :is(.room-rename-button,.mode-edit-btn,.plan-col-pair button,.plan-quick-notes,.fs-btn,.sp-fs-btn,.classroom-history-take)>svg:not(#_):not(#__){width:20px!important;height:20px!important;flex:none!important;stroke-width:2!important}
+html body .page-print-button>svg:not(#_):not(#__),html body .spi-btn>svg.spi-pr:not(#_):not(#__){width:22px!important;height:22px!important;stroke-width:1.8!important}
+html body .room-rename-button>svg *:not(#_){stroke-width:2!important}
+html body #randomGroupsButton svg [stroke=currentColor]:not(#_){stroke-width:1.8!important}

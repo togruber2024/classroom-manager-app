@@ -3182,6 +3182,43 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
 })();
 ;
 
+/* ==== noten/sticky-dates.js ==== */
+/* 14.99: Beim Scrollen der Notentabelle bleibt eine schmale Datumszeile oben stehen –
+   nur die Daten aus der Kopfzeile, genau über ihren Spalten (geht auch beim seitlichen Scrollen mit). */
+(()=>{
+ const bar=document.createElement('div');bar.className='sd-bar';bar.setAttribute('aria-hidden','true');bar.hidden=true;
+ const st=document.createElement('style');st.textContent=`
+ .sd-bar{position:fixed;z-index:30;height:30px;overflow:hidden;pointer-events:none;background:#fff;border-bottom:1px solid #dce3ef;box-shadow:0 4px 10px rgba(35,61,96,.08);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ .sd-bar[hidden]{display:none}
+ .sd-bar span{position:absolute;top:5px;height:20px;padding:0 8px;border-radius:999px;background:#eaf0fa;color:#2f5f9b;font:600 12.5px/20px ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;white-space:nowrap;transform:translateX(-50%)}
+ @media print{.sd-bar{display:none!important}}`;
+ document.head.append(st);document.body.append(bar);
+ const DAYS=['So','Mo','Di','Mi','Do','Fr','Sa'];
+ const fmt=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');if(!m)return '';const d=new Date(+m[1],m[2]-1,+m[3]);return DAYS[d.getDay()]+' '+m[3]+'.'+m[2]+'.'};
+ const scrolls=e=>{const c=getComputedStyle(e);return /(auto|scroll)/.test(c.overflowY)&&e.scrollHeight>e.clientHeight+1};
+ function active(){for(const t of document.querySelectorAll('table.task-table')){if(!t.offsetParent)continue;const r=t.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)return t}return null}
+ /* nur ändern, wenn nötig – sonst meldet jede Prüfung eine Änderung (Unruhe) */const hide=()=>{if(!bar.hidden)bar.hidden=true};
+ let raf=0;function update(){raf=0;const t=active();if(!t){hide();return}
+  const head=t.tHead;if(!head){hide();return}
+  let sc=t.parentElement;while(sc&&sc!==document.body&&!scrolls(sc))sc=sc.parentElement;
+  const top=sc&&sc!==document.body?Math.max(0,sc.getBoundingClientRect().top):0;
+  const hr=head.getBoundingClientRect(),tr=t.getBoundingClientRect();
+  if(hr.bottom>top+2||tr.bottom<top+60){hide();return}
+  const wrap=t.closest('.table-wrap')||t.parentElement,wr=wrap.getBoundingClientRect();
+  const L=Math.max(wr.left,0),R=Math.min(wr.right,innerWidth);
+  const items=[];for(const th of head.querySelectorAll('th')){const i=th.querySelector('input[type=date]');const txt=i?fmt(i.value):'';if(!txt)continue;const r=th.getBoundingClientRect();const x=r.left+r.width/2;if(x<L+20||x>R-20)continue;items.push([x-L,txt])}
+  if(!items.length){hide();return}
+  /* linke feste Namensspalte freilassen */
+  const nameTh=head.querySelector('th');const nr=nameTh?nameTh.getBoundingClientRect():null;
+  const css='top:'+top+'px;left:'+L+'px;width:'+(R-L)+'px';if(bar.dataset.p!==css){bar.dataset.p=css;bar.style.top=top+'px';bar.style.left=L+'px';bar.style.width=(R-L)+'px'}
+  const key=items.map(x=>Math.round(x[0])+x[1]).join('|')+(nr?Math.round(nr.right):'');if(bar.dataset.k!==key){bar.dataset.k=key;bar.innerHTML=items.filter(([x])=>!nr||x+L>nr.right+10).map(([x,t])=>'<span style="left:'+Math.round(x)+'px">'+t+'</span>').join('')}
+  if(bar.hidden)bar.hidden=false}
+ const later=()=>{if(!raf)raf=requestAnimationFrame(update)};
+ document.addEventListener('scroll',later,true);addEventListener('resize',later);document.addEventListener('input',later,true);
+ new MutationObserver(m=>{if(m.some(x=>!bar.contains(x.target)))later()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+})();
+;
+
 /* ==== noten/fit-panel.js ==== */
 /* 10.15: Weiße Hauptfläche passt genau in den sichtbaren Bereich (Mac/iPad).
    Die Seite selbst scrollt nicht mehr – gescrollt wird nur noch innerhalb der Fläche bzw. der Tabelle. */
