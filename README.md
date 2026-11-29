@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 14.99
+Stand: 29.11.2026 · Version 15.00
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1779,3 +1779,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 14.97: Heute: Digitale Lerneinheiten (Übersetzungs-Trainer) zählen nicht mehr als Tests – Nachschreiben und „Auffällig“ nur noch mit den Tests aus der Notentabelle. Nach einem Update blendet im Kopf nur die letzte Ziffer der Versionsnummer aus.
 14.98: Kopfleiste: Kalendersymbol („Heute“) sitzt wieder mittig im Knopf.
 14.99: Alle Symbole einheitlich groß und gleich dick (Kopfleiste, Sitzplan, Noten). iPad: Der Schalter Sitzplan · Unterricht · Noten wird nur so schmal wie nötig, damit die Kopfleiste passt. Noten: Beim Scrollen bleibt oben eine Datumszeile stehen.
+15.00: Klausuren und Klassenarbeiten: Zu jeder Aufgabe lässt sich die ganze Aufgabenstellung einfügen; Name und Aufgabenstellung stehen in einer Zeile, Bearbeiten per Antippen. Mehrere nummerierte Teilaufgaben lassen sich auf eigene Aufgaben verteilen. Im Spaltenkopf erscheint die Aufgabenstellung beim Darüberfahren.

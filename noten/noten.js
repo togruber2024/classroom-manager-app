@@ -3219,6 +3219,79 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
 })();
 ;
 
+/* ==== noten/task-prompt.js ==== */
+/* 15.00: Klausuren/Klassenarbeiten – zu jeder Aufgabe die ganze Aufgabenstellung (beliebig lang).
+   Kurzname bleibt im Feld oben (Spaltenkopf), die Aufgabenstellung steht darunter als Vorschau,
+   Antippen öffnet ein Fenster zum Einfügen/Bearbeiten. Langer Text ins Namensfeld eingefügt → wandert
+   automatisch in die Aufgabenstellung, der Name wird gekürzt. Gespeichert als task.prompt. */
+(()=>{
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/></svg>';
+ const st=document.createElement('style');st.textContent=`
+ .tp-btn{grid-column:1/-1;display:flex;align-items:flex-start;gap:6px;width:100%;box-sizing:border-box;margin-top:6px;padding:6px 8px;border:1px dashed #c9d6e8;border-radius:8px;background:#f8fafd;color:#2f5f9b;font:inherit;font-size:.8rem;line-height:1.3;text-align:left;cursor:pointer}
+ .tp-btn svg{width:16px;height:16px;flex:none;margin-top:1px}
+ .tp-btn.tp-has{border-style:solid;border-color:#dce3ef;background:#fff;color:#243247}
+ .tp-btn .tp-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+ .exam-task-card .exam-task-name-input:not(#_){display:none!important}
+ .exam-task-card>.tp-btn:not(#_){grid-column:1!important;grid-row:1!important;margin:0!important;min-height:40px;min-width:0;align-items:center;border-style:solid;background:#fff;overflow:hidden}
+ .tp-btn .tp-n{font-weight:650;color:#243247;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .tp-btn .tp-plus{flex:none;display:inline-flex;color:#8aa0bd}.tp-btn .tp-plus svg{width:17px;height:17px;margin:0}
+ .tp-dlg label{display:block;font-size:.8rem;font-weight:650;color:#66758a;margin:0 0 4px}
+ .tp-dlg input{width:100%;box-sizing:border-box;height:38px;border:1px solid #c9d6e8;border-radius:10px;padding:0 12px;font:inherit;margin-bottom:12px}
+ .tp-dlg{width:min(720px,calc(100vw - 24px));border:1px solid #dce3ef;border-radius:16px;padding:18px 20px;color:#243247}
+ .tp-dlg::backdrop{background:rgba(28,43,70,.35)}
+ .tp-dlg h2{margin:0 44px 4px 0;font-size:1.1rem}.tp-dlg p{margin:0 0 10px;color:#66758a;font-size:.85rem}
+ .tp-dlg textarea{width:100%;box-sizing:border-box;min-height:96px;max-height:60vh;resize:vertical;overflow:auto;border:1px solid #c9d6e8;border-radius:10px;padding:10px 12px;font:inherit;font-size:.95rem;line-height:1.45;color:inherit}
+ .tp-dlg textarea:focus{outline:none;border-color:#2f5f9b;box-shadow:0 0 0 3px #d9e7fb}
+ .tp-row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+ .tp-row button{height:38px;padding:0 16px;border-radius:10px;border:1px solid #c9d6e8;background:#fff;color:#2f5f9b;font:inherit;font-weight:600;cursor:pointer}
+ .tp-row .tp-ok{background:#2f5f9b;border-color:#2f5f9b;color:#fff}
+ .tp-row .tp-del{margin-right:auto;color:#b42318;border-color:#f1c2bd}`;
+ document.head.append(st);
+ const isExamName=i=>/^Name der Aufgabe/.test(i.getAttribute('aria-label')||'');
+ const ctx=el=>{try{const pk=el.closest('[data-custom-panel]')?.dataset.customPanel;if(!pk)return null;const data=taskPageData(currentSubject,pk),task=data.tasks.find(t=>t.id===el.dataset.taskId);return task?{pk,task}:null}catch{return null}};
+ const live=i=>[...document.querySelectorAll('input.task-name-input')].find(x=>x.dataset.taskId===i.dataset.taskId&&x.isConnected)||i;
+ function store(nameInput,text){nameInput=live(nameInput);/* über das vorhandene Speichern (data-task-edit) – Rückgängig und Sicherung laufen mit */
+  const card=nameInput.closest('.exam-task-card');let h=card.querySelector('textarea.tp-store');
+  if(!h){h=document.createElement('textarea');h.className='tp-store';h.hidden=true;h.dataset.taskEdit='prompt';h.dataset.taskId=nameInput.dataset.taskId;card.append(h)}
+  h.value=text;h.dispatchEvent(new Event('input',{bubbles:true}));paint(nameInput)}
+ function short(t){const one=String(t).replace(/\s+/g,' ').trim();if(one.length<=39)return one;const cut=one.slice(0,39);const sp=cut.lastIndexOf(" ");return (sp>24?cut.slice(0,sp):cut).replace(/[\s,;:.–-]+$/,'')+'…'}
+ function paint(nameInput){const c=ctx(nameInput);if(!c)return;const card=nameInput.closest('.exam-task-card');let b=card.querySelector('.tp-btn');
+  if(!b){b=document.createElement('button');b.type='button';b.className='tp-btn';nameInput.after(b)}b.onclick=()=>edit(live(nameInput));
+  const p=String(c.task.prompt||'').trim();b.classList.toggle('tp-has',!!p);b.title=p?'Name und Aufgabenstellung bearbeiten':'Namen ändern oder ganze Aufgabenstellung einfügen';
+  const html=p?IC+'<span class="tp-t">'+esc(p)+'</span>':'<span class="tp-n">'+esc(nameInput.value||'Aufgabe')+'</span><span class="tp-plus" aria-hidden="true">'+IC.replace('M10 12h6M10 16h6','M13 12v6M10 15h6')+'</span>';b.setAttribute('aria-label','Aufgabe „'+(nameInput.value||'Aufgabe')+'“ bearbeiten');if(b.innerHTML!==html)b.innerHTML=html;
+  /* Spaltenkopf: ganze Aufgabenstellung als Infotext */
+  try{const sec=card.closest('[data-custom-panel]');const i=[...sec.querySelectorAll('.exam-task-card')].indexOf(card);const th=sec.querySelectorAll('.task-table thead th.task-assessment-column')[i];if(th){if(p){if(th.title!==p)th.title=p}else if(th.hasAttribute('title')&&th.dataset.tp)th.removeAttribute('title');if(p)th.dataset.tp='1'}}catch{}}
+ /* 15.00: mehrere nummerierte Teilaufgaben (1. … 2. … oder 1) … 2) …) erkennen */
+ function split(t){const L=String(t).replace(/\r/g,'').split('\n'),out=[];let cur=null;for(const l of L){if(/^\s*\d{1,2}\s*[.)]\s+\S/.test(l)){if(cur)out.push(cur);cur=l}else if(cur!==null)cur+='\n'+l;else cur=(cur||'')+l}if(cur!=null)out.push(cur);const r=out.map(x=>x.trim()).filter(Boolean);return r.length>1&&r.filter(x=>/^\d/.test(x)).length>1?r:[String(t).trim()]}
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const isEmpty=i=>{const c=ctx(i);return c&&!String(c.task.prompt||'').trim()&&/^(Aufgabe\s*\d*)?$/.test((i.value||'').trim())};
+ async function put(i,text){store(i,text);await wait(60);const j=live(i);const n=short(text);if(j.value!==n){j.value=n;j.dispatchEvent(new Event('input',{bubbles:true}))}await wait(60)}
+ async function distribute(first,parts){const pk=first.closest('[data-custom-panel]').dataset.customPanel,sec=()=>document.querySelector('[data-custom-panel="'+pk+'"]');
+  const names=()=>[...sec().querySelectorAll('input.exam-task-name-input')];
+  await put(first,parts[0]);let idx=names().findIndex(x=>x.dataset.taskId===first.dataset.taskId);
+  for(const part of parts.slice(1)){let L=names(),next=L[idx+1];
+   if(!(next&&isEmpty(next))){const add=sec().querySelector('[data-task-action="add-task"]');if(!add)break;const before=L.length;add.click();for(let k=0;k<20&&names().length===before;k++)await wait(50);L=names();next=L[L.length-1];idx=L.length-2}
+   await put(next,part);idx=names().findIndex(x=>x.dataset.taskId===next.dataset.taskId)}
+  scan()}
+ let dlg=null;
+ function edit(nameInput){const c=ctx(nameInput);if(!c)return;
+  if(!dlg){dlg=document.createElement('dialog');dlg.className='tp-dlg';document.body.append(dlg)}
+  dlg.innerHTML='<h2>Aufgabe bearbeiten</h2><p>Der kurze Name steht im Spaltenkopf; die ganze Aufgabenstellung erscheint beim Darüberfahren.</p><label for="tpName">Name (Spaltenkopf)</label><input id="tpName" type="text" maxlength="40" autocomplete="off"><label for="tpText">Aufgabenstellung</label><textarea id="tpText" spellcheck="true" aria-label="Aufgabenstellung"></textarea><div class="tp-row">'+(c.task.prompt?'<button type="button" class="tp-del">Entfernen</button>':'')+'<button type="button" class="tp-no">Abbrechen</button><button type="button" class="tp-ok">Übernehmen</button></div>';
+  const ta=dlg.querySelector('textarea');ta.value=c.task.prompt||'';/* 15.00: Textfeld wächst mit dem Text (ab 4 Zeilen) */const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,innerHeight*.6)+'px'};ta.addEventListener('input',fit);requestAnimationFrame(fit);const nm=dlg.querySelector('#tpName');nm.value=nameInput.value||'';const auto=()=>/^Aufgabe\s*\d*$/.test(nm.value.trim())||!nm.value.trim();ta.addEventListener('input',()=>{if(auto()||nm.dataset.a)  {nm.value=short(ta.value);nm.dataset.a='1'}});nm.addEventListener('input',()=>delete nm.dataset.a);
+  dlg.querySelector('.tp-no').onclick=()=>dlg.close();
+  dlg.querySelector('.tp-ok').onclick=async()=>{const parts=split(ta.value);if(parts.length>1){dlg.close();if(await classroomConfirm(parts.length+' Teilaufgaben erkannt\n\nJede Teilaufgabe bekommt eine eigene Aufgabe mit eigener Spalte und eigenem Gewicht – oder alles bleibt zusammen in dieser Aufgabe.',{ok:'Auf '+parts.length+' Aufgaben verteilen',cancel:'Als eine Aufgabe'})){await distribute(nameInput,parts);return}}const n=nm.value.trim();store(nameInput,ta.value.trim());const j=live(nameInput);if(n&&n!==j.value){j.value=n;j.dispatchEvent(new Event('input',{bubbles:true}))}paint(live(nameInput));if(dlg.open)dlg.close()};
+  const del=dlg.querySelector('.tp-del');if(del)del.onclick=()=>{store(nameInput,'');dlg.close()};
+  dlg.showModal();(c.task.prompt?ta:nm).focus()}
+ /* Langer Text ins Namensfeld eingefügt → Aufgabenstellung */
+ document.addEventListener('paste',e=>{const i=e.target;if(!(i instanceof HTMLInputElement)||!isExamName(i))return;const t=(e.clipboardData||window.clipboardData)?.getData('text')||'';if(t.trim().length<=40&&!/\n/.test(t.trim()))return;
+  e.preventDefault();const c=ctx(i);if(!c)return;store(i,t.trim());const j=live(i);j.value=short(t);j.dispatchEvent(new Event('input',{bubbles:true}));live(i).closest('.exam-task-card')?.querySelector('.tp-btn')?.animate([{background:'#eaf0fa'},{background:'#fff'}],{duration:900})},true);
+ let raf=0;const scan=()=>{raf=0;try{for(const i of document.querySelectorAll('input.task-name-input'))if(isExamName(i)&&i.closest('.exam-task-card')?.offsetParent)paint(i)}catch(e){console.error("task-prompt",e)}};
+ new MutationObserver(m=>{if(m.some(x=>!(x.target.closest&&x.target.closest('.tp-btn,.tp-dlg'))))raf||(raf=requestAnimationFrame(scan))}).observe(document.body,{childList:true,subtree:true});
+ setTimeout(scan,500);
+})();
+;
+
 /* ==== noten/fit-panel.js ==== */
 /* 10.15: Weiße Hauptfläche passt genau in den sichtbaren Bereich (Mac/iPad).
    Die Seite selbst scrollt nicht mehr – gescrollt wird nur noch innerhalb der Fläche bzw. der Tabelle. */
