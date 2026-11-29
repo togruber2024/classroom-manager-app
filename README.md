@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 15.09
+Stand: 29.11.2026 · Version 15.10
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1789,3 +1789,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.07: Live-Notenspiegel: Bei aufgabenweiser Korrektur zeigt er nur die Ergebnisse der aktuell korrigierten Aufgabe (z. B. „nur 1. Beschreibung“).
 15.08: Klausuren und Klassenarbeiten: Das Gewichtsfeld der Aufgaben ist nur noch so breit wie zwei Ziffern, die Zahl steht in der Mitte.
 15.09: Klausuren und Klassenarbeiten: Aufgaben mit Aufgabenstellung zeigen den Text ohne Symbol und nutzen die ganze Breite.
+15.10: Noten: Passt die Kopfzeile über der Tabelle nicht in eine Zeile (z. B. iPad), steht der Titel oben und darunter Ansicht und Funktionen nebeneinander.
