@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 15.01
+Stand: 29.11.2026 · Version 15.02
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1781,3 +1781,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 14.99: Alle Symbole einheitlich groß und gleich dick (Kopfleiste, Sitzplan, Noten). iPad: Der Schalter Sitzplan · Unterricht · Noten wird nur so schmal wie nötig, damit die Kopfleiste passt. Noten: Beim Scrollen bleibt oben eine Datumszeile stehen.
 15.00: Klausuren und Klassenarbeiten: Zu jeder Aufgabe lässt sich die ganze Aufgabenstellung einfügen; Name und Aufgabenstellung stehen in einer Zeile, Bearbeiten per Antippen. Mehrere nummerierte Teilaufgaben lassen sich auf eigene Aufgaben verteilen. Im Spaltenkopf erscheint die Aufgabenstellung beim Darüberfahren.
 15.01: Klausuren und Klassenarbeiten: Der Kurzname im Spaltenkopf wird aus dem Operator der Aufgabenstellung gebildet (z. B. „1. Beschreibung“, „2. Analyse“, „3. Beurteilung“); ältere automatisch gekürzte Namen werden umgestellt. Versionsanzeige: letzte Ziffer auf gleicher Linie.
+15.02: Klausuren und Klassenarbeiten: „Beurteilen“ wird im Spaltenkopf zu „Sachurteil“, „Stellung nehmen“ und „bewerten“ zu „Werturteil“; „gegenüberstellen“ wird erkannt. Bereits automatisch benannte Aufgaben werden umgestellt.
