@@ -2525,7 +2525,7 @@ h3.t{font-size:14px;margin:18px 0 8px;color:#2f5f9b}.pw{max-width:380px;margin:1
   return out;
  }
  function plan(date=new Date()){const t=load(),l=learned(),week=weekOf(t,date),days={};for(const w of ['1','2','3','4','5']){days[w]={};const L=l[w]||{},M=t.days[w]||{};for(const i of t.slots.keys()){const m=resolveCell(M[i],week);if(m)days[w][i]=m.ref?m:null;else if(L[i])days[w][i]=L[i]}}return {slots:t.slots,days,week}}
- window.classroomTimetableFor=date=>plan(date||new Date());window.classroomTimetableWeek=date=>weekOf(load(),date||new Date());
+ window.classroomTimetableFor=date=>plan(date||new Date());/* 14.92: „Heute“-Blatt – zu einer Stunde wechseln */window.classroomApplyLesson=l=>applyLesson(l);window.classroomTimetableWeek=date=>weekOf(load(),date||new Date());
  document.addEventListener('classroom-data-changed',e=>{
   try{
    const {paths,raw,time}=e.detail||{},today=dateStr(new Date(time||Date.now()));let states=null;const refs=new Set();
@@ -2745,6 +2745,7 @@ h3.t{font-size:14px;margin:18px 0 8px;color:#2f5f9b}.pw{max-width:380px;margin:1
    let showDay=new Date(n);if(phDay)showDay=new Date(phDay);else for(let k=0;k<10&&!(showDay.getDay()>=1&&showDay.getDay()<=5&&blocksOf(showDay).m.length);k++)showDay.setDate(showDay.getDate()+1);
    const isToday=dateStr(showDay)===today(),{td,m}=blocksOf(showDay),wk=td.week?' · <span class="tt-wk tt-wk-'+td.week.toLowerCase()+'">'+td.week+'-Woche</span>':'';
    html+=`<div class="tt-dnav"><button type="button" class="tt-dp" data-dd="-1" aria-label="Vorheriger Schultag">‹</button><h4>${isToday?'Heute · '+fmtD(showDay):(phDay?fmtD(showDay):'Nächster Schultag · '+fmtD(showDay))}${wk}</h4><button type="button" class="tt-dp" data-dd="1" aria-label="Nächster Schultag">›</button></div>`;sh.dataset.day=dateStr(showDay);
+   /* 14.92: „Heute“-Blatt */if(isToday&&m.length&&window.classroomHeute)html+='<button type="button" class="tt-heute" data-heute><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h3"/></svg>Was heute ansteht</button>';
    if(!m.length)html+='<p class="tt-none">Kein Unterricht eingetragen</p>';
    else{/* 11.78: Tag beginnt immer mit der 1. Stunde – freie Stunden als leere Felder */const first=0,lastI=m.at(-1).last.i,R=52,G=5;html+=`<div class="tt-tl" style="grid-template-rows:repeat(${lastI-first+1},${R}px);row-gap:${G}px">`;
     for(let i=first;i<=lastI;i++)html+=`<div class="tt-tlt" style="grid-row:${i-first+1}">${esc(td.slots[i].start||'')}<small>${i+1}.</small></div>`;
@@ -2769,7 +2770,7 @@ h3.t{font-size:14px;margin:18px 0 8px;color:#2f5f9b}.pw{max-width:380px;margin:1
   html+='</div></section>';sh.innerHTML=html;document.body.append(sh);
   /* 11.15: iPhone hochkant – mit ‹ › oder Wischen nach links/rechts zwischen den Schultagen wechseln */
   if(sh.dataset.day){const step=d=>{const x=new Date(sh.dataset.day+'T12:00');do x.setDate(x.getDate()+d);while(x.getDay()===0||x.getDay()===6);openPlan({day:x});const b=document.querySelector('.tt-sheet .tt-body');if(b)b.scrollTop=0};
-   sh.querySelectorAll('[data-dd]').forEach(b=>b.onclick=e=>{e.stopPropagation();step(+b.dataset.dd)});
+   sh.querySelectorAll('[data-dd]').forEach(b=>b.onclick=e=>{e.stopPropagation();step(+b.dataset.dd)});sh.querySelector('[data-heute]')?.addEventListener('click',e=>{e.stopPropagation();window.classroomHeute?.()});
    const bd=sh.querySelector('.tt-body');let x0=null,y0=0;bd.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});bd.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)step(dx<0?1:-1)},{passive:true})}
   const close=()=>sh.remove();sh.querySelector('.tt-x').onclick=close;sh.querySelector('.tt-edit')?.addEventListener('click',()=>{close();openEditor()});sh.querySelector('.tt-back').onclick=close;
   sh.querySelector('.tt-body').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const l=lessons[+b.dataset.i];close();applyLesson(l,b.classList.contains('tt-last')?'Zuletzt':(b.classList.contains('is-now')||b.classList.contains('tt-hero')?'Jetzt':'Stunde'))});
@@ -2871,6 +2872,164 @@ h3.t{font-size:14px;margin:18px 0 8px;color:#2f5f9b}.pw{max-width:380px;margin:1
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go,{once:true});else go();let n=0;const iv=setInterval(()=>{go();if(++n>20)clearInterval(iv)},500)})();
 ;
 
+/* ==== heute.js ==== */
+/* 14.92: „Heute“-Blatt – vor der Stunde auf einen Blick, je Stunde aus dem Stundenplan:
+   Gefährdung (ab 2 Monate vor Halbjahresende), Aufmerksamkeit (Abwärtstrend, fehlende Hausaufgaben, Fehltage mit Muster),
+   Nachschreiben, Hausaufgaben, Zurückgeben (iPad-Tests), Unterschrift fehlt (Klassenarbeit, Note 4 und schlechter),
+   Mitarbeit diese Woche noch offen, letzte Stunde gefehlt.
+   Daten: classroom:heute-data (Noten-Manager) + Fehltage aus dem gemeinsamen Klassenmodell. Geöffnet über den Knopf „Heute“ oben. */
+(()=>{
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ const de=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s.slice(8,10)+'.'+s.slice(5,7)+'.':'';
+ const WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],WDs=['So','Mo','Di','Mi','Do','Fr','Sa'],MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+ const SYM=['','++','+','o','−','−−','−−−'],sym=v=>{const n=Math.round(Number(v));return SYM[n]||String(v)};
+ const rnd=v=>Math.max(1,Math.min(6,Math.ceil(Number(v)-0.5-1e-10)));
+ const fmt=v=>String(Math.round(Number(v)*10)/10).replace('.',',');
+ const LS={seen:'classroom-heute-seen-v1',sig:'classroom-heute-signatures-v1'};
+ const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{return {}}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+ const today=()=>new Date();
+ const short=n=>{const [l,f]=String(n).split(',').map(x=>x.trim());return f||l};
+ const first=(list)=>window.classroomShortNames?window.classroomShortNames(list,list):list.map(short);
+ const I=(d,c='')=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(c?' style="'+c+'"':'')+'>'+d+'</svg>';
+ const IC={warn:'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',att:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/>',nach:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',ha:'<path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/>',back:'<path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-1"/>',sig:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',mm:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 8v6M14 11h6"/>',abs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',day:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h3"/>'};
+ /* ---------- Stunden von heute ---------- */
+ const mins=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
+ function lessons(d){const day=d.getDay();if(day<1||day>5)return [];let t=null;try{t=window.classroomTimetableFor?.(d)}catch{}if(!t)return [];const row=t.days?.[String(day)]||{},out=[];
+  t.slots.forEach((s,i)=>{const c=row[i];if(!c?.ref)return;const last=out.at(-1);if(last&&last.ref===c.ref&&last.to===i-1){last.to=i;last.end=s.end}else out.push({ref:c.ref,room:c.room||'',from:i,to:i,start:s.start,end:s.end})});return out}
+ function currentRef(){try{const subject=localStorage.getItem('notenrechner-aktives-fach-v1')||'',active=JSON.parse(localStorage.getItem('notenrechner-aktive-klassen-v1')||'{}');if(subject&&active[subject])return subject+'::'+active[subject]}catch{}return ''}
+ /* ---------- Halbjahresende ---------- */
+ function halfEnd(D){if(D.nextStart){const e=new Date(D.nextStart+'T12:00:00');e.setDate(e.getDate()-1);return e}const s=D.halfStart?new Date(D.halfStart+'T12:00:00'):today();return s.getMonth()>=7?new Date(s.getFullYear()+1,0,31,12):new Date(s.getFullYear(),6,15,12)}
+ /* ---------- Auswertung ---------- */
+ function analyse(D,g,ref){const T=today(),t0=iso(T),names=D.names,att=g?.attendance||{},sid=new Map((g?.students||[]).map(s=>[norm(s.name),s.id]));
+  const absOf=n=>{const id=sid.get(norm(n));return id?Object.keys(att).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&att[d]?.[id]===true&&d>=(D.halfStart||'0000')&&d<=t0).sort():[]};
+  const pts=D.points,R={};
+  /* Gefährdung: ab 2 Monate vor Halbjahresende */
+  const end=halfEnd(D),from=new Date(end);from.setMonth(from.getMonth()-2);R.end=end;R.window=T>=from&&T<=end;R.weeks=Math.max(0,Math.round((end-T)/6048e5));
+  const tests=[...D.tests].filter(t=>t.date&&t.date<=t0).sort((a,b)=>a.date<b.date?-1:1),mm=[...D.mm].filter(t=>t.date&&t.date<=t0).sort((a,b)=>a.date<b.date?-1:1);
+  const seq=(list,n)=>list.filter(t=>t.grades[n]!==undefined&&Number.isFinite(Number(t.grades[n]))).map(t=>({v:Number(t.grades[n]),t}));
+  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const haMiss=n=>D.hw.filter(a=>a.date<=t0&&a.missing.includes(n));
+  const trendOf=n=>{const s=[...seq(tests,n),...seq(mm,n)].sort((a,b)=>a.t.date<b.t.date?-1:1).slice(-4).map(x=>x.v);if(s.length<3)return 0;const d=s.at(-1)-mean(s.slice(0,-1));return d>0.4?-1:d<-0.4?1:0};
+  R.risk=[];R.near=[];
+  for(const n of names){const v=D.half[n];if(v===undefined)continue;const bad=pts?Math.round(v)<5:v>4.5,near=pts?Math.round(v)===5:v>4&&v<=4.5;if(!bad&&!near)continue;
+   const parts=[];const ka=D.ka.map(k=>k.grades[n]).filter(x=>Number.isFinite(x));if(ka.length)parts.push('Klassenarbeit '+(pts?String(Math.round(mean(ka))).padStart(2,'0')+' P.':rnd(mean(ka))));const tm=mean(seq(tests,n).map(x=>x.v));if(tm!==null)parts.push('Tests '+sym(tm));const mmv=mean(seq(mm,n).map(x=>x.v));if(mmv!==null)parts.push('Mitarbeit '+sym(mmv));const hm=haMiss(n).length;if(hm)parts.push(hm+(hm===1?' Hausaufgabe fehlt':' Hausaufgaben fehlen'));
+   (bad?R.risk:R.near).push({n,v,why:parts.join(' · '),tr:trendOf(n)})}
+  const inRisk=new Set(R.window?R.risk.map(x=>x.n):[]);
+  /* Aufmerksamkeit */
+  const seen=get(LS.seen);R.att=[];
+  for(const n of names){if(inRisk.has(n))continue;
+   const msgs=[];const st=seq(tests,n).slice(-3);if(st.length===3&&st[0].v<st[1].v&&st[1].v<st[2].v)msgs.push({k:'t',sig:st.map(x=>x.t.id).join(','),txt:'3 Tests in Folge schlechter: '+st.map(x=>sym(x.v)).join(' → '),ic:'↓'});
+   const sm=seq(mm,n).slice(-3);if(sm.length===3&&sm[0].v<sm[1].v&&sm[1].v<sm[2].v)msgs.push({k:'m',sig:sm.map(x=>x.t.id).join(','),txt:'Mitarbeit 3-mal in Folge schwächer: '+sm.map(x=>sym(x.v)).join(' → '),ic:'↓'});
+   const lim=new Date(T);lim.setDate(lim.getDate()-21);const hw=haMiss(n).filter(a=>a.date>=iso(lim));if(hw.length>=3)msgs.push({k:'h',sig:hw.map(a=>a.id).join(','),txt:hw.length+' Hausaufgaben fehlen in den letzten 3 Wochen',ic:'!'});
+   const ab=absOf(n);if(ab.length>=3){const c={};for(const d of ab){const w=new Date(d+'T12:00:00').getDay();c[w]=(c[w]||0)+1}const [w,k]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(k>=3){const testD=new Set(tests.map(t=>t.date));const onT=ab.filter(d=>testD.has(d)).length;msgs.push({k:'a',sig:ab.join(','),txt:ab.length+' Fehltage – '+(k===ab.length?'jedes Mal an einem '+WD[w]:k+' davon an einem '+WD[w])+(onT>=2?' · '+onT+' an Testtagen':''),ic:'!'})}}
+   for(const m of msgs){const key=ref+'|'+n+'|'+m.k;if(seen[key]===m.sig)continue;R.att.push({n,key,sig:m.sig,txt:m.txt,ic:m.ic})}}
+  /* Nachschreiben: Test verpasst (gefehlt, keine Note) – letzte 6 Wochen */
+  const lim6=new Date(T);lim6.setDate(lim6.getDate()-42);R.nach=[];
+  for(const t of tests){if(t.date<iso(lim6)||!Object.keys(t.grades).length)continue;const miss=names.filter(n=>t.grades[n]===undefined&&absOf(n).includes(t.date));if(miss.length)R.nach.push({t,miss})}
+  /* Hausaufgaben: letzte Aufgabe (bis heute) */
+  R.ha=[...D.hw].filter(a=>a.date&&a.date<=t0).sort((a,b)=>a.date<b.date?-1:1).at(-1)||null;
+  /* Zurückgeben: iPad-Tests dieser Lerngruppe */
+  R.back=[];try{const [subject,classId]=ref.split('::'),S=JSON.parse(localStorage.getItem('classroom-vocab-tests-v1')||'{}')||{};for(const t of Object.values(S)){if(t.subject!==subject||t.classId!==classId)continue;const n=Object.keys(t.subs||{}).length;if(!n||t.wz?.rel)continue;R.back.push({id:t.id,title:t.title||'Test',n,done:!!t.done})}}catch{}
+  /* Unterschrift fehlt: zurückgegebene Klassenarbeit, Note 4 und schlechter (Oberstufe: 05 Punkte und weniger) */
+  const sg=get(LS.sig);R.sig=[];
+  const lim4=new Date(T);lim4.setDate(lim4.getDate()-28);for(const k of D.ka){if(!k.locked||String(k.lockedAt||'').slice(0,10)<iso(lim4))continue;const id=ref+'|'+k.label+'|'+(k.date||k.lockedAt),done=sg[id]||{};const list=Object.entries(k.grades).filter(([,v])=>pts?Math.round(v)<=5:rnd(v)>=4).map(([n,v])=>({n,v,ok:!!done[n]})).sort((a,b)=>a.ok-b.ok||(pts?a.v-b.v:b.v-a.v));if(list.length&&list.some(x=>!x.ok))R.sig.push({id,k,list})}
+  /* Mitarbeit diese Woche */
+  const mon=new Date(T);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const wk=D.mm.filter(t=>t.date>=iso(mon)&&t.date<=t0&&Object.keys(t.grades).length);
+  R.mmOpen=wk.length?names.filter(n=>!wk.some(t=>t.grades[n]!==undefined)):null;
+  /* Letzte Stunde gefehlt */
+  R.last=null;for(let b=1;b<15;b++){const d=new Date(T);d.setDate(d.getDate()-b);if(lessons(d).some(l=>l.ref===ref)){const ds=iso(d);R.last={date:ds,who:names.filter(n=>absOf(n).includes(ds))};break}}
+  if(!R.last){const ds=Object.keys(att).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<t0&&Object.values(att[d]||{}).some(Boolean)).sort().at(-1);if(ds&&(T-new Date(ds+'T12:00:00'))<14*864e5)R.last={date:ds,who:names.filter(n=>absOf(n).includes(ds)),guess:true}}
+  R.absCount=n=>absOf(n).length;
+  return R}
+ /* ---------- Darstellung ---------- */
+ const chip=n=>'<span class="hb-chip">'+esc(n)+'</span>';
+ const gcls=(v,pts)=>{if(pts){const p=Math.round(v);return p<5?'hb-g5':p<=5?'hb-g4':'hb-g3'}const x=Number(v);return x>4.5?'hb-g5':x>4?'hb-g45':'hb-g4'};
+ const gtxt=(v,pts)=>pts?String(Math.round(v)).padStart(2,'0')+' P.':fmt(v);
+ function cardsHtml(D,R,lesson){const pts=D.points,out=[];
+  if(R.window&&R.risk.length)out.push('<section class="hb-card hb-warn hb-wide"><h3>'+I(IC.warn)+(pts?'Gefährdet – unter 5 Punkten':'Versetzung gefährdet – Stand unter 4')+'<span class="hb-n">'+R.risk.length+'</span></h3><div class="hb-sub">'+esc(D.halfLabel||'Halbjahr')+' endet am '+R.end.getDate()+'. '+MON[R.end.getMonth()]+' – noch '+R.weeks+' Woche'+(R.weeks===1?'':'n')+'.</div>'
+   +R.risk.map(x=>'<div class="hb-row"><b class="hb-nm">'+esc(x.n.split(',').reverse().map(s=>s.trim()).join(' '))+'</b><span class="hb-g '+gcls(x.v,pts)+'">'+gtxt(x.v,pts)+'</span><span class="hb-why">'+esc(x.why)+'</span><span class="hb-tr'+(x.tr<0?' dn':'')+'">'+(x.tr<0?'↓ fallend':x.tr>0?'↑ steigend':'→ gleichbleibend')+'</span><button type="button" class="hb-btn" data-hb-letter="'+esc(x.n)+'">Mitteilung vorbereiten</button></div>').join('')+'</section>');
+  if(R.att.length)out.push('<section class="hb-card hb-att hb-wide"><h3>'+I(IC.att)+'Aufmerksamkeit<span class="hb-n">'+R.att.length+'</span></h3>'
+   +R.att.map(x=>'<div class="hb-row"><b class="hb-nm">'+esc(first([x.n])[0])+'</b><span class="hb-why">'+esc(x.txt)+'</span><span class="hb-tr'+(x.ic==='↓'?' dn':' am')+'">'+x.ic+'</span><button type="button" class="hb-btn" data-hb-prof="'+esc(x.n)+'">Profil</button><button type="button" class="hb-btn" data-hb-seen="'+esc(x.key)+'" data-sig="'+esc(x.sig)+'">Gesehen</button></div>').join('')+'<div class="hb-sub hb-foot">„Gesehen“ blendet den Hinweis aus, bis sich wieder etwas ändert.</div></section>');
+  if(R.nach.length)out.push('<section class="hb-card"><h3>'+I(IC.nach)+'Nachschreiben<span class="hb-n">'+R.nach.reduce((a,x)=>a+x.miss.length,0)+'</span></h3>'+R.nach.map(x=>'<div class="hb-row">Test '+esc(x.t.name)+' vom '+de(x.t.date)+'</div><div class="hb-chips">'+first(x.miss).map(chip).join('')+'</div>').join('')+'</section>');
+  if(R.ha)out.push('<section class="hb-card"><h3>'+I(IC.ha)+'Hausaufgaben</h3><div class="hb-row">'+esc(R.ha.name)+' <small>vom '+de(R.ha.date)+'</small></div>'+(R.ha.missing.length?'<div class="hb-row"><small>Letztes Mal ohne:</small><span class="hb-chips">'+first(R.ha.missing).map(chip).join('')+'</span></div>':'<div class="hb-ok">Alle hatten sie.</div>')+'</section>');
+  if(R.back.length)out.push('<section class="hb-card"><h3>'+I(IC.back)+'Zurückgeben</h3>'+R.back.map(b=>'<div class="hb-row">'+esc(b.title)+' · '+b.n+' Abgabe'+(b.n===1?'':'n')+'<button type="button" class="hb-btn hb-pri" data-hb-vt="'+esc(b.id)+'">'+(b.done?'Ergebnisse freigeben':'Auswerten')+'</button></div>').join('')+'</section>');
+  for(const s of R.sig){const open=s.list.filter(x=>!x.ok).length;out.push('<section class="hb-card hb-sig"><h3>'+I(IC.sig)+'Unterschrift fehlt<span class="hb-n">'+open+' von '+s.list.length+'</span></h3><div class="hb-sub">'+esc(s.k.label)+(s.k.date?' vom '+de(s.k.date):'')+(s.k.lockedAt?' · zurückgegeben am '+de(s.k.lockedAt.slice(0,10)):'')+' · nur '+(pts?'05 Punkte und weniger':'Note 4 und schlechter')+'</div>'
+   +s.list.map(x=>'<label class="hb-row hb-chk'+(x.ok?' ok':'')+'"><input type="checkbox" data-hb-sig="'+esc(s.id)+'" data-n="'+esc(x.n)+'"'+(x.ok?' checked':'')+'><span class="hb-nm2">'+esc(x.n.split(',').reverse().map(v=>v.trim()).join(' '))+'</span><span class="hb-g '+(pts?gcls(x.v,1):x.v>4.5?'hb-g5':'hb-g4')+'">'+(pts?String(Math.round(x.v)).padStart(2,'0'):rnd(x.v))+'</span></label>').join('')+'<div class="hb-sub hb-foot">Solange etwas fehlt, erinnert die Glocke daran.</div></section>')}
+  if(R.mmOpen&&R.mmOpen.length)out.push('<section class="hb-card"><h3>'+I(IC.mm)+'Mitarbeit diese Woche noch offen<span class="hb-n">'+R.mmOpen.length+'</span></h3><div class="hb-chips">'+first(R.mmOpen).map(chip).join('')+'</div></section>');
+  if(R.last)out.push('<section class="hb-card"><h3>'+I(IC.abs)+(R.last.guess?'Zuletzt gefehlt':'Letzte Stunde gefehlt')+(R.last.who.length?'<span class="hb-n">'+R.last.who.length+'</span>':'')+'</h3>'+(R.last.who.length?R.last.who.map(n=>'<div class="hb-row">'+esc(first([n])[0])+' <small>'+WDs[new Date(R.last.date+'T12:00:00').getDay()]+' '+de(R.last.date)+' · '+R.absCount(n)+'. Fehltag im Halbjahr</small><button type="button" class="hb-btn" data-hb-prof="'+esc(n)+'">Profil</button></div>').join('')+'<div class="hb-sub">Sonst alle da.</div>':'<div class="hb-ok">Am '+de(R.last.date)+' waren alle da.</div>')+'</section>');
+  if(!out.length)out.push('<section class="hb-card hb-wide"><div class="hb-ok">Für diese Stunde liegt nichts an.</div></section>');
+  return '<div class="hb-grid">'+out.join('')+'</div>'}
+ /* ---------- Fenster ---------- */
+ let dlg=null,state={tabs:[],sel:0},cache=new Map();
+ async function data(ref){if(cache.has(ref))return cache.get(ref);const D=await classroomCall(classroomNotes,'classroom:heute-data',{key:ref});cache.set(ref,D);return D}
+ const groupOf=ref=>{const m=(typeof classroomModel!=='undefined'?classroomModel:window.classroomModel)||{};const id=m.sourceClasses?.[ref];return (m.classes||[]).find(c=>c.id===id)||null};
+ async function render(){const tab=state.tabs[state.sel];if(!tab)return;const body=dlg.querySelector('.hb-body');body.innerHTML='<p class="hb-sub">Wird geladen …</p>';
+  let D;try{D=await data(tab.ref)}catch(e){body.innerHTML='<p class="hb-sub">Konnte nicht geladen werden: '+esc(e.message)+'</p>';return}
+  if(!D?.found){body.innerHTML='<p class="hb-sub">Zu dieser Stunde gibt es keine Lerngruppe im Noten-Manager.</p>';return}
+  const g=groupOf(tab.ref),R=analyse(D,g,tab.ref);dlg.querySelector('.hb-h1').textContent=D.classLabel.replace(/^Klasse\s+/,'')+' · '+D.subjectLabel;
+  dlg.querySelector('.hb-meta').textContent=tab.l?((tab.l.from===tab.l.to?(tab.l.from+1)+'.':(tab.l.from+1)+'./'+(tab.l.to+1)+'.')+' Stunde · '+tab.l.start+'–'+tab.l.end+(tab.l.room?' · Raum '+tab.l.room:'')):'Aktuelle Klasse';
+  body.innerHTML=cardsHtml(D,R,tab.l);dlg.querySelectorAll('.hb-tabs button').forEach((b,i)=>b.classList.toggle('on',i===state.sel));
+  body.__D=D;body.__ref=tab.ref}
+ async function open(opts={}){
+  if(!dlg){dlg=document.createElement('dialog');dlg.className='hb-dialog';document.body.append(dlg);
+   dlg.addEventListener('click',async e=>{const b=e.target.closest('button,input');if(!b)return;const body=dlg.querySelector('.hb-body'),ref=body.__ref;
+    if(b.matches('[data-hb-x]'))return dlg.close();
+    if(b.dataset.hbTab!==undefined){state.sel=+b.dataset.hbTab;render();return}
+    if(b.dataset.hbSeen){const s=get(LS.seen);s[b.dataset.hbSeen]=b.dataset.sig;put(LS.seen,s);render();return}
+    if(b.dataset.hbSig){const s=get(LS.sig),o=s[b.dataset.hbSig]||{};if(b.checked)o[b.dataset.n]=true;else delete o[b.dataset.n];s[b.dataset.hbSig]=o;put(LS.sig,s);try{classroomNotes.contentWindow.classroomReminders?.refresh()}catch{}setTimeout(render,150);return}
+    if(b.dataset.hbProf){const g=groupOf(ref),st=g?.students?.find(s=>norm(s.name)===norm(b.dataset.hbProf));dlg.close();window.classroomOpenStudentOverview?.({classId:g?.id,studentId:st?.id});return}
+    if(b.dataset.hbVt){dlg.close();try{classroomNotes.contentWindow.classroomVtNewsOpen?.(b.dataset.hbVt)}catch{}try{window.selectView?.('noten')}catch{}return}
+    if(b.dataset.hbLetter){await window.classroomAlert?.('Die Mitteilung an die Eltern kommt im nächsten Schritt.');return}
+    if(b.matches('[data-hb-plan]')){const l=state.tabs[state.sel]?.l;dlg.close();if(l)window.classroomApplyLesson?.(l);return}});
+  }
+  cache.clear();const T=today(),L=lessons(T);state.tabs=L.map(l=>({ref:l.ref,l}));
+  if(!state.tabs.length){const r=opts.ref||currentRef();if(r)state.tabs=[{ref:r,l:null}]}
+  if(opts.ref){const i=state.tabs.findIndex(t=>t.ref===opts.ref);state.sel=i>=0?i:0}
+  else{const now=T.getHours()*60+T.getMinutes();let i=L.findIndex(l=>mins(l.end)!==null&&now<=mins(l.end)+10);state.sel=i>=0?i:Math.max(0,state.tabs.length-1)}
+  const labels=await Promise.all(state.tabs.map(async t=>{try{const D=await data(t.ref);return (D.classLabel||'').replace(/^Klasse\s+/,'')+' '+(D.subjectLabel||'')}catch{return t.ref}}));
+  dlg.innerHTML='<form method="dialog" class="hb-form"><div class="hb-kick">Heute · '+WDs[T.getDay()]+' '+T.getDate()+'. '+MON[T.getMonth()]+'</div><h2 class="hb-h1"></h2><div class="hb-meta"></div>'
+   +(state.tabs.length>1?'<div class="hb-tabs">'+state.tabs.map((t,i)=>'<button type="button" data-hb-tab="'+i+'">'+(t.l?(t.l.from===t.l.to?(t.l.from+1)+'.':(t.l.from+1)+'./'+(t.l.to+1)+'.')+' · ':'')+esc(labels[i])+'</button>').join('')+'</div>':'')
+   +'<div class="hb-body"></div>'+(state.tabs[state.sel]?.l&&window.classroomApplyLesson?'<div class="hb-actions"><button type="button" class="hb-btn hb-pri hb-big" data-hb-plan>Zu dieser Stunde wechseln</button></div>':'')+'</form>';
+  if(!state.tabs.length){dlg.querySelector('.hb-body').innerHTML='<p class="hb-sub">Heute stehen keine Stunden im Stundenplan, und es ist keine Klasse gewählt.</p>';dlg.querySelector('.hb-h1').textContent='Heute'}
+  if(!dlg.open)dlg.showModal();/* kein Fokusring auf ✕ beim Öffnen */const f=dlg.querySelector('.hb-form');f.tabIndex=-1;f.style.outline='none';f.focus({preventScroll:true});if(state.tabs.length)render()}
+ window.classroomHeute=open;
+ /* Knopf „Heute“ oben links neben den Stundenplan-Knöpfen */
+ function place(){const a=document.querySelector('.classroom-global-actions');if(!a||a.querySelector('.hb-open'))return;const b=document.createElement('button');b.type='button';b.className='hb-open';b.title='Heute: was in der Stunde ansteht';b.setAttribute('aria-label','Heute');b.innerHTML=I(IC.day);b.onclick=()=>open();const s=a.querySelector('.classroom-now-split');if(s)s.before(b);else a.prepend(b)}
+ new MutationObserver(place).observe(document.body,{childList:true,subtree:true});place();
+ const st=document.createElement('style');st.textContent=`
+ .tt-heute{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;margin:0 0 10px;border:1px solid #c9d6e8;border-radius:12px;background:#fff;color:#2f5f9b;font:inherit;font-weight:600}
+ .hb-open{width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid var(--line,#dce3ef);border-radius:12px;background:#fff;color:#2f5f9b;padding:0;cursor:pointer}.hb-open svg{width:21px;height:21px}
+ dialog.hb-dialog{width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:20px;box-shadow:0 18px 60px #1c2b4640;color:#243247}
+ .hb-form{position:relative;padding:24px 26px 22px;margin:0}
+ .hb-x{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:12px;border:1px solid #dce3ef;background:#fff;display:grid;place-items:center;color:#243247;padding:0;cursor:pointer}.hb-x svg{width:18px;height:18px}
+ .hb-kick{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2f5f9b}
+ .hb-h1{margin:4px 0 2px;font-size:24px}.hb-meta,.hb-sub{color:#66758a;font-size:14px}
+ .hb-tabs{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}.hb-tabs button{height:34px;padding:0 12px;border:1px solid #dce3ef;border-radius:10px;font:inherit;font-size:14px;color:#66758a;background:#fff;cursor:pointer}.hb-tabs button.on{background:#2f5f9b;border-color:#2f5f9b;color:#fff;font-weight:600}
+ .hb-body{margin-top:16px}.hb-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.hb-x:focus:not(:focus-visible){outline:0;box-shadow:none}
+ .hb-card{border:1px solid #dce3ef;border-radius:16px;padding:14px 16px;background:#fff;min-width:0}.hb-wide{grid-column:1/-1}
+ .hb-card h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px}.hb-card h3 svg{width:18px;height:18px;flex:none;color:#2f5f9b}
+ .hb-n{margin-left:auto;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:#eaf0fa;color:#2f5f9b;font-size:12px;display:grid;place-items:center}
+ .hb-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eef2f7;font-size:14px;flex-wrap:wrap}.hb-row:first-of-type,h3+.hb-row,.hb-sub+.hb-row{border-top:0}.hb-row small{color:#66758a}
+ .hb-nm{width:120px;flex:none}.hb-why{flex:1;color:#66758a;font-size:13px;min-width:160px}
+ .hb-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 4px}.hb-chip{height:28px;padding:0 10px;border-radius:999px;background:#eaf0fa;font-size:13px;display:inline-flex;align-items:center}
+ .hb-btn{margin-left:auto;height:32px;padding:0 12px;border:1px solid #c9d6e8;border-radius:10px;background:#fff;color:#2f5f9b;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}.hb-btn+.hb-btn{margin-left:0}.hb-pri{background:#2f5f9b;border-color:#2f5f9b;color:#fff}.hb-big{height:40px;padding:0 18px;margin-left:0}
+ .hb-actions{margin-top:16px;display:flex;gap:8px}
+ .hb-warn{border-color:#e9b7b2;background:#fff8f7}.hb-warn h3 svg{color:#a33b32}.hb-warn .hb-n{background:#fde4e2;color:#a33b32}
+ .hb-att{border-color:#c9d6e8;background:#f7f9fd}
+ .hb-sig{border-color:#efcf9c;background:#fffaf0}.hb-sig h3 svg{color:#9a6212}.hb-sig .hb-n{background:#fff1d6;color:#8a5a00}
+ .hb-g{min-width:44px;height:26px;padding:0 8px;border-radius:8px;display:inline-grid;place-items:center;font-weight:700;font-size:13px;color:#172617}
+ .hb-g3{background:#fff36b}.hb-g4{background:#f6d36b}.hb-g5{background:#e6877d}.hb-g45{background-image:repeating-linear-gradient(135deg,#f6d36b 0 7px,#e6877d 7px 14px)}
+ .hb-tr{font-size:13px;color:#66758a;font-weight:600}.hb-tr.dn{color:#a33b32}.hb-tr.am{color:#9a6212}
+ .hb-chk{cursor:pointer}.hb-chk input{width:22px;height:22px;margin:0;accent-color:#2f5f9b}.hb-nm2{flex:1}.hb-chk.ok{color:#8a97aa}.hb-chk.ok .hb-nm2{text-decoration:line-through}.hb-chk.ok .hb-g{opacity:.5}
+ .hb-ok{color:#1f7a45;font-size:13px;padding:4px 0}.hb-foot{margin-top:6px;font-size:12.5px}
+ @media (max-width:600px){dialog.hb-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}.hb-form{padding:18px 14px}.hb-grid{grid-template-columns:1fr}.hb-x{top:12px;right:12px}.hb-h1{font-size:21px}.hb-btn{margin-left:0}.hb-why{flex-basis:100%}}
+ html.classroom-privacy dialog.hb-dialog .hb-nm,html.classroom-privacy dialog.hb-dialog .hb-chip,html.classroom-privacy dialog.hb-dialog .hb-nm2{color:transparent;text-shadow:0 0 7px rgba(36,51,71,.75)}`;
+ document.head.append(st);
+})();
+;
+
 /* ==== help.js ==== */
 /* Hilfe: „?“-Button oben rechts öffnet kurze Anleitungen in Kapiteln, mit Suche.
    Geöffnet wird das Kapitel des gerade aktiven Managers. Der Inhalt steht in window.classroomHelpContent
@@ -2878,7 +3037,7 @@ h3.t{font-size:14px;margin:18px 0 8px;color:#2f5f9b}.pw{max-width:380px;margin:1
 (()=>{
  const C=window.classroomHelpContent=[
   // „Neu“: die letzten 10 neuen Funktionen (neueste oben, [Titel, Text, Wo, Version]) – bei jeder Version pflegen.
-  {id:'neu',title:'Neu',cards:true,news:true,items:[['Neu in 14.91','Aufräumen ohne sichtbare Änderung: nicht mehr benötigte Selektoren in den Datenschutz-Regeln entfernt','Allgemein','14.91'],['Neu in 14.90','Aufräumen ohne sichtbare Änderung: gemeinsame Funktionen für AirDrop-Teilen, Notenspiegel-Rundung und Namenskürzel; ungenutzte CSS-Regeln entfernt','Allgemein','14.90'],['Neu in 14.89','Sitzplan: Legende-Knopf „i“ der unteren Leiste eckig wie die Knöpfe daneben','Sitzplan','14.89'],['Neu in 14.88','Notenspiegel: doppelte Vornamen werden in der ganzen Klasse erkannt – dann steht der erste Buchstabe des Nachnamens dabei (Mia A., Mia B.)','Noten','14.88'],['Neu in 14.87','Notenspiegel: Säule antippen (iPad) oder mit der Maus darauf zeigen – zeigt, wer diese Note hat, beste zuerst; für alle Notenspiegel, auch Q1 + Q2 und Live-Notenspiegel','Noten','14.87'],['Neu in 14.86','Notenspiegel der Tests: bei eingeblendetem 1. Quartal Umschalter „Q2 | Q1 + Q2“ – zählt dann die Spalte „Testmittel Q1 + Q2“ mit deren Schalter (2 | 2− | 2,3)','Noten','14.86'],['Neu in 14.85','iPhone: Fenster des Test-Assistenten verrutschen nicht mehr, Zurück/Weiter mit Abstand zum Rand; Lernkontrolle: „Alle iPad-Tests“ statt „Ergebnisse und Abgaben“','iPad-Tests','14.85'],['Neu in 14.84','Schülerübersicht öffnet gleich mit der ersten Person der Liste – ohne Tastatur auf dem iPad','Schülerübersicht','14.84'],['Neu in 14.83','Notenspiegel folgt dem Schalter der Mittelwert-Spalte: bei „2“ ganze Stufen, bei „2−“ und „2,3“ Zwischenstufen (++/+, +/o …) schraffiert wie in der Tabelle – für Tests und mündliche Mitarbeit gleich, schülerfreundlich gerundet','Noten','14.83'],['Neu in 14.82','Notenspiegel der Tests rundet jetzt wie die Spalte „ganze Noten“ (1,5 → 1, 2,5 → 2) – auch beim Vergleichen und im Live-Notenspiegel','Noten','14.82']]},
+  {id:'neu',title:'Neu',cards:true,news:true,items:[['Neu in 14.92','Neu: „Heute“-Blatt je Stunde aus dem Stundenplan (Knopf oben, am iPhone im Stundenplan „Was heute ansteht“) – gefährdete Leistungen ab 2 Monate vor Halbjahresende, Aufmerksamkeit, Nachschreiben, Hausaufgaben, Zurückgeben, Unterschriften unter Klassenarbeiten (Note 4 und schlechter, mit Erinnerung in der Glocke), Mitarbeit offen, letzte Stunde gefehlt','Stundenplan','14.92'],['Neu in 14.91','Aufräumen ohne sichtbare Änderung: nicht mehr benötigte Selektoren in den Datenschutz-Regeln entfernt','Allgemein','14.91'],['Neu in 14.90','Aufräumen ohne sichtbare Änderung: gemeinsame Funktionen für AirDrop-Teilen, Notenspiegel-Rundung und Namenskürzel; ungenutzte CSS-Regeln entfernt','Allgemein','14.90'],['Neu in 14.89','Sitzplan: Legende-Knopf „i“ der unteren Leiste eckig wie die Knöpfe daneben','Sitzplan','14.89'],['Neu in 14.88','Notenspiegel: doppelte Vornamen werden in der ganzen Klasse erkannt – dann steht der erste Buchstabe des Nachnamens dabei (Mia A., Mia B.)','Noten','14.88'],['Neu in 14.87','Notenspiegel: Säule antippen (iPad) oder mit der Maus darauf zeigen – zeigt, wer diese Note hat, beste zuerst; für alle Notenspiegel, auch Q1 + Q2 und Live-Notenspiegel','Noten','14.87'],['Neu in 14.86','Notenspiegel der Tests: bei eingeblendetem 1. Quartal Umschalter „Q2 | Q1 + Q2“ – zählt dann die Spalte „Testmittel Q1 + Q2“ mit deren Schalter (2 | 2− | 2,3)','Noten','14.86'],['Neu in 14.85','iPhone: Fenster des Test-Assistenten verrutschen nicht mehr, Zurück/Weiter mit Abstand zum Rand; Lernkontrolle: „Alle iPad-Tests“ statt „Ergebnisse und Abgaben“','iPad-Tests','14.85'],['Neu in 14.84','Schülerübersicht öffnet gleich mit der ersten Person der Liste – ohne Tastatur auf dem iPad','Schülerübersicht','14.84'],['Neu in 14.83','Notenspiegel folgt dem Schalter der Mittelwert-Spalte: bei „2“ ganze Stufen, bei „2−“ und „2,3“ Zwischenstufen (++/+, +/o …) schraffiert wie in der Tabelle – für Tests und mündliche Mitarbeit gleich, schülerfreundlich gerundet','Noten','14.83']]},
   {id:'start',title:'Erste Schritte',items:[
    ['Alles bleibt auf deinem Gerät','Der Classroom-Manager speichert alle Daten nur im Browser dieses Geräts – ohne Cloud und ohne Konto. Deshalb sind regelmäßige Backups wichtig (siehe „Backup und Datenschutz“).'],
    ['Drei Bereiche','Oben wechselst du zwischen Sitzplan-Manager (Sitzplan, Bewerten in der Stunde, Mitarbeit, Hausaufgaben und Material), Unterrichts-Manager (Reihen, Lektionen, Lerneinheiten für das iPad, Lernkontrollen) und Noten-Manager (Bewertungen, Tests, Klassenarbeiten und Klausuren, Zeugnisnoten). Alle drei nutzen dieselben Klassen und Schülerlisten.'],
