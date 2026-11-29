@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 15.11
+Stand: 29.11.2026 · Version 15.12
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1791,3 +1791,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.09: Klausuren und Klassenarbeiten: Aufgaben mit Aufgabenstellung zeigen den Text ohne Symbol und nutzen die ganze Breite.
 15.10: Noten: Passt die Kopfzeile über der Tabelle nicht in eine Zeile (z. B. iPad), steht der Titel oben und darunter Ansicht und Funktionen nebeneinander.
 15.11: Schülerübersicht: Im Reiter „Name“ steht hinter jedem Namen der aktuelle Notenstand (Sek I mit Tendenz oder Zwischenstufe, Oberstufe mit einer Nachkommastelle, farbig und schraffiert wie im Hauptfenster), im Reiter „Fehltage“ die Fehltage. „Mein Stand“ heißt jetzt „Leistungsstand“ und zeigt alle Einzelnoten der mündlichen Mitarbeit. Der Fortschrittsbalken bleibt beim Scrollen knapp unter dem oberen Rand.
+15.12: Schülerübersicht: oben nur Symbole (Bearbeiten, Geschlecht, Fächer vergleichen, Notenbesprechung); Drucken öffnet ein Menü – Leistungsstand für die ausgewählte Person, für alle oder die Übersicht wie angezeigt. Oberstufe: SoMi-Durchschnitt in Punkten, Klausuraufgaben in der richtigen Farbe. Fortschrittsbalken bleibt 19 px unter dem Rand stehen.
