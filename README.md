@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.11.2026 · Version 15.03
+Stand: 29.11.2026 · Version 15.04
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1783,3 +1783,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.01: Klausuren und Klassenarbeiten: Der Kurzname im Spaltenkopf wird aus dem Operator der Aufgabenstellung gebildet (z. B. „1. Beschreibung“, „2. Analyse“, „3. Beurteilung“); ältere automatisch gekürzte Namen werden umgestellt. Versionsanzeige: letzte Ziffer auf gleicher Linie.
 15.02: Klausuren und Klassenarbeiten: „Beurteilen“ wird im Spaltenkopf zu „Sachurteil“, „Stellung nehmen“ und „bewerten“ zu „Werturteil“; „gegenüberstellen“ wird erkannt. Bereits automatisch benannte Aufgaben werden umgestellt.
 15.03: Klausuren und Klassenarbeiten: Aufgabenkarten kompakter (Aufgabe volle Breite, darunter Gewicht und Minus), „+ Aufgabe“ wieder quadratisch, Auswahlpfeil mit Abstand zum Rand. Gewichte im eingefügten Text („(25 %)“, „20 BE“, „12 Punkte“) werden ins Gewichtsfeld übernommen und aus der Aufgabenstellung entfernt.
+15.04: Klausuren und Klassenarbeiten: Der Fortschritt erkennt, ob aufgabenweise korrigiert wird, und zeigt dann den Stand der aktuellen Aufgabe (z. B. „1. Beschreibung · 6 / 22“) mit einer Übersicht aller Aufgaben.
