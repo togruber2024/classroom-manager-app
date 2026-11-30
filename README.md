@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 30.11.2026 · Version 15.39
+Stand: 30.11.2026 · Version 15.40
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1819,3 +1819,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.37: Navigationsmenü: Zeilen enger; iPhone: Knopf „Elternsprechtag“ vor dem Termin weiß, am Tag selbst dunkelblau
 15.38: Auswahlfelder: einheitlicher Pfeil mit Abstand zum Rand (auch am iPad), z. B. bei „Gespeicherte Sitzpläne“
 15.39: Navigationsmenü: „⋯“ statt Zahnrad; Plus und ⋯ erscheinen am Mac nur in der Zeile unter der Maus (iPad: immer sichtbar)
+15.40: Fenster „… umbenennen/bearbeiten“ neu: gemeinsame Liste, rotes ⊖ rechts (Mac beim Darüberfahren), „⋯“ statt Zahnrad, „＋ … hinzufügen“ direkt im Fenster
