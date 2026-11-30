@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 30.11.2026 · Version 15.36
+Stand: 30.11.2026 · Version 15.37
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1816,3 +1816,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.34: Symbolleiste oben neu: eine weiße Leiste mit Gruppen, Zähler und Klassen als Pille über dem Symbol, Backup als Menü (Jetzt sichern, Wiederherstellen, alle Optionen); Bereichsumschalter mit dunkelblauer Auswahl
 15.35: Backup: die Auswahl bei „Wiederherstellen …“ öffnet sich jetzt unter dem Backup-Knopf statt oben links
 15.36: Einheitliche Schalter: graue Leiste, Auswahl dunkelblau (z. B. Elternsprechtag-Tage, Name/Fehltage, A–Z, Sitzplan-Reiter, iPhone Q1/Q2/Halbjahr); Sitzplan/Unterricht/Noten so hoch wie die Symbolleiste
+15.37: Navigationsmenü: Zeilen enger; iPhone: Knopf „Elternsprechtag“ vor dem Termin weiß, am Tag selbst dunkelblau

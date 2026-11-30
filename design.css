@@ -1046,13 +1046,13 @@ html body .room-rename-button>svg *:not(#_){stroke-width:2!important}
 html body #randomGroupsButton svg [stroke=currentColor]:not(#_){stroke-width:1.8!important}
 
 /* 15.33: Navigationsmenü – Aufbau mit Zeilenüberschriften, flache graue Leisten, Auswahl dunkelblau; Plus und Zahnrad rechts */
-.compact-navigation-flyout .compact-navigation-row:not(#_){gap:0;margin:0;padding:6px 10px;align-items:center;flex-wrap:wrap;background:#fafbfc;border:1px solid #e9ecf1;border-top:0}
+.compact-navigation-flyout .compact-navigation-row:not(#_){gap:0;margin:0;padding:3px 10px;align-items:center;flex-wrap:wrap;background:#fafbfc;border:1px solid #e9ecf1;border-top:0}
 .compact-navigation-flyout .compact-navigation-row.cn-r1:not(#_){border-top:1px solid #e9ecf1;border-radius:12px 12px 0 0}
 .compact-navigation-flyout .compact-navigation-row.cn-rl:not(#_){border-radius:0 0 12px 12px}
 .compact-navigation-flyout .compact-navigation-row.cn-r1.cn-rl:not(#_){border-radius:12px}
 .compact-navigation-flyout .compact-navigation-row::before{content:attr(data-cn-label);order:-2;flex:0 0 84px;align-self:center;font-size:12.5px;font-weight:600;color:#8a93a3;line-height:1}
 .compact-navigation-flyout .compact-navigation-row::after{content:"";order:50;flex:1 1 0;min-width:8px}
-.compact-navigation-flyout .compact-navigation-row>nav:not(#_){gap:2px;padding:3px 1px;margin:2px 0;border-radius:0;background:#eceef2}
+.compact-navigation-flyout .compact-navigation-row>nav:not(#_){gap:2px;padding:3px 1px;margin:0;border-radius:0;background:#eceef2}
 .compact-navigation-flyout .compact-navigation-row>nav.cn-n1:not(#_){padding-left:3px;border-top-left-radius:10px;border-bottom-left-radius:10px}
 .compact-navigation-flyout .compact-navigation-row>nav.cn-nl:not(#_){padding-right:3px;border-top-right-radius:10px;border-bottom-right-radius:10px}
 .compact-navigation-flyout .compact-navigation-row>nav button:not(#_):not(#__){font-size:14px;font-weight:500;line-height:1.25;padding:5px 14px;min-height:0;border:0;border-radius:7px;background:transparent;color:#4a5262;box-shadow:none}
