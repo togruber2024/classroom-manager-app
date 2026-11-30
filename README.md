@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 30.11.2026 · Version 15.27
+Stand: 30.11.2026 · Version 15.28
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1807,3 +1807,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.25: Elternsprechtag: Die Pfeile zum Zurück- und Weiterblättern sitzen mittig im Knopf.
 15.26: Notenbesprechung und Schülerübersicht: „−−“ und „−−−“ mit gleichem Abstand wie „++“; Aufräumen: ungenutzte Darstellungsregeln entfernt
 15.27: Sitzplan: Ansicht „Ø mündliche Mitarbeit“ (Durchschnittsnote am Platz) ersetzt „Stand der Lerneinheit“
+15.28: Notenbesprechung: große Note oben blasser, solange sie nur errechnet ist (wie am iPhone), Schrift immer dunkel; iPhone: „Halbjahr“ im Schalter Q1/Q2/Halbjahr mittig

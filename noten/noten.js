@@ -9866,6 +9866,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  .pl-bar:not(.pl-vo-open) .pl-row.plx2:not(#_){display:none!important}
  .pl-bar .pl-vo[aria-pressed=true]:not(#_),.pl-bar .pl-fold[aria-pressed=true]:not(#_){background:#fff4e8!important;border-color:#e8a25a!important;color:#e8790c!important}
  .pl-bar .plx1>.pl-view button:not(#_){padding:0 6px!important}
+ .pl-bar .plx1>.pl-view button:not(#_):not(#__){padding:0 4px!important}
  .pl-bar>.pl-head:not(#_),.pl-bar>.pl-stand:not(#_){display:none!important}
  .pl-bar:not(#_){padding-top:6px}
  .qs-card.qs-folded:not(#_){padding:8px 10px 8px 16px!important;min-height:0!important}
@@ -9880,7 +9881,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  .pl-bar .pl-row.plx3:not(#_){display:flex!important;gap:var(--plx-g,8px)}.pl-bar .pl-row.plx3[hidden]{display:none!important}
  .pl-bar .plx>*:not(#_){margin:0!important}
  .pl-bar>.pl-half:not([hidden]){display:flex;margin:0 0 8px}
- .pl-bar .plx1>.pl-view:not(#_){display:flex!important;width:100%;min-width:0}.pl-bar .plx1>.pl-view button:not(#_){flex:1 1 auto;min-width:var(--plx-bh,34px)!important;padding:0 10px!important;white-space:nowrap}
+ .pl-bar .plx1>.pl-view:not(#_){display:flex!important;width:100%;min-width:0}.pl-bar .plx1>.pl-view button:not(#_){flex:1 1 auto;min-width:var(--plx-bh,34px)!important;padding:0 10px!important;white-space:nowrap}/* 15.28: Text nie abschneiden – Knopf mindestens so breit wie sein Text (sonst sitzt „Halbjahr“ nicht mittig) */.pl-bar .plx1>.pl-view button:not(#_):not(#__){min-width:max-content!important;justify-content:center;text-align:center}
  .pl-bar .plx2>.pl-hatch:not(#_){display:flex!important;width:100%;min-width:0;overflow:hidden}.pl-bar .plx2>.pl-hatch button:not(#_){flex:1 1 0;min-width:var(--plx-bh,34px)!important;padding:0 4px!important}
  .pl-bar .plx2>.pl-mean:not(#_),.pl-bar .plx2>.pl-sort:not(#_){width:auto!important;min-width:0!important;flex:none;display:flex}
  .pl-bar .plx2>.pl-mean button:not(#_),.pl-bar .plx2>.pl-sort button:not(#_){min-width:var(--plx-bh,34px)!important;width:auto!important;flex:none!important;padding:0 6px!important}
