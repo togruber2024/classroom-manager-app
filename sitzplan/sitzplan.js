@@ -5969,7 +5969,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 /* 11.96: Sitzplan × Noten
    ① Ansicht-Pille „Anzahl | Lerneinheit | Trend“ (rund = nur Ansicht): kleine Marke unten am Platz
       · Anzahl: mündliche Noten im gewählten Quartal (orange = 0, hell-orange = unterdurchschnittlich)
-      · Lerneinheit: Stationen der zuletzt bearbeiteten Lerneinheit (Abgabe-QR) – fertig / 4/10 / –
+      · Ø Mitarbeit (15.27, statt Lerneinheit): Durchschnittsnote der mündlichen Mitarbeit im gewählten Quartal als Zeichen (++ … −−−)
       · Trend: mündliche Mitarbeit, letzte 4 Noten gegenüber den früheren im Halbjahr (ab 0,5 Unterschied)
    ② Zufallsauswahl als Doppelschalter: Würfel (zufällig) | Waage (fair – wer im Quartal seltener bewertet wurde, wird häufiger gezogen)
    ③ Sitzverteilung „Klassenarbeit A/B“: Einzelplätze, Gruppe A/B im Schachbrett (auch im Ausdruck)
@@ -5978,7 +5978,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 (()=>{
  const MODE_KEY='classroom-seat-info-v1',BEL_KEY='classroom-belegung-extra-v1';
  const rd=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},wr=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
- let mode=rd(MODE_KEY,'');if(!['count','le','trend'].includes(mode))mode='';
+ let mode=rd(MODE_KEY,'');if(mode==='le')mode='avg';/* 15.27: Lerneinheit → Ø mündliche Mitarbeit */if(!['count','avg','trend'].includes(mode))mode='';
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const norm=n=>ClassroomCore.normalize(n),swap=n=>{const m=/^\s*([^,]+),\s*(.+)$/.exec(n||'');return m?m[2].trim()+' '+m[1].trim():String(n||'').trim()};
  const fmt=v=>(Math.round(v*10)/10).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -6045,10 +6045,10 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
   +'html.cm-side-right body[data-module=sitzplan] .classroom-plan-zoom>.plan-col-pair:not(#_):not(#__){margin-left:0!important}';
  document.head.append(st);
 
- const LABEL={count:'Anzahl',le:'Lerneinheit',trend:'Trend'};
+ const LABEL={count:'Anzahl',avg:'Ø Mitarbeit',trend:'Trend'};
  /* 12.07: Symbole statt Wörter – Anzahl (123 in der Sprechblase), Lerneinheit (iPad wie am iPhone), Trend (Börsenpfeil) */
- const SIC={count:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><text x="12" y="13.9" font-size="8" font-family="Inter,Arial,sans-serif" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">123</text></svg>',le:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.5" width="14" height="19" rx="2.5"/><path d="M21.9 3.4l.9.9-10.1 10.1-1.9.9.9-1.9z" stroke-width="1.6"/></svg>',trend:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M14 7h6v6"/></svg>'};window.classroomSiIcons=SIC;
- const TITLE={count:'Am Platz: Anzahl der mündlichen Noten im gewählten Quartal – orange = noch keine bzw. weniger als die anderen.',le:'Am Platz: Stand der zuletzt bearbeiteten Lerneinheit (aus den gescannten Abgabe-QR-Codes).',trend:'Am Platz: Trend der mündlichen Mitarbeit – letzte 4 Noten gegenüber den früheren im Halbjahr (ab 0,5 Unterschied).'};
+ const SIC={count:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><text x="12" y="13.9" font-size="8" font-family="Inter,Arial,sans-serif" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">123</text></svg>',avg:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/><circle cx="12" cy="11" r="3.1" stroke-width="1.7"/><path d="M15.2 7.6l-6.4 6.8" stroke-width="1.7"/></svg>',trend:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M14 7h6v6"/></svg>'};window.classroomSiIcons=SIC;
+ const TITLE={count:'Am Platz: Anzahl der mündlichen Noten im gewählten Quartal – orange = noch keine bzw. weniger als die anderen.',avg:'Am Platz: Durchschnittsnote der mündlichen Mitarbeit im gewählten Quartal.',trend:'Am Platz: Trend der mündlichen Mitarbeit – letzte 4 Noten gegenüber den früheren im Halbjahr (ab 0,5 Unterschied).'};
  let pill=null,legend=null;
  function ensureUi(){
   const bar=document.querySelector('.classroom-plan-zoom');if(!bar)return;
@@ -6097,12 +6097,13 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
    const vals=[...m.values()],avg=vals.length?vals.reduce((s,x)=>s+x,0)/vals.length:0;let zero=0,low=0;
    for(const c of cells){const p=personOf(cellName(c));if(!p){setTag(c);continue}const n=m.get(p.id)??0;const cls=n===0?'si-zero':n<avg-.5?'si-low':'';if(n===0)zero++;else if(cls)low++;setTag(c,cls,String(n),n+' mündliche Note'+(n===1?'':'n')+' im Quartal')}
    setLegend('<b>Anzahl mündlicher Noten</b> · '+esc(quarterTarget()?.label||'')+' · Ø '+fmt(avg)+(zero?' · <b>'+zero+'</b> noch ohne Note':'')+(low?' · '+low+' unter dem Schnitt':''));}
-  else if(mode==='le'){const live=leLive();if(!live){for(const c of cells)setTag(c);setLegend('Für diese Klasse gibt es noch keine Lerneinheit mit gescannten Abgaben.');return}
-   let fin=0,got=0;for(const c of cells){const p=personOf(cellName(c));if(!p){setTag(c);continue}const x=leFor(live,p);
-    if(!x){setTag(c,absentToday(p)?'':'si-low','–','noch keine Abgabe');continue}got++;const full=live.total&&x.done>=live.total;if(full)fin++;
-    setTag(c,full?'si-ok':x.done>=live.total*.6?'si-mid':'si-low',full?'fertig':x.done+'/'+live.total,x.done+' von '+live.total+' Stationen')}
-   const d=live.last?new Date(live.last).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'';
-   setLegend('<b>Lerneinheit „'+esc(live.title)+'“</b> · '+got+' Abgaben · '+fin+' fertig'+(d?' · zuletzt '+d:''));}
+  else if(mode==='avg'){const q=quarterTarget();if(!q?.data){for(const c of cells)setTag(c);setLegend('Für diese Klasse gibt es noch keine Seite „Mündliche Mitarbeit“.');return}
+   /* 15.27: Durchschnittsnote der mündlichen Mitarbeit im gewählten Quartal – Zeichen wie bei der Eingabe (++ … −−−), Farbe nach Note */
+   const d=today(),SY=['++','++/+','+','+/o','o','o/−','−','−/−−','−−','−−/−−−','−−−'],sy=v=>SY[Math.max(0,Math.min(10,Math.round((v-1)*2)))];const all=[];
+   for(const c of cells){const p=personOf(cellName(c));if(!p){setTag(c);continue}const st=findIn(q.data.students,p),g=[];for(const t of q.data.tasks||[])if((!t.date||t.date<=d)&&isGrade(st?.grades?.[t.id]))g.push(Number(st.grades[t.id]));
+    if(!g.length){setTag(c);continue}const v=g.reduce((a,b)=>a+b,0)/g.length;all.push(v);setTag(c,v<2.5?'si-ok':v<3.5?'si-mid':v<4.5?'si-low':'si-down',sy(v),'Ø mündliche Mitarbeit '+fmt(v)+' ('+g.length+' Note'+(g.length===1?'':'n')+')')}
+   const avg=all.length?all.reduce((a,b)=>a+b,0)/all.length:0;
+   setLegend('<b>Ø mündliche Mitarbeit</b> · '+esc(q.label||'')+(all.length?' · Klassenschnitt '+sy(avg)+' ('+fmt(avg)+')':' · noch keine Noten'));}
   else if(mode==='trend'){let up=0,down=0;for(const c of cells){const p=personOf(cellName(c));if(!p){setTag(c);continue}const t=trendOf(p);if(!t){setTag(c);continue}
     const better=t.b<t.a;better?up++:down++;setTag(c,better?'si-up':'si-down',(better?'↗ ':'↘ ')+fmt(t.a)+' → '+fmt(t.b),'mündlich: früher Ø '+fmt(t.a)+', letzte 4 Ø '+fmt(t.b))}
    setLegend('<b>Trend mündliche Mitarbeit</b> · letzte 4 Noten gegenüber den früheren im Halbjahr · '+(up||down?'<span style="color:#1f7a45">'+up+' besser</span> · <span style="color:#b42318">'+down+' schlechter</span>':'keine deutliche Veränderung'));}
@@ -6183,7 +6184,6 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
  const origPaint=window.classroomPaintAssessments;
  if(typeof origPaint==='function')window.classroomPaintAssessments=function(){const r=origPaint.apply(this,arguments);paint();return r};
  classroomHooks.add('initGrid','seat-insights: Marken',{after(){setTimeout(paint,0)}});
- addEventListener('storage',e=>{if(e.key==='classroom-lerneinheiten-v1'&&mode==='le')paint()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode)paint()});
  document.getElementById('klassenSelect')?.addEventListener('change',()=>setTimeout(paint,50));
  for(const id of ['classroomLessonSubject','classroomLessonGrade'])document.getElementById(id)?.addEventListener('change',()=>setTimeout(paint,0));
