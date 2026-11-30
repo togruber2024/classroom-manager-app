@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 30.11.2026 · Version 15.41
+Stand: 01.12.2026 · Version 15.42
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1821,3 +1821,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.39: Navigationsmenü: „⋯“ statt Zahnrad; Plus und ⋯ erscheinen am Mac nur in der Zeile unter der Maus (iPad: immer sichtbar)
 15.40: Fenster „… umbenennen/bearbeiten“ neu: gemeinsame Liste, rotes ⊖ rechts (Mac beim Darüberfahren), „⋯“ statt Zahnrad, „＋ … hinzufügen“ direkt im Fenster
 15.41: Übersetzungs-Trainer in Teilen: Text schrittweise übersetzen und abgeben (nächster Teil nach der Abgabe), Zusatzübungen je Teil (Vokabeln, Satzanschluss, i-Deklination, Formen, Lückensatz); Übersetzungstexte auch über Backup › Datei auswählen laden
+15.42: Backup › Wiederherstellen: kürzere Beschreibung bei „Datei auswählen …“, Menü schmaler
