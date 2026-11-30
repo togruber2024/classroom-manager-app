@@ -1044,3 +1044,30 @@ html body :is(.room-rename-button,.mode-edit-btn,.plan-col-pair button,.plan-qui
 html body .page-print-button>svg:not(#_):not(#__),html body .spi-btn>svg.spi-pr:not(#_):not(#__){width:22px!important;height:22px!important;stroke-width:1.8!important}
 html body .room-rename-button>svg *:not(#_){stroke-width:2!important}
 html body #randomGroupsButton svg [stroke=currentColor]:not(#_){stroke-width:1.8!important}
+
+/* 15.33: Navigationsmenü – Aufbau mit Zeilenüberschriften, flache graue Leisten, Auswahl dunkelblau; Plus und Zahnrad rechts */
+.compact-navigation-flyout .compact-navigation-row:not(#_){gap:0;margin:0;padding:6px 10px;align-items:center;flex-wrap:wrap;background:#fafbfc;border:1px solid #e9ecf1;border-top:0}
+.compact-navigation-flyout .compact-navigation-row.cn-r1:not(#_){border-top:1px solid #e9ecf1;border-radius:12px 12px 0 0}
+.compact-navigation-flyout .compact-navigation-row.cn-rl:not(#_){border-radius:0 0 12px 12px}
+.compact-navigation-flyout .compact-navigation-row.cn-r1.cn-rl:not(#_){border-radius:12px}
+.compact-navigation-flyout .compact-navigation-row::before{content:attr(data-cn-label);order:-2;flex:0 0 84px;align-self:center;font-size:12.5px;font-weight:600;color:#8a93a3;line-height:1}
+.compact-navigation-flyout .compact-navigation-row::after{content:"";order:50;flex:1 1 0;min-width:8px}
+.compact-navigation-flyout .compact-navigation-row>nav:not(#_){gap:2px;padding:3px 1px;margin:2px 0;border-radius:0;background:#eceef2}
+.compact-navigation-flyout .compact-navigation-row>nav.cn-n1:not(#_){padding-left:3px;border-top-left-radius:10px;border-bottom-left-radius:10px}
+.compact-navigation-flyout .compact-navigation-row>nav.cn-nl:not(#_){padding-right:3px;border-top-right-radius:10px;border-bottom-right-radius:10px}
+.compact-navigation-flyout .compact-navigation-row>nav button:not(#_):not(#__){font-size:14px;font-weight:500;line-height:1.25;padding:5px 14px;min-height:0;border:0;border-radius:7px;background:transparent;color:#4a5262;box-shadow:none}
+.compact-navigation-flyout .compact-navigation-row>nav button:not(#_):not(#__):hover{background:#e2e5eb}
+.compact-navigation-flyout .compact-navigation-row>nav button[aria-selected=true]:not(#_):not(#__){background:#2f5f9b;color:#fff;font-weight:600;box-shadow:0 1px 2px #2f5f9b55}
+.compact-navigation-flyout .compact-navigation-row>:is(.add-subject-button,.nav-add-wrap):not(#_){order:60;margin-left:4px}
+.compact-navigation-flyout .compact-navigation-row>.rename-row-button:not(#_){order:99;margin-left:4px}
+.compact-navigation-flyout .compact-navigation-row .add-subject-button:not(#_):not(#__){width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important;border:0!important;border-radius:8px;background:transparent;color:#2f5f9b;box-shadow:none}
+.compact-navigation-flyout .compact-navigation-row .add-subject-button:not(#_):not(#__):hover,.compact-navigation-flyout .compact-navigation-row>.rename-row-button:not(#_):not(#__):hover{background:#eceef2}
+.compact-navigation-flyout .compact-navigation-row>.rename-row-button:not(#_):not(#__){width:30px;height:30px;min-width:30px;min-height:30px;flex:0 0 30px;border:0;border-radius:8px;background:transparent;color:#8a93a3;box-shadow:none}
+/* 15.33: iPhone – Überschrift über der Leiste, Leisten über die ganze Breite, ohne Zeilenkasten */
+@media (max-width:540px) and (orientation:portrait),(max-height:500px) and (pointer:coarse) and (orientation:landscape){
+.compact-navigation-flyout .compact-navigation-row:not(#_):not(#__){flex-wrap:wrap;padding:0;margin:0 0 14px;background:none;border:0;border-radius:0}
+.compact-navigation-flyout .compact-navigation-row::before{flex:0 0 100%;margin:0 4px 6px;font-size:12.5px;font-weight:650;letter-spacing:.03em;text-transform:uppercase}
+.compact-navigation-flyout .compact-navigation-row::after{display:none}
+.compact-navigation-flyout .compact-navigation-row>nav:not(#_):not(#__){flex:1 1 100%;margin:0;padding:3px;border-radius:12px}
+.compact-navigation-flyout .compact-navigation-row>nav button:not(#_):not(#__):not(#___){font-size:15.5px;padding:9px 14px;border-radius:9px}
+}

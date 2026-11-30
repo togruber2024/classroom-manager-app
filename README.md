@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 30.11.2026 · Version 15.32
+Stand: 30.11.2026 · Version 15.33
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1812,3 +1812,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.30: Rückgängig: Verlauf (↶ gedrückt halten) springt mehrere Schritte zurück; Schritte brauchen viel weniger Speicher, Seitenwechsel zählen nicht mehr
 15.31: Excel-Backup: Reiter nach Jahrgang sortiert (Oberstufenkurse wie EK1e28 ans Ende); gleiche Klasse in mehreren Fächern mit Fachkürzel, z. B. 8d (Ek)
 15.32: Excel-Backup: nur noch die Namensspalte ist fixiert – Kopfzeilen scrollen einheitlich mit
+15.33: Neues Navigationsmenü: Zeilen mit Überschrift (Fach, Klasse, Halbjahr, Quartal, Seite), flache graue Leisten, Auswahl dunkelblau, Plus und Zahnrad rechts – auch am iPhone
