@@ -539,8 +539,7 @@ body[data-module=sitzplan] .student-search{grid-template-columns:max-content min
 .classroom-name-suggestions[hidden]{display:none}
 .classroom-name-suggestions button{display:block;width:100%;border:0;border-radius:5px;background:white;color:#24334b;font:inherit;font-size:15px;text-align:left;padding:7px 9px;cursor:pointer}
 .classroom-name-suggestions button:hover,.classroom-name-suggestions button[aria-selected=true]{background:#e7edf6}
-body[data-module=noten] .test-mean-slider input[type=range][style*="position:1"]{background:#32649f}
-body[data-module=noten] .test-mean-slider input[type=range][style*="position:2"]{background:#7bc43b}.previous-quarter-table{overflow:auto;margin-bottom:12px}.previous-quarter-table table{min-width:600px}.previous-quarter-table input,.previous-quarter-table select{pointer-events:none}.previous-quarter-table span{display:inline-block}
+.previous-quarter-table{overflow:auto;margin-bottom:12px}.previous-quarter-table table{min-width:600px}.previous-quarter-table input,.previous-quarter-table select{pointer-events:none}.previous-quarter-table span{display:inline-block}
 body[data-module=noten] .previous-quarter-table table{table-layout:fixed!important;min-width:0!important;max-width:none!important;background:#fff}
 body[data-module=noten] .previous-quarter-table table th,body[data-module=noten] .previous-quarter-table table td{width:auto!important;min-width:0!important;max-width:none!important;padding:10px 8px!important;height:auto!important;box-sizing:border-box}
 body[data-module=noten] .previous-quarter-table table thead{background:#f5f7fc}
