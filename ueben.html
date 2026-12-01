@@ -54,14 +54,73 @@ table.gt td small{display:block;color:var(--ok);font-weight:600}
  try{const h=decodeURIComponent((location.hash||window.CM_EMBED_HASH||'').replace(/^#/,''));if(!h)throw new Error('Kein Inhalt im Link. Bitte den QR-Code noch einmal scannen.');
   let bytes;if(h.startsWith('z1.')){if(typeof DecompressionStream!=='function')throw new Error('Bitte Safari aktualisieren.');bytes=new Uint8Array(await new Response(new Blob([b64(h.slice(3))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
   else if(h.startsWith('j1.'))bytes=b64(h.slice(3));else throw new Error('Der Link ist unvollständig. Bitte den QR-Code noch einmal scannen.');
-  P=JSON.parse(new TextDecoder().decode(bytes));if(!(P.k==='v'&&Array.isArray(P.w)&&P.w.length)&&!(P.k==='g'&&Array.isArray(P.q)&&P.q.length))throw new Error('Der Link ist beschädigt.')}
+  P=JSON.parse(new TextDecoder().decode(bytes));if(!((P.k==='v'||P.k==='z')&&Array.isArray(P.w)&&P.w.length)&&!(P.k==='g'&&Array.isArray(P.q)&&P.q.length))throw new Error('Der Link ist beschädigt.')}
  catch(e){fail(e.message||String(e));return}
  document.title=(P.t||'Üben');
  let SOL=false;
- const KEY='cm-ueben-'+(P.t||'')+'-'+(P.k==='v'?P.w.length:P.q.length);window.cmStateKeys=[KEY];/* 12.83 */
+ const KEY='cm-ueben-'+(P.t||'')+'-'+(P.k!=='g'?P.w.length:P.q.length);window.cmStateKeys=[KEY];/* 12.83 */
  const ls={get:()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}},set:v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}}};
  const plain=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/j/g,'i');
  const head=sub=>'<h1>'+esc(P.t||'Üben')+'</h1><div class="muted">'+esc(sub)+(P.c?' · '+esc(P.c):'')+''+(P.u?' · üben so oft du willst – gewertet wird '+(P.k==='v'?'die Abfrage':'jede Aufgabe')+' beim ersten Versuch':' · ohne Note – so oft du willst')+'</div>';
+ /* ---------- 15.63: Vokabelzettel (Lerneinheit): Angaben + Bedeutungen ausfüllen, Karteikarten, Abfrage, Test (Selbstcheck) ---------- */
+ if(P.k==='z'){
+  const W=P.w;/* [Latein, Angaben (Lösung), Bedeutungen (Ebenen mit |), Typ n/a/v/x, erwartete Angaben (Alternativen mit /)] */
+  let S=ls.get();if(!S||!Array.isArray(S.zk)||S.zk.length!==W.length)S={zk:W.map(()=>0),known:W.map(()=>0),tab:'zettel',dir:'ld',test:null};
+  const save=()=>ls.set(S),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const okDe=window.cmVocabOk,deS=s=>String(s||'').replace(/\s*\|\s*/g,'; '),deShow=s=>String(s||'').replace(/\s*\|\s*/g,' · ');
+  const lev=w=>String(w[2]||'').split('|').map(x=>x.trim()).filter(Boolean);
+  const toks=s=>plain(s).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
+  const angOk=(inp,w)=>{if(w[3]==='x')return true;const U=toks(inp);if(!U.length)return false;return String(w[4]||w[1]).split('/').some(alt=>{const E=toks(alt);const g=E.find(x=>/^[mfn]$/.test(x));if(g&&U.some(u=>/^[mfn]$/.test(u)&&u!==g))return false;return E.every(e=>U.some(u=>u===e||(u.length>=2&&!/^[mfn]$/.test(e)&&e.length>u.length&&e.endsWith(u))))})};
+  const meanOk=(inp,w)=>{const P2=String(inp||'').split(/[,;\/]| und | oder /).map(x=>x.trim()).filter(Boolean);if(!P2.length)return false;return lev(w).every(L=>P2.some(p=>okDe(p,L)))};
+  const ASK={n:'Genitiv Sg. und Genus',a:'f- und n-Form',v:'1. Ps. Sg. Präsens und Perfekt'};
+  const PH={n:'z. B. hōrae f.',a:'z. B. magna, magnum',v:'z. B. vocō, vocāvī'};
+  const off='autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
+  let queue=[],cur=-1,chk=null,shown=false,kq=[],kc=-1;
+  const zNext=()=>{queue=queue.filter(i=>!S.zk[i]);if(!queue.length)queue=shuffle(W.map((_,i)=>i).filter(i=>!S.zk[i]));cur=queue.shift()??-1;chk=null};
+  const kNext=()=>{kq=kq.filter(i=>!S.known[i]);if(!kq.length)kq=shuffle(W.map((_,i)=>i).filter(i=>!S.known[i]));kc=kq.shift()??-1;shown=SOL};
+  const tabs=()=>'<div class="tabs">'+[['zettel','1 Vokabelzettel'],['karten','2 Karteikarten'],['abfrage','3 Abfrage'],['test','4 Test'],['liste','Liste']].map(([k,l])=>'<button data-t="'+k+'" class="'+(S.tab===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  const bar=(n,all,l)=>'<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 18px"><div class="bar"><i style="width:'+(100*n/all)+'%"></i></div><span class="muted">'+n+' von '+all+' '+l+'</span></div>';
+  const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</span>':'')+' – '+esc(deShow(w[2]));
+  function render(){let h='<h1>'+esc(P.t||'Vokabelzettel')+'</h1><div class="muted">'+W.length+' Wörter'+(P.c?' · '+esc(P.c):'')+' · ohne Note – so oft du willst</div>'+(P.i?'<div class="card" style="margin-top:12px">'+esc(P.i).replace(/\n/g,'<br>')+'</div>':'')+tabs();
+   if(S.tab==='zettel'){const n=S.zk.filter(Boolean).length;h+=bar(n,W.length,'richtig ausgefüllt');
+    if(n===W.length)h+='<div class="card done"><div class="big">🎉</div><h2>Zettel komplett!</h2><p class="muted">Weiter mit den Karteikarten.</p><div class="row" style="justify-content:center"><button class="pri" data-t="karten">Zu den Karteikarten</button><button class="sec" data-zreset>Zettel von vorn</button></div></div>';
+    else{if(cur<0||(S.zk[cur]&&chk==null))zNext();const w=W[cur],L=lev(w).length,ok=chk;
+     h+='<div class="card ask"><div class="lat">'+esc(w[0])+'</div>'+(w[3]==='x'&&w[1]?'<div class="muted">'+esc(w[1])+'</div>':'')
+      +(w[3]!=='x'?'<div class="row"><div style="flex:1"><div class="muted" style="font-size:.9rem">'+ASK[w[3]]+'</div><input class="in'+(ok?(ok.a?' ok':' no'):'')+'" id="za" '+off+' placeholder="'+PH[w[3]]+'"></div></div>':'')
+      +'<div class="row"><div style="flex:1"><div class="muted" style="font-size:.9rem">'+(L>1?'Bedeutungen – '+L+' Bedeutungsebenen, zu jeder mindestens eine (mit Komma trennen)':'Bedeutung(en), mit Komma trennen')+'</div><input class="in'+(ok?(ok.m?' ok':' no'):'')+'" id="zm" '+off+' placeholder="deutsche Bedeutung"></div></div>'
+      +(ok||SOL?'<div class="sol">Lösung: '+sol(w)+'</div>':'')+(ok?(ok.a&&ok.m?'<div class="fb ok">✓ Richtig!</div>':'<div class="fb no">Noch nicht ganz – das Wort kommt später noch einmal.</div>'):'')
+      +'<div class="row"><span class="sp"></span>'+(ok?'<button class="pri" data-znext>Weiter</button>':'<button class="sec" data-zskip>Weiß ich nicht</button><button class="pri" data-zchk>Prüfen</button>')+'</div></div>'}}
+   else if(S.tab==='karten'){const n=S.known.filter(Boolean).length;h+=bar(n,W.length,'sicher');
+    if(n===W.length)h+='<div class="card done"><div class="big">🎉</div><h2>Alle Karten sicher!</h2><div class="row" style="justify-content:center"><button class="pri" data-t="test">Zum Test</button><button class="sec" data-kreset>Karten von vorn</button></div></div>';
+    else{if(kc<0||S.known[kc])kNext();const w=W[kc],dl=S.dir==='dl';h+='<div class="card flash" data-flip><div class="lat">'+esc(dl?deShow(w[2]):w[0])+'</div>'+(shown?'<div class="de">'+(dl?esc(w[0])+(w[1]?' <span class="muted">'+esc(w[1])+'</span>':''):esc(w[1]?w[1]+' – ':'')+esc(deShow(w[2])))+'</div>':'<div class="tap">Antippen zum Umdrehen</div>')+'</div>'
+     +(shown?'<div class="row"><button class="nob" data-k="0">✗ Noch nicht</button><button class="okb" data-k="1">✓ Gewusst</button></div>':'')+'<div class="row"><div class="seg"><button data-dir="ld" class="'+(!dl?'on':'')+'">Latein → Deutsch</button><button data-dir="dl" class="'+(dl?'on':'')+'">Deutsch → Latein</button></div><span class="sp"></span><button class="lnk" data-kreset>Von vorn</button></div>'}}
+   else if(S.tab==='abfrage'){if(kc<0)kNext();const w=W[kc]||W[0];h+='<div class="card ask"><div class="muted" style="font-size:.9rem">Was bedeutet …</div><div class="lat">'+esc(w[0])+'</div><div class="row"><input class="in'+(chk===true?' ok':chk===false?' no':'')+'" id="ans" '+off+' placeholder="Bedeutung"></div>'+(chk===false||SOL?'<div class="sol">Lösung: '+esc(deShow(w[2]))+'</div>':'')+(chk===true?'<div class="fb ok">✓ Richtig!</div>':chk===false?'<div class="fb no">Nicht ganz.</div>':'')+'<div class="row"><span class="sp"></span>'+(chk==null?'<button class="pri" data-achk>Prüfen</button>':'<button class="pri" data-anext>Weiter</button>')+'</div></div>'}
+   else if(S.tab==='test'){const T=S.test;
+    if(!T)h+='<div class="card"><h2 style="margin-top:0">Test – Selbstcheck</h2><p>20 zufällige Wörter wie in der Klassenarbeit: Angaben und Bedeutung(en). Für jedes Feld gibt es einen Punkt. Das Ergebnis siehst nur du.</p><div class="row"><span class="sp"></span><button class="pri" data-tnew>Test starten</button></div></div>';
+    else{const done=T.r!=null;let pts=0,max=0;
+     h+='<div class="card">'+(done?'':'<p class="muted" style="margin-top:0">Fülle alles aus und tippe dann auf „Auswerten“.</p>')+T.i.map((wi,n)=>{const w=W[wi],a=T.a[n]||{},r=done?T.r[n]:null;if(w[3]!=='x'){max++;if(r?.a)pts++}max++;if(r?.m)pts++;
+       return '<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="gf" style="font-size:1.25rem;margin:0 0 6px">'+(n+1)+'. '+esc(w[0])+'</div><div class="row" style="margin-top:0">'+(w[3]!=='x'?'<input class="in'+(r?(r.a?' ok':' no'):'')+'" data-ta="'+n+'" '+off+' placeholder="'+ASK[w[3]]+'" value="'+esc(a.a||'')+'"'+(done?' disabled':'')+' style="flex:1;min-width:180px">':'')+'<input class="in'+(r?(r.m?' ok':' no'):'')+'" data-tm="'+n+'" '+off+' placeholder="Bedeutung(en)" value="'+esc(a.m||'')+'"'+(done?' disabled':'')+' style="flex:1;min-width:180px"></div>'+(done&&!(r.a&&r.m)?'<div class="sol">'+sol(w)+'</div>':'')+'</div>'}).join('')
+      +'<div class="row"><span class="sp"></span>'+(done?'<b style="font-size:1.2rem">'+pts+' von '+max+' Punkten ('+Math.round(100*pts/max)+' %)</b><button class="pri" data-tnew>Neuer Test</button>':'<button class="pri" data-teval>Auswerten</button>')+'</div></div>'}}
+   else h+='<div class="card"><table class="gt" style="width:100%">'+W.map((x,i)=>'<tr><td><b>'+esc(x[0])+'</b></td><td class="muted">'+esc(x[1]||'')+'</td><td>'+esc(deShow(x[2]))+'</td><td style="text-align:center">'+(S.zk[i]?'✓':'')+'</td></tr>').join('')+'</table></div>';
+   app.innerHTML=h;const f=document.getElementById('za')||document.getElementById('zm')||document.getElementById('ans');if(f&&chk==null)f.focus()}
+  app.addEventListener('input',e=>{const t=e.target;if(!S.test||S.test.r)return;if(t.dataset.ta!=null){(S.test.a[+t.dataset.ta]??={}).a=t.value;save()}if(t.dataset.tm!=null){(S.test.a[+t.dataset.tm]??={}).m=t.value;save()}});
+  app.addEventListener('click',e=>{const t=e.target.closest('button,[data-flip]');if(!t)return;
+   if(t.dataset.t){S.tab=t.dataset.t;chk=null;save();render();scrollTo(0,0);return}
+   if(t.dataset.dir){S.dir=t.dataset.dir;shown=SOL;save();render();return}
+   if(t.hasAttribute('data-flip')){shown=!shown;render();return}
+   if(t.dataset.k!=null){if(t.dataset.k==='1')S.known[kc]=1;else kq.splice(Math.min(kq.length,3),0,kc);save();kNext();render();return}
+   if(t.hasAttribute('data-zchk')||t.hasAttribute('data-zskip')){const w=W[cur],va=document.getElementById('za')?.value||'',vm=document.getElementById('zm').value,skip=t.hasAttribute('data-zskip');chk={a:!skip&&angOk(va,w),m:!skip&&meanOk(vm,w)};if(chk.a&&chk.m)S.zk[cur]=1;else queue.splice(Math.min(queue.length,4),0,cur);save();render();const A=document.getElementById('za'),M=document.getElementById('zm');if(A)A.value=va;if(M)M.value=vm;return}
+   if(t.hasAttribute('data-znext')){zNext();render();return}
+   if(t.hasAttribute('data-zreset')){S.zk=W.map(()=>0);queue=[];cur=-1;save();render();return}
+   if(t.hasAttribute('data-kreset')){S.known=W.map(()=>0);kq=[];kc=-1;save();render();return}
+   if(t.hasAttribute('data-achk')){const v=document.getElementById('ans').value;chk=okDe(v,deS(W[kc][2]));render();document.getElementById('ans').value=v;return}
+   if(t.hasAttribute('data-anext')){chk=null;kc=Math.floor(Math.random()*W.length);render();return}
+   if(t.hasAttribute('data-tnew')){S.test={i:shuffle(W.map((_,i)=>i)).slice(0,Math.min(20,W.length)),a:[],r:null};save();render();scrollTo(0,0);return}
+   if(t.hasAttribute('data-teval')){const T=S.test;T.r=T.i.map((wi,n)=>({a:angOk(T.a[n]?.a,W[wi]),m:meanOk(T.a[n]?.m,W[wi])}));save();render();return}});
+  app.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='za'){e.preventDefault();document.getElementById('zm')?.focus();return}if(e.target.id==='zm'||e.target.id==='ans'){e.preventDefault();(app.querySelector('[data-zchk],[data-achk]')||app.querySelector('[data-znext],[data-anext]'))?.click()}});
+  window.cmPreviewSolutions=on=>{SOL=!!on;shown=SOL;render()};
+  window.cmSolutionSheet=on=>cmPdf.solutions(on,()=>[{t:'h2',s:P.t||'Vokabelzettel'},{t:'table',w:[.28,.3,.42],head:['Latein','Angaben','Deutsch'],rows:W.map(x=>[x[0],x[1]||'',deShow(x[2])])}]);
+  render();return}
  /* ---------- Vokabeln ---------- */
  if(P.k==='v'){
   const W=P.w;let S=ls.get();if(!S||!Array.isArray(S.known)||S.known.length!==W.length)S={known:W.map(()=>0),first:W.map(()=>null),tab:'karten',dir:'ld'};
