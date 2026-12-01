@@ -1117,3 +1117,9 @@ select:not([multiple]):not([size]):not(#_)::-ms-expand{display:none}
 #renameRowDialog .rename-row-field>.subject-settings-gear:not(#_):not(#__):not(#___):hover{background-color:#eceef2!important}
 #renameRowDialog .rename-row-field:not(#_):not(#__):not(#___){padding-left:14px}
 #renameRowDialog .rn-add{display:block;width:100%;text-align:left;padding:9px 12px;border:1px dashed #cfd6e0;border-radius:10px;background:transparent;color:#2f5f9b;font:inherit;font-size:15px;margin:0 0 6px;cursor:pointer}#renameRowDialog .rn-add:hover{background:#f5f7fb;border-color:#b9c3d1}
+/* 15.46: „HA“-Schild bei der 3. und 5. fehlenden Hausaufgabe – Klick öffnet den Elternbrief */
+body[data-module=sitzplan] .room-grid .cell:has(.cs-ha){position:relative;overflow:visible!important}
+body[data-module=sitzplan] .room-grid .cell .cs-ha{position:absolute;left:-9px;top:-11px;z-index:3;display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 7px 0 5px;margin:0;border:0;border-radius:999px;background:#c52f2f;color:#fff;font:700 11.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.02em;box-shadow:0 1px 3px #0003,0 0 0 2px #fff;cursor:pointer;white-space:nowrap;min-width:0;min-height:0}
+body[data-module=sitzplan] .room-grid .cell .cs-ha svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body[data-module=sitzplan] .room-grid .cell .cs-ha:hover{background:#a92424}
+html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell .cs-ha,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell .cs-ha{display:none!important}

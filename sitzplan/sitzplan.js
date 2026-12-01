@@ -2462,9 +2462,16 @@ const MM_LAST_KEY='classroom-mm-last-v1',MM_MIN=3,MM_WAIT=2*3600e3;
 function mmLastRead(){try{return JSON.parse(localStorage.getItem(MM_LAST_KEY)||'{}')||{}}catch{return {}}}
 function mmLastMark(key){const all=mmLastRead();all[key]=Date.now();try{localStorage.setItem(MM_LAST_KEY,JSON.stringify(all))}catch{}}
 function mmKey(){const g=classroomCurrentGroup();return (g?.id||'')+'|'+lessonSubject.value+'|'+lessonGrade.value}
+const CS_HA_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>';
+function csHaBadge(cell,person,n){const b=document.createElement('button');b.type='button';b.className='cs-ha';b.innerHTML=CS_HA_ICON+'<span>HA '+n+'.</span>';b.title=n+'. fehlende Hausaufgabe – Elternbrief öffnen';b.setAttribute('aria-label',person.name+': '+n+'. fehlende Hausaufgabe – Elternbrief öffnen');
+ for(const t of ['pointerdown','mousedown','touchstart','dblclick'])b.addEventListener(t,e=>e.stopPropagation(),{passive:true});
+ b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const src=String(lessonSubject.value||''),i=src.indexOf('::'),subject=src.slice(0,i),classId=src.slice(i+2);let ok=false;
+  try{const W=parent.document.getElementById('view-noten')?.contentWindow;ok=!!W?.classroomParentLetter?.(subject,classId,person.name,'ha')}catch(err){console.warn(err)}
+  if(!ok)(window.classroomAlert||alert)('Für '+person.name+' wurde kein Elternbrief gefunden. Bitte in „Noten“ › Hausaufgaben prüfen.')});
+ cell.append(b)}
 function classroomPaintParticipation(group){
  const cells=[...document.querySelectorAll('.room-grid .cell')];
- for(const cell of cells){cell.classList.remove('classroom-seat-mm-low','classroom-seat-material-missing');cell.removeAttribute('data-mm-count');cell.removeAttribute('data-material');cell.style.removeProperty('--hw-w')}
+ for(const cell of cells){cell.classList.remove('classroom-seat-mm-low','classroom-seat-material-missing');cell.removeAttribute('data-mm-count');cell.removeAttribute('data-material');cell.style.removeProperty('--hw-w');cell.querySelector('.cs-ha')?.remove()}
  if(!group)return;
  // Gezählt wird über das ganze Halbjahr: im 2. (4.) Quartal zählt das 1. (3.) mit; mit dem neuen Halbjahr beginnt es bei 0.
  const targets=lessonSource()?.targets||[],today=classroomDate.value;
@@ -2485,7 +2492,7 @@ function classroomPaintParticipation(group){
   if(!person)continue;
   const note=t=>{cell.title+=' · '+t;cell.setAttribute('aria-label',(cell.getAttribute('aria-label')||person.name)+' – '+t)};
   if(showMm&&counts.get(person.id)<MM_MIN){const n=counts.get(person.id);cell.classList.add('classroom-seat-mm-low');cell.dataset.mmCount=n+'/'+MM_MIN;note('erst '+n+' von '+MM_MIN+' mündlichen Noten im Halbjahr')}
-  if(cell.classList.contains('classroom-seat-homework-missing')){const n=missed(homePages,person);if(n>=3){cell.style.setProperty('--hw-w',Math.min(6,n+1)+'px');note(n+'. fehlende Hausaufgabe im Halbjahr')}}
+  if(cell.classList.contains('classroom-seat-homework-missing')){const n=missed(homePages,person);if(n>=3){cell.style.setProperty('--hw-w',Math.min(6,n+1)+'px');note(n+'. fehlende Hausaufgabe im Halbjahr');/* 15.46: bei der 3. und 5. fehlenden HA auffälliges „HA“-Schild – Klick öffnet den passenden Elternbrief */if(n===3||n===5)csHaBadge(cell,person,n)}}
   if(matRef&&missingToday(matRef,person)&&!group.attendance?.[today]?.[person.id]){const n=missed(matPages,person);cell.classList.add('classroom-seat-material-missing');cell.dataset.material=n>=3?String(n):'M';note('Material fehlt'+(n>=3?' ('+n+'. Mal im Halbjahr)':''))}
  }
 }
@@ -2619,7 +2626,7 @@ function classroomSeatAssignmentButton(){
 }
 new MutationObserver(classroomSeatAssignmentButton).observe(document.getElementById('roomGrid'),{childList:true,subtree:true});classroomSeatAssignmentButton();
 document.addEventListener('pointerdown',event=>{
- const cell=event.target.closest('.room-grid .cell');if(!cell||document.getElementById('classroomEditRoom')?.checked||event.button!==0)return;
+ /* 15.46: „HA“-Schild ist ein eigener Knopf */if(event.target.closest?.('.cs-ha'))return;const cell=event.target.closest('.room-grid .cell');if(!cell||document.getElementById('classroomEditRoom')?.checked||event.button!==0)return;
  /* 8.54: Im Bewertungsmodus darf ein zweiter Finger (Zoomen) nie das Tisch-Werkzeug auslösen – sonst würden Schüler zu freien Tischen. */
  if(event.isPrimary===false){event.stopImmediatePropagation();return}
  // In lesson mode an empty field must not start the table painting tool.
