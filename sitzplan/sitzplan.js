@@ -6280,7 +6280,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 (()=>{
  const norm=n=>String(n||'').trim().toLowerCase(),TOK=new Set(['','X','PULT']);
  const GL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="14" r="3.6"/><circle cx="17.5" cy="14" r="3.6"/><path d="M10.1 13.4c1.2-.9 2.6-.9 3.8 0M2.9 13 4.6 7.6c.3-.9 1-1.4 1.9-1.4M21.1 13l-1.7-5.4c-.3-.9-1-1.4-1.9-1.4"/></svg>';
- const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
+ /* 15.56: Anker = fester Platz (Pille am Platz und im Menü) */const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M8 11h8M5 14a7 6 0 0 0 14 0"/></svg>';
  const PROF='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c.6-2 2.1-3 4-3s3.4 1 4 3"/></svg>';
 const TABU='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6M21.5 19c-.6-3-2.8-4.6-5.5-4.6"/><circle cx="12" cy="16.5" r="4"/><path d="m9.2 13.7 5.6 5.6"/></svg>';
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -6292,7 +6292,11 @@ const TABU='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r=
 .room-grid .cell .gl-pill{position:absolute;right:-8px;top:-10px;z-index:3;width:30px;height:21px;box-sizing:border-box;border-radius:999px;background:#fff;border:1.5px solid #2f5f9b;color:#2f5f9b;display:grid;place-items:center;box-shadow:0 1px 3px #0002;pointer-events:none}
 .room-grid .cell .gl-pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .room-grid .cell:has(.gl-pill){position:relative;overflow:visible!important}
-html.classroom-beamer .room-grid .cell .gl-pill{display:none!important}
+.room-grid .cell .an-pill{position:absolute;right:-8px;top:-10px;z-index:3;width:24px;height:21px;box-sizing:border-box;border-radius:999px;background:#fff;border:1.5px solid #2f5f9b;color:#2f5f9b;display:grid;place-items:center;box-shadow:0 1px 3px #0002;pointer-events:none}
+.room-grid .cell .an-pill.an-gl{right:26px}
+.room-grid .cell .an-pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.room-grid .cell:has(.an-pill){position:relative;overflow:visible!important}
+html.classroom-beamer .room-grid .cell :is(.gl-pill,.an-pill){display:none!important}
 html.tb-picking .room-grid .cell{cursor:crosshair}
 .room-grid .cell.tb-src{outline:3px solid #2f5f9b;outline-offset:2px}
 .cx-menu{position:fixed;z-index:9000;min-width:240px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;border:1px solid #dce3ef;border-radius:14px;box-shadow:0 12px 32px #1d2b4030;padding:6px;font:15px/1.3 system-ui,-apple-system,sans-serif;color:#243247}
@@ -6306,9 +6310,12 @@ html.tb-picking .room-grid .cell{cursor:crosshair}
 .cx-menu .cx-sep{height:1px;background:#eef2f7;margin:4px 6px}`;document.head.append(st);
 
  /* Pillen zeichnen */
- function paint(){for(const cell of document.querySelectorAll('.room-grid .cell')){cell.querySelector('.gl-pill')?.remove();const name=gridData[+cell.dataset.row]?.[+cell.dataset.col];if(TOK.has(name||'')||!hasGlasses(name))continue;
-  const p=document.createElement('span');p.className='gl-pill';p.title='Brille – sitzt vorne';p.innerHTML=GL;cell.append(p);cell.title=(cell.title?cell.title+' · ':'')+'Brille'}}
+ function paint(){for(const cell of document.querySelectorAll('.room-grid .cell')){cell.querySelectorAll('.gl-pill,.an-pill').forEach(x=>x.remove());const name=gridData[+cell.dataset.row]?.[+cell.dataset.col];if(TOK.has(name||''))continue;const s=person(name);if(!s)continue;
+  const gl=!!s.brille,an=!!String(s.anker||'').trim();
+  if(an){const p=document.createElement('span');p.className='an-pill'+(gl?' an-gl':'');p.title='Fester Platz '+String(s.anker).trim().toUpperCase();p.innerHTML=PIN;cell.append(p);cell.title=(cell.title?cell.title+' · ':'')+'Fester Platz'}
+  if(gl){const p=document.createElement('span');p.className='gl-pill';p.title='Brille – sitzt vorne';p.innerHTML=GL;cell.append(p);cell.title=(cell.title?cell.title+' · ':'')+'Brille'}}}
  classroomHooks.add('initGrid','brille: Pillen',{after(){paint()}});
+ try{classroomHooks.add('datenSpeichern','brille: Pillen nachziehen',{after(){paint()}})}catch{}
 
  /* Menü */
  let menu=null,openedAt=0;

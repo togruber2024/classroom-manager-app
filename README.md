@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 01.12.2026 · Version 15.55
+Stand: 01.12.2026 · Version 15.56
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1835,3 +1835,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.53: Elternbrief: Kopierknöpfe sofort sichtbar, blauer Knopf kopiert nur den IServ-Link
 15.54: „Heute“ › Zurückgeben: Knopf „Erledigt“, Freigeben zählt automatisch; Ergebnis-Fenster mit ✕ und Esc; ✕-Knöpfe einheitlich (allein rund, in Knopfreihen eckig)
 15.55: Backup-Knopf zeigt nach „Jetzt sichern“ und nach der automatischen Sicherung kurz „Gesichert ✓“
+15.56: Sitzplan: Anker-Pille für feste Plätze (auch im Rechtsklick-Menü)
