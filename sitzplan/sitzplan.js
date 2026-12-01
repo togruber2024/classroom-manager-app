@@ -6393,3 +6393,21 @@ html.tb-picking .room-grid .cell{cursor:crosshair}
  const go=document.getElementById('classroomStartButton');if(go)go.onclick=window.generiereSitzplan;
 })();
 ;
+
+/* ==== arrow-nav.js ==== */
+/* 15.62: Pfeiltasten ← → lösen überall die sichtbaren Vor-/Zurück-Knöpfe aus (Tage, Stunden, Termine, Personen, Monate …).
+   Gesucht wird im obersten offenen Fenster, sonst auf der Seite; nicht in Eingabefeldern und nicht, wenn ein Fenster die Taste schon selbst nutzt. */
+(()=>{
+ if(window.__cmArrowNav)return;window.__cmArrowNav=1;
+ const PREV=/^(vorherige[rs]?|vorige[rs]?|früher)\b/i,NEXT=/^(nächste[rs]?|später)\b/i,SKIP=/nächster platz/i;
+ const vis=el=>!!(el&&el.getClientRects().length&&!el.disabled&&!el.closest('[hidden],[inert]')&&getComputedStyle(el).visibility!=='hidden');
+ const lab=b=>(b.getAttribute('aria-label')||b.title||'').trim();
+ function scope(){const open=[...document.querySelectorAll('dialog[open]')];if(open.length)return open.at(-1);const ov=[...document.querySelectorAll('.vt-relq,.cm-overlay-open')].filter(vis);return ov.at(-1)||document.body}
+ function find(root,re){return [...root.querySelectorAll('button,[role=button],a[aria-label]')].find(b=>{const l=lab(b);return l&&re.test(l)&&!SKIP.test(l)&&vis(b)})}
+ addEventListener('keydown',e=>{
+  if(e.defaultPrevented||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.closest?.('[role=slider],[role=tablist],[role=radiogroup],[role=menu]')))return;
+  const root=scope();if(!root)return;const b=find(root,e.key==='ArrowLeft'?PREV:NEXT);if(!b)return;
+  e.preventDefault();b.click()});
+})();
+;

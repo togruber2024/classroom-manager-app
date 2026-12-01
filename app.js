@@ -3284,7 +3284,7 @@ h3.t{font-size:14px;margin:18px 0 8px;color:#2f5f9b}.pw{max-width:380px;margin:1
 (()=>{
  const C=window.classroomHelpContent=[
   // „Neu“: die letzten 10 neuen Funktionen (neueste oben, [Titel, Text, Wo, Version]) – bei jeder Version pflegen.
-  {id:'neu',title:'Neu',cards:true,news:true,items:[['Neu in 15.61','Hinweis zu Stundenbeginn, wenn in dieser Stunde ein iPad-Test geschrieben wird (Test öffnen · Später · ✕)','iPad-Tests','15.61'],['Neu in 15.60','Test-Menü in Noten wie im Unterricht gruppiert; Schalter „Verteilung | Paare | Tabu | Feste Plätze“ so hoch wie der Kopf-Schalter','Allgemein','15.60'],['Neu in 15.59','iPad-Tests mit Schreibdatum (vorbelegt: nächste Stunde); Anzeige in „Heute“ und in den Erinnerungen','iPad-Tests','15.59'],['Neu in 15.58','Nachschreiber in „Abgaben“ farbig mit Datum; gelöschte iPad-Tests werden per Backup auch auf anderen Geräten entfernt; Plus und ⋯ in der Navigation wieder dauerhaft sichtbar','iPad-Tests','15.58'],['Neu in 15.57','„Erledigt“ einheitlich als Haken-Knopf; „Unterschriften fehlen“ lässt sich als erledigt markieren','Erinnerungen','15.57'],['Neu in 15.56','Sitzplan: Anker-Pille für feste Plätze (auch im Rechtsklick-Menü)','Sitzplan','15.56'],['Neu in 15.55','Backup-Knopf zeigt nach „Jetzt sichern“ und nach der automatischen Sicherung kurz „Gesichert ✓“','Backup','15.55'],['Neu in 15.54','„Heute“ › Zurückgeben: Knopf „Erledigt“, Freigeben zählt automatisch; Ergebnis-Fenster mit ✕ und Esc; ✕-Knöpfe einheitlich (allein rund, in Knopfreihen eckig)','Heute','15.54'],['Neu in 15.53','Elternbrief: Kopierknöpfe sofort sichtbar, blauer Knopf kopiert nur den IServ-Link','Elternbriefe','15.53'],['Neu in 15.52','Sitzplan: HA-Schild über dem Rahmen, Noten-Pille darunter; IServ-Kopierknöpfe zuverlässig in der Chrome-Web-App','Sitzplan','15.52']]},
+  {id:'neu',title:'Neu',cards:true,news:true,items:[['Neu in 15.62','Pfeiltasten ← → blättern überall, wo es Vor-/Zurück-Knöpfe gibt (Tage, Stunden, Termine …)','Allgemein','15.62'],['Neu in 15.61','Hinweis zu Stundenbeginn, wenn in dieser Stunde ein iPad-Test geschrieben wird (Test öffnen · Später · ✕)','iPad-Tests','15.61'],['Neu in 15.60','Test-Menü in Noten wie im Unterricht gruppiert; Schalter „Verteilung | Paare | Tabu | Feste Plätze“ so hoch wie der Kopf-Schalter','Allgemein','15.60'],['Neu in 15.59','iPad-Tests mit Schreibdatum (vorbelegt: nächste Stunde); Anzeige in „Heute“ und in den Erinnerungen','iPad-Tests','15.59'],['Neu in 15.58','Nachschreiber in „Abgaben“ farbig mit Datum; gelöschte iPad-Tests werden per Backup auch auf anderen Geräten entfernt; Plus und ⋯ in der Navigation wieder dauerhaft sichtbar','iPad-Tests','15.58'],['Neu in 15.57','„Erledigt“ einheitlich als Haken-Knopf; „Unterschriften fehlen“ lässt sich als erledigt markieren','Erinnerungen','15.57'],['Neu in 15.56','Sitzplan: Anker-Pille für feste Plätze (auch im Rechtsklick-Menü)','Sitzplan','15.56'],['Neu in 15.55','Backup-Knopf zeigt nach „Jetzt sichern“ und nach der automatischen Sicherung kurz „Gesichert ✓“','Backup','15.55'],['Neu in 15.54','„Heute“ › Zurückgeben: Knopf „Erledigt“, Freigeben zählt automatisch; Ergebnis-Fenster mit ✕ und Esc; ✕-Knöpfe einheitlich (allein rund, in Knopfreihen eckig)','Heute','15.54'],['Neu in 15.53','Elternbrief: Kopierknöpfe sofort sichtbar, blauer Knopf kopiert nur den IServ-Link','Elternbriefe','15.53']]},
   {id:'start',title:'Erste Schritte',items:[
    ['Alles bleibt auf deinem Gerät','Der Classroom-Manager speichert alle Daten nur im Browser dieses Geräts – ohne Cloud und ohne Konto. Deshalb sind regelmäßige Backups wichtig (siehe „Backup und Datenschutz“).'],
    ['Drei Bereiche','Oben wechselst du zwischen Sitzplan-Manager (Sitzplan, Bewerten in der Stunde, Mitarbeit, Hausaufgaben und Material), Unterrichts-Manager (Reihen, Lektionen, Lerneinheiten für das iPad, Lernkontrollen) und Noten-Manager (Bewertungen, Tests, Klassenarbeiten und Klausuren, Zeugnisnoten). Alle drei nutzen dieselben Klassen und Schülerlisten.'],
@@ -4249,5 +4249,23 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
   else{const L=box.querySelector('.cmpv-list');if(o.solutions){sol.hidden=false;chk.onchange=()=>L.classList.toggle('on',chk.checked)}else L.classList.add('on')}
   box.querySelector('[data-close]').focus();return box};
  window.classroomPreview.close=close;
+})();
+;
+
+/* ==== arrow-nav.js ==== */
+/* 15.62: Pfeiltasten ← → lösen überall die sichtbaren Vor-/Zurück-Knöpfe aus (Tage, Stunden, Termine, Personen, Monate …).
+   Gesucht wird im obersten offenen Fenster, sonst auf der Seite; nicht in Eingabefeldern und nicht, wenn ein Fenster die Taste schon selbst nutzt. */
+(()=>{
+ if(window.__cmArrowNav)return;window.__cmArrowNav=1;
+ const PREV=/^(vorherige[rs]?|vorige[rs]?|früher)\b/i,NEXT=/^(nächste[rs]?|später)\b/i,SKIP=/nächster platz/i;
+ const vis=el=>!!(el&&el.getClientRects().length&&!el.disabled&&!el.closest('[hidden],[inert]')&&getComputedStyle(el).visibility!=='hidden');
+ const lab=b=>(b.getAttribute('aria-label')||b.title||'').trim();
+ function scope(){const open=[...document.querySelectorAll('dialog[open]')];if(open.length)return open.at(-1);const ov=[...document.querySelectorAll('.vt-relq,.cm-overlay-open')].filter(vis);return ov.at(-1)||document.body}
+ function find(root,re){return [...root.querySelectorAll('button,[role=button],a[aria-label]')].find(b=>{const l=lab(b);return l&&re.test(l)&&!SKIP.test(l)&&vis(b)})}
+ addEventListener('keydown',e=>{
+  if(e.defaultPrevented||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.closest?.('[role=slider],[role=tablist],[role=radiogroup],[role=menu]')))return;
+  const root=scope();if(!root)return;const b=find(root,e.key==='ArrowLeft'?PREV:NEXT);if(!b)return;
+  e.preventDefault();b.click()});
 })();
 ;
