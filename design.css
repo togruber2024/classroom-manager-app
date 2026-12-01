@@ -1121,3 +1121,6 @@ body[data-module=sitzplan] .room-grid .cell .cs-ha:hover{background:#a92424}
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell .cs-ha,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell .cs-ha{display:none!important}
 /* 15.52: bei dickem HA-Rahmen die Noten-Pille unten weiter nach außen, damit der Name frei bleibt */
 body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing .si-tag{bottom:calc(-11px - var(--hw-w,3px))}
+/* 15.60: Vierfachschalter „Verteilung | Paare | Tabu | Feste Plätze“ so hoch wie der Kopf-Schalter (40 px, Knöpfe 34 px) */
+body[data-module=sitzplan] .tabs:not(#_){padding:3px!important;min-height:0!important;box-sizing:border-box}
+html body[data-module=sitzplan] .tabs>.tab-btn:not(#_):not(#__){height:34px!important;min-height:34px!important;padding-top:0!important;padding-bottom:0!important;line-height:1}

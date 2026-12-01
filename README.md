@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 01.12.2026 · Version 15.59
+Stand: 01.12.2026 · Version 15.60
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1839,3 +1839,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.57: „Erledigt“ einheitlich als Haken-Knopf; „Unterschriften fehlen“ lässt sich als erledigt markieren
 15.58: Nachschreiber in „Abgaben“ farbig mit Datum; gelöschte iPad-Tests werden per Backup auch auf anderen Geräten entfernt; Plus und ⋯ in der Navigation wieder dauerhaft sichtbar
 15.59: iPad-Tests mit Schreibdatum (vorbelegt: nächste Stunde); Anzeige in „Heute“ und in den Erinnerungen
+15.60: Test-Menü in Noten wie im Unterricht gruppiert; Schalter „Verteilung | Paare | Tabu | Feste Plätze“ so hoch wie der Kopf-Schalter
