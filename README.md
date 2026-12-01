@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 01.12.2026 · Version 15.44
+Stand: 01.12.2026 · Version 15.45
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1824,3 +1824,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.42: Backup › Wiederherstellen: kürzere Beschreibung bei „Datei auswählen …“, Menü schmaler
 15.43: Sitzplan, Ansicht „Ø mündliche Mitarbeit“: in Oberstufenkursen Klassenschnitt und Werte in Notenpunkten
 15.44: Symbolleiste neu gruppiert: Hilfe | Pinnwand · Glocke | Kalender · Stunde jetzt · zuletzt | Datenschutz · Rückgängig | Backup
+15.45: Vokabeltest-PDF: Hinweis „Automatisch ausgewertet, von der Lehrkraft kontrolliert.“
