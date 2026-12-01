@@ -1084,11 +1084,7 @@ select:not([multiple]):not([size]):not(#_)::-ms-expand{display:none}
 .compact-navigation-flyout .compact-navigation-row>.rename-row-button>svg{display:none!important}
 .compact-navigation-flyout .compact-navigation-row>.rename-row-button:not(#_):not(#__):not(#___){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%238a93a3'%3E%3Ccircle cx='5' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='19' cy='12' r='1.8'/%3E%3C/g%3E%3C/svg%3E") center/20px 20px no-repeat!important}
 .compact-navigation-flyout .compact-navigation-row>.rename-row-button:not(#_):not(#__):not(#___):hover{background-color:#eceef2!important}
-/* 15.39: Plus und „⋯“ nur in der Zeile unter der Maus (am Mac); mit Touch (iPad) immer sichtbar */
-@media (hover:hover) and (pointer:fine){
-.compact-navigation-flyout .compact-navigation-row>:is(.add-subject-button,.nav-add-wrap,.rename-row-button){opacity:0;transition:opacity .12s}
-.compact-navigation-flyout .compact-navigation-row:is(:hover,:focus-within)>:is(.add-subject-button,.nav-add-wrap,.rename-row-button){opacity:1}
-}
+/* 15.58: Plus und „⋯“ in der Navigation auch am Mac wieder dauerhaft sichtbar (15.39 zurückgenommen) */
 
 /* 15.40: Fenster „… umbenennen/bearbeiten“ – gemeinsame weiße Liste, rotes ⊖ rechts (Mac: nur beim Darüberfahren), „⋯“ statt Zahnrad, „＋ … hinzufügen“ */
 #renameRowDialog #renameRowFields{gap:0!important;background:#fff;border:1px solid #e3e7ee;border-radius:12px;overflow:hidden;margin-bottom:10px!important}
