@@ -2231,7 +2231,7 @@ const classroomOldDeleteClass=klasseLoeschen;klasseLoeschen=function(){const gro
 // Explain the two modes where the room is shown.
 const classroomRoomHelp=document.querySelector('.room-header')?.nextElementSibling;
 if(classroomRoomHelp?.classList.contains('info-text'))classroomRoomHelp.textContent='Bewertungsmodus: Namen zum Verschieben oder Tauschen ziehen; kurzer Klick öffnet die Bewertung. Sitzplanmodus: Tische setzen oder entfernen; Rechtsklick für das Pult.';
-document.addEventListener('contextmenu',event=>{if(event.target.closest('.room-grid .cell')&&classroomCurrentGroup()&&!document.getElementById('classroomEditRoom').checked){event.preventDefault();event.stopImmediatePropagation()}},true);
+document.addEventListener('contextmenu',event=>{const cell=event.target.closest('.room-grid .cell');if(cell&&classroomCurrentGroup()&&!document.getElementById('classroomEditRoom').checked){event.preventDefault();event.stopImmediatePropagation();/* 15.49: Schüler-Menü (Brille, fester Platz, Profil) */window.classroomSeatMenu?.(cell,event.clientX,event.clientY)}},true);
 
 function classroomMigrateSeatNames(model){
  const links=classroomReadLinks();
@@ -2600,7 +2600,7 @@ let classroomSeatDrag=null;
 function classroomDragCell(event){const element=document.elementFromPoint(event.clientX,event.clientY);return element?.closest('.room-grid .cell')||null}
 function classroomSeatDropValid(cell,state){if(!cell||cell===state.source)return false;const value=gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)];return !!value&&value!=='PULT'}
 function classroomClearSeatDrag(){
- const state=classroomSeatDrag;if(!state)return;classroomSeatDrag=null;
+ const state=classroomSeatDrag;if(!state)return;classroomSeatDrag=null;clearTimeout(state.hold);
  state.ghost?.remove();state.source.classList.remove('classroom-drag-source');state.target?.classList.remove('classroom-drop-target');
  document.body.classList.remove('classroom-dragging');
  try{if(state.source.hasPointerCapture(state.id))state.source.releasePointerCapture(state.id)}catch{}
@@ -2634,6 +2634,7 @@ document.addEventListener('pointerdown',event=>{
  const r=Number(cell.dataset.row),c=Number(cell.dataset.col),name=gridData[r]?.[c];/* 8.28: iPhone – Sitzplan nur zum Bewerten: freie Tische nicht zuweisen */if(name==='X'&&document.documentElement.classList.contains('ph-lite'))return;if(name==='X'){classroomSeatAssignmentMode=false;classroomAssignEmptySeat(r,c);const button=document.querySelector('[data-assign-student]');if(button){button.textContent='Schüler zuweisen';button.setAttribute('aria-pressed','false')}return}if(!name||name==='PULT')return;
  classroomClearSeatDrag();classroomSeatDrag={id:event.pointerId,source:cell,r,c,name,className:aktuelleKlasse,startX:event.clientX,startY:event.clientY,moved:false,target:null,ghost:null};
  try{cell.setPointerCapture(event.pointerId)}catch{}
+ /* 15.49: iPad – lange drücken öffnet das Schüler-Menü (wie Rechtsklick am Mac) */if(event.pointerType==='touch'&&name&&name!=='X'&&typeof window.classroomSeatMenu==='function'){const st=classroomSeatDrag;st.hold=setTimeout(()=>{if(classroomSeatDrag===st&&!st.moved&&!st.lite){classroomClearSeatDrag();window.classroomSeatMenu(cell,st.startX,st.startY)}},550)}
 },true);
 document.addEventListener('pointermove',event=>{
  const state=classroomSeatDrag;if(!state||event.pointerId!==state.id)return;
@@ -6268,4 +6269,119 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 
 /* 12.08: einheitliche Knopfgröße 40 px in beiden Leisten */
 (function(){const st=document.createElement('style');st.id='cm-btn40';st.textContent='html body .classroom-plan-zoom>:is([data-zoom-fit],[data-zoom-reset],[data-zoom-minus],[data-zoom-plus],output):not(#_):not(#__):not(#___):not(#____){height:40px!important}html body .classroom-plan-zoom>.vp-zoom-bg:not(#_):not(#__){height:40px!important}html body label.plan-assess-switch:not(#_):not(#__):not(#___){border-radius:999px!important;background:#e7edf6!important;border:0!important}html body label.plan-assess-switch:not(#_):not(#__):not(#___):has(input:not(:checked)){border:1.5px solid #d97f06!important;background:#fde0b8!important}html body .classroom-plan-zoom:not(#_):not(#__){justify-content:flex-start!important}html body .classroom-plan-zoom>.zoom-more:not(#_):not(#__):not(#___){order:90!important}html body .classroom-plan-zoom>.sp-lg-btn:not(#_):not(#__):not(#___):not(#____){order:95!important}html body .classroom-plan-zoom>.plan-col-pair:not(#_):not(#__):not(#___):not(#____){order:300!important;margin-left:auto!important}/* 12.50: Leiste mittig, Dreifachschalter auf der Seite des Seitenmenüs – im Fluss mit gleich breitem Platzhalter gegenüber (kein Überlappen, Einklappen greift) */html body[data-module=sitzplan] .classroom-plan-zoom.zoom-fit-row:not(#_):not(#__){justify-content:safe center!important}html body[data-module=sitzplan] .classroom-plan-zoom.zoom-fit-row>.plan-col-pair:not(#_):not(#__):not(#___):not(#____):not(#_____){position:static;order:-1!important;margin:0 auto 0 0!important}html body[data-module=sitzplan] .classroom-plan-zoom.zoom-fit-row:not(#_):not(#__)::after{content:"";flex:0 1 124px;min-width:0;order:999;margin-left:auto}html.cm-side-right body[data-module=sitzplan] .classroom-plan-zoom.zoom-fit-row>.plan-col-pair:not(#_):not(#__):not(#___):not(#____):not(#_____){order:999!important;margin:0 0 0 auto!important}html.cm-side-right body[data-module=sitzplan] .classroom-plan-zoom.zoom-fit-row:not(#_):not(#__)::after{order:-1;margin-left:0;margin-right:auto}/* 12.47: alle Umschalter gleich – Kreis 38×34 mit 3 px Rand */html body .classroom-plan-zoom .si-pill:not(#_):not(#__){padding:3px!important;gap:0!important;height:40px!important;box-sizing:border-box!important;align-items:center}html body .classroom-plan-zoom .si-pill>button:not(#_):not(#__):not(#___){width:38px!important;min-width:38px!important;height:34px!important;min-height:0!important;padding:0!important}html body .classroom-plan-zoom>.si-pill:not(#_):not(#__):not(#___){box-sizing:border-box!important;height:40px!important;padding:3px!important}html body .si-pill>button:not(#_):not(#__){height:34px!important}html body .classroom-plan-zoom .plan-col-pair:not(#_):not(#__):not(#___):not(#____){height:34px!important;box-sizing:content-box!important}html body .classroom-plan-zoom .plan-col-pair>button:not(#_):not(#__):not(#___):not(#____){height:34px!important}html body :is(.zoom-more-toggle,.plan-actions-more-toggle):not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;border-radius:10px!important}html body .classroom-plan-actions>.spi-btn:not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;border-radius:10px!important}html body .classroom-plan-actions>.student-finder:not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;border-radius:10px!important}html body .sp-lg-btn:not(#_):not(#__):not(#___){width:40px!important;height:40px!important;min-width:40px!important}';const add=()=>document.head.appendChild(st);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();window.addEventListener('load',add);})();
+;
+
+/* ==== sitzplan/brille.js ==== */
+/* 15.49: Rechtsklick (iPad: lange drücken) auf einen Schüler im Sitzplan öffnet ein kleines Menü:
+   – Brille: weiße Pille mit Brillensymbol am Platz; beim „Verteilen“ kommen diese Schüler in die erste(n) Reihe(n) (vorne = beim Pult),
+   – Fester Platz hier: aktueller Platz wird zum festen Platz (Anker) – erneut wählen hebt ihn auf,
+   – Schülerprofil öffnen.
+   Gespeichert am Schülereintrag der Klasse (schuelerEinzel[].brille) – damit auch im Backup. */
+(()=>{
+ const norm=n=>String(n||'').trim().toLowerCase(),TOK=new Set(['','X','PULT']);
+ const GL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="14" r="3.6"/><circle cx="17.5" cy="14" r="3.6"/><path d="M10.1 13.4c1.2-.9 2.6-.9 3.8 0M2.9 13 4.6 7.6c.3-.9 1-1.4 1.9-1.4M21.1 13l-1.7-5.4c-.3-.9-1-1.4-1.9-1.4"/></svg>';
+ const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
+ const PROF='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c.6-2 2.1-3 4-3s3.4 1 4 3"/></svg>';
+const TABU='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6M21.5 19c-.6-3-2.8-4.6-5.5-4.6"/><circle cx="12" cy="16.5" r="4"/><path d="m9.2 13.7 5.6 5.6"/></svg>';
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const person=name=>schuelerEinzel.find(s=>norm(s.name)===norm(name));
+ const hasGlasses=name=>!!person(name)?.brille;
+ const coord=(r,c)=>COL_LETTERS[c]+(r+1);
+ const st=document.createElement('style');st.textContent=`
+.room-grid .cell .gl-pill{position:absolute;right:-8px;top:-10px;z-index:3;width:30px;height:21px;box-sizing:border-box;border-radius:999px;background:#fff;border:1.5px solid #2f5f9b;color:#2f5f9b;display:grid;place-items:center;box-shadow:0 1px 3px #0002;pointer-events:none}
+.room-grid .cell .gl-pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.room-grid .cell:has(.gl-pill){position:relative;overflow:visible!important}
+html.classroom-beamer .room-grid .cell .gl-pill{display:none!important}
+html.tb-picking .room-grid .cell{cursor:crosshair}
+.room-grid .cell.tb-src{outline:3px solid #2f5f9b;outline-offset:2px}
+.cx-menu{position:fixed;z-index:9000;min-width:240px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;border:1px solid #dce3ef;border-radius:14px;box-shadow:0 12px 32px #1d2b4030;padding:6px;font:15px/1.3 system-ui,-apple-system,sans-serif;color:#243247}
+.cx-menu .cx-h{padding:8px 12px 6px;font-weight:700;font-size:14px;color:#5c6b80;border-bottom:1px solid #eef2f7;margin-bottom:4px}
+.cx-menu button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;text-align:left}
+.cx-menu button:hover,.cx-menu button:focus-visible{background:#f3f6fa}
+.cx-menu button.on{background:#eef3fa}
+.cx-menu button svg{width:20px;height:20px;flex:none;fill:none;stroke:#2f5f9b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cx-menu .ck{margin-left:auto;color:#2f5f9b;font-weight:700}
+.cx-menu .cx-sub{font-size:12.5px;color:#5c6b80}
+.cx-menu .cx-sep{height:1px;background:#eef2f7;margin:4px 6px}`;document.head.append(st);
+
+ /* Pillen zeichnen */
+ function paint(){for(const cell of document.querySelectorAll('.room-grid .cell')){cell.querySelector('.gl-pill')?.remove();const name=gridData[+cell.dataset.row]?.[+cell.dataset.col];if(TOK.has(name||'')||!hasGlasses(name))continue;
+  const p=document.createElement('span');p.className='gl-pill';p.title='Brille – sitzt vorne';p.innerHTML=GL;cell.append(p);cell.title=(cell.title?cell.title+' · ':'')+'Brille'}}
+ classroomHooks.add('initGrid','brille: Pillen',{after(){paint()}});
+
+ /* Menü */
+ let menu=null,openedAt=0;
+ const close=()=>{menu?.remove();menu=null};
+ function open(cell,x,y){close();if(document.getElementById('classroomEditRoom')?.checked)return;
+  const r=+cell.dataset.row,c=+cell.dataset.col,name=gridData[r]?.[c];if(TOK.has(name||''))return;const s=person(name);if(!s)return;
+  const here=coord(r,c),anchored=String(s.anker||'').trim().toUpperCase()===here,other=schuelerEinzel.find(x=>x!==s&&String(x.anker||'').trim().toUpperCase()===here);
+  const I=(k,ic,txt,sub,on)=>`<button type="button" data-cx="${k}" class="${on?'on':''}">${ic}<span>${txt}${sub?'<span class="cx-sub" style="display:block">'+sub+'</span>':''}</span>${on?'<span class="ck">✓</span>':''}</button>`;
+  menu=document.createElement('div');menu.className='cx-menu';menu.setAttribute('role','menu');
+  menu.innerHTML=`<div class="cx-h">${esc(sitzplatzKurzname(name))}</div>`+I('tabu',TABU,'Tabu-Partner wählen',(()=>{const t=tabuOf(s.name);return t.length?'Tabu: '+t.map(n=>esc(sitzplatzKurzname(n))).join(', '):'dann auf den Partner tippen'})(),false)
+   +I('pin',PIN,'Fester Platz hier',anchored?'Platz '+here+' – erneut tippen hebt ihn auf':other?'Platz '+here+' ist schon fest für '+esc(sitzplatzKurzname(other.name)):'Platz '+here,anchored)
+   +I('gl',GL,'Brille','beim Verteilen vorne',!!s.brille)
+   +'<div class="cx-sep"></div>'+I('prof',PROF,'Schülerprofil öffnen','',false);
+  document.body.append(menu);openedAt=Date.now();
+  const w=menu.offsetWidth,h=menu.offsetHeight;menu.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';
+  menu.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b||Date.now()-openedAt<350)return;e.stopPropagation();const k=b.dataset.cx;close();
+   if(k==='gl'){s.brille=!s.brille;if(!s.brille)delete s.brille;datenSpeichern();initGrid();setzeBelegungsstatus(sitzplatzKurzname(s.name)+(s.brille?' trägt eine Brille – kommt beim Verteilen nach vorne.':': Brille entfernt.'),true)}
+   else if(k==='pin'){if(anchored){s.anker=''}else{if(other)other.anker='';s.anker=here}try{renderTables()}catch{}datenSpeichern();initGrid();setzeBelegungsstatus(anchored?'Fester Platz für '+sitzplatzKurzname(s.name)+' aufgehoben.':sitzplatzKurzname(s.name)+' sitzt jetzt fest auf '+here+'.',true)}
+   else if(k==='tabu')pickTabu(s.name,cell);
+   else if(k==='prof'){try{const g=classroomCurrentGroup(),p=g?.students?.find(x=>(s.classroomId&&x.id===s.classroomId)||norm(x.name)===norm(s.name));parent.classroomOpenStudentOverview?.({classId:g?.id,studentId:p?.id})}catch(err){console.warn(err)}}});
+  menu.querySelector('button')?.focus({preventScroll:true})}
+ /* Tabu-Partner: nach der Auswahl im Menü bestimmt der nächste Klick auf einen Schüler den Partner (nochmal = Tabu aufheben) */
+ function tabuOf(n){return tabuPaare.filter(p=>norm(p.s1)===norm(n)||norm(p.s2)===norm(n)).map(p=>norm(p.s1)===norm(n)?p.s2:p.s1).filter(Boolean)}
+ let pick=null;
+ function endPick(msg,ok){if(!pick)return;pick.cell?.classList.remove('tb-src');document.documentElement.classList.remove('tb-picking');pick=null;if(msg)setzeBelegungsstatus(msg,ok!==false)}
+ function pickTabu(name,cell){endPick();pick={name,cell};cell.classList.add('tb-src');document.documentElement.classList.add('tb-picking');setzeBelegungsstatus('Tabu-Partner für '+sitzplatzKurzname(name)+': jetzt auf den Partner im Sitzplan tippen (Esc bricht ab).',true)}
+ const onPick=e=>{if(!pick)return;const cell=e.target.closest?.('.room-grid .cell');e.preventDefault();e.stopImmediatePropagation();if(e.type!=='click')return;
+  if(!cell){endPick('Tabu-Auswahl abgebrochen.');return}const n=gridData[+cell.dataset.row]?.[+cell.dataset.col];if(TOK.has(n||'')||norm(n)===norm(pick.name)){endPick('Tabu-Auswahl abgebrochen.');return}
+  const a=pick.name,i=tabuPaare.findIndex(p=>(norm(p.s1)===norm(a)&&norm(p.s2)===norm(n))||(norm(p.s2)===norm(a)&&norm(p.s1)===norm(n)));
+  if(i>=0)tabuPaare.splice(i,1);else{const empty=tabuPaare.findIndex(p=>!p.s1&&!p.s2);if(empty>=0)tabuPaare.splice(empty,1);tabuPaare.push({s1:a,s2:n})}
+  try{renderTables()}catch{}datenSpeichern();endPick(i>=0?'Tabu zwischen '+sitzplatzKurzname(a)+' und '+sitzplatzKurzname(n)+' aufgehoben.':sitzplatzKurzname(a)+' und '+sitzplatzKurzname(n)+' sitzen beim Verteilen nicht nebeneinander (Tabu).')};
+ for(const t of ['pointerdown','mousedown','pointerup','mouseup','click','touchstart','touchend'])addEventListener(t,onPick,{capture:true,passive:false});
+ document.addEventListener('keydown',e=>{if(pick&&e.key==='Escape'){e.preventDefault();endPick('Tabu-Auswahl abgebrochen.')}},true);
+ window.classroomSeatMenu=open;
+ document.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target))close()},true);
+ document.addEventListener('keydown',e=>{if(menu&&e.key==='Escape'){e.preventDefault();close()}},true);
+ addEventListener('scroll',close,true);addEventListener('resize',close);addEventListener('blur',close);
+
+ /* Verteilen: Brillenträger nach vorne */
+ function frontRows(){const pult=[],occ=[];gridData.forEach((row,r)=>row.forEach(v=>{if(v==='PULT')pult.push(r);else if(v)occ.push(r)}));const rows=[...new Set(occ)].sort((a,b)=>a-b);
+  if(!pult.length||!rows.length)return rows;const mid=(rows[0]+rows.at(-1))/2,p=pult.reduce((a,b)=>a+b,0)/pult.length;return p<=mid?rows:rows.reverse()}
+ function moveFront(){
+  const mode=document.querySelector('input[name="belegung"]:checked')?.value||'einzeln';
+  const anchoredSeat=new Set(schuelerEinzel.map(s=>String(s.anker||'').trim().toUpperCase()).filter(Boolean));
+  const isFixed=(r,c)=>anchoredSeat.has(coord(r,c))&&!TOK.has(gridData[r][c]);
+  const seatsIn=r=>gridData[r].map((v,c)=>v&&v!=='PULT'?c:null).filter(c=>c!==null);
+  const G=[];gridData.forEach((row,r)=>row.forEach((v,c)=>{if(!TOK.has(v||'')&&hasGlasses(v)&&!isFixed(r,c))G.push({r,c,name:v})}));
+  if(!G.length)return 0;
+  /* vordere Zone: so viele Reihen, dass alle Brillenträger Platz haben */
+  const zone=new Set();let cap=0;for(const r of frontRows()){if(cap>=G.length)break;zone.add(r);cap+=seatsIn(r).filter(c=>!isFixed(r,c)).length}
+  const genderOf=n=>String(person(n)?.geschlecht||'').toLowerCase();
+  let pairs=[];if(mode==='festePaare')pairs=schuelerPaare.filter(p=>p.s1&&p.s2).map(p=>[p.s1,p.s2]);
+  else if(mode==='lernpartner'){try{pairs=(JSON.parse(localStorage.getItem('classroom-lp-pairs:'+(document.getElementById('classroomLessonSubject')?.value||''))||'{}').pairs||[]).map(p=>[p[0],p[1]])}catch{}}
+  const partnerOf=n=>{const p=pairs.find(p=>norm(p[0])===norm(n)||norm(p[1])===norm(n));return p?(norm(p[0])===norm(n)?p[1]:p[0]):null};
+  const posOf=n=>{for(let r=0;r<gridData.length;r++)for(let c=0;c<gridData[r].length;c++)if(norm(gridData[r][c])===norm(n))return {r,c};return null};
+  const swap=(a,b)=>{const t=gridData[a.r][a.c];gridData[a.r][a.c]=gridData[b.r][b.c];gridData[b.r][b.c]=t};
+  const free=(r,c)=>gridData[r][c]&&gridData[r][c]!=='PULT'&&!isFixed(r,c)&&!hasGlasses(gridData[r][c]);
+  let moved=0;
+  for(const g of G){const pos=posOf(g.name);if(!pos||zone.has(pos.r))continue;
+   const partner=pairs.length?partnerOf(g.name):null,pp=partner?posOf(partner):null,dc=pp&&pp.r===pos.r&&Math.abs(pp.c-pos.c)===1?pp.c-pos.c:0;
+   if(dc){/* Paar gemeinsam nach vorne – bevorzugt auf zwei Plätze, auf denen selbst ein Paar oder niemand sitzt */
+    let best=null;for(const r of zone)for(const c of seatsIn(r)){const c2=c+dc;if(!free(r,c)||!gridData[r][c2]||!free(r,c2)||isFixed(pp.r,pp.c))continue;
+     const a=gridData[r][c],b=gridData[r][c2],ok=a==='X'||b==='X'||norm(partnerOf(a))===norm(b);const sc=ok?2:1;if(!best||sc>best.sc)best={r,c,c2,sc}}
+    if(best){swap(pos,{r:best.r,c:best.c});swap(pp,{r:best.r,c:best.c2});moved++;continue}}
+   const gs=genderOf(g.name);let best=null;
+   for(const r of zone)for(const c of seatsIn(r)){if(!free(r,c))continue;const o=gridData[r][c],sc=o==='X'?3:genderOf(o)===gs?2:mode==='gleichgeschlechtlichePaare'?0:1;if(!best||sc>best.sc)best={r,c,sc}}
+   if(best){swap(pos,best);moved++}}
+  let front=0;for(const g of G){const q=posOf(g.name);if(q&&zone.has(q.r))front++}
+  return {moved,total:G.length,front}}
+ const origGen=window.generiereSitzplan;
+ window.generiereSitzplan=function(){const before=JSON.stringify(gridData);const res=origGen.apply(this,arguments);
+  const s=document.getElementById('placementStatus');if(JSON.stringify(gridData)===before||!s||s.hidden||!/platziert/.test(s.textContent))return res;
+  try{const txt=s.textContent,ok=!s.classList.contains('error');const m=moveFront();if(m&&m.total){if(m.moved){initGrid();datenSpeichern()}setzeBelegungsstatus(txt.replace(/\.\s*$/,'')+' · Brille: '+(m.front===m.total?'alle '+m.total+' vorne':m.front+' von '+m.total+' vorne')+'.',true)}}catch(e){console.warn('Brille vorne',e)}
+  return res};
+ const go=document.getElementById('classroomStartButton');if(go)go.onclick=window.generiereSitzplan;
+})();
 ;
