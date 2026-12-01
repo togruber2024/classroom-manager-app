@@ -3164,6 +3164,49 @@ h3.t{font-size:14px;margin:18px 0 8px;color:#2f5f9b}.pw{max-width:380px;margin:1
  let t=0;const later=()=>{clearTimeout(t);t=setTimeout(fit,60)};addEventListener('resize',later);new ResizeObserver(later).observe(H);const G=document.querySelector('.classroom-global-actions');if(G)new MutationObserver(later).observe(G,{childList:true,subtree:false});setTimeout(fit,300);setTimeout(fit,2500)})();
 ;
 
+/* ==== test-alert.js ==== */
+/* 15.61: Erinnerung zu Stundenbeginn – steht für diese Stunde ein iPad-Test an (Schreibdatum heute, noch keine Abgaben),
+   erscheint ab 10 Minuten vor Beginn bis Stundenende ein Hinweis in der App: „Test öffnen“, „Später“ (10 Min.) oder ✕.
+   Nur solange die App offen ist – keine System-Mitteilung. */
+(()=>{
+ const VT='classroom-vocab-tests-v1',PLD='classroom-vt-plan-done-v1',SEEN='classroom-vt-alert-v1';
+ const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{return {}}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const mins=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function lessons(d){const w=d.getDay();if(w<1||w>5)return [];let t=null;try{t=window.classroomTimetableFor?.(d)}catch{}if(!t)return [];const row=t.days?.[String(w)]||{},out=[];
+  (t.slots||[]).forEach((s,i)=>{const c=row[i];if(!c?.ref)return;const l=out.at(-1);if(l&&l.ref===c.ref&&l.to===i-1){l.to=i;l.end=s.end}else out.push({ref:c.ref,room:c.room||'',from:i,to:i,start:s.start,end:s.end})});return out}
+ let box=null;
+ function close(){box?.remove();box=null}
+ function due(){const now=new Date(),td=iso(now),m=now.getHours()*60+now.getMinutes(),S=J(VT),done=J(PLD),seen=J(SEEN),out=[];
+  for(const l of lessons(now)){const a=mins(l.start),e=mins(l.end);if(a==null||e==null||m<a-10||m>e)continue;const [subject,classId]=l.ref.split('::');
+   for(const t of Object.values(S)){if(t?.subject!==subject||t.classId!==classId||t.date!==td||Object.keys(t.subs||{}).length||done[t.id])continue;const s=seen[t.id];if(s&&(s.d===td&&(s.off||Date.now()<s.until)))continue;out.push({t,l})}}
+  return out}
+ function show(){if(box&&document.body.contains(box))return;const list=due();if(!list.length)return;const {t,l}=list[0];
+  let cls='';try{const m=window.classroomModel||(typeof classroomModel!=='undefined'?classroomModel:null);cls=t.className||m?.sourceClasses?.[l.ref]?.label||''}catch{cls=t.className||''}
+  box=document.createElement('div');box.className='cm-talert';box.setAttribute('role','alertdialog');box.setAttribute('aria-label','Test in dieser Stunde');
+  box.innerHTML='<div class="cm-ta-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div class="cm-ta-t"><small>'+esc(l.start)+'–'+esc(l.end)+' Uhr'+(cls?' · '+esc(cls.replace(/^Klasse\s+/,'')):'')+(l.room?' · Raum '+esc(l.room):'')+'</small><b>Jetzt Test: '+esc(t.name||t.title||'Test')+'</b><span>'+esc(t.title||'')+'</span></div>'
+   +'<div class="cm-ta-a"><button type="button" class="cm-ta-pri" data-ta="open">Test öffnen</button><button type="button" data-ta="later">Später</button></div><button type="button" class="cm-ta-x" data-ta="x" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  document.body.append(box);
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-ta]');if(!b)return;const seen=J(SEEN),td=iso(new Date());
+   if(b.dataset.ta==='later'){seen[t.id]={d:td,until:Date.now()+10*60e3};put(SEEN,seen);close();return}
+   seen[t.id]={d:td,off:1};put(SEEN,seen);close();
+   if(b.dataset.ta==='open'){try{document.getElementById('view-noten').contentWindow.classroomVtNewsOpen?.(t.id,{tab:'aus'})}catch(err){console.warn(err)}try{window.selectView?.('noten')}catch{}}})}
+ const st=document.createElement('style');st.textContent=
+  '.cm-talert{position:fixed;right:18px;top:92px;z-index:2147483000;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;width:min(380px,calc(100vw - 24px));box-sizing:border-box;padding:14px 46px 14px 14px;background:#fff;border:1px solid #cfdbec;border-left:5px solid #2f5f9b;border-radius:14px;box-shadow:0 14px 34px #1d2b4033;color:#243247;font:15px/1.35 system-ui,-apple-system,sans-serif;animation:cmTa .25s ease-out}'
+  +'@keyframes cmTa{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.cm-talert{animation:none}}'
+  +'.cm-ta-ic{grid-row:span 2;width:38px;height:38px;border-radius:10px;background:#eaf1fb;color:#2f5f9b;display:grid;place-items:center}.cm-ta-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
+  +'.cm-ta-t{display:flex;flex-direction:column;gap:1px;min-width:0}.cm-ta-t small{color:#66758a;font-size:12.5px}.cm-ta-t b{font-size:16px}.cm-ta-t span{color:#46566c;font-size:13.5px}'
+  +'.cm-ta-a{display:flex;gap:8px}.cm-ta-a button{height:36px;padding:0 14px;border:1px solid #cbd6e5;border-radius:10px;background:#fff;color:#2f5f9b;font:inherit;font-size:14px;cursor:pointer}.cm-ta-a .cm-ta-pri{background:#2f5f9b;border-color:#2f5f9b;color:#fff;font-weight:600}'
+  +'.cm-ta-x{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border:1px solid #dce3ef;border-radius:999px;background:#fff;color:#243247;display:grid;place-items:center;cursor:pointer}.cm-ta-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}'
+  +'html.classroom-beamer .cm-talert{display:none!important}';
+ document.head.append(st);
+ const tick=()=>{if(!document.hidden)try{show()}catch(e){console.warn('Test-Erinnerung',e)}};
+ setTimeout(tick,4000);setInterval(tick,60e3);document.addEventListener('visibilitychange',tick);
+ window.classroomTestAlertCheck=tick;
+})();
+;
+
 /* ==== mein-stand.js ==== */
 /* 14.94: „Mein Stand“ – ein Blatt je Schüler (PDF über den Druckdialog), nur mit den eigenen Daten:
    Gesamtstand mit Tendenz, Klassenarbeiten, Tests, mündliche Mitarbeit je Monat mit Tendenz, Hausaufgaben, Fehltage,
@@ -3241,7 +3284,7 @@ h3.t{font-size:14px;margin:18px 0 8px;color:#2f5f9b}.pw{max-width:380px;margin:1
 (()=>{
  const C=window.classroomHelpContent=[
   // „Neu“: die letzten 10 neuen Funktionen (neueste oben, [Titel, Text, Wo, Version]) – bei jeder Version pflegen.
-  {id:'neu',title:'Neu',cards:true,news:true,items:[['Neu in 15.60','Test-Menü in Noten wie im Unterricht gruppiert; Schalter „Verteilung | Paare | Tabu | Feste Plätze“ so hoch wie der Kopf-Schalter','Allgemein','15.60'],['Neu in 15.59','iPad-Tests mit Schreibdatum (vorbelegt: nächste Stunde); Anzeige in „Heute“ und in den Erinnerungen','iPad-Tests','15.59'],['Neu in 15.58','Nachschreiber in „Abgaben“ farbig mit Datum; gelöschte iPad-Tests werden per Backup auch auf anderen Geräten entfernt; Plus und ⋯ in der Navigation wieder dauerhaft sichtbar','iPad-Tests','15.58'],['Neu in 15.57','„Erledigt“ einheitlich als Haken-Knopf; „Unterschriften fehlen“ lässt sich als erledigt markieren','Erinnerungen','15.57'],['Neu in 15.56','Sitzplan: Anker-Pille für feste Plätze (auch im Rechtsklick-Menü)','Sitzplan','15.56'],['Neu in 15.55','Backup-Knopf zeigt nach „Jetzt sichern“ und nach der automatischen Sicherung kurz „Gesichert ✓“','Backup','15.55'],['Neu in 15.54','„Heute“ › Zurückgeben: Knopf „Erledigt“, Freigeben zählt automatisch; Ergebnis-Fenster mit ✕ und Esc; ✕-Knöpfe einheitlich (allein rund, in Knopfreihen eckig)','Heute','15.54'],['Neu in 15.53','Elternbrief: Kopierknöpfe sofort sichtbar, blauer Knopf kopiert nur den IServ-Link','Elternbriefe','15.53'],['Neu in 15.52','Sitzplan: HA-Schild über dem Rahmen, Noten-Pille darunter; IServ-Kopierknöpfe zuverlässig in der Chrome-Web-App','Sitzplan','15.52'],['Neu in 15.51','IServ-Elternbrief im Splitscreen: IServ rechts als eigenes Fenster, App links','Elternbriefe','15.51']]},
+  {id:'neu',title:'Neu',cards:true,news:true,items:[['Neu in 15.61','Hinweis zu Stundenbeginn, wenn in dieser Stunde ein iPad-Test geschrieben wird (Test öffnen · Später · ✕)','iPad-Tests','15.61'],['Neu in 15.60','Test-Menü in Noten wie im Unterricht gruppiert; Schalter „Verteilung | Paare | Tabu | Feste Plätze“ so hoch wie der Kopf-Schalter','Allgemein','15.60'],['Neu in 15.59','iPad-Tests mit Schreibdatum (vorbelegt: nächste Stunde); Anzeige in „Heute“ und in den Erinnerungen','iPad-Tests','15.59'],['Neu in 15.58','Nachschreiber in „Abgaben“ farbig mit Datum; gelöschte iPad-Tests werden per Backup auch auf anderen Geräten entfernt; Plus und ⋯ in der Navigation wieder dauerhaft sichtbar','iPad-Tests','15.58'],['Neu in 15.57','„Erledigt“ einheitlich als Haken-Knopf; „Unterschriften fehlen“ lässt sich als erledigt markieren','Erinnerungen','15.57'],['Neu in 15.56','Sitzplan: Anker-Pille für feste Plätze (auch im Rechtsklick-Menü)','Sitzplan','15.56'],['Neu in 15.55','Backup-Knopf zeigt nach „Jetzt sichern“ und nach der automatischen Sicherung kurz „Gesichert ✓“','Backup','15.55'],['Neu in 15.54','„Heute“ › Zurückgeben: Knopf „Erledigt“, Freigeben zählt automatisch; Ergebnis-Fenster mit ✕ und Esc; ✕-Knöpfe einheitlich (allein rund, in Knopfreihen eckig)','Heute','15.54'],['Neu in 15.53','Elternbrief: Kopierknöpfe sofort sichtbar, blauer Knopf kopiert nur den IServ-Link','Elternbriefe','15.53'],['Neu in 15.52','Sitzplan: HA-Schild über dem Rahmen, Noten-Pille darunter; IServ-Kopierknöpfe zuverlässig in der Chrome-Web-App','Sitzplan','15.52']]},
   {id:'start',title:'Erste Schritte',items:[
    ['Alles bleibt auf deinem Gerät','Der Classroom-Manager speichert alle Daten nur im Browser dieses Geräts – ohne Cloud und ohne Konto. Deshalb sind regelmäßige Backups wichtig (siehe „Backup und Datenschutz“).'],
    ['Drei Bereiche','Oben wechselst du zwischen Sitzplan-Manager (Sitzplan, Bewerten in der Stunde, Mitarbeit, Hausaufgaben und Material), Unterrichts-Manager (Reihen, Lektionen, Lerneinheiten für das iPad, Lernkontrollen) und Noten-Manager (Bewertungen, Tests, Klassenarbeiten und Klausuren, Zeugnisnoten). Alle drei nutzen dieselben Klassen und Schülerlisten.'],
