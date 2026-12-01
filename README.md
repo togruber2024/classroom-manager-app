@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 01.12.2026 · Version 15.50
+Stand: 01.12.2026 · Version 15.51
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1830,3 +1830,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.48: Elternbrief: IServ öffnet sich zuverlässig (echter Link), Text wird dabei kopiert; ✕ oben rechts statt „Zurück“
 15.49: Sitzplan: Rechtsklick/lange drücken auf Schüler – Tabu-Partner wählen, fester Platz, Brille (beim Verteilen vorne), Schülerprofil
 15.50: „Heute“: ‹ › blättert durch die Schultage; Schüler-Menü im Sitzplan zeigt den ganzen Namen
+15.51: IServ-Elternbrief im Splitscreen: IServ rechts als eigenes Fenster, App links

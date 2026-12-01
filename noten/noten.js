@@ -9192,12 +9192,17 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   const t=D.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';(D.querySelector('dialog[open]')||D.body).append(t);
   const prev=D.activeElement;D.addEventListener('copy',h,true);try{t.select();t.setSelectionRange(0,txt.length);done=D.execCommand('copy')&&done||done}catch{}finally{D.removeEventListener('copy',h,true);t.remove();try{prev?.focus?.({preventScroll:true})}catch{}}
   return done}
+ /* 15.51: Splitscreen – IServ als eigenes Fenster rechts, die App links. Blockiert Chrome das Fenster, öffnet der Link IServ wie bisher als Tab. */
+ function isvSplit(url){const W=TOP.defaultView,S=W.screen,L=S.availLeft||0,T=S.availTop||0,AW=S.availWidth||1440,AH=S.availHeight||900,half=Math.round(AW/2);let w=null;
+  try{w=W.open(url,'cmIserv','popup=yes,left='+(L+half)+',top='+T+',width='+(AW-half)+',height='+AH)}catch{}
+  if(!w)return false;try{w.opener=null}catch{}try{w.moveTo(L+half,T);w.resizeTo(AW-half,AH)}catch{}
+  try{W.moveTo(L,T);W.resizeTo(half,AH)}catch{}return true}
  function isvSend(box,o){const url=isvUrl();box.hidden=false;
   if(!url){box.innerHTML=`<p><b>IServ-Elternbrief</b> – einmalig die Adresse der Seite „Neuer Elternbrief“ eintragen (in IServ: Elternbriefe → Neu, dann aus der Adresszeile kopieren):</p><label class="cr-sig"><input type="url" placeholder="https://meine-schule.de/iserv/parentletter/create/new"></label><div class="cr-row"><button type="button" class="cr-pri" data-isv-save>Speichern</button></div>`;
    box.querySelector('[data-isv-save]').onclick=()=>{const v=box.querySelector('input').value.trim();if(!/^https:\/\//i.test(v)){box.querySelector('input').focus();return}let t={};try{t=JSON.parse(localStorage.getItem(TKEY)||'{}')||{}}catch{}t.iserv=v;try{localStorage.setItem(TKEY,JSON.stringify(t))}catch{}isvSend(box,o)};return false}
   /* 15.47: Brieftext sofort (im selben Klick) kopieren, dann IServ öffnen – dort nur noch ⌘V */const cp=Promise.resolve(isvCopySync(o.text()));
   if(!o.linked)try{TOP.defaultView.open(url,'_blank','noopener')}catch{}
-  box.innerHTML=`<p><b>IServ-Elternbrief</b> – IServ ist im Browser geöffnet. <b>Der Brieftext ist schon kopiert:</b> in IServ ins Textfeld klicken und ⌘V drücken. Name und Titel bei Bedarf hier kopieren, dann in IServ „Senden“:</p><div class="cr-row"><button type="button" data-isv-c="n">① Name: ${esc(o.name)}</button><button type="button" data-isv-c="t">② Titel kopieren</button><button type="button" data-isv-c="b">③ Text kopieren</button><button type="button" data-isv-open>IServ erneut öffnen</button></div><p class="cr-isvst" role="status"></p><p class="cr-isvhint">Den Namen bei „Eltern von“ einfügen und in der Liste auswählen. Wer eine Bestätigung möchte, wählt unter „Rückmeldung“ eine Option. Die IServ-Adresse lässt sich unter Elternbrief-Vorlagen ändern.</p>`;
+  box.innerHTML=`<p><b>IServ-Elternbrief</b> – IServ ist geöffnet (rechts). <b>Der Brieftext ist schon kopiert:</b> in IServ ins Textfeld klicken und ⌘V drücken. Name und Titel bei Bedarf hier kopieren, dann in IServ „Senden“:</p><div class="cr-row"><button type="button" data-isv-c="n">① Name: ${esc(o.name)}</button><button type="button" data-isv-c="t">② Titel kopieren</button><button type="button" data-isv-c="b">③ Text kopieren</button><button type="button" data-isv-open>IServ erneut öffnen</button></div><p class="cr-isvst" role="status"></p><p class="cr-isvhint">Den Namen bei „Eltern von“ einfügen und in der Liste auswählen. Wer eine Bestätigung möchte, wählt unter „Rückmeldung“ eine Option. Die IServ-Adresse lässt sich unter Elternbrief-Vorlagen ändern.</p>`;
   const st=box.querySelector('.cr-isvst');
   cp.then(ok=>{if(!st.textContent)st.textContent=ok?'✓ Brieftext kopiert – in IServ ins Textfeld klicken und ⌘V drücken.':'Automatisches Kopieren nicht möglich – bitte ③ „Text kopieren“ drücken.'});
   box.querySelectorAll('[data-isv-c]').forEach(b=>b.onclick=async()=>{const k=b.dataset.isvC,ok=await isvCopy(k==='n'?o.name:k==='t'?o.title:o.text(),k==='b');st.textContent=ok?({n:'Name',t:'Titel',b:'Text'}[k])+' kopiert – jetzt in IServ einfügen (⌘V).':'Kopieren nicht möglich – bitte von Hand markieren und kopieren.'});
@@ -9212,7 +9217,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   const subjOf=`${subjects[r.subject]?.label||''}: ${r.kind==='ha'?'Hausaufgaben':'Arbeitsmaterial'} – ${r.name.split(',').slice(1).join(',').trim()||r.name}`;
   /* 15.48: ist die IServ-Adresse bekannt, ist der Knopf ein echter Link (target=_blank) – Links blockiert der Browser nie, auch nicht in der Chrome-Web-App */
   {const btn=dlg.querySelector('[data-cr-isv]'),u=isvUrl();let el=btn;if(/^https:\/\//i.test(u)){el=TOP.createElement('a');el.className=btn.className;el.dataset.crIsv='';el.href=u;el.target='_blank';el.rel='noopener';el.textContent=btn.textContent;btn.replaceWith(el)}
-   el.onclick=()=>{if(isvSend(dlg.querySelector('.cr-isv'),{name:fullName(),title:subjOf,text:()=>ta.value,linked:el.tagName==='A'}))ack(r,{letter:true})}}
+   el.onclick=e=>{if(isvSend(dlg.querySelector('.cr-isv'),{name:fullName(),title:subjOf,text:()=>ta.value,linked:el.tagName==='A'}))ack(r,{letter:true});if(el.tagName==='A'&&isvSplit(el.href))e.preventDefault()}}
   ta.focus({preventScroll:true})}
  bell.onclick=()=>{list();if(!dlg.open)dlg.showModal()};
  /* 12.24: Klick auf die rote „Fehlend“-Zahl öffnet denselben Elternbrief (Vorlagen mit Daten) */
