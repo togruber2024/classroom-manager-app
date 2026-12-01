@@ -6284,6 +6284,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
  const PROF='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c.6-2 2.1-3 4-3s3.4 1 4 3"/></svg>';
 const TABU='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c.6-3 2.8-4.6 5.5-4.6M21.5 19c-.6-3-2.8-4.6-5.5-4.6"/><circle cx="12" cy="16.5" r="4"/><path d="m9.2 13.7 5.6 5.6"/></svg>';
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ /* 15.50: ganzer Name im Menü – „Nachname, Vorname“ → „Vorname Nachname“ */const fullName=n=>{const p=String(n||'').split(',');return p.length>1?(p.slice(1).join(',').trim()+' '+p[0].trim()).trim():String(n||'').trim()};
  const person=name=>schuelerEinzel.find(s=>norm(s.name)===norm(name));
  const hasGlasses=name=>!!person(name)?.brille;
  const coord=(r,c)=>COL_LETTERS[c]+(r+1);
@@ -6317,7 +6318,7 @@ html.tb-picking .room-grid .cell{cursor:crosshair}
   const here=coord(r,c),anchored=String(s.anker||'').trim().toUpperCase()===here,other=schuelerEinzel.find(x=>x!==s&&String(x.anker||'').trim().toUpperCase()===here);
   const I=(k,ic,txt,sub,on)=>`<button type="button" data-cx="${k}" class="${on?'on':''}">${ic}<span>${txt}${sub?'<span class="cx-sub" style="display:block">'+sub+'</span>':''}</span>${on?'<span class="ck">✓</span>':''}</button>`;
   menu=document.createElement('div');menu.className='cx-menu';menu.setAttribute('role','menu');
-  menu.innerHTML=`<div class="cx-h">${esc(sitzplatzKurzname(name))}</div>`+I('tabu',TABU,'Tabu-Partner wählen',(()=>{const t=tabuOf(s.name);return t.length?'Tabu: '+t.map(n=>esc(sitzplatzKurzname(n))).join(', '):'dann auf den Partner tippen'})(),false)
+  menu.innerHTML=`<div class="cx-h">${esc(fullName(s.name||name))}</div>`+I('tabu',TABU,'Tabu-Partner wählen',(()=>{const t=tabuOf(s.name);return t.length?'Tabu: '+t.map(n=>esc(sitzplatzKurzname(n))).join(', '):'dann auf den Partner tippen'})(),false)
    +I('pin',PIN,'Fester Platz hier',anchored?'Platz '+here+' – erneut tippen hebt ihn auf':other?'Platz '+here+' ist schon fest für '+esc(sitzplatzKurzname(other.name)):'Platz '+here,anchored)
    +I('gl',GL,'Brille','beim Verteilen vorne',!!s.brille)
    +'<div class="cx-sep"></div>'+I('prof',PROF,'Schülerprofil öffnen','',false);
