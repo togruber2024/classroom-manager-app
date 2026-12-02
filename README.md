@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.73
+Stand: 02.12.2026 · Version 15.74
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1853,3 +1853,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.71: Interne Verbesserung: ungenutzte Funktionen und tote Verweise entfernt. Für dich ändert sich nichts Sichtbares.
 15.72: iPad-Tests mit IServ-Abgabe: Für Schüler mit Upload-Problemen steht nach der Abgabe eingeklappt „Probleme beim Hochladen?“ – Abgabe per AirDrop oder QR-Code. Neu: Handy als Abgaben-Scanner (Abgaben › „Mit dem Handy scannen …“), der alle gescannten Abgaben als eine Datei per AirDrop an den Mac schickt.
 15.73: iPad-Tests: Ein Knopf „IServ-Abgaben laden …“ statt zwei – am Mac mit kleinem Menü für ZIP/Abgabe-Dateien oder den entpackten Ordner, am iPad direkt die Dateiauswahl.
+15.74: iPad-Tests: Neue Fehleranalyse in der Auswertung – schwierigste Vokabeln zuerst, häufigste falsche Antworten, Fehlerarten, Gruppenvergleich, wer hatte was falsch (fürs Smartboard ausblendbar) und ein Übungszettel aus den schwierigsten Wörtern.
