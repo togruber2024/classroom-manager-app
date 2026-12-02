@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.76
+Stand: 02.12.2026 · Version 15.77
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1856,3 +1856,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.74: iPad-Tests: Neue Fehleranalyse in der Auswertung – schwierigste Vokabeln zuerst, häufigste falsche Antworten, Fehlerarten, Gruppenvergleich, wer hatte was falsch (fürs Smartboard ausblendbar) und ein Übungszettel aus den schwierigsten Wörtern.
 15.75: iPad-Tests: Eigener Reiter „Auswertung“ neben „Abgaben“ – oben Prüfen und Test anlegen (mit Hinweis auf fragliche Antworten), PDF-Export und Ergebnisse freigeben, darunter die Fehleranalyse. Der Reiter „Abgaben“ dient nur noch dem Einsammeln.
 15.76: Fehleranalyse: Bei der Grundform steht nur noch der falsche Teil mit der erwarteten Form, z. B. „posui statt pōnō“ oder „pōnō fehlt“.
+15.77: Fehleranalyse: Mauszeiger auf eine falsche Antwort (am iPad antippen) zeigt die Vornamen der Schüler, die sie gegeben haben – nicht bei „Namen ausblenden“.
