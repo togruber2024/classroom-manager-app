@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.69
+Stand: 02.12.2026 · Version 15.70
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1849,3 +1849,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.67: iPad-Tests: Bedeutungen ohne Komma (z. B. „der die das“) zählen, wenn jedes Wort eine richtige Bedeutung ist. Abgabe-Ansicht: Kopf und Fuß bleiben stehen, nur die Tabelle scrollt, Spaltenüberschriften bleiben sichtbar.
 15.68: iPad-Tests und Vokabelzettel: Bedeutungen ohne Komma werden in bekannte Bedeutungen zerlegt – auch mehrteilige (z. B. „Angst haben fürchten“), Synonyme und Tippfehler je Teil.
 15.69: Übersetzungs-Trainer und Vokabelzettel-Abfrage: Bedeutungen ohne Komma werden erkannt (z. B. „Angst haben fürchten“), und „der, die, das“ zählt als eigene Bedeutung – Artikel fallen nur noch weg, wenn danach noch etwas übrig ist.
+15.70: Interne Verbesserung: Die Bedeutungsprüfung für iPad-Tests, Vokabelzettel und Übersetzungs-Trainer liegt jetzt an einer gemeinsamen Stelle und wird bei jedem Update automatisch getestet. Die Bewertung bleibt unverändert.

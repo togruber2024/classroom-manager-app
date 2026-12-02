@@ -4602,6 +4602,36 @@ window.LP=LP;window.lpLabels=labels;
 })();
 ;
 
+/* ==== vocab-match.js ==== */
+/* 15.70: gemeinsame Bausteine für die Prüfung deutscher Vokabel-Bedeutungen – an EINER Stelle für
+   iPad-Tests (Lehrkraft-Auswertung), Vokabelzettel (Üben) und Übersetzungs-Trainer.
+   cmMatch.segment: Eingabe ohne Komma („der die das“, „Angst haben fürchten“) in passende Stücke (bis 4 Wörter) zerlegen
+   cmMatch.ngrams:  alle Wortfolgen einer Eingabe (für „mindestens eine Bedeutung je Ebene“)
+   cmVocabOk(eingabe, lösung): eine Bedeutung prüfen (Schülerseite) – Klammern, Artikel, „etw./jdn.“ zählen nicht, ein Tippfehler ab 6 Buchstaben
+   Tests: tests/vocab-match.test.cjs */
+(function(root){
+ const plain=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/j/g,'i');
+ /* ok(stück) → false/null = passt nicht, sonst ein Objekt (optional mit cost: Tippfehler/Synonym kosten mehr) – günstigste vollständige Zerlegung gewinnt */
+ function segment(words,ok,max=4){const N=words.length,B=Array(N+1).fill(null),C=Array(N+1).fill(Infinity);B[0]=[];C[0]=0;
+  for(let i=1;i<=N;i++)for(let j=Math.max(0,i-max);j<i;j++){if(!B[j])continue;const c=words.slice(j,i).join(' '),r=ok(c);if(!r)continue;const cost=C[j]+1+(r.cost||0);if(cost<C[i]){C[i]=cost;B[i]=[...B[j],{c,r}]}}
+  return B[N]}
+ function ngrams(text,max=4){const ws=String(text||'').split(/\s+/).filter(Boolean),out=[];for(let i=0;i<ws.length;i++)for(let j=i+1;j<=Math.min(ws.length,i+max);j++)out.push(ws.slice(i,j).join(' '));return out}
+ /* 15.69: Artikel nur weglassen, wenn danach noch etwas übrig ist – „der, die, das“ (Relativpronomen) ist selbst die Bedeutung */
+ const ART=/\b(der|die|das|ein|eine|einen|sich|etw\.?|jdn\.?|jdm\.?|jmd\.?)\b/g,clean=x=>x.replace(/[^a-zäöüß\s-]/g,' ').replace(/\s+/g,' ').trim();
+ const parts=m=>String(m||'').replace(/\([^)]*\)/g,' ').split(/[,;\/]| bzw\. | oder /).map(x=>{const p=plain(x),s=clean(p.replace(ART,' '));return s||clean(p)}).filter(Boolean);
+ const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+ const near=(x,y)=>x===y||(y.length>=6&&lev(x,y)<=1);
+ /* 11.82: Klammern zählen nicht – „Angst haben (vor)“: richtig sind „Angst haben“ und „Angst haben vor“ */
+ const all=m=>{const a=parts(m),b=parts(String(m||'').replace(/[()]/g,' '));return [...new Set([...a,...b])]};
+ function vocabOk(inp,m){const v=parts(String(inp||'').replace(/[()]/g,' '))[0]||'';if(!v)return false;const A=all(m),one=x=>A.some(p=>near(x,p)||p.split(' ').some(w=>w.length>=4&&near(x,w)));if(one(v))return true;
+  /* ohne Komma geschrieben – zählt, wenn sich die ganze Eingabe in richtige Bedeutungen zerlegen lässt */
+  const ws=v.split(' ').filter(Boolean);return ws.length>1&&!!segment(ws,c=>A.includes(c)||one(c)?{}:null)}
+ const api={plain,segment,ngrams,vocabOk};
+ root.cmMatch=api;root.cmVocabOk=vocabOk;
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
+;
+
 /* ==== noten/vocab-test.js ==== */
 /* 10.21: iPad-Vokabeltest (Latein). „＋ Test“ → „iPad-Vokabeltest“.
    1. Testdatei (.cmvok, von Claude erstellt) laden → Vorschau Gruppe A/B, Einträge änderbar, QR-Code je Gruppe zum Ausgeben.
@@ -4666,10 +4696,8 @@ window.LP=LP;window.lpLabels=labels;
   const OTH=(others||[]).flatMap(o=>(o.meanings||[]).flatMap(m=>String(m).split(/[;,]/).map(normDe).filter(Boolean)).map(compact)).filter(o=>![...exp].map(compact).includes(o));
   const oneOff=p=>{const c=compact(p);if(c.length<3||OTH.includes(c))return '';let best='',bd=99;for(const e of exp){const ce=compact(e);if(!ce)continue;if(sk(c)===sk(ce))return orig0(e);if(c[0]!==ce[0])continue;const d=lev(c,ce);if(d<=allow(ce.length)&&d<bd){bd=d;best=e}}
    if(!best)return '';const ce=compact(best);for(const o of OTH)if(o===c||lev(c,o)<bd)return '';return orig0(best)};
-  for(const p of pieces){if(exp.has(p)||exp.has(compact(p))||bags.has(bag(p))){hits++;continue}/* 15.68: ohne Komma geschrieben („der die das“, „Angst haben fürchten“) – die Antwort in bekannte Bedeutungen zerlegen, auch mehrteilige, Synonyme und Tippfehler je Teil */{const ws=p.split(' ').filter(Boolean);if(ws.length>1){const N=ws.length,B=Array(N+1).fill(null);B[0]={k:0,ty:[],sy:[]};
-     for(let i=1;i<=N;i++)for(let j=Math.max(0,i-4);j<i;j++){if(!B[j])continue;const c=ws.slice(j,i).join(' ');let ty=null,sy=null;if(exp.has(c)||exp.has(compact(c))||bags.has(bag(c))){}else if(expC.has(synCanon(c,SG)))sy=c;else{const o=oneOff(c);if(o)ty=c+' → '+o;else continue}
-      const cand={k:B[j].k+1,ty:ty?[...B[j].ty,ty]:B[j].ty,sy:sy?[...B[j].sy,sy]:B[j].sy};const sc=x=>x.ty.length*10+x.sy.length*3+x.k;if(!B[i]||sc(cand)<sc(B[i]))B[i]=cand}
-     const R=B[N];if(R&&R.k>1){hits++;typos.push(...R.ty);syns.push(...R.sy);continue}}}if(expC.has(synCanon(p,SG))){hits++;syns.push(orig[p]||p);continue}
+  for(const p of pieces){if(exp.has(p)||exp.has(compact(p))||bags.has(bag(p))){hits++;continue}/* 15.68/15.70: ohne Komma geschrieben („der die das“, „Angst haben fürchten“) – in bekannte Bedeutungen zerlegen (gemeinsamer Baustein cmMatch.segment), Synonyme und Tippfehler je Teil */{const ws=p.split(' ').filter(Boolean);if(ws.length>1&&window.cmMatch){const R=window.cmMatch.segment(ws,c=>{if(exp.has(c)||exp.has(compact(c))||bags.has(bag(c)))return {};if(expC.has(synCanon(c,SG)))return {cost:0.3,sy:c};const o=oneOff(c);return o?{cost:1,ty:c+' → '+o}:null});
+     if(R&&R.length>1){hits++;for(const x of R){if(x.r.ty)typos.push(x.r.ty);if(x.r.sy)syns.push(x.r.sy)}continue}}}if(expC.has(synCanon(p,SG))){hits++;syns.push(orig[p]||p);continue}
    {const ok=oneOff(p);if(ok){typos.push((orig[p]||p)+' → '+ok);continue}}
    let f='';for(const e of exp)if(e.length>=4&&p.length>=4&&(p.includes(e)||e.includes(p))){f=p.includes(e)?'mehr':'weniger';break}
    if(f&&!part)part=f;if(!f)misses.push(p)}
