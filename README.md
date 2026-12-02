@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.86
+Stand: 02.12.2026 · Version 15.87
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1866,3 +1866,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.84: Die Knöpfe zum Laden und Scannen der Abgaben stehen ohne Symbol in einer Reihe.
 15.85: Lernvokabular: Haken ‚mit Übungsvokabeln‘ an der Kachel – dann sind die Übungsvokabeln beim Ansehen, Üben, Weitergeben und im gewerteten Abschluss-Check dabei.
 15.86: Vokabel-Trainer aus der Fehleranalyse ist jetzt persönlich: Jeder wählt seinen Namen und übt die eigenen falschen Wörter. Wer alles richtig hatte oder fehlte, übt die schwierigsten Wörter der Klasse.
+15.87: Persönlicher Vokabel-Trainer: mindestens 10 Wörter – zuerst die eigenen Fehlerwörter, dann die schwierigsten Wörter der Klasse.
