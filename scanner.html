@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f8fc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Abgaben-Scanner">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Abgaben-Scanner</title>
+<!-- 15.72: Handy als Scanner – QR-Codes der Schüler-iPads einsammeln und als eine Datei (.cmabgaben) per AirDrop an den Mac senden.
+     Braucht keine Daten der App: die Abgaben werden erst am Mac dem Test zugeordnet (Abgaben › „Abgaben aus Dateien laden“). -->
+<style>
+:root{--blue:#2f5f9b;--ink:#243247;--mut:#66758a;--line:#dde3ec;--bg:#f6f8fc;--ok:#1f7a45;--bad:#c0392b}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Inter",sans-serif;-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:max(12px,env(safe-area-inset-top)) 16px 12px}
+.top b{display:block;font-size:1.15rem}.top small{color:var(--mut)}
+.wrap{padding:14px 16px calc(110px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.cam{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#111}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .fr{position:absolute;inset:16% 22%;border:3px solid #e8822a;border-radius:14px;pointer-events:none}
+.cam .off{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;text-align:center;padding:20px}
+.msg{min-height:48px;margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:600}
+.msg.ok{background:#e8f6ee;border-color:#bfe3cd;color:var(--ok)}.msg.no{background:#fdeeea;border-color:#f3c9bd;color:var(--bad)}.msg.part{background:#eaf1fb;border-color:#c9d9ef;color:var(--blue)}
+h2{font-size:1rem;margin:18px 0 8px;display:flex;align-items:center;gap:8px}h2 .n{margin-left:auto;color:var(--mut);font-weight:600;font-size:.9rem}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #eef1f5}.row:first-child{border-top:0}
+.row .ck{color:var(--ok);font-weight:800}.row .g{margin-left:auto;font-size:.85rem;color:#fff;background:var(--blue);border-radius:999px;padding:1px 9px;font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:18px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:12px 16px max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #c9d6e8;background:#fff;color:var(--blue);font:inherit;font-weight:700;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;flex:1;max-width:380px}.btn.del{color:var(--bad);border-color:#efc4bb}
+.btn:disabled{opacity:.45}.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hint{color:var(--mut);font-size:.88rem;margin:10px 2px 0}
+</style></head><body>
+<header class="top"><b>Abgaben-Scanner</b><small>Handy auf den QR-Code des Schüler-iPads halten</small></header>
+<main class="wrap">
+ <div class="cam"><video playsinline muted autoplay></video><div class="fr"></div><div class="off" id="off">Kamera wird gestartet …</div></div>
+ <div class="msg" id="msg">Bereit zum Scannen.</div>
+ <div id="lists"></div>
+ <p class="hint">Fertig? Auf <b>„An den Mac senden“</b> tippen und per AirDrop an deinen Mac schicken. Am Mac im iPad-Test unter <b>Abgaben</b> › „Abgaben aus Dateien laden“ wählen oder die Datei ins Fenster ziehen.</p>
+</main>
+<div class="bar"><button class="btn del" id="clear" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Leeren</button><button class="btn pri" id="send" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>An den Mac senden</button></div>
+<script src="vendor/jsqr.js"></script>
+<script>
+(()=>{
+ const K='cm-scanner-v1',$=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const load=()=>{try{const v=JSON.parse(localStorage.getItem(K)||'[]');return Array.isArray(v)?v:[]}catch{return []}},save=L=>{try{localStorage.setItem(K,JSON.stringify(L))}catch{}};
+ let L=load();const parts={};
+ const keyOf=j=>j.i+'|'+(j.g||'')+'|'+String(j.name||'').trim().toLowerCase();
+ const fromB64=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+ async function unpack(data){const u=fromB64(data.slice(1));const bytes=data[0]==='z'?new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):u;return JSON.parse(new TextDecoder().decode(bytes))}
+ const msg=(t,c)=>{const m=$('#msg');m.className='msg'+(c?' '+c:'');m.innerHTML=t};
+ const beep=ok=>{try{navigator.vibrate?.(ok?40:[30,60,30])}catch{}try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?880:220;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch{}};
+ function draw(){const by={};for(const j of L)(by[j.i]??={t:j.t||'Test',list:[]}).list.push(j);const E=Object.values(by);
+  $('#lists').innerHTML=E.length?E.map(x=>'<h2>'+esc(x.t)+'<span class="n">'+x.list.length+' Abgabe'+(x.list.length===1?'':'n')+'</span></h2><div class="list">'+x.list.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'de')).map(j=>'<div class="row"><span class="ck">✓</span><span>'+esc(j.name||'—')+'</span>'+(j.g?'<span class="g">'+esc(j.g)+'</span>':'')+'</div>').join('')+'</div>').join(''):'<h2>Eingesammelt</h2><div class="list"><div class="empty">Noch keine Abgaben gescannt.</div></div>';
+  $('#send').disabled=!L.length;$('#clear').disabled=!L.length}
+ async function got(txt){const m=/^CMA1\/([a-z0-9]+)\/(\d+)\/(\d+)\/(.+)$/s.exec(txt);if(!m){beep(false);msg('Das ist kein Abgabe-Code.','no');return}
+  const [,id,k,n,data]=m;(parts[id]??={n:+n,d:{}}).d[+k]=data;const have=Object.keys(parts[id].d).length;
+  if(have<+n){beep(true);msg('Code '+k+' von '+n+' gelesen – jetzt den nächsten Code zeigen lassen.','part');return}
+  let j;try{j=await unpack(Array.from({length:+n},(_,i)=>parts[id].d[i+1]).join(''))}catch{beep(false);msg('Code nicht lesbar – bitte noch einmal.','no');delete parts[id];return}
+  if(!j||j.type!=='classroom-vokabeltest-abgabe'){beep(false);msg('Das ist keine Abgabe.','no');return}
+  const key=keyOf(j),i=L.findIndex(x=>keyOf(x)===key);if(i>=0&&L[i].ts===j.ts){beep(true);msg(esc(j.name)+' ist schon eingesammelt.','part');return}
+  if(i>=0)L[i]=j;else L.push(j);save(L);draw();beep(true);msg('✓ '+esc(j.name)+(j.g?' · Gruppe '+esc(j.g):'')+' eingesammelt','ok')}
+ /* Kamera */
+ const v=$('video'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let last='',lastT=0;
+ async function start(){try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});v.srcObject=s;await v.play().catch(()=>{});$('#off').remove();tick()}
+  catch(e){$('#off').textContent=e&&e.name==='NotAllowedError'?'Die Kamera ist nicht erlaubt. Erlaube sie in den Einstellungen (Safari › Kamera).':'Die Kamera konnte nicht gestartet werden.'}}
+ function tick(){try{if(v.readyState>=2&&v.videoWidth&&window.jsQR){const sc=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight));cv.width=Math.round(v.videoWidth*sc);cv.height=Math.round(v.videoHeight*sc);cx.drawImage(v,0,0,cv.width,cv.height);
+   const c=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:'dontInvert'});if(c&&c.data&&!(c.data===last&&Date.now()-lastT<2500)){last=c.data;lastT=Date.now();got(String(c.data))}}}catch{}setTimeout(tick,180)}
+ /* Senden: eine Datei mit allen Abgaben – am Mac „Abgaben aus Dateien laden“ */
+ $('#send').onclick=async()=>{if(!L.length)return;const tests=[...new Set(L.map(j=>j.t||'Test'))],d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const name=(tests.length===1?tests[0]:'Abgaben').replace(/[\\/:*?"<>|#]+/g,' ').trim().slice(0,60)+' – '+L.length+' Abgaben '+ds+'.cmabgaben';
+  const f=new File([JSON.stringify({type:'classroom-abgaben-sammlung',v:1,list:L})],name,{type:'application/octet-stream'});
+  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name});msg('Gesendet? Dann am Mac unter Abgaben laden. Die Liste bleibt hier, bis du „Leeren“ tippst.','part');return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);msg('Datei gespeichert.','part')};
+ $('#clear').onclick=()=>{if(!L.length)return;if(!confirm('Alle '+L.length+' eingesammelten Abgaben auf diesem Handy löschen? Schick sie vorher an den Mac.'))return;L=[];save(L);for(const k in parts)delete parts[k];draw();msg('Liste geleert.')};
+ window.cmScannerGot=got;
+ draw();if(navigator.mediaDevices?.getUserMedia)start();else $('#off').textContent='Die Kamera ist hier nicht verfügbar.';
+})();
+</script>
+</body></html>
