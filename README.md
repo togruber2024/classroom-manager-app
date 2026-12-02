@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.83
+Stand: 02.12.2026 · Version 15.84
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1863,3 +1863,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.81: Vokabel-Trainer (früher Übungszettel): öffnet direkt die Vorschau mit allen Stationen, oben „An die Klasse geben …“ mit Link kopieren, AirDrop oder QR-Code am Smartboard. Alleinstehende ✕ sind überall rund.
 15.82: Menü ‚An die Klasse geben‘ schließt per zweitem Klick oder Klick daneben. Wiederholungs- und Lernvokabular üben jetzt als Trainer in Stationen mit Angaben-Detektiv; gewertet wird der Abschluss-Check.
 15.83: ‚Ansehen‘ beim Lern- und Wiederholungsvokabular zeigt jetzt den Vokabel-Trainer in Stationen, mit dem Knopf ‚An die Klasse geben …‘ (Link, AirDrop, QR-Code am Smartboard).
+15.84: Die Knöpfe zum Laden und Scannen der Abgaben stehen ohne Symbol in einer Reihe.
