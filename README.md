@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.66
+Stand: 02.12.2026 · Version 15.67
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1846,3 +1846,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.64: Vokabelzettel (.cmueben) laden – erscheinen unten in der zugehörigen Lektion mit Ansehen, Link senden und Entfernen
 15.65: iPad-Tests als Datei: Test und Ergebnis lassen sich als .cmtest/.cmergebnis speichern oder per AirDrop senden (z. B. für IServ-Aufgaben). Die Schüler öffnen sie im Lernordner mit „Datei öffnen“ und wählen ihren Namen wie bisher. Der Link bleibt als Option für iPads ohne Lernordner.
 15.66: Vokabelzettel: Abfrage prüft wieder, Rückmeldung zeigt je Bedeutungsebene, was fehlt, und Bedeutungen werden auch ohne Komma erkannt. Gruppen-Rahmen im Test folgt der iPad-Tastatur. IServ-Abgaben lassen sich am Mac auch als von Safari entpackten Ordner laden (wählen oder hineinziehen).
+15.67: iPad-Tests: Bedeutungen ohne Komma (z. B. „der die das“) zählen, wenn jedes Wort eine richtige Bedeutung ist. Abgabe-Ansicht: Kopf und Fuß bleiben stehen, nur die Tabelle scrollt, Spaltenüberschriften bleiben sichtbar.
