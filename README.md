@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.92
+Stand: 02.12.2026 · Version 15.93
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1872,3 +1872,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.90: Unterricht: auch dort sind alle Knöpfe am Mac 34 px hoch, Symbol-Knöpfe quadratisch.
 15.91: Startbildschirm: in der Unterrichtszeit der Sitzplan der laufenden Klasse, beim ersten Mal je Stunde mit dem Blatt ‚Heute‘, sonst die zuletzt geöffnete Seite. IServ-Abgabe heißt jetzt ‚Abgabe Name – Test‘; hochgeladene Test-Dateien werden beim Einlesen gemeldet.
 15.92: Blatt ‚Heute‘: Karte ‚Tests‘ listet alle iPad-Tests mit Datum; Namen unter ‚Nachschreiben‘ antippen öffnet den Nachschreibtest für alle, die ihn verpasst haben.
+15.93: Hausaufgaben: nächste Stunde nur im gewählten Fach. Blatt ‚Heute‘: Hausaufgabe aus dem Sitzplan, Tests und Nachschreiben neueste oben mit Datum vorn, Auffällig zeigt 3 Schüler.

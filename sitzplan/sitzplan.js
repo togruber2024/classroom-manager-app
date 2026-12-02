@@ -3951,11 +3951,11 @@ document.addEventListener('input',event=>{
  const group=()=>{try{return typeof classroomCurrentGroup==='function'?classroomCurrentGroup():null}catch{return null}};
  const gkey=()=>group()?.id||(typeof aktuelleKlasse!=='undefined'?aktuelleKlasse:'')||'';
  const day=()=>{const v=window.classroomDateInput?.value;return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:iso(new Date())};
- function refs(){const g=group(),sc=(typeof classroomLinkedModel!=='undefined'&&classroomLinkedModel?.sourceClasses)||read('classroom-manager-common-v2')?.sourceClasses||{};return g?Object.keys(sc).filter(k=>sc[k]===g.id):[]}
+ function refs(){const g=group(),sc=(typeof classroomLinkedModel!=='undefined'&&classroomLinkedModel?.sourceClasses)||read('classroom-manager-common-v2')?.sourceClasses||{};const L=g?Object.keys(sc).filter(k=>sc[k]===g.id):[];/* 15.93: dieselbe Klasse in mehreren Fächern (z. B. Latein und Erdkunde) – nur das gerade gewählte Fach zählt */try{const c=parent.classroomNotes?.contentWindow?.classroomCurrentSelection?.(),r=c&&c.subject+'::'+c.classId;if(r&&L.includes(r))return [r]}catch{}return L}
  function hasLesson(date){const r=new Set(refs());if(!r.size)return false;let tt=null;try{tt=parent.classroomTimetableFor?.(parse(date))}catch{}tt??=read('notenrechner-stundenplan-v1');
   return Object.values(tt?.days?.[parse(date).getDay()]||{}).some(e=>e&&!e.ab&&r.has(e.ref))}
  function nextLesson(from){const d=parse(from);for(let i=1;i<=21;i++){d.setDate(d.getDate()+1);const s=iso(d);if(hasLesson(s))return s}return ''}
- function due(today){const m=all()[gkey()]||{};const k=Object.keys(m).filter(x=>x<today&&String(m[x]||'').trim()).sort().at(-1);return k?{date:k,text:m[k]}:null}
+ function due(today){const m=all()[gkey()]||{};const ks=Object.keys(m).filter(x=>x<today&&String(m[x]||'').trim()),own=ks.filter(hasLesson)/* 15.93: nur Stunden dieses Fachs */;const k=(own.length||refs().length?own:ks).sort().at(-1);return k?{date:k,text:m[k]}:null}
 
  const IC='<svg class="spi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg>';
  const btn=document.createElement('button');btn.type='button';btn.id='classroomHomeworkButton';btn.className='btn btn-secondary spi-btn hwp-btn';btn.dataset.beamerHide='1';
