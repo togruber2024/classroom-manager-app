@@ -21,7 +21,7 @@ h1{font-size:1.5rem;margin:4px 0 0}.muted{color:var(--mut)}
 .lnk{border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px}
 .fb{margin-top:12px;padding:10px 14px;border-radius:12px;font-weight:600}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}.zwhy{margin:0 0 6px;padding-left:4px;list-style:none;font-weight:500;color:#46566c}.zwhy li{margin:2px 0}.zwhy .zlv{font-weight:650;color:#243247}.fb.info{background:#eef3fa;color:#2f4f7a}
 .bar{height:8px;border-radius:4px;background:#e6ebf3;overflow:hidden;flex:1;min-width:120px}.bar i{display:block;height:100%;background:var(--ok);border-radius:4px;transition:width .3s}
-.flash{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none}
+.st-intro{margin:10px 0 14px}.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.st-c{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;min-height:84px}.st-c:hover{border-color:#b9c6da;box-shadow:0 4px 14px #1d2b4012}.st-c span{flex:1;display:flex;flex-direction:column}.st-c b{font-size:1.05rem}.st-c small{color:var(--mut);font-size:.86rem}.st-ic{flex:none;width:38px;height:38px;padding:8px;border-radius:12px;background:#eaf1fb;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.st-stars{color:#e8a020;letter-spacing:1px;font-size:1.05rem;white-space:nowrap}.st-stars i{font-style:normal;color:#d6dde8}.st-n{color:var(--mut);font-size:.85rem;white-space:nowrap}.st-ok{color:var(--ok);font-weight:800}.big .st-stars{font-size:2.2rem}.st-back{margin:0 0 10px}.st-pairs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.st-pairs>div{display:flex;flex-direction:column;gap:8px}.st-p,.st-o{min-height:52px;padding:8px 14px;border:1px solid #cbd6e5;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:1.05rem;cursor:pointer;text-align:center}.st-p.st-sel{border-color:var(--blue);background:#eaf1fb;box-shadow:inset 0 0 0 2px var(--blue)}.st-p.st-done{background:var(--okbg);border-color:#bfe3cd;color:var(--ok);opacity:.7}.st-shake{animation:stSh .35s;border-color:var(--bad)!important;background:var(--badbg)!important}@keyframes stSh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.st-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}.st-o.ok{background:var(--okbg);border-color:#bfe3cd;color:var(--ok);font-weight:700}.st-o.no{background:var(--badbg);border-color:#f3c9bd;color:var(--bad)}.st-top{display:flex;justify-content:space-between;align-items:center}.st-time{font-weight:800;font-size:1.3rem;color:var(--blue)}.card.st-okf{box-shadow:0 0 0 3px #bfe3cd}.card.st-nof{box-shadow:0 0 0 3px #f3c9bd}@media (max-width:560px){.st-opts{grid-template-columns:1fr}}.flash{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none}
 .flash .lat{font-family:"Iowan Old Style","Palatino",Georgia,serif;font-size:2rem;font-weight:700}.flash .inf{color:var(--mut);margin-top:4px}
 .flash .de{font-size:1.4rem;color:var(--ok);font-weight:650;margin-top:14px}.flash .tap{color:#9aa6b6;font-size:.9rem;margin-top:14px}
 .ask .lat{font-family:"Iowan Old Style","Palatino",Georgia,serif;font-size:1.8rem;font-weight:700}
@@ -131,7 +131,7 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
   render();return}
  /* ---------- Vokabeln ---------- */
  if(P.k==='v'){
-  const W=P.w;let S=ls.get();if(!S||!Array.isArray(S.known)||S.known.length!==W.length)S={known:W.map(()=>0),first:W.map(()=>null),tab:'karten',dir:'ld'};
+  const W=P.w;let S=ls.get();if(!S||!Array.isArray(S.known)||S.known.length!==W.length)S={known:W.map(()=>0),first:W.map(()=>null),tab:'karten',dir:'ld'};if(P.st&&!S.v2){S.tab='home';S.v2=1}
   /* 11.45: Abgabe – gewertet wird nur die Abfrage, jedes Wort beim ersten Versuch */if(!Array.isArray(S.fa)||S.fa.length!==W.length)S.fa=W.map(()=>null);
   const AB=P.u&&window.cmAbgabe?cmAbgabe({u:P.u,title:P.t,cls:P.c,names:P.n,score:()=>({s:{abf:[S.fa.filter(x=>x===true).length,W.length]},x:{abf:S.fa.map((v,i)=>v===false?i:-1).filter(i=>i>=0).join('.')}})}):null;
   const save=()=>{ls.set(S);AB?.update()};let queue=[],cur=-1,shown=false,checked=null;
@@ -141,8 +141,63 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
   const known=()=>S.known.filter(Boolean).length;
   const okDe=window.cmVocabOk;/* 11.81: gemeinsam mit dem Übersetzungs-Trainer (abgabe.js) */
   const okLat=(inp,l)=>{const v=plain(inp).replace(/[^a-z\s]/g,' ').trim().split(/\s+/)[0]||'';const t=plain(l).replace(/[^a-z\s,]/g,' ').split(/[,\s]+/).filter(Boolean)[0]||'';return !!v&&v===t};
-  function render(){if(cur<0||(S.known[cur]&&checked==null))nextCard();const n=known(),all=W.length,w=W[cur]||[];
-   let h=head('Vokabeln · '+all+' Wörter')+'<div class="tabs"><button data-t="karten" class="'+(S.tab==='karten'?'on':'')+'">Karteikarten</button><button data-t="abfrage" class="'+(S.tab==='abfrage'?'on':'')+'">Abfrage</button><button data-t="liste" class="'+(S.tab==='liste'?'on':'')+'">Liste</button></div>'
+  /* 15.80: Stationen (Übungszettel aus der Fehleranalyse, P.st): Lernen · Zuordnen · Grundform-Detektiv · Schnellrunde · Abschluss-Check – frei wählbar */
+  const D=Array.isArray(P.d)?P.d:[],ST=!!P.st;S.st??={};
+  const IC={lern:'<path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h4"/>',zu:'<path d="M5 7h6M5 12h6M5 17h6M14 7l5 5-5 5"/>',gd:'<circle cx="10" cy="10" r="5.5"/><path d="m14.5 14.5 5 5"/>',sr:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M10 3h4"/>',ab:'<path d="M5 12l4 4 10-10"/>',li:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'};
+  const ico=k=>'<svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>',stars=n=>n?'<span class="st-stars">'+'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i></span>':'';
+  const hasGD=D.some(x=>x&&x.f&&x.a);
+  const meanOne=w=>String(w[2]).split(/[;,]/)[0].trim();
+  let G=null;/* laufende Station */
+  function stHome(){const s=S.st,c=(k,t,sub,extra)=>'<button class="st-c" data-go="'+k+'">'+ico(k)+'<span><b>'+t+'</b><small>'+sub+'</small></span>'+(extra||'')+'</button>';
+   return '<div class="st-grid">'+c('lern','Lernen','Karteikarten – umdrehen, „gewusst“',known()===W.length?'<span class="st-ok">✓</span>':'<span class="st-n">'+known()+'/'+W.length+'</span>')
+    +c('zu','Zuordnen','Latein und Deutsch als Paare antippen',stars(s.zu))
+    +(hasGD?c('gd','Grundform-Detektiv','Form gegeben – welche Grundform stimmt?',stars(s.gd)):'')
+    +c('sr','Schnellrunde','60 Sekunden – so viele wie möglich',s.sr?'<span class="st-n">Bestwert '+s.sr+'</span>':'')
+    +c('ab','Abschluss-Check','wie in der Arbeit – ohne Note',s.ab?'<span class="st-n">'+s.ab[0]+'/'+s.ab[1]+'</span>':'')
+    +c('li','Liste','alle Wörter zum Nachschlagen','')+'</div>'}
+  const back='<button class="lnk st-back" data-home>‹ Stationen</button>';
+  function stZu(){if(!G){const idx=shuffle(W.map((_,i)=>i)),R=[];for(let i=0;i<idx.length;i+=5)R.push(idx.slice(i,i+5));G={k:'zu',R,r:0,err:0,sel:null,done:[],right:null}}
+   if(G.r>=G.R.length){const st=G.err===0?3:G.err<=2?2:1;S.st.zu=Math.max(S.st.zu||0,st);save();return back+'<div class="card done"><div class="big">'+stars(st)+'</div><h2>Alle Paare gefunden!</h2><p class="muted">'+(G.err?G.err+' Fehlversuch'+(G.err>1?'e':''):'Ohne Fehler!')+'</p><div class="row" style="justify-content:center"><button class="pri" data-again>Noch einmal</button><button class="sec" data-home>Zu den Stationen</button></div></div>'}
+   const R=G.R[G.r];G.right??=shuffle([...R]);
+   return back+'<div class="card"><div class="muted">Runde '+(G.r+1)+' von '+G.R.length+' · erst links, dann rechts antippen</div><div class="st-pairs"><div>'+R.map(i=>'<button class="st-p'+(G.done.includes(i)?' st-done':G.sel===i?' st-sel':'')+'" data-zl="'+i+'"'+(G.done.includes(i)?' disabled':'')+'>'+esc(W[i][0])+'</button>').join('')+'</div><div>'+G.right.map(i=>'<button class="st-p'+(G.done.includes(i)?' st-done':'')+'" data-zr="'+i+'"'+(G.done.includes(i)?' disabled':'')+'>'+esc(meanOne(W[i]))+'</button>').join('')+'</div></div></div>'}
+  function gdOpts(x){const o=[x.a,...(x.o||[])].filter((v,i,a)=>v&&a.findIndex(y=>plain(y)===plain(v))===i).slice(0,4);return shuffle(o)}
+  function stGd(){if(!G){const L=shuffle(D.map((x,i)=>x&&x.f&&x.a?i:-1).filter(i=>i>=0));G={k:'gd',L,n:0,ok:0,pick:null,opts:null}}
+   if(G.n>=G.L.length){const r=G.ok/G.L.length,st=r>=1?3:r>=.7?2:1;S.st.gd=Math.max(S.st.gd||0,st);save();return back+'<div class="card done"><div class="big">'+stars(st)+'</div><h2>'+G.ok+' von '+G.L.length+' richtig</h2><div class="row" style="justify-content:center"><button class="pri" data-again>Noch einmal</button><button class="sec" data-home>Zu den Stationen</button></div></div>'}
+   const i=G.L[G.n],x=D[i];G.opts??=gdOpts(x);
+   return back+'<div class="card ask"><div class="muted">Grundform-Detektiv · '+(G.n+1)+' von '+G.L.length+'</div><div class="lat">'+esc(x.f)+'</div><div class="muted">Welche Grundform gehört dazu?</div><div class="st-opts">'+G.opts.map((o,k)=>'<button class="st-o'+(G.pick!=null?(plain(o)===plain(x.a)?' ok':k===G.pick?' no':''):'')+'" data-gd="'+k+'"'+(G.pick!=null?' disabled':'')+'>'+esc(o)+'</button>').join('')+'</div>'
+    +(G.pick!=null?'<div class="fb '+(plain(G.opts[G.pick])===plain(x.a)?'ok">✓ Richtig! ':'no">Nicht ganz – richtig ist <b>'+esc(x.a)+'</b>. ')+esc(W[i][2])+'</div><div class="row"><span class="sp"></span><button class="pri" data-gdn>Weiter</button></div>':'')+'</div>'}
+  function srQ(){const i=Math.floor(Math.random()*W.length),c=meanOne(W[i]),pool=shuffle(W.map((w,j)=>j).filter(j=>j!==i)).slice(0,3).map(j=>meanOne(W[j]));return {i,o:shuffle([c,...pool])}}
+  function stSr(){if(!G){G={k:'sr',run:false,end:0,n:0,q:null,flash:''}}
+   if(!G.run&&!G.over)return back+'<div class="card done"><div class="big">⏱</div><h2>Schnellrunde</h2><p class="muted">60 Sekunden: Was bedeutet das Wort? Tippe die richtige Bedeutung an.'+(S.st.sr?' Dein Bestwert: '+S.st.sr+'.':'')+'</p><div class="row" style="justify-content:center"><button class="pri" data-srgo>Los geht’s</button></div></div>';
+   if(G.over){const best=Math.max(S.st.sr||0,G.n),neu=G.n>(S.st.sr||0)&&G.n>0;S.st.sr=best;save();return back+'<div class="card done"><div class="big">⏱</div><h2>'+G.n+' richtig'+(neu?' – neuer Bestwert!':'')+'</h2><p class="muted">Bestwert: '+best+'</p><div class="row" style="justify-content:center"><button class="pri" data-again>Noch eine Runde</button><button class="sec" data-home>Zu den Stationen</button></div></div>'}
+   const left=Math.max(0,Math.ceil((G.end-Date.now())/1000));G.q??=srQ();const w=W[G.q.i];
+   return back+'<div class="card ask'+(G.flash?' st-'+G.flash:'')+'"><div class="st-top"><span class="st-time">'+left+' s</span><span class="muted">'+G.n+' richtig</span></div><div class="lat">'+esc(w[0])+'</div><div class="st-opts">'+G.q.o.map((o,k)=>'<button class="st-o" data-sr="'+k+'">'+esc(o)+'</button>').join('')+'</div></div>'}
+  function stAb(){if(!G){const L=shuffle((S.st.abRetry||W.map((_,i)=>i)).slice()).slice(0,15);G={k:'ab',L,n:0,res:[],chk:null}}
+   if(G.n>=G.L.length){const ok=G.res.filter(r=>r.ok).length,wr=G.res.filter(r=>!r.ok).map(r=>r.i);S.st.ab=[ok,G.L.length];S.st.abWrong=wr;save();
+    return back+'<div class="card done"><div class="big">'+(ok===G.L.length?'🎉':'💪')+'</div><h2>'+ok+' von '+G.L.length+' sicher</h2>'+(wr.length?'<p class="muted">Noch üben: '+wr.map(i=>esc(W[i][0])).join(' · ')+'</p>':'<p class="muted">Alles richtig – stark!</p>')+'<div class="row" style="justify-content:center">'+(wr.length?'<button class="pri" data-abfix>Nur die Fehler nochmal</button>':'')+'<button class="sec" data-aball>Alle nochmal</button><button class="sec" data-home>Zu den Stationen</button></div></div>'}
+   const i=G.L[G.n],w=W[i],x=D[i]||{},gf=!!(x.f&&x.a),c=G.chk;
+   return back+'<div class="card ask"><div class="muted">Abschluss-Check · '+(G.n+1)+' von '+G.L.length+'</div><div class="lat">'+esc(gf?x.f:w[0])+'</div>'+(gf?'<div class="row"><input class="in'+(c?(c.g?' ok':' no'):'')+'" id="abg" '+OFF+' placeholder="Grundform (z. B. mit 1. Person / Genus)"></div>':'<div class="muted">'+esc(w[1])+'</div>')+'<div class="row"><input class="in'+(c?(c.m?' ok':' no'):'')+'" id="abm" '+OFF+' placeholder="Bedeutung"></div>'
+    +(c?'<div class="sol">Lösung: '+(gf?'<b>'+esc(x.a)+'</b> – ':'')+esc(w[2])+'</div>'+(c.g&&c.m?'<div class="fb ok">✓ Richtig!</div>':'<div class="fb no">'+(gf&&c.m&&!c.g?'Bedeutung ✓ – die Grundform noch nicht ganz.':gf&&c.g&&!c.m?'Grundform ✓ – die Bedeutung noch nicht.':'Nicht ganz.')+'</div>')+'<div class="row"><span class="sp"></span><button class="pri" data-abn>Weiter</button></div>':'<div class="row"><span class="sp"></span><button class="sec" data-abskip>Weiß ich nicht</button><button class="pri" data-abchk>Prüfen</button></div>')+'</div>'}
+  const OFF='autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
+  const gfOk=(inp,a)=>{const U=plain(inp).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean),E=plain(a).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);return E.length>0&&E.every(e=>U.includes(e))};
+  let srTimer=0;
+  function stClick(t){if(t.hasAttribute('data-home')){clearInterval(srTimer);G=null;S.tab='home';save();render();return true}
+   if(t.dataset.go){G=null;S.tab=t.dataset.go==='lern'?'karten':t.dataset.go==='li'?'liste':t.dataset.go;save();render();return true}
+   if(t.hasAttribute('data-again')){clearInterval(srTimer);G=null;render();return true}
+   if(t.dataset.zl!=null){G.sel=+t.dataset.zl;render();return true}
+   if(t.dataset.zr!=null){if(G.sel==null)return true;const r=+t.dataset.zr;if(r===G.sel){G.done.push(r);G.sel=null;if(G.R[G.r].every(i=>G.done.includes(i))){G.r++;G.right=null}}else{G.err++;G.sel=null;render();const b=app.querySelector('[data-zr="'+r+'"]');b?.classList.add('st-shake');return true}render();return true}
+   if(t.dataset.gd!=null){G.pick=+t.dataset.gd;if(plain(G.opts[G.pick])===plain(D[G.L[G.n]].a))G.ok++;render();return true}
+   if(t.hasAttribute('data-gdn')){G.n++;G.pick=null;G.opts=null;render();return true}
+   if(t.hasAttribute('data-srgo')){G.run=true;G.end=Date.now()+60000;G.n=0;G.q=null;clearInterval(srTimer);srTimer=setInterval(()=>{if(!G||G.k!=='sr'){clearInterval(srTimer);return}if(Date.now()>=G.end){clearInterval(srTimer);G.run=false;G.over=true;render();return}const e=app.querySelector('.st-time');if(e)e.textContent=Math.ceil((G.end-Date.now())/1000)+' s'},250);render();return true}
+   if(t.dataset.sr!=null){const ok=G.q.o[+t.dataset.sr]===meanOne(W[G.q.i]);if(ok)G.n++;G.flash=ok?'okf':'nof';G.q=null;render();setTimeout(()=>{if(G)G.flash=''},250);return true}
+   if(t.hasAttribute('data-abchk')||t.hasAttribute('data-abskip')){const i=G.L[G.n],x=D[i]||{},gf=!!(x.f&&x.a),sk=t.hasAttribute('data-abskip'),gv=document.getElementById('abg')?.value||'',mv=document.getElementById('abm')?.value||'';G.chk={g:sk?false:(!gf||gfOk(gv,x.a)),m:sk?false:okDe(mv,W[i][2])};G.res.push({i,ok:G.chk.g&&G.chk.m});render();const a=document.getElementById('abg'),m=document.getElementById('abm');if(a)a.value=gv;if(m)m.value=mv;return true}
+   if(t.hasAttribute('data-abn')){G.n++;G.chk=null;render();return true}
+   if(t.hasAttribute('data-abfix')){S.st.abRetry=S.st.abWrong;G=null;render();return true}
+   if(t.hasAttribute('data-aball')){delete S.st.abRetry;G=null;render();return true}
+   return false}
+  function render(){if(ST&&(!S.tab||S.tab==='home'||['zu','gd','sr','ab'].includes(S.tab))){let h=head('Übung in Stationen · '+W.length+' Wörter');h+=(!S.tab||S.tab==='home')?'<p class="muted st-intro">Such dir aus, womit du übst – in beliebiger Reihenfolge, so oft du willst.</p>'+stHome():S.tab==='zu'?stZu():S.tab==='gd'?stGd():S.tab==='sr'?stSr():stAb();app.innerHTML=h;const f=app.querySelector('#abg')||app.querySelector('#abm');if(f&&!G?.chk)f.focus();return}
+   if(cur<0||(S.known[cur]&&checked==null))nextCard();const n=known(),all=W.length,w=W[cur]||[];
+   let h=head('Vokabeln · '+all+' Wörter')+(ST?'<div class="row" style="margin:10px 0">'+back+'</div>':'<div class="tabs"><button data-t="karten" class="'+(S.tab==='karten'?'on':'')+'">Karteikarten</button><button data-t="abfrage" class="'+(S.tab==='abfrage'?'on':'')+'">Abfrage</button><button data-t="liste" class="'+(S.tab==='liste'?'on':'')+'">Liste</button></div>')
     +'<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 18px"><div class="bar"><i style="width:'+(100*n/all)+'%"></i></div><span class="muted">'+n+' von '+all+' sicher</span></div>';
    if(S.tab==='liste')h+='<div class="card"><table class="gt" style="width:100%">'+W.map((x,i)=>'<tr><td><b>'+esc(x[0])+'</b> <span class="muted">'+esc(x[1])+'</span></td><td>'+esc(x[2])+'</td><td style="text-align:center">'+(S.known[i]?'✓':'')+'</td></tr>').join('')+'</table></div>';
    else if(n===all)h+='<div class="card done"><div class="big">🎉</div><h2>Alle '+all+' Wörter sicher!</h2><p class="muted">Beim ersten Versuch gewusst: '+S.first.filter(x=>x===true).length+' von '+all+'.</p><div class="row" style="justify-content:center"><button class="pri" data-reset>Noch einmal von vorn</button></div></div>';
@@ -156,7 +211,7 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
      +'<div class="row"><div class="seg"><button data-dir="ld" class="'+(ld?'on':'')+'">Latein → Deutsch</button><button data-dir="dl" class="'+(!ld?'on':'')+'">Deutsch → Latein</button></div><span class="sp"></span><button class="lnk" data-reset>Von vorn</button></div>'}
    app.innerHTML=h;const a=document.getElementById('ans');if(a&&checked==null)a.focus()}
   const mark=ok=>{if(S.first[cur]==null)S.first[cur]=ok;if(ok)S.known[cur]=1;else queue.splice(Math.min(queue.length,3),0,cur);save()};
-  app.addEventListener('click',e=>{const t=e.target.closest('button,[data-flip]');if(!t)return;
+  app.addEventListener('click',e=>{const t=e.target.closest('button,[data-flip]');if(!t)return;if(ST&&stClick(t))return;
    if(t.dataset.t){S.tab=t.dataset.t;checked=null;shown=SOL;save();render();return}
    if(t.dataset.dir){S.dir=t.dataset.dir;checked=null;shown=SOL;save();render();return}
    if(t.hasAttribute('data-reset')){if(known()&&!confirm('Wirklich von vorn beginnen?'))return;S={...S,known:W.map(()=>0),first:W.map(()=>null),fa:S.fa};save();cur=-1;queue=[];render();return}
@@ -165,6 +220,7 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
    if(t.hasAttribute('data-chk')||t.hasAttribute('data-skip')){const v=document.getElementById('ans').value,w=W[cur];checked=t.hasAttribute('data-skip')?false:(S.dir==='dl'?okLat(v,w[0]):okDe(v,w[2]));if(S.fa[cur]==null)S.fa[cur]=checked;mark(checked);const keep=v;render();const a=document.getElementById('ans');if(a)a.value=keep;return}
    if(t.hasAttribute('data-next')){nextCard();render()}});
   app.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.id!=='ans')return;e.preventDefault();(app.querySelector('[data-chk]')||app.querySelector('[data-next]'))?.click()});
+  app.addEventListener('keydown',e=>{if(e.key!=='Enter'||!/^ab[gm]$/.test(e.target.id||''))return;e.preventDefault();if(e.target.id==='abg'&&!G?.chk){document.getElementById('abm')?.focus();return}(app.querySelector('[data-abchk]')||app.querySelector('[data-abn]'))?.click()});
   window.cmPreviewSolutions=on=>{SOL=!!on;shown=SOL;render()};
   /* 11.47: Lösungsblatt – die ganze Liste auf einer Seite */window.cmSolutionSheet=on=>cmPdf.solutions(on,()=>[{t:'h2',s:P.t||'Vokabeln'},{t:'table',w:[.34,.24,.42],head:['Latein','Angaben','Deutsch'],rows:W.map(x=>[x[0],x[1]||'',x[2]])}]);
   render();return}

@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.79
+Stand: 02.12.2026 · Version 15.80
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1859,3 +1859,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.77: Fehleranalyse: Mauszeiger auf eine falsche Antwort (am iPad antippen) zeigt die Vornamen der Schüler, die sie gegeben haben – nicht bei „Namen ausblenden“.
 15.78: iPad-Tests: Nachschreiber – im Reiter „Abgaben“ steht, wer noch fehlt. „Nachschreibtest erstellen …“ übernimmt alles vom Original-Test und lost neue Vokabeln derselben Lektion aus (ohne die schon abgefragten). Eine Person ohne Gruppen, ab zwei A/B fest zugeteilt; auf dem iPad stehen nur die Nachschreiber. Die Abgaben landen automatisch im Original-Test.
 15.79: Fehleranalyse: nur Vornamen (bei gleichen Vornamen mit Anfangsbuchstabe des Nachnamens), Kachel-Text bleibt in der Kachel.
+15.80: Übungszettel aus der Fehleranalyse jetzt in Stationen (frei wählbar): Lernen, Zuordnen, Grundform-Detektiv mit den echten Fehlern der Klasse, Schnellrunde und Abschluss-Check. Fehleranalyse: „4 von 13“ statt „4/13“, aufgeklappte Zeile bleibt markiert, kein Querscrollen. Notenspiegel bei Tests ohne Zwischenstufen.
