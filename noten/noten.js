@@ -262,7 +262,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
  const PRI=/(^|\s)(pri|ui-primary|ui-danger|primary|vt-pri|btn-primary|danger|del|vt-danger)(\s|$)/;
  function deco(d){if(!d||d.matches(SKIP)||d.closest(SKIP))return;const root=d.querySelector(':scope>form')||d;
   const head=[...root.children].find(e=>/^H[23]$/.test(e.tagName));const foot=root.lastElementChild;
-  const isFoot=foot&&foot!==head&&(foot.matches('.dialog-actions,.acts,.ui-dialog-actions,.vt-actions,.row')||(foot.querySelectorAll(':scope>button').length>=1&&foot.children.length===foot.querySelectorAll(':scope>button,:scope>span,:scope>a').length));
+  const isFoot=foot&&foot!==head&&(foot.matches('.dialog-actions,.acts,.ui-dialog-actions,.row')||(foot.querySelectorAll(':scope>button').length>=1&&foot.children.length===foot.querySelectorAll(':scope>button,:scope>span,:scope>a').length));
   if(!head)return;d.__cmdBusy=1;d.classList.add('cmd');
   if(!head.classList.contains('cmd-t')){head.classList.add('cmd-t');const t=head.textContent,i=t.indexOf(' · ');if(i>0&&!head.querySelector('*')){head.textContent=t.slice(0,i);const sm=document.createElement('small');sm.textContent=t.slice(i+3);head.append(sm)}}
   if(!d.querySelector(':scope>.cmd-x')){const b=document.createElement('button');b.type='button';b.className='cmd-x';b.setAttribute('aria-label','Schließen');b.title='Schließen (Esc)';b.innerHTML=X;
@@ -4317,8 +4317,6 @@ html.fs-view .fs-hide{display:none!important}
   try{const lib=JSON.parse(raw||'null'),lim=V().lessonOrder(String(lesson));for(const [k,l] of Object.entries(lib?.lessons||{})){if(V().lessonOrder(k)>lim)continue;for(const sec of l.sections||[])for(const e of sec.entries||[]){try{if(V().isHeading?.(e))continue;const a=V().analyze(e);if(a&&a.kind&&a.kind!=='?'&&a.kind!=='x')out.push(a)}catch{}}}}catch{}
   libMemo={k:key,v:out};return out}
  const builtN=list=>list.map(([l,i])=>{const p=V().nounParadigm(l,i);return p?{...p,lemma:l}:null}).filter(Boolean);
- const builtA=list=>list.map(([l,i])=>{const p=V().adjParadigm(l,i);return p?{...p,lemma:l,info:i}:null}).filter(Boolean);
- const builtV=list=>list.map(([l,i])=>{const p=V().verbParadigm(l,i);return p?{...p,lemma:l,info:i}:null}).filter(Boolean);
  const uniq=list=>{const s=new Set();return list.filter(x=>{const k=norm(x.lemma);if(s.has(k))return false;s.add(k);return true})};
  function nounPool(lesson,decl){let lib=libLex(lesson).filter(x=>x.kind==='n'&&!x.pluralOnly&&!x.unsure&&x.forms&&(!decl||x.decl===decl));const b=builtN(decl==='e'?NOUNS_E:decl==='u'?NOUNS_U:decl==='3'?NOUNS_3:NOUNS);return uniq([...lib,...b])}
  function adjPool(lesson,kind){const lib=libLex(lesson).filter(x=>x.kind==='a'&&!x.pron&&!x.pluralOnly&&(kind==='ao'?x.adjAO:x.adj3));return uniq([...lib,...builtA(kind==='ao'?ADJ_AO:ADJ_3)])}
@@ -4330,7 +4328,6 @@ html.fs-view .fs-hide{display:none!important}
   if(opt.gap){sol.forEach((row,ri)=>{const idx=row.map((f,ci)=>f?ci:-1).filter(i=>i>=0);const give=shuffle(idx,r).slice(0,Math.max(0,Math.min(idx.length-1,Math.round(idx.length*(opt.gap||.35)+r()-.5))));give.forEach(ci=>gv[ri][ci]=true)})}
   return {k:'tab',ti,rw:rows.map(x=>opt.rowLabel?opt.rowLabel(x):x),cl:cols.map(x=>opt.colLabel?opt.colLabel(x):x),sol,gv,hf}}
  function detItem(f,dims,analyses){return {k:'det',f,d:dims,sol:analyses}}
- function inpItem(p,sub,sol){return {k:'inp',p,sub,sol}}
  const pts=it=>it.k==='tab'?it.sol.reduce((a,row,ri)=>a+row.reduce((b,f,ci)=>b+(f&&!it.gv[ri][ci]?(it.hf[ri][ci]?.5:1):0),0),0):it.k==='det'?it.d.length:it.sub.length;
  /* ---------- Nominalformen ---------- */
  const caseRows=(L,onlySg)=>[...(onlySg||!L.plural?['Sg.']:NUMS)].flatMap(n=>CASES().filter(c=>L.cases.has(c)).map(c=>c+' '+n));
@@ -5917,12 +5914,6 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
     +'<div class="dialog-actions"><button type="button" data-back>‹ Übersicht</button>'+(C.length>1?'<button type="button" data-pv'+(k?'':' disabled')+'>‹ Code</button><button type="button" data-nx'+(k<C.length-1?'':' disabled')+'>Nächster Code ›</button>':'')+'<span style="flex:1"></span><button type="button" data-x>Schließen</button></div></form>';
    dlg.querySelector('[data-back]').onclick=()=>leOverview(u,key);dlg.querySelector('[data-x]').onclick=()=>dlg.close();dlg.querySelector('[data-pv]')?.addEventListener('click',()=>{k--;draw()});dlg.querySelector('[data-nx]')?.addEventListener('click',()=>{k++;draw()})};
   draw();if(!dlg.open)dlg.showModal()}
- /* 11.96: Live-Stand für den Sitzplan – die zuletzt bearbeitete Lerneinheit der Klasse (Stationen je Schüler:in) */
- window.classroomLeLive=(subject,classId)=>{try{const a=leAll(),pre=subject+'::'+classId+'::';let best=null;
-  for(const [k,R] of Object.entries(a)){if(!k.startsWith(pre))continue;const u=k.slice(pre.length),U=UNITS[u];if(!U||U.prac)continue;const SV=Object.values(R.subs||{});if(!SV.length)continue;const last=Math.max(0,...SV.map(x=>x.at||x.ts||0));if(!best||last>best.last)best={u,U,R,last}}
-  if(!best)return null;const {U,R}=best,SV=Object.values(R.subs),want=U.modes?new Set(U.modes[SV.some(x=>x.b)?'b':'n']):null,cols=[...(U.cols||[]),...(U.book||[])].filter(([k])=>!want||want.has(k)||SV.some(x=>x.s&&x.s[k]!=null));
-  const subs={};for(const [name,x] of Object.entries(R.subs))subs[name]={n:x.n||'',done:cols.filter(([k])=>x.s?.[k]!=null).length,at:x.at||x.ts||0};
-  return {unit:best.u,title:U.title||best.u,total:cols.length,last:best.last,subs}}catch(e){console.warn(e);return null}};
  /* 12.23: Übersetzungen automatisch korrigieren – Prüfstellen je Satz (t.s[i].chk = [{l,w,a:[Wendungen],d}]) in der Trainer-Datei.
     Schüler sehen davon nichts (chk wird nicht mitgeschickt). Fehler wie bei der Klassenarbeit, Note nach den Fachvorgaben Latein (Fehler). */
  const kxN=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -8904,7 +8895,6 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const norm=s=>String(s||'').trim().toLowerCase();
  let state=null;
  const dlg=document.createElement('dialog');dlg.className='ys-dialog';document.body.append(dlg);
- const existingLabels=()=>Object.values(subjects).map(s=>s.label);
  // Fach einer Lerngruppe: Kursbeschreibung („Erdkunde Kurs 1 …“) oder Kürzel („EK1e28“)
  function subjectOf(g){if(g.kind==='course'){const d=norm(g.description);const hit=[...state.subjects].find(s=>d.startsWith(norm(s))||d.includes(norm(s)));if(hit)return hit;const code=(g.label.match(/^[A-Za-zÄÖÜ]+/)||[''])[0].toUpperCase();return ALIAS[code]||ALIAS[code.slice(0,2)]||''}return ''}
  const yearEnd=(()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:d.getFullYear()})();
@@ -9269,11 +9259,6 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   const t=D.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';(D.querySelector('dialog[open]')||D.body).append(t);
   const prev=D.activeElement;D.addEventListener('copy',h,true);try{t.select();t.setSelectionRange(0,txt.length);done=D.execCommand('copy')&&done||done}catch{}finally{D.removeEventListener('copy',h,true);t.remove();try{prev?.focus?.({preventScroll:true})}catch{}}
   return done}
- /* 15.51: Splitscreen – IServ als eigenes Fenster rechts, die App links. Blockiert Chrome das Fenster, öffnet der Link IServ wie bisher als Tab. */
- function isvSplit(url){const W=TOP.defaultView,S=W.screen,L=S.availLeft||0,T=S.availTop||0,AW=S.availWidth||1440,AH=S.availHeight||900,half=Math.round(AW/2);let w=null;
-  try{w=W.open(url,'cmIserv','popup=yes,left='+(L+half)+',top='+T+',width='+(AW-half)+',height='+AH)}catch{}
-  if(!w)return false;try{w.opener=null}catch{}try{w.moveTo(L+half,T);w.resizeTo(AW-half,AH)}catch{}
-  try{W.moveTo(L,T);W.resizeTo(half,AH)}catch{}return true}
  function isvSend(box,o){const url=isvUrl();box.hidden=false;
   if(!url){box.innerHTML=`<p><b>IServ-Elternbrief</b> – einmalig die Adresse der Seite „Neuer Elternbrief“ eintragen (in IServ: Elternbriefe → Neu, dann aus der Adresszeile kopieren):</p><label class="cr-sig"><input type="url" placeholder="https://meine-schule.de/iserv/parentletter/create/new"></label><div class="cr-row"><button type="button" class="cr-pri" data-isv-save>Speichern</button></div>`;
    box.querySelector('[data-isv-save]').onclick=()=>{const v=box.querySelector('input').value.trim();if(!/^https:\/\//i.test(v)){box.querySelector('input').focus();return}let t={};try{t=JSON.parse(localStorage.getItem(TKEY)||'{}')||{}}catch{}t.iserv=v;try{localStorage.setItem(TKEY,JSON.stringify(t))}catch{}isvSend(box,o)};return false}
@@ -11036,7 +11021,7 @@ return}
  function topBar(panel,sel){
   let bar=panel.querySelector(':scope>.pl-bar');
   if(!bar){bar=document.createElement('div');bar.className='pl-bar';bar.innerHTML='<div class="pl-head"></div><div class="pl-row"><span class="pl-seg pl-half"></span><span class="pl-seg pl-view" role="radiogroup" aria-label="Ansicht" hidden><button type="button" data-view="q1">Q1</button><button type="button" data-view="q2">Q2</button><button type="button" data-view="hj">Halbjahr</button></span><button type="button" class="pl-fold" aria-pressed="false" title="Karten verkleinern" aria-label="Karten verkleinern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5l4 4 4-4"/><path d="M4 10.5h16M4 13.5h16"/><path d="M8 20.5l4-4 4 4"/></svg></button><span class="pl-seg pl-hatch" role="radiogroup" aria-label="Tendenzen"><button type="button" data-ph-hatch="white" title="Aus" aria-label="Markierung: Aus"><i class="hs-sw hs-white" aria-hidden="true"></i></button><button type="button" data-ph-hatch="off" title="Nur Farbe" aria-label="Markierung: Nur Farbe"><i class="hs-sw hs-off" aria-hidden="true"></i></button><button type="button" data-ph-hatch="frame" title="Rahmen" aria-label="Markierung: Rahmen"><i class="hs-sw hs-frame" aria-hidden="true"></i></button><button type="button" data-ph-hatch="hatch" title="Schraffur" aria-label="Markierung: Schraffur"><i class="hs-sw hs-hatch" aria-hidden="true"></i></button></span></div><div class="pl-row pl-row2"><div class="pl-flags"></div><span class="pl-seg pl-mean" role="radiogroup" aria-label="Durchschnitt darstellen"></span></div><div class="pl-stand"></div>';
-   bar.addEventListener('click',e=>{const h=e.target.closest('[data-half]'),s=e.target.closest('[data-ph-hatch]'),fl=e.target.closest('[data-flag]'),qa=e.target.closest('.pl-q1all'),mn=e.target.closest('[data-mean]'),nt=e.target.closest('[data-notes]');
+   bar.addEventListener('click',e=>{const h=e.target.closest('[data-half]'),s=e.target.closest('[data-ph-hatch]'),fl=e.target.closest('[data-flag]'),mn=e.target.closest('[data-mean]'),nt=e.target.closest('[data-notes]');
     if(nt){window.classroomStudentNotes?.openList();return}
     if(mn){window.classroomCardsMean?.set(mn.dataset.mean);syncMean(bar)}
     {const v=e.target.closest('[data-view]');if(v){const w=v.dataset.view;ss.set(qk(),w==='q1'?'0':'1');try{localStorage.setItem('classroom-cards-view-v1',w==='hj'?'hj':'q')}catch{}done.clear();tries=0;syncQ1(bar);window.classroomCardsHalf?.refresh();schedule()}}if(e.target.closest('.pl-fold')){window.classroomCardsFold?.toggle()}

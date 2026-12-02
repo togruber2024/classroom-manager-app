@@ -262,7 +262,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
  const PRI=/(^|\s)(pri|ui-primary|ui-danger|primary|vt-pri|btn-primary|danger|del|vt-danger)(\s|$)/;
  function deco(d){if(!d||d.matches(SKIP)||d.closest(SKIP))return;const root=d.querySelector(':scope>form')||d;
   const head=[...root.children].find(e=>/^H[23]$/.test(e.tagName));const foot=root.lastElementChild;
-  const isFoot=foot&&foot!==head&&(foot.matches('.dialog-actions,.acts,.ui-dialog-actions,.vt-actions,.row')||(foot.querySelectorAll(':scope>button').length>=1&&foot.children.length===foot.querySelectorAll(':scope>button,:scope>span,:scope>a').length));
+  const isFoot=foot&&foot!==head&&(foot.matches('.dialog-actions,.acts,.ui-dialog-actions,.row')||(foot.querySelectorAll(':scope>button').length>=1&&foot.children.length===foot.querySelectorAll(':scope>button,:scope>span,:scope>a').length));
   if(!head)return;d.__cmdBusy=1;d.classList.add('cmd');
   if(!head.classList.contains('cmd-t')){head.classList.add('cmd-t');const t=head.textContent,i=t.indexOf(' · ');if(i>0&&!head.querySelector('*')){head.textContent=t.slice(0,i);const sm=document.createElement('small');sm.textContent=t.slice(i+3);head.append(sm)}}
   if(!d.querySelector(':scope>.cmd-x')){const b=document.createElement('button');b.type='button';b.className='cmd-x';b.setAttribute('aria-label','Schließen');b.title='Schließen (Esc)';b.innerHTML=X;
@@ -3684,7 +3684,7 @@ document.addEventListener('input',event=>{
   for(const b of document.querySelectorAll('.classroom-plan-actions button'))if(hideLabels.includes(b.textContent.trim())&&!b.dataset.beamerHide)b.dataset.beamerHide='1'}
  // Klicks und Ziehen auf Sitzplätze sind in der Klassenansicht gesperrt (keine Bewertungsfenster).
  for(const type of ['pointerdown','mousedown','click','dblclick','contextmenu','touchstart','dragstart'])
-  document.addEventListener(type,e=>{if(on&&e.target.closest?.('#roomGrid .cell, #roomGrid .classroom-seat, .classroom-quick')){e.preventDefault();e.stopImmediatePropagation()}},true);
+  document.addEventListener(type,e=>{if(on&&e.target.closest?.('#roomGrid .cell, .classroom-quick')){e.preventDefault();e.stopImmediatePropagation()}},true);
  window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='classroom:beamer-exit'&&on){on=false;apply()}});
  const style=document.createElement('style');style.textContent=
   '.classroom-beamer .classroom-beamer-button{background:var(--primary,#2f5f9b)!important;border-color:var(--primary,#2f5f9b)!important;color:#fff!important}'
@@ -6005,7 +6005,6 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
  const findIn=(list,p)=>list?.find(s=>s.id===p.id||s.classroomId===p.id||norm(s.name)===norm(p.name));
  const people=()=>(classroomCurrentGroup()?.students||[]).filter(s=>!s.deleted);
  const personOf=name=>name&&people().find(s=>norm(s.name)===norm(name));
- const absentToday=p=>!!classroomCurrentGroup()?.attendance?.[today()]?.[p.id];
 
  /* ---------- Daten ---------- */
  function quarterTarget(){const t=targets();return t.find(x=>x.key===lessonGrade.value&&x.type==='performance')||null}
@@ -6017,9 +6016,6 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
  function trendOf(p){const all=halfYearGrades(p);if(all.length<5)return null;const last=all.slice(-4),prev=all.slice(0,-4);if(prev.length<2)return null;
   const avg=a=>a.reduce((s,x)=>s+x.g,0)/a.length,a=avg(prev),b=avg(last);return Math.abs(b-a)>=.5?{a,b}:null}
  function sourceKey(){const v=lessonSubject?.value||'';return v.includes('::')?v.split('::'):null}
- function leLive(){const k=sourceKey(),w=nw();if(!k||!w?.classroomLeLive)return null;try{return w.classroomLeLive(k[0],k[1])}catch{return null}}
- function leFor(live,p){if(!live)return null;const S=live.subs;for(const [n,x] of Object.entries(S))if(norm(n)===norm(p.name)||norm(n)===norm(swap(p.name))||norm(swap(n))===norm(p.name))return x;
-  const first=String(p.name).includes(',')?String(p.name).split(',').slice(1).join(',').trim():String(p.name).split(/\s+/)[0];const hit=Object.values(S).filter(x=>norm(x.n)===norm(first));return hit.length===1?hit[0]:null}
  /* Leistung für Lernpartner: Spalte aus dem Noten-Manager (Quartalsnote/Klassenarbeit/Halbjahresnote), sonst Mittel der mündlichen Noten */
  function performance(){const k=sourceKey(),w=nw();let GC=null;try{if(k&&w?.classroomGradeColumns)GC=w.classroomGradeColumns(k[0],k[1])}catch{}
   /* 13.68: Note für die Lernpartner wählbar (je Klasse gemerkt) */LPC=GC?.cols||[];LPPEND=GC?.pend||[];LPPG=GC?.pendGrp||'';LPCK=lessonSubject?.value||'';const want=rd(LPK(),'');const col=GC?.cols?.length?(GC.cols.find(c=>c.id===want)||[...GC.cols].reverse().find(c=>/^Quartalsnote|^Klassenarbeit|^Halbjahresnote/.test(c.label))||GC.cols.at(-1)):null;LPCOL=col?.id||'';LPPTS=!!GC?.pts;LPNP=col?.np||null;
