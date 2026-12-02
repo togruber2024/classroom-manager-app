@@ -72,7 +72,7 @@ table.gt td small{display:block;color:var(--ok);font-weight:600}
   const toks=s=>plain(s).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
   const angOk=(inp,w)=>{if(w[3]==='x')return true;const U=toks(inp);if(!U.length)return false;return String(w[4]||w[1]).split('/').some(alt=>{const E=toks(alt);const g=E.find(x=>/^[mfn]$/.test(x));if(g&&U.some(u=>/^[mfn]$/.test(u)&&u!==g))return false;return E.every(e=>U.some(u=>u===e||(u.length>=2&&!/^[mfn]$/.test(e)&&e.length>u.length&&e.endsWith(u))))})};
   /* 15.66: auch ohne Komma („sprechen sagen“) – einzelne Wörter zählen zusätzlich; je Ebene prüfen */
-  const mParts=inp=>{const P=String(inp||'').split(/[,;\/]| und | oder /).map(x=>x.trim()).filter(Boolean);const out=[...P];for(const p of P)if(/\s/.test(p))for(const x of p.split(/\s+/))if(x.length>2&&!out.includes(x))out.push(x);return out};
+  const mParts=inp=>{const P=String(inp||'').split(/[,;\/]| und | oder /).map(x=>x.trim()).filter(Boolean);const out=[...P];/* 15.68: auch mehrteilige Bedeutungen ohne Komma („Angst haben fürchten“) – alle Wortfolgen bis 4 Wörter */for(const p of P){const ws=p.split(/\s+/).filter(Boolean);if(ws.length<2)continue;for(let i=0;i<ws.length;i++)for(let j=i+1;j<=Math.min(ws.length,i+4);j++){const x=ws.slice(i,j).join(' ');if((j-i>1||x.length>2)&&!out.includes(x))out.push(x)}}return out};
   const meanLv=(inp,w)=>{const P2=mParts(inp);return lev(w).map(L=>P2.some(p=>okDe(p,L)))};
   const meanOk=(inp,w)=>{const r=meanLv(inp,w);return r.length>0&&r.every(Boolean)};
   const ASK={n:'Genitiv Sg. und Genus',a:'f- und n-Form',v:'1. Ps. Sg. Präsens und Perfekt'};

@@ -4666,7 +4666,10 @@ window.LP=LP;window.lpLabels=labels;
   const OTH=(others||[]).flatMap(o=>(o.meanings||[]).flatMap(m=>String(m).split(/[;,]/).map(normDe).filter(Boolean)).map(compact)).filter(o=>![...exp].map(compact).includes(o));
   const oneOff=p=>{const c=compact(p);if(c.length<3||OTH.includes(c))return '';let best='',bd=99;for(const e of exp){const ce=compact(e);if(!ce)continue;if(sk(c)===sk(ce))return orig0(e);if(c[0]!==ce[0])continue;const d=lev(c,ce);if(d<=allow(ce.length)&&d<bd){bd=d;best=e}}
    if(!best)return '';const ce=compact(best);for(const o of OTH)if(o===c||lev(c,o)<bd)return '';return orig0(best)};
-  for(const p of pieces){if(exp.has(p)||exp.has(compact(p))||bags.has(bag(p))){hits++;continue}/* 15.67: ohne Komma geschrieben („der die das“) – jedes Wort ist eine richtige Bedeutung */{const ws=p.split(' ').filter(Boolean);if(ws.length>1&&ws.every(w=>exp.has(w)||exp.has(compact(w)))){hits++;continue}}if(expC.has(synCanon(p,SG))){hits++;syns.push(orig[p]||p);continue}
+  for(const p of pieces){if(exp.has(p)||exp.has(compact(p))||bags.has(bag(p))){hits++;continue}/* 15.68: ohne Komma geschrieben („der die das“, „Angst haben fürchten“) – die Antwort in bekannte Bedeutungen zerlegen, auch mehrteilige, Synonyme und Tippfehler je Teil */{const ws=p.split(' ').filter(Boolean);if(ws.length>1){const N=ws.length,B=Array(N+1).fill(null);B[0]={k:0,ty:[],sy:[]};
+     for(let i=1;i<=N;i++)for(let j=Math.max(0,i-4);j<i;j++){if(!B[j])continue;const c=ws.slice(j,i).join(' ');let ty=null,sy=null;if(exp.has(c)||exp.has(compact(c))||bags.has(bag(c))){}else if(expC.has(synCanon(c,SG)))sy=c;else{const o=oneOff(c);if(o)ty=c+' → '+o;else continue}
+      const cand={k:B[j].k+1,ty:ty?[...B[j].ty,ty]:B[j].ty,sy:sy?[...B[j].sy,sy]:B[j].sy};const sc=x=>x.ty.length*10+x.sy.length*3+x.k;if(!B[i]||sc(cand)<sc(B[i]))B[i]=cand}
+     const R=B[N];if(R&&R.k>1){hits++;typos.push(...R.ty);syns.push(...R.sy);continue}}}if(expC.has(synCanon(p,SG))){hits++;syns.push(orig[p]||p);continue}
    {const ok=oneOff(p);if(ok){typos.push((orig[p]||p)+' → '+ok);continue}}
    let f='';for(const e of exp)if(e.length>=4&&p.length>=4&&(p.includes(e)||e.includes(p))){f=p.includes(e)?'mehr':'weniger';break}
    if(f&&!part)part=f;if(!f)misses.push(p)}
