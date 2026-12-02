@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.96
+Stand: 02.12.2026 · Version 15.97
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1876,3 +1876,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.94: Das ✕ oben rechts in Fenstern bleibt beim Scrollen fest stehen – kein Wippen mehr am iPad.
 15.95: Tipp auf eine Säule im Live-Notenspiegel zeigt am iPad nur die Namen; Fehleranalyse: Tipp auf ein Fehlerwort zeigt die Namen sofort; „nur für dich“ entfernt.
 15.96: Live-Notenspiegel: Namen bleiben beim Tipp auf eine Säule an der Tippstelle stehen.
+15.97: Backup: Bereich „Zusätzlich sichern“ mit Komplettsicherung und Übersicht; Briefkopf, Frühwarnung, Zufallsgruppen, „Mein Stand“-Texte und persönlicher Trainer jetzt im normalen Backup.
