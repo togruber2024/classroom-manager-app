@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.12.2026 · Version 15.68
+Stand: 02.12.2026 · Version 15.69
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1848,3 +1848,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.66: Vokabelzettel: Abfrage prüft wieder, Rückmeldung zeigt je Bedeutungsebene, was fehlt, und Bedeutungen werden auch ohne Komma erkannt. Gruppen-Rahmen im Test folgt der iPad-Tastatur. IServ-Abgaben lassen sich am Mac auch als von Safari entpackten Ordner laden (wählen oder hineinziehen).
 15.67: iPad-Tests: Bedeutungen ohne Komma (z. B. „der die das“) zählen, wenn jedes Wort eine richtige Bedeutung ist. Abgabe-Ansicht: Kopf und Fuß bleiben stehen, nur die Tabelle scrollt, Spaltenüberschriften bleiben sichtbar.
 15.68: iPad-Tests und Vokabelzettel: Bedeutungen ohne Komma werden in bekannte Bedeutungen zerlegt – auch mehrteilige (z. B. „Angst haben fürchten“), Synonyme und Tippfehler je Teil.
+15.69: Übersetzungs-Trainer und Vokabelzettel-Abfrage: Bedeutungen ohne Komma werden erkannt (z. B. „Angst haben fürchten“), und „der, die, das“ zählt als eigene Bedeutung – Artikel fallen nur noch weg, wenn danach noch etwas übrig ist.

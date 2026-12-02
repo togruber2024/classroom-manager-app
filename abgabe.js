@@ -4,12 +4,16 @@
    window.cmAbgabe({u,title,cls,names,score:()=>({s:{…},x:{}})}) → {update()} */
 /* 11.81: gemeinsame Prüfung deutscher Vokabel-Bedeutungen (Üben, Übersetzungs-Trainer): Klammern, Artikel und „etw./jdn.“ zählen nicht, ein Tippfehler bei längeren Wörtern ist erlaubt */
 window.cmVocabOk=(()=>{const plain=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/j/g,'i');
- const parts=m=>String(m||'').replace(/\([^)]*\)/g,' ').split(/[,;\/]| bzw\. | oder /).map(x=>plain(x).replace(/\b(der|die|das|ein|eine|einen|sich|etw\.?|jdn\.?|jdm\.?|jmd\.?)\b/g,' ').replace(/[^a-zäöüß\s-]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+ /* 15.69: Artikel nur weglassen, wenn danach noch etwas übrig ist – „der, die, das“ (Relativpronomen) ist selbst die Bedeutung */
+ const ART=/\b(der|die|das|ein|eine|einen|sich|etw\.?|jdn\.?|jdm\.?|jmd\.?)\b/g,clean=x=>x.replace(/[^a-zäöüß\s-]/g,' ').replace(/\s+/g,' ').trim();
+ const parts=m=>String(m||'').replace(/\([^)]*\)/g,' ').split(/[,;\/]| bzw\. | oder /).map(x=>{const p=plain(x),s=clean(p.replace(ART,' '));return s||clean(p)}).filter(Boolean);
  const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
  const near=(x,y)=>x===y||(y.length>=6&&lev(x,y)<=1);
  /* 11.82: Klammern zählen nicht – „Angst haben (vor)“: richtig sind „Angst haben“ und „Angst haben vor“ */
  const all=m=>{const a=parts(m),b=parts(String(m||'').replace(/[()]/g,' '));return [...new Set([...a,...b])]};
- return (inp,m)=>{const v=parts(String(inp||'').replace(/[()]/g,' '))[0]||'';if(!v)return false;return all(m).some(p=>near(v,p)||p.split(' ').some(w=>w.length>=4&&near(v,w)))}})();
+ /* 15.69: ohne Komma geschrieben („der die das“, „Angst haben fürchten“) – zählt, wenn sich die ganze Eingabe in richtige Bedeutungen zerlegen lässt */
+ return (inp,m)=>{const v=parts(String(inp||'').replace(/[()]/g,' '))[0]||'';if(!v)return false;const A=all(m),one=x=>A.some(p=>near(x,p)||p.split(' ').some(w=>w.length>=4&&near(x,w)));if(one(v))return true;
+  const ws=v.split(' ').filter(Boolean);if(ws.length<2)return false;const R=[true];for(let i=1;i<=ws.length;i++){R[i]=false;for(let j=Math.max(0,i-4);j<i&&!R[i];j++)if(R[j]){const c=ws.slice(j,i).join(' ');if(A.includes(c)||one(c))R[i]=true}}return R[ws.length]}})();
 
 /* 12.24: Prüfsumme für Abgabe-Dateien (gleiche Funktion beim Einlesen auf dem Mac) */
 window.cmAbgabeHash=async d=>{const {h,...r}=d||{};const txt='cm-abgabe-v1|'+JSON.stringify(r);try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)}catch{let x=2166136261;for(let i=0;i<txt.length;i++){x^=txt.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return 'f'+x.toString(16)}};
