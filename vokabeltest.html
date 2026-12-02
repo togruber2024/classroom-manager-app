@@ -47,7 +47,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
   try{codes=await packCodes(body)}catch{}
   const draw=()=>{let svg='';try{if(codes.length&&window.classroomQrSvg)svg=classroomQrSvg(codes[k],{ecc:'M',boost:false,dark:'#1d2b3d',border:3})}catch{svg=''}
    if(isIServ()){card.innerHTML='<span class="dok">✓ Abgegeben</span><h2 style="margin-top:12px">'+esc(body.name)+'</h2><div class="muted">'+esc(body.t||'')+' · Gruppe '+esc(body.g)+'</div>'
-     +'<ol class="isv"><li><b>Abgabe-Datei sichern</b> – Knopf unten antippen, „In Dateien sichern“ wählen.</li><li>In <b>IServ</b> → <b>Aufgaben</b> die Aufgabe „'+esc(body.t||'')+'“ öffnen.</li><li>Die Datei <b>hochladen</b> und die Abgabe <b>bestätigen</b>.</li></ol>'
+     +'<ol class="isv"><li><b>Abgabe-Datei sichern</b> – Knopf unten antippen, „In Dateien sichern“ wählen.</li><li>In <b>IServ</b> → <b>Aufgaben</b> die Aufgabe „'+esc(body.t||'')+'“ öffnen.</li><li>Die Datei <b>„Abgabe '+esc(body.name||'')+' – …“</b> <b>hochladen</b> und die Abgabe <b>bestätigen</b>. <b>Nicht die Test-Datei (.cmtest) hochladen!</b></li></ol>'
      +'<div class="acts"><button class="btn" id="again">Abgabe-Datei sichern</button><button class="btn sec" id="edit">Meine Antworten ansehen</button></div><p class="muted" id="dmsg" style="margin-top:10px"></p>'
      +/* 15.72: auch bei IServ – für die wenigen, bei denen der Upload nicht klappt (eingeklappt): Abgabe per AirDrop oder QR-Code */'<details class="qfold" id="qfold"'+(fold?' open':'')+'><summary>Probleme beim Hochladen? Andere Wege</summary>'+'<div class="qway"><b>Per AirDrop</b><p class="muted">Tippe auf „Per AirDrop senden“, wähle im Teilen-Fenster <b>AirDrop</b> und dann das Gerät deiner Lehrkraft.</p><div class="acts"><button class="btn sec" id="adrop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 15.5a8 8 0 1 1 13 0"/><path d="M8.5 13.5a4 4 0 1 1 7 0"/><path d="M12 13l-4 8h8z"/></svg>Per AirDrop senden</button></div><p class="muted" id="admsg"></p></div>'+(svg?'<div class="qway"><b>Per QR-Code</b>'+(codes.length>1?'<div class="qn">Code '+(k+1)+' von '+codes.length+'</div>':'')+'<div class="qrbox'+(big?' big':'')+'">'+svg+'</div><p class="muted">Zeig diesen Code deiner Lehrkraft.'+(codes.length>1?' Nach dem Scannen auf „Nächster Code“ tippen.':'')+'</p><div class="acts">'+(codes.length>1?'<button class="btn" id="qnext">'+(k+1<codes.length?'Nächster Code':'Wieder Code 1')+'</button>':'')+'<button class="btn sec" id="qbig">'+(big?'Code kleiner':'Code größer anzeigen')+'</button></div></div>':'')+'</details>'
      +'<div class="mres"><button class="btn" id="mres">Mein Ergebnis ansehen</button><p class="muted">'+(isIServ()?'Sobald deine Lehrkraft die Ergebnisse freigibt, bekommst du eine Ergebnis-Datei oder einen Link (IServ oder AirDrop). Die Datei öffnest du im Lernordner mit „Datei öffnen“, den Link tippst du einfach an. Oder tippe hier und scanne den Code am Smartboard.':'Scanne den Code am Smartboard, sobald deine Lehrkraft die Ergebnisse freigibt.')+'</p></div>';
@@ -66,6 +66,8 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
   draw();done.classList.add('on');lockPage()}
  /* 13.76: Prüfsiegel – zeigt der Lehrkraft, ob eine Abgabe-Datei nachträglich verändert wurde */
  function sealZ(b){return (s=>{let h1=0xdeadbeef^s.length,h2=0x41c6ce57^s.length;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36)+(h1>>>0).toString(36)})('cm·siegel·'+b.i+'·'+JSON.stringify([b.i,b.g,b.name,b.ts,b.a])+'·'+String(b.i).split('').reverse().join(''))}
+ /* 15.91: IServ-Abgabe beginnt mit „Abgabe <Name>“ – nicht mit der Test-Datei (.cmtest) zu verwechseln */
+ function subFn(title,name){if(!(typeof test!=='undefined'&&test&&test.ab==='i'))return classroomSubFile(title,name);const c=x=>String(x||'').replace(/[\\/:*?"<>|.]+/g,' ').replace(/\s+/g,' ').trim();return 'Abgabe '+(c(name)||'ohne Name')+' – '+(c(title).slice(0,60)||'Test')+'.cmabgabe'}
  function sealBody(b){b.z=sealZ(b);return b}
  /* 13.76: IServ-Abgabe – lesbare Datei (Name, Test, Antworten) mit den Daten für den Classroom-Manager darin */
  const isIServ=()=>!!(typeof test!=='undefined'&&test&&test.ab==='i');
@@ -323,7 +325,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
    const b=e.target.closest('.gch button');if(!b)return;const card=b.closest('.gcard'),a=draft.a[+card.dataset.i],di=+b.dataset.d;a.d[di]=a.d[di]===b.dataset.v?'':b.dataset.v;card.querySelectorAll('.gch button[data-d="'+di+'"]').forEach(x=>x.classList.toggle('on',x.dataset.v===a.d[di]));save();count()});
   count();
   const ascii=x=>String(x||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
-  const fileName=()=>classroomSubFile(String(test.t||'Kombitest').split(' · ')[0]+' Gruppe '+test.g,draft.name);/* 12.80 */
+  const fileName=()=>subFn(String(test.t||'Kombitest').split(' · ')[0]+' Gruppe '+test.g,draft.name);/* 12.80 */
   const makeBody=()=>sealBody({type:'classroom-vokabeltest-abgabe',v:1,k:'kb',i:test.i,g:test.g,t:test.t,name:draft.name.trim(),ts:new Date().toISOString(),a:draft.a.map((a,i)=>i<nV?{l:a.l.trim(),ge:a.ge,m:a.m.trim()}:a)});let sentBody=null;
   async function send(){const body=sentBody||makeBody();
    const file=abFile(body,fileName());
@@ -356,7 +358,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
   app.addEventListener('click',e=>{const b=e.target.closest('.gch button');if(!b)return;const card=b.closest('.gcard'),a=draft.a[+card.dataset.i],di=+b.dataset.d;a.d[di]=a.d[di]===b.dataset.v?'':b.dataset.v;card.querySelectorAll('.gch button[data-d="'+di+'"]').forEach(x=>x.classList.toggle('on',x.dataset.v===a.d[di]));save();count()});
   count();
   const ascii=x=>String(x||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
-  const fileName=()=>classroomSubFile(String(test.t||'Grammatiktest').split(' · ')[0]+' Gruppe '+test.g,draft.name);/* 12.80 */
+  const fileName=()=>subFn(String(test.t||'Grammatiktest').split(' · ')[0]+' Gruppe '+test.g,draft.name);/* 12.80 */
   const makeBody=()=>sealBody({type:'classroom-vokabeltest-abgabe',v:1,k:'gr',i:test.i,g:test.g,t:test.t,name:draft.name.trim(),ts:new Date().toISOString(),a:draft.a});let sentBody=null;
   async function send(){const body=sentBody||makeBody();
    const file=abFile(body,fileName());
@@ -383,7 +385,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
  count();
  /* Dateiname nur aus einfachen Zeichen – AirDrop, Dateien-App und Browser kommen damit überall zurecht */
  const ascii=x=>String(x||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
- const fileName=()=>classroomSubFile(String(test.t||'Vokabeltest').split(' · ')[0]+' Gruppe '+test.g,draft.name);/* 12.80 */
+ const fileName=()=>subFn(String(test.t||'Vokabeltest').split(' · ')[0]+' Gruppe '+test.g,draft.name);/* 12.80 */
  const makeBody=()=>sealBody({type:'classroom-vokabeltest-abgabe',v:1,i:test.i,g:test.g,t:test.t,name:draft.name.trim(),ts:new Date().toISOString(),a:draft.a.map(a=>({l:a.l.trim(),ge:a.ge,m:a.m.trim()}))});let sentBody=null;
  async function send(){
   const body=sentBody||makeBody();
