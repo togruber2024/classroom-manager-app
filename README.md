@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 03.12.2026 · Version 16.11
+Stand: 03.12.2026 · Version 16.12
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1891,3 +1891,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 16.09: Abgaben: keine Fehlermeldung bei durchgeführten Übungen ohne Abgaben; Alternative Lateinarbeit mit Knopf „Abgaben“.
 16.10: Alternative Lateinarbeit als Übungsklausur verteilen (Datei ohne Lösungen, im Lernordner unter der Lektion).
 16.11: Vokabelzettel: Knopf „Entfernen“ mit Text; Alternative Lateinarbeit wieder „KI-generiert“.
+16.12: Übersetzungs-Trainer verteilen; Unterschriften unter der Arbeit; Unterschriften im Backup; Gewicht im Spaltenkopf gerundet; Hilfe und Kurzanleitung aktualisiert.
