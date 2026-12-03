@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 03.12.2026 · Version 16.05
+Stand: 03.12.2026 · Version 16.06
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1885,3 +1885,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 16.03: Unterschriften ab Note 4; Abhaken direkt in der Notenliste der Klassenarbeiten (gemeinsam mit Heute und Glocke).
 16.04: Unterricht: lange Titel in der Liste links überlappen nicht mehr (Mac).
 16.05: Unterricht: Verteilen-Menü erscheint direkt am Knopf.
+16.06: Unterricht: drei Knöpfe – Ansehen, Verteilen, Abgaben (mit Scannen); „Für Kollegen“ im Verteilen-Menü.
