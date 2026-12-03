@@ -57,6 +57,7 @@ table.gt td small{display:block;color:var(--ok);font-weight:600}
   P=JSON.parse(new TextDecoder().decode(bytes));if(!((P.k==='v'||P.k==='z')&&Array.isArray(P.w)&&P.w.length)&&!(P.k==='g'&&Array.isArray(P.q)&&P.q.length))throw new Error('Der Link ist beschädigt.')}
  catch(e){fail(e.message||String(e));return}
  document.title=(P.t||'Üben');
+ /* 16.00: eigener Eintrag im Lernordner je Übung (Titel) – ein neuer Link derselben Übung ersetzt den alten */if(!/[?&]vorschau=1/.test(location.search))try{window.cmLoNote?.({key:'t:'+P.k+':'+(P.t||''),title:P.t||'Üben',...(P.iw?{own:1}:{})})}catch{}
  /* 15.86: persönlicher Vokabel-Trainer (Fehleranalyse) – Namen wählen, dann nur die eigenen falschen Wörter */
  const IK='cm-ueben-iw-'+(P.t||'');
  if(P.k==='v'&&P.iw&&Array.isArray(P.iw.n)){let me=null;try{me=localStorage.getItem(IK)}catch{}
@@ -141,8 +142,8 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
  if(P.k==='v'){
   const W=P.w;let S=ls.get();if(!S||!Array.isArray(S.known)||S.known.length!==W.length)S={known:W.map(()=>0),first:W.map(()=>null),tab:'karten',dir:'ld'};if(P.st&&!S.v2){S.tab='home';S.v2=1}
   /* 11.45: Abgabe – gewertet wird nur die Abfrage, jedes Wort beim ersten Versuch */if(!Array.isArray(S.fa)||S.fa.length!==W.length)S.fa=W.map(()=>null);
-  const AB=P.u&&window.cmAbgabe?cmAbgabe({u:P.u,title:P.t,cls:P.c,names:P.n,score:()=>({s:{abf:[S.fa.filter(x=>x===true).length,W.length]},x:{abf:S.fa.map((v,i)=>v===false?i:-1).filter(i=>i>=0).join('.')}})}):null;
-  const save=()=>{ls.set(S);AB?.update()};let queue=[],cur=-1,shown=false,checked=null;
+  const AB=P.u&&window.cmAbgabe?cmAbgabe({u:P.u,title:P.t,cls:P.c,names:P.n,score:()=>({/* 16.00: erledigt = Abschluss-Check fertig, nicht erst bei voller Punktzahl */d:W.every((_,i)=>(S.fa||[])[i]===true||(S.fa||[])[i]===false),s:{abf:[S.fa.filter(x=>x===true).length,W.length]},x:{abf:S.fa.map((v,i)=>v===false?i:-1).filter(i=>i>=0).join('.')}})}):null;
+  const save=()=>{ls.set(S);AB?.update();/* 16.00: auch ohne Abgabe-QR als erledigt markieren */if(!AB&&!/[?&]vorschau=1/.test(location.search)&&W.every((_,i)=>(S.fa||[])[i]===true||(S.fa||[])[i]===false))try{window.cmLoNote?.({done:1})}catch{}};let queue=[],cur=-1,shown=false,checked=null;
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const refill=()=>{queue=shuffle(W.map((_,i)=>i).filter(i=>!S.known[i]))};
   const nextCard=()=>{if(!queue.length)refill();cur=queue.shift()??-1;shown=SOL;checked=null};
@@ -236,7 +237,7 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
  const norm=s=>plain(s).replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();
  const Q=P.q;let S=ls.get();const blank=it=>it.k==='tab'?{c:it.rw.map(()=>it.cl.map(()=>''))}:it.k==='det'?{d:it.d.map(()=>'')}:{v:it.sub.map(()=>'')};
  if(!S||!Array.isArray(S.a)||S.a.length!==Q.length)S={a:Q.map(blank),r:Q.map(()=>null)};if(!Array.isArray(S.f)||S.f.length!==Q.length)S.f=Q.map(()=>null);
- /* 11.45: Abgabe – jede Aufgabe beim ersten Prüfen */const AB=P.u&&window.cmAbgabe?cmAbgabe({u:P.u,title:P.t,cls:P.c,names:P.n,score:()=>({s:{abf:[S.f.filter(x=>x===true).length,Q.length]},x:{abf:S.f.map((v,i)=>v===false?i:-1).filter(i=>i>=0).join('.')}})}):null;const save=()=>{ls.set(S);AB?.update()};
+ /* 11.45: Abgabe – jede Aufgabe beim ersten Prüfen */const AB=P.u&&window.cmAbgabe?cmAbgabe({u:P.u,title:P.t,cls:P.c,names:P.n,score:()=>({d:Q.every((_,i)=>(S.f||[])[i]===true||(S.f||[])[i]===false),s:{abf:[S.f.filter(x=>x===true).length,Q.length]},x:{abf:S.f.map((v,i)=>v===false?i:-1).filter(i=>i>=0).join('.')}})}):null;const save=()=>{ls.set(S);AB?.update();if(!AB&&!/[?&]vorschau=1/.test(location.search)&&Q.every((_,j)=>(S.f||[])[j]===true||(S.f||[])[j]===false))try{window.cmLoNote?.({done:1})}catch{}};
  const off='autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
  const okTab=(it,ri,ci,v)=>{const f=it.sol[ri][ci];return !!norm(v)&&String(f).split('/').some(x=>norm(x)===norm(v))};
  function grade(it,a){if(it.k==='tab'){let ok=true;it.sol.forEach((row,ri)=>row.forEach((f,ci)=>{if(f&&!it.gv[ri][ci]&&!okTab(it,ri,ci,a.c[ri][ci]))ok=false}));return ok}
