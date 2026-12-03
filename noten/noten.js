@@ -6653,7 +6653,12 @@ function seatMapHtml(t,big){if(vtSeatOff())return big?'':'<div class="vt-card vt
    swatch.style.cssText=`--preview-bg:${p.bg};--preview-pale:${p.pale};--preview-tabs:${p.tabs};--preview-accent:${p.accent};--preview-line:${p.line};--preview-muted:${p.muted};`;
    swatch.innerHTML='<span class="theme-preview-header"><span class="theme-preview-logo"></span><span class="theme-preview-title"></span><span class="theme-preview-action"></span></span><span class="theme-preview-content"><span class="theme-preview-tabs"><i></i><i></i><i></i></span><span class="theme-preview-card"><span class="theme-preview-table-head"></span><span class="theme-preview-row"><i></i><i></i></span><span class="theme-preview-row"><i></i><i></i></span></span></span>';
    choice.append(swatch,document.createTextNode(p.label));choice.onclick=()=>{try{localStorage.setItem(key,name)}catch{}apply(name);for(const frame of document.querySelectorAll('iframe'))frame.contentWindow?.postMessage({type:'classroom:theme',theme:name},'*')};dialog.querySelector('.classroom-theme-choices').append(choice)}
-   dialog.tabIndex=-1;dialog.style.outline='none';button.onclick=()=>{dialog.showModal();dialog.focus()};dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});
+   dialog.tabIndex=-1;dialog.style.outline='none';/* 1.616: Farbgestaltung als kleines Menü unter dem App-Symbol statt als Fenster */{const st=document.createElement('style');st.textContent='.cm-theme-menu{position:fixed;z-index:2147483000;width:336px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;border:1px solid #d5deea;border-radius:14px;box-shadow:0 14px 34px #1d2b4033;padding:12px 10px 10px;font:15px/1.3 -apple-system,system-ui,sans-serif}.cm-theme-menu h4{margin:0 0 8px 6px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7d8aa0}.cm-theme-menu .classroom-theme-choices{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;margin:0!important}.cm-theme-menu .classroom-theme-choices>button{display:flex;flex-direction:column;align-items:center;gap:5px!important;border:0!important;background:none!important;border-radius:10px;padding:6px 4px 5px!important;font-size:12.5px;color:#46566c;font-weight:600;cursor:pointer;outline:none!important;min-height:0}.cm-theme-menu .classroom-theme-choices>button:hover{background:#eef3fa!important}.cm-theme-menu .classroom-theme-choices>button[aria-pressed=true]{background:#eef3fa!important;color:#1d2b40;box-shadow:inset 0 0 0 2px #2f5f9b}.cm-theme-menu .classroom-theme-preview{width:92px!important;zoom:.8;border-radius:6px}.cm-theme-menu .appearance-row{margin:0 4px 10px!important;font-size:13px}.cm-theme-menu .appearance-seg>button{height:28px!important;padding:0 9px!important;font-size:12.5px!important}';document.head.append(st);
+   const menu=document.createElement('div');menu.className='cm-theme-menu';menu.hidden=true;menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Farbgestaltung');menu.innerHTML='<h4>Farbgestaltung</h4>';menu.append(dialog.querySelector('.classroom-theme-choices'));document.body.append(menu);
+   const close=()=>{menu.hidden=true;removeEventListener('pointerdown',off,true);removeEventListener('keydown',esc,true)},off=e=>{if(!menu.contains(e.target)&&!button.contains(e.target))close()},esc=e=>{if(e.key==='Escape')close()};
+   menu.addEventListener('click',e=>{const c=e.target.closest('[data-theme-choice]');if(!c)return;for(const b of menu.querySelectorAll('[data-theme-choice]'))b.setAttribute('aria-pressed',String(b===c));setTimeout(close,120)});
+   button.onclick=window.classroomThemeMenu=()=>{if(!menu.hidden){close();return}const ap=dialog.querySelector('.appearance-row');if(ap)menu.querySelector('h4').after(ap);const r=button.getBoundingClientRect();menu.hidden=false;menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=(r.bottom+8)+'px';addEventListener('pointerdown',off,true);addEventListener('keydown',esc,true)}}
+dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});
   }
   window.addEventListener('message',event=>{if(event.data?.type==='classroom:theme-ready'&&[...document.querySelectorAll('iframe')].some(frame=>frame.contentWindow===event.source))event.source.postMessage({type:'classroom:theme',theme:current},'*')});
  }else{
@@ -7304,10 +7309,10 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  function sigStrip(root,g){root.querySelectorAll('.exam-sg-strip').forEach(x=>x.remove());if(!g.locked)return;const key=resultKey(g);if(!customPagesFor(currentSubject).some(p=>p.key===key))return;
   const data=taskPageData(currentSubject,key),sys=taskGradeSystem(currentSubject,key),SGK='classroom-heute-signatures-v1',id=currentSubject+'::'+currentClassId+'|'+(g.label||'Klassenarbeit')+'|'+(g.examDate||g.lockedAt||'');
   let all={};try{all=JSON.parse(localStorage.getItem(SGK)||'{}')||{}}catch{}const o=all[id]||{};
-  const L=[];for(const st of data.students||[]){const n=(st.name||'').trim();if(!n)continue;let v=null;try{v=Number(taskStudentResult(data,st))}catch{}if(v===null||!Number.isFinite(v))continue;const weak=sys==='gradePoints'?Math.round(v)<=6:Math.max(1,Math.min(6,Math.ceil(v-0.5-1e-10)))>=4;if(weak)L.push({n,ok:!!(o._done||o[n])})}
+  const L=[];for(const st of data.students||[]){const n=(st.name||'').trim();if(!n)continue;let v=null;try{v=Number(taskStudentResult(data,st))}catch{}if(v===null||!Number.isFinite(v))continue;const weak=sys==='gradePoints'?Math.round(v)<=6:Math.max(1,Math.min(6,Math.ceil(v-0.5-1e-10)))>=4;if(weak)L.push({n,ok:!!o[n]})}
   if(!L.length)return;const done=L.filter(x=>x.ok).length,CHK='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const b=document.createElement('div');b.className='exam-sg-strip';b.innerHTML='<b>Unterschriften '+done+' von '+L.length+'</b><span class="exam-sg-hint">Note '+(sys==='gradePoints'?'06 Punkte und weniger':'4 bis 6')+' · antippen zum Abhaken</span><div class="exam-sg-list">'+L.map(x=>'<button type="button" class="exam-sg-chip'+(x.ok?' on':'')+'" data-n="'+htmlEscape(x.n)+'" aria-pressed="'+x.ok+'"><i>'+(x.ok?CHK:'')+'</i>'+htmlEscape(x.n)+'</button>').join('')+'</div>';
-  b.querySelectorAll('[data-n]').forEach(btn=>btn.onclick=()=>{let A={};try{A=JSON.parse(localStorage.getItem(SGK)||'{}')||{}}catch{}const O=A[id]??={};if(O._done){delete O._done;for(const x of L)O[x.n]=true}const n=btn.dataset.n;if(O[n])delete O[n];else O[n]=true;try{localStorage.setItem(SGK,JSON.stringify(A))}catch{}try{window.classroomReminders?.refresh?.()}catch{}sigStrip(root,g)});
+  b.querySelectorAll('[data-n]').forEach(btn=>btn.onclick=()=>{let A={};try{A=JSON.parse(localStorage.getItem(SGK)||'{}')||{}}catch{}const O=A[id]??={};/* 1.616: „Erledigt“ aus der Glocke blendet nur die Erinnerung aus – es hakt niemanden ab */const n=btn.dataset.n;if(O[n])delete O[n];else O[n]=true;try{localStorage.setItem(SGK,JSON.stringify(A))}catch{}try{window.classroomReminders?.refresh?.()}catch{}sigStrip(root,g)});
   (root.querySelector('.exam-lock-banner')||root.firstElementChild)?.after(b)}
  window.classroomExamLockRefresh=examLockRefresh;
  document.addEventListener('click',e=>{const t=e.target.closest?.(LOCK_BLOCK);if(t&&t.closest('.exam-locked')){e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -7347,7 +7352,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   /* 16.03: Unterschriften nach der Rückgabe (Note 4 bis 6 / 06 Punkte und weniger) – dieselben Häkchen wie in „Heute“ und in der Glocke */
   const SGK='classroom-heute-signatures-v1',sgAll=()=>{try{return JSON.parse(localStorage.getItem(SGK)||'{}')||{}}catch{return {}}},sgId=c=>currentSubject+'::'+currentClassId+'|'+(c.g.label||'Klassenarbeit')+'|'+(c.g.examDate||c.g.lockedAt||'');
   const sgWeak=(c,v)=>v!==null&&(c.system==='gradePoints'?Math.round(v)<=6:Math.max(1,Math.min(6,Math.ceil(v-0.5-1e-10)))>=4);const SG=sgAll();
-  const sgOk=(c,name)=>{const o=SG[sgId(c)]||{};return !!(o._done||o[name])};
+  const sgOk=(c,name)=>{const o=SG[sgId(c)]||{};return !!o[name]};
   const SGCHK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const cell=(c,v,stu,ci)=>{if(!c.g.locked||v===null)return chip(c,v);const w=sgWeak(c,v),ok=w&&sgOk(c,stu.name);return '<span class="exam-sg-cell"><span class="exam-sg-ph"></span>'+chip(c,v)+(w?'<button type="button" class="exam-sg'+(ok?' on':'')+'" data-sg-col="'+ci+'" data-sg-n="'+htmlEscape(stu.name)+'" aria-pressed="'+ok+'" title="'+(ok?'Unterschrift liegt vor – antippen zum Zurücknehmen':'Unterschrift fehlt – antippen zum Abhaken')+'" aria-label="Unterschrift '+htmlEscape(stu.name)+'">'+(ok?SGCHK:'')+'</button>':'<span class="exam-sg-ph"></span>')+'</span>'};
   const OVK='classroom-ov-mean-v1',ovId=currentSubject+'|'+(points?'p':'g');let ovMode=(()=>{try{return JSON.parse(localStorage.getItem(OVK)||'{}')[ovId]}catch{return null}})()||'decimal';if(points&&ovMode==='tendency')ovMode='decimal';
@@ -7365,7 +7370,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
    const all=students.flatMap(stu=>cols.map(c=>shown(c,value(c,stu)))).filter(v=>v!==null),total=all.length?(all.reduce((a,b)=>a+b,0)/all.length).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
    root.innerHTML=head+'<p class="exam-overview-note">Nur zum Lesen. Eintragen auf der jeweiligen Seite („Öffnen“).</p><div class="table-wrap"><table class="test-detail-results exam-overview-table"><thead><tr><th>Schüler:in</th>'+th+'<th class="exam-ov-addcol"><button type="button" class="exam-ov-addbox" title="Neue '+singular+' anlegen">＋ '+singular+'</button></th><th><span class="exam-ov-top"><span class="exam-ov-name">Durchschnitt</span></span><span class="exam-ov-meta"'+(wInfo?'':' style="visibility:hidden"')+'>'+(wInfo||'–')+'</span><span class="exam-ov-weight exam-ov-segrow">'+ovSeg+'</span></th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>Klassenschnitt</td>'+sums+'<td class="exam-ov-addcol"></td><td>'+total+'</td></tr></tfoot></table></div>'}
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>setPage(cols[Number(b.dataset.open)].key));
-  root.querySelectorAll('[data-sg-col]').forEach(b=>b.onclick=()=>{const c=cols[Number(b.dataset.sgCol)],id=sgId(c),n=b.dataset.sgN,all=sgAll(),o=all[id]??={};if(o._done){/* „Erledigt“ aus der Glocke in einzelne Häkchen auflösen */delete o._done;for(const stu of students)if(sgWeak(c,value(c,stu)))o[stu.name]=true}if(o[n])delete o[n];else o[n]=true;try{localStorage.setItem(SGK,JSON.stringify(all))}catch{}try{window.classroomReminders?.refresh?.()}catch{}try{parent.classroomReminders?.refresh?.()}catch{}const y=document.scrollingElement?.scrollTop;overviewRoot?.remove();overviewRoot=null;overview();if(y!=null)document.scrollingElement.scrollTop=y});
+  root.querySelectorAll('[data-sg-col]').forEach(b=>b.onclick=()=>{const c=cols[Number(b.dataset.sgCol)],id=sgId(c),n=b.dataset.sgN,all=sgAll(),o=all[id]??={};if(o[n])delete o[n];else o[n]=true;try{localStorage.setItem(SGK,JSON.stringify(all))}catch{}try{window.classroomReminders?.refresh?.()}catch{}try{parent.classroomReminders?.refresh?.()}catch{}const y=document.scrollingElement?.scrollTop;overviewRoot?.remove();overviewRoot=null;overview();if(y!=null)document.scrollingElement.scrollTop=y});
   root.querySelectorAll('[data-ov-mean]').forEach(b=>b.onclick=()=>{let o={};try{o=JSON.parse(localStorage.getItem(OVK)||'{}')}catch{}o[ovId]=b.dataset.ovMean;try{localStorage.setItem(OVK,JSON.stringify(o))}catch{}overviewRoot?.remove();overviewRoot=null;overview()});
   root.querySelectorAll('[data-ov-remove]').forEach(b=>b.onclick=async()=>{const c=cols[Number(b.dataset.ovRemove)];const has=students.some(stu=>value(c,stu)!==null);if(!await classroomConfirm('„'+c.g.label+'“ entfernen?'+(has?' Die eingetragenen Ergebnisse dieser Arbeit werden dann nicht mehr angezeigt und zählen nicht mehr zum Durchschnitt.':''),{ok:'Entfernen'}))return;removeExamGroup(c.g);saveCurrentSubject();overviewRoot?.remove();overviewRoot=null;if(activePage===OVERVIEW)overview()});
   root.querySelectorAll('[data-ov-weight]').forEach(inp=>inp.onchange=()=>{const v=Number(String(inp.value).replace(',','.'));if(!Number.isFinite(v)||v<=0){inp.value=wOf(cols[Number(inp.dataset.ovWeight)].g);return}const g=cols[Number(inp.dataset.ovWeight)].g;g.examWeight=Math.round(v*2)/2;persistExamGroups(currentSubject);saveCurrentSubject();overviewRoot?.remove();overviewRoot=null;overview()});
@@ -8926,6 +8931,65 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
 })();
 ;
 
+/* ==== noten/print-menu.js ==== */
+/* 1.616: „Drucken“ als kleines Menü direkt am Knopf (gleicher Stil wie „Verteilen“) statt des Fensters
+   „Seite drucken / exportieren“. Ein Tipp führt die Auswahl sofort aus; im Hintergrund wird der bisherige
+   Export-Dialog unsichtbar mit den passenden Einstellungen bestätigt. */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+ const IC={pr:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  w:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12l1.2 5 1.8-4 1.8 4 1.2-5"/>',
+  x:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/>',
+  l:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  a:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8 17v-3M11 17v-5M14 17v-2"/>'};
+ const st=document.createElement('style');st.textContent='.cm-pm{position:fixed;z-index:2147483000;width:330px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;border:1px solid #d5deea;border-radius:14px;box-shadow:0 14px 34px #1d2b4033;padding:6px;display:flex;flex-direction:column;gap:2px;font:15px/1.3 -apple-system,system-ui,sans-serif}'
+  +'.cm-pm button.it{display:flex;align-items:center;gap:12px;padding:9px 10px;border:0;border-radius:10px;background:none;text-align:left;font:inherit;color:#2f5f9b;font-weight:600;cursor:pointer;min-height:0;height:auto;width:100%}.cm-pm button.it:hover{background:#eef3fa}.cm-pm .it span{display:flex;flex-direction:column}.cm-pm small{font-weight:500;color:#66758a;font-size:12.5px}'
+  +'.cm-pm svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.cm-pm .sep{margin:6px 10px 2px;padding-top:8px;border-top:1px solid #e3e9f2;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7d8aa0}'
+  +'.cm-pm .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 8px 10px;border-bottom:1px solid #e3e9f2;margin-bottom:4px}.cm-pm .hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#46566c;font-weight:600}.cm-pm .seg{display:inline-flex;flex:none;background:#eef1f6;border-radius:9px;padding:2px}.cm-pm .seg button{border:0;background:none;font:inherit;font-size:12.5px;padding:4px 9px;border-radius:7px;color:#46566c;font-weight:600;cursor:pointer;min-height:0;height:auto}.cm-pm .seg button[aria-pressed=true]{background:#2f5f9b;color:#fff}'
+  +'dialog#exportDialog.cm-pm-silent{opacity:0!important;pointer-events:none}dialog#exportDialog.cm-pm-silent::backdrop{background:transparent!important}'
+  +'#exportDialog .export-option[hidden]{display:none!important}';document.head.append(st);
+ const BWK='classroom-print-bw-v1';const bwGet=()=>{try{return localStorage.getItem(BWK)==='1'}catch{return false}},bwSet=v=>{try{localStorage.setItem(BWK,v?'1':'0')}catch{}};
+ let menu=null,anchor=null;
+ const off=e=>{if(menu&&!menu.contains(e.target)&&!anchor?.contains(e.target))close()},esc=e=>{if(e.key==='Escape')close()};
+ function close(){menu?.remove();menu=null;anchor=null;removeEventListener('pointerdown',off,true);removeEventListener('keydown',esc,true)}
+ const set=(id,v)=>{const x=$(id);if(x&&x.checked!==v){x.checked=v;x.dispatchEvent(new Event('change',{bubbles:true}))}};
+ /* Export-Dialog unsichtbar öffnen (open), Einstellungen setzen, bestätigen */
+ function run(open,fmt,tpl){const d=$('exportDialog');if(!d)return;d.classList.add('cm-pm-silent');
+  try{open();if(!d.open)return;
+   set(fmt==='docx'?'exportDocx':fmt==='xlsx'?'exportExcel':'exportPdf',true);
+   set(bwGet()?'exportBlackWhite':'exportColored',true);
+   set('exportExamResults',false);set('exportBlankRoster',tpl==='roster');
+   $('confirmExport')?.click()}
+  catch(e){console.error(e)}
+  finally{setTimeout(()=>{if(d.open&&d.classList.contains('cm-pm-silent'))d.close();d.classList.remove('cm-pm-silent');set('exportBlankRoster',false)},300)}}
+ function show(btn,title,items){close();anchor=btn;menu=document.createElement('div');menu.className='cm-pm';menu.setAttribute('role','menu');
+  const it=(k,i,t,s)=>'<button type="button" class="it" role="menuitem" data-k="'+k+'">'+S(IC[i])+'<span>'+t+'<small>'+s+'</small></span></button>';
+  const bw=bwGet();menu.innerHTML='<div class="hd"><b></b><span class="seg" role="group" aria-label="Darstellung"><button type="button" data-bw="0" aria-pressed="'+!bw+'">Farbig</button><button type="button" data-bw="1" aria-pressed="'+bw+'">Schwarz/weiß</button></span></div>'
+   +items.map(x=>x==='-'?'<div class="sep">Druckvorlagen</div>':it(...x)).join('');
+  menu.querySelector('.hd b').textContent=title;document.body.append(menu);
+  menu.querySelectorAll('[data-bw]').forEach(b=>b.onclick=()=>{const v=b.dataset.bw==='1';bwSet(v);menu.querySelectorAll('[data-bw]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  menu.onclick=e=>{const b=e.target.closest('button.it');if(!b)return;const k=b.dataset.k;close();act[k]?.()};
+  const r=btn.getBoundingClientRect(),W=menu.offsetWidth,H=menu.offsetHeight;menu.style.left=Math.max(8,Math.min(r.right-W,innerWidth-W-8))+'px';
+  menu.style.top=(r.bottom+H+8<=innerHeight?r.bottom+6:Math.max(8,r.top-H-6))+'px';
+  addEventListener('pointerdown',off,true);addEventListener('keydown',esc,true)}
+ let act={};
+ /* window-Capture läuft vor den Klick-Fängern von exam-print.js (document-Capture) */
+ window.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn)return;
+  const page=btn.matches('[data-page-print]'),exam=!page&&btn.textContent.trim()==='Drucken'&&btn.closest('.exam-combined-page,.test-detail-panel');if(!page&&!exam)return;
+  e.preventDefault();e.stopImmediatePropagation();if(menu&&anchor===btn){close();return}
+  const panel=btn.closest('.panel');const title=(panel?.querySelector('h1,h2')?.textContent||'Diese Seite').trim();
+  const ctx=(()=>{try{return window.classroomExamContext?.()}catch{return null}})();
+  if(page){const open=()=>btn.onclick?.();
+   act={pr:()=>run(open,'pdf'),w:()=>run(open,'docx'),x:()=>run(open,'xlsx'),l:()=>run(open,'pdf','roster'),a:()=>window.classroomExamPrint?.()};
+   show(btn,title,[['pr','pr','Drucken','oder im Druckdialog „Als PDF sichern“'],['w','w','Word-Datei','DOCX zum Weiterbearbeiten'],['x','x','Excel-Datei','XLSX mit allen Werten'],'-',...(ctx?[['a','a','Ergebnisse auf einer A4-Seite','Notenspiegel, Schnitt, Aufgaben']]:[]),['l','l','Leere Klassenliste','Namen mit freien Spalten']])}
+  else{const open=()=>{try{showExportDialog()}catch{}};
+   act={a:()=>window.classroomExamPrint?.(),l:()=>run(open,'pdf','roster')};
+   show(btn,title,[['a','pr','Ergebnisse drucken','eine A4-Seite · oder „Als PDF sichern“'],'-',['l','l','Leere Klassenliste','Namen mit freien Spalten']])}
+ },true);
+})();
+;
+
 /* ==== noten/mean-head.js ==== */
 /* 9.27: Kopf der Mittelwert-Spalten einheitlich:
    – Quartalsmittel / Testmittel / Durchschnitt (Klassenarbeiten): Bezeichnung auf 1/3, Darstellungs-Schalter (2 | 2− | 2,3) auf 2/3 der Höhe.
@@ -10199,9 +10263,9 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   dlg.querySelector('[data-x]').onclick=()=>dlg.close();dlg.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>editList(null));
   dlg.querySelector('[data-print]').onclick=printOpen;
   dlg.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editList(b.dataset.edit));
-  dlg.querySelectorAll('.orga-c[data-l]').forEach(b=>{let timer=0,long=false;const start=()=>{long=false;clearTimeout(timer);timer=setTimeout(()=>{long=true;detail(b.dataset.l,b.dataset.p)},520)},stop=()=>clearTimeout(timer);
+  dlg.querySelectorAll('.orga-c[data-l]').forEach(b=>{let timer=0,long=false;const start=()=>{long=false;clearTimeout(timer);timer=setTimeout(()=>{long=true;detail(b.dataset.l,b.dataset.p,b)},520)},stop=()=>clearTimeout(timer);
    b.addEventListener('pointerdown',start);b.addEventListener('pointerup',stop);b.addEventListener('pointerleave',stop);b.addEventListener('pointercancel',stop);
-   b.addEventListener('contextmenu',e=>{e.preventDefault();stop();long=true;detail(b.dataset.l,b.dataset.p)});
+   b.addEventListener('contextmenu',e=>{e.preventDefault();stop();long=true;detail(b.dataset.l,b.dataset.p,b)});
    b.addEventListener('click',()=>{if(long){long=false;return}toggle(b.dataset.l,b.dataset.p)})})}
  const addDays=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
  function toggle(lid,pid,key,label){const c0=key?{key,label}:ctx(),s=load(),c=cls(s,c0.key,c0.label),l=c.lists.find(x=>x.id===lid);if(!l)return null;c.entries[lid]??={};const e=c.entries[lid][pid],st=cell(l,e);
@@ -10211,8 +10275,8 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  window.classroomOrgaToggle=toggle;
 
  /* ---------- Einzelne Zelle (lange drücken) ---------- */
- function detail(lid,pid){const c0=ctx(),s=load(),c=cls(s,c0.key,c0.label),l=c.lists.find(x=>x.id===lid),p=c0.people.find(x=>x.id===pid);if(!l||!p)return;const e=c.entries[lid]?.[pid]||{},st=cell(l,e);
-  const d=document.createElement('dialog');d.className='nsv-dialog orga-small';document.body.append(d);d.addEventListener('close',()=>d.remove());
+ function detail(lid,pid,anchor){const c0=ctx(),s=load(),c=cls(s,c0.key,c0.label),l=c.lists.find(x=>x.id===lid),p=c0.people.find(x=>x.id===pid);if(!l||!p)return;const e=c.entries[lid]?.[pid]||{},st=cell(l,e);
+  const d=document.createElement('dialog');d.className='nsv-dialog orga-small';/* 1.616: als kleines Fenster direkt an der Zelle */const pop=!!(anchor&&anchor.isConnected&&dlg?.open);if(pop){d.classList.add('orga-pop');dlg.append(d)}else document.body.append(d);let offPop=null;d.addEventListener('close',()=>{if(offPop)removeEventListener('pointerdown',offPop,true);d.remove()});
   d.innerHTML=`<h2>${esc(p.name)}</h2><p class="orga-sub">${esc(l.name)}${l.type==='money'?' · '+eur(l.amount):''}</p>
   <div class="mean-seg nsv-seg orga-seg" role="radiogroup"><button type="button" role="radio" data-s="open" aria-checked="${st==='open'}">Offen</button><button type="button" role="radio" data-s="ok" aria-checked="${st==='ok'||st==='part'}">${l.type==='money'?'Bezahlt':'Erledigt'}</button><button type="button" role="radio" data-s="ex" aria-checked="${st==='ex'}">Befreit</button></div>
   ${l.type==='money'?`<label class="orga-f">Betrag<input type="text" inputmode="decimal" data-v value="${e.v!=null&&st!=='ex'?String(e.v).replace('.',','):''}" placeholder="${String(l.amount).replace('.',',')}"> €</label>`:''}
@@ -10224,7 +10288,10 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   d.querySelector('[data-ok]').onclick=()=>{const s2=load(),c2=cls(s2,c0.key,c0.label);c2.entries[lid]??={};const note=d.querySelector('[data-note]').value.trim(),vRaw=d.querySelector('[data-v]')?.value.trim().replace(',','.'),v=Number(vRaw);
    let ent={};if(sel==='ex')ent={s:'ex'};else if(sel==='ok')ent=l.type==='money'?{s:'ok',v:vRaw&&v>=0?v:Number(l.amount)||0}:{s:'ok'};if(note)ent.note=note;
    if(Object.keys(ent).length)c2.entries[lid][pid]=ent;else delete c2.entries[lid][pid];store(s2);d.close();render()};
-  d.showModal()}
+  if(pop){if(!document.getElementById('orga-pop-css')){const c=document.createElement('style');c.id='orga-pop-css';c.textContent='dialog.orga-pop{position:fixed;margin:0;inset:auto;z-index:20;width:320px;max-width:calc(100vw - 16px);box-sizing:border-box;border:1px solid #d5deea;border-radius:14px;box-shadow:0 14px 34px #1d2b4033}dialog.orga-pop h2{font-size:1.05rem;margin:0 0 2px}';document.head.append(c)}
+   d.show();const r=anchor.getBoundingClientRect(),W=d.offsetWidth,H=d.offsetHeight;d.style.left=Math.max(8,Math.min(r.left,innerWidth-W-8))+'px';d.style.top=(r.bottom+H+8<=innerHeight?r.bottom+6:Math.max(8,r.top-H-6))+'px';
+   offPop=e=>{if(!d.contains(e.target)&&!anchor.contains(e.target))d.close()};setTimeout(()=>addEventListener('pointerdown',offPop,true),0);d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();d.close()}})}
+  else d.showModal()}
 
  /* ---------- Liste anlegen / bearbeiten ---------- */
  function editList(id){const c0=ctx(),s=load(),c=cls(s,c0.key,c0.label),l=id?c.lists.find(x=>x.id===id):null;
