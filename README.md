@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 03.12.2026 · Version 1.618
+Stand: 03.12.2026 · Version 1.619
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1898,3 +1898,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.616: Unterricht: alle Zeilen mit Symbol-Knöpfen; Drucken als Menü am Knopf; Farbgestaltung als Menü; Organisationsliste: Fenster an der Zelle; Unterschriften: Erledigt in der Glocke hakt nicht mehr ab.
 1.617: Unterschriften als Option mit wählbarer Schwelle (Menü am Namenszug-Knopf), nicht mehr im Tabellenkopf; alte Häkchen einmalig entfernt.
 1.618: Unterschriften je Klassenarbeit: Schwelle an der Arbeit, Knopf in der Ergebnis-Leiste zwischen Notenspiegel und Drucken.
+1.619: Heute: Unterschriften-Stand, Knopf Zu dieser Stunde wechseln entfernt; Klassenarbeiten-Übersicht: Kopf wie bei Tests, Gewicht ab zwei Arbeiten, Plus-Feld quadratisch.
