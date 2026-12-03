@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 03.12.2026 · Version 16.03
+Stand: 03.12.2026 · Version 16.04
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1883,3 +1883,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 16.01: Unterricht: Knopf „Verteilen“ mit QR-Code, Link kopieren, Link/Datei per AirDrop, Datei speichern; Lernordner öffnet .cmuebung.
 16.02: Tisch zuweisen: Anfangsbuchstaben tippen markiert den Namen, Eingabetaste weist zu.
 16.03: Unterschriften ab Note 4; Abhaken direkt in der Notenliste der Klassenarbeiten (gemeinsam mit Heute und Glocke).
+16.04: Unterricht: lange Titel in der Liste links überlappen nicht mehr (Mac).
