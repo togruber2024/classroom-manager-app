@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 03.12.2026 · Version 16.07
+Stand: 03.12.2026 · Version 16.08
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1887,3 +1887,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 16.05: Unterricht: Verteilen-Menü erscheint direkt am Knopf.
 16.06: Unterricht: drei Knöpfe – Ansehen, Verteilen, Abgaben (mit Scannen); „Für Kollegen“ im Verteilen-Menü.
 16.07: Unterricht: Plaketten „Pontes“ und „KI-generiert“; Training mit Verteilen; „Als Test“ bei Grammatik entfernt; Für Kollegen nicht mehr im ···-Menü.
+16.08: Unterricht: Alternative Lateinarbeit mit Pontes-Plakette.
