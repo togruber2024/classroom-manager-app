@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 03.12.2026 · Version 1.620
+Stand: 03.12.2026 · Version 1.621
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1900,3 +1900,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.618: Unterschriften je Klassenarbeit: Schwelle an der Arbeit, Knopf in der Ergebnis-Leiste zwischen Notenspiegel und Drucken.
 1.619: Heute: Unterschriften-Stand, Knopf Zu dieser Stunde wechseln entfernt; Klassenarbeiten-Übersicht: Kopf wie bei Tests, Gewicht ab zwei Arbeiten, Plus-Feld quadratisch.
 1.620: Unterricht: Symbol-Knöpfe in allen Fächern rechtsbündig und 34 × 34 wie in den Leisten.
+1.621: Schulbuch-Zuordnung: Erdkunde (Diercke Praxis 5/6–9/10, Diercke Erdkunde 11) und Geschichte (Geschichte und Geschehen 1/2–5/6); Westermann-Pille vorbereitet.
