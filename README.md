@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 03.12.2026 · Version 16.01
+Stand: 03.12.2026 · Version 16.02
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1881,3 +1881,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 15.99: Heute: „Zu dieser Stunde wechseln“ steht unten rechts.
 16.00: Lernordner: eigener Eintrag je Übung, Fehler-Trainer im Lektionsordner, „Als Nächstes“, Lektionsstand, nur aktuelle Lektion offen, erledigt nach Abschluss-Check.
 16.01: Unterricht: Knopf „Verteilen“ mit QR-Code, Link kopieren, Link/Datei per AirDrop, Datei speichern; Lernordner öffnet .cmuebung.
+16.02: Tisch zuweisen: Anfangsbuchstaben tippen markiert den Namen, Eingabetaste weist zu.
