@@ -172,7 +172,7 @@ function fileOpen(){const i=document.createElement('input');i.type='file';i.styl
  i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;let d=null;try{d=JSON.parse(window.cmFileText?await cmFileText(f):await f.text())}catch{}
   /* 12.64: auch die Datei eines Übersetzungs-Trainers (.cmtext) – per AirDrop sicherer als der sehr lange Link */
   /* 15.65: Vokabeltest (.cmtest) und Ergebnis (.cmergebnis) aus IServ – öffnen sich hier in der App (gleicher Speicher wie die Abgabe) */
-  /* 16.01: Übung als Datei (.cmuebung, AirDrop/IServ) – öffnet den Trainer, der sich selbst im Lernordner einträgt */if(d&&d.type==='classroom-uebung'){const h=String(d.h||'');if(!/^#(z1|j1)\.[A-Za-z0-9_-]+$/.test(h)){alert('Die Übungs-Datei ist beschädigt. Bitte noch einmal schicken lassen.');return}location.href='ueben.html'+h;return}
+  /* 16.01: Übung als Datei (.cmuebung, AirDrop/IServ) – öffnet den Trainer, der sich selbst im Lernordner einträgt */if(d&&d.type==='classroom-uebung'){const h=String(d.h||''),pg=d.page==='uebungen.html'?'uebungen.html':'ueben.html';if(!(pg==='ueben.html'?/^#(z1|j1)\.[A-Za-z0-9_-]+$/:/^#k1\.[A-Za-z0-9_-]+$/).test(h)){alert('Die Übungs-Datei ist beschädigt. Bitte noch einmal schicken lassen.');return}location.href=pg+h;return}
   if(d&&d.type==='classroom-vokabeltest'){if(!/^#(z1|j1)\.[A-Za-z0-9_-]+$/.test(String(d.h||''))){alert('Die Test-Datei ist beschädigt. Lade sie in IServ noch einmal herunter.');return}location.href='vokabeltest.html'+d.h;return}
   if(d&&d.type==='classroom-vokabeltest-ergebnis'){if(!/^#r1[zj]\.[A-Za-z0-9_-]+$/.test(String(d.h||''))){alert('Die Ergebnis-Datei ist beschädigt. Lade sie in IServ noch einmal herunter.');return}location.href='vokabeltest.html'+d.h;return}
   const tt=ttOk(d)?d:null;
