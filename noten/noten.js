@@ -38,6 +38,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
  if(window.parent===window){
   window.classroomShortcut=k=>{
    if(k==='s'){const q=document.getElementById('classroomQuickBackup');if(q){q.click();return}document.querySelector('[data-a="save"]')?.click();return}
+   if(document.querySelector('dialog.wk-dialog[open]')&&window.classroomPrintWeek)return window.classroomPrintWeek();
    const f=['view-noten','view-sitzplan'].map(id=>document.getElementById(id)).find(x=>x&&!x.hidden);
    try{if(f?.contentWindow?.classroomPrintShortcut)return f.contentWindow.classroomPrintShortcut()}catch{}window.print()}}
  addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;const k=String(e.key||'').toLowerCase();if(k!=='s'&&k!=='p')return;
@@ -3308,7 +3309,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
    +warn+(V.length?'<div class="pl-kpi">'+kp.map(([n,l])=>'<div'+(n&&l!=='geplant'?' class="o"':'')+'><b>'+n+'</b><span>'+l+'</span></div>').join('')+'</div>'
     +(up.length?'<h4 class="pl-h4">Demnächst</h4><div class="pl-kal">'+up.map(row).join('')+'</div>':'')+(past.length?'<h4 class="pl-h4">Bisher</h4><div class="pl-kal">'+past.map(row).join('')+'</div>':'')
     :'<p class="pl-hint">Noch keine Klassenarbeiten in diesem Halbjahr. Mit „＋ Klassenarbeit planen“ legst du die erste an.</p>');
-  const d=dlg('Meine Klassenarbeiten','Dieses Halbjahr · alle Fächer und Klassen',body);d.addEventListener('close',()=>setTimeout(()=>{MCNT=null;placeMy()},300));
+  const d=dlg('Meine Klassenarbeiten','Dieses Halbjahr · alle Fächer und Klassen',body);d.addEventListener('close',()=>setTimeout(()=>{MCNT=null;try{parent.classroomKaMark?.()}catch{}},300));
   d.addEventListener('click',e=>{const k=e.target.closest('[data-ka]');if(k)return openKa(L[+k.dataset.ka]);const fb=e.target.closest('[data-f]');if(fb){d.close();return termine(fb.dataset.f)}const nb=e.target.closest('[data-pl-new]');if(nb){const [ps,pc]=nb.dataset.plNew.split('|');return planDlg(ps,pc)}const sb=e.target.closest('[data-soll]');if(sb){const q=sb.dataset.soll,cut=q.lastIndexOf('|');const o=sollGet();o[q.slice(0,cut)]=Number(q.slice(cut+1));sollPut(o);d.close();return termine(f)}if(e.target.closest('.pl-edon')){termine.edit=true;d.close();return termine(f)}if(e.target.closest('.pl-edoff')){termine.edit=false;d.close();return termine(f)}if(e.target.closest('.pl-plan'))planDlg();if(e.target.closest('.pl-imp'))importPlan()})}
 
  /* legt eine ganz normale Klassenarbeit an (derselbe Weg wie „＋ Klassenarbeit“) und setzt Datum und Thema */
@@ -3368,19 +3369,13 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
    +(letters?'<div class="pl-c"><h3>Elternbriefe</h3><div class="pl-r"><span>'+letters+' Erinnerung'+(letters>1?'en':'')+' in der Glocke – dort „Elternbrief verfassen“.</span></div></div>':'')
    +(!quiet.length&&!open.length&&!letters?'<p>✓ Alles im grünen Bereich. Schönes Wochenende!</p>':'');
   dlg('Wochenrückblick','Woche ab '+de(w0)+' · '+classesN+' Klassen',body)}
- window.classroomZeugnisCheck=openCheck;window.classroomTermine=()=>termine();window.classroomMissingKaCount=()=>mcount();window.classroomMeineKlassenarbeiten=()=>termine();window.classroomKlausurplanParse=t=>matchPlan(parsePlan(t));window.classroomWochenrueckblick=woche;
+ window.classroomZeugnisCheck=openCheck;window.classroomTermine=()=>termine();window.classroomKaAll=()=>kaList().map(x=>({ref:x.s+'::'+x.c.id,date:x.k.date,label:x.k.label,topic:x.k.topic,gid:x.k.gid,cls:x.cl,sub:x.sub,st:x.st}));window.classroomOpenKa=(ref,gid)=>{const x=kaList().find(x=>x.s+'::'+x.c.id===ref&&x.k.gid===gid);if(x)openKa(x)};window.classroomMissingKaCount=()=>mcount();window.classroomMeineKlassenarbeiten=()=>termine();window.classroomKlausurplanParse=t=>matchPlan(parsePlan(t));window.classroomWochenrueckblick=woche;
  /* Knöpfe neben „Auffällig“ */
  function place(){if(document.documentElement.classList.contains('ph-lite'))return;const ew=[...document.querySelectorAll('.ew-btn')].find(b=>b.offsetParent);if(!ew){document.querySelectorAll('.pl-btns').forEach(x=>x.remove());return}if(ew.nextElementSibling?.classList.contains('pl-btns'))return;document.querySelectorAll('.pl-btns').forEach(x=>x.remove());
   const w=document.createElement('span');w.className='pl-btns';w.innerHTML='<button type="button" class="pl-btn" data-pl="z" title="Zeugnis-Check: Was fehlt vor der Konferenz?">'+I(IC.chk)+'<span>Zeugnis-Check</span></button><button type="button" class="pl-btn" data-pl="w" title="Wochenrückblick">'+I(IC.wk)+'<span>Woche</span></button>';
   w.onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;({z:openCheck,t:()=>termine(),w:woche})[b.dataset.pl]()};ew.after(w)}
- /* 1.640: „Meine Klassenarbeiten“ dort, wo es um Klassenarbeiten geht – Kopf der Klassenarbeiten-Übersicht (Seite „Klassenarbeiten“) */
+ /* 1.641: „Meine Klassenarbeiten“ öffnet nur noch über das Schuljahr-Menü („Klassenarbeiten …“); hier bleibt nur die Zählung für dieses Menü */
  let MCNT=null,MT=0;const mcount=()=>{const n=Date.now();if(MCNT===null||n-MT>20000){try{MCNT=missing().out.reduce((a,x)=>a+x.soll-x.h,0)}catch{MCNT=0}MT=n}return MCNT};
- const myBtn=(cls,txt)=>{const b=document.createElement('button');b.type='button';b.className=cls+' pl-my';b.innerHTML=I(IC.cal)+'<span>'+txt+'</span>';b.title='Alle eigenen Klassenarbeiten über Fächer und Klassen – planen, importieren, was fehlt';b.onclick=e=>{e.stopPropagation();termine()};return b};
- const badge=b=>{const m=mcount();let x=b.querySelector('.pl-badge');if(!m){x?.remove();return}if(!x){x=document.createElement('span');x.className='pl-badge';b.append(x)}x.textContent=m;x.title=m+(m===1?' Klassenarbeit fehlt':' Klassenarbeiten fehlen')};
- function placeMy(){if(document.documentElement.classList.contains('ph-lite'))return;
-  for(const h of document.querySelectorAll('.exam-overview-head > h2')){if(!h.offsetParent||h.parentElement.querySelector(':scope > .pl-wrap'))continue;const w=document.createElement('span');w.className='pl-wrap pl-wrap-h';h.before(w);w.append(h,myBtn('pl-btn pl-my-inline','Meine Klassenarbeiten'))}
-  document.querySelectorAll('.pl-my').forEach(badge)}
- setInterval(placeMy,1500);
  setInterval(place,1500);
  /* freitags ab 12 Uhr einmal je Woche: Hinweis auf den Wochenrückblick */
  setTimeout(()=>{try{const n=new Date();if(n.getDay()!==5||n.getHours()<12)return;const K='classroom-wochenrueckblick-v1',w=monday(today());if(localStorage.getItem(K)===w)return;if(document.documentElement.classList.contains('ph-lite'))return;

@@ -38,6 +38,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
  if(window.parent===window){
   window.classroomShortcut=k=>{
    if(k==='s'){const q=document.getElementById('classroomQuickBackup');if(q){q.click();return}document.querySelector('[data-a="save"]')?.click();return}
+   if(document.querySelector('dialog.wk-dialog[open]')&&window.classroomPrintWeek)return window.classroomPrintWeek();
    const f=['view-noten','view-sitzplan'].map(id=>document.getElementById(id)).find(x=>x&&!x.hidden);
    try{if(f?.contentWindow?.classroomPrintShortcut)return f.contentWindow.classroomPrintShortcut()}catch{}window.print()}}
  addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;const k=String(e.key||'').toLowerCase();if(k!=='s'&&k!=='p')return;
