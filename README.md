@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 04.12.2026 · Version 1.648
+Stand: 04.12.2026 · Version 1.649
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1928,3 +1928,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.646: Gehaltene Wochenstunden (inkl. Vertretungen, Entfall, Verlegungen), Konto neu gestaltet, scrollbare Konto-Liste
 1.647: Stundenplan aus WebUntis-PDF (Doppelstunden, Zeiten), Konto mit Plus-Knopf, Halbjahressumme unter Stand, scrollbare Details
 1.648: Konto schmaler, Details: nur Klassenliste scrollt, Bedienungsanleitung mit Stundenplan-Kapitel und Stichwortverzeichnis
+1.649: Kontextmenüs schließen per Tipp daneben ohne Nebenwirkung und bleiben sichtbar, Drucken oben rechts in den Wochenstunden-Details, Bedienungsanleitung erweitert

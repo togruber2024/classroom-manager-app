@@ -64,19 +64,35 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
 
 /* ==== outside-close.js ==== */
 /* 1.645: Grundregel – ein Klick (Tipp) irgendwo außerhalb eines offenen Kontextmenüs schließt es. Gilt auch über die Grenze
-   zwischen Kopfzeile und Sitzplan/Noten hinweg (eigene Fenster im Fenster): ein Tipp im einen Bereich schließt offene Menüs im anderen. */
+   zwischen Kopfzeile und Sitzplan/Noten hinweg (eigene Fenster im Fenster): ein Tipp im einen Bereich schließt offene Menüs im anderen.
+   1.649: Dieser Tipp schließt NUR das Menü – er löst nichts anderes aus (kein anderes Menü, keine Stunde, kein Knopf).
+   Menüs, die unten aus dem sichtbaren Bereich ragen würden, klappen nach oben bzw. rücken in den sichtbaren Bereich. */
 (()=>{
  const POP='.vk-menu,.ein-tmenu,.od-menu,.sr-pop,.tw-pop,.hw-symbol-pop,.cx-menu,.vt-smenu,.vt-phmenu,.pl-menu';
  const HID='.nav-add-menu,.sy-menu,.cm-theme-menu,.vt-prmenu,.cb-menu';
  const vis=e=>!!(e&&e.isConnected&&!e.hidden&&e.getClientRects().length);
- function closeHere(target,foreign){
-  for(const m of document.querySelectorAll(POP)){if(!vis(m))continue;if(target&&(m.contains(target)||m._b?.contains?.(target)))continue;try{m._b?.classList?.remove('on')}catch{}m.remove()}
-  if(foreign){for(const m of document.querySelectorAll(HID)){if(!vis(m)||m.closest('dialog:not([open])'))continue;m.hidden=true}
-   for(const t of ['pointerdown','mousedown','click'])try{document.documentElement.dispatchEvent(new (t==='pointerdown'?PointerEvent:MouseEvent)(t,{bubbles:true,cancelable:true}))}catch{}}}
+ function closeHere(target,foreign){let n=0,c=0;const lay=target?target.closest?.('dialog[open]')||null:null,same=m=>(m.closest('dialog[open]')||null)===lay;
+  for(const m of document.querySelectorAll(POP)){if(!vis(m))continue;if(target&&(m.contains(target)||m._b?.contains?.(target)))continue;try{m._b?.classList?.remove('on')}catch{}if(same(m))n++;c++;m.remove()}
+  for(const m of document.querySelectorAll(HID)){if(!vis(m)||m.closest('dialog:not([open])'))continue;if(target){const ob=target.closest?.('button,[role=button]');if(m.contains(target)||(ob&&ob.parentElement===m.parentElement))continue}if(same(m))n++;c++;m.hidden=true;try{m.parentElement?.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false')}catch{}}
+  if(foreign&&c)for(const t of ['pointerdown','mousedown','click'])try{document.documentElement.dispatchEvent(new (t==='pointerdown'?PointerEvent:MouseEvent)(t,{bubbles:true,cancelable:true}))}catch{}
+  return n}
  let relaying=false;
- window.__cmOutside=from=>{if(relaying)return;relaying=true;try{closeHere(null,true);if(window.parent===window)for(const f of document.querySelectorAll('iframe')){try{if(f.contentWindow!==from)f.contentWindow.__cmOutside?.(window)}catch{}}}finally{relaying=false}};
- addEventListener('pointerdown',e=>{if(!e.isTrusted)return;closeHere(e.target,false);
-  try{if(window.parent!==window)window.parent.__cmOutside?.(window);else for(const f of document.querySelectorAll('iframe'))try{f.contentWindow.__cmOutside?.(window)}catch{}}catch{}},true);
+ window.__cmOutside=from=>{if(relaying)return 0;relaying=true;let n=0;try{n+=closeHere(null,true);if(window.parent===window)for(const f of document.querySelectorAll('iframe')){try{if(f.contentWindow!==from)n+=f.contentWindow.__cmOutside?.(window)||0}catch{}}}finally{relaying=false}return n};
+ let swallow=0;
+ addEventListener('pointerdown',e=>{if(!e.isTrusted)return;let n=closeHere(e.target,false),f0=0;
+  try{if(window.parent!==window)f0+=window.parent.__cmOutside?.(window)||0;else for(const f of document.querySelectorAll('iframe'))try{f0+=f.contentWindow.__cmOutside?.(window)||0}catch{}}catch{}
+  /* Menüs hinter einem offenen Fenster (anderer Ebene) werden geschlossen, der Tipp im Fenster wirkt aber normal */
+  if(!e.target.closest?.('dialog[open]'))n+=f0;
+  swallow=n?Date.now():0;if(n){e.preventDefault?.()}},true);
+ /* der Klick, der zum schließenden Tipp gehört, wird verschluckt */
+ for(const t of ['mousedown','mouseup','click','dblclick','contextmenu'])addEventListener(t,e=>{if(!swallow)return;if(Date.now()-swallow>900){swallow=0;return}if(t==='click'||t==='contextmenu')setTimeout(()=>{swallow=0},0);e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()},true);
+ /* Menüs im sichtbaren Bereich halten */
+ function scrollBox(el){for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/(auto|scroll)/.test(s.overflowY)&&p.scrollHeight>p.clientHeight)return p;if(p.tagName==='DIALOG')return p}return null}
+ function fit(m){if(m._fit||!vis(m))return;m._fit=1;requestAnimationFrame(()=>{const r=m.getBoundingClientRect(),box=scrollBox(m),lim=Math.min(innerHeight,box?box.getBoundingClientRect().bottom:innerHeight)-8,top=Math.max(8,box?box.getBoundingClientRect().top+8:8);
+  if(r.bottom<=lim)return;const a=m._a?.getBoundingClientRect?.();let dy;
+  if(a&&a.top-r.height-4>=top)dy=(a.top-r.height-4)-r.top;else dy=-Math.min(r.bottom-lim,r.top-top);
+  if(dy){const cs=getComputedStyle(m);if(cs.position==='absolute'||cs.position==='fixed'){m.style.top=(parseFloat(cs.top)||0)+dy+'px'}else m.style.transform='translateY('+dy+'px)'}})}
+ new MutationObserver(ms=>{for(const x of ms)for(const n of x.addedNodes){if(n.nodeType!==1)continue;if(n.matches?.(POP))fit(n);else n.querySelectorAll?.(POP).forEach(fit)}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 ;
 
