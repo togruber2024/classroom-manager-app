@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 04.12.2026 · Version 1.636
+Stand: 04.12.2026 · Version 1.637
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1916,3 +1916,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.634: Backup laden: Ersetzen/Zusammenführen automatisch; automatische Tagesversion
 1.635: Schulbuch Erdkunde 11: TERRA Einführungsphase (Klett)
 1.636: Sitzplan-Druck ohne Anker- und Brillen-Pillen
+1.637: Sitzplan-Druck: Ecke unten links vollständig
