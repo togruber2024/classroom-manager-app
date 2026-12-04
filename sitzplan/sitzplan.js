@@ -6399,7 +6399,7 @@ const TABU='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r=
  const person=name=>schuelerEinzel.find(s=>norm(s.name)===norm(name));
  const hasGlasses=name=>!!person(name)?.brille;
  const coord=(r,c)=>COL_LETTERS[c]+(r+1);
- const st=document.createElement('style');st.textContent=`
+ const st=document.createElement('style');st.textContent=`@media print{.gl-pill,.an-pill{display:none!important}}
 .room-grid .cell .gl-pill{position:absolute;right:-8px;top:-10px;z-index:3;width:30px;height:21px;box-sizing:border-box;border-radius:999px;background:#fff;border:1.5px solid #2f5f9b;color:#2f5f9b;display:grid;place-items:center;box-shadow:0 1px 3px #0002;pointer-events:none}
 .room-grid .cell .gl-pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .room-grid .cell:has(.gl-pill){position:relative;overflow:visible!important}
