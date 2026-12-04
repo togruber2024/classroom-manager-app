@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 03.12.2026 · Version 1.622
+Stand: 04.12.2026 · Version 1.623
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1902,3 +1902,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.620: Unterricht: Symbol-Knöpfe in allen Fächern rechtsbündig und 34 × 34 wie in den Leisten.
 1.621: Schulbuch-Zuordnung: Erdkunde (Diercke Praxis 5/6–9/10, Diercke Erdkunde 11) und Geschichte (Geschichte und Geschehen 1/2–5/6); Westermann-Pille vorbereitet.
 1.622: Schulbuchzeile mit Verlagspille (Westermann, Klett); Hilfe: Kreuz auf Höhe des Suchfelds.
+1.623: Ganze Lektion verteilen: alle Teile in einer Datei, Abschnitte wählbar; Lernordner ergänzt nur Fehlendes im Ordner der Lektion.
