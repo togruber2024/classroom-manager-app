@@ -53,6 +53,8 @@ body[data-module=sitzplan] .cell.search-match {outline-color:var(--green);}
 .classroom-roster-row input {flex:1;min-width:0}
 .classroom-roster-row button {color:#a33b32}
 .classroom-absent {opacity:.45;filter:grayscale(1);text-decoration:line-through}
+/* 1.638: im Druck erscheinen auch Fehlende ganz normal auf dem Sitzplan */
+@media print{.classroom-absent{opacity:1!important;filter:none!important;text-decoration:none!important}}
 #classroomRosterError {color:#a33b32}
 @media(max-width:1000px){.app-header{flex-wrap:wrap}.classroom-global-actions{margin-left:auto}}
 
