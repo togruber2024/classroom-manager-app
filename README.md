@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 04.12.2026 · Version 1.632
+Stand: 04.12.2026 · Version 1.633
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1912,3 +1912,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.630: Lernordner-Unterordner; Übersetzungs-Trainer: Sätze ohne Prädikat
 1.631: Profil: verschickte Elternbriefe
 1.632: Unterricht: Etikett nach Pontes
+1.633: Hilfe: Etiketten Pontes / nach Pontes / KI-generiert
