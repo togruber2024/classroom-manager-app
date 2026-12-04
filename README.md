@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 04.12.2026 · Version 1.624
+Stand: 04.12.2026 · Version 1.625
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1904,3 +1904,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.622: Schulbuchzeile mit Verlagspille (Westermann, Klett); Hilfe: Kreuz auf Höhe des Suchfelds.
 1.623: Ganze Lektion verteilen: alle Teile in einer Datei, Abschnitte wählbar; Lernordner ergänzt nur Fehlendes im Ordner der Lektion.
 1.624: Knopf Ganze Lektion: kurze Beschriftung, Stil wie Lernkontrolle.
+1.625: Heute: nachgereichte Hausaufgaben abhaken
