@@ -2743,6 +2743,9 @@ document.addEventListener('input',event=>{
   return {kind:'class',label:head?head.split(';')[0].trim():'',teachers:head?head.split(';').slice(1).join(';').trim():'',students,foot:foot?{w:+foot[1],m:+foot[2],d:+(foot[3]||0)}:null};
  }
  // Liefert [{label, teachers, students:[{name, gender}], foot, counts, matches}] – Folgeseiten ohne Kopfzeile gehören zur Klasse davor.
+ /* 1.642: Textstücke mit Lage je Seite – für den Stundenplan-Import (läuft im Elternfenster) */
+ window.classroomPdfItems=async file=>{if(file.size>30*1024*1024)throw new Error('Bitte ein PDF bis 30 MB auswählen.');const pdfjs=await library(),data=new Uint8Array(await file.arrayBuffer());let doc;try{doc=await pdfjs.getDocument({data,isEvalSupported:false,disableFontFace:true,useSystemFonts:false,verbosity:0}).promise}catch(error){throw new Error(/password/i.test(error?.name||error?.message||'')?'Das PDF ist mit einem Passwort geschützt.':'Das PDF konnte nicht gelesen werden.')}
+  const pages=[];try{for(let n=1;n<=Math.min(doc.numPages,6);n++){const pg=await doc.getPage(n),vp=pg.getViewport({scale:1}),c=await pg.getTextContent();pages.push({w:vp.width,h:vp.height,items:c.items.filter(i=>String(i.str||'').trim()).map(i=>({x:i.transform[4],y:vp.height-i.transform[5],w:i.width||0,h:Math.abs(i.transform[3])||8,s:String(i.str).normalize('NFC').trim()}))})}}finally{try{doc.destroy()}catch{}}return pages};
  window.classroomReadSchoolPdf=async file=>{
   if(file.size>30*1024*1024)throw new Error('Bitte ein PDF bis 30 MB auswählen.');
   const pdfjs=await library(),data=new Uint8Array(await file.arrayBuffer());

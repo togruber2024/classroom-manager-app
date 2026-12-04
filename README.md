@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 04.12.2026 · Version 1.641
+Stand: 04.12.2026 · Version 1.642
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1921,3 +1921,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.639: Tastaturkürzel, Ferien, Zeugnis-Check, Termine, Wochenrückblick, Backup-Prüfungen, Lernordner-Update
 1.640: Meine Klassenarbeiten: planen, IServ-Import, Warnung bei fehlenden Arbeiten, Hinweis in Heute
 1.641: Wochenansicht mit Ferien und Klassenarbeiten, Ferien Niedersachsen, Klassenarbeiten im Schuljahr-Menü
+1.642: Stundenplan aus PDF/Untis übernehmen, Gilt ab, Vertretungen, Entfall, Verlegungen, Plus-/Minus-Konto
