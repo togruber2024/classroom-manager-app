@@ -3105,20 +3105,22 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   localStorage.setItem(key,JSON.stringify(all));if(!kept.some(v=>v.id===selections[context()]?.id))rememberSelection(date,lastSeat?.id||kept.at(-1)?.id);lastLayout=layout();refreshDates();info.textContent='Tag bereinigt. Der letzte gespeicherte Sitzplan und alle Gruppeneinteilungen bleiben erhalten.';
  });
  const info=document.createElement('small');info.className='classroom-plan-history-status';info.setAttribute('role','status');historyBox.append(info);
- function archive(){
+ /* 1.634: automatisch angelegte Tagesversion (App am neuen Tag geöffnet, nichts geändert) – zählt weniger als ein selbst gespeicherter Plan, z. B. nach dem Zusammenführen mit einem Backup vom anderen Gerät */
+ function archive(auto){
   if(!gridData?.length)return;const all=read();all[context()]??={};const versions=all[context()][classroomDate.value]??=[];
   const previous=versions.at(-1);if(previous&&JSON.stringify([previous.grid,previous.groups])===layout()){selectedId=previous.id;selectedDate=classroomDate.value;rememberSelection(selectedDate,selectedId);refreshDates();return}
-  const version={createdAt:Date.now(),id:crypto.randomUUID?.()||String(Date.now()+Math.random()),time:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),label:gridGroupData.some(row=>row.some(Number.isInteger))?'Gruppeneinteilung':'Sitzplan',grid:structuredClone(gridData),groups:structuredClone(gridGroupData)};
+  const version={createdAt:Date.now(),id:crypto.randomUUID?.()||String(Date.now()+Math.random()),time:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),label:gridGroupData.some(row=>row.some(Number.isInteger))?'Gruppeneinteilung':'Sitzplan',grid:structuredClone(gridData),groups:structuredClone(gridGroupData),...(auto?{auto:1}:{})};
   versions.push(version);selectedId=version.id;selectedDate=classroomDate.value;rememberSelection(selectedDate,selectedId);localStorage.setItem(key,JSON.stringify(all));info.textContent='Neue Sitzplan-Version gespeichert.';refreshDates();
  }
 
  function show(restore=false){
   loading=true;trackedClass=context();trackedDate=classroomDate.value;
   try{
-   const remembered=restore?selections[context()]:null,days=read()[context()]||{},rememberedVersion=remembered&&days[remembered.date]?.find(v=>v.id===remembered.id),displayDate=rememberedVersion?remembered.date:trackedDate,versions=days[displayDate]||[],saved=rememberedVersion||versions.find(version=>version.id===selectedId)||versions.at(-1),p=prefix();if(saved){selectedId=saved.id;selectedDate=displayDate;rememberSelection(displayDate,saved.id)}else{selectedId=null;selectedDate=null;rememberSelection(null,null)}
+   /* 1.634: gibt es für einen Tag selbst gespeicherte Versionen, fallen die automatisch angelegten weg */{const all=read(),D=all[context()];let ch=false;if(D)for(const [dt,vs] of Object.entries(D))if(Array.isArray(vs)&&vs.some(v=>v&&v.auto)&&vs.some(v=>v&&!v.auto)){D[dt]=vs.filter(v=>v&&!v.auto);ch=true}if(ch)localStorage.setItem(key,JSON.stringify(all))}
+   const remembered=restore?selections[context()]:null,days=read()[context()]||{},rememberedVersion=remembered&&days[remembered.date]?.find(v=>v.id===remembered.id),displayDate=rememberedVersion?remembered.date:trackedDate,versions=days[displayDate]||[],saved=rememberedVersion||versions.find(version=>version.id===selectedId)||versions.filter(v=>!v.auto).at(-1)||versions.at(-1),p=prefix();if(saved){selectedId=saved.id;selectedDate=displayDate;rememberSelection(displayDate,saved.id)}else{selectedId=null;selectedDate=null;rememberSelection(null,null)}
    if(saved){gridData=normalisiereSitzRaster(saved.grid);gridGroupData=normalisiereGruppenRaster(saved.groups);info.textContent='Gespeicherter Sitzplan vom '+displayDate.split('-').reverse().join('.')+'.'}
    else if(trackedDate===today()){
-    const current=localStorage.getItem(p+'grid');if(current)gridData=normalisiereSitzRaster(JSON.parse(current));gridGroupData=normalisiereGruppenRaster(JSON.parse(localStorage.getItem(p+'groupGrid')||'null'));if(!Object.prototype.hasOwnProperty.call(read()[context()]||{},trackedDate))archive();
+    const current=localStorage.getItem(p+'grid');if(current)gridData=normalisiereSitzRaster(JSON.parse(current));gridGroupData=normalisiereGruppenRaster(JSON.parse(localStorage.getItem(p+'groupGrid')||'null'));if(!Object.prototype.hasOwnProperty.call(read()[context()]||{},trackedDate))archive(true);
    }else{
     const current=localStorage.getItem(p+'grid');if(current)gridData=normalisiereSitzRaster(JSON.parse(current));gridGroupData=normalisiereGruppenRaster(JSON.parse(localStorage.getItem(p+'groupGrid')||'null'));
     info.textContent='Kein Sitzplan für dieses Datum gespeichert. Angezeigt wird die aktuelle Anordnung.';
