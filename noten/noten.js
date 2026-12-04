@@ -62,6 +62,24 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
 })();
 ;
 
+/* ==== outside-close.js ==== */
+/* 1.645: Grundregel – ein Klick (Tipp) irgendwo außerhalb eines offenen Kontextmenüs schließt es. Gilt auch über die Grenze
+   zwischen Kopfzeile und Sitzplan/Noten hinweg (eigene Fenster im Fenster): ein Tipp im einen Bereich schließt offene Menüs im anderen. */
+(()=>{
+ const POP='.vk-menu,.ein-tmenu,.od-menu,.sr-pop,.tw-pop,.hw-symbol-pop,.cx-menu,.vt-smenu,.vt-phmenu,.pl-menu';
+ const HID='.nav-add-menu,.sy-menu,.cm-theme-menu,.vt-prmenu,.cb-menu';
+ const vis=e=>!!(e&&e.isConnected&&!e.hidden&&e.getClientRects().length);
+ function closeHere(target,foreign){
+  for(const m of document.querySelectorAll(POP)){if(!vis(m))continue;if(target&&(m.contains(target)||m._b?.contains?.(target)))continue;try{m._b?.classList?.remove('on')}catch{}m.remove()}
+  if(foreign){for(const m of document.querySelectorAll(HID)){if(!vis(m)||m.closest('dialog:not([open])'))continue;m.hidden=true}
+   for(const t of ['pointerdown','mousedown','click'])try{document.documentElement.dispatchEvent(new (t==='pointerdown'?PointerEvent:MouseEvent)(t,{bubbles:true,cancelable:true}))}catch{}}}
+ let relaying=false;
+ window.__cmOutside=from=>{if(relaying)return;relaying=true;try{closeHere(null,true);if(window.parent===window)for(const f of document.querySelectorAll('iframe')){try{if(f.contentWindow!==from)f.contentWindow.__cmOutside?.(window)}catch{}}}finally{relaying=false}};
+ addEventListener('pointerdown',e=>{if(!e.isTrusted)return;closeHere(e.target,false);
+  try{if(window.parent!==window)window.parent.__cmOutside?.(window);else for(const f of document.querySelectorAll('iframe'))try{f.contentWindow.__cmOutside?.(window)}catch{}}catch{}},true);
+})();
+;
+
 /* ==== glyph-icons.js ==== */
 /* 12.38: Strich-Symbole statt Textzeichen.
    Ersetzt in sichtbarem Text die Zeichen ☰ ▾ ▸ › ‹ ✕ 🔒 🔓 ▶ ⠿ ✓ ⋯ ··· ⭐ ⚠ durch Strich-Symbole (24er-Raster, Strichstärke 2, runde Enden).
@@ -3281,12 +3299,17 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   for(const x of D.tests||[]){if(x.date&&x.date>t)continue;const g=Object.keys(x.grades||{});if(!g.length){rows.push(['Test '+(x.name||'')+(x.date?' vom '+de(x.date):''),'noch keine Ergebnisse eingetragen']);continue}const miss=names.filter(n=>!g.includes(n));if(miss.length&&miss.length<=Math.max(3,names.length*.3))rows.push(['Test '+(x.name||'')+(x.date?' vom '+de(x.date):''),miss.map(first).join(', ')+' – nachschreiben?'])}
   for(const k of D.ka||[]){if(k.date&&k.date>t)continue;const g=Object.keys(k.grades||{});if(!g.length){if(k.date)rows.push([k.label+' vom '+de(k.date),'noch keine Ergebnisse eingetragen']);continue}const miss=names.filter(n=>!g.includes(n));if(miss.length&&miss.length<=Math.max(3,names.length*.3))rows.push([k.label,miss.map(first).join(', ')+' – nachschreiben?'])}
   return {label:c.label||c.name||'Klasse',half:D.halfLabel||'',rows}}
- function openCheck(){let s;try{s=currentSubject}catch{}const L=classes(s).map(c=>check(s,c)).filter(Boolean);
-  const body='<p class="pl-hint">Was vor der Zeugniskonferenz noch fehlt – je Klasse in '+esc(subjLabel(s))+'. Nur Ansicht, an den Noten ändert sich nichts.</p>'
-   +(L.length?L.map(x=>'<div class="pl-c"><h3>'+esc(x.label)+(x.half?' <small style="font-weight:500;color:#66758a">· '+esc(x.half)+'</small>':'')+(x.rows.length?'<span class="n">'+x.rows.length+' offen</span>':'<span class="ok">✓ vollständig</span>')+'</h3>'
-    +x.rows.map(([a,b])=>'<div class="pl-r"><b>'+esc(a)+'</b><span>'+esc(Array.isArray(b)?b.map(first).join(', '):b)+'</span></div>').join('')+'</div>').join(''):'<p>Keine Klassen in diesem Fach.</p>');
-  dlg('Zeugnis-Check',subjLabel(s),body)}
-/* ---------- Meine Klassenarbeiten (1.640, ersetzt „Termine“) ----------
+ /* 1.645: Zeugnis-Check über alle Fächer und Klassen (Schuljahr-Menü), Filter nach Fach, Tipp auf eine Klasse öffnet sie */
+ const allSubs=()=>Object.keys(typeof classesBySubject!=='undefined'?classesBySubject:{});
+ function checkAll(){const L=[];for(const s of allSubs())for(const c of classes(s)){const x=check(s,c);if(x)L.push({...x,s,c})}return L}
+ function openCheck(filter){const L=checkAll(),f=typeof filter==='string'?filter:'',subs=[...new Set(L.map(x=>subjLabel(x.s)))];const V=f?L.filter(x=>subjLabel(x.s)===f):L,open=V.reduce((a,x)=>a+x.rows.length,0);
+  const body='<div class="pl-kahd"><span class="pl-hint" style="margin:0">Was vor der Zeugniskonferenz noch fehlt – '+(open?open+' offene Punkte':'alles vollständig')+'. Nur Ansicht; Klasse antippen öffnet sie.</span>'+(subs.length>1?'<span class="pl-seg">'+['',...subs].map(x=>'<button type="button" data-f="'+esc(x)+'"'+(x===f?' class="on"':'')+'>'+(x?esc(x):'Alle')+'</button>').join('')+'</span>':'')+'</div>'
+   +(V.length?V.sort((a,b)=>b.rows.length-a.rows.length||subjLabel(a.s).localeCompare(subjLabel(b.s),'de')||String(a.label).localeCompare(String(b.label),'de',{numeric:true})).map(x=>'<div class="pl-c pl-cc" data-zc="'+esc(x.s)+'|'+esc(x.c.id)+'"><h3>'+esc(x.label)+' · '+esc(subjLabel(x.s))+(x.half?' <small style="font-weight:500;color:#66758a">· '+esc(x.half)+'</small>':'')+(x.rows.length?'<span class="n">'+x.rows.length+' offen</span>':'<span class="ok">✓ vollständig</span>')+'</h3>'
+    +x.rows.map(([a,b])=>'<div class="pl-r"><b>'+esc(a)+'</b><span>'+esc(Array.isArray(b)?b.map(first).join(', '):b)+'</span></div>').join('')+'</div>').join(''):'<p>Keine Klassen.</p>');
+  const d=dlg('Zeugnis-Check','Alle Fächer und Klassen',body);d.addEventListener('click',e=>{const fb=e.target.closest('[data-f]');if(fb){d.close();return openCheck(fb.dataset.f)}const z=e.target.closest('[data-zc]');if(!z)return;const [ss,cid]=z.dataset.zc.split('|');d.close();try{if(ss!==currentSubject)setSubject(ss);if(String(cid)!==String(currentClassId))selectClass(classes(ss).find(c=>String(c.id)===cid)?.id)}catch(err){console.warn(err)}})}
+ /* Zahl für das Schuljahr-Menü: offene Punkte, aber nur in den letzten 3 Wochen vor Halbjahresende */
+ function zeugnisCount(){let n=0;const t=today();for(const s of allSubs())for(const c of classes(s)){const D=data(s,c.id);if(!D?.found)continue;const end=D.nextStart?addD(D.nextStart,-1):(+t.slice(5,7)>=8||+t.slice(5,7)===1?(+t.slice(5,7)===1?t.slice(0,4):String(+t.slice(0,4)+1))+'-01-31':t.slice(0,4)+'-07-31');if(t<addD(end,-21)||t>end)continue;const x=check(s,c);if(x)n+=x.rows.length}return n}
+ /* ---------- Meine Klassenarbeiten (1.640, ersetzt „Termine“) ----------
     Alle eigenen Klassenarbeiten/Klausuren des laufenden Halbjahrs über alle Fächer und Klassen, nach Datum.
     „＋ Klassenarbeit planen“ legt eine ganz normale Klassenarbeit an (wie „＋ Klassenarbeit“) – nur mit Klasse, Datum und optional Thema. */
  const SGK='classroom-heute-signatures-v1',sgAll=()=>{try{return JSON.parse(localStorage.getItem(SGK)||'{}')||{}}catch{return {}}};
@@ -3375,21 +3398,22 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
     setTimeout(()=>{try{window.classroomToast?.('„'+g.label+'“ für '+o.l+' am '+de(di.value)+' angelegt.')}catch{}},50)}
    catch(err){(window.classroomAlert||alert)(err.message||String(err))}}}
  /* ---------- Wochenrückblick ---------- */
- function woche(){const t=today(),w0=monday(t),d14=addD(t,-14);let grades=0,classesN=0;const quiet=[],open=[];
+ function wocheHtml(ws){const T=today(),w0=monday(ws||T),we=addD(w0,6),t=we<T?we:T,d14=addD(t,-14);let grades=0,classesN=0;const quiet=[],open=[];
   for(const s of Object.keys(typeof classesBySubject!=='undefined'?classesBySubject:{}))for(const c of classes(s)){const D=data(s,c.id);if(!D?.found)continue;classesN++;let last='';
    for(const m of D.mm||[]){const n=Object.keys(m.grades||{}).length;if(m.date&&m.date>=w0&&m.date<=t)grades+=n;if(n&&m.date&&m.date>last)last=m.date}
    if(!last||last<d14)quiet.push((c.label||'Klasse')+' '+subjLabel(s)+(last?' (zuletzt '+de(last)+')':''));
    for(const k of D.ka||[])if(!k.locked&&Object.keys(k.grades||{}).length)open.push((c.label||'Klasse')+' · '+k.label+' '+subjLabel(s))}
   let letters=0;try{letters=(window.classroomReminders?.state()?.open||[]).filter(r=>r&&(r.kind==='ha'||r.kind==='mat'||r.kind==='combo')).length}catch{}
-  const body='<div class="pl-kpi"><div><b>'+grades+'</b><span>Bewertungen diese Woche</span></div><div><b>'+quiet.length+'</b><span>Klassen ohne Bewertung seit 14 Tagen</span></div><div><b>'+open.length+'</b><span>Arbeiten noch nicht zurückgegeben</span></div><div><b>'+letters+'</b><span>Elternbriefe fällig</span></div></div>'
+  const body='<div class="pl-kpi"><div><b>'+grades+'</b><span>Bewertungen in dieser Woche</span></div><div><b>'+quiet.length+'</b><span>Klassen ohne Bewertung seit 14 Tagen</span></div><div><b>'+open.length+'</b><span>Arbeiten noch nicht zurückgegeben</span></div><div><b>'+letters+'</b><span>Elternbriefe fällig</span></div></div>'
    +(quiet.length?'<div class="pl-c"><h3>Länger ohne mündliche Bewertung</h3>'+quiet.map(x=>'<div class="pl-r"><span>'+esc(x)+'</span></div>').join('')+'</div>':'')
    +(open.length?'<div class="pl-c"><h3>Noch nicht zurückgegeben</h3>'+open.map(x=>'<div class="pl-r"><span>'+esc(x)+'</span></div>').join('')+'</div>':'')
    +(letters?'<div class="pl-c"><h3>Elternbriefe</h3><div class="pl-r"><span>'+letters+' Erinnerung'+(letters>1?'en':'')+' in der Glocke – dort „Elternbrief verfassen“.</span></div></div>':'')
    +(!quiet.length&&!open.length&&!letters?'<p>✓ Alles im grünen Bereich. Schönes Wochenende!</p>':'');
-  dlg('Wochenrückblick','Woche ab '+de(w0)+' · '+classesN+' Klassen',body)}
- window.classroomZeugnisCheck=openCheck;window.classroomTermine=()=>termine();window.classroomKaAll=()=>kaList().map(x=>({ref:x.s+'::'+x.c.id,date:x.k.date,label:x.k.label,topic:x.k.topic,gid:x.k.gid,cls:x.cl,sub:x.sub,st:x.st}));window.classroomOpenKa=(ref,gid)=>{const x=kaList().find(x=>x.s+'::'+x.c.id===ref&&x.k.gid===gid);if(x)openKa(x)};window.classroomMissingKaCount=()=>mcount();window.classroomMeineKlassenarbeiten=()=>termine();window.classroomKlausurplanParse=t=>matchPlan(parsePlan(t));window.classroomWochenrueckblick=woche;
+  return {sub:'Woche ab '+de(w0)+' · '+classesN+' Klassen',body}}
+ function woche(ws){try{if(parent!==window&&parent.classroomWeekRueckblick){parent.classroomWeekRueckblick(ws);return}}catch{}const x=wocheHtml(ws);dlg('Wochenrückblick',x.sub,x.body)}
+ window.classroomZeugnisCheck=openCheck;window.classroomTermine=()=>termine();window.classroomZeugnisCount=()=>{try{return zeugnisCount()}catch{return 0}};window.classroomWocheHtml=ws=>wocheHtml(ws);window.classroomPlanungCss=()=>css.textContent;window.classroomKaAll=()=>kaList().map(x=>({ref:x.s+'::'+x.c.id,date:x.k.date,label:x.k.label,topic:x.k.topic,gid:x.k.gid,cls:x.cl,sub:x.sub,st:x.st}));window.classroomOpenKa=(ref,gid)=>{const x=kaList().find(x=>x.s+'::'+x.c.id===ref&&x.k.gid===gid);if(x)openKa(x)};window.classroomMissingKaCount=()=>mcount();window.classroomMeineKlassenarbeiten=()=>termine();window.classroomKlausurplanParse=t=>matchPlan(parsePlan(t));window.classroomWochenrueckblick=woche;
  /* Knöpfe neben „Auffällig“ */
- function place(){if(document.documentElement.classList.contains('ph-lite'))return;const ew=[...document.querySelectorAll('.ew-btn')].find(b=>b.offsetParent);if(!ew){document.querySelectorAll('.pl-btns').forEach(x=>x.remove());return}if(ew.nextElementSibling?.classList.contains('pl-btns'))return;document.querySelectorAll('.pl-btns').forEach(x=>x.remove());
+ function place(){document.querySelectorAll('.pl-btns').forEach(x=>x.remove());return;if(document.documentElement.classList.contains('ph-lite'))return;const ew=[...document.querySelectorAll('.ew-btn')].find(b=>b.offsetParent);if(!ew){document.querySelectorAll('.pl-btns').forEach(x=>x.remove());return}if(ew.nextElementSibling?.classList.contains('pl-btns'))return;document.querySelectorAll('.pl-btns').forEach(x=>x.remove());
   const w=document.createElement('span');w.className='pl-btns';w.innerHTML='<button type="button" class="pl-btn" data-pl="z" title="Zeugnis-Check: Was fehlt vor der Konferenz?">'+I(IC.chk)+'<span>Zeugnis-Check</span></button><button type="button" class="pl-btn" data-pl="w" title="Wochenrückblick">'+I(IC.wk)+'<span>Woche</span></button>';
   w.onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;({z:openCheck,t:()=>termine(),w:woche})[b.dataset.pl]()};ew.after(w)}
  /* 1.641: „Meine Klassenarbeiten“ öffnet nur noch über das Schuljahr-Menü („Klassenarbeiten …“); hier bleibt nur die Zählung für dieses Menü */

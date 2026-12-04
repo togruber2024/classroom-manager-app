@@ -62,6 +62,24 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
 })();
 ;
 
+/* ==== outside-close.js ==== */
+/* 1.645: Grundregel – ein Klick (Tipp) irgendwo außerhalb eines offenen Kontextmenüs schließt es. Gilt auch über die Grenze
+   zwischen Kopfzeile und Sitzplan/Noten hinweg (eigene Fenster im Fenster): ein Tipp im einen Bereich schließt offene Menüs im anderen. */
+(()=>{
+ const POP='.vk-menu,.ein-tmenu,.od-menu,.sr-pop,.tw-pop,.hw-symbol-pop,.cx-menu,.vt-smenu,.vt-phmenu,.pl-menu';
+ const HID='.nav-add-menu,.sy-menu,.cm-theme-menu,.vt-prmenu,.cb-menu';
+ const vis=e=>!!(e&&e.isConnected&&!e.hidden&&e.getClientRects().length);
+ function closeHere(target,foreign){
+  for(const m of document.querySelectorAll(POP)){if(!vis(m))continue;if(target&&(m.contains(target)||m._b?.contains?.(target)))continue;try{m._b?.classList?.remove('on')}catch{}m.remove()}
+  if(foreign){for(const m of document.querySelectorAll(HID)){if(!vis(m)||m.closest('dialog:not([open])'))continue;m.hidden=true}
+   for(const t of ['pointerdown','mousedown','click'])try{document.documentElement.dispatchEvent(new (t==='pointerdown'?PointerEvent:MouseEvent)(t,{bubbles:true,cancelable:true}))}catch{}}}
+ let relaying=false;
+ window.__cmOutside=from=>{if(relaying)return;relaying=true;try{closeHere(null,true);if(window.parent===window)for(const f of document.querySelectorAll('iframe')){try{if(f.contentWindow!==from)f.contentWindow.__cmOutside?.(window)}catch{}}}finally{relaying=false}};
+ addEventListener('pointerdown',e=>{if(!e.isTrusted)return;closeHere(e.target,false);
+  try{if(window.parent!==window)window.parent.__cmOutside?.(window);else for(const f of document.querySelectorAll('iframe'))try{f.contentWindow.__cmOutside?.(window)}catch{}}catch{}},true);
+})();
+;
+
 /* ==== glyph-icons.js ==== */
 /* 12.38: Strich-Symbole statt Textzeichen.
    Ersetzt in sichtbarem Text die Zeichen ☰ ▾ ▸ › ‹ ✕ 🔒 🔓 ▶ ⠿ ✓ ⋯ ··· ⭐ ⚠ durch Strich-Symbole (24er-Raster, Strichstärke 2, runde Enden).
