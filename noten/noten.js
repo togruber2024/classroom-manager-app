@@ -3331,7 +3331,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  const SGK='classroom-heute-signatures-v1',sgAll=()=>{try{return JSON.parse(localStorage.getItem(SGK)||'{}')||{}}catch{return {}}};
  const dayDiff=d=>Math.round((new Date(d+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
  const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],wd=d=>WD[new Date(d+'T12:00:00').getDay()];
- const fmtAvg=(v,pts)=>pts?String(Math.round(v)).padStart(2,'0')+' P.':v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+ const fmtAvg=(v,pts)=>pts?v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' P.':v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
  function kaList(){const out=[],SG=sgAll(),t=today();
   for(const s of Object.keys(typeof classesBySubject!=='undefined'?classesBySubject:{}))for(const c of classes(s)){const D=data(s,c.id);if(!D?.found)continue;
    for(const k of D.ka||[]){const vals=Object.values(k.grades||{}).filter(Number.isFinite),got=vals.length,n=k.n||(D.names||[]).length;
