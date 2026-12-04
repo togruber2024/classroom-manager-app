@@ -9434,7 +9434,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   dlg.querySelector('[data-cr-cancel]').onclick=list;
   dlg.querySelector('[data-cr-save]').onclick=()=>{const out={};for(const [k] of TABS)if(draft[k]!==DEFAULTS[k])out[k]=draft[k];if(sig.value.trim()!==DEFAULTS.sig)out.sig=sig.value.trim();if(iu.value.trim()&&iu.value.trim()!==DEFAULTS.iserv)out.iserv=iu.value.trim();try{localStorage.setItem(TKEY,JSON.stringify(out))}catch{}list()};
   paint()}
- function ack(r,extra){const s=store();s[idOf(r)]={...(s[idOf(r)]||{}),level:r.level,count:r.count,date:today(),...extra};save(s);refresh()}
+ function ack(r,extra){const s=store(),o=s[idOf(r)]||{};/* 1.631: alle Elternbriefe merken (fürs Profil) */const lh=[...(o.lh||[])];if(extra&&extra.letter&&!lh.some(x=>x.date===today()&&x.count===r.count))lh.push({date:today(),count:r.count});s[idOf(r)]={...o,level:r.level,count:r.count,date:today(),...extra,...(lh.length?{lh}:{})};save(s);refresh()}
  function skip(r){const s=store();s[idOf(r)]={skip:r.count,date:today()};save(s);refresh()}
  function snooze(r){const s=store(),d=new Date(Date.now()+864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);s[idOf(r)]={...(s[idOf(r)]||{}),snooze:d,snoozeLevel:r.level};save(s);refresh()}
 

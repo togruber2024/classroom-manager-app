@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 04.12.2026 · Version 1.630
+Stand: 04.12.2026 · Version 1.631
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1910,3 +1910,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.628: Lernordner: Lektionspaket ohne Doppelte, Sachinfo unter Latein; Vokabelzettel-Liste nur Ausgefülltes
 1.629: Ganze Lektion: Lernpakete mit Buchübungen im Paket
 1.630: Lernordner-Unterordner; Übersetzungs-Trainer: Sätze ohne Prädikat
+1.631: Profil: verschickte Elternbriefe
