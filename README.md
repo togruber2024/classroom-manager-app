@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 04.12.2026 · Version 1.639
+Stand: 04.12.2026 · Version 1.640
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1919,3 +1919,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.637: Sitzplan-Druck: Ecke unten links vollständig
 1.638: Sitzplan-Druck: Fehlende normal statt durchgestrichen
 1.639: Tastaturkürzel, Ferien, Zeugnis-Check, Termine, Wochenrückblick, Backup-Prüfungen, Lernordner-Update
+1.640: Meine Klassenarbeiten: planen, IServ-Import, Warnung bei fehlenden Arbeiten, Hinweis in Heute
