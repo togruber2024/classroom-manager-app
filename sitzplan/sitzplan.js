@@ -47,6 +47,21 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
 })();
 ;
 
+/* ==== print-icons.js ==== */
+/* 1.643: Drucken-Knöpfe überall nur als Druckersymbol. Der Text bleibt unsichtbar im Knopf (Vorlesen, Tastaturkürzel und
+   Programmteile, die den Knopf am Text „Drucken“ finden), sichtbar ist nur das Symbol; der Hinweis erscheint beim Darüberfahren. */
+(()=>{
+ const SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 8V4.5h9V8"/><path d="M6.5 16.5H6A2.5 2.5 0 0 1 3.5 14v-3.5A2.5 2.5 0 0 1 6 8h12a2.5 2.5 0 0 1 2.5 2.5V14a2.5 2.5 0 0 1-2.5 2.5h-.5"/><path d="M7.5 13.5h9v6h-9z"/></svg>';
+ const RX=/^Drucken(\s*…)?$/;
+ function fix(b){if(b.dataset.pi||b.closest('.pi-skip'))return;const t=(b.textContent||'').replace(/\s+/g,' ').trim();if(!RX.test(t))return;b.dataset.pi='1';
+  const own=b.querySelector('svg');const svg=own?own.outerHTML:SVG;b.innerHTML=svg+'<span class="pi-t">'+t+'</span>';if(!b.title)b.title=t.replace(/\s*…$/,'');if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',t.replace(/\s*…$/,''));b.classList.add('pi-only')}
+ function scan(root){(root.querySelectorAll?root:document).querySelectorAll('button').forEach(fix);if(root.matches?.('button'))fix(root)}
+ const st=document.createElement('style');st.textContent='button.pi-only{display:inline-flex!important;align-items:center;justify-content:center;min-width:36px;padding-left:9px!important;padding-right:9px!important;gap:0!important}button.pi-only svg{width:18px;height:18px;flex:none;margin:0!important}button.pi-only .pi-t{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}@media print{button.pi-only{display:none!important}}';
+ const start=()=>{document.head.append(st);scan(document);new MutationObserver(ms=>{for(const m of ms){for(const n of m.addedNodes)if(n.nodeType===1)scan(n);if(m.type==='characterData'||m.type==='childList'){const b=m.target.closest?.('button')||m.target.parentElement?.closest?.('button');if(b&&b.dataset.pi&&!b.querySelector('svg'))delete b.dataset.pi;if(b&&!b.dataset.pi)fix(b)}}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+;
+
 /* ==== glyph-icons.js ==== */
 /* 12.38: Strich-Symbole statt Textzeichen.
    Ersetzt in sichtbarem Text die Zeichen ☰ ▾ ▸ › ‹ ✕ 🔒 🔓 ▶ ⠿ ✓ ⋯ ··· ⭐ ⚠ durch Strich-Symbole (24er-Raster, Strichstärke 2, runde Enden).
