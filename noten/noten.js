@@ -27,6 +27,25 @@
 window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parentElement?.dataset?.psSorted==='1'))return a;if(a.some(r=>r.dataset?.psIdx===undefined))return a;return a.sort((x,y)=>Number(x.dataset.psIdx)-Number(y.dataset.psIdx))};
 ;
 
+/* ==== shortcuts.js ==== */
+/* 1.639: Tastaturkürzel – Mac ⌘S / ⌘P, Windows Strg+S / Strg+P: S = „Jetzt sichern“, P = Drucken der aktuellen Seite (Noten: Druckmenü, Sitzplan: Sitzplan drucken). Funktioniert auch, wenn der Fokus im Noten- oder Sitzplan-Fenster liegt. */
+(()=>{
+ const vis=b=>b&&b.offsetParent!==null&&!b.disabled;
+ window.classroomPrintShortcut=()=>{
+  const B=[...document.querySelectorAll('button')];
+  const b=B.find(x=>vis(x)&&x.matches('[data-page-print]'))||B.find(x=>vis(x)&&x.textContent.trim()==='Drucken'&&x.closest('.exam-combined-page,.test-detail-panel'))||B.find(x=>vis(x)&&/(^|\s)Drucken(\s|$)/.test((x.textContent||'')+' '+(x.title||'')+' '+(x.getAttribute('aria-label')||'')));
+  if(b){b.click();return true}window.focus();window.print();return true};
+ if(window.parent===window){
+  window.classroomShortcut=k=>{
+   if(k==='s'){const q=document.getElementById('classroomQuickBackup');if(q){q.click();return}document.querySelector('[data-a="save"]')?.click();return}
+   const f=['view-noten','view-sitzplan'].map(id=>document.getElementById(id)).find(x=>x&&!x.hidden);
+   try{if(f?.contentWindow?.classroomPrintShortcut)return f.contentWindow.classroomPrintShortcut()}catch{}window.print()}}
+ addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;const k=String(e.key||'').toLowerCase();if(k!=='s'&&k!=='p')return;
+  if(document.querySelector('dialog[open] textarea:focus'))return;
+  e.preventDefault();e.stopPropagation();let h=null;try{h=window.parent!==window&&window.parent.classroomShortcut}catch{}try{if(h)h(k);else if(window.classroomShortcut)window.classroomShortcut(k);else if(k==='p')window.classroomPrintShortcut()}catch{}},true);
+})();
+;
+
 /* ==== glyph-icons.js ==== */
 /* 12.38: Strich-Symbole statt Textzeichen.
    Ersetzt in sichtbarem Text die Zeichen ☰ ▾ ▸ › ‹ ✕ 🔒 🔓 ▶ ⠿ ✓ ⋯ ··· ⭐ ⚠ durch Strich-Symbole (24er-Raster, Strichstärke 2, runde Enden).
@@ -3192,6 +3211,92 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  .ew-small{width:min(520px,calc(100vw - 24px));border:0;border-radius:18px;padding:20px!important}.ew-small h2{margin:0 0 10px;font-size:18px}.ew-small textarea{width:100%;box-sizing:border-box;border:1px solid #cfd9e6;border-radius:10px;padding:10px;font:inherit;font-size:14px;margin-bottom:10px}.ew-small .ew-act{justify-content:flex-end}
  .pl-flags .ew-pill:not(#_){border-color:#f3cfa3;background:#fff3e6;color:#8a4b0a}.pl-flags .ew-pill b{background:#d97706!important}
  @media (max-width:560px){.ew-nm{min-width:0;flex:1 1 100%}.ew-act{margin-left:auto}}`;document.head.append(st);
+})();
+;
+
+/* ==== noten/planung.js ==== */
+/* 1.639: Drei Überblicke im Noten-Manager (Knöpfe neben „Auffällig“):
+   – Zeugnis-Check: je Klasse des Fachs, was vor der Konferenz noch fehlt (Halbjahresnote, mündliche Noten, Test- und Klassenarbeitsergebnisse),
+   – Termine: Klassenarbeiten und Tests je Klasse nach Wochen, Warnung ab 3 in einer Woche; Termine anderer Fächer lassen sich von Hand eintragen,
+   – Wochenrückblick: Bewertungen dieser Woche, Klassen ohne Bewertung seit 14 Tagen, offene Rückgaben, fällige Elternbriefe (freitags ab 12 Uhr einmal als Hinweis).
+   Nur Ansicht – an den Noten ändert sich nichts. */
+(()=>{
+ const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ const today=()=>iso(new Date());
+ const de=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.':'';
+ const first=n=>{const s=String(n||'');const m=/^([^,]+),\s*(.+)$/.exec(s);return m?m[2]+' '+m[1].slice(0,1)+'.':s};
+ const monday=d=>{const x=new Date(d+'T12:00:00');const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return iso(x)};
+ const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
+ const classes=s=>(typeof classesBySubject!=='undefined'&&classesBySubject[s])||[];
+ const data=(s,c)=>{try{return window.classroomHeuteData?.(s+'::'+c)||null}catch{return null}};
+ const subjLabel=s=>{try{return subjects?.[s]?.label||s}catch{return s}};
+ const I=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+ const IC={chk:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',wk:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+ const css=document.createElement('style');css.textContent=
+  '.pl-btns{display:inline-flex;gap:6px;margin-left:6px;vertical-align:middle}.pl-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border:1px solid #cfd8e6;border-radius:10px;background:#fff;color:#2f5f9b;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}.pl-btn svg{width:17px;height:17px}.pl-btn:hover{background:#eef3fa}'
+  +'.pl-dlg{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-sizing:border-box;border:0;border-radius:18px;padding:0;box-shadow:0 20px 50px #1d2b4040;color:#24364f;font:15px/1.45 -apple-system,system-ui,sans-serif}.pl-dlg::backdrop{background:#1d2b4055}'
+  +'.pl-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:16px 18px 12px;background:#fff;border-bottom:1px solid #e3e9f2}.pl-hd h2{margin:0;font-size:19px;flex:1}.pl-hd small{display:block;font-size:13px;font-weight:500;color:#66758a}.pl-x{width:36px;height:36px;border-radius:50%;border:1px solid #dce3ef;background:#fff;display:grid;place-items:center;cursor:pointer;color:#46566c}.pl-x svg{width:17px;height:17px}'
+  +'.pl-bd{padding:12px 18px 18px}.pl-c{border:1px solid #dce3ef;border-radius:14px;padding:10px 14px;margin:0 0 10px}.pl-c h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}.pl-c h3 .ok{margin-left:auto;font-size:13px;font-weight:700;color:#1f8a4c}.pl-c h3 .n{margin-left:auto;font-size:13px;font-weight:700;color:#a56522}'
+  +'.pl-r{display:grid;grid-template-columns:200px 1fr;gap:10px;padding:5px 0;border-top:1px solid #f0f3f8;font-size:14px}.pl-r:first-of-type{border-top:0}.pl-r b{color:#46566c;font-weight:600}.pl-r>span:only-child{grid-column:1/-1}.pl-r span{color:#24364f}'
+  +'.pl-wk{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:5px 0;border-top:1px solid #f0f3f8;font-size:14px}.pl-wk.warn{background:#fff4e6;border-radius:8px;padding:5px 8px;margin:2px -8px}.pl-wk .w{color:#66758a}.pl-pill{display:inline-block;margin:1px 4px 1px 0;padding:1px 8px;border-radius:99px;font-size:12.5px;font-weight:600;background:#eef3fa;color:#2f5f9b}.pl-pill.ka{background:#2f5f9b;color:#fff}.pl-pill.ex{background:#f3ecfb;color:#6b4bb4}.pl-pill .del{border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 4px;font:inherit}'
+  +'.pl-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pl-add input{font:inherit;font-size:14px;padding:5px 8px;border:1px solid #cfd8e6;border-radius:9px}.pl-add input[type=text]{flex:1;min-width:140px}.pl-add button{border:1px solid #2f5f9b;background:#2f5f9b;color:#fff;border-radius:9px;padding:5px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}'
+  +'.pl-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.pl-kpi div{border:1px solid #dce3ef;border-radius:12px;padding:8px 10px}.pl-kpi b{display:block;font-size:22px;color:#2f5f9b}.pl-kpi span{font-size:12.5px;color:#66758a}.pl-hint{font-size:13px;color:#66758a;margin:0 0 10px}'
+  +'.pl-toast{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;background:#fff;border:1px solid #dce3ef;box-shadow:0 10px 30px #1d2b4033;font-size:14px}.pl-toast button{border:0;border-radius:9px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}.pl-toast .go{background:#2f5f9b;color:#fff}.pl-toast .no{background:#eef1f6;color:#46566c}'
+  +'@media(max-width:640px){.pl-r,.pl-wk{grid-template-columns:1fr}.pl-kpi{grid-template-columns:1fr 1fr}.pl-btn span{display:none}}';
+ document.head.append(css);
+ function dlg(title,sub,body){document.querySelector('.pl-dlg')?.remove();const d=document.createElement('dialog');d.className='pl-dlg';
+  d.innerHTML='<div class="pl-hd"><h2>'+esc(title)+(sub?'<small>'+esc(sub)+'</small>':'')+'</h2><button type="button" class="pl-x" aria-label="Schließen">'+I(IC.x)+'</button></div><div class="pl-bd">'+body+'</div>';
+  d.querySelector('.pl-x').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d)d.close()});document.body.append(d);d.showModal();return d}
+ /* ---------- Zeugnis-Check ---------- */
+ function check(s,c){const D=data(s,c.id);if(!D?.found)return null;const t=today(),names=D.names||[],rows=[];
+  const noHalf=names.filter(n=>!(n in (D.half||{})));if(noHalf.length&&noHalf.length<names.length)rows.push(['Ohne Halbjahresnote',noHalf]);else if(names.length&&noHalf.length===names.length)rows.push(['Halbjahresnote','noch für niemanden – es fehlen Bewertungen']);
+  const cnt={};for(const m of D.mm||[])for(const n of Object.keys(m.grades||{}))cnt[n]=(cnt[n]||0)+1;const few=names.filter(n=>(cnt[n]||0)<3);if(few.length)rows.push(['Weniger als 3 mündliche Noten',few.map(n=>first(n)+' ('+(cnt[n]||0)+')')]);
+  for(const x of D.tests||[]){if(x.date&&x.date>t)continue;const g=Object.keys(x.grades||{});if(!g.length){rows.push(['Test '+(x.name||'')+(x.date?' vom '+de(x.date):''),'noch keine Ergebnisse eingetragen']);continue}const miss=names.filter(n=>!g.includes(n));if(miss.length&&miss.length<=Math.max(3,names.length*.3))rows.push(['Test '+(x.name||'')+(x.date?' vom '+de(x.date):''),miss.map(first).join(', ')+' – nachschreiben?'])}
+  for(const k of D.ka||[]){if(k.date&&k.date>t)continue;const g=Object.keys(k.grades||{});if(!g.length){if(k.date)rows.push([k.label+' vom '+de(k.date),'noch keine Ergebnisse eingetragen']);continue}const miss=names.filter(n=>!g.includes(n));if(miss.length&&miss.length<=Math.max(3,names.length*.3))rows.push([k.label,miss.map(first).join(', ')+' – nachschreiben?'])}
+  return {label:c.label||c.name||'Klasse',half:D.halfLabel||'',rows}}
+ function openCheck(){let s;try{s=currentSubject}catch{}const L=classes(s).map(c=>check(s,c)).filter(Boolean);
+  const body='<p class="pl-hint">Was vor der Zeugniskonferenz noch fehlt – je Klasse in '+esc(subjLabel(s))+'. Nur Ansicht, an den Noten ändert sich nichts.</p>'
+   +(L.length?L.map(x=>'<div class="pl-c"><h3>'+esc(x.label)+(x.half?' <small style="font-weight:500;color:#66758a">· '+esc(x.half)+'</small>':'')+(x.rows.length?'<span class="n">'+x.rows.length+' offen</span>':'<span class="ok">✓ vollständig</span>')+'</h3>'
+    +x.rows.map(([a,b])=>'<div class="pl-r"><b>'+esc(a)+'</b><span>'+esc(Array.isArray(b)?b.map(first).join(', '):b)+'</span></div>').join('')+'</div>').join(''):'<p>Keine Klassen in diesem Fach.</p>');
+  dlg('Zeugnis-Check',subjLabel(s),body)}
+ /* ---------- Termine ---------- */
+ const XK='notenrechner-termine-extra-v1';const xget=()=>{try{return JSON.parse(localStorage.getItem(XK)||'{}')||{}}catch{return {}}},xput=o=>{try{localStorage.setItem(XK,JSON.stringify(o))}catch{}};
+ function termine(){let s0;try{s0=currentSubject}catch{}const byLabel=new Map();
+  for(const s of Object.keys(typeof classesBySubject!=='undefined'?classesBySubject:{}))for(const c of classes(s)){const D=data(s,c.id);if(!D?.found)continue;const lab=String(c.label||c.name||'').trim();if(!lab)continue;const e=byLabel.get(lab)||{label:lab,mine:s===s0,ev:[]};if(s===s0)e.mine=true;
+   for(const x of D.tests||[])if(x.date)e.ev.push({date:x.date,t:'Test '+subjLabel(s)+(x.name?' · '+x.name:''),k:'t'});for(const k of D.ka||[])if(k.date)e.ev.push({date:k.date,t:k.label+' '+subjLabel(s),k:'ka'});byLabel.set(lab,e)}
+  const X=xget();for(const [lab,L] of Object.entries(X)){const e=byLabel.get(lab);if(e)for(const [i,x] of (L||[]).entries())e.ev.push({date:x.date,t:x.label,k:'ex',i})}
+  const from=monday(today()),weeks=[...Array(10)].map((_,i)=>addD(from,7*i));
+  const list=[...byLabel.values()].filter(e=>e.mine).sort((a,b)=>a.label.localeCompare(b.label,'de',{numeric:true}));
+  const body='<p class="pl-hint">Klassenarbeiten und Tests der nächsten 10 Wochen – aus allen deinen Fächern. Termine anderer Fächer trägst du unten von Hand ein. Ab 3 Terminen in einer Woche wird die Woche markiert.</p>'
+   +list.map(e=>{const rows=weeks.map(w=>{const ev=e.ev.filter(x=>x.date>=w&&x.date<addD(w,7)).sort((a,b)=>a.date<b.date?-1:1);if(!ev.length)return '';return '<div class="pl-wk'+(ev.length>=3?' warn':'')+'"><span class="w">KW ab '+de(w)+(ev.length>=3?' ⚠':'')+'</span><span>'+ev.map(x=>'<span class="pl-pill '+(x.k==='ka'?'ka':x.k==='ex'?'ex':'')+'">'+de(x.date)+' '+esc(x.t)+(x.k==='ex'?'<button type="button" class="del" data-del="'+esc(e.label)+'|'+x.i+'" aria-label="Termin löschen">✕</button>':'')+'</span>').join('')+'</span></div>'}).join('');
+    return '<div class="pl-c"><h3>'+esc(e.label)+'</h3>'+(rows||'<div class="pl-r"><span style="color:#66758a">Keine Termine in den nächsten 10 Wochen.</span></div>')+'<form class="pl-add" data-lab="'+esc(e.label)+'"><input type="date" required aria-label="Datum"><input type="text" required placeholder="z. B. Klassenarbeit Mathe" aria-label="Termin"><button type="submit">Eintragen</button></form></div>'}).join('');
+  const d=dlg('Termine',subjLabel(s0),body||'<p>Keine Klassen.</p>');
+  d.addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest('.pl-add');if(!f)return;const [di,ti]=f.querySelectorAll('input');if(!di.value||!ti.value.trim())return;const o=xget();(o[f.dataset.lab]??=[]).push({date:di.value,label:ti.value.trim()});xput(o);d.close();termine()});
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const [lab,i]=b.dataset.del.split('|');const o=xget();o[lab]?.splice(+i,1);xput(o);d.close();termine()})}
+ /* ---------- Wochenrückblick ---------- */
+ function woche(){const t=today(),w0=monday(t),d14=addD(t,-14);let grades=0,classesN=0;const quiet=[],open=[];
+  for(const s of Object.keys(typeof classesBySubject!=='undefined'?classesBySubject:{}))for(const c of classes(s)){const D=data(s,c.id);if(!D?.found)continue;classesN++;let last='';
+   for(const m of D.mm||[]){const n=Object.keys(m.grades||{}).length;if(m.date&&m.date>=w0&&m.date<=t)grades+=n;if(n&&m.date&&m.date>last)last=m.date}
+   if(!last||last<d14)quiet.push((c.label||'Klasse')+' '+subjLabel(s)+(last?' (zuletzt '+de(last)+')':''));
+   for(const k of D.ka||[])if(!k.locked&&Object.keys(k.grades||{}).length)open.push((c.label||'Klasse')+' · '+k.label+' '+subjLabel(s))}
+  let letters=0;try{letters=(window.classroomReminders?.state()?.open||[]).filter(r=>r&&(r.kind==='ha'||r.kind==='mat'||r.kind==='combo')).length}catch{}
+  const body='<div class="pl-kpi"><div><b>'+grades+'</b><span>Bewertungen diese Woche</span></div><div><b>'+quiet.length+'</b><span>Klassen ohne Bewertung seit 14 Tagen</span></div><div><b>'+open.length+'</b><span>Arbeiten noch nicht zurückgegeben</span></div><div><b>'+letters+'</b><span>Elternbriefe fällig</span></div></div>'
+   +(quiet.length?'<div class="pl-c"><h3>Länger ohne mündliche Bewertung</h3>'+quiet.map(x=>'<div class="pl-r"><span>'+esc(x)+'</span></div>').join('')+'</div>':'')
+   +(open.length?'<div class="pl-c"><h3>Noch nicht zurückgegeben</h3>'+open.map(x=>'<div class="pl-r"><span>'+esc(x)+'</span></div>').join('')+'</div>':'')
+   +(letters?'<div class="pl-c"><h3>Elternbriefe</h3><div class="pl-r"><span>'+letters+' Erinnerung'+(letters>1?'en':'')+' in der Glocke – dort „Elternbrief verfassen“.</span></div></div>':'')
+   +(!quiet.length&&!open.length&&!letters?'<p>✓ Alles im grünen Bereich. Schönes Wochenende!</p>':'');
+  dlg('Wochenrückblick','Woche ab '+de(w0)+' · '+classesN+' Klassen',body)}
+ window.classroomZeugnisCheck=openCheck;window.classroomTermine=termine;window.classroomWochenrueckblick=woche;
+ /* Knöpfe neben „Auffällig“ */
+ function place(){if(document.documentElement.classList.contains('ph-lite'))return;const ew=[...document.querySelectorAll('.ew-btn')].find(b=>b.offsetParent);if(!ew){document.querySelectorAll('.pl-btns').forEach(x=>x.remove());return}if(ew.nextElementSibling?.classList.contains('pl-btns'))return;document.querySelectorAll('.pl-btns').forEach(x=>x.remove());
+  const w=document.createElement('span');w.className='pl-btns';w.innerHTML='<button type="button" class="pl-btn" data-pl="z" title="Zeugnis-Check: Was fehlt vor der Konferenz?">'+I(IC.chk)+'<span>Zeugnis-Check</span></button><button type="button" class="pl-btn" data-pl="t" title="Klassenarbeiten und Tests nach Wochen">'+I(IC.cal)+'<span>Termine</span></button><button type="button" class="pl-btn" data-pl="w" title="Wochenrückblick">'+I(IC.wk)+'<span>Woche</span></button>';
+  w.onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;({z:openCheck,t:termine,w:woche})[b.dataset.pl]()};ew.after(w)}
+ setInterval(place,1500);
+ /* freitags ab 12 Uhr einmal je Woche: Hinweis auf den Wochenrückblick */
+ setTimeout(()=>{try{const n=new Date();if(n.getDay()!==5||n.getHours()<12)return;const K='classroom-wochenrueckblick-v1',w=monday(today());if(localStorage.getItem(K)===w)return;if(document.documentElement.classList.contains('ph-lite'))return;
+  const t=document.createElement('div');t.className='pl-toast';t.innerHTML='<span>Freitag – <b>Wochenrückblick</b> ansehen?</span><button type="button" class="go">Ansehen</button><button type="button" class="no">Später</button>';
+  t.querySelector('.go').onclick=()=>{localStorage.setItem(K,w);t.remove();woche()};t.querySelector('.no').onclick=()=>{localStorage.setItem(K,w);t.remove()};document.body.append(t)}catch{}},8000);
 })();
 ;
 

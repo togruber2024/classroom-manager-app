@@ -27,6 +27,25 @@
 window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parentElement?.dataset?.psSorted==='1'))return a;if(a.some(r=>r.dataset?.psIdx===undefined))return a;return a.sort((x,y)=>Number(x.dataset.psIdx)-Number(y.dataset.psIdx))};
 ;
 
+/* ==== shortcuts.js ==== */
+/* 1.639: Tastaturkürzel – Mac ⌘S / ⌘P, Windows Strg+S / Strg+P: S = „Jetzt sichern“, P = Drucken der aktuellen Seite (Noten: Druckmenü, Sitzplan: Sitzplan drucken). Funktioniert auch, wenn der Fokus im Noten- oder Sitzplan-Fenster liegt. */
+(()=>{
+ const vis=b=>b&&b.offsetParent!==null&&!b.disabled;
+ window.classroomPrintShortcut=()=>{
+  const B=[...document.querySelectorAll('button')];
+  const b=B.find(x=>vis(x)&&x.matches('[data-page-print]'))||B.find(x=>vis(x)&&x.textContent.trim()==='Drucken'&&x.closest('.exam-combined-page,.test-detail-panel'))||B.find(x=>vis(x)&&/(^|\s)Drucken(\s|$)/.test((x.textContent||'')+' '+(x.title||'')+' '+(x.getAttribute('aria-label')||'')));
+  if(b){b.click();return true}window.focus();window.print();return true};
+ if(window.parent===window){
+  window.classroomShortcut=k=>{
+   if(k==='s'){const q=document.getElementById('classroomQuickBackup');if(q){q.click();return}document.querySelector('[data-a="save"]')?.click();return}
+   const f=['view-noten','view-sitzplan'].map(id=>document.getElementById(id)).find(x=>x&&!x.hidden);
+   try{if(f?.contentWindow?.classroomPrintShortcut)return f.contentWindow.classroomPrintShortcut()}catch{}window.print()}}
+ addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;const k=String(e.key||'').toLowerCase();if(k!=='s'&&k!=='p')return;
+  if(document.querySelector('dialog[open] textarea:focus'))return;
+  e.preventDefault();e.stopPropagation();let h=null;try{h=window.parent!==window&&window.parent.classroomShortcut}catch{}try{if(h)h(k);else if(window.classroomShortcut)window.classroomShortcut(k);else if(k==='p')window.classroomPrintShortcut()}catch{}},true);
+})();
+;
+
 /* ==== glyph-icons.js ==== */
 /* 12.38: Strich-Symbole statt Textzeichen.
    Ersetzt in sichtbarem Text die Zeichen ☰ ▾ ▸ › ‹ ✕ 🔒 🔓 ▶ ⠿ ✓ ⋯ ··· ⭐ ⚠ durch Strich-Symbole (24er-Raster, Strichstärke 2, runde Enden).
