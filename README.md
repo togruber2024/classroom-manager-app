@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 05.12.2026 · Version 1.658
+Stand: 05.12.2026 · Version 1.659
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1938,3 +1938,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.656: Sitzplan: Verteilen heißt jetzt Platzieren (Reiter Platzierung, Sitzordnung)
 1.657: Schnellrunde: falsche Antworten zählen mit, Sperre nach Fehler, richtig/falsch/Quote
 1.658: Stundenabrechnung einlesen (Untis, Halbjahresabrechnung) mit Abgleich, Verlauf Mehr-/Minderunterricht, Soll, Fahrten und Tagesexkursion
+1.659: Verlauf: Soll je Schuljahr, breiteres Fenster, Einheit Halbjahreswochenstunden
