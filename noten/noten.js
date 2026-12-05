@@ -7849,7 +7849,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   classroomImportBackup:'Ein gespeichertes Backup auswählen und die App-Daten wiederherstellen.',
   randomStudentButton:'Eine anwesende Person aus der aktuellen Klasse zufällig auswählen und im Sitzplan hervorheben.',
   studentSearchToggle:'Das Suchfeld öffnen, um eine Person im Sitzplan zu finden.',
-  classroomStartButton:'Die Personen nach den eingestellten Regeln auf die vorhandenen Plätze verteilen.',
+  classroomStartButton:'Die Personen nach den eingestellten Regeln auf den vorhandenen Plätzen platzieren.',
   classroomResetButton:'Die Bewertungen und Hausaufgabeneinträge des ausgewählten Datums zurücksetzen; Namen und Sitzplan bleiben erhalten.',
   applyLayoutButton:'Die ausgewählte Tischanordnung oder Gruppenvorlage auf den Sitzplan anwenden.',
   resetApp:'Alle App-Daten nach Bestätigung zurücksetzen.',

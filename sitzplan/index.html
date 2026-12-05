@@ -7,8 +7,8 @@
     <meta name="apple-mobile-web-app-title" content="Sitzplan 1.15">
     <meta name="app-version" content="1.15">
     <meta name="theme-color" content="#f6f8fc">
-    <link rel="icon" type="image/svg+xml" href="../icon.svg?v=1655">
-    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1655">
+    <link rel="icon" type="image/svg+xml" href="../icon.svg?v=1656">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1656">
     <title>Classroom-Manager · Sitzplan</title>
     <style>
         :root {
@@ -644,7 +644,7 @@
             .room-grid .cell { box-sizing: border-box; min-width: 0; font-size: 8pt; padding: 1px; }
         }
     </style>
-<link rel="stylesheet" href="../design.css?v=1655">
+<link rel="stylesheet" href="../design.css?v=1656">
 </head>
 <body data-module="sitzplan">
     <h1>Sitzplan-Generator 1.15</h1>
@@ -667,14 +667,14 @@
                     <button class="btn btn-secondary" id="layoutToggleButton" title="Wähle eine Vorlage rechts neben dem Sitzplan." type="button" aria-expanded="false" onclick="schalteTischanordnungenUm('layouts')">Tischanordnung …</button>
                 </div>
             <div class="tabs">
-                <button class="tab-btn active" title="Belegung, Verteilung nach Geschlecht und Sitzrichtung einstellen." onclick="switchTab('config', this)">Verteilung</button>
+                <button class="tab-btn active" title="Belegung, Platzierung nach Geschlecht und Sitzrichtung einstellen." onclick="switchTab('config', this)">Platzierung</button>
                 <button class="tab-btn" title="Zwei Personen als festes Sitzpaar auswählen. Dieselben Personen dürfen nicht zugleich als Tabu-Paar eingetragen sein." onclick="switchTab('paare', this)">Paare</button>
                 <button class="tab-btn" title="Schüler eintragen, die nicht nebeneinandersitzen sollen." onclick="switchTab('tabu', this)">Tabu</button>
                 <button class="tab-btn" title="Einzelne Schüler eintragen, importieren und feste Plätze zuweisen." onclick="switchTab('einzel', this)">Feste Plätze</button>
             </div>
             <!-- TAB 1: OPTIONEN -->
             <div id="tab-config" class="tab-content active">
-                <section class="seat-option-group" aria-labelledby="seatOccupancyTitle"><h2 id="seatOccupancyTitle">Sitzverteilung</h2>
+                <section class="seat-option-group" aria-labelledby="seatOccupancyTitle"><h2 id="seatOccupancyTitle">Sitzordnung</h2>
                 <label class="checkbox-label" title="Jede Person erhält einen eigenen Tisch."><input type="radio" name="belegung" value="einzeln" checked onchange="renderTischanordnungen()"> Einzeln</label>
                 <label class="checkbox-label" title="Die eingetragenen Schüler werden zufällig zu Paaren zusammengestellt."><input type="radio" name="belegung" value="zufallsPaare" onchange="renderTischanordnungen()"> Zufallspaare</label>
                 <label class="checkbox-label" title="Bildet zufällige Paare mit gleichem eingetragenem Geschlecht. Ankerplätze bleiben fest; Personen ohne passenden Partner werden einzeln platziert. Bei „Abwechselnd mm/ww“ wechseln die Paare: mm–ww–mm–ww."><input type="radio" name="belegung" value="gleichgeschlechtlichePaare" onchange="renderTischanordnungen()"> Gleichgeschlechtliche Paare</label>
@@ -775,6 +775,6 @@
             </div>
         </div>
     </div>
-<script src="sitzplan.js?v=1655"></script>
+<script src="sitzplan.js?v=1656"></script>
 </body>
 </html>

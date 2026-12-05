@@ -1676,7 +1676,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
             startButton.id = 'classroomStartButton';
             startButton.className = 'btn';
             startButton.textContent = 'Start';
-            startButton.title = 'Verteilt die Schüler aus den Listen auf die gesetzten Tische.';
+            startButton.title = 'Platziert die Schüler nach den eingestellten Regeln auf den gesetzten Tischen.';
             startButton.onclick = generiereSitzplan;
             primaryActions.appendChild(startButton);
             grid.appendChild(primaryActions);
@@ -3393,7 +3393,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   classroomImportBackup:'Ein gespeichertes Backup auswählen und die App-Daten wiederherstellen.',
   randomStudentButton:'Eine anwesende Person aus der aktuellen Klasse zufällig auswählen und im Sitzplan hervorheben.',
   studentSearchToggle:'Das Suchfeld öffnen, um eine Person im Sitzplan zu finden.',
-  classroomStartButton:'Die Personen nach den eingestellten Regeln auf die vorhandenen Plätze verteilen.',
+  classroomStartButton:'Die Personen nach den eingestellten Regeln auf den vorhandenen Plätzen platzieren.',
   classroomResetButton:'Die Bewertungen und Hausaufgabeneinträge des ausgewählten Datums zurücksetzen; Namen und Sitzplan bleiben erhalten.',
   applyLayoutButton:'Die ausgewählte Tischanordnung oder Gruppenvorlage auf den Sitzplan anwenden.',
   resetApp:'Alle App-Daten nach Bestätigung zurücksetzen.',
@@ -3760,7 +3760,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
  }
  button.onclick=()=>{on=!on;apply()};
- const hideLabels=['Schüler zuweisen','Vorlage speichern','Tischanordnung speichern','Einträge des Tages löschen …','Drucken','Start','Verteilen','Zurücksetzen','Zurücksetzen …','Zuweisen abbrechen'];
+ const hideLabels=['Schüler zuweisen','Vorlage speichern','Tischanordnung speichern','Einträge des Tages löschen …','Drucken','Start','Verteilen','Platzieren','Zurücksetzen','Zurücksetzen …','Zuweisen abbrechen'];
  function place(){button.remove();
   // Bearbeitende Aktionen unter dem Plan ausblenden; Zufallsauswahl, Rollen, Perspektive und Schüler finden bleiben.
   for(const b of document.querySelectorAll('.classroom-plan-actions button'))if(hideLabels.includes(b.textContent.trim())&&!b.dataset.beamerHide)b.dataset.beamerHide='1'}
@@ -4120,10 +4120,10 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   /* 11.03: ohne Trennstriche; Drucken rechts neben „Vorlage speichern“ */const expected=[assign,persp,finder,random,groupsBtn,window.classroomHomeworkButton||null,roll,save,print,reset,clr,'more','right',document.getElementById('spLegendActions')].filter(Boolean);
   const right0=bar.querySelector(':scope > .plan-actions-right'),more0=bar.querySelector(':scope > .plan-actions-more'),current=[...bar.children].filter(c=>c!==legacy&&!c.matches('.plan-actions-sep'));
   const want=expected.map(x=>x==='more'?more0:x==='right'?right0:x).filter(x=>x!=='sep');
-  if(right0&&more0&&right0.lastElementChild===start&&start.textContent==='Verteilen'&&current.length===want.length&&current.every((c,i)=>c===want[i]))return;
+  if(right0&&more0&&right0.lastElementChild===start&&start.textContent==='Platzieren'&&current.length===want.length&&current.every((c,i)=>c===want[i]))return;
   busy=true;
   try{
-   start.textContent='Verteilen';
+   start.textContent='Platzieren';
    let more=bar.querySelector('.plan-actions-more');
    if(!more){more=document.createElement('div');more.className='plan-actions-more';
     more.innerHTML='<button type="button" class="btn btn-secondary plan-actions-more-toggle" aria-haspopup="menu" aria-expanded="false" aria-label="Mehr" title="Mehr"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg><span class="cm-more-lbl">Mehr</span></button><div class="plan-actions-menu" role="menu"></div>';
@@ -4347,7 +4347,7 @@ async function clearNames(){
  addEventListener('resize',()=>{lastResize=performance.now()});
  const desc=el=>{if(!el||el.nodeType!==1)return el?.nodeName||'?';if(el.classList?.contains('cell'))return 'cell';const c=[...el.classList].filter(x=>!/^\d/.test(x)).slice(0,3).join('.');return el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(c?'.'+c:'')};
  const short=v=>v==null?'∅':String(v).slice(0,90);
- const btn=()=>{const bar=document.querySelector('.classroom-plan-actions');if(!bar)return null;return [...bar.querySelectorAll('button')].find(b=>b.textContent.trim()==='Verteilen')||null};
+ const btn=()=>{const bar=document.querySelector('.classroom-plan-actions');if(!bar)return null;return [...bar.querySelectorAll('button')].find(b=>b.textContent.trim()==='Platzieren')||null};
  function state(){const bar=document.querySelector('.classroom-plan-actions'),g=bar?.closest('.grid-container');
   return {bar:bar?{cw:bar.clientWidth,sw:bar.scrollWidth,h:bar.offsetHeight,cls:bar.className,kids:[...bar.children].map(c=>desc(c)+':'+Math.round(c.getBoundingClientRect().width)+(getComputedStyle(c).display==='none'?'(aus)':''))}:null,
    grid:g?{cw:g.clientWidth,ow:g.offsetWidth,ch:g.clientHeight,sh:g.scrollHeight,sw:g.scrollWidth}:null,
@@ -6419,7 +6419,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
   return out}
  function botRows(bar){const out=[];const lab=b=>b.getAttribute('aria-label')||b.textContent.trim();
   for(const c of bar.children){if(!shown(c)||c.matches('.plan-actions-more,.sp-lg-btn,#studentSearchInput,.plan-actions-sep'))continue;const o=off(c);
-   if(c.matches('.plan-actions-right')){const v=c.querySelector('#classroomStartButton');if(v)out.push(row('Verteilen','pri','Schüler auf die Tische verteilen'));continue}
+   if(c.matches('.plan-actions-right')){const v=c.querySelector('#classroomStartButton');if(v)out.push(row('Platzieren','pri','Schüler auf die Tische setzen'));continue}
    if(c.matches('.si-rsplit')){const [a,b]=c.querySelectorAll(':scope>.btn');if(a)out.push(row(svg(a),'','Zufallsauswahl – zufällig',o));if(b)out.push(row(svg(b),'','Fair losen – selten Bewertete häufiger',o));continue}
    if(c.matches('.classroom-roll-split')){out.push(row('↓↑','','Reihen rollen – nach unten / oben',o));continue}
    const b=c.matches('button')?c:c.querySelector('button.btn,button');if(!b)continue;const t=lab(b);
@@ -6507,12 +6507,12 @@ html.tb-picking .room-grid .cell{cursor:crosshair}
   menu=document.createElement('div');menu.className='cx-menu';menu.setAttribute('role','menu');
   menu.innerHTML=`<div class="cx-h">${esc(fullName(s.name||name))}</div>`+I('tabu',TABU,'Tabu-Partner wählen',(()=>{const t=tabuOf(s.name);return t.length?'Tabu: '+t.map(n=>esc(sitzplatzKurzname(n))).join(', '):'dann auf den Partner tippen'})(),false)
    +I('pin',PIN,'Fester Platz hier',anchored?'Platz '+here+' – erneut tippen hebt ihn auf':other?'Platz '+here+' ist schon fest für '+esc(sitzplatzKurzname(other.name)):'Platz '+here,anchored)
-   +I('gl',GL,'Brille','beim Verteilen vorne',!!s.brille)
+   +I('gl',GL,'Brille','beim Platzieren vorne',!!s.brille)
    +'<div class="cx-sep"></div>'+I('prof',PROF,'Schülerprofil öffnen','',false);
   document.body.append(menu);openedAt=Date.now();
   const w=menu.offsetWidth,h=menu.offsetHeight;menu.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';
   menu.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b||Date.now()-openedAt<350)return;e.stopPropagation();const k=b.dataset.cx;close();
-   if(k==='gl'){s.brille=!s.brille;if(!s.brille)delete s.brille;datenSpeichern();initGrid();setzeBelegungsstatus(sitzplatzKurzname(s.name)+(s.brille?' trägt eine Brille – kommt beim Verteilen nach vorne.':': Brille entfernt.'),true)}
+   if(k==='gl'){s.brille=!s.brille;if(!s.brille)delete s.brille;datenSpeichern();initGrid();setzeBelegungsstatus(sitzplatzKurzname(s.name)+(s.brille?' trägt eine Brille – kommt beim Platzieren nach vorne.':': Brille entfernt.'),true)}
    else if(k==='pin'){if(anchored){s.anker=''}else{if(other)other.anker='';s.anker=here}try{renderTables()}catch{}datenSpeichern();initGrid();setzeBelegungsstatus(anchored?'Fester Platz für '+sitzplatzKurzname(s.name)+' aufgehoben.':sitzplatzKurzname(s.name)+' sitzt jetzt fest auf '+here+'.',true)}
    else if(k==='tabu')pickTabu(s.name,cell);
    else if(k==='prof'){try{const g=classroomCurrentGroup(),p=g?.students?.find(x=>(s.classroomId&&x.id===s.classroomId)||norm(x.name)===norm(s.name));parent.classroomOpenStudentOverview?.({classId:g?.id,studentId:p?.id})}catch(err){console.warn(err)}}});
@@ -6526,7 +6526,7 @@ html.tb-picking .room-grid .cell{cursor:crosshair}
   if(!cell){endPick('Tabu-Auswahl abgebrochen.');return}const n=gridData[+cell.dataset.row]?.[+cell.dataset.col];if(TOK.has(n||'')||norm(n)===norm(pick.name)){endPick('Tabu-Auswahl abgebrochen.');return}
   const a=pick.name,i=tabuPaare.findIndex(p=>(norm(p.s1)===norm(a)&&norm(p.s2)===norm(n))||(norm(p.s2)===norm(a)&&norm(p.s1)===norm(n)));
   if(i>=0)tabuPaare.splice(i,1);else{const empty=tabuPaare.findIndex(p=>!p.s1&&!p.s2);if(empty>=0)tabuPaare.splice(empty,1);tabuPaare.push({s1:a,s2:n})}
-  try{renderTables()}catch{}datenSpeichern();endPick(i>=0?'Tabu zwischen '+sitzplatzKurzname(a)+' und '+sitzplatzKurzname(n)+' aufgehoben.':sitzplatzKurzname(a)+' und '+sitzplatzKurzname(n)+' sitzen beim Verteilen nicht nebeneinander (Tabu).')};
+  try{renderTables()}catch{}datenSpeichern();endPick(i>=0?'Tabu zwischen '+sitzplatzKurzname(a)+' und '+sitzplatzKurzname(n)+' aufgehoben.':sitzplatzKurzname(a)+' und '+sitzplatzKurzname(n)+' sitzen beim Platzieren nicht nebeneinander (Tabu).')};
  for(const t of ['pointerdown','mousedown','pointerup','mouseup','click','touchstart','touchend'])addEventListener(t,onPick,{capture:true,passive:false});
  document.addEventListener('keydown',e=>{if(pick&&e.key==='Escape'){e.preventDefault();endPick('Tabu-Auswahl abgebrochen.')}},true);
  window.classroomSeatMenu=open;
