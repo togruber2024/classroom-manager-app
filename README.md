@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 05.12.2026 · Version 1.665
+Stand: 05.12.2026 · Version 1.666
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1945,3 +1945,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.663: Verlauf: Details je Halbjahr aufklappbar, Drucken (Übersicht oder mit Details)
 1.664: Ferienwochen mit Tagesspalten, Jahreswechsel im Wochentitel, Datumsfelder auf dem iPad
 1.665: Vorläufige Abrechnung im Aufbau der Schulabrechnung (druckbar), Untis-Rohdaten im Verlauf
+1.666: Abrechnungen: „Alle Jahre“ im Konto, Details je Halbjahr direkt, Umbenennung von Verlauf
