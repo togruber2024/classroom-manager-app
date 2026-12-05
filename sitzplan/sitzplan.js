@@ -2340,7 +2340,9 @@ window.addEventListener('message',event=>{if(event.source===parent&&event.data?.
  const OWN=document.title;function restoreTitle(){clearTimeout(window.__cmTitleT);document.title=OWN;try{if(window.__cmTopTitle!=null){parent.document.title=window.__cmTopTitle;window.__cmTopTitle=null}}catch{}}
  window.addEventListener('afterprint',()=>setTimeout(restoreTitle,500));
  const originalPrint=window.print.bind(window);window.print=function(){printTitle();return originalPrint()};
- window.addEventListener('beforeprint',printTitle);
+ /* 1.678: Druckt das Hauptfenster etwas anderes (Konto, Woche, Abrechnungen …), feuert beforeprint auch hier – dann den Titel nicht auf „Sitzplan …“ setzen */
+ const foreign=()=>{try{const fe=window.frameElement;if(fe&&(!fe.getClientRects().length||fe.closest('[hidden]')))return true;const pc=parent.document.documentElement.className||'';return /printing/.test(pc)}catch{return false}};
+ window.addEventListener('beforeprint',()=>{if(!foreign())printTitle()});
 })();
 
 function classroomUpdateDistributionLabels(){
