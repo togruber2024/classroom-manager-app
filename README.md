@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 05.12.2026 · Version 1.652
+Stand: 05.12.2026 · Version 1.653
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1932,3 +1932,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.650: Entfall wahlweise ohne Minusstunde (Wahl je Grund gemerkt), Punkteschnitt mit einer Nachkommastelle
 1.651: Stunde gibt es erst ab …, Drucken mit Wochenwahl, Hochformat-Druck, Abweichungen rot/grün, Sortierung nach Klasse
 1.652: Vertretung/Aufsicht in einer Stunde direkt bearbeiten
+1.653: Raum bei Vertretung, Aufsicht und Entfall
