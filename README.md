@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 05.12.2026 · Version 1.686
+Stand: 05.12.2026 · Version 1.687
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1966,3 +1966,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.684: Konto: Räume eigener Klassen aus dem Stundenplan
 1.685: Konto: Räume bei Verlegungen
 1.686: iPhone: Konto unter Stundenplan (Tag | Konto) mit Stand, Kurve und allen Jahren
+1.687: iPhone: Kurve aller Jahre zweizeilig beschriftet (Halbjahr, darunter Schuljahr)
