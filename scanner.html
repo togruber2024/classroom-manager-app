@@ -73,7 +73,7 @@ h2{font-size:1rem;margin:18px 0 8px;display:flex;align-items:center;gap:8px}h2 .
  $('#send').onclick=async()=>{if(!L.length)return;const tests=[...new Set(L.map(j=>j.t||'Test'))],d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const name=(tests.length===1?tests[0]:'Abgaben').replace(/[\\/:*?"<>|#]+/g,' ').trim().slice(0,60)+' – '+L.length+' Abgaben '+ds+'.cmabgaben';
   const f=new File([JSON.stringify({type:'classroom-abgaben-sammlung',v:1,list:L})],name,{type:'application/octet-stream'});
-  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name});msg('Gesendet? Dann am Mac unter Abgaben laden. Die Liste bleibt hier, bis du „Leeren“ tippst.','part');return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});msg('Gesendet? Dann am Mac unter Abgaben laden. Die Liste bleibt hier, bis du „Leeren“ tippst.','part');return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);msg('Datei gespeichert.','part')};
  $('#clear').onclick=()=>{if(!L.length)return;if(!confirm('Alle '+L.length+' eingesammelten Abgaben auf diesem Handy löschen? Schick sie vorher an den Mac.'))return;L=[];save(L);for(const k in parts)delete parts[k];draw();msg('Liste geleert.')};
  window.cmScannerGot=got;
