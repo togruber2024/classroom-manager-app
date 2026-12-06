@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 06.12.2026 · Version 1.693
+Stand: 06.12.2026 · Version 1.694
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1973,3 +1973,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.691: Dein Name (Einrichten): auf Übersichten und Rückfragen, aus Abrechnungen übernommen, Warnung bei fremdem Namen
 1.692: iPad: PDF-Vorschau in der App, Datei behält beim Sichern ihren Namen
 1.693: iPad: beim Teilen keine zusätzliche Textdatei mehr
+1.694: iPad: PDF-Vorschau mit Seitenrand
