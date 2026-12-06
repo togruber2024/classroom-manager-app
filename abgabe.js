@@ -15,6 +15,7 @@ window.cmAbgabeHash=async d=>{const {h,...r}=d||{};const txt='cm-abgabe-v1|'+JSO
   +'.cmab-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:min(760px,100%);margin:10px 0}.cmab-names button{min-height:52px;font-weight:600;color:#243247}.cmab-names button.on{background:#2f5f9b;color:#fff;border-color:#2f5f9b}.cmab-o input{min-height:50px;width:min(420px,100%);padding:0 12px;border:1px solid #cfd8e6;border-radius:12px;font:inherit}'
   +'@media print{#cmab,.cmab-o{display:none!important}}';
  window.cmAbgabe=function(o){
+ /* 1.689: Zeitpunkt des ersten Öffnens auf diesem iPad – für die Bearbeitungszeit bei der Lehrkraft */const T0=(()=>{try{const K='cm-abgabe-t0-v1',m=JSON.parse(localStorage.getItem(K)||'{}')||{};if(o&&o.u&&!m[o.u]){m[o.u]=Date.now();localStorage.setItem(K,JSON.stringify(m))}return (o&&m[o.u])||0}catch{return 0}})();
   if(/[?&]vorschau=1/.test(location.search))return {update(){}};
   if(!document.getElementById('cmab-css')){const st=document.createElement('style');st.id='cmab-css';st.textContent=css;document.head.append(st)}
   const K='cm-abgabe-'+o.u;let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch{}
@@ -26,7 +27,7 @@ window.cmAbgabeHash=async d=>{const {h,...r}=d||{};const txt='cm-abgabe-v1|'+JSO
   const sc=()=>{try{return o.score()||{s:{}}}catch{return {s:{}}}};
   const prog=()=>{const s=sc().s||{};let p=0,t=0;for(const v of Object.values(s))if(Array.isArray(v)){p+=v[0];t+=v[1]}return t?p+'/'+t:'–'};
   function update(){try{window.cmLoNote?.({title:o.title||document.title,p:prog(),...(sc().d?{done:1}:{}),me:S.me||'',cls:S.cls||''})}catch{}btn.innerHTML=S.me?'<span><b>'+esc(S.me)+'</b><small>Abgabe-QR · '+prog()+'</small></span><svg viewBox="0 0 24 24" fill="#243247" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3zM16 16h2v2h-2z"/></svg>':'<span><b>Abgabe-QR</b><small>Name wählen</small></span>'}
-  function payload(){const r=sc();return 'CMLE1:'+JSON.stringify({u:o.u,v:2,c:S.cls||'',n:S.me,dv:S.dv,ts:Date.now(),b:0,s:r.s||{},x:r.x||{}})}
+  function payload(){const r=sc();return 'CMLE1:'+JSON.stringify({u:o.u,v:2,c:S.cls||'',n:S.me,dv:S.dv,ts:Date.now(),t0:T0,b:0,s:r.s||{},x:r.x||{}})}
   function who(cb){const ov=document.createElement('div');ov.className='cmab-o';let pick=S.me;
    const draw=()=>{ov.innerHTML='<div style="font-size:1.4rem;font-weight:800">'+esc(o.title||'Abgabe')+(S.cls?' · '+esc(S.cls):'')+'</div>'
     +(roster?'<div>Tippe auf deinen Namen. Er steht später groß über deinem Abgabe-QR.</div><div class="cmab-names">'+roster.map(n=>'<button type="button" class="'+(n===pick?'on':'')+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>'
@@ -38,7 +39,7 @@ window.cmAbgabeHash=async d=>{const {h,...r}=d||{};const txt='cm-abgabe-v1|'+JSO
   /* 11.73: lange Abgaben (z. B. Übersetzungen) gehen komprimiert auf mehrere QR-Codes (CMLE2/id/k/n/…), die Lehrkraft scannt sie nacheinander */
   /* 11.90: mit o.restore (z. B. Übersetzungs-Trainer) geht der vollständige Arbeitsstand mit – die Lehrkraft kann ihn später als Wiederherstellen-QR zurückgeben */
   try{if(o.restore)window.cmStateItems=()=>o.restore()||[]}catch{}/* 12.83: „Mit meinem Stand“ */const rest=()=>{if(!o.restore)return {};try{const it=o.restore()||[];return {r:[...it,['cm-abgabe-'+o.u,S]],rp:location.pathname.split('/').pop()+location.search}}catch{return {}}};
-  async function codes(){const r=sc(),R=rest(),C=!!(R.r&&r.wt&&window.classroomTtExpand),w=C?r.wc:r.w;/* 11.91: kompakt – Übersetzungen stecken schon im Arbeitsstand */return classroomQrPack({u:o.u,v:2,c:S.cls||'',n:S.me,dv:S.dv,ts:Date.now(),b:0,s:r.s||{},x:r.x||{},...(w&&Object.keys(w).length?{w}:{}),...(C?{wt:r.wt}:{}),...R})}
+  async function codes(){const r=sc(),R=rest(),C=!!(R.r&&r.wt&&window.classroomTtExpand),w=C?r.wc:r.w;/* 11.91: kompakt – Übersetzungen stecken schon im Arbeitsstand */return classroomQrPack({u:o.u,v:2,c:S.cls||'',n:S.me,dv:S.dv,ts:Date.now(),t0:T0,b:0,s:r.s||{},x:r.x||{},...(w&&Object.keys(w).length?{w}:{}),...(C?{wt:r.wt}:{}),...R})}
   /* 12.29: cb – wird nach dem Zeigen (Schließen) oder dem Sichern als Datei aufgerufen, z. B. „jetzt vergleichen“ im Übersetzungs-Trainer */
   async function showQr(cb){if(typeof cb!=='function')cb=null;if(!S.me){who(cb);return}const ov=document.createElement('div');ov.className='cmab-o';document.body.append(ov);ov.innerHTML='<div style="color:#66758a">QR-Code wird erstellt …</div>';
    let C=[];try{C=await codes()}catch(e){C=[payload()]}let k=0;
@@ -48,7 +49,7 @@ window.cmAbgabeHash=async d=>{const {h,...r}=d||{};const txt='cm-abgabe-v1|'+JSO
     ov.querySelector('[data-pv]')?.addEventListener('click',()=>{k=Math.max(0,k-1);draw()});ov.querySelector('[data-nx]')?.addEventListener('click',()=>{k=Math.min(C.length-1,k+1);draw()});
     ov.querySelector('[data-c]').onclick=()=>{ov.remove();cb?.()};ov.querySelector('[data-ch]')?.addEventListener('click',()=>{if(confirm('Deinen Namen wirklich ändern? Deine Lehrkraft sieht den neuen Namen.')){ov.remove();who()}});ov.querySelector('[data-file]').onclick=async e=>{if(await saveFile(e.currentTarget)&&cb){ov.remove();cb()}}};draw()}
   /* 12.24: Abgabe als Datei (z. B. für IServ-Aufgaben) – gleicher Inhalt wie der QR, mit Prüfsumme gegen nachträgliches Ändern */
-  async function fileData(){const r=sc(),R=rest(),C=!!(R.r&&r.wt&&window.classroomTtExpand),w=C?r.wc:r.w;const d={type:'classroom-abgabe',v:1,t:o.title||document.title,u:o.u,c:S.cls||'',n:S.me,dv:S.dv,ts:Date.now(),b:0,s:r.s||{},x:r.x||{},...(w&&Object.keys(w).length?{w}:{}),...(C?{wt:r.wt}:{}),...R};
+  async function fileData(){const r=sc(),R=rest(),C=!!(R.r&&r.wt&&window.classroomTtExpand),w=C?r.wc:r.w;const d={type:'classroom-abgabe',v:1,t:o.title||document.title,u:o.u,c:S.cls||'',n:S.me,dv:S.dv,ts:Date.now(),t0:T0,b:0,s:r.s||{},x:r.x||{},...(w&&Object.keys(w).length?{w}:{}),...(C?{wt:r.wt}:{}),...R};
    d.h=await window.cmAbgabeHash(d);return d}
   async function saveFile(btn){if(!S.me){who();return}const old=btn.textContent;try{const d=await fileData(),ti=String(o.title||'Abgabe'),m=/Lektion\s+(\d+\w?)/.exec(ti),short=m?'L'+m[1]:ti.replace(/\s*·.*$/,'').slice(0,40);
     const nm=window.classroomSubFile?classroomSubFile(ti.replace(/\s*·\s*Abgabe.*$/,''),S.me):(short+' - '+S.me).replace(/[\\/:*?"<>|]/g,'')+'.cmabgabe'/* 12.80 */,file=new File([JSON.stringify(d)],nm,{type:'application/octet-stream'});
