@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 06.12.2026 · Version 1.696
+Stand: 06.12.2026 · Version 1.697
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1976,3 +1976,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.694: iPad: PDF-Vorschau mit Seitenrand
 1.695: Alle Jahre drucken: Diagramm am Anfang, Abstand je Halbjahr, keine überlappenden Rohdaten
 1.696: Eintrag: Plusstunde/Minusstunde ohne Vorzeichen
+1.697: Druckmenüs Konto und Alle Jahre vereinheitlicht, Diagramm einzeln druckbar
