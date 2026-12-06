@@ -2810,6 +2810,8 @@ document.addEventListener('input',event=>{
 ;
 
 /* ==== theme.js ==== */
+/* 1.691: Name der Lehrkraft (zentral, im Backup) – Rückfall: Unterschrift aus den Elternbrief-Vorlagen */
+window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkraft-v1');if(v)return v;const t=JSON.parse(localStorage.getItem('notenrechner-elternbrief-vorlagen-v1')||'{}')||{};return String(t.sig||'').trim()}catch{return ''}};
 (()=>{
  const key='classroom-manager-theme-v1';
  const palettes={blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a'},green:{label:'Grün',accent:'#146f5b',dark:'#105846',bg:'#f3f6f2',pale:'#e7f1ec',tabs:'#e5ebe6',line:'#dce4df',border:'#9fbdaf',ink:'#24312d',muted:'#697873'},orange:{label:'Orange',accent:'#ad6229',dark:'#8d4d20',bg:'#fcf8f4',pale:'#f8eddf',tabs:'#f2e8dd',line:'#eadfd3',border:'#d4b18d',ink:'#3b3027',muted:'#827365'}};
