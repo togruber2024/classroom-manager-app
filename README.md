@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 07.12.2026 · Version 1.709
+Stand: 07.12.2026 · Version 1.710
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1989,3 +1989,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.707: Kopfleiste als App vom Home-Bildschirm enger
 1.708: Fortschritt: Rand über dem Balken unscharf
 1.709: Fortschritt: unscharfer Rand nur beim Kleben
+1.710: Nach Updates suchen in der Farbgestaltung · Statusleiste im Dunkelmodus
