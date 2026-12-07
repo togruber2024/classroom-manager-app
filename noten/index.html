@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f6f8fc">
-<link rel="icon" type="image/svg+xml" href="../icon.svg?v=1704">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=1704">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1704">
+<link rel="icon" type="image/svg+xml" href="../icon.svg?v=1705">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=1705">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1705">
 <title>Classroom-Manager · Noten</title>
 <style>
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),select { box-sizing:border-box; height:32px; padding-top:3px; padding-bottom:3px }
@@ -127,7 +127,7 @@
   .decision { border:0; border-radius:14px; background:var(--pale); color:#244c80; font-size:.88rem }
   .decision p+p { margin-top:8px }
   .export-dialog { width:min(440px,calc(100vw - 32px)); padding:24px; border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
-  .settings-dialog { width:min(560px,calc(100vw - 32px)); max-height:calc(100vh - 32px); max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:clamp(22px,3vw,34px); border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
+  .settings-dialog { width:min(560px,calc(100vw - 32px)); max-height:calc(100vh - 32px); max-height:calc(100dvh - env(safe-area-inset-top) - var(--sab,0px) - 24px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:clamp(22px,3vw,34px); border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
   .new-subject-dialog { width:min(440px,calc(100vw - 32px)); padding:24px; border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
   .paste-names-dialog { width:min(520px,calc(100vw - 32px)); padding:24px; border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
   .export-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
@@ -363,7 +363,7 @@
   @media(max-width:540px) { .header-main { flex-wrap:wrap; align-items:flex-start; gap:8px } .header-actions { width:100%; margin:0 0 8px; justify-content:flex-end } }
   @media(max-width:540px){.notenspiegel-boundary-editor{padding:12px}.notenspiegel-boundary-controls{align-items:flex-start;flex-direction:column;gap:8px}.notenspiegel-boundary-source{align-items:flex-start;flex-direction:column;gap:4px}.notenspiegel-boundary-list{margin-right:8px;margin-left:8px}.notenspiegel-boundary-handle{width:24px}}
 </style>
-<link rel="stylesheet" href="../design.css?v=1704">
+<link rel="stylesheet" href="../design.css?v=1705">
 </head>
 <body data-module="noten">
 <main>
@@ -606,6 +606,6 @@
     </form>
   </dialog>
 </main>
-<script src="noten.js?v=1704"></script>
+<script src="noten.js?v=1705"></script>
 </body>
 </html>
