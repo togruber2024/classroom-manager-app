@@ -714,7 +714,7 @@ body[data-module=sitzplan] .layout-category-actions>.btn{height:40px!important;m
 
 /* Neues App-Symbol bringt eigene Form und Farbe mit. */
 .app-header .brand-mark{background:transparent!important;border-radius:0!important}
-.app-header .brand-mark img{transform:scale(1.18)}
+/* 1.711: Symbol ohne Rand gezeichnet (theme-icon.js) – statt scale(1.18) nur so groß wie vorher sichtbar: 824/1024 × 1.18 ≈ 95 % */.app-header .brand-mark img{width:95%;height:95%;margin:2.5%}
 
 /* 6.10/6.12: Versionsnummer dezent; Schuljahr klein ganz rechts in der kompakten Navigationsleiste */
 .app-header h1 .app-version{font-weight:400;color:#8a97aa;font-size:.8em;letter-spacing:-.01em}
