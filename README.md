@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 07.12.2026 · Version 1.702
+Stand: 07.12.2026 · Version 1.703
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1982,3 +1982,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.700: Woche: ohne Wort „Doppelstunde“ in den Kacheln
 1.701: Lerneinheit: Knopf „Abgeben“ (Datei, AirDrop, QR) · Elternbrief mit Namen
 1.702: Anderer Raum nur diesmal · Raum aus dem Stundenplan zuordnen · neue Sitzplan-Symbole
+1.703: Räume aus dem Stundenplan ohne Rückfrage anlegen und beim Blättern wählen
