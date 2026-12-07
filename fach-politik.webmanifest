@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f8fc",
-  "theme_color": "#8E1B3A",
+  "theme_color": "#f6f8fc",
   "icons": [
     {
       "src": "fach-politik-192.png",

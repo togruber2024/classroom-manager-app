@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f8fc",
-  "theme_color": "#7B3FC4",
+  "theme_color": "#f6f8fc",
   "icons": [
     {
       "src": "fach-erdkunde-192.png",

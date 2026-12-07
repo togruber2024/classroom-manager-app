@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f8fc",
-  "theme_color": "#2E9E4F",
+  "theme_color": "#f6f8fc",
   "icons": [
     {
       "src": "fach-englisch-192.png",

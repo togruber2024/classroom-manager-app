@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f8fc",
-  "theme_color": "#1A9BF0",
+  "theme_color": "#f6f8fc",
   "icons": [
     {
       "src": "fach-latein-192.png",

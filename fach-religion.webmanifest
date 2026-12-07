@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f8fc",
-  "theme_color": "#E8790C",
+  "theme_color": "#f6f8fc",
   "icons": [
     {
       "src": "fach-religion-192.png",
