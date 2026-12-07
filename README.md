@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 07.12.2026 · Version 1.711
+Stand: 07.12.2026 · Version 1.712
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1991,3 +1991,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.709: Fortschritt: unscharfer Rand nur beim Kleben
 1.710: Nach Updates suchen in der Farbgestaltung · Statusleiste im Dunkelmodus
 1.711: Kopfzeilen-Symbol ohne Rand · weicher Hüpfer · Version und Updates im Farbgestaltungs-Menü
+1.712: Nach Updates suchen: Kasten statt Unterstreichung
