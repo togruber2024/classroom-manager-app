@@ -94,6 +94,40 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
   if(dy){const cs=getComputedStyle(m);if(cs.position==='absolute'||cs.position==='fixed'){m.style.top=(parseFloat(cs.top)||0)+dy+'px'}else m.style.transform='translateY('+dy+'px)'}})}
  new MutationObserver(ms=>{for(const x of ms)for(const n of x.addedNodes){if(n.nodeType!==1)continue;if(n.matches?.(POP))fit(n);else n.querySelectorAll?.(POP).forEach(fit)}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
+/* 1.704: Fenster (modale <dialog>) schließen bei einem Tipp daneben – wie ✕, Abbrechen oder Esc. App-weit, auch über die Grenze
+   zwischen Kopfzeile und Sitzplan/Noten hinweg. Nur ein Tipp, der außerhalb beginnt UND endet (Ziehen/Markieren aus dem Fenster heraus zählt nicht).
+   Schutz: Wurde im Fenster schon Text eingetippt, schließt es nicht – es wackelt kurz; dann bewusst ✕ oder Abbrechen.
+   Rückfragen („Wirklich löschen?“): ein Tipp daneben wirkt wie „Abbrechen“. Ausnahme: Fenster mit data-keep-open. */
+(()=>{
+ const st=document.createElement('style');st.textContent='@keyframes cmDlgShake{0%,100%{translate:0}20%{translate:-7px}40%{translate:7px}60%{translate:-4px}80%{translate:4px}}dialog.cm-shake{animation:cmDlgShake .32s ease}';(document.head||document.documentElement).append(st);
+ const TXT='textarea,[contenteditable=""],[contenteditable=true],input:not([type]),input[type=text],input[type=number],input[type=email],input[type=url],input[type=tel],input[type=password]';
+ addEventListener('input',e=>{const t=e.target;if(!e.isTrusted||!t?.matches?.(TXT)||t.closest('[data-no-dirty]'))return;const d=t.closest('dialog');if(d)d.dataset.cmDirty='1'},true);
+ addEventListener('close',e=>{if(e.target?.tagName==='DIALOG')delete e.target.dataset.cmDirty},true);
+ const modal=d=>{try{return d.matches(':modal')}catch{return d.open}};
+ const topDlg=()=>{const L=[...document.querySelectorAll('dialog[open]')].filter(modal);return L[L.length-1]||null};
+ const inside=(d,x,y)=>{const r=d.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
+ const vis=b=>b&&b.getClientRects().length&&!b.disabled;
+ function closeDlg(d){if(!d||!d.open||d.matches('[data-keep-open],.ph-modal-keep'))return false;
+  if(d.dataset.cmDirty){d.classList.remove('cm-shake');void d.offsetWidth;d.classList.add('cm-shake');setTimeout(()=>d.classList.remove('cm-shake'),400);return true}
+  const own=b=>b.closest('dialog')===d;
+  let b=[...d.querySelectorAll('[data-cr-x],.cr-x,button[aria-label="Schließen"],button[aria-label="Fenster schließen"],button[title="Schließen"]')].find(x=>own(x)&&vis(x));
+  if(!b)b=[...d.querySelectorAll('button')].find(x=>own(x)&&vis(x)&&/^(Abbrechen|Schließen)$/.test((x.textContent||'').trim()));
+  if(b){b.click();if(!d.open)return true}
+  const ev=new Event('cancel',{cancelable:true});d.dispatchEvent(ev);if(!ev.defaultPrevented&&d.open)d.close();return true}
+ window.__cmDlgOutside=fromEl=>{const d=topDlg();if(!d||(fromEl&&d.contains(fromEl)))return false;return closeDlg(d)};
+ let down=null,eat=0;
+ addEventListener('pointerdown',e=>{if(!e.isTrusted||e.button>0){down=null;return}const d=topDlg();
+  down=d?(e.target===d&&!inside(d,e.clientX,e.clientY)?{d}:null):(e.target.closest?.('dialog[open]')?null:{frames:true})},true);
+ addEventListener('pointerup',e=>{const p=down;down=null;if(!p||!e.isTrusted)return;
+  if(p.d){if(e.target!==p.d||inside(p.d,e.clientX,e.clientY)||topDlg()!==p.d)return;if(closeDlg(p.d)){eat=Date.now()}return}
+  /* kein Fenster in diesem Bereich offen: offene Fenster in den eingebetteten Bereichen (Sitzplan, Noten) bzw. im Hauptfenster schließen */
+  if(e.target.closest?.('dialog[open]'))return;/* Tipp auf einer darübergelegten Ebene (z. B. Vorschau, Vollbild, Hinweis) – das Fenster darunter bleibt */for(let n=e.target;n&&n.nodeType===1;n=n.parentElement){const cs=getComputedStyle(n);if(cs.position==='fixed'&&(parseInt(cs.zIndex)||0)>=100)return}let hit=false;
+  try{if(window.parent===window){for(const f of document.querySelectorAll('iframe'))try{if(f.contentWindow?.__cmDlgOutside?.())hit=true}catch{}}else if(window.parent.__cmDlgOutside?.(window.frameElement))hit=true}catch{}
+  if(hit)eat=Date.now()},true);
+ /* der Klick zum schließenden Tipp löst sonst nichts aus */
+ addEventListener('click',e=>{if(eat&&Date.now()-eat<600){eat=0;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
+})();
 ;
 
 /* ==== glyph-icons.js ==== */
