@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 06.12.2026 · Version 1.700
+Stand: 07.12.2026 · Version 1.701
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1980,3 +1980,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.698: Schülerübersicht: Notenstand je Fach in der Seitenleiste
 1.699: Alle Jahre: Legende unter dem Diagramm
 1.700: Woche: ohne Wort „Doppelstunde“ in den Kacheln
+1.701: Lerneinheit: Knopf „Abgeben“ (Datei, AirDrop, QR) · Elternbrief mit Namen
