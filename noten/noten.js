@@ -3889,14 +3889,14 @@ html.fs-view .fs-hide{display:none!important}
    if(!pad){pad=document.createElement('div');pad.className='rb-pad';pad.setAttribute('aria-hidden','true');pad.style.cssText='margin:0;padding:0;border:0;flex:none;pointer-events:none';target.append(pad)}
    pad.style.height=(-y).toFixed(1)+'px';target.scrollTop=target.scrollHeight
   }else{target.querySelector(':scope>.rb-pad')?.remove();for(const c of kids)if(!c.classList.contains('rb-pad'))c.style.transform=y?'translateY('+y.toFixed(1)+'px)':''}}
- /* 1.732: wie bei macOS – Dehnung nach Apples Gummiband-Formel, Rückfederung zeitbasiert (~0,35 s, unabhängig von 60/120 Hz).
+ /* 1.732: wie bei macOS – Dehnung nach Apples Gummiband-Formel, Rückfederung zeitbasiert (1.733: ~0,5 s, unabhängig von 60/120 Hz).
     Läuft nur noch der Trackpad-Schwung aus (immer kleinere Schritte), federt der Rand sofort zurück statt mitzulaufen. */
  const D=120,C=0.55,band=r=>Math.sign(r)*(1-1/(Math.abs(r)*C/D+1))*D,unband=o=>{const a=Math.min(Math.abs(o),D-0.01);return Math.sign(o)*D/C*(1/(1-a/D)-1)};
  let raw=0,lastT=0,lastAbs=0,falling=0,locked=false;
  function tick(t){
   raf=0;if(!el)return;const dt=Math.min(50,lastT?t-lastT:16);lastT=t;
   const quiet=locked||performance.now()-lastInput>45;
-  if(quiet){off*=Math.exp(-dt/62);raw=unband(off)}
+  if(quiet){off*=Math.exp(-dt/95);raw=unband(off)}
   if(quiet&&Math.abs(off)<0.3){off=0;raw=0;paint(el,0);el=null;lastT=0;return}
   paint(el,off);raf=requestAnimationFrame(tick)}
  addEventListener('wheel',e=>{
