@@ -3147,33 +3147,54 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  +'body[data-module] label.compact-view-toggle:not(#_):not(#__) input:checked{-webkit-mask-image:'+COUT+'!important;mask-image:'+COUT+'!important}'
  +'body[data-module] label.row-compact-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'
  /* schmale Zeilen */
- +'.is-row-compact table tbody tr{height:var(--rc-h,26px)!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table tbody td:not(#_):not(#__){height:var(--rc-h,26px)!important;padding-top:1px!important;padding-bottom:1px!important;vertical-align:middle!important;line-height:1!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table thead th:not(#_):not(#__){padding-top:4px!important;padding-bottom:4px!important;line-height:1.15!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table thead :is(.seg,.mean-seg,[class*=seg]){transform:none}'
+ +'.is-row-compact .table-wrap>table tbody tr{height:var(--rc-h,26px)!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table tbody td:not(#_):not(#__){height:var(--rc-h,26px)!important;padding-top:1px!important;padding-bottom:1px!important;vertical-align:middle!important;line-height:1!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table thead th:not(#_):not(#__){padding-top:4px!important;padding-bottom:4px!important;line-height:1.15!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table thead :is(.seg,.mean-seg,[class*=seg]){transform:none}'
  /* 1.725: Kopfzeile flach (Aufgabe und Gewicht in einer Zeile, „Ergebnis“ neben dem Umschalter) und Fußzeile (Durchschnitt) so schmal wie die Zeilen */
- +'body[data-module] .is-row-compact:not(#_):not(#__) table thead :is(th,td):not(#_):not(#__){height:auto!important;min-height:0!important;padding-top:3px!important;padding-bottom:3px!important;vertical-align:middle!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table thead br{display:none}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table thead .exam-th-weight{margin-left:6px!important;display:inline!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table thead .mh-stack{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;gap:2px!important;min-height:0!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table thead .mh-top{margin:0!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table thead .mean-seg{height:20px!important;min-height:0!important;padding:1px!important}body[data-module] .is-row-compact:not(#_):not(#__) table thead .mean-seg button{height:18px!important;min-height:0!important;padding:0 7px!important;font-size:11.5px!important;line-height:18px!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table tfoot :is(th,td):not(#_):not(#__){height:var(--rc-h,26px)!important;padding-top:1px!important;padding-bottom:1px!important;line-height:1!important;font-size:13px!important;vertical-align:middle!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table tfoot :is(span,div){min-height:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important}'
- +'.is-row-compact table tbody :is(input,select,textarea):not([type=checkbox]){height:calc(var(--rc-h,26px) - 4px)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}'
- +'.is-row-compact table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip],.final-grade){height:calc(var(--rc-h,26px) - 4px)!important;margin-top:0!important;margin-bottom:0!important;vertical-align:middle!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}'
- +'.is-row-compact table tbody .task-student-cell{min-height:0!important;height:auto!important}.is-row-compact table tbody .task-student-cell input{border-color:transparent!important;background:none!important}'
- +'.is-row-compact table tbody .student-remove-button{display:none!important}'
- +'.is-row-compact .exam-progress{padding:6px 12px!important}.is-row-compact .exam-progress .ep-head{margin:0!important}.is-row-compact .exam-progress .ep-track{margin:4px 0!important}';
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table thead :is(th,td):not(#_):not(#__){height:auto!important;min-height:0!important;padding-top:3px!important;padding-bottom:3px!important;vertical-align:middle!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table thead br{display:none}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table thead .exam-th-weight{margin-left:6px!important;display:inline!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table thead .mh-stack{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;gap:2px!important;min-height:0!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table thead .mh-top{margin:0!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table thead .mean-seg{height:20px!important;min-height:0!important;padding:1px!important}body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table thead .mean-seg button{height:18px!important;min-height:0!important;padding:0 7px!important;font-size:11.5px!important;line-height:18px!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table tfoot :is(th,td):not(#_):not(#__){height:var(--rc-h,26px)!important;padding-top:1px!important;padding-bottom:1px!important;line-height:1!important;font-size:13px!important;vertical-align:middle!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap>table tfoot :is(span,div){min-height:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important}'
+ +'.is-row-compact .table-wrap>table tbody :is(input,select,textarea):not([type=checkbox]){height:calc(var(--rc-h,26px) - 4px)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}'
+ +'.is-row-compact .table-wrap>table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip],.final-grade){height:calc(var(--rc-h,26px) - 4px)!important;margin-top:0!important;margin-bottom:0!important;vertical-align:middle!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}'
+ +'.is-row-compact .table-wrap>table tbody .task-student-cell{min-height:0!important;height:auto!important}.is-row-compact .table-wrap>table tbody .task-student-cell input{border-color:transparent!important;background:none!important}'
+ +'.is-row-compact .table-wrap>table tbody .student-remove-button{display:none!important}'
+ /* 1.727: Fortschritt in einer Zeile */
+ +'body[data-module] .is-row-compact .exam-progress:not(#_){display:flex!important;align-items:center!important;gap:12px!important;padding:6px 14px!important;flex-wrap:nowrap!important}'
+ +'body[data-module] .is-row-compact .exam-progress:not(#_)[hidden]{display:none!important}'
+ +'body[data-module] .is-row-compact .exam-progress .ep-head{display:contents!important}'
+ +'body[data-module] .is-row-compact .exam-progress .ep-head>:first-child{order:0;white-space:nowrap;margin:0!important}'
+ +'body[data-module] .is-row-compact .exam-progress .ep-track{order:1;flex:1 1 120px!important;margin:0!important}'
+ +'body[data-module] .is-row-compact .exam-progress .ep-rest{order:2;white-space:nowrap;margin:0!important;font-size:12.5px!important}'
+ +'body[data-module] .is-row-compact .exam-progress .ep-count{order:3;white-space:nowrap;margin:0!important}';
  document.head.append(st);
  const PANELS='.exam-combined-results,.test-detail-panel';
- function fit(panel){const tb=panel.querySelector('table tbody');if(!tb)return;const n=tb.rows.length||1,th=panel.querySelector('table thead'),hd=panel.querySelector('.section-title,.test-results-head'),pr=panel.querySelector('.exam-progress');
-  const tf=panel.querySelector('table tfoot'),fixed=(th?th.offsetHeight:0)+(tf?tf.offsetHeight:0)+(hd?hd.offsetHeight:0)+(pr&&pr.offsetParent?pr.offsetHeight:0)+24;const h=Math.max(20,Math.min(40,Math.floor((innerHeight-fixed)/n)));panel.style.setProperty('--rc-h',h+'px')}
- function apply(panel,v){panel.classList.toggle('is-row-compact',v);if(v)fit(panel);else panel.style.removeProperty('--rc-h')}
+ /* 1.727: Höhe so, dass beim Herunterscrollen über dem Fortschritt (bzw. der Tabelle) und unter der Tabelle gleich viel Rand bleibt (G);
+    der Live-Notenspiegel beginnt auf Höhe der Tabelle. */
+ const G=16,scOf=el=>{let e=el.parentElement;while(e&&e!==document.body){const o=getComputedStyle(e).overflowY;if(/auto|scroll/.test(o)&&e.scrollHeight>e.clientHeight+2)return e;e=e.parentElement}return document.scrollingElement};
+ function fit(panel){const t=panel.querySelector('.table-wrap>table'),tb=t&&t.tBodies[0];if(!tb)return;const n=tb.rows.length||1,th=t.tHead,tf=t.tFoot,pr=panel.querySelector('.exam-progress'),prOn=!!(pr&&!pr.hidden&&pr.offsetParent),sc=scOf(panel),ns=panel.querySelector('.nsl');
+  const R=el=>el.getBoundingClientRect(),top0=()=>sc===document.scrollingElement?0:R(sc).top,bot0=()=>sc===document.scrollingElement?innerHeight:top0()+sc.clientHeight;
+  if(sc.__rcPB==null)sc.__rcPB=sc.style.paddingBottom||'';
+  const target=prOn?G+pr.offsetHeight+12:G,head=(th?th.offsetHeight:0)+(tf?tf.offsetHeight:0)+4,avail=(bot0()-top0())-G-target-head;
+  const h=Math.max(20,Math.min(40,Math.floor(avail/n*10)/10));panel.style.setProperty('--rc-h',h+'px');
+  requestAnimationFrame(()=>{const keep=sc.scrollTop;sc.scrollTop=1e7;
+   /* Rand unter der Tabelle = G */const gap=bot0()-R(t).bottom;const pb=parseFloat(getComputedStyle(sc).paddingBottom)||0;sc.style.paddingBottom=Math.max(0,pb-(gap-G))+'px';sc.scrollTop=1e7;
+   /* sticky-Abstände zählen ab dem Innenabstand des Scrollbereichs */const pt=parseFloat(getComputedStyle(sc).paddingTop)||0,mt=el=>parseFloat(getComputedStyle(el).marginTop)||0;
+   /* Fortschritt bleibt G unter dem oberen Rand stehen */if(prOn){if(pr.__rcTop==null)pr.__rcTop=pr.style.top;pr.style.top=(G-pt-mt(pr))+'px'}
+   /* Live-Notenspiegel: oben bündig mit der Tabelle, auch beim Scrollen */if(ns&&!ns.classList.contains('nsl-stack')){const pos=ns.style.position;ns.style.position='relative';ns.style.top='0px';const d=R(t).top-R(ns).top;ns.style.marginTop=((parseFloat(ns.style.marginTop)||mt(ns))+d)+'px';ns.style.position=pos;
+    panel.__rcNsTop=Math.round(R(t).top-top0()-pt-mt(ns));ns.style.top=panel.__rcNsTop+'px'}
+   if(!panel.__rcScrolled)sc.scrollTop=keep;panel.__rcScrolled=false})}
+ function unfit(panel){panel.style.removeProperty('--rc-h');panel.__rcNsTop=null;const ns=panel.querySelector('.nsl');if(ns)ns.style.marginTop='';const pr=panel.querySelector('.exam-progress');if(pr&&pr.__rcTop!=null){pr.style.top=pr.__rcTop;pr.__rcTop=null}const sc=scOf(panel);if(sc&&sc.__rcPB!=null){sc.style.paddingBottom=sc.__rcPB;sc.__rcPB=null}}
+ function apply(panel,v){panel.classList.toggle('is-row-compact',v);if(v)fit(panel);else unfit(panel)}
  function sync(){const v=on();for(const panel of document.querySelectorAll(PANELS)){const cv=panel.querySelector('label.compact-view-toggle');if(!cv)continue;let lab=panel.querySelector('label.row-compact-toggle');
    if(!lab){lab=document.createElement('label');lab.className='row-compact-toggle';const i=document.createElement('input');i.type='checkbox';i.setAttribute('role','switch');const s=document.createElement('span');s.textContent='Zeilen schmal';lab.append(i,s);
     i.onchange=()=>{set(i.checked);for(const p of document.querySelectorAll(PANELS))apply(p,i.checked);document.querySelectorAll('label.row-compact-toggle input').forEach(x=>{x.checked=i.checked;x.closest('label').title=i.checked?'Zeilen wieder normal hoch':'Zeilen schmal: alle Schüler ohne Scrollen'});
-     if(i.checked){const hd=panel.querySelector('.section-title,.test-results-head')||panel;hd.scrollIntoView({block:'start'})}}}
+     if(i.checked){panel.__rcScrolled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{const sc=scOf(panel);sc.scrollTop=1e7}))}}}
    if(cv.nextElementSibling!==lab)cv.after(lab);const i=lab.querySelector('input');i.checked=v;lab.title=v?'Zeilen wieder normal hoch':'Zeilen schmal: alle Schüler ohne Scrollen';i.setAttribute('aria-label',lab.title);
    if(panel.classList.contains('is-row-compact')!==v)apply(panel,v);else if(v)fit(panel)}}
  let q=false;const mo=new MutationObserver(rs=>{if(rs.every(r=>r.target.closest?.('label.row-compact-toggle')))return;if(q)return;q=true;requestAnimationFrame(()=>{q=false;mo.disconnect();sync();watch()})});
@@ -10475,7 +10496,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   /* 13.02: Tipp auf den Live-Spiegel öffnet den normalen Notenspiegel */box.title='Antippen: Notenspiegel öffnen';box.onclick=()=>{try{window.classroomNsTask=undefined;showNotenspiegel(currentSubject,key)}catch(e){console.warn(e)}}}
  function layout(p,shrink){if(!box?.isConnected)return;const wrap=p.querySelector('.task-table')?.closest('.table-wrap'),tbl=p.querySelector('.task-table');if(!wrap||!tbl)return;
   /* 12.98: Rand, Rahmen und Abstände der Tabellenhülle mitrechnen (iPad: sonst rutscht die Tabelle unter den Spiegel) */const cs=getComputedStyle(p),ws=getComputedStyle(wrap),inner=p.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0),extra=(wrap.offsetWidth-wrap.clientWidth)+(parseFloat(ws.paddingLeft)||0)+(parseFloat(ws.paddingRight)||0)+(parseFloat(ws.marginLeft)||0)+(parseFloat(ws.marginRight)||0),room=Math.floor(inner-tbl.scrollWidth-extra-18-12-(shrink||0)),side=room>=320;box.classList.toggle('nsl-stack',!side);box.style.width=side?Math.min(440,room)+'px':'';box.classList.toggle('nsl-narrow',side&&room<410);
-  const prog=p.querySelector('.exam-progress'),pt=prog&&!prog.hidden&&prog.offsetParent?(parseFloat(prog.style.top)||0)+prog.offsetHeight+10:(parseFloat(prog?.style.top)||0)+8;box.style.top=side?pt+'px':'';
+  const prog=p.querySelector('.exam-progress'),pt=prog&&!prog.hidden&&prog.offsetParent?(parseFloat(prog.style.top)||0)+prog.offsetHeight+10:(parseFloat(prog?.style.top)||0)+8;box.style.top=side?((p.classList.contains('is-row-compact')&&p.__rcNsTop!=null)?p.__rcNsTop:pt)+'px':'';/* 1.727: bei „Zeilen schmal“ auf Tabellenhöhe */
   /* Kontrolle: steht die Tabelle trotzdem unter dem Spiegel, schmaler machen bzw. darüber stellen */if(side)requestAnimationFrame(()=>{if(!box.isConnected||box.classList.contains('nsl-stack'))return;const below=wrap.getBoundingClientRect().top>=box.getBoundingClientRect().bottom-4;if(below){if(!shrink)layout(p,40);else{box.classList.add('nsl-stack');box.style.width='';box.style.top=''}}})}
  function refresh(force){if(force)last='';const p=panel();
   if(!on()||!p){box?.remove();return}
