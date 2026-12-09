@@ -25,7 +25,7 @@
   for(const p of AMBIG)if(v.startsWith(p)&&v.length-p.length>=3){const r=v.slice(p.length),c=core(r);return [...new Set([...c.map(x=>p+x.replace(/^ge/,'')),...c.map(x=>p+x)])]}
   for(const p of INSEP)if(v.startsWith(p)&&v.length-p.length>=3){const r=v.slice(p.length);if(ST[r]||STX[r]||/^[a-zäöüß]{3,}e?n$/.test(r)){const c=core(r);return c.map(x=>p+x.replace(/^ge/,''))}}
   return core(v)}
- function of(meaning){const out=[];for(const m of variants(meaning)){const c=clean(m);if(!c)continue;const ws=c.split(' ');const last=ws.pop();if(!/[a-zäöüß]en$|[a-zäöüß][lr]n$|^tun$|^sein$/i.test(last))continue;for(const p of verb(last))out.push([...ws,p].join(' '))}return [...new Set(out)]}
+ function of(meaning){const out=[];for(const m of variants(meaning)){const c=clean(m);if(!c)continue;let ws=c.split(' ');const last=ws.pop();/* 1.716: übrig gebliebene Präposition („mit etw. versehen“ → „versehen“) */if(ws.length&&ws.every(x=>/^(mit|an|auf|für|von|zu|über|vor|gegen|um|nach|in|aus|bei)$/i.test(x)))ws=[];if(!/[a-zäöüß]en$|[a-zäöüß][lr]n$|^tun$|^sein$/i.test(last))continue;for(const p of verb(last))out.push([...ws,p].join(' '))}return [...new Set(out)]}
  function list(meanings){return [...new Set(String(meanings||'').split(/[,;|]| bzw\. | oder /).flatMap(of))]}
  const plain=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'');
  const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
