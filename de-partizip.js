@@ -26,7 +26,9 @@
   for(const p of INSEP)if(v.startsWith(p)&&v.length-p.length>=3){const r=v.slice(p.length);if(ST[r]||STX[r]||/^[a-zäöüß]{3,}e?n$/.test(r)){const c=core(r);return c.map(x=>p+x.replace(/^ge/,''))}}
   return core(v)}
  function of(meaning){const out=[];for(const m of variants(meaning)){const c=clean(m);if(!c)continue;let ws=c.split(' ');const last=ws.pop();/* 1.716: übrig gebliebene Präposition („mit etw. versehen“ → „versehen“) */if(ws.length&&ws.every(x=>/^(mit|an|auf|für|von|zu|über|vor|gegen|um|nach|in|aus|bei)$/i.test(x)))ws=[];if(!/[a-zäöüß]en$|[a-zäöüß][lr]n$|^tun$|^sein$/i.test(last))continue;for(const p of verb(last))out.push([...ws,p].join(' '))}return [...new Set(out)]}
- function list(meanings){return [...new Set(String(meanings||'').split(/[,;|]| bzw\. | oder /).flatMap(of))]}
+ /* 1.719: Verben ohne persönliches Passiv („gelacht worden“ gibt es nicht) – nur verwenden, wenn sonst nichts bleibt */
+ const INTR=new Set(['gelacht','gekommen','entkommen','entflohen','gegangen','gelaufen','geblieben','gewesen','geschlafen','gestorben','gefallen','gestanden','gelegen','gesessen','geflohen','geeilt','gelebt','geschwiegen','gewartet','geweint','gereist','geschwommen','gesprungen','gefahren','gezögert','gezittert','gesiegt','geherrscht','gelitten','gearbeitet','geschienen','gewohnt','gezweifelt']);
+ function list(meanings){const all=[...new Set(String(meanings||'').split(/[,;|]| bzw\. | oder /).flatMap(of))],tr=all.filter(p=>!INTR.has(p.split(' ').pop()));return tr.length?tr:all}
  const plain=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'');
  const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
  function ok(inp,meanings,given){const L=(given&&given.length?given:list(meanings)).map(plain);if(!L.length)return false;
@@ -34,6 +36,8 @@
   const ws=plain(inp).replace(/[^a-z\s-]/g,' ').split(/\s+/).filter(w=>w&&!/^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|worden|wurde|wurden|war|waren|ist|sind|nachdem|als|weil|er|sie|es|man)$/.test(w));if(!ws.length)return false;
   const forms=w=>[w,w.replace(/(e|en|er|es|em)$/,'')];
   return L.some(p=>{const pw=p.split(' '),head=pw[pw.length-1];return ws.some(w=>forms(w).some(f=>f===head||(head.length>=6&&lev(f,head)<=1)))&&pw.slice(0,-1).every(x=>ws.includes(x)||ws.some(w=>x.length>=6&&lev(w,x)<=1))})}
- const api={of,list,ok};
+ /* Anzeige: je Bedeutung das erste Partizip, ohne „gelacht worden“-Fälle (außer es bleibt sonst keins) */
+ function show(meanings){const L=list(meanings),out=[];for(const m of String(meanings||'').split(/[,;|]/)){const p=of(m).find(x=>L.includes(x));if(p&&!out.includes(p))out.push(p)}return out}
+ const api={of,list,ok,show};
  root.cmPartizip=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
