@@ -1,0 +1,39 @@
+/* 1.715: Deutsches Partizip II zu einer Vokabel-Bedeutung („rufen“ → „gerufen“, „zurückgeben“ → „zurückgegeben“, „Angst haben“ → „Angst gehabt“).
+   Für das PPP-Training: Schüler übersetzen ein lateinisches PPP, geprüft wird gegen alle Partizipien der Bedeutungen.
+   cmPartizip.of(bedeutung) → Liste möglicher Partizipien (bei unklaren Vorsilben beide Varianten)
+   cmPartizip.list(bedeutungen) → Partizipien aller Bedeutungen (getrennt durch , ; |)
+   cmPartizip.ok(eingabe, bedeutungen) → richtig? (auch „der gerufene“, „gerufen worden“, ein Tippfehler ab 6 Buchstaben) */
+(function(root){
+ /* starke und unregelmäßige Verben: Infinitiv → Partizip II */
+ const ST={geben:'gegeben',nehmen:'genommen',sehen:'gesehen',schreiben:'geschrieben',bleiben:'geblieben',treiben:'getrieben',steigen:'gestiegen',schweigen:'geschwiegen',leiden:'gelitten',greifen:'gegriffen',reißen:'gerissen',schneiden:'geschnitten',streiten:'gestritten',bitten:'gebeten',sitzen:'gesessen',liegen:'gelegen',lügen:'gelogen',fliegen:'geflogen',fliehen:'geflohen',ziehen:'gezogen',schließen:'geschlossen',gießen:'gegossen',fließen:'geflossen',schießen:'geschossen',frieren:'gefroren',wiegen:'gewogen',biegen:'gebogen',bieten:'geboten',binden:'gebunden',finden:'gefunden',singen:'gesungen',springen:'gesprungen',trinken:'getrunken',sinken:'gesunken',zwingen:'gezwungen',schwimmen:'geschwommen',helfen:'geholfen',werfen:'geworfen',sterben:'gestorben',werben:'geworben',treffen:'getroffen',sprechen:'gesprochen',brechen:'gebrochen',stechen:'gestochen',kommen:'gekommen',stehlen:'gestohlen',essen:'gegessen',fressen:'gefressen',messen:'gemessen',lesen:'gelesen',treten:'getreten',fallen:'gefallen',halten:'gehalten',lassen:'gelassen',raten:'geraten',schlafen:'geschlafen',braten:'gebraten',fangen:'gefangen',gehen:'gegangen',laufen:'gelaufen',rufen:'gerufen',stoßen:'gestoßen',heißen:'geheißen',fahren:'gefahren',tragen:'getragen',schlagen:'geschlagen',graben:'gegraben',laden:'geladen',wachsen:'gewachsen',waschen:'gewaschen',sein:'gewesen',haben:'gehabt',werden:'geworden',tun:'getan',stehen:'gestanden',wissen:'gewusst',kennen:'gekannt',nennen:'genannt',brennen:'gebrannt',rennen:'gerannt',senden:'gesandt',wenden:'gewandt',denken:'gedacht',bringen:'gebracht',können:'gekonnt',mögen:'gemocht',müssen:'gemusst',wollen:'gewollt',sollen:'gesollt',dürfen:'gedurft',leihen:'geliehen',scheinen:'geschienen',meiden:'gemieden',preisen:'gepriesen',weisen:'gewiesen',beißen:'gebissen',gleichen:'geglichen',weichen:'gewichen',schreien:'geschrien',reiten:'geritten',schleichen:'geschlichen',pfeifen:'gepfiffen',gleiten:'geglitten',schwören:'geschworen',heben:'gehoben',saugen:'gesogen',schieben:'geschoben',dringen:'gedrungen',ringen:'gerungen',winden:'gewunden',schwinden:'geschwunden',schaffen:'geschaffen',schelten:'gescholten',gelten:'gegolten',bergen:'geborgen',schmelzen:'geschmolzen',genießen:'genossen',riechen:'gerochen',kriechen:'gekrochen',hauen:'gehauen',backen:'gebacken',blasen:'geblasen',mahlen:'gemahlen',spalten:'gespalten',hängen:'gehangen',gebären:'geboren',stinken:'gestunken',klingen:'geklungen',schwingen:'geschwungen',sinnen:'gesonnen',spinnen:'gesponnen',melken:'gemolken',flechten:'geflochten',fechten:'gefochten',quellen:'gequollen',schwellen:'geschwollen',erlöschen:'erloschen',schinden:'geschunden',speien:'gespien',weben:'gewoben'};
+ /* Teile, die im Tabellenschlüssel ohne Vorsilbe stehen (verlieren, gelingen …) */
+ const STX={verlieren:'verloren',gelingen:'gelungen',beginnen:'begonnen',gewinnen:'gewonnen',verderben:'verdorben',befehlen:'befohlen',empfehlen:'empfohlen',vergessen:'vergessen',geschehen:'geschehen',betrügen:'betrogen',verzeihen:'verziehen',erschrecken:'erschrocken',gebären:'geboren',genießen:'genossen',gewöhnen:'gewöhnt',gehören:'gehört',erlöschen:'erloschen',bereiten:'bereitet',begleiten:'begleitet',verbreiten:'verbreitet',verleiten:'verleitet',bearbeiten:'bearbeitet',beachten:'beachtet',betrachten:'betrachtet'};
+ const INSEP=['miss','emp','ent','zer','be','er','ge','ver','hinter','wider'];
+ const AMBIG=['über','unter','um','durch','wieder','voll'];/* trennbar oder untrennbar – beide Varianten gelten */
+ const SEP=['zusammen','entgegen','gegenüber','vorüber','vorbei','voraus','voran','zurück','hervor','herbei','heraus','herein','herauf','herab','heran','hinaus','hinein','hinauf','hinab','hinzu','weiter','nieder','empor','umher','statt','teil','fest','fort','frei','hoch','fern','los','weg','mit','nach','vor','auf','aus','bei','dar','ein','her','hin','zu','ab','an'];
+ const clean=s=>String(s||'').replace(/\([^)]*\)/g,' ').replace(/\b(etw\.?|jdn\.?|jdm\.?|jmd\.?|jemanden|jemandem|etwas|sich)\b/g,' ').replace(/[^A-Za-zÄÖÜäöüß\s-]/g,' ').replace(/\s+/g,' ').trim();
+ /* Klammer-Varianten: „(ver)wandeln“ → „wandeln“, „verwandeln“ */
+ const variants=s=>{s=String(s||'');const m=s.match(/\(([^)]+)\)([a-zäöüß]+)/i);if(m)return [...new Set([s.replace(m[0],m[2]),s.replace(m[0],m[1]+m[2])])];return [s]};
+ function weak(stem){/* „arbeiten“ → „arbeitet“, „atmen“ → „atmet“, „handeln“ → „handelt“ */return /(t|d)$/.test(stem)||/[^aeiouäöülrhmn][mn]$/.test(stem)?stem+'et':stem+'t'}
+ function core(v){/* Partizip ohne Vorsilben-Behandlung; ge-Partizip (bzw. ohne ge bei -ieren) */
+  if(STX[v])return [STX[v]];if(ST[v])return [ST[v]];
+  if(/ieren$/.test(v))return [v.slice(0,-2)+'t'];
+  const stem=v.replace(/e?n$/,'');return ['ge'+weak(stem)]}
+ function verb(v){v=v.toLowerCase();if(!v||v.length<3)return [];
+  if(STX[v]||ST[v]||/ieren$/.test(v))return core(v);
+  for(const p of SEP)if(v.startsWith(p)&&v.length-p.length>=3){const r=v.slice(p.length);if(INSEP.some(i=>r.startsWith(i)&&r.length-i.length>=3&&!ST[r]&&!STX[r]))return verb(r).map(x=>p+x);return core(r).map(x=>p+x)}
+  for(const p of AMBIG)if(v.startsWith(p)&&v.length-p.length>=3){const r=v.slice(p.length),c=core(r);return [...new Set([...c.map(x=>p+x.replace(/^ge/,'')),...c.map(x=>p+x)])]}
+  for(const p of INSEP)if(v.startsWith(p)&&v.length-p.length>=3){const r=v.slice(p.length);if(ST[r]||STX[r]||/^[a-zäöüß]{3,}e?n$/.test(r)){const c=core(r);return c.map(x=>p+x.replace(/^ge/,''))}}
+  return core(v)}
+ function of(meaning){const out=[];for(const m of variants(meaning)){const c=clean(m);if(!c)continue;const ws=c.split(' ');const last=ws.pop();if(!/[a-zäöüß]en$|[a-zäöüß][lr]n$|^tun$|^sein$/i.test(last))continue;for(const p of verb(last))out.push([...ws,p].join(' '))}return [...new Set(out)]}
+ function list(meanings){return [...new Set(String(meanings||'').split(/[,;|]| bzw\. | oder /).flatMap(of))]}
+ const plain=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+ function ok(inp,meanings,given){const L=(given&&given.length?given:list(meanings)).map(plain);if(!L.length)return false;
+  /* Artikel, Hilfsverben und Satzreste weglassen; Adjektiv-Endungen („gerufene“, „gerufenen“) zählen */
+  const ws=plain(inp).replace(/[^a-z\s-]/g,' ').split(/\s+/).filter(w=>w&&!/^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|worden|wurde|wurden|war|waren|ist|sind|nachdem|als|weil|er|sie|es|man)$/.test(w));if(!ws.length)return false;
+  const forms=w=>[w,w.replace(/(e|en|er|es|em)$/,'')];
+  return L.some(p=>{const pw=p.split(' '),head=pw[pw.length-1];return ws.some(w=>forms(w).some(f=>f===head||(head.length>=6&&lev(f,head)<=1)))&&pw.slice(0,-1).every(x=>ws.includes(x)||ws.some(w=>x.length>=6&&lev(w,x)<=1))})}
+ const api={of,list,ok};
+ root.cmPartizip=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);

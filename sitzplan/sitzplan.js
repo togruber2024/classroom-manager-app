@@ -5435,7 +5435,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
  /* 12.14: kompakte Zeilen – „Ansehen“ mit Auge, „Abgaben scannen“ und „Übersicht“ als Symbole (Name beim Zeigen), „Für Kollegen …“ und „Als Test …“ im ···-Menü */
  /* 12.43: feste Spalten – Üben/Start mit QR-Symbol, AirDrop als Symbol */const QRI='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/></svg>';
  const btn=(d,k,t,c)=>{const ic=(c==='abg'&&d!=='ov')||c==='air';/* 12.66: Auswertung orange, wenn die Einheit in dieser Klasse schon gemacht wurde */let dn='';if(d==='ov'){doneLoad();if(DONE.has(k)){dn=' done';t='Auswertung – durchgeführt am '+new Date(DONE.get(k).last).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}}return '<button type="button" '+(c?'class="'+c+dn+(ic?' ein-icb':'')+'" ':'')+'data-do="'+d+'" data-k="'+esc(k)+'"'+(ic||d==='ov'?' title="'+t+'"'+(ic?' aria-label="'+t+'"':''):GIVE.has(d)&&c==='pri'?' title="An die Klasse verteilen: QR-Code, Link oder Datei"':c==='pri'&&/^(uw|uv|qr)$/.test(d)?' title="QR-Code zeigen – die Klasse scannt und startet auf den iPads"':'')+'>'+(c==='look'?BI.eye:'')+(c==='pri'&&/^(uw|uv|qr)$/.test(d)&&!GIVE.has(d)?QRI:'')+(GIVE.has(d)&&c==='pri'?SHI+'Verteilen':d==='ov'&&c==='abg'?(BI.ov||'')+'Abgaben':c==='abg'&&BI[d]?BI[d]:c==='air'?AIRI:t)+'</button>'};
- /* 16.01: „Verteilen“ – QR-Code, Link kopieren, Link oder Datei per AirDrop, Datei speichern */const GIVE=new Set(['uv','uw','ug','zq','qr','ueb','alv','tt']);
+ /* 16.01: „Verteilen“ – QR-Code, Link kopieren, Link oder Datei per AirDrop, Datei speichern */const GIVE=new Set(['uv','uw','ug','up','zq','qr','ueb','alv','tt']);
  const SHI='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
  /* 11.47: Lektion in der Reihenfolge des Buchs – Vorbereitung · Lektionstext · Sachinfo · Grammatik · Übungen · Ponticulus.
     Jede Karte hat dieselben Knöpfe: Ansehen · Üben/Start-QR/Link senden · Abgaben · Übersicht · Für Kollegen … (Vokabeln/Grammatik: Als Test …) */
@@ -5477,6 +5477,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
      (ti>=0?ttCard(l.tt[ti],ti,true)+l.tt.map((x,i)=>i===ti?'':ttCard(x,i,false)).join(''):tile('T','t3','Übersetzungs-Trainer','noch kein Text – Datei laden',btn('load','','Datei laden …'),true)))
    +sec(4,'Grammatik',[T.syn,T.form].filter(Boolean).map(esc).join(' · '),
      (l.gr.length?tile('G','','Formen bilden und bestimmen'+OWN,l.gr.length+(l.gr.length>1?' Themen':' Thema'),btn('lg',k,'Ansehen','look')+btn('ug',k,'Üben (QR)','pri')+AB('pg-'+k)+KOL('g|'+k)):'')
+    /* 1.715: PPP-Training – alle Verben bis zu dieser Lektion (ab L16, wo das PPP eingeführt wird) */+(/^\d+$/.test(String(k))&&+k>=16&&l.nV?tile('P','t2','PPP-Training'+OWN,'alle Verben bis L'+esc(k)+' · Übersicht, Üben, 2 Abfragen',btn('lp',k,'Ansehen','look')+btn('up',k,'Üben','pri')+KOL('p|'+k)):'')
     +(l.ueb?tile('+','t2','Training: Relativpronomen · Passiv'+OWN,'7 Übungen · 3 Stufen',btn('pu',k,'Ansehen','look')+btn('ueb',k,'Start-QR','pri')+AB('px')+KOL('x|'+k)):''))
    +sec(5,'Übungen','Ü und Differenzierung',cards('ueb'))
    +sec(6,'Ponticulus','',cards('pont'))
@@ -5597,7 +5598,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
   return buildKol({file:u.file.split('?')[0],uq,book,name:ascii(u.title.replace(/^L\d+ · /,(uq||'').toUpperCase()+' '))},el)}
  /* 11.47: auch Vokabeln, Wiederholung, Grammatik, Übersetzungs-Trainer und Training – der Inhalt reist in der Datei mit */
  async function colleagueP(k,el){const b=B(),[kind,kk,ii]=String(k).split('|'),L2=data.lessons.find(x=>x.k===kk),lab=L2?lname(L2):'';
-  try{if(kind==='v'||kind==='w'||kind==='g'){const r=await b.practice(kind,kk,true);if(!r){alert('Dafür fehlen noch Inhalte.');return}return buildKol({file:'ueben.html',hash:r.hash,name:ascii(({v:'Lernvokabeln',w:'Wiederholungsvokabeln',g:'Grammatik'})[kind]+' '+lab)},el)}
+  try{if(kind==='v'||kind==='w'||kind==='g'||kind==='p'){const r=await b.practice(kind,kk,true);if(!r){alert('Dafür fehlen noch Inhalte.');return}return buildKol({file:'ueben.html',hash:r.hash,name:ascii(({v:'Lernvokabeln',w:'Wiederholungsvokabeln',g:'Grammatik',p:'PPP-Training'})[kind]+' '+lab)},el)}
    if(kind==='t'){const h=await b.ttHash(kk,+ii||0);if(!h)return;const x=L2?.tt?.[+ii||0];return buildKol({file:'texttrainer.html',hash:h,name:ascii('Uebersetzungs-Trainer '+(x?x.title:lab))},el)}
    if(kind==='x')return buildKol({file:'uebungen.html',name:ascii('Training Relativpronomen Passiv')},el)}catch(e){alert('Die Datei konnte nicht erstellt werden: '+(e&&e.message||e))}}
  /* 12.32: „Exportieren …“ einer Einheit = eine HTML-Datei: im Browser ansehen und ausprobieren (auch für Kollegen ohne App), in der App laden, Finder-Vorschau */
@@ -5633,6 +5634,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
   if(d==='lv')return prev({title:'Vokabeln '+l.label,html:listHtml(b.list('main',k),'Lateinisch und Angaben – die Bedeutungen erscheinen mit „mit Lösungen“.'),solutions:true});
   if(d==='lw')return prev({title:'Wiederholung '+l.label,html:listHtml(b.list('wh',k)),solutions:true});
   /* 11.50: „Ansehen“ zeigt die Grammatik-Aufgaben selbst (wie die Schüler sie üben), nicht nur die Themen */
+  if(d==='lp'){let r=null;try{r=await b.practice('p',k,true)}catch{}if(r&&r.hash)return prev({title:'PPP-Training bis '+l.label,url:'ueben.html?vorschau=1'+r.hash});alert('Im Lernvokabular bis zu dieser Lektion stehen noch keine Verben mit PPP.');return}
   if(d==='lg'){let r=null;try{r=await b.practice('g',k,true)}catch{}if(r&&r.hash)return prev({title:'Grammatik '+l.label,url:'ueben.html?vorschau=1'+r.hash})}
   if(d==='lg')return prev({title:'Grammatik '+l.label,html:'<h3>Themen</h3><ul>'+l.gr.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+(l.syntax?'<h3>Syntax</h3><p>'+esc(l.syntax)+'</p>':'')});
   if(d==='alan'){if(cx.subject!=='latein'){alert('Bitte zuerst eine Latein-Klasse wählen.');return}if(!(await classroomConfirm('„Alternative Lateinarbeit · L'+k+'“ als Klassenarbeit der '+(cx.short||'Klasse')+' im aktuellen Halbjahr anlegen?\n\nNotengrenzen aus dem Notenschlüssel, Eingabe je Schüler in A · B · C.')))return;try{const r=await b.alaNotes(k);if(r)top().document.getElementById('tab-noten')?.click()}catch(e){alert('Übernehmen nicht möglich: '+(e.message||e))}return}
@@ -5646,7 +5648,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
   if(d==='kol')return colleague(k,el);
   if(d==='uexp')return unitExport(k,el);
   if(d==='kolp')return colleagueP(k,el);
-  if(d==='uv'||d==='uw'||d==='ug')return practice(d.slice(1),k,el);
+  if(d==='uv'||d==='uw'||d==='ug'||d==='up')return practice(d.slice(1),k,el);
   if(d==='zl'||d==='zq'||d==='zx'){const z=zAll()[k];if(!z)return;if(d==='zl')return prev({title:z.t,url:'ueben.html?vorschau=1#'+z.hash});if(d==='zq')return practice('v',k,el,zR(z));if(await (window.classroomConfirm||confirm)('„'+z.t+'“ aus Lektion '+z.les+' entfernen?')){const o=zAll();delete o[k];zPut(o);render()}return}
   /* Dialoge des Noten-Managers: kurz zu „Noten“ wechseln, nach dem Schließen zurück */
   const T=top()?.document;const back0=[...(T?.querySelectorAll('[data-view][aria-selected="true"]')||[])][0];
@@ -5693,7 +5695,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
   let dlg=document.getElementById('einQr');if(!dlg){dlg=document.createElement('dialog');dlg.id='einQr';document.body.append(dlg)}
   let svg='';if(r.qr){try{svg=b.qr(r.url,{ecc:'L',boost:false,dark:'#243247',border:3})}catch{svg=''}}
   dlg.classList.remove('big');
-  dlg.innerHTML='<form method="dialog"><h2>'+esc(r.title)+' üben · '+esc(cx.short)+'</h2><p class="muted">'+(r.n)+' '+(kind==='g'?'Aufgaben':'Wörter')+' · sofortige Rückmeldung, falsche kommen wieder · '+(r.self?'Selbsttest – nichts wird eingesammelt.':'Abgabe-QR oben rechts (gewertet: erster Versuch).')+'</p>'
+  dlg.innerHTML='<form method="dialog"><h2>'+esc(r.title)+' üben · '+esc(cx.short)+'</h2><p class="muted">'+(r.n)+' '+(kind==='g'?'Aufgaben':kind==='p'?'Verben':'Wörter')+' · sofortige Rückmeldung, falsche kommen wieder · '+(r.self?'Selbsttest – nichts wird eingesammelt.':'Abgabe-QR oben rechts (gewertet: erster Versuch).')+'</p>'
    +(svg?'<div class="qr">'+svg+'</div>':'<div class="note">Für einen QR-Code ist das zu viel. Schicke den Link per Jamf Teacher („Webseite öffnen“) oder AirDrop.</div>')
    +'<code>'+esc(r.url.split('#')[0])+'</code>'
    +'<div class="acts">'+(svg?'<button type="button" data-big>Groß zeigen</button>':'')+'<button type="button" data-copy>Link kopieren</button><button type="button" data-look>👁 Ansehen</button><button type="button" class="pri" data-x>Schließen</button></div></form>';

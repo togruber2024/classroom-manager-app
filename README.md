@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 08.12.2026 · Version 1.714
+Stand: 09.12.2026 · Version 1.715
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1994,3 +1994,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.712: Nach Updates suchen: Kasten statt Unterstreichung
 1.713: Kleinere Backups (komprimiert) · Strich-Symbole statt Emojis
 1.714: Vorläufiger Notenspiegel bei aufgabenweiser Korrektur
+1.715: PPP-Training (Latein) · Vokabelzettel-Test mit Hinweis auf Bedeutungsebenen und Autokorrektur
