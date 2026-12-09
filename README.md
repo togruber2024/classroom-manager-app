@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 09.12.2026 · Version 1.717
+Stand: 09.12.2026 · Version 1.718
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -1997,3 +1997,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.715: PPP-Training (Latein) · Vokabelzettel-Test mit Hinweis auf Bedeutungsebenen und Autokorrektur
 1.716: Passiv-Trainer · Rubrik Klassenarbeit · PPP-Training je Lektion · Raumwechsel sofort im Sitzplan
 1.717: Passiv-Trainer: klarere Auswahl · Lesefehler -ūm in Vokabellisten korrigiert
+1.718: Passiv-Trainer je Lektion (L15 Präsens/Imperfekt/Futur, L16 Perfekt/Plusquamperfekt)
