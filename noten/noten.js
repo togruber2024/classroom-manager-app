@@ -3150,7 +3150,16 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  +'.is-row-compact table tbody tr{height:var(--rc-h,26px)!important}'
  +'body[data-module] .is-row-compact:not(#_):not(#__) table tbody td:not(#_):not(#__){height:var(--rc-h,26px)!important;padding-top:1px!important;padding-bottom:1px!important;vertical-align:middle!important;line-height:1!important}'
  +'body[data-module] .is-row-compact:not(#_):not(#__) table thead th:not(#_):not(#__){padding-top:4px!important;padding-bottom:4px!important;line-height:1.15!important}'
- +'body[data-module] .is-row-compact:not(#_):not(#__) table thead :is(.seg,.mean-seg,[class*=seg]){transform:scale(.85)}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table thead :is(.seg,.mean-seg,[class*=seg]){transform:none}'
+ /* 1.725: Kopfzeile flach (Aufgabe und Gewicht in einer Zeile, „Ergebnis“ neben dem Umschalter) und Fußzeile (Durchschnitt) so schmal wie die Zeilen */
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table thead :is(th,td):not(#_):not(#__){height:auto!important;min-height:0!important;padding-top:3px!important;padding-bottom:3px!important;vertical-align:middle!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table thead br{display:none}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table thead .exam-th-weight{margin-left:6px!important;display:inline!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table thead .mh-stack{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center;gap:6px!important;min-height:0!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table thead .mh-top{margin:0!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table thead .mean-seg{height:24px!important;min-height:0!important;padding:2px!important}body[data-module] .is-row-compact:not(#_):not(#__) table thead .mean-seg button{height:20px!important;min-height:0!important;padding:0 8px!important;font-size:12px!important;line-height:20px!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table tfoot :is(th,td):not(#_):not(#__){height:var(--rc-h,26px)!important;padding-top:1px!important;padding-bottom:1px!important;line-height:1!important;font-size:13px!important;vertical-align:middle!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table tfoot :is(span,div){min-height:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important}'
  +'.is-row-compact table tbody :is(input,select,textarea):not([type=checkbox]){height:calc(var(--rc-h,26px) - 4px)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}'
  +'.is-row-compact table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip],.final-grade){height:calc(var(--rc-h,26px) - 4px)!important;margin-top:0!important;margin-bottom:0!important;vertical-align:middle!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}'
  +'.is-row-compact table tbody .task-student-cell{min-height:0!important;height:auto!important}.is-row-compact table tbody .task-student-cell input{border-color:transparent!important;background:none!important}'
@@ -3159,7 +3168,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  document.head.append(st);
  const PANELS='.exam-combined-results,.test-detail-panel';
  function fit(panel){const tb=panel.querySelector('table tbody');if(!tb)return;const n=tb.rows.length||1,th=panel.querySelector('table thead'),hd=panel.querySelector('.section-title,.test-results-head'),pr=panel.querySelector('.exam-progress');
-  const fixed=(th?th.offsetHeight:0)+(hd?hd.offsetHeight:0)+(pr&&pr.offsetParent?pr.offsetHeight:0)+24;const h=Math.max(20,Math.min(40,Math.floor((innerHeight-fixed)/n)));panel.style.setProperty('--rc-h',h+'px')}
+  const tf=panel.querySelector('table tfoot'),fixed=(th?th.offsetHeight:0)+(tf?tf.offsetHeight:0)+(hd?hd.offsetHeight:0)+(pr&&pr.offsetParent?pr.offsetHeight:0)+24;const h=Math.max(20,Math.min(40,Math.floor((innerHeight-fixed)/n)));panel.style.setProperty('--rc-h',h+'px')}
  function apply(panel,v){panel.classList.toggle('is-row-compact',v);if(v)fit(panel);else panel.style.removeProperty('--rc-h')}
  function sync(){const v=on();for(const panel of document.querySelectorAll(PANELS)){const cv=panel.querySelector('label.compact-view-toggle');if(!cv)continue;let lab=panel.querySelector('label.row-compact-toggle');
    if(!lab){lab=document.createElement('label');lab.className='row-compact-toggle';const i=document.createElement('input');i.type='checkbox';i.setAttribute('role','switch');const s=document.createElement('span');s.textContent='Zeilen schmal';lab.append(i,s);
