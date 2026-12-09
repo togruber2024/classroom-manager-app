@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 09.12.2026 · Version 1.721
+Stand: 09.12.2026 · Version 1.722
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2001,3 +2001,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.719: Enter führt zur nächsten Aufgabe · Passiv-Trainer mit Geschlecht und Hinweis · kein Passiv intransitiver Verben
 1.720: Lektion kompakt (L17) · Training i-Deklination und Satzanschluss · Abgeben als Datei, AirDrop oder QR
 1.721: Einheitliche Symbole für Laden, Sichern und Teilen · Bearbeiten nur als Stift · Lektion kompakt mit Abgabe bei Bedarf
+1.722: Eine weitere Aktion direkt als Symbol-Knopf statt ⋯ · Nach Updates suchen fett
