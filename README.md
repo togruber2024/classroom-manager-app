@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 09.12.2026 · Version 1.731
+Stand: 09.12.2026 · Version 1.732
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2011,3 +2011,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.729: Aufgabenkarten über die ganze Breite · Zeilen schmal: Rand unten auch in Safari
 1.730: Zeilen schmal: kein Nachrutschen beim Wischen; + Aufgabe quadratisch; Klausuren-Übersicht 34 px
 1.731: Backup wiederherstellen: alter Stand überschreibt geladene Daten nicht mehr
+1.732: Gummiband wie macOS: schnell zurückfedern, Schwung-Ende federt sofort zurück

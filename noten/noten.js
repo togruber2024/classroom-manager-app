@@ -3871,7 +3871,7 @@ html.fs-view .fs-hide{display:none!important}
    Tabellen (Kompaktansicht) werden über einen Rand verschoben, weil Safari verschobene Tabellen mit festem Kopf nicht sauber zeichnet. */
 (function(){
  const fine=matchMedia('(hover:hover) and (pointer:fine)');
- const root=document.documentElement,MAX=90;
+ const root=document.documentElement;
  let el=null,off=0,raf=0,lastInput=0;
  const canScrollY=e=>e.scrollHeight-e.clientHeight>1&&/(auto|scroll)/.test(getComputedStyle(e).overflowY);
  function chain(start){const out=[];for(let e=start;e&&e!==document.body&&e!==root;e=e.parentElement){if(e.nodeType===1&&canScrollY(e))out.push(e)}return out}
@@ -3889,25 +3889,29 @@ html.fs-view .fs-hide{display:none!important}
    if(!pad){pad=document.createElement('div');pad.className='rb-pad';pad.setAttribute('aria-hidden','true');pad.style.cssText='margin:0;padding:0;border:0;flex:none;pointer-events:none';target.append(pad)}
    pad.style.height=(-y).toFixed(1)+'px';target.scrollTop=target.scrollHeight
   }else{target.querySelector(':scope>.rb-pad')?.remove();for(const c of kids)if(!c.classList.contains('rb-pad'))c.style.transform=y?'translateY('+y.toFixed(1)+'px)':''}}
- function tick(){
-  raf=0;if(!el)return;
-  /* Rückfederung: läuft immer, solange gezogen ist – nach dem letzten Impuls schneller */
-  const quiet=performance.now()-lastInput>60;
-  off*=quiet?0.80:0.93;
-  if(Math.abs(off)<0.4){off=0;paint(el,0);el=null;return}
+ /* 1.732: wie bei macOS – Dehnung nach Apples Gummiband-Formel, Rückfederung zeitbasiert (~0,35 s, unabhängig von 60/120 Hz).
+    Läuft nur noch der Trackpad-Schwung aus (immer kleinere Schritte), federt der Rand sofort zurück statt mitzulaufen. */
+ const D=120,C=0.55,band=r=>Math.sign(r)*(1-1/(Math.abs(r)*C/D+1))*D,unband=o=>{const a=Math.min(Math.abs(o),D-0.01);return Math.sign(o)*D/C*(1/(1-a/D)-1)};
+ let raw=0,lastT=0,lastAbs=0,falling=0,locked=false;
+ function tick(t){
+  raf=0;if(!el)return;const dt=Math.min(50,lastT?t-lastT:16);lastT=t;
+  const quiet=locked||performance.now()-lastInput>45;
+  if(quiet){off*=Math.exp(-dt/62);raw=unband(off)}
+  if(quiet&&Math.abs(off)<0.3){off=0;raw=0;paint(el,0);el=null;lastT=0;return}
   paint(el,off);raf=requestAnimationFrame(tick)}
  addEventListener('wheel',e=>{
   if(!fine.matches||root.classList.contains('ph-lite')||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;
   const list=chain(e.target);if(!list.length)return;
   const down=e.deltaY>0;
   if(list.some(x=>down?x.scrollTop<x.scrollHeight-x.clientHeight-1:x.scrollTop>0))return;
-  const target=list[0];
-  if(el&&el!==target){paint(el,0);off=0}
-  el=target;lastInput=performance.now();
-  /* Bremse: je weiter gezogen, desto weniger bewegt sich der Inhalt */
-  const k=1-Math.min(Math.abs(off)/MAX,1);
-  off=Math.max(-MAX,Math.min(MAX,off-e.deltaY*0.22*k*k));
-  if(!raf)raf=requestAnimationFrame(tick);
+  const target=list[0],now=performance.now(),a=Math.abs(e.deltaY);
+  if(el&&el!==target){paint(el,0);off=0;raw=0}
+  /* neue Geste (Pause oder Richtungswechsel) → wieder ziehen erlauben */
+  if(now-lastInput>120||(off&&Math.sign(-e.deltaY)!==Math.sign(off))){locked=false;falling=0;lastAbs=a}
+  el=target;lastInput=now;
+  if(!locked){falling=a<lastAbs?falling+1:0;lastAbs=a;if(falling>=4&&off)locked=true}
+  if(!locked){raw=raw-e.deltaY;off=band(raw)}
+  if(!raf){lastT=0;raf=requestAnimationFrame(tick)}
  },{passive:true});
 })();
 ;
