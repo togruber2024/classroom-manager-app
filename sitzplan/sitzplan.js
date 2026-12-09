@@ -2198,6 +2198,9 @@ const api={normalize,newModel,repairRosterDuplicates,ingest,solveSeating,seatNam
 ;
 
 /* ==== sitzplan/classroom-link.js ==== */
+/* 1.731: nach dem Einspielen eines Backups bis zum Neuladen nichts mehr speichern (alter Stand würde das Backup überschreiben) */
+(()=>{const nat=Storage.prototype.setItem,natRm=Storage.prototype.removeItem,hit=(o,k)=>o===window.localStorage&&window.classroomSeatsFrozen&&/^(sitzplan_|classroom-manager-linked-classes-)/.test(String(k));
+ Storage.prototype.setItem=function(k,v){if(hit(this,k))return;return nat.call(this,k,v)};Storage.prototype.removeItem=function(k){if(hit(this,k))return;return natRm.call(this,k)}})();
 const classroomLinkMapKey='classroom-manager-linked-classes-v1';
 function classroomReadLinks(){try{return JSON.parse(localStorage.getItem(classroomLinkMapKey)||'{}')}catch{return {}}}
 function classroomStoragePrefix(name){return 'sitzplan_'+name.replace(/\s+/g,'_')+'_'}
@@ -2341,8 +2344,8 @@ window.addEventListener('message',event=>{
  }else if(msg?.type==='classroom:backup-request'){
   datenSpeichern();const values={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key.startsWith('sitzplan_')||key.startsWith('classroom-manager-linked-classes-'))values[key]=localStorage.getItem(key)}parent.postMessage({type:'classroom:backup-result',id:msg.id,values},'*');
  }else if(msg?.type==='classroom:restore'){
-  const before={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key.startsWith('sitzplan_')||key.startsWith('classroom-manager-linked-classes-'))before[key]=localStorage.getItem(key)}
-  try{for(const key of Object.keys(before))localStorage.removeItem(key);for(const [key,value] of Object.entries(msg.values))localStorage.setItem(key,value);parent.postMessage({type:'classroom:restore-result',id:msg.id,ok:true},'*')}
+  window.classroomSeatsFrozen=false;const before={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key.startsWith('sitzplan_')||key.startsWith('classroom-manager-linked-classes-'))before[key]=localStorage.getItem(key)}
+  try{for(const key of Object.keys(before))localStorage.removeItem(key);for(const [key,value] of Object.entries(msg.values))localStorage.setItem(key,value);window.classroomSeatsFrozen=true;parent.postMessage({type:'classroom:restore-result',id:msg.id,ok:true},'*')}
   catch(error){for(const key of Object.keys(msg.values))localStorage.removeItem(key);for(const [key,value] of Object.entries(before))localStorage.setItem(key,value);parent.postMessage({type:'classroom:error',id:msg.id,ok:false,message:'Die Sitzplandaten konnten nicht geladen werden.'},'*')}
  }
 });
