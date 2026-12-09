@@ -103,11 +103,12 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const pick=a=>a[Math.random()*a.length|0];
 const clean=s=>s.replace(/[.,;:?!]/g,'');
 const beep=()=>{};/* keine Töne: im Klassenraum mit 30 iPads störend */
-const KEY='cm-uebungen-v1';window.cmStateKeys=[KEY,'cm-uebungen-who','cm-uebungen-first-v1'];/* 12.83 */const best=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
+/* 1.720: Übungs-Set je Lektion – ?set=17 (L17: i-Deklination, Satzanschluss), sonst L16 */let SET=(new URLSearchParams(location.search).get('set')||'').replace(/[^0-9]/g,'');try{const h=location.hash;if(!SET&&/^#k1\./.test(h)){let x=h.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const j=JSON.parse(new TextDecoder().decode(u));if(j.s)SET=String(j.s)}}catch{}if(SET!=='17')SET='16';const WHO='cm-uebungen-who'+(SET==='16'?'':'-'+SET);
+const KEY='cm-uebungen-v1';window.cmStateKeys=[KEY,'cm-uebungen-who','cm-uebungen-who-17','cm-uebungen-first-v1'];/* 12.83 */const best=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
 /* 11.45: Abgabe-QR – je Übung zählt das Ergebnis des ersten Durchgangs; die Klassenliste kommt mit dem Link (#k1.…) */
 const FKEY='cm-uebungen-first-v1';const firsts=()=>{try{return JSON.parse(localStorage.getItem(FKEY)||'{}')||{}}catch{return {}}};
-let AB=null;(()=>{const h=location.hash;if(!/^#k1\./.test(h))return;try{let x=h.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const j=JSON.parse(new TextDecoder().decode(u));localStorage.setItem('cm-uebungen-who',JSON.stringify(j))}catch{}})();
-setTimeout(()=>{let j=null;try{j=JSON.parse(localStorage.getItem('cm-uebungen-who')||'null')}catch{}if(!j||!j.u||!window.cmAbgabe)return;AB=cmAbgabe({u:j.u,title:'Latein-Übungen',cls:j.c,names:j.n,score:()=>{const f=firsts(),s={};for(const [k,v] of Object.entries(f))s[k]=v;return {s,x:{}}}})},0);
+let AB=null;(()=>{const h=location.hash;if(!/^#k1\./.test(h))return;try{let x=h.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const j=JSON.parse(new TextDecoder().decode(u));localStorage.setItem(WHO,JSON.stringify(j))}catch{}})();
+setTimeout(()=>{let j=null;try{j=JSON.parse(localStorage.getItem(WHO)||'null')}catch{}if(!j||!j.u||!window.cmAbgabe)return;AB=cmAbgabe({u:j.u,title:SET==='17'?'Latein-Übungen L17':'Latein-Übungen',cls:j.c,names:j.n,score:()=>{const f=firsts(),s={},ids=new Set(CUR().map(e=>e.id));for(const [k,v] of Object.entries(f))if(ids.has(k))s[k]=v;return {s,x:{}}}})},0);
 const saveBest=(id,pts,tot)=>{try{const b=best();if(!b[id]||pts/tot>b[id][0]/b[id][1])b[id]=[pts,tot];localStorage.setItem(KEY,JSON.stringify(b))}catch{}};
 /* ---------- Startseite ---------- */
 const EXS=[
@@ -118,11 +119,12 @@ const EXS=[
  {id:'p2',topic:'p',lv:2,ic:'+',t:'Formen-Baukasten',d:'PPP-Stamm, Endung und esse zusammensetzen',run:()=>runP2()},
  {id:'p3',topic:'p',lv:2,ic:'⏱',t:'Formenschlange',d:'60 Sekunden: so viele Formen wie möglich',run:()=>runP3()},
  {id:'p4',topic:'p',lv:3,ic:'¶',t:'KöNiGs-Regel im Satz',d:'Die passende Passivform in den Satz setzen',run:()=>runP4()}];
+const CUR=()=>SET==='17'?EX17:EXS;
 function home(){const b=best();const ex=e=>{const r=b[e.id];return '<button class="ex" data-ex="'+e.id+'"><span class="ic">'+e.ic+'</span><span><b>'+esc(e.t)+'</b><small>'+esc(e.d)+'</small></span><span class="lv" title="Stufe '+e.lv+'">'+[1,2,3].map(i=>'<i class="'+(i<=e.lv?'on':'')+'"></i>').join('')+'</span><span class="stars'+(r&&r[0]/r[1]>=.8?' done':'')+'">'+(r?r[0]+'/'+r[1]:'')+'</span></button>'};
- app.innerHTML='<h1>Latein-Übungen</h1><div class="muted">Wähle ein Thema und eine Übung. Die Punkte zeigen die Stufe: ● Grundlagen · ●● Training · ●●● Anwenden.</div><div class="topics">'
-  +'<div class="topic"><h2>Relativpronomen<small>quī, quae, quod – Bezugswort und Satzglied</small></h2>'+EXS.filter(e=>e.topic==='r').map(ex).join('')+'</div>'
-  +'<div class="topic"><h2>Perfekt und Plusquamperfekt Passiv<small>PPP + Form von esse – KöNiGs-Regel</small></h2>'+EXS.filter(e=>e.topic==='p').map(ex).join('')+'</div></div>';
- app.querySelectorAll('[data-ex]').forEach(x=>x.onclick=()=>EXS.find(e=>e.id===x.dataset.ex).run());scrollTo(0,0)}
+ const T17=SET==='17';app.innerHTML='<h1>Latein-Übungen'+(T17?' · L17':'')+'</h1><div class="muted">Wähle ein Thema und eine Übung. Die Punkte zeigen die Stufe: ● Grundlagen · ●● Training · ●●● Anwenden.</div><div class="topics">'
+  +(T17?'<div class="topic"><h2>Adjektive der i-Deklination<small>ācer, fortis, fēlīx – KNG-Regel</small></h2>'+EX17.filter(e=>e.topic==='i').map(ex).join('')+'</div><div class="topic"><h2>Relativer Satzanschluss<small>Pronomen nach dem Punkt → dieser, diese, dieses</small></h2>'+EX17.filter(e=>e.topic==='s').map(ex).join('')+'</div></div>':'<div class="topic"><h2>Relativpronomen<small>quī, quae, quod – Bezugswort und Satzglied</small></h2>'+EXS.filter(e=>e.topic==='r').map(ex).join('')+'</div>'
+  +'<div class="topic"><h2>Perfekt und Plusquamperfekt Passiv<small>PPP + Form von esse – KöNiGs-Regel</small></h2>'+EXS.filter(e=>e.topic==='p').map(ex).join('')+'</div></div>');
+ app.querySelectorAll('[data-ex]').forEach(x=>x.onclick=()=>CUR().find(e=>e.id===x.dataset.ex).run());scrollTo(0,0)}
 function frame(e,inner){app.innerHTML='<div class="top"><button class="back" data-home>‹ Übersicht</button><div class="sp"></div><b>'+esc(e.t)+'</b></div>'+inner;app.querySelector('[data-home]').onclick=home;scrollTo(0,0)}
 function result(e,pts,tot,again){saveBest(e.id,pts,tot);try{const f=firsts();if(!f[e.id]){f[e.id]=[pts,tot];localStorage.setItem(FKEY,JSON.stringify(f))}}catch{}AB?.update();const r=pts/tot;frame(e,'<div class="card res"><div class="big">'+pts+' / '+tot+'</div><p style="font-size:1.2rem">'+(r>=.9?'Hervorragend!':r>=.7?'Gut gemacht!':r>=.5?'Schon ordentlich – noch einmal üben?':'Noch einmal versuchen – es wird!')+'</p><div class="row" style="justify-content:center"><button class="sec" data-home2>Zur Übersicht</button><button class="pri" data-again>Noch einmal</button></div></div>');
  app.querySelector('[data-home2]').onclick=home;app.querySelector('[data-again]').onclick=again;beep(r>=.5)}
@@ -211,6 +213,116 @@ function runP4(){const e=EXS[6];series(e,shuffle(KONGS).slice(0,8),(k,c,done)=>{
  c.innerHTML='<p class="task">Setze die passende Form ein <span class="muted">('+esc(k.v)+', '+TN[k.t]+' Passiv)</span>.</p><div class="sent" style="line-height:1.8">'+esc(k.pre)+' <span class="gap" id="gp">?</span>'+esc(k.post)+'</div><div class="choices">'+opts.map(o=>'<button class="opt" data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><div class="hint">KöNiGs-Regel: Das PPP richtet sich in Kasus, Numerus und Genus nach dem Subjekt.</div>';
  c.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=b.dataset.o===right;b.classList.add(ok?'ok':'no');c.querySelector('[data-o="'+CSS.escape(right)+'"]').classList.add('ok');$('#gp').textContent=right;
   feedback(c,ok,esc(k.de),done)})})}
+/* ================= 1.720: L17 – Adjektive der i-Deklination · relativer Satzanschluss (eigene Übungssätze) ================= */
+/* Adjektive: Nom. m/f/n, Stamm, Bedeutung */
+const ADJ=[['ācer','ācris','ācre','ācr','scharf, heftig'],['celer','celeris','celere','celer','schnell'],['fortis','fortis','forte','fort','tapfer'],['omnis','omnis','omne','omn','jeder; alle'],['gravis','gravis','grave','grav','schwer'],['brevis','brevis','breve','brev','kurz'],['nōbilis','nōbilis','nōbile','nōbil','berühmt'],['fēlīx','fēlīx','fēlīx','fēlīc','glücklich'],['ingēns','ingēns','ingēns','ingent','gewaltig'],['potēns','potēns','potēns','potent','mächtig']];
+const AD=n=>ADJ.find(a=>a[0]===n);
+const adjF=(a,k,n,g)=>{const gi=GEN.indexOf(g),st=a[3];if(!n){if(k===0)return a[gi];if(k===3)return g==='n'?a[2]:st+'em';if(k===1)return st+'is';return st+'ī'}if(k===0||k===3)return st+(g==='n'?'ia':'ēs');if(k===1)return st+'ium';return st+'ibus'};
+const grund=a=>a[0]===a[1]?a[0]+', Gen. '+a[3]+'is':a[0]+', '+a[1]+', '+a[2];
+/* Nomen: Nom. Sg., Stamm, Deklination (a, o, 3), Genus, passende Adjektive, Bedeutung */
+const NOM=[['puella','puell','a','f',['fēlīx','nōbilis','fortis','celer'],'Mädchen'],['via','vi','a','f',['brevis','gravis'],'Weg'],['amīcus','amīc','o','m',['fēlīx','fortis','nōbilis','potēns'],'Freund'],['servus','serv','o','m',['fortis','celer','fēlīx'],'Sklave'],['templum','templ','o','n',['nōbilis','ingēns'],'Tempel'],['dōnum','dōn','o','n',['ingēns','gravis'],'Geschenk'],['mīles','mīlit','3','m',['fortis','ācer','celer','fēlīx'],'Soldat'],['dux','duc','3','m',['fortis','ācer','potēns','nōbilis','fēlīx'],'Anführer'],['māter','mātr','3','f',['fēlīx','nōbilis'],'Mutter'],['rēx','rēg','3','m',['potēns','nōbilis','ācer'],'König'],['iter','itiner','3','n',['brevis','gravis'],'Weg'],['corpus','corpor','3','n',['ingēns','fortis','celer'],'Körper'],['labor','labōr','3','m',['gravis','ingēns','brevis'],'Arbeit'],['uxor','uxōr','3','f',['fēlīx','nōbilis'],'Ehefrau']];
+const NEND={a:[['a','ae','ae','am','ā'],['ae','ārum','īs','ās','īs']],o:[['us','ī','ō','um','ō'],['ī','ōrum','īs','ōs','īs']],on:[['um','ī','ō','um','ō'],['a','ōrum','īs','a','īs']],3:[[null,'is','ī','em','e'],['ēs','um','ibus','ēs','ibus']],'3n':[[null,'is','ī',null,'e'],['a','um','ibus','a','ibus']]};
+const nounF=(N,k,n)=>{const t=N[2]==='o'&&N[3]==='n'?'on':N[2]==='3'&&N[3]==='n'?'3n':N[2],e=NEND[t][n][k];return e==null?N[0]:N[1]+e};
+const readings=(N,f)=>{const r=[];for(let n=0;n<2;n++)for(let k=0;k<5;k++)if(nounF(N,k,n)===f)r.push([k,n]);return r};
+const fits=(N,nf,af)=>readings(N,nf).some(([k,n])=>ADJ.some(a=>adjF(a,k,n,N[3])===af));
+const kngTxt=(k,n,g)=>KAS[k]+' '+NUM[n]+' '+g;
+const randPair=()=>{const N=pick(NOM),a=AD(pick(N[4])),k=Math.random()*5|0,n=Math.random()*2|0;return {N,a,k,n,nf:nounF(N,k,n),af:adjF(a,k,n,N[3])}};
+/* Sätze mit Lücke: vor, Adjektiv (Grundform), Kasus, Numerus, Genus, nach, Übersetzung */
+const ISENT=[
+ ['Hannibal cum mīlitibus','fortis',4,1,'m','Alpēs trānsiit.','Hannibal überquerte mit tapferen Soldaten die Alpen.'],
+ ['Rōmānī ducem','ācer',3,0,'m','timēbant.','Die Römer fürchteten den energischen Anführer.'],
+ ['Puella','fēlīx',0,0,'f','in forō rīdet.','Das glückliche Mädchen lacht auf dem Forum.'],
+ ['Mīlitēs iter','gravis',3,0,'n','facere nōn poterant.','Die Soldaten konnten den beschwerlichen Marsch nicht machen.'],
+ ['Templa','nōbilis',0,1,'n','in urbe stant.','Berühmte Tempel stehen in der Stadt.'],
+ ['Cōnsul verba','brevis',3,1,'n','dīxit.','Der Konsul sprach kurze Worte.'],
+ ['Rēx','omnis',3,1,'m','servōs vocāvit.','Der König rief alle Sklaven.'],
+ ['Nautae nāvem','celer',3,0,'f','cōnspexērunt.','Die Seeleute erblickten ein schnelles Schiff.'],
+ ['Fāma rēgis','potēns',1,0,'m','per terrās volāvit.','Der Ruf des mächtigen Königs flog durch die Länder.'],
+ ['Senātōrēs cum ducibus','fēlīx',4,1,'m','cōnsilium cēpērunt.','Die Senatoren fassten mit den erfolgreichen Anführern einen Plan.'],
+ ['Servī dōna','ingēns',3,1,'n','portābant.','Die Sklaven trugen gewaltige Geschenke.'],
+ ['Corpus mīlitis','fortis',1,0,'m','vulnerātum est.','Der Körper des tapferen Soldaten ist verwundet worden.']];
+/* Relativer Satzanschluss: Wörter; rel = Pronomen; ref = Bezugswort; dem = Übersetzung des Pronomens; d2 = zweiter Satz deutsch; nb = falsch als Nebensatz */
+const SA=[
+ {w:['Hannibal','Alpēs','vīdit.','Quās','cum','elephantīs','trānsiit.'],rel:3,ref:1,why:'Quās: Akk. Pl. f. → Alpēs',de:'Hannibal sah die Alpen.',dem:'Diese',d2:'Diese überquerte er mit den Elefanten.',nb:'Die er mit den Elefanten überquerte.'},
+ {w:['Mīlitēs','nivem','vīdērunt.','Quae','eōs','terruit.'],rel:3,ref:1,why:'Quae: Nom. Sg. f. → nivem',de:'Die Soldaten sahen den Schnee.',dem:'Dieser',d2:'Dieser erschreckte sie.',nb:'Der sie erschreckte.'},
+ {w:['Dux','mīlitēs','convocāvit.','Quibus','dīxit:','„Nōlīte','timēre!“'],rel:3,ref:1,why:'Quibus: Dat. Pl. → mīlitēs',de:'Der Anführer rief die Soldaten zusammen.',dem:'Diesen',d2:'Diesen sagte er: „Fürchtet euch nicht!“',nb:'Denen er sagte: „Fürchtet euch nicht!“'},
+ {w:['Rōmānī','Hannibalem','timēbant.','Cuius','exercitus','ingēns','erat.'],rel:3,ref:1,why:'Cuius: Gen. Sg. → Hannibalem',de:'Die Römer fürchteten Hannibal.',dem:'Dessen',d2:'Dessen Heer war gewaltig.',nb:'Dessen Heer gewaltig war.'},
+ {w:['Iter','longum','erat.','Quod','mīlitēs','tamen','superāvērunt.'],rel:3,ref:0,why:'Quod: Akk. Sg. n. → Iter',de:'Der Weg war lang.',dem:'Diesen',d2:'Diesen überwanden die Soldaten trotzdem.',nb:'Den die Soldaten trotzdem überwanden.'},
+ {w:['Mārcus','epistulam','scrīpsit.','Quam','māter','statim','lēgit.'],rel:3,ref:1,why:'Quam: Akk. Sg. f. → epistulam',de:'Marcus schrieb einen Brief.',dem:'Diesen',d2:'Diesen las die Mutter sofort.',nb:'Den die Mutter sofort las.'},
+ {w:['In','forō','senātōrēs','stābant.','Quōs','cīvēs','salūtāvērunt.'],rel:4,ref:2,why:'Quōs: Akk. Pl. m. → senātōrēs',de:'Auf dem Forum standen Senatoren.',dem:'Diese',d2:'Diese begrüßten die Bürger.',nb:'Die die Bürger begrüßten.'},
+ {w:['Iūlia','amīcum','exspectābat.','Quī','autem','nōn','vēnit.'],rel:3,ref:1,why:'Quī: Nom. Sg. m. → amīcum',de:'Julia wartete auf den Freund.',dem:'Dieser',d2:'Dieser aber kam nicht.',nb:'Der aber nicht kam.'},
+ {w:['Rōmānī','urbem','oppugnāvērunt.','Cuius','incolae','fūgērunt.'],rel:3,ref:1,why:'Cuius: Gen. Sg. → urbem',de:'Die Römer griffen die Stadt an.',dem:'Deren',d2:'Deren Einwohner flohen.',nb:'Welche Einwohner flohen?'},
+ {w:['Servī','dōna','portābant.','Quae','dominus','laetus','accēpit.'],rel:3,ref:1,why:'Quae: Akk. Pl. n. → dōna',de:'Die Sklaven trugen Geschenke.',dem:'Diese',d2:'Diese nahm der Herr froh an.',nb:'Die der Herr froh annahm.'}];
+const DEMS=['Dieser','Diese','Dieses','Diesen','Diesem','Dessen','Deren'];
+const EX17=[
+ {id:'i1',topic:'i',lv:1,ic:'KNG',t:'Formen-Regler',d:'Kasus, Numerus, Genus einstellen, bis die Adjektivform passt',run:()=>runI1()},
+ {id:'i2',topic:'i',lv:2,ic:'⇄',t:'KNG-Paare finden',d:'Nomen und passende Adjektivform verbinden',run:()=>runI2()},
+ {id:'i3',topic:'i',lv:2,ic:'⏱',t:'Passt das? (60 s)',d:'So viele Paare wie möglich prüfen: KNG-gleich oder nicht?',run:()=>runI3()},
+ {id:'i4',topic:'i',lv:3,ic:'¶',t:'Adjektiv im Satz',d:'Die passende Form in den Satz setzen',run:()=>runI4()},
+ {id:'s1',topic:'s',lv:1,ic:'?',t:'Relativsatz oder Satzanschluss?',d:'Am Satz erkennen, was vorliegt',run:()=>runS1()},
+ {id:'s2',topic:'s',lv:2,ic:'↗',t:'Bezug ziehen',d:'Vom Pronomen eine Linie zum Bezugswort im Satz davor ziehen',run:()=>runS2()},
+ {id:'s3',topic:'s',lv:3,ic:'¶',t:'Übersetzung bauen',d:'Demonstrativpronomen wählen, dann den Hauptsatz',run:()=>runS3()}];
+const E=id=>EX17.find(e=>e.id===id);
+/* I1 Formen-Regler */
+function runI1(){const e=E('i1');const items=Array.from({length:10},()=>{const a=pick(ADJ),k=Math.random()*5|0,n=Math.random()*2|0,g=pick(GEN);return {a,f:adjF(a,k,n,g)}});
+ series(e,items,(q,c,done)=>{let k=0,n=0,g=0,checked=false;
+  c.innerHTML='<p class="task">Stelle die Regler so ein, dass die Form <span class="big">'+esc(q.f)+'</span> entsteht <span class="muted">('+esc(grund(q.a))+')</span>.</p><div class="hint">Manche Formen passen zu mehreren Einstellungen – jede passende zählt.</div><div class="cols" style="margin-top:12px">'
+   +'<div class="col"><h3>Kasus</h3>'+KAS.map((x,i)=>'<button class="opt" data-k="'+i+'">'+x+'</button>').join('')+'</div>'
+   +'<div class="col"><h3>Numerus</h3>'+NUM.map((x,i)=>'<button class="opt" data-n="'+i+'">'+x+'</button>').join('')+'</div>'
+   +'<div class="col"><h3>Genus</h3>'+GEN.map((x,i)=>'<button class="opt" data-g="'+i+'">'+x+'</button>').join('')+'</div></div>'
+   +'<div class="live" id="lv"></div><div class="row"><div class="sp"></div><button class="pri" data-chk>Prüfen</button></div>';
+  const upd=()=>{c.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));c.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));c.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));$('#lv').innerHTML='<span class="muted" style="font-size:1rem;font-weight:500">ergibt</span> '+esc(adjF(q.a,k,n,GEN[g]))};
+  for(const [a,set] of [['k',v=>k=v],['n',v=>n=v],['g',v=>g=v]])c.querySelectorAll('[data-'+a+']').forEach(b=>b.onclick=()=>{if(!checked){set(+b.dataset[a]);upd()}});upd();
+  c.querySelector('[data-chk]').onclick=ev=>{if(checked)return;checked=true;ev.target.remove();const ok=adjF(q.a,k,n,GEN[g])===q.f;const all=[];for(let nn=0;nn<2;nn++)for(let kk=0;kk<5;kk++){const gs=GEN.filter(gg=>adjF(q.a,kk,nn,gg)===q.f);if(gs.length)all.push(KAS[kk]+' '+NUM[nn]+' '+gs.join('/'))}
+   feedback(c,ok,esc(q.f)+' kann sein: '+esc(all.join(' · ')),done)}})}
+/* I2 KNG-Paare finden: 5 Nomen, 5 Adjektivformen – jede Adjektivform passt nur zu genau einem Nomen */
+function pairSet(){for(let t=0;t<400;t++){const P=[];const used=new Set();while(P.length<5){const p=randPair();if(used.has(p.nf)||used.has(p.af))continue;used.add(p.nf);used.add(p.af);P.push(p)}
+  if(P.every((p,i)=>P.every((q,j)=>(i===j)===fits(p.N,p.nf,q.af))))return P}return null}
+function runI2(){const e=E('i2');const rounds=[0,1,2,3].map(()=>pairSet()).filter(Boolean);
+ series(e,rounds,(P,c,done)=>{P=P.map(p=>({...p}));const right=shuffle(P.map((_,i)=>i));let sel=null,got=0;const tried={};
+  const draw=()=>{c.innerHTML='<p class="task">Verbinde jedes Nomen mit der Adjektivform, die in <b>Kasus, Numerus und Genus</b> passt. Tippe links, dann rechts.</p><div class="cols" style="grid-template-columns:1fr 1fr">'
+   +'<div class="col"><h3>Nomen</h3>'+P.map((p,i)=>'<button class="opt'+(p.done?' ok':sel===i?' on':'')+'" data-l="'+i+'" '+(p.done?'disabled':'')+'>'+esc(p.nf)+(p.done?' <small>· '+esc(kngTxt(p.k,p.n,p.N[3]))+'</small>':'')+'</button>').join('')+'</div>'
+   +'<div class="col"><h3>Adjektivform</h3>'+right.map(i=>'<button class="opt'+(P[i].done?' ok':'')+'" data-r="'+i+'" '+(P[i].done?'disabled':'')+'>'+esc(P[i].af)+'</button>').join('')+'</div></div><div class="hint">Beim ersten Versuch richtig: '+got+' von '+P.length+' Paaren.</div>';
+   c.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{sel=+b.dataset.l;draw()});
+   c.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(sel==null)return;const j=+b.dataset.r;if(j!==sel){tried[sel]=1;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),600);return}
+    if(!tried[sel])got++;P[sel].done=true;sel=null;draw();if(P.every(p=>p.done)){c.querySelectorAll('[data-l],[data-r]').forEach(x=>x.disabled=true);feedback(c,got>=P.length-1,got+' von '+P.length+' Paaren beim ersten Versuch. KNG-gleich heißt nicht endungsgleich: mīlit-um fort-ium.',done)}})};draw()},{noRepeat:true})}
+/* I3 Passt das? 60 Sekunden */
+function runI3(){const e=E('i3');let left=60,pts=0,tries=0,timer=0;
+ frame(e,'<div class="card"><div class="row" style="margin-top:0"><b>Zeit: <span class="timer" id="tm">60</span> s</b><div class="sp"></div><b>Richtig: <span id="pt">0</span></b></div><div id="q" style="margin-top:14px"></div></div>');
+ const ask=()=>{const p=randPair();let af=p.af;if(Math.random()<.5){const k2=Math.random()*5|0,n2=Math.random()*2|0,g2=pick(GEN);af=adjF(p.a,k2,n2,g2)}const ok=fits(p.N,p.nf,af);
+  $('#q').innerHTML='<p class="task" style="text-align:center"><span class="big">'+esc(p.nf)+' '+esc(af)+'</span></p><div class="choices"><button class="opt" data-o="1">✓ passt (KNG-gleich)</button><button class="opt" data-o="0">✗ passt nicht</button></div><div class="hint" id="ex"></div>';
+  $('#q').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(left<=0||b.closest('#q').dataset.lock)return;b.closest('#q').dataset.lock=1;tries++;const r=(b.dataset.o==='1')===ok;b.classList.add(r?'ok':'no');if(r)pts++;else $('#ex').textContent=p.nf+' = '+readings(p.N,p.nf).map(([k,n])=>kngTxt(k,n,p.N[3])).join(' oder ')+' · '+af+(ok?' passt dazu.':' passt nicht.');$('#pt').textContent=pts;setTimeout(()=>{if(left>0){delete $('#q').dataset.lock;ask()}},r?350:1600)})};
+ ask();timer=setInterval(()=>{left--;const t=$('#tm');if(!t){clearInterval(timer);return}t.textContent=left;if(left<=0){clearInterval(timer);result(e,pts,Math.max(pts,tries)||1,()=>runI3())}},1000)}
+/* I4 Adjektiv im Satz */
+function runI4(){const e=E('i4');series(e,shuffle(ISENT).slice(0,8),(s,c,done)=>{const a=AD(s[1]),right=adjF(a,s[2],s[3],s[4]);let fin=false;
+ const alt=new Set();for(let n=0;n<2;n++)for(let k=0;k<5;k++)for(const g of GEN)alt.add(adjF(a,k,n,g));alt.delete(right);const opts=shuffle([right,...shuffle([...alt]).slice(0,3)]);
+ c.innerHTML='<p class="task">Setze die passende Form von <b>'+esc(grund(a))+'</b> ein.</p><div class="sent" style="line-height:1.8">'+esc(s[0])+' <span class="gap" id="gp">?</span> '+esc(s[5])+'</div><div class="choices">'+opts.map(o=>'<button class="opt" data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><div class="hint">Das Adjektiv richtet sich in Kasus, Numerus und Genus nach seinem Nomen.</div>';
+ c.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=b.dataset.o===right;b.classList.add(ok?'ok':'no');c.querySelector('[data-o="'+CSS.escape(right)+'"]').classList.add('ok');$('#gp').textContent=right;
+  feedback(c,ok,esc(right)+' = '+esc(kngTxt(s[2],s[3],s[4]))+'<br><span class="muted" style="font-weight:500">'+esc(s[6])+'</span>',done)})})}
+/* S1 Relativsatz oder Satzanschluss? */
+function runS1(){const e=E('s1');const items=shuffle([...shuffle(SA).slice(0,5).map(s=>({s,sa:1})),...shuffle(SENT).slice(0,5).map(s=>({s,sa:0}))]);
+ series(e,items,(q,c,done)=>{let fin=false;
+  c.innerHTML='<p class="task">Was leitet das markierte Pronomen ein?</p>'+sentenceHtml(q.s,'s1')+'<div class="choices"><button class="opt" data-o="0">Relativsatz<br><small class="muted">nach Komma, mitten im Satz</small></button><button class="opt" data-o="1">relativer Satzanschluss<br><small class="muted">am Satzanfang nach einem Punkt</small></button></div>';
+  c.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=+b.dataset.o===q.sa;b.classList.add(ok?'ok':'no');c.querySelector('[data-o="'+q.sa+'"]').classList.add('ok');
+   feedback(c,ok,(q.sa?'Pronomen nach einem Punkt → Satzanschluss: übersetze mit „dieser, diese, dieses“.<br><span class="muted" style="font-weight:500">'+esc(q.s.de+' '+q.s.d2)+'</span>':'Pronomen nach Komma → Relativsatz.<br><span class="muted" style="font-weight:500">'+esc(q.s.de)+'</span>'),done)})})}
+/* S2 Bezug ziehen (wie R2, mit zwei Sätzen) */
+function runS2(){const e=E('s2');series(e,shuffle(SA).slice(0,8),(s,c,done)=>{let fin=false;const ri=s.rel;
+ c.innerHTML='<p class="task">Ziehe vom <b style="color:#8a4b00">Pronomen am Satzanfang</b> eine Linie zu seinem Bezugswort im Satz davor – oder tippe das Bezugswort an.</p>'+sentenceHtml(s,'r2')+'<div class="hint">Das Pronomen stimmt in Numerus und Genus mit dem Bezugswort überein.</div>';
+ const relEl=c.querySelector('.w.rel[data-i="'+ri+'"]')||c.querySelector('.w.rel');
+ const choose=wEl=>{if(fin||!wEl||wEl.classList.contains('rel'))return;fin=true;const i=+wEl.dataset.i,ok=i===s.ref;wEl.classList.add(ok?'ok':'no');if(!ok)c.querySelector('.w[data-i="'+s.ref+'"]').classList.add('ok');
+  if(!ok)drawLine(relEl,wEl,'#c2410c',true);drawLine(relEl,c.querySelector('.w[data-i="'+s.ref+'"]'),'#1f8a4c',false,!ok);feedback(c,ok,'Bezugswort: <b>'+esc(clean(s.w[s.ref]))+'</b> – '+esc(s.why)+'<br><span class="muted" style="font-weight:500">'+esc(s.de+' '+s.d2)+'</span>',done)};
+ c.querySelectorAll('.w.tap').forEach(w=>w.onclick=()=>choose(w));
+ let drag=false;relEl.addEventListener('pointerdown',ev=>{if(fin)return;drag=true;relEl.setPointerCapture(ev.pointerId);ev.preventDefault()});
+ relEl.addEventListener('pointermove',ev=>{if(!drag)return;drawLine(relEl,{x:ev.clientX,y:ev.clientY},'#2f5f9b',true);const el=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.w.tap');c.querySelectorAll('.w.mark').forEach(x=>x.classList.remove('mark'));el?.classList.add('mark')});
+ relEl.addEventListener('pointerup',ev=>{if(!drag)return;drag=false;c.querySelectorAll('.w.mark').forEach(x=>x.classList.remove('mark'));const el=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.w.tap');if(el)choose(el);else $('#ln').innerHTML=''})})}
+/* S3 Übersetzung bauen: 1. Demonstrativpronomen, 2. Hauptsatz statt Nebensatz */
+function runS3(){const e=E('s3');series(e,shuffle(SA).slice(0,8),(s,c,done)=>{let st=0,okD=false;const dems=shuffle([s.dem,...shuffle(DEMS.filter(x=>x!==s.dem)).slice(0,3)]),tr=shuffle([s.d2,s.nb]);
+ c.innerHTML='<p class="task">Übersetze den zweiten Satz.</p>'+sentenceHtml(s,'s3')+'<p class="muted" style="margin:4px 0 0">'+esc(s.de)+' …</p>'
+  +'<div class="grp"><h3>1 · Wie übersetzt du '+esc(s.w[s.rel])+'?</h3><div class="tiles">'+dems.map(d=>'<button class="tile" data-d="'+esc(d)+'">'+esc(d)+'</button>').join('')+'</div></div>'
+  +'<div class="grp" id="g2" style="opacity:.4"><h3>2 · Welche Übersetzung ist richtig?</h3><div class="choices" style="grid-template-columns:1fr">'+tr.map(t=>'<button class="opt" data-t="'+esc(t)+'" disabled>'+esc(t)+'</button>').join('')+'</div></div>';
+ c.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(st)return;st=1;okD=b.dataset.d===s.dem;b.className='tile '+(okD?'ok':'no');if(!okD)c.querySelector('[data-d="'+CSS.escape(s.dem)+'"]').className='tile ok';$('#g2').style.opacity=1;c.querySelectorAll('[data-t]').forEach(x=>x.disabled=false)});
+ c.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(st!==1)return;st=2;const okT=b.dataset.t===s.d2;b.classList.add(okT?'ok':'no');c.querySelector('[data-t="'+CSS.escape(s.d2)+'"]').classList.add('ok');
+  feedback(c,okD&&okT,esc(s.w[s.rel])+' bezieht sich auf <b>'+esc(clean(s.w[s.ref]))+'</b> ('+esc((s.why.split(':')[1]||'').trim())+') → „'+esc(s.dem)+'“. Der Satz bleibt ein Hauptsatz: Verb an zweiter Stelle.',done)})})}
 addEventListener('resize',()=>{const l=$('#ln');if(l&&l.innerHTML)l.innerHTML=''});
 home();
 </script><script>if('serviceWorker' in navigator&&location.protocol!=='file:'&&!/[?&]vorschau=1/.test(location.search))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body></html>

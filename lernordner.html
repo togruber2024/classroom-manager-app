@@ -81,7 +81,7 @@ const isDone=e=>!!(e.done||pcOf(e)>=100);const fOf=e=>isDone(e)?DONE:(e.fd!=null
 const RING=(a,n)=>{const r=8,c=2*Math.PI*r,f=n?a/n:0;return '<svg class="rg" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="'+r+'" fill="none" stroke="#e1e7f0" stroke-width="3"/><circle cx="11" cy="11" r="'+r+'" fill="none" stroke="'+(f>=1?'var(--ok)':'var(--blue)')+'" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+(c*f).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 11 11)"/></svg>'};
 const fName=k=>k===DONE?'Erledigt':(lg(NK,{})[k]||(/^L\d+[a-z]?$/.test(k)?'Lektion '+k.slice(1):k));
 /* 12.17: kompakte Zeilen – Latein mit den Abschnitts-Nummern aus dem Unterricht (1 Vorbereitung … 6 Ponticulus), sonst Linien-Symbole */
-const SECN={1:'Vorbereitung',2:'Sachinfo',3:'Lektionstext',4:'Grammatik',5:'Übungen',6:'Ponticulus',7:'Lateinarbeit'};
+const SECN={1:'Vorbereitung',2:'Sachinfo',3:'Lektionstext',4:'Grammatik',5:'Übungen',6:'Ponticulus',7:'Lateinarbeit',9:'Lektion kompakt'};
 const secOf=e=>{if(subjOf(e)!=='latein')return 0;if(+e.sec)return +e.sec;const t=String(e.title||'');
  if(e.kind==='Übersetzungs-Trainer')return 3;if(e.kind==='Übungen')return 4;if(e.kind==='Vokabeln üben'||e.kind==='Vokabeltest')return /^Grammatik/.test(t)?4:1;
  if(e.kind==='Lernpaket')return /Ponticulus/i.test(t)?6:/Übung|\bÜ\s?\d/.test(t)?5:2;return 0};
@@ -250,4 +250,4 @@ $('#scan').onclick=scan;addEventListener('storage',draw);addEventListener('pages
 window.cmLernordner={local,draw};
 })();
 </script>
-<script src="lo-update.js?v=1719"></script><script>if('serviceWorker' in navigator&&location.protocol!=='file:'&&!/[?&]vorschau=1/.test(location.search))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body></html>
+<script src="lo-update.js?v=1720"></script><script>if('serviceWorker' in navigator&&location.protocol!=='file:'&&!/[?&]vorschau=1/.test(location.search))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body></html>

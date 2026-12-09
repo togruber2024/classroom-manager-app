@@ -1,5 +1,5 @@
 /* 11.45: Abgabe-QR für Üben, Übungen und Übersetzungs-Trainer – wie bei den Lerneinheiten:
-   Name aus der Klassenliste wählen (kommt mit dem Link der Lehrkraft), oben rechts „Abgabe-QR“ zeigen, die Lehrkraft scannt.
+   Name aus der Klassenliste wählen (kommt mit dem Link der Lehrkraft), oben rechts „Abgeben“: Datei, AirDrop oder QR-Code.
    Im QR stehen Punkte je Teil (CMLE1); seit 11.73 beim Übersetzungs-Trainer auch die Übersetzungen (dann ggf. mehrere Codes, CMLE2). In der Lehrkraft-Vorschau (?vorschau=1) gibt es keinen Abgabe-QR.
    window.cmAbgabe({u,title,cls,names,score:()=>({s:{…},x:{}})}) → {update()} */
 /* 11.81: gemeinsame Prüfung deutscher Vokabel-Bedeutungen (Üben, Übersetzungs-Trainer): Klammern, Artikel und „etw./jdn.“ zählen nicht, ein Tippfehler bei längeren Wörtern ist erlaubt */
@@ -23,18 +23,18 @@ window.cmAbgabeHash=async d=>{const {h,...r}=d||{};const txt='cm-abgabe-v1|'+JSO
   S.dv??=Math.random().toString(36).slice(2,10);
   const roster=Array.isArray(o.names)&&o.names.length?o.names.map(String):null;
   if(roster&&(S.cls!==(o.cls||'')||(S.me&&!roster.includes(S.me))))S.me=null;S.cls=o.cls||S.cls||'';save();
-  const btn=document.createElement('button');btn.type='button';btn.id='cmab';btn.setAttribute('aria-label','Abgabe-QR zeigen');document.body.append(btn);
+  const btn=document.createElement('button');btn.type='button';btn.id='cmab';btn.setAttribute('aria-label','Abgeben');document.body.append(btn);
   const sc=()=>{try{return o.score()||{s:{}}}catch{return {s:{}}}};
   const prog=()=>{const s=sc().s||{};let p=0,t=0;for(const v of Object.values(s))if(Array.isArray(v)){p+=v[0];t+=v[1]}return t?p+'/'+t:'–'};
-  function update(){try{window.cmLoNote?.({title:o.title||document.title,p:prog(),...(sc().d?{done:1}:{}),me:S.me||'',cls:S.cls||''})}catch{}btn.innerHTML=S.me?'<span><b>'+esc(S.me)+'</b><small>Abgabe-QR · '+prog()+'</small></span><svg viewBox="0 0 24 24" fill="#243247" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3zM16 16h2v2h-2z"/></svg>':'<span><b>Abgabe-QR</b><small>Name wählen</small></span>'}
+  function update(){try{window.cmLoNote?.({title:o.title||document.title,p:prog(),...(sc().d?{done:1}:{}),me:S.me||'',cls:S.cls||''})}catch{}/* 1.720: „Abgeben“ statt „Abgabe-QR“ – QR ist nur noch eine von mehreren Möglichkeiten */btn.innerHTML=S.me?'<span><b>'+esc(S.me)+'</b><small>Abgeben · '+prog()+'</small></span><svg viewBox="0 0 24 24" fill="none" stroke="#2f5f9b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>':'<span><b>Abgeben</b><small>Name wählen</small></span>'}
   function payload(){const r=sc();return 'CMLE1:'+JSON.stringify({u:o.u,v:2,c:S.cls||'',n:S.me,dv:S.dv,ts:Date.now(),t0:T0,b:0,s:r.s||{},x:r.x||{}})}
-  function who(cb){const ov=document.createElement('div');ov.className='cmab-o';let pick=S.me;
+  function who(cb,quiet){const ov=document.createElement('div');ov.className='cmab-o';let pick=S.me;
    const draw=()=>{ov.innerHTML='<div style="font-size:1.4rem;font-weight:800">'+esc(o.title||'Abgabe')+(S.cls?' · '+esc(S.cls):'')+'</div>'
-    +(roster?'<div>Tippe auf deinen Namen. Er steht später groß über deinem Abgabe-QR.</div><div class="cmab-names">'+roster.map(n=>'<button type="button" class="'+(n===pick?'on':'')+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>'
+    +(roster?'<div>Tippe auf deinen Namen. Er steht später auf deiner Abgabe.</div><div class="cmab-names">'+roster.map(n=>'<button type="button" class="'+(n===pick?'on':'')+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>'
      :'<div>Trage deinen Namen ein (Vor- und Nachname):</div><input id="cmabIn" value="'+esc(pick||'')+'" placeholder="Vorname Nachname">')
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button type="button" data-x>Abbrechen</button><button type="button" class="p" data-ok>'+(pick?'Das bin ich: '+esc(pick):'Speichern')+'</button></div>';
     ov.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{pick=b.dataset.n;draw()});const inp=ov.querySelector('#cmabIn');if(inp)inp.oninput=()=>{pick=inp.value.trim();ov.querySelector('[data-ok]').textContent=pick?'Das bin ich: '+pick:'Speichern'};
-    ov.querySelector('[data-x]').onclick=()=>ov.remove();ov.querySelector('[data-ok]').onclick=()=>{if(!pick||pick.length<2)return;/* 12.24: Name wird einmal bestätigt und ist danach fest */if(!confirm('Bist du wirklich „'+pick+'“?\n\nDein Name kann danach nicht mehr geändert werden.'))return;S.me=pick;S.lk=1;save();ov.remove();update();showQr(cb)}};
+    ov.querySelector('[data-x]').onclick=()=>ov.remove();ov.querySelector('[data-ok]').onclick=()=>{if(!pick||pick.length<2)return;/* 12.24: Name wird einmal bestätigt und ist danach fest */if(!confirm('Bist du wirklich „'+pick+'“?\n\nDein Name kann danach nicht mehr geändert werden.'))return;S.me=pick;S.lk=1;save();ov.remove();update();if(!quiet)choose(cb)}};
    draw();document.body.append(ov)}
   /* 11.73: lange Abgaben (z. B. Übersetzungen) gehen komprimiert auf mehrere QR-Codes (CMLE2/id/k/n/…), die Lehrkraft scannt sie nacheinander */
   /* 11.90: mit o.restore (z. B. Übersetzungs-Trainer) geht der vollständige Arbeitsstand mit – die Lehrkraft kann ihn später als Wiederherstellen-QR zurückgeben */
@@ -56,7 +56,16 @@ window.cmAbgabeHash=async d=>{const {h,...r}=d||{};const txt='cm-abgabe-v1|'+JSO
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});btn.textContent='✓ gesichert'}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nm;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);btn.textContent='✓ geladen'}}
    catch(e){if(e&&e.name==='AbortError')return false;alert('Die Abgabe-Datei konnte nicht erstellt werden: '+(e&&e.message||e));return false}setTimeout(()=>{if(btn.isConnected)btn.textContent=old},2500);return true}
+  /* 1.720: Abgeben – Datei sichern (z. B. IServ), per AirDrop/Teilen senden oder QR-Code zeigen */
+  function choose(cb){if(typeof cb!=='function')cb=null;if(!S.me){who(cb);return}const SH=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[new File(['x'],'x.txt',{type:'text/plain'})]})}catch{return false}})());const ov=document.createElement('div');ov.className='cmab-o';document.body.append(ov);
+   ov.innerHTML='<div style="color:#66758a">Abgabe · '+esc(o.title||'')+(S.cls?' · '+esc(S.cls):'')+'</div><div class="nm">'+esc(S.me)+'</div><div style="color:#66758a;font-size:.95rem">Stand '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · '+prog()+' Punkte</div>'
+    +'<div class="cmab-ch"><button type="button" class="p" data-f>Als Datei sichern<small>z. B. für IServ-Aufgaben</small></button>'+(SH?'<button type="button" data-a>Per AirDrop senden<small>an das Gerät deiner Lehrkraft</small></button>':'')+'<button type="button" data-q>QR-Code zeigen<small>deine Lehrkraft scannt</small></button></div>'
+    +'<button type="button" class="cmab-x" data-c aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+(S.lk?'':'<button type="button" class="lnk" data-ch>Nicht dein Name? Ändern</button>');
+   if(!document.getElementById('cmabChCss')){const st=document.createElement('style');st.id='cmabChCss';st.textContent='.cmab-ch{display:grid;gap:10px;width:min(420px,90vw);margin-top:6px}.cmab-ch button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px!important;padding:10px 16px!important}.cmab-ch button small{font-weight:500;font-size:.85rem;opacity:.8}';document.head.append(st)}
+   ov.querySelector('[data-c]').onclick=()=>{ov.remove();cb?.()};ov.querySelector('[data-ch]')?.addEventListener('click',()=>{if(confirm('Deinen Namen wirklich ändern? Deine Lehrkraft sieht den neuen Namen.')){ov.remove();who()}});
+   const fileGo=async e=>{if(await saveFile(e.currentTarget)){setTimeout(()=>{ov.remove();cb?.()},900)}};ov.querySelector('[data-f]').onclick=fileGo;ov.querySelector('[data-a]')&&(ov.querySelector('[data-a]').onclick=fileGo);
+   ov.querySelector('[data-q]').onclick=()=>{ov.remove();showQr(cb)}}
   window.cmAbgabeCodes=codes;
-  btn.onclick=showQr;update();if(roster&&!S.me)setTimeout(who,400);
-  return {update,show:showQr,save:saveFile}};
+  btn.onclick=()=>choose();update();if(roster&&!S.me)setTimeout(()=>who(null,1),400);
+  return {update,show:choose,qr:showQr,save:saveFile}};
 })();

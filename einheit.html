@@ -417,6 +417,7 @@ const POL={before:()=>SAFE(H(D.pol&&D.pol.before)),done:(D.pol&&D.pol.done)||''}
 const txSrc=()=>D.txt?{T:D.txt.T,K:D.txt.K}:{T:{t:'',p:[]},K:{c:[],r:[],b:[]}};
 const TXTCAP=()=>SAFE(H(D.txt&&D.txt.cap));
 const HEROSVG=()=>SAFE(D.hero||'');
+/* 1.720: beim Aufräumen (15.71) versehentlich entfernt – PDF der Lerneinheit */const PDFX=im=>(D.pdf||[]).map(b=>b&&b.__img?im(b.__img,b.w,b.h):b&&b.t==='img'&&b.img&&b.img.__img?(IM[b.img.__img]?Object.assign({},b,{img:IM[b.img.__img]}):null):b);
 /* 12.01: Mitwachsendes Glossar – Stationen nennen ihre neuen Fachbegriffe (s.g). Im Glossar stehen nur Begriffe aus erledigten Stationen;
    auf jeder Seite sind bekannte und neue Begriffe gepunktet unterstrichen und lassen sich antippen. Dazu ein Begriffe-Quiz. */
 const GLS=(D.steps||[]).filter(s=>Array.isArray(s.g)&&s.g.length),GLON=GLS.length>0,GLAL=D.galias||{};

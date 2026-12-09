@@ -75,7 +75,8 @@ table.gt td small{display:block;color:var(--ok);font-weight:600}
  if(P.k==='z'){
   const W=P.w;/* [Latein, Angaben (Lösung), Bedeutungen (Ebenen mit |), Typ n/a/v/x, erwartete Angaben (Alternativen mit /)] */
   let S=ls.get();if(!S||!Array.isArray(S.zk)||S.zk.length!==W.length)S={zk:W.map(()=>0),known:W.map(()=>0),tab:'zettel',dir:'ld',test:null};
-  const save=()=>ls.set(S),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  /* 1.720: Vokabelzettel mit Abgabe (Pflicht) – gewertet wird der letzte Test, dazu wie weit der Zettel ausgefüllt ist */const ZAB=P.u&&window.cmAbgabe?cmAbgabe({u:P.u,title:P.t,cls:P.c,names:P.n,score:()=>({d:!!S.last,s:{te:S.last?[S.last.p,S.last.m]:[0,0],zk:[S.zk.filter(Boolean).length,W.length]},x:{te:S.last?.x||''}})}):null;
+  const save=()=>{ls.set(S);ZAB?.update()},shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const okDe=window.cmVocabOk,deS=s=>String(s||'').replace(/\s*\|\s*/g,'; '),deShow=s=>String(s||'').replace(/\s*\|\s*/g,' · ');
   const lev=w=>String(w[2]||'').split('|').map(x=>x.trim()).filter(Boolean);
   const toks=s=>plain(s).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
@@ -95,7 +96,7 @@ table.gt td small{display:block;color:var(--ok);font-weight:600}
   /* 15.66: Rückmeldung je Bedeutungsebene – was fehlt */
 const zWhy=(w,ok)=>{if(!ok||ok.sk)return '';const L=lev(w),out=[];if(w[3]!=='x'&&!ok.a)out.push('<li>'+esc(ASK[w[3]]||'Angaben')+': noch nicht richtig</li>');if(!ok.m&&ok.lv){if(L.length>1)L.forEach((l,i)=>out.push('<li>'+(ok.lv[i]?'✓ ':'✗ ')+'Ebene '+(i+1)+(ok.lv[i]?'':' fehlt')+': <span class="zlv">'+esc(l)+'</span></li>'));else out.push('<li>Bedeutung: noch nicht richtig</li>')}return out.length?'<ul class="zwhy">'+out.join('')+'</ul>':''};
 const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</span>':'')+' – '+esc(deShow(w[2]));
-  function render(){let h='<h1>'+esc(P.t||'Vokabelzettel')+'</h1><div class="muted">'+W.length+' Wörter'+(P.c?' · '+esc(P.c):'')+' · ohne Note – so oft du willst</div>'+(P.i?'<div class="card" style="margin-top:12px">'+esc(P.i).replace(/\n/g,'<br>')+'</div>':'')+tabs();
+  function render(){let h='<h1>'+esc(P.t||'Vokabelzettel')+'</h1><div class="muted">'+W.length+' Wörter'+(P.c?' · '+esc(P.c):'')+(P.u?' · Abgeben oben rechts – gewertet wird dein letzter Test</div>':' · ohne Note – so oft du willst</div>')+(P.i?'<div class="card" style="margin-top:12px">'+esc(P.i).replace(/\n/g,'<br>')+'</div>':'')+tabs();
    if(S.tab==='zettel'){const n=S.zk.filter(Boolean).length;h+=bar(n,W.length,'richtig ausgefüllt');
     if(n===W.length)h+='<div class="card done"><div class="big">🎉</div><h2>Zettel komplett!</h2><p class="muted">Weiter mit den Karteikarten.</p><div class="row" style="justify-content:center"><button class="pri" data-t="karten">Zu den Karteikarten</button><button class="sec" data-zreset>Zettel von vorn</button></div></div>';
     else{if(cur<0||(S.zk[cur]&&chk==null))zNext();const w=W[cur],L=lev(w).length,ok=chk;
@@ -133,7 +134,7 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
    /* 15.66: Abfrage – „Prüfen“ und „Weiter“ hatten keine Funktion. Eine richtige Bedeutung reicht (wie im Vokabeltest). */
    if(t.hasAttribute('data-achk')){const w=W[kc]||W[0],v=document.getElementById('ans')?.value||'';if(!v.trim()){document.getElementById('ans')?.focus();return}const P=mParts(v);chk=lev(w).some(L=>P.some(p=>okDe(p,L)));render();const A=document.getElementById('ans');if(A)A.value=v;app.querySelector('[data-anext]')?.focus();return}
    if(t.hasAttribute('data-anext')){chk=null;let n=kc;if(W.length>1)while(n===kc)n=Math.floor(Math.random()*W.length);kc=n;render();document.getElementById('ans')?.focus();return}
-   if(t.hasAttribute('data-teval')){const T=S.test;T.r=T.i.map((wi,n)=>({a:angOk(T.a[n]?.a,W[wi]),m:meanOk(T.a[n]?.m,W[wi])}));save();render();return}});
+   if(t.hasAttribute('data-teval')){const T=S.test;T.r=T.i.map((wi,n)=>({a:angOk(T.a[n]?.a,W[wi]),m:meanOk(T.a[n]?.m,W[wi])}));{let pts=0,max=0;const x=[];T.i.forEach((wi,n)=>{const w=W[wi],r=T.r[n];if(w[3]!=='x'){max++;if(r.a)pts++}max++;if(r.m)pts++;if(!(r.m&&(w[3]==='x'||r.a)))x.push(wi)});S.last={p:pts,m:max,x:x.join('.'),ts:Date.now()}}save();render();return}});
   app.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='za'){e.preventDefault();document.getElementById('zm')?.focus();return}if(e.target.id==='zm'||e.target.id==='ans'){e.preventDefault();(app.querySelector('[data-zchk],[data-achk]')||app.querySelector('[data-znext],[data-anext]'))?.click()}});
   window.cmPreviewSolutions=on=>{SOL=!!on;shown=SOL;render()};
   window.cmSolutionSheet=on=>cmPdf.solutions(on,()=>[{t:'h2',s:P.t||'Vokabelzettel'},{t:'table',w:[.28,.3,.42],head:['Latein','Angaben','Deutsch'],rows:W.map(x=>[x[0],x[1]||'',deShow(x[2])])}]);
@@ -206,7 +207,7 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
   const okDe=(inp,it)=>{const w=W[it.v],T=plainDe(inp);if(!T.length)return false;const gq=it.p===2&&it.g&&/^p[fq]$/.test(it.t),pr=gq?[GP[it.g]]:PRON[it.p].map(x=>plainDe(x)[0]);let gm=false;if(!pr.includes(T[0])){if(gq&&['er','sie','es'].includes(T[0])){gm=true;T[0]=pr[0]}else return false}const r=okRest(T,it,w);return r&&gm?'g':r};
   const okRest=(T,it,w)=>{if(T[1]!==plainDe(AUX[it.t][it.p])[0])return false;const rest=T.slice(2);if(TAIL[it.t]){if(rest[rest.length-1]!==TAIL[it.t])return false;rest.pop()}const ans=rest.join(' ');if(!ans)return false;
    return parts(w).some(p=>{const P2=plainDe(p).join(' ');return ans===P2||(P2.length>=6&&lev(ans,P2)<=1)})};
-  const N=20,shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const N=Math.max(5,Math.min(40,+P.n||20)),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const newRound=()=>{const out=[],seen=new Set();let g=0;while(out.length<Math.min(N,W.length*TS.length*6)&&g++<500){const v=Math.floor(Math.random()*W.length),t=TS[Math.floor(Math.random()*TS.length)][0],p=Math.floor(Math.random()*6),gs=/^p[fq]$/.test(t)?(p===2||p===5?['m','f','n']:['m','f']):['m'],ge=gs[Math.floor(Math.random()*gs.length)],k=v+'|'+t+'|'+p+'|'+ge;if(seen.has(k))continue;seen.add(k);out.push({v,t,p,g:ge,ok:0})}return out};
   let S=ls.get();if(!S||!Array.isArray(S.r)||!S.r.length||S.v!==2)S={v:2,tab:'liste',r:newRound(),k:newRound()};let gHint=false;
   const save=()=>ls.set(S);let q=[],cur=-1,chk=null,shown=SOL,lastV='';
