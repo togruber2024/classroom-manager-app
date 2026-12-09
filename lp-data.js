@@ -58,7 +58,7 @@ const LP={
     qs:[['templō ___ (magnus)',['magnō','magnā','magnum'],0,'templō ist Dat./Abl. Sg. n. → magnō.'],['puellās ___ (bonus)',['bonōs','bonās','bona'],1,'puellās ist Akk. Pl. f. → bonās.'],['mīlitum ___ (fortis)',['fortium','fortibus','fortem'],0,'mīlitum ist Gen. Pl. → fortium.'],['nocte ___ (longus)',['longā','longō','longa'],0,'nocte ist Abl. Sg. f. → longā.']]}),
    S('rel','Relativsatz oder Hauptsatz?','{U}Ponticulus 3 · Unterschied erkennen',1,'quiz',{h:'Was ist der Unterschied?',
     qs:[['Mārcus amīcum, **quem** in forō vīdit, salūtat.',['Relativsatz – „den“ bezieht sich auf amīcum.','Hauptsatz – „ihn“ ist ein Personalpronomen.','AcI'],0,'quem leitet einen Relativsatz ein.'],['Mārcus amīcum salūtat. **Eum** in forō vīdit.',['Relativsatz','Zwei Hauptsätze – eum ist ein Personalpronomen („ihn“).','AcI'],1,'Statt eines Relativsatzes stehen zwei Hauptsätze.']]})]},
- /* 1.720: „Lektion kompakt“ – Selbststudium: Pflicht der Reihe nach, danach Additum; keine Abgabe. Eigene Beispiele (Buchinhalte nur in der privaten Datei, „lps“). */
+ /* 1.720: „Lektion kompakt“ – Selbststudium: Pflicht der Reihe nach, danach Additum; Abgabe nur bei Bedarf (1.721). Eigene Beispiele (Buchinhalte nur in der privaten Datei, „lps“). */
  l17k:{lesson:'17',part:'komp',self:1,seq:1,title:'L17 · Lektion kompakt',short:'Lektion kompakt',sub:'Latein · L17 · Pflicht und Additum',bookId:'pontes-l17',
   text:'sum',steps:[
    S('sum','Worum geht es?','{T}Zusammenfassung lesen · Sätze antippen',6,'read',{h:'Hannibal zieht über die Alpen',task:'Lies die Zusammenfassung. Tippe dann zu jeder Frage den Satz an, in dem die Antwort steht.',src:'Eigene Zusammenfassung (Beispiel, ohne Buchdatei)',
