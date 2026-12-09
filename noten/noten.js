@@ -3164,6 +3164,8 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  +'.is-row-compact .table-wrap>table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip],.final-grade){height:calc(var(--rc-h,26px) - 4px)!important;margin-top:0!important;margin-bottom:0!important;vertical-align:middle!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}'
  +'.is-row-compact .table-wrap>table tbody .task-student-cell{min-height:0!important;height:auto!important}.is-row-compact .table-wrap>table tbody .task-student-cell input{border-color:transparent!important;background:none!important}'
  +'.is-row-compact .table-wrap>table tbody .student-remove-button{display:none!important}'
+ /* 1.728: kein Kleben – alles steht fest an seinem Platz */
+ +'body[data-module] .is-row-compact .exam-progress:not(#_){position:relative!important;top:auto!important;margin-top:0!important}body[data-module] .is-row-compact .nsl:not(#_){position:relative!important;top:auto!important}'
  /* 1.727: Fortschritt in einer Zeile */
  +'body[data-module] .is-row-compact .exam-progress:not(#_){display:flex!important;align-items:center!important;gap:12px!important;padding:6px 14px!important;flex-wrap:nowrap!important}'
  +'body[data-module] .is-row-compact .exam-progress:not(#_)[hidden]{display:none!important}'
@@ -3177,29 +3179,28 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  /* 1.727: Höhe so, dass beim Herunterscrollen über dem Fortschritt (bzw. der Tabelle) und unter der Tabelle gleich viel Rand bleibt (G);
     der Live-Notenspiegel beginnt auf Höhe der Tabelle. */
  const G=16,scOf=el=>{let e=el.parentElement;while(e&&e!==document.body){const o=getComputedStyle(e).overflowY;if(/auto|scroll/.test(o)&&e.scrollHeight>e.clientHeight+2)return e;e=e.parentElement}return document.scrollingElement};
- function fit(panel){const t=panel.querySelector('.table-wrap>table'),tb=t&&t.tBodies[0];if(!tb)return;const n=tb.rows.length||1,th=t.tHead,tf=t.tFoot,pr=panel.querySelector('.exam-progress'),prOn=!!(pr&&!pr.hidden&&pr.offsetParent),sc=scOf(panel),ns=panel.querySelector('.nsl');
-  const R=el=>el.getBoundingClientRect(),top0=()=>sc===document.scrollingElement?0:R(sc).top,bot0=()=>sc===document.scrollingElement?innerHeight:top0()+sc.clientHeight;
-  if(sc.__rcPB==null)sc.__rcPB=sc.style.paddingBottom||'';
-  const target=prOn?G+pr.offsetHeight+12:G,head=(th?th.offsetHeight:0)+(tf?tf.offsetHeight:0)+4,avail=(bot0()-top0())-G-target-head;
-  const h=Math.max(20,Math.min(40,Math.floor(avail/n*10)/10));panel.style.setProperty('--rc-h',h+'px');
-  requestAnimationFrame(()=>{const keep=sc.scrollTop;sc.scrollTop=1e7;
-   /* Rand unter der Tabelle = G */const gap=bot0()-R(t).bottom;const pb=parseFloat(getComputedStyle(sc).paddingBottom)||0;sc.style.paddingBottom=Math.max(0,pb-(gap-G))+'px';sc.scrollTop=1e7;
-   /* sticky-Abstände zählen ab dem Innenabstand des Scrollbereichs */const pt=parseFloat(getComputedStyle(sc).paddingTop)||0,mt=el=>parseFloat(getComputedStyle(el).marginTop)||0;
-   /* Fortschritt bleibt G unter dem oberen Rand stehen */if(prOn){if(pr.__rcTop==null)pr.__rcTop=pr.style.top;pr.style.top=(G-pt-mt(pr))+'px'}
-   /* Live-Notenspiegel: oben bündig mit der Tabelle, auch beim Scrollen */if(ns&&!ns.classList.contains('nsl-stack')){const pos=ns.style.position;ns.style.position='relative';ns.style.top='0px';const d=R(t).top-R(ns).top;ns.style.marginTop=((parseFloat(ns.style.marginTop)||mt(ns))+d)+'px';ns.style.position=pos;
-    panel.__rcNsTop=Math.round(R(t).top-top0()-pt-mt(ns));ns.style.top=panel.__rcNsTop+'px'}
-   if(!panel.__rcScrolled)sc.scrollTop=keep;panel.__rcScrolled=false})}
- function unfit(panel){panel.style.removeProperty('--rc-h');panel.__rcNsTop=null;const ns=panel.querySelector('.nsl');if(ns)ns.style.marginTop='';const pr=panel.querySelector('.exam-progress');if(pr&&pr.__rcTop!=null){pr.style.top=pr.__rcTop;pr.__rcTop=null}const sc=scOf(panel);if(sc&&sc.__rcPB!=null){sc.style.paddingBottom=sc.__rcPB;sc.__rcPB=null}}
+ /* 1.728: ohne Scroll-Tricks – ganz unten gescrollt passt genau [G][Fortschritt][Tabelle][G] ins Fenster.
+    Fortschritt und Live-Notenspiegel kleben dabei nicht (position: relative), damit nichts verrutscht. */
+ function fit(panel){const t=panel.querySelector('.table-wrap>table'),tb=t&&t.tBodies[0];if(!tb)return;const tw=t.closest('.table-wrap'),n=tb.rows.length||1,pr=panel.querySelector('.exam-progress'),prOn=!!(pr&&!pr.hidden&&pr.offsetParent),sc=scOf(panel),ns=panel.querySelector('.nsl'),doc=sc===document.scrollingElement;
+  const R=el=>el.getBoundingClientRect(),ch=doc?innerHeight:sc.clientHeight;if(sc.__rcPB==null)sc.__rcPB=sc.style.paddingBottom||'';
+  const blockTop=prOn?R(pr).top:R(tw).top,fixed=(R(tw).top-blockTop)+(tw.offsetHeight-tb.offsetHeight);
+  const h=Math.max(20,Math.min(40,Math.floor((ch-2*G-fixed)/n*100)/100));panel.style.setProperty('--rc-h',h+'px');
+  /* Rand unter der Tabelle = G: Inhalt nach der Tabelle bis zum Ende des Scrollbereichs */
+  const host=doc?document.body:sc;for(let k=0;k<2;k++){const scTop=doc?0:R(sc).top+sc.clientTop,end=R(tw).bottom-scTop+(doc?scrollY:sc.scrollTop),after=(doc?document.documentElement.scrollHeight:sc.scrollHeight)-end,pb=parseFloat(getComputedStyle(host).paddingBottom)||0;
+   host.style.paddingBottom=Math.max(0,Math.round(pb+(G-after)))+'px'}
+  /* Live-Notenspiegel oben bündig mit der Tabelle */if(ns&&!ns.classList.contains('nsl-stack')){const d=R(tw).top-R(ns).top;if(Math.abs(d)>.5)ns.style.marginTop=((parseFloat(getComputedStyle(ns).marginTop)||0)+d)+'px'}}
+ function unfit(panel){panel.style.removeProperty('--rc-h');const ns=panel.querySelector('.nsl');if(ns)ns.style.marginTop='';const sc=scOf(panel),el=sc===document.scrollingElement?document.body:sc;if(sc&&sc.__rcPB!=null){el.style.paddingBottom=sc.__rcPB;sc.__rcPB=null}}
  function apply(panel,v){panel.classList.toggle('is-row-compact',v);if(v)fit(panel);else unfit(panel)}
  function sync(){const v=on();for(const panel of document.querySelectorAll(PANELS)){const cv=panel.querySelector('label.compact-view-toggle');if(!cv)continue;let lab=panel.querySelector('label.row-compact-toggle');
    if(!lab){lab=document.createElement('label');lab.className='row-compact-toggle';const i=document.createElement('input');i.type='checkbox';i.setAttribute('role','switch');const s=document.createElement('span');s.textContent='Zeilen schmal';lab.append(i,s);
     i.onchange=()=>{set(i.checked);for(const p of document.querySelectorAll(PANELS))apply(p,i.checked);document.querySelectorAll('label.row-compact-toggle input').forEach(x=>{x.checked=i.checked;x.closest('label').title=i.checked?'Zeilen wieder normal hoch':'Zeilen schmal: alle Schüler ohne Scrollen'});
-     if(i.checked){panel.__rcScrolled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{const sc=scOf(panel);sc.scrollTop=1e7}))}}}
+     if(i.checked)requestAnimationFrame(()=>requestAnimationFrame(()=>{const sc=scOf(panel);if(sc===document.scrollingElement)scrollTo(0,1e7);else sc.scrollTop=1e7}))}}
    if(cv.nextElementSibling!==lab)cv.after(lab);const i=lab.querySelector('input');i.checked=v;lab.title=v?'Zeilen wieder normal hoch':'Zeilen schmal: alle Schüler ohne Scrollen';i.setAttribute('aria-label',lab.title);
    if(panel.classList.contains('is-row-compact')!==v)apply(panel,v);else if(v)fit(panel)}}
  let q=false;const mo=new MutationObserver(rs=>{if(rs.every(r=>r.target.closest?.('label.row-compact-toggle')))return;if(q)return;q=true;requestAnimationFrame(()=>{q=false;mo.disconnect();sync();watch()})});
  function watch(){mo.observe(document.querySelector('main')||document.body,{childList:true,subtree:true})}
  addEventListener('resize',()=>{if(on())document.querySelectorAll('.is-row-compact').forEach(fit)});
+ /* Fortschritt ein-/ausblenden → neu einpassen */document.addEventListener('click',e=>{if(on()&&e.target.closest?.('.exam-progress-btn'))setTimeout(()=>document.querySelectorAll('.is-row-compact').forEach(fit),60)});
  sync();watch();
 })();
 ;
@@ -10496,7 +10497,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   /* 13.02: Tipp auf den Live-Spiegel öffnet den normalen Notenspiegel */box.title='Antippen: Notenspiegel öffnen';box.onclick=()=>{try{window.classroomNsTask=undefined;showNotenspiegel(currentSubject,key)}catch(e){console.warn(e)}}}
  function layout(p,shrink){if(!box?.isConnected)return;const wrap=p.querySelector('.task-table')?.closest('.table-wrap'),tbl=p.querySelector('.task-table');if(!wrap||!tbl)return;
   /* 12.98: Rand, Rahmen und Abstände der Tabellenhülle mitrechnen (iPad: sonst rutscht die Tabelle unter den Spiegel) */const cs=getComputedStyle(p),ws=getComputedStyle(wrap),inner=p.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0),extra=(wrap.offsetWidth-wrap.clientWidth)+(parseFloat(ws.paddingLeft)||0)+(parseFloat(ws.paddingRight)||0)+(parseFloat(ws.marginLeft)||0)+(parseFloat(ws.marginRight)||0),room=Math.floor(inner-tbl.scrollWidth-extra-18-12-(shrink||0)),side=room>=320;box.classList.toggle('nsl-stack',!side);box.style.width=side?Math.min(440,room)+'px':'';box.classList.toggle('nsl-narrow',side&&room<410);
-  const prog=p.querySelector('.exam-progress'),pt=prog&&!prog.hidden&&prog.offsetParent?(parseFloat(prog.style.top)||0)+prog.offsetHeight+10:(parseFloat(prog?.style.top)||0)+8;box.style.top=side?((p.classList.contains('is-row-compact')&&p.__rcNsTop!=null)?p.__rcNsTop:pt)+'px':'';/* 1.727: bei „Zeilen schmal“ auf Tabellenhöhe */
+  const prog=p.querySelector('.exam-progress'),pt=prog&&!prog.hidden&&prog.offsetParent?(parseFloat(prog.style.top)||0)+prog.offsetHeight+10:(parseFloat(prog?.style.top)||0)+8;box.style.top=side?pt+'px':'';
   /* Kontrolle: steht die Tabelle trotzdem unter dem Spiegel, schmaler machen bzw. darüber stellen */if(side)requestAnimationFrame(()=>{if(!box.isConnected||box.classList.contains('nsl-stack'))return;const below=wrap.getBoundingClientRect().top>=box.getBoundingClientRect().bottom-4;if(below){if(!shrink)layout(p,40);else{box.classList.add('nsl-stack');box.style.width='';box.style.top=''}}})}
  function refresh(force){if(force)last='';const p=panel();
   if(!on()||!p){box?.remove();return}
