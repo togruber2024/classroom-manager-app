@@ -3128,6 +3128,52 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
 })();
 ;
 
+/* ==== noten/row-compact.js ==== */
+/* 1.724: „Zeilen schmal“ – rechts neben „Kompaktansicht“ (Spalten schmal) in den Ergebnissen von Klassenarbeiten/Klausuren und Tests.
+   Die Zeilenhöhe wird so berechnet, dass alle Schüler ohne Scrollen ins Fenster passen (mindestens 20 px). Nur Darstellung – es werden keine Daten verändert.
+   Das Symbol zeigt, was ein Tipp bewirkt: aus = Pfeile zu den Zeilen hin (zusammenschieben), an = Pfeile nach außen (wieder normal). */
+(()=>{
+ const KEY='cm-row-compact-v1',on=()=>{try{return localStorage.getItem(KEY)==='1'}catch{return false}},set=v=>{try{localStorage.setItem(KEY,v?'1':'0')}catch{}};
+ const svg=d=>'url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>"+d+"</svg>")+'")';
+ const COUT=svg("<path d='M10 4v16M14 4v16'/><path d='M6 9l-3 3 3 3M18 9l3 3-3 3'/>"),IN=svg("<path d='M4 10h16M4 14h16'/><path d='m9 3 3 3 3-3M9 21l3-3 3 3'/>"),OUT=svg("<path d='M4 10h16M4 14h16'/><path d='M9 6l3-3 3 3M9 18l3 3 3-3'/>");
+ const st=document.createElement('style');st.textContent=
+  'body[data-module] label.row-compact-toggle:not(#_){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;min-width:40px;height:40px;margin:0!important;padding:0!important;border:1px solid #dce3ef;border-radius:999px;background:#fff;color:#66758a;cursor:pointer;order:-2;flex:none;position:relative}'
+ +'body[data-module] label.row-compact-toggle:not(#_):hover{border-color:#a8bdd8}'
+ +'body[data-module] label.row-compact-toggle:not(#_):has(input:checked){background:#fff4e8;border-color:#e8790c;color:#c2560c}'
+ +'body[data-module] label.row-compact-toggle input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border:0;color:inherit!important;background:currentColor!important;cursor:pointer;-webkit-mask:'+IN+' center/contain no-repeat;mask:'+IN+' center/contain no-repeat}'
+ +'body[data-module] label.row-compact-toggle input:checked{-webkit-mask-image:'+OUT+';mask-image:'+OUT+'}'
+ /* 1.724: „Kompaktansicht“ (Spalten schmal) wie „Zeilen schmal“: aktiv orange, Pfeile zeigen, was ein Tipp bewirkt */
+ +'body[data-module] label.compact-view-toggle:not(#_):not(#__):has(input:checked){background:#fff4e8!important;border-color:#e8790c!important;color:#c2560c!important}'
+ +'body[data-module] label.compact-view-toggle:not(#_):not(#__) input:checked{-webkit-mask-image:'+COUT+'!important;mask-image:'+COUT+'!important}'
+ +'body[data-module] label.row-compact-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'
+ /* schmale Zeilen */
+ +'.is-row-compact table tbody tr{height:var(--rc-h,26px)!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table tbody td:not(#_):not(#__){height:var(--rc-h,26px)!important;padding-top:1px!important;padding-bottom:1px!important;vertical-align:middle!important;line-height:1!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table thead th:not(#_):not(#__){padding-top:4px!important;padding-bottom:4px!important;line-height:1.15!important}'
+ +'body[data-module] .is-row-compact:not(#_):not(#__) table thead :is(.seg,.mean-seg,[class*=seg]){transform:scale(.85)}'
+ +'.is-row-compact table tbody :is(input,select,textarea):not([type=checkbox]){height:calc(var(--rc-h,26px) - 4px)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}'
+ +'.is-row-compact table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip],.final-grade){height:calc(var(--rc-h,26px) - 4px)!important;margin-top:0!important;margin-bottom:0!important;vertical-align:middle!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}'
+ +'.is-row-compact table tbody .task-student-cell{min-height:0!important;height:auto!important}.is-row-compact table tbody .task-student-cell input{border-color:transparent!important;background:none!important}'
+ +'.is-row-compact table tbody .student-remove-button{display:none!important}'
+ +'.is-row-compact .exam-progress{padding:6px 12px!important}.is-row-compact .exam-progress .ep-head{margin:0!important}.is-row-compact .exam-progress .ep-track{margin:4px 0!important}';
+ document.head.append(st);
+ const PANELS='.exam-combined-results,.test-detail-panel';
+ function fit(panel){const tb=panel.querySelector('table tbody');if(!tb)return;const n=tb.rows.length||1,th=panel.querySelector('table thead'),hd=panel.querySelector('.section-title,.test-results-head'),pr=panel.querySelector('.exam-progress');
+  const fixed=(th?th.offsetHeight:0)+(hd?hd.offsetHeight:0)+(pr&&pr.offsetParent?pr.offsetHeight:0)+24;const h=Math.max(20,Math.min(40,Math.floor((innerHeight-fixed)/n)));panel.style.setProperty('--rc-h',h+'px')}
+ function apply(panel,v){panel.classList.toggle('is-row-compact',v);if(v)fit(panel);else panel.style.removeProperty('--rc-h')}
+ function sync(){const v=on();for(const panel of document.querySelectorAll(PANELS)){const cv=panel.querySelector('label.compact-view-toggle');if(!cv)continue;let lab=panel.querySelector('label.row-compact-toggle');
+   if(!lab){lab=document.createElement('label');lab.className='row-compact-toggle';const i=document.createElement('input');i.type='checkbox';i.setAttribute('role','switch');const s=document.createElement('span');s.textContent='Zeilen schmal';lab.append(i,s);
+    i.onchange=()=>{set(i.checked);for(const p of document.querySelectorAll(PANELS))apply(p,i.checked);document.querySelectorAll('label.row-compact-toggle input').forEach(x=>{x.checked=i.checked;x.closest('label').title=i.checked?'Zeilen wieder normal hoch':'Zeilen schmal: alle Schüler ohne Scrollen'});
+     if(i.checked){const hd=panel.querySelector('.section-title,.test-results-head')||panel;hd.scrollIntoView({block:'start'})}}}
+   if(cv.nextElementSibling!==lab)cv.after(lab);const i=lab.querySelector('input');i.checked=v;lab.title=v?'Zeilen wieder normal hoch':'Zeilen schmal: alle Schüler ohne Scrollen';i.setAttribute('aria-label',lab.title);
+   if(panel.classList.contains('is-row-compact')!==v)apply(panel,v);else if(v)fit(panel)}}
+ let q=false;const mo=new MutationObserver(rs=>{if(rs.every(r=>r.target.closest?.('label.row-compact-toggle')))return;if(q)return;q=true;requestAnimationFrame(()=>{q=false;mo.disconnect();sync();watch()})});
+ function watch(){mo.observe(document.querySelector('main')||document.body,{childList:true,subtree:true})}
+ addEventListener('resize',()=>{if(on())document.querySelectorAll('.is-row-compact').forEach(fit)});
+ sync();watch();
+})();
+;
+
 /* ==== noten/quarter-labels.js ==== */
 /* 10.07: Kompaktansicht und Quartalsübersicht – einheitliche Spaltenköpfe „Q1 · …“ / „Q2 · …“ für alles, was zu einem Quartal gehört
    (Mündlich, Tests, Hausaufgaben, Quartalsnote …). Halbjahresspalten (Klassenarbeit, SoMi · Halbjahr, Halbjahr ∑) bleiben ohne Vorsatz.
@@ -11506,10 +11552,10 @@ return}
  const vis=e=>!!e&&e.offsetParent!==null&&e.getClientRects().length>0;
  /* kurze Erklärung, eine Zeile */
  /* Zweite Zeile (Variante „zwei Zeilen“) */
- const SUB=[['.previous-quarter-toggle','Berechnung bleibt unverändert'],['.ps-seg','alphabetisch oder nach Note'],['.hatch-seg','aus · Farbe · Rahmen · Schraffur'],['.seg-toggle','Bewertungszeichen oder Noten'],['.compact-view-toggle','alle Spalten schmal'],['.fs-btn','Tabelle samt Kopfleiste'],['.tr-est','Termine aus IServ, Gesprächsnotizen'],['.student-overview-button','Bewertungen, Fehltage, Klassenliste'],['.notenspiegel-button','Verteilung der Noten'],['.page-print-button','Seite drucken, als PDF oder Excel'],['.ew-btn','Abwärtstrend, Hausaufgaben, knapp vor 5'],['.cm-pin-pg','oben über die Nadel schnell erreichbar'],['.clear-students-button','alle Bewertungen dieser Seite']];
+ const SUB=[['.previous-quarter-toggle','Berechnung bleibt unverändert'],['.ps-seg','alphabetisch oder nach Note'],['.hatch-seg','aus · Farbe · Rahmen · Schraffur'],['.seg-toggle','Bewertungszeichen oder Noten'],['.compact-view-toggle','alle Spalten schmal'],['.row-compact-toggle','alle Schüler ohne Scrollen'],['.fs-btn','Tabelle samt Kopfleiste'],['.tr-est','Termine aus IServ, Gesprächsnotizen'],['.student-overview-button','Bewertungen, Fehltage, Klassenliste'],['.notenspiegel-button','Verteilung der Noten'],['.page-print-button','Seite drucken, als PDF oder Excel'],['.ew-btn','Abwärtstrend, Hausaufgaben, knapp vor 5'],['.cm-pin-pg','oben über die Nadel schnell erreichbar'],['.clear-students-button','alle Bewertungen dieser Seite']];
  const subOf=c=>{for(const [sel,v] of SUB)if(c.matches(sel))return v;return ''};
  const SHORT=[['.previous-quarter-toggle',c=>(c.querySelector('span')?.textContent.trim()||'Anderes Quartal')+' ein-/ausblenden'],['.ps-seg','Sortieren'],['.hatch-seg','Farbmarkierung: aus · Farbe · Rahmen · Schraffur'],['.seg-toggle','Anzeige: Zeichen oder Noten'],
-  ['.compact-view-toggle','Kompaktansicht'],['.fs-btn','Vollbild'],['.tr-est','Elternsprechtag'],['.student-overview-button','Schülerübersicht'],['.notenspiegel-button','Notenspiegel'],['.page-print-button','Drucken und Exportieren'],
+  ['.compact-view-toggle','Spalten schmal (Kompaktansicht)'],['.row-compact-toggle','Zeilen schmal'],['.fs-btn','Vollbild'],['.tr-est','Elternsprechtag'],['.student-overview-button','Schülerübersicht'],['.notenspiegel-button','Notenspiegel'],['.page-print-button','Drucken und Exportieren'],
   ['.ew-btn','Auffällige Schüler:innen'],['.cm-pin-pg','Seite anheften'],['.clear-students-button','Alle Eingaben löschen'],['.task-tendency-toggle',c=>c.textContent.trim()]];
  const textOf=c=>{for(const [sel,v] of SHORT)if(c.matches(sel))return typeof v==='function'?v(c):v;const t=String(c.getAttribute('aria-label')||c.title||c.textContent.trim()||'');return t.split(/:| – |\. /)[0].trim().slice(0,40)};
  function controls(st){const out=[];for(const area of st.querySelectorAll(':scope>.oral-display-actions,:scope>.task-actions'))for(const c of area.children){if(!vis(c)||c.classList.contains('nl-info'))continue;out.push(c)}
@@ -11517,7 +11563,8 @@ return}
  function iconOf(c){const cl=x=>{const k=x.cloneNode(true);k.removeAttribute('id');k.removeAttribute('class');k.removeAttribute('style');return k.outerHTML};
   if(c.matches('.mean-seg'))return '<span class="nl-seg">'+[...c.querySelectorAll('button')].filter(vis).map(b=>{const i=b.querySelector('i.hs-sw');return '<span class="nl-sg">'+(i?i.outerHTML:esc(b.textContent.trim()))+'</span>'}).join('')+'</span>';
   if(c.matches('.previous-quarter-toggle'))return '<span class="nl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a9 9 0 0 0 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><b class="nl-q">'+esc(c.querySelector('span')?.dataset.q||'')+'</b></span>';
-  if(c.matches('.compact-view-toggle'))return '<span class="nl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M3 12h6M6 9l3 3-3 3"/><path d="M21 12h-6M18 9l-3 3 3 3"/></svg></span>';
+  if(c.matches('.row-compact-toggle'))return '<span class="nl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16M4 14h16"/><path d="m9 3 3 3 3-3M9 21l3-3 3 3"/></svg></span>';
+  if(c.matches('.compact-view-toggle'))return '<span class="nl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v16M14 4v16"/><path d="m3 9 3 3-3 3M21 9l-3 3 3 3"/></svg></span>';
   const sv=c.querySelector('svg'),gi=c.querySelector('.gi'),badge=c.querySelector('.qbadge,.pq-badge,.ew-n');
   if(sv)return '<span class="nl-ic'+(c.classList.contains('pi-danger')?' nl-dg':'')+'">'+cl(sv)+'</span>';if(gi)return '<span class="nl-ic">'+gi.outerHTML+'</span>';
   return '<span class="nl-ic nl-tx">'+esc((c.textContent||'').trim().slice(0,12))+'</span>'}
