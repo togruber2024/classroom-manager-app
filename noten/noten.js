@@ -7290,7 +7290,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  function sign(v,points){if(points){const p=Math.floor(participationPoints(v)+1e-6);return p>=13?'++':p===12?'++/+':p===11?'+':p>=9?'+/o':p===8?'o':p>=6?'o/−':p===5?'−':p>=3?'−/--':p===2?'--':p===1?'--/---':'---'}const a=Math.max(1,Math.min(6,Math.floor(v))),b=Math.max(1,Math.min(6,Math.ceil(v)));return a===b?symbols[a-1]:symbols[a-1]+'/'+symbols[b-1]}
  function score(data,student,participation,points){if(!student||!data.tasks?.length)return null;const tasks=data.tasks;if(tasks.some(t=>!Number.isFinite(Number(t.weight))||Number(t.weight)<0)||Math.abs(tasks.reduce((a,t)=>a+Number(t.weight),0)-100)>.01)return null;const entered=tasks.filter(t=>numeric(student.grades?.[t.id])&&(!t.basisPage||numeric(student.rawScores?.[t.id])));if(!participation&&entered.length!==tasks.length)return null;const weight=entered.reduce((a,t)=>a+Number(t.weight),0);if(!weight)return null;return entered.reduce((a,t)=>a+(participation&&points?participationPoints(student.grades[t.id]):Number(student.grades[t.id]))*Number(t.weight),0)/(participation?weight:100)}
  const nameIndex=new WeakMap();
- function collect(all,only=null){saveCurrentSubject();const sheets=new Map(),used=new Set();
+ function collect(all,only=null){(window.classroomSaveOnce||saveCurrentSubject)();const sheets=new Map(),used=new Set();
  for(const [subject,classes] of Object.entries(classesBySubject))for(const item of classes){if(!all&&(subject!==currentSubject||item.id!==currentClassId))continue;if(only&&!only.has(subject+'::'+item.id))continue;const state=subjectStates[`${subject}::class::${item.id}`],values=state?.customValues||{},groups=item.examGroups||[],points=classGradingSystem(item)==='gradePoints',system=points?'Notenpunkte':'Noten',classKey=subject+'::'+item.id,sheet=sheets.get(classKey)||{classKey,label:item.label,name:item.label.replace(/^klasse\s*/i,''),subjectLabel:subjects[subject]?.label||subject,rows:[],width:1};sheet.points=points;sheets.set(classKey,sheet);
  const years=groups.filter(g=>g.type==='halfYear');if(!years.length)years.push({id:null,label:''});
  for(const year of years){const content=groups.filter(g=>(g.halfYearId||null)===year.id&&!['halfYear','semester','schoolYear','quarterSummary'].includes(g.type)),summaryGroup=groups.find(g=>g.type==='quarterSummary'&&(g.halfYearId||null)===year.id),settings=values[summaryGroup?.pages?.[0]]||{},semester=groups.find(g=>g.type==='semester'&&(g.halfYearId||null)===year.id),semesterSettings=values[semester?.pages?.[0]]||{},count=Math.max(0,...content.filter(g=>['performance','homework','tests'].includes(g.type)).map(g=>g.pages?.length||0),...content.map(g=>Number(g.quarterIndex)+1||1));
@@ -7523,7 +7523,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
    /* 14.95: Sonstige Mitarbeit je Quartal (für „Abwärtstrend Q1 → Q2“) */somi[name]=all.filter(b=>!/Halbjahresübersicht/.test(b.title)&&(!year.label||b.title.includes(year.label))&&/· Q\d/.test(b.title)).map(b=>{const P=/Notenpunkte/.test(b.title);let x=null;b.header.forEach((h,i)=>{if(/^Sonstige Mitarbeit/.test(h.label)&&h.summary){const c=b.cells[i],raw=c&&(P?c.v:c.grade);if(raw!==null&&raw!==undefined&&raw!==''&&Number.isFinite(Number(raw)))x=Number(raw)}});return x});const b=bl.find(x=>year.label&&x.title.includes(year.label))||bl.at(-1);if(!b)continue;if(/Notenpunkte/.test(b.title))points=true;let v=null;const P=/Notenpunkte/.test(b.title),val=c=>{if(!c)return null;const raw=P?c.v:c.grade;if(raw===null||raw===undefined||raw==='')return null;const x=Number(raw);return Number.isFinite(x)?x:null};b.header.forEach((h,i)=>{if(/^Halbjahresnote/.test(h.label)&&h.summary){const x=val(b.cells[i]);if(x!==null)v=x}});
     /* ohne Halbjahresnote (noch keine Klassenarbeit): Sonstige Mitarbeit des Halbjahres, sonst letzte Quartalsnote */if(v===null)b.header.forEach((h,i)=>{if(/^Sonstige Mitarbeit/.test(h.label)&&h.summary){const x=val(b.cells[i]);if(x!==null)v=x}});if(v===null)b.header.forEach((h,i)=>{if(/Quartalsnote/.test(h.label)){const x=val(b.cells[i]);if(x!==null)v=x}});if(v!==null)half[name]=v}}catch(e){console.warn('heute half',e)}
   return {found:true,subject,subjectLabel:subjects?.[subject]?.label||subject,classLabel:item.label||'',halfLabel:year.label||'',halfStart:startOf(year),nextStart:later[0]||'',points,names:[...studs.values()],tests,mm,hw,ka,half,somi}}
- /* 14.95: zwischengespeichert, solange sich die Daten nicht ändern (für die Zahl am Knopf „Auffällig“) */const hdMemo=new Map();window.classroomHeuteData=key=>{const raw=(localStorage.getItem('notenrechner-fachwahl-states-v1')||'').length+'|'+(localStorage.getItem('notenrechner-klassen-v1')||'').length+'|'+new Date().toDateString();const m=hdMemo.get(key);if(m&&m.raw===raw)return m.d;saveCurrentSubject();const d=heuteData(key);hdMemo.set(key,{raw,d});return d};
+ /* 14.95: zwischengespeichert, solange sich die Daten nicht ändern (für die Zahl am Knopf „Auffällig“) */const hdMemo=new Map();window.classroomHeuteData=key=>{const raw=(localStorage.getItem('notenrechner-fachwahl-states-v1')||'').length+'|'+(localStorage.getItem('notenrechner-klassen-v1')||'').length+'|'+new Date().toDateString();const m=hdMemo.get(key);if(m&&m.raw===raw)return m.d;(window.classroomSaveOnce||saveCurrentSubject)();const d=heuteData(key);hdMemo.set(key,{raw,d});return d};
  /* 14.93: Glocke – 2 Monate vor Halbjahresende einmal auf gefährdete Leistungen hinweisen (bis „Erledigt“) */
  const riskWin=()=>{let pd={};try{pd=JSON.parse(localStorage.getItem('notenrechner-period-dates')||'{}')||{}}catch{}const now=new Date(),t=new Date(now.getTime()-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   const L=Object.entries(pd).map(([k,v])=>({k,s:v?.start||''})).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.s)).sort((a,b)=>a.s<b.s?-1:1);let cur=null;for(const x of L)if(x.s<=t)cur=x;if(!cur)return null;
@@ -12081,5 +12081,22 @@ return}
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.closest?.('[role=slider],[role=tablist],[role=radiogroup],[role=menu]')))return;
   const root=scope();if(!root)return;const b=find(root,e.key==='ArrowLeft'?PREV:NEXT);if(!b)return;
   e.preventDefault();b.click()});
+})();
+;
+
+/* ==== noten/skip-same-write.js ==== */
+/* 1.754: Unveränderte Daten nicht erneut speichern.
+   Der Noten-Manager speichert an vielen Stellen vorsorglich (z. B. vor jedem Fachwechsel, beim Zählen fehlender Klassenarbeiten).
+   Steht derselbe Inhalt schon im Speicher, wird das Schreiben (samt Komprimieren und Benachrichtigen der anderen Fenster) übersprungen.
+   Gilt nur für notenrechner-Schlüssel dieses Fensters; Änderungen aus anderen Fenstern oder durch Entfernen setzen den Vergleich zurück. */
+(()=>{const nat=Storage.prototype.setItem,natRm=Storage.prototype.removeItem,natClr=Storage.prototype.clear,last=new Map();
+ const mine=(o,k)=>o===window.localStorage&&/^notenrechner-/.test(String(k));
+ Storage.prototype.setItem=function(k,v){if(mine(this,k)){const s=String(v);if(last.get(k)===s)return;const r=nat.call(this,k,s);last.set(k,s);return r}return nat.call(this,k,v)};
+ Storage.prototype.removeItem=function(k){if(this===window.localStorage)last.delete(k);return natRm.call(this,k)};
+ Storage.prototype.clear=function(){if(this===window.localStorage)last.clear();return natClr.call(this)};
+ window.addEventListener('storage',e=>{if(e.storageArea!==localStorage)return;if(e.key==null)last.clear();else last.delete(e.key)});
+ window.classroomSkipSameWriteReset=()=>last.clear();
+ /* Lesende Auswertungen (Heute, fehlende Klassenarbeiten, Excel-Sammlung) sichern vorher den aktuellen Stand – innerhalb eines Durchlaufs genügt das einmal */
+ let once=false;window.classroomSaveOnce=()=>{if(once)return;once=true;queueMicrotask(()=>{once=false});try{saveCurrentSubject()}catch(e){console.error(e)}};
 })();
 ;
