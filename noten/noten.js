@@ -3104,6 +3104,76 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
 })();
 ;
 
+/* ==== noten/kopfnoten.js ==== */
+/* 1.747: Kopfnoten (Arbeits- und Sozialverhalten A–E) je Fach, Klasse und Halbjahr.
+   Schalter „Kopfnoten“ auf der Seite Quartalsnoten klappt die Tabelle auf eine schmale Ansicht um:
+   Schüler | Zeugnisnote | HA fehlend | Material fehlend | Tests Ø | Vorschlag AV | AV | SV.
+   Vorschlag AV (Punktekonto, Start 0 = C):
+   – HA + Material/2 ab Grenze −1, ab doppelter Grenze −2 (Grenze: 4, bei mind. 4 Wochenstunden laut Stundenplan 5)
+   – Tests (nur ab 3 im Halbjahr): Ø ≤ 2,0 → +1; Ø ≥ 4,5 oder mind. die Hälfte 5/6 → −1
+   – +1 → C („B prüfen“), 0 → C, −1 → D, ≤ −2 → D („E prüfen“). A, B, E nur von Hand.
+   Gespeichert in localStorage classroom-kopfnoten-v1 (kommt mit ins Backup). */
+(()=>{
+ const KEY='classroom-kopfnoten-v1',ON='classroom-kopfnoten-on-v1';
+ const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}},wr=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+ const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ const LET=['A','B','C','D','E'];
+ const isOn=()=>{try{return localStorage.getItem(ON)==='1'}catch{return false}};
+ function ctx(){try{const g=subjectExamGroups(currentSubject).find(x=>x.type==='quarterSummary'&&(x.pages||[]).includes(activePage));if(!g)return null;return {subject:currentSubject,classId:currentClassId,hy:g.halfYearId||'',key:currentSubject+'::'+currentClassId+'::'+(g.halfYearId||'')}}catch{return null}}
+ function hours(subject,classId){let n=0;try{const tt=parent.classroomTimetableFor?.(new Date());for(const d of Object.values(tt?.days||{}))for(const e of Object.values(d||{}))if(e&&e.ref===subject+'::'+classId)n++}catch{}return n}
+ function stats(c){const item=(classesBySubject[c.subject]||[]).find(x=>x.id===c.classId);if(!item)return {rows:[],pts:false,lim:4,hrs:0};
+  const values=subjectStates?.[c.subject+'::class::'+c.classId]?.customValues||{},content=(item.examGroups||[]).filter(g=>(g.halfYearId||'')===c.hy),pts=classUsesGradePoints(c.subject),t=today();
+  const people=new Map();const P=n=>{const k=norm(n);if(!k)return null;if(!people.has(k))people.set(k,{name:String(n).trim(),ha:0,ma:0,tests:[]});return people.get(k)};
+  for(const g of content)for(const k of g.pages||[])for(const st of values[k]?.students||[])P(st.name);
+  for(const g of content.filter(g=>g.type==='homework'))for(const k of g.pages||[]){const d=values[k]||{};for(const st of d.students||[]){const p=P(st.name);if(!p)continue;for(const a of d.assignments||[]){if(a.date&&a.date>t)continue;if(st.statuses?.[a.id]==='missing'){if(g.material)p.ma++;else p.ha++}}}}
+  for(const g of content.filter(g=>g.type==='tests'&&!g.digital))for(const k of g.pages||[]){const d=values[k]||{};for(const st of d.students||[]){const p=P(st.name);if(!p)continue;for(const task of d.tasks||[]){const v=Number(String(st.grades?.[task.id]??'').replace(',','.'));if(st.grades?.[task.id]===''||st.grades?.[task.id]==null||!Number.isFinite(v))continue;p.tests.push(pts?(17-v)/3:v)}}}
+  /* 1.747: Mündliche Mitarbeit – nur „konsequent“ zählt: mind. 6 Einträge, davon mind. 2/3 schwach (– oder schlechter) bzw. stark (+ oder besser) */
+  for(const g of content.filter(g=>g.type==='performance'))for(const k of g.pages||[]){const d=values[k]||{};for(const st of d.students||[]){const p=P(st.name);if(!p)continue;p.mm??=[];for(const task of d.tasks||[]){const raw=st.grades?.[task.id];if(raw==null||raw==='')continue;let v=null;try{const r=parseParticipationGrade(raw);if(r&&!r.absence)v=Number(r.value)}catch{}if(!Number.isFinite(v))continue;p.mm.push(pts&&v>6?(17-v)/3:v)}}}
+  /* Zeugnisnote: eingetragene Halbjahresnote, sonst die errechnete (gerundet) */
+  const note=new Map();try{const yl=(content.find(g=>g.type==='halfYear')||(item.examGroups||[]).find(g=>g.id===c.hy))?.label||'';for(const sh of window.classroomExcelExport.collect(true,new Set([c.subject+'::'+c.classId]))){let title='',head=[];for(const r of sh.rows){if(r.kind==='title'){title=String(r.cells[0]?.v||'')}else if(r.kind==='header')head=r.cells.map(x=>({l:String(x.v??''),s:!!x.summary}));else if(r.kind==='data'&&/Halbjahresübersicht/.test(title)&&(!yl||title.includes(yl))){let man=null,calc=null;head.forEach((h,i)=>{if(!/^Halbjahresnote/.test(h.l))return;const x=Number(String(r.cells[i]?.v??'').replace(',','.'));if(!Number.isFinite(x)||r.cells[i]?.v===''||r.cells[i]?.v==='—')return;if(h.s)calc=x;else man=x});const v=man??calc;if(v!=null)note.set(norm(r.cells[0]?.v),pts?String(Math.max(0,Math.min(15,Math.floor(v+.5+1e-9)))):String(Math.max(1,Math.min(6,Math.ceil(v-.5-1e-10)))))}}}}catch(e){console.warn('kopfnoten note',e)}
+  const hrs=hours(c.subject,c.classId),lim=hrs>=4?5:4;
+  const rows=[...people.values()].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(p=>{const miss=p.ha+p.ma/2;let s=0;const why=[];
+   if(miss>=2*lim){s-=2;why.push('HA '+fmt(miss)+' (−2)')}else if(miss>=lim){s-=1;why.push('HA '+fmt(miss)+' (−1)')}else if(miss)why.push('HA '+fmt(miss));
+   let avg=null;if(p.tests.length>=3){avg=p.tests.reduce((a,b)=>a+b,0)/p.tests.length;const bad=p.tests.filter(v=>v>=4.5).length;if(avg<=2.0){s+=1;why.push('Tests Ø '+fmt(avg)+' (+1)')}else if(avg>=4.5||bad*2>=p.tests.length){s-=1;why.push('Tests Ø '+fmt(avg)+' (−1)')}else why.push('Tests Ø '+fmt(avg))}else if(p.tests.length){avg=p.tests.reduce((a,b)=>a+b,0)/p.tests.length;why.push(p.tests.length+' Test'+(p.tests.length>1?'s':'')+' – zählt erst ab 3')}
+   {const m=p.mm||[];if(m.length>=6){const weak=m.filter(v=>v>=4).length,strong=m.filter(v=>v<=2).length;if(weak*3>=m.length*2){s-=1;why.push('MM meist schwach (−1)')}else if(strong*3>=m.length*2){s+=1;why.push('MM meist stark (+1)')}}}
+   const sug=s>=0?'C':'D',hint=s>=1?'B prüfen':s<=-2?'E prüfen':'';return {...p,miss,avg,sug,hint,why:why.join(' · '),note:note.get(norm(p.name))||''}});
+  return {rows,pts,lim,hrs}}
+ const fmt=v=>(Math.round(v*10)/10).toLocaleString('de-DE');
+ function render(panel,c){let box=panel.querySelector('.kn-box');if(!box){box=document.createElement('div');box.className='kn-box';const tw=panel.querySelector('.table-wrap');(tw||panel.lastElementChild).before(box)}
+  box.dataset.k=c.key;const S=stats(c),store=rd(),mine=store[c.key]||{};
+  box.innerHTML='<div class="kn-bar"><span class="kn-info">Vorschlag Arbeitsverhalten: Start C · fehlende HA (Material zählt halb) ab '+S.lim+' → D'+(S.hrs?' ('+S.hrs+' Std./Woche laut Stundenplan)':'')+' · Tests (ab 3) und konsequent starke bzw. schwache Mitarbeit (ab 6 Einträgen, 2/3) gleichen aus. A, B und E setzt du selbst.</span><span class="kn-sp"></span><button type="button" class="kn-btn" data-kn-take>Vorschläge übernehmen</button><button type="button" class="kn-btn kn-pri" data-kn-copy title="Zeugnisnote, Arbeits- und Sozialverhalten kopieren – in ILE plus mit dem Lesezeichen „Noten eintragen“ einfügen">Noten kopieren</button></div>'
+   +'<div class="kn-wrap"><table class="kn"><thead><tr><th>Schüler:in</th><th>Zeugnis&shy;note</th><th>HA fehlend</th><th>Material fehlend</th><th>Tests Ø</th><th>Vorschlag AV</th><th>AV</th><th>SV</th></tr></thead><tbody>'
+   +S.rows.map(r=>{const m=mine[norm(r.name)]||{},sel=(k,v,ph)=>'<select data-kn="'+k+'" data-n="'+esc(norm(r.name))+'" class="kn-sel'+(v?' kn-set':'')+'"><option value="">'+ph+'</option>'+LET.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('')+'</select>';
+    return '<tr><td class="kn-name">'+esc(r.name)+'</td><td class="kn-c">'+(r.note?'<b>'+esc(r.note)+'</b>':'—')+'</td><td class="kn-c'+(r.ha>=S.lim?' kn-warn':'')+'">'+r.ha+'</td><td class="kn-c">'+r.ma+'</td><td class="kn-c">'+(r.avg!=null?fmt(r.avg)+' <small>('+r.tests.length+')</small>':'—')+'</td><td><span class="kn-sug kn-'+r.sug+'">'+r.sug+'</span>'+(r.hint?' <span class="kn-hint">'+r.hint+'</span>':'')+(r.why?'<div class="kn-why">'+esc(r.why)+'</div>':'')+'</td><td>'+sel('av',m.av||'','–')+'</td><td>'+sel('sv',m.sv||'','–')+'</td></tr>'}).join('')
+   +'</tbody></table></div>';
+  box.onchange=e=>{const s=e.target.closest('select[data-kn]');if(!s)return;const o=rd(),x=o[c.key]||(o[c.key]={}),p=x[s.dataset.n]||(x[s.dataset.n]={});if(s.value)p[s.dataset.kn]=s.value;else delete p[s.dataset.kn];if(!Object.keys(p).length)delete x[s.dataset.n];wr(o);s.classList.toggle('kn-set',!!s.value)};
+  box.onclick=async e=>{if(e.target.closest('[data-kn-take]')){const o=rd(),x=o[c.key]||(o[c.key]={});let n=0;for(const r of S.rows){const k=norm(r.name),p=x[k]||(x[k]={});if(!p.av){p.av=r.sug;n++}if(!p.sv){p.sv='C';n++}}wr(o);render(panel,c);toast(n?'Vorschläge in '+n+' leere Felder übernommen – eigene Einträge bleiben.':'Alle Felder sind schon ausgefüllt.');return}
+   if(e.target.closest('[data-kn-copy]')){const x=(rd()[c.key])||{};const lines=S.rows.map(r=>{const m=x[norm(r.name)]||{};return [r.name,r.note,m.av||'',m.sv||''].join('\t')});const txt='# Noten aus dem Classroom-Manager\tNote\tArbeitsverhalten\tSozialverhalten\n'+lines.join('\n');let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{try{const t=document.createElement('textarea');t.value=txt;document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}catch{}}toast(ok?S.rows.length+' Zeilen kopiert (Note, AV, SV) – in ILE plus das Lesezeichen „Noten eintragen“ antippen.':'Kopieren nicht möglich.')}}}
+ const toast=m=>{document.querySelector('.kn-toast')?.remove();const t=document.createElement('div');t.className='kn-toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)};
+ const IC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l2.2-6 2.2 6M7.8 13h2.8"/><path d="M14 9h3.5M14 12h3.5M14 15h3.5"/></svg>';
+ function sync(){const c=ctx();const panel=c&&document.querySelector('[data-custom-panel="'+CSS.escape(activePage)+'"]');document.querySelectorAll('.kn-toggle').forEach(b=>{if(!panel||!panel.contains(b))b.remove()});document.querySelectorAll('.kn-box').forEach(x=>{if(!panel||!panel.contains(x)||!isOn()){x.closest('[data-custom-panel]')?.classList.remove('kn-mode');x.remove()}});if(!panel)return;
+  const pr=[...panel.querySelectorAll('.page-print-button')].find(x=>x.offsetParent);if(pr&&!panel.querySelector('.kn-toggle')){const b=document.createElement('button');b.type='button';b.className='kn-toggle';b.innerHTML=IC;b.title='Kopfnoten: Arbeits- und Sozialverhalten (A–E)';b.setAttribute('aria-label','Kopfnoten');b.onclick=()=>{try{localStorage.setItem(ON,isOn()?'0':'1')}catch{}sync()};b.style.order=getComputedStyle(pr).order;pr.before(b)}
+  const b=panel.querySelector('.kn-toggle');b?.classList.toggle('on',isOn());b?.setAttribute('aria-pressed',isOn()?'true':'false');panel.classList.toggle('kn-mode',isOn());if(isOn()){const bx=panel.querySelector('.kn-box');if(!bx||bx.dataset.k!==c.key)render(panel,c)}}
+ const st=document.createElement('style');st.textContent=`
+ html body .task-actions>.kn-toggle:not(#_):not(#__){box-sizing:border-box;width:34px;height:34px;min-width:34px;padding:0;border:1px solid #a8bdd8;border-radius:10px;background:#fff;color:#2f5f9b;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+ html body .task-actions>.kn-toggle.on:not(#_):not(#__){background:#fff4e8;border-color:#e8790c;color:#c2560c}
+ .kn-mode>.table-wrap,.kn-mode>.legend,.kn-mode .quarter-legend{display:none!important}
+ .kn-box{margin-top:6px}.kn-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.kn-info{color:#66758a;font-size:13px;max-width:620px}.kn-sp{flex:1}
+ .kn-btn{height:34px;padding:0 12px;border:1px solid #a8bdd8;border-radius:10px;background:#fff;color:#2f5f9b;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.kn-btn:hover{background:#f2f6fc}.kn-pri{background:#2f5f9b;border-color:#2f5f9b;color:#fff}.kn-pri:hover{background:#244c80}
+ .kn-wrap{overflow:auto}.kn{border-collapse:collapse;width:100%;font-size:14px}.kn th{position:sticky;top:0;background:#f4f7fb;color:#5b6b82;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:center;padding:8px 6px;border-bottom:1px solid #dce3ef}.kn th:first-child{text-align:left}
+ .kn td{padding:6px;border-bottom:1px solid #eef2f7;vertical-align:middle}.kn td.kn-name,.kn th:first-child{text-align:left!important}.kn-name{font-weight:600;color:#243247;white-space:nowrap}.kn-c{text-align:center}.kn-warn{color:#b4541a;font-weight:700}
+ .kn-sug{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;border-radius:7px;font-weight:700;background:#eef2f7;color:#5b6b82}.kn-sug.kn-D{background:#fde9d8;color:#b4541a}
+ .kn-hint{font-size:12px;color:#2f5f9b;font-weight:600}.kn-why{font-size:11.5px;color:#8a97aa;margin-top:2px}
+ .kn-sel{height:32px;min-width:56px;border:1px solid #c9d6e8;border-radius:8px;background:#fff;color:#8a97aa;font:inherit;font-weight:700;text-align:center;padding:0 6px}.kn-sel.kn-set{color:#243247;border-color:#2f5f9b}
+ .kn-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#eaf3ff;color:#2f5f9b;border:1px solid #c9dbf2;border-radius:12px;padding:10px 16px;font:600 14px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(35,61,96,.16);max-width:min(560px,calc(100vw - 32px))}
+ @media print{.kn-box .kn-bar{display:none}}`;document.head.append(st);
+ let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mo.disconnect();try{sync()}finally{watch()}})});const watch=()=>mo.observe(document.getElementById('customPanels')||document.body,{childList:true,subtree:true});
+ sync();watch();
+})();
+;
+
 /* ==== noten/compact-view.js ==== */
 // Read-only projection of the rendered entries; it never writes assessment data.
 (()=>{
