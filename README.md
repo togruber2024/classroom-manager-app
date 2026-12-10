@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 10.12.2026 · Version 1.754
+Stand: 10.12.2026 · Version 1.755
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2034,3 +2034,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.752: Kopfnoten: Regeln für die Vorschläge einstellbar (Regler-Symbol)
 1.753: Einstellungen einheitlich mit Regler-Symbol
 1.754: Schneller: Klassenarbeiten-Zähler nur nach Änderungen, kein doppeltes Speichern
+1.755: Kopfnoten-Regeln: kompakteres Fenster zum Scrollen, Anteil in Prozent, SV-Standard A–E; Auswahl nur A–E
