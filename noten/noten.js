@@ -3121,7 +3121,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
  const LET=['A','B','C','D','E'];
  const isOn=()=>{try{return localStorage.getItem(ON)==='1'}catch{return false}};
- function ctx(){try{const g=subjectExamGroups(currentSubject).find(x=>x.type==='quarterSummary'&&(x.pages||[]).includes(activePage));if(!g)return null;return {subject:currentSubject,classId:currentClassId,hy:g.halfYearId||'',key:currentSubject+'::'+currentClassId+'::'+(g.halfYearId||'')}}catch{return null}}
+ function ctx(){try{/* 1.749: Kopfnoten nur in der Sek. I (nicht bei Notenpunkten) */if(classUsesGradePoints(currentSubject))return null;const g=subjectExamGroups(currentSubject).find(x=>x.type==='quarterSummary'&&(x.pages||[]).includes(activePage));if(!g)return null;return {subject:currentSubject,classId:currentClassId,hy:g.halfYearId||'',key:currentSubject+'::'+currentClassId+'::'+(g.halfYearId||'')}}catch{return null}}
  function hours(subject,classId){let n=0;try{const tt=parent.classroomTimetableFor?.(new Date());for(const d of Object.values(tt?.days||{}))for(const e of Object.values(d||{}))if(e&&e.ref===subject+'::'+classId)n++}catch{}return n}
  function stats(c){const item=(classesBySubject[c.subject]||[]).find(x=>x.id===c.classId);if(!item)return {rows:[],pts:false,lim:4,hrs:0};
   const values=subjectStates?.[c.subject+'::class::'+c.classId]?.customValues||{},content=(item.examGroups||[]).filter(g=>(g.halfYearId||'')===c.hy),pts=classUsesGradePoints(c.subject),t=today();

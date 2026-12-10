@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 10.12.2026 · Version 1.748
+Stand: 10.12.2026 · Version 1.749
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2028,3 +2028,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.746: Gummiband federt in ca. 0,7 s zurück
 1.747: Kopfnoten (AV/SV) mit Vorschlag; Noten eintragen für ILE plus (mehrere Spalten)
 1.748: Kopfnoten: Vorschläge grau in den Feldern, Spalte Mitarbeit; Gummiband 0,6 s
+1.749: Kopfnoten nur in der Sek. I; Hinweis ILE plus-Fenster in Noten eintragen
