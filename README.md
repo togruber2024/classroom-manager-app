@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 10.12.2026 · Version 1.744
+Stand: 10.12.2026 · Version 1.745
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2024,3 +2024,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.742: Noten-Übertrag auch für iServ (Spaltenwahl); Knopf links neben Drucken
 1.743: Noten kopieren (Untis/iServ): neues Symbol, Seite noten-eintragen.html
 1.744: Leistenknöpfe einheitlich; Noten-eintragen-Fenster abgeschirmt, lädt Updates nach
+1.745: Noten eintragen: Gestaltung in iServ, Textfeld wächst mit
