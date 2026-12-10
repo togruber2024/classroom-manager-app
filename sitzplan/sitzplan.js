@@ -3337,7 +3337,10 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  // Noten-Manager-Klassen (subject::classId) zur aktuellen Sitzplan-Klasse
  function refs(){
   const g=typeof classroomCurrentGroup==='function'?classroomCurrentGroup():null,sc=(typeof classroomLinkedModel!=='undefined'&&classroomLinkedModel?.sourceClasses)||read('classroom-manager-common-v2')?.sourceClasses||{};
-  return g?Object.keys(sc).filter(k=>sc[k]===g.id):[];
+  const L=g?Object.keys(sc).filter(k=>sc[k]===g.id):[];
+  /* 1.735: dieselbe Klasse in mehreren Fächern – ‹ / › und der Kalender nur für das gerade gewählte Fach (wie beim Hausaufgaben-Knopf) */
+  try{const c=parent.classroomNotes?.contentWindow?.classroomCurrentSelection?.(),r=c&&c.subject+'::'+c.classId;if(r&&L.includes(r))return [r]}catch{}
+  return L;
  }
  function heldDates(){
   const out=new Set(),states=read('notenrechner-fachwahl-states-v1')||{};
@@ -3345,8 +3348,10 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    for(const page of Object.values(cv)){const list=[...(page?.tasks||[]),...(page?.assignments||[])];if(!list.length||!Array.isArray(page.students))continue;
     for(const t of list){if(!/^\d{4}-\d{2}-\d{2}$/.test(t?.date||'')||out.has(t.date))continue;
      if(page.students.some(s=>{const g=s.grades?.[t.id],st=s.statuses?.[t.id];return (g!==undefined&&g!==null&&g!=='')||!!st}))out.add(t.date)}}}
+  /* 1.735: gespeicherte Sitzpläne gehören der Lerngruppe – bei mehreren Fächern nur Tage mit Unterricht im gewählten Fach */
+  let only=false;try{const g=typeof classroomCurrentGroup==='function'?classroomCurrentGroup():null,sc=(typeof classroomLinkedModel!=='undefined'&&classroomLinkedModel?.sourceClasses)||read('classroom-manager-common-v2')?.sourceClasses||{};only=!!g&&Object.keys(sc).filter(k=>sc[k]===g.id).length>1&&refs().length===1}catch{}
   const dated=read('sitzplan_dated_layouts_v1')||{};
-  for(const [ctx,days] of Object.entries(dated))if(ctx===aktuelleKlasse||ctx.startsWith(aktuelleKlasse+'::'))for(const [d,versions] of Object.entries(days||{}))if(Array.isArray(versions)&&versions.some(v=>(v.grid||[]).flat().some(x=>x&&x!=='X'&&x!=='PULT')))out.add(d);
+  for(const [ctx,days] of Object.entries(dated))if(ctx===aktuelleKlasse||ctx.startsWith(aktuelleKlasse+'::'))for(const [d,versions] of Object.entries(days||{}))if((!only||lessonsOn(d).length)&&Array.isArray(versions)&&versions.some(v=>(v.grid||[]).flat().some(x=>x&&x!=='X'&&x!=='PULT')))out.add(d);
   return out;
  }
  function lessonsOn(date){// Stunden laut Stundenplan an diesem Tag (mit A-/B-Wochen und erkannten Stunden aus dem Hauptfenster)
@@ -4131,6 +4136,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  const KEY='classroom-hausaufgaben-v1';
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
  const all=()=>read(KEY)||{},store=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
+ /* 1.735: Stundenthema je Lerngruppe und Datum: classroom-stundenthemen-v1 {gruppe:{datum:text}} */
+ const TKEY='classroom-stundenthemen-v1',tall=()=>read(TKEY)||{},tstore=o=>{try{localStorage.setItem(TKEY,JSON.stringify(o))}catch{}};
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
  const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -4140,14 +4147,16 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  const gkey=()=>group()?.id||(typeof aktuelleKlasse!=='undefined'?aktuelleKlasse:'')||'';
  const day=()=>{const v=window.classroomDateInput?.value;return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:iso(new Date())};
  function refs(){const g=group(),sc=(typeof classroomLinkedModel!=='undefined'&&classroomLinkedModel?.sourceClasses)||read('classroom-manager-common-v2')?.sourceClasses||{};const L=g?Object.keys(sc).filter(k=>sc[k]===g.id):[];/* 15.93: dieselbe Klasse in mehreren Fächern (z. B. Latein und Erdkunde) – nur das gerade gewählte Fach zählt */try{const c=parent.classroomNotes?.contentWindow?.classroomCurrentSelection?.(),r=c&&c.subject+'::'+c.classId;if(r&&L.includes(r))return [r]}catch{}return L}
+ /* 1.735: Schlüssel je Fach (fach::klasse), nicht je Lerngruppe – sonst mischen sich Latein und Erdkunde derselben Klasse */
+ const hkey=()=>{try{parent.classroomHwMigrate?.()}catch{}const r=refs();return r.length===1?r[0]:gkey()};
  function hasLesson(date){const r=new Set(refs());if(!r.size)return false;let tt=null;try{tt=parent.classroomTimetableFor?.(parse(date))}catch{}tt??=read('notenrechner-stundenplan-v1');
   return Object.values(tt?.days?.[parse(date).getDay()]||{}).some(e=>e&&!e.ab&&r.has(e.ref))}
  function nextLesson(from){const d=parse(from);for(let i=1;i<=21;i++){d.setDate(d.getDate()+1);const s=iso(d);if(hasLesson(s))return s}return ''}
- function due(today){const m=all()[gkey()]||{};/* 1.626: nur was in der Stunde direkt davor aufgegeben wurde (wie in „Heute“) */{const d=parse(today);for(let i=1;i<=28;i++){d.setDate(d.getDate()-1);const k=iso(d);if(hasLesson(k))return String(m[k]||'').trim()?{date:k,text:m[k]}:null}}const ks=Object.keys(m).filter(x=>x<today&&String(m[x]||'').trim()),own=ks.filter(hasLesson)/* 15.93: nur Stunden dieses Fachs */;const k=(own.length||refs().length?own:ks).sort().at(-1);return k?{date:k,text:m[k]}:null}
+ function due(today){const m=all()[hkey()]||{};/* 1.626: nur was in der Stunde direkt davor aufgegeben wurde (wie in „Heute“) */{const d=parse(today);for(let i=1;i<=28;i++){d.setDate(d.getDate()-1);const k=iso(d);if(hasLesson(k))return String(m[k]||'').trim()?{date:k,text:m[k]}:null}}const ks=Object.keys(m).filter(x=>x<today&&String(m[x]||'').trim()),own=ks.filter(hasLesson)/* 15.93: nur Stunden dieses Fachs */;const k=(own.length||refs().length?own:ks).sort().at(-1);return k?{date:k,text:m[k]}:null}
 
  const IC='<svg class="spi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg>';
  const btn=document.createElement('button');btn.type='button';btn.id='classroomHomeworkButton';btn.className='btn btn-secondary spi-btn hwp-btn';btn.dataset.beamerHide='1';
- btn.title='Hausaufgaben';btn.setAttribute('aria-label','Hausaufgaben');btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');
+ btn.title='Stunde: Thema und Hausaufgaben';btn.setAttribute('aria-label','Stunde: Thema und Hausaufgaben');btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');
  btn.innerHTML=IC+'<span class="spi-lbl">Hausaufgaben</span><span class="hwp-dot" hidden></span>';
  window.classroomHomeworkButton=btn;
 
@@ -4169,6 +4178,11 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  .hwp-none{color:#8a97aa;font-size:13px}
  .hwp textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;border:1px solid #c9d6e8;border-radius:10px;padding:8px 10px;font:inherit;color:inherit}
  .hwp textarea:focus{outline:none;border-color:#2f5f9b;box-shadow:0 0 0 3px #d9e7fb}
+ .hwp input.hwp-topic{width:100%;box-sizing:border-box;height:38px;border:1px solid #c9d6e8;border-radius:10px;padding:0 10px;font:inherit;color:inherit}
+ .hwp input.hwp-topic::-webkit-calendar-picker-indicator,.hwp input.hwp-topic::-webkit-list-button{display:none!important;opacity:0}
+ .hwp input.hwp-topic:focus{outline:none;border-color:#2f5f9b;box-shadow:0 0 0 3px #d9e7fb}
+ .hwp-last{font-size:12.5px;color:#66758a;margin-top:5px}.hwp-last b{font-weight:600;color:#43536a}
+ .hwp-sug{display:inline-flex;align-items:center;gap:6px;margin-top:6px;max-width:100%;height:28px;padding:0 10px;border:1px solid #cbd6e5;border-radius:999px;background:#fff;color:#2f5f9b;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  .hwp-ok{font-size:12px;color:#1f7a45;min-height:16px;margin-top:3px}
  @media print{.hwp,.hwp-btn{display:none!important}}`;
  document.head.append(st);
@@ -4179,14 +4193,24 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();close();btn.focus()}};
  function place(){if(!pop)return;const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.top-h-8;if(y<8)y=Math.min(r.bottom+8,innerHeight-h-8);pop.style.left=x+'px';pop.style.top=y+'px'}
  function open(){
-  close();const today=day(),g=group(),k=gkey(),d=due(today),next=nextLesson(today),cur=(all()[k]||{})[today]||'';
-  pop=document.createElement('div');pop.className='hwp';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Hausaufgaben');
-  pop.innerHTML='<div class="hwp-hd"><h3>Hausaufgaben<small>'+esc(g?.name||k||'')+'</small></h3><button type="button" class="hwp-x" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-   +'<div class="hwp-sec"><div class="hwp-k">Zur heutigen Stunde<span>'+(d?'aufgegeben '+nice(d.date):nice(today))+'</span></div>'+(d?'<div class="hwp-txt">'+esc(d.text)+'</div>':'<div class="hwp-none">Keine Hausaufgabe eingetragen.</div>')+'</div>'
-   +'<div class="hwp-sec"><div class="hwp-k">Zur nächsten Stunde<span>'+(next?nice(next):'laut Stundenplan offen')+'</span></div><textarea placeholder="z. B. S. 112 Nr. 3" aria-label="Hausaufgabe zur nächsten Stunde">'+esc(cur)+'</textarea><div class="hwp-ok" aria-live="polite"></div></div>';
+  close();const today=day(),g=group(),k=hkey(),d=due(today),next=nextLesson(today),cur=(all()[k]||{})[today]||'';
+  const tm=tall()[k]||{},topic=tm[today]||'',prevK=(()=>{const ks=Object.keys(tm).filter(x=>x<today&&String(tm[x]||'').trim()).sort();const own=ks.filter(hasLesson);return (own.length?own:ks).at(-1)||''})();
+  let sug='';try{const r=refs()[0];const st=r&&window.classroomEinheiten?.standOf?.(r);sug=st?.t||''}catch{}
+  const olds=[...new Set(Object.values(tm).map(x=>String(x||'').trim()).filter(Boolean))].slice(-30);
+  pop=document.createElement('div');pop.className='hwp';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Stunde: Thema und Hausaufgaben');
+  pop.innerHTML='<div class="hwp-hd"><h3>Stunde<small>'+esc(g?.name||k||'')+'</small></h3><button type="button" class="hwp-x" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+   +'<div class="hwp-sec"><div class="hwp-k">Thema heute<span>'+nice(today)+'</span></div><input class="hwp-topic" type="text" list="hwpTopics" maxlength="160" autocomplete="off" placeholder="z. B. Einstieg Klimazonen" aria-label="Thema der heutigen Stunde" value="'+esc(topic)+'"><datalist id="hwpTopics">'+[sug,...olds].filter(Boolean).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
+   +(sug&&!topic?'<button type="button" class="hwp-sug" title="Stand im Unterricht übernehmen">+ '+esc(sug)+'</button>':'')
+   +(prevK?'<div class="hwp-last">Letzte Stunde '+nice(prevK)+': <b>'+esc(tm[prevK])+'</b></div>':'')+'<div class="hwp-ok hwp-tok" aria-live="polite"></div></div>'
+   +'<div class="hwp-sec"><div class="hwp-k">Hausaufgabe heute<span>'+(d?'aufgegeben '+nice(d.date):nice(today))+'</span></div>'+(d?'<div class="hwp-txt">'+esc(d.text)+'</div>':'<div class="hwp-none">Keine Hausaufgabe eingetragen.</div>')+'</div>'
+   +'<div class="hwp-sec"><div class="hwp-k">Neue Hausaufgabe<span>'+(next?'zu '+nice(next):'laut Stundenplan offen')+'</span></div><textarea placeholder="z. B. S. 112 Nr. 3" aria-label="Hausaufgabe zur nächsten Stunde">'+esc(cur)+'</textarea><div class="hwp-ok" aria-live="polite"></div></div>';
   document.body.append(pop);btn.setAttribute('aria-expanded','true');place();
   pop.querySelector('.hwp-x').onclick=()=>{close();btn.focus()};
-  const ta=pop.querySelector('textarea'),ok=pop.querySelector('.hwp-ok');let t=0;
+  {const ti=pop.querySelector('.hwp-topic'),tok=pop.querySelector('.hwp-tok'),sb=pop.querySelector('.hwp-sug');let tt=0;
+   const save=()=>{const o=tall(),m=o[k]||(o[k]={});const v=ti.value.trim();if(v)m[today]=v;else delete m[today];if(!Object.keys(m).length)delete o[k];tstore(o);tok.textContent=v?'Gespeichert':'';if(sb)sb.hidden=!!v};
+   ti.oninput=()=>{clearTimeout(tt);tt=setTimeout(save,350)};ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tt);save();pop.querySelector('textarea')?.focus()}};
+   if(sb)sb.onclick=()=>{ti.value=sug;save();ti.focus()}}
+  const ta=pop.querySelector('textarea'),ok=pop.querySelector('.hwp-ok:not(.hwp-tok)');let t=0;
   ta.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{const o=all(),m=o[k]||(o[k]={});const v=ta.value.trim();if(v)m[today]=ta.value;else delete m[today];if(!Object.keys(m).length)delete o[k];store(o);ok.textContent=v?'Gespeichert':'';dot()},350)};
   document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',onKey,true);
  }
