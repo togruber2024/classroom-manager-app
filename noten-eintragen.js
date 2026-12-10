@@ -1,0 +1,29 @@
+/* 1.744: Lesezeichen „Noten eintragen“ – füllt die Noteneingabe in WebUntis bzw. den iServ-Noteneintrag. Das Lesezeichen lädt diese Datei (so wirken Verbesserungen ohne neues Lesezeichen); ist das Nachladen gesperrt, läuft die eingebaute Kopie. */
+(()=>{const ID='cm-untis-box';document.getElementById(ID)?.remove();
+const P=s=>String(s||'').replace(/\([^)]*\)/g,' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/[^a-z\s-]/g,' ').split(/[\s-]+/).filter(Boolean);
+const K=s=>P(s).sort().join(' ');
+const docs=[];const walk=w=>{try{docs.push(w.document)}catch(e){return}try{for(let i=0;i<w.frames.length;i++)walk(w.frames[i])}catch(e){}};walk(window);
+const SEL='select,[role=combobox] input,input[role=combobox],.dijitComboBox input.dijitInputInner,input[type=text],input[type=number],input:not([type])';
+const rows=[],cols=new Map();
+for(const d of docs)for(const tr of d.querySelectorAll('tr')){const cells=[...tr.children].filter(x=>/^T[DH]$/.test(x.tagName));if(cells.length<2)continue;const ins=cells.map(c=>c.querySelector(SEL));if(!ins.some(Boolean))continue;
+ const name=cells.filter((c,i)=>!ins[i]).map(c=>(c.innerText||c.textContent||'').trim()).filter(t=>t&&!/^\d+\.?$/.test(t)).join(' ');if(!K(name))continue;
+ let head=null;const tb=tr.closest('table');if(tb){const hr=[...tb.querySelectorAll('tr')].find(r=>r.querySelector('th'));if(hr)head=[...hr.children]}
+ const r={name,ins:{}};ins.forEach((x,i)=>{if(!x)return;const lab=((head&&head[i]&&(head[i].innerText||head[i].textContent))||('Spalte '+(i+1))).trim();r.ins[lab]=x;if(!cols.has(lab))cols.set(lab,[]);cols.get(lab).push(x)});rows.push(r)}
+const labs=[...cols.keys()];const empty=l=>cols.get(l).every(x=>!x.value||x.value==='Bitte wählen Sie');
+const def=labs.find(l=>!/bemerk|kommentar/i.test(l)&&empty(l))||labs[0]||'';
+const host=document.createElement('div');host.id=ID;host.style.cssText='all:initial;position:fixed;z-index:2147483647;top:16px;right:16px';const root=host.attachShadow({mode:'open'});const box=document.createElement('div');box.style.cssText='box-sizing:border-box;width:340px;background:#fff;border:1px solid #c9d6e8;border-radius:14px;box-shadow:0 12px 32px rgba(35,61,96,.25);padding:14px;font:14px/1.4 -apple-system,system-ui,sans-serif;color:#243247;text-align:left';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+box.innerHTML='<b style="font-size:15px">Noten aus dem Classroom-Manager</b><div style="color:#66758a;font-size:12.5px;margin:4px 0 8px">Zuerst im Classroom-Manager „Noten kopieren“ – die Noten stehen dann schon hier, sonst mit ⌘V einfügen.</div><textarea style="width:100%;box-sizing:border-box;height:90px;border:1px solid #c9d6e8;border-radius:10px;padding:8px;font:12px ui-monospace,monospace" placeholder="Hier einfügen …"></textarea>'+(labs.length>1?'<label style="display:flex;align-items:center;gap:8px;margin-top:8px">Eintragen in Spalte <select data-col style="height:30px;border:1px solid #c9d6e8;border-radius:8px;font:inherit">'+labs.map(l=>'<option'+(l===def?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>':'')+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button data-x style="height:34px;padding:0 12px;border:1px solid #cbd6e5;border-radius:9px;background:#fff;color:#2f5f9b;font:inherit;font-weight:600">Schließen</button><button data-go style="height:34px;padding:0 14px;border:1px solid #2f5f9b;border-radius:9px;background:#2f5f9b;color:#fff;font:inherit;font-weight:600">Eintragen</button></div><div data-r style="margin-top:8px;font-size:12.5px">'+(rows.length?'':'<span style="color:#b4541a">Keine Eingabetabelle gefunden – zuerst die Noteneingabe öffnen.</span>')+'</div>';
+root.append(box);document.body.append(host);const ta=box.querySelector('textarea');ta.focus();
+try{navigator.clipboard.readText().then(t=>{const m=/^(CM-UNTIS|# Noten aus dem Classroom-Manager)[^\n]*\n/.exec(t);if(m)ta.value=t.slice(m[0].length)}).catch(()=>{})}catch(e){}
+box.querySelector('[data-x]').onclick=()=>host.remove();
+function setVal(inp,g){const d=inp.ownerDocument,w=d.defaultView;
+ if(inp.tagName==='SELECT'){const o=[...inp.options].find(o=>o.text.trim()===g||o.value===g);if(!o)return false;inp.value=o.value;inp.dispatchEvent(new Event('change',{bubbles:true}));return true}
+ let wid=null;try{wid=(w.dijit&&w.dijit.getEnclosingWidget&&w.dijit.getEnclosingWidget(inp))||(w.require&&w.require('dijit/registry').getEnclosingWidget(inp))}catch(e){}
+ if(wid&&wid.set){try{wid.set('displayedValue',g);if(wid.get&&String(wid.get('displayedValue'))===g)return true}catch(e){}}
+ inp.focus();const st=Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value');try{st.set.call(inp,g)}catch(e){inp.value=g}for(const t of ['input','keyup','change'])inp.dispatchEvent(new Event(t,{bubbles:true}));inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));inp.blur();return true}
+box.querySelector('[data-go]').onclick=()=>{const col=box.querySelector('[data-col]')?.value||def;const L=ta.value.split(/\r?\n/).map(l=>l.split('\t')).filter(a=>a.length>=2&&a[1].trim());const M=new Map(L.map(a=>[K(a[0]),[a[0],a[1].trim()]]));const used=new Set();let n=0;
+ for(const r of rows){const inp=r.ins[col];if(!inp)continue;const key=K(r.name);let hit=M.get(key);if(!hit){const t=P(r.name);for(const [k,v] of M){const s=k.split(' ');if(s.length>=2&&s.every(x=>t.includes(x))){hit=v;break}}}if(!hit)continue;if(setVal(inp,hit[1])){n++;used.add(hit[0])}}
+ const miss=L.map(a=>a[0]).filter(x=>!used.has(x));
+ box.querySelector('[data-r]').innerHTML='<b style="color:#1f7a45">'+n+' Noten eingetragen'+(labs.length>1?' (Spalte '+esc(col)+')':'')+'.</b> Bitte prüfen und dann speichern.'+(miss.length?'<div style="color:#b4541a;margin-top:4px">Nicht gefunden: '+miss.map(esc).join(' · ')+'</div>':'')};
+})();
