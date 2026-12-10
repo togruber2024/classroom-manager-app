@@ -6699,7 +6699,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
  const z1=async o=>{const bytes=new TextEncoder().encode(JSON.stringify(o));try{return 'z1.'+b64url(new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}catch{return 'j1.'+b64url(bytes)}};
  const QRMAX=2300,QRG=1300;
  /* 15.82: Lektionsvokabeln als Trainer in Stationen – „Angaben-Detektiv“: zum Wort die richtigen Angaben (Stammformen bzw. Genitiv/Genus) aus vier wählen */
- function angDet(w){const grp=x=>/\b[mfn]\.?\s*(pl\.?)?\s*$/i.test(x)?'n':/,/.test(x)?'v':'',out=[];
+ function angDet(w){/* 1.738: reine Hinweise in Klammern („(duco, duxi)“) nicht verwenden */const grp=x=>/^\s*\(.*\)\s*$/.test(x)?'':/\b[mfn]\.?\s*(pl\.?)?\s*$/i.test(x)?'n':/,/.test(x)?'v':'',out=[];
   for(const [lat,info] of w){const g=grp(info||'');if(!info||!g){out.push(null);continue}const pool=[...new Set(w.filter(x=>x[1]&&x[1]!==info&&grp(x[1])===g).map(x=>x[1]))];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
    out.push(pool.length?{f:lat,a:info,o:pool.slice(0,3)}:null)}return out}
  async function bibPractice(kind,k,anon){const V=window.classroomVocabPdf,lab=V.lessonLabel(String(k)),c=leCls();let o;
