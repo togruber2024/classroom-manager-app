@@ -2918,14 +2918,14 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  const key='classroom-manager-theme-v1';
  const palettes={blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a'},green:{label:'Grün',accent:'#146f5b',dark:'#105846',bg:'#f3f6f2',pale:'#e7f1ec',tabs:'#e5ebe6',line:'#dce4df',border:'#9fbdaf',ink:'#24312d',muted:'#697873'},orange:{label:'Orange',accent:'#ad6229',dark:'#8d4d20',bg:'#fcf8f4',pale:'#f8eddf',tabs:'#f2e8dd',line:'#eadfd3',border:'#d4b18d',ink:'#3b3027',muted:'#827365'}};
  Object.assign(palettes,{
- lavender:{label:'Lavendel',accent:'#6b66a6',dark:'#514d83',bg:'#f8f7fc',pale:'#eeecfa',tabs:'#e9e6f5',line:'#dfdced',border:'#b5afd6',ink:'#302e43',muted:'#77738e'},
+ /* 1.773: Bordeaux statt Lavendel (zu ähnlich zu Lila) */bordeaux:{label:'Bordeaux',accent:'#8f2f40',dark:'#72232f',bg:'#fcf6f6',pale:'#f6e6e8',tabs:'#f0e2e4',line:'#e8d8db',border:'#cc9aa3',ink:'#3d2629',muted:'#846a6e'},
  grey:{label:'Grau',accent:'#58616d',dark:'#424a55',bg:'#f7f8f9',pale:'#eceff2',tabs:'#e7eaee',line:'#dce0e5',border:'#b1bac5',ink:'#293039',muted:'#69737e'},
  yellow:{label:'Gelb',accent:'#826411',dark:'#664e0b',bg:'#fcfbf3',pale:'#f8f0cb',tabs:'#f1ebd2',line:'#e7e1c7',border:'#c7b66e',ink:'#373222',muted:'#787055'},
  purple:{label:'Lila',accent:'#76529a',dark:'#5d3e7e',bg:'#f9f6fc',pale:'#f0e9f8',tabs:'#ece5f2',line:'#e3dbea',border:'#bba5d1',ink:'#332b40',muted:'#796c87'},
  teal:{label:'Petrol',accent:'#286d78',dark:'#1e545e',bg:'#f3f9fa',pale:'#e3f0f2',tabs:'#e0ecef',line:'#d5e4e7',border:'#94b8bf',ink:'#24383d',muted:'#617d83'},
- rose:{label:'Rosé',accent:'#9b5270',dark:'#7e3e59',bg:'#fcf6f8',pale:'#f7e7ee',tabs:'#f1e3e9',line:'#ead9e1',border:'#cfa1b5',ink:'#402b34',muted:'#876d78'}
+ /* 1.773: heller und rosiger – Abstand zu Bordeaux */rose:{label:'Rosé',accent:'#ad4f7e',dark:'#8f3e67',bg:'#fdf6f9',pale:'#fae8f1',tabs:'#f5e4ec',line:'#eedbe4',border:'#dba7c1',ink:'#422a36',muted:'#8b6c7b'}
  });
- let current='blue';try{current=localStorage.getItem(key)||'blue'}catch{}if(!palettes[current])current='blue';
+ let current='blue';try{current=localStorage.getItem(key)||'blue'}catch{}if(current==='lavender'){current='purple';try{localStorage.setItem(key,'purple')}catch{}}if(!palettes[current])current='blue';
  let nx=0,originalCss=null,seen=new WeakSet(),txCss='',rootCss='',tx=null;
  /* 11.07: Stile nur einmal einlesen und umfärben; später eingefügte Stile werden nur noch angehängt (vorher bei jedem neuen Stil alles neu – kostete am iPhone ~1/5 der Startzeit) */
  const own=sheet=>/^classroomThemeStyle/.test(sheet.ownerNode?.id||'')||sheet.ownerNode?.hasAttribute?.('data-privacy');
