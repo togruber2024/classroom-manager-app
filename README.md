@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 11.12.2026 · Version 1.784
+Stand: 11.12.2026 · Version 1.785
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2064,3 +2064,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.782: Menüleiste bleibt ruhig (Q1, Kopfnoten, Frühwarnung)
 1.783: Vorläufige Σ-Werte blass statt Punkt
 1.784: Notenspiegel als Säulen auf allen Übersichtsseiten, Schraffur-Umschalter, Bewertungszeichen nicht mehr blass
+1.785: Notenspiegel-Schraffur auch im Datenschutzmodus
