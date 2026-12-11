@@ -3268,6 +3268,106 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
 })();
 ;
 
+/* ==== noten/qs-overview.js ==== */
+/* 1.759: Mehr Übersicht in der Quartalsübersicht (Kompakttabelle der Quartalsnoten)
+   1. Vorquartal (Q1 in Q2) eingeklappt: nur Ergebnisse (Ø, SoMi, Note) – „▸ n Einträge“ klappt die Termine auf (Merker classroom-qs-q1-open-v1)
+   2. Gruppenköpfe über den Spalten (Q1 · Q2 · Halbjahr, darunter Mündlich · HA · Tests · Ergebnis), kurze Beschriftungen („30.10.“, „Ø“)
+   3. Einzelwerte dezent, Ergebnisse kräftig
+   4. Trennlinien zwischen den Gruppen, doppelte Linie zwischen den Quartalen
+   5. Halbjahres-/Schuljahresspalten bleiben rechts stehen (sticky)
+   Text der Kopfzellen bleibt unverändert (Gruppen und Kurzbeschriftungen nur per CSS-attr) – andere Programmteile lesen ihn. */
+(()=>{
+ const OPEN='classroom-qs-q1-open-v1';
+ const isOpen=()=>{try{return localStorage.getItem(OPEN)==='1'}catch{return false}};
+ function curQuarter(table){const lab=[...table.tHead.rows[0].cells].find(c=>!c.classList.contains('previous-quarter-history-cell')&&c.querySelector('.compact-heading-label[data-qp]'))?.querySelector('.compact-heading-label');const m=/Q(\d)/.exec(lab?.dataset.qp||'');if(m)return +m[1];const h=table.closest('[data-custom-panel]')?.querySelector('h2')?.textContent||'';const n=/(\d)\.\s*Quartal/.exec(h);return n?+n[1]:1}
+ function classify(th){
+  const lab=th.querySelector('.compact-heading-label');let t=(lab?lab.textContent:th.textContent).replace(/\s+/g,' ').trim().replace(/^Q\d · /,'');
+  const q=th.classList.contains('previous-quarter-history-cell')?'prev':(th.classList.contains('qa-col')||th.classList.contains('qa-edit'))?'hj':'cur';
+  const dm=/(\d\d)\.(\d\d)\.\d{4}/.exec(t),date=dm?dm[1]+'.'+dm[2]+'.':null;
+  if(q==='hj'){const sj=/^Schuljahr/.test(t),edit=th.classList.contains('qa-edit');let s=null;
+   if(edit)s='Note';else if(/^Quartalsnote · Q(\d)/.test(t))s='Q'+/Q(\d)/.exec(t)[1];else if(/^SoMi/.test(t))s='SoMi';else if(/[∑Σ]/.test(t))s=(/Halbjahr (\d)/.test(t)?'HJ '+/Halbjahr (\d)/.exec(t)[1]+' ':'')+'Σ';else if(/^Halbjahr (\d)$/.test(t))s='HJ '+/(\d)/.exec(t)[1];
+   return {q,g:sj?'Schuljahr':'Halbjahr',k:edit?'n':'r',s,b1:sj?'Schuljahr':'Halbjahr'}}
+  if(/^MM · Mittelwert/.test(t))return {q,g:'Mündlich',k:'r',s:'Ø'};
+  if(/^MM · /.test(t))return {q,g:'Mündlich',k:'d',s:date};
+  if(/^Tests? · Mittelwert/.test(t))return {q,g:'Tests',k:'r',s:'Ø'};
+  if(/^Tests? · /.test(t))return {q,g:'Tests',k:'d',s:date};
+  if(/^HA · Fehlend/.test(t))return {q,g:'HA',k:'n',s:'HA'};
+  if(/^MA Fehlend/.test(t))return {q,g:'HA',k:'n',s:'MA'};
+  if(/^Sonstige Mitarbeit/.test(t))return {q,g:'Ergebnis',k:'r',s:'SoMi'};
+  if(/^Selbsteinschätzung/.test(t))return {q,g:'Ergebnis',k:'n',s:'Selbst'};
+  if(/^Quartalsnote/.test(t))return {q,g:'Ergebnis',k:'r',s:'Note'};
+  return {q,g:'Ergebnis',k:date?'d':'r',s:date}}
+ const CLS=['qso-prev','qso-cur','qso-hj','qso-d','qso-r','qso-n','qso-gs','qso-qs','qso-qe','qso-hid','qso-stk','qso-stk1'];
+ function process(table,force){
+  if(document.documentElement.classList.contains('ph-lite'))return;
+  const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];if(ths.length<3)return;
+  const open=isOpen(),sig=ths.map(c=>c.className.replace(/\bqso-\S+/g,'')+':'+(c.querySelector('.compact-heading-label')?.textContent||'')).join('|')+'|'+open+'|'+table.tBodies[0]?.rows.length;
+  if(!force&&table.dataset.qsoSig===sig){stick(table);return}
+  const cq=curQuarter(table),info=ths.map((th,i)=>i?classify(th):null);
+  /* eingeklappt: das Vorquartal zeigt nur Ergebnisse – eine Gruppe „Ergebnis“, Ø mit Herkunft */
+  if(!open)for(const x of info)if(x&&x.q==='prev'&&x.k==='r'){if(x.s==='Ø')x.s=(x.g==='Mündlich'?'MM':'Tests')+' Ø';x.g='Ergebnis'}
+  const prevCount=info.filter(x=>x&&x.q==='prev'&&x.k!=='r').length;
+  const rows=[head,...(table.tBodies[0]?.rows||[])];
+  info.forEach((x,i)=>{if(!x)return;const p=info[i-1],n=info[i+1];
+   const blockStart=!p||p.q!==x.q||(x.q==='hj'&&p.b1!==x.b1),blockEnd=!n||n.q!==x.q||(x.q==='hj'&&n.b1!==x.b1);
+   const vis=y=>y&&!(y.q==='prev'&&!open&&y.k!=='r');
+   x.hid=!vis(x);x.bs=blockStart;x.be=blockEnd;x.gs=blockStart||p.g!==x.g});
+  /* Gruppen- und Blockanfang auf die erste sichtbare Spalte legen (eingeklappte Spalten sind ausgeblendet) */
+  const visIdx=info.map((x,i)=>x&&!x.hid?i:-1).filter(i=>i>0);
+  for(const i of visIdx){const x=info[i],pv=info[visIdx[visIdx.indexOf(i)-1]],nx=info[visIdx[visIdx.indexOf(i)+1]];x.vbs=!pv||pv.q!==x.q||(x.q==='hj'&&pv.b1!==x.b1);x.vbe=!nx||nx.q!==x.q||(x.q==='hj'&&nx.b1!==x.b1);x.vgs=x.vbs||pv.g!==x.g}
+  for(const row of rows)for(let i=1;i<row.cells.length;i++){const c=row.cells[i],x=info[i];if(!x)continue;c.classList.remove(...CLS);c.classList.add('qso-'+x.q,'qso-'+x.k);if(x.hid)c.classList.add('qso-hid');if(x.vgs)c.classList.add('qso-gs');if(x.vbs)c.classList.add('qso-qs');if(x.vbe)c.classList.add('qso-qe')}
+  /* Kopf: Kurzbeschriftung + Bänder (Text nur per attr, nicht im DOM-Text) */
+  ths.forEach((th,i)=>{const x=info[i];if(!x)return;const lab=th.querySelector('.compact-heading-label');if(lab){if(x.s)lab.dataset.short=x.s;else delete lab.dataset.short}
+   let b1=th.querySelector(':scope>.qso-b1'),b2=th.querySelector(':scope>.qso-b2');if(!b1){b1=document.createElement('i');b1.className='qso-b1';b1.setAttribute('aria-hidden','true');th.prepend(b1)}if(!b2){b2=document.createElement('i');b2.className='qso-b2';b2.setAttribute('aria-hidden','true');b1.after(b2)}
+   const t1=x.vbs?(x.q==='hj'?x.b1:'Q'+(x.q==='prev'?Math.max(1,cq-1):cq)):'',t2=x.vgs&&x.q!=='hj'?x.g:'';if((b1.dataset.t||'')!==t1)b1.dataset.t=t1;if((b2.dataset.t||'')!==t2)b2.dataset.t=t2;
+   let tg=th.querySelector(':scope>.qso-tg');const wantTg=x.q==='prev'&&x.vbs&&prevCount>0;
+   if(wantTg){if(!tg){tg=document.createElement('button');tg.type='button';tg.className='qso-tg';tg.onclick=e=>{e.stopPropagation();try{localStorage.setItem(OPEN,isOpen()?'0':'1')}catch{}for(const t of document.querySelectorAll('table.qso'))process(t,true)};b2.after(tg)}const lbl=open?'◂ einklappen':'▸ '+prevCount+' Einträge';if(tg.dataset.t!==lbl){tg.dataset.t=lbl;tg.setAttribute('aria-label',open?'Einzelne Einträge von Q'+Math.max(1,cq-1)+' einklappen':'Einzelne Einträge von Q'+Math.max(1,cq-1)+' zeigen');tg.title=tg.getAttribute('aria-label')}}else tg?.remove()});
+  /* Ergebnisse des Vorquartals kräftig (dort steht die Schriftstärke inline) */
+  for(const row of rows)for(let i=1;i<row.cells.length;i++){const x=info[i];if(!x||x.q!=='prev')continue;for(const f of row.cells[i].querySelectorAll('.previous-quarter-value'))f.style.setProperty('font-weight',x.k==='r'?'800':'500','important')}
+  table.classList.add('qso');table.dataset.qsoSig=sig;stick(table,info);
+  /* feste Spalten neu ausrichten, sobald sich Breiten ändern (Schrift geladen, Fenster, Auf-/Zuklappen) */
+  if(!table._qsoRO&&window.ResizeObserver){table._qsoRO=new ResizeObserver(()=>requestAnimationFrame(()=>stick(table)));table._qsoRO.observe(table)}requestAnimationFrame(()=>stick(table))}
+ function stick(table,info){const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];const idx=ths.map((c,i)=>c.classList.contains('qso-hj')&&!c.classList.contains('qso-hid')?i:-1).filter(i=>i>0);if(!idx.length)return;
+  let off=0;const rows=[head,...(table.tBodies[0]?.rows||[])];
+  for(let j=idx.length-1;j>=0;j--){const i=idx[j],w=ths[i].offsetWidth;for(const row of rows){const c=row.cells[i];if(!c)continue;c.classList.add('qso-stk');c.classList.toggle('qso-stk1',j===0);const v=off+'px';if(c.style.right!==v)c.style.right=v}off+=w}}
+ let q=0;const run=()=>{for(const t of document.querySelectorAll('[data-custom-panel] table.quarter-summary-table'))try{process(t)}catch(e){console.error(e)}};
+ const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mo.disconnect();try{run()}finally{watch()}})});const watch=()=>mo.observe(document.getElementById('customPanels')||document.body,{childList:true,subtree:true,characterData:true});
+ addEventListener('resize',()=>{for(const t of document.querySelectorAll('table.qso'))stick(t)});
+ const st=document.createElement('style');st.textContent=`
+ body[data-module=noten] table.qso thead th:not(:first-child){height:124px!important}
+ body[data-module=noten] table.qso thead th:not(:first-child):not(.qso-stk){position:relative}
+ body[data-module=noten] table.qso thead th:not(:first-child){overflow:visible!important}
+ body[data-module=noten] table.qso .compact-slanted-heading{height:calc(100% - 46px)!important}
+ table.qso .qso-b1,table.qso .qso-b2{position:absolute;left:0;right:0;display:block;font-style:normal;pointer-events:none;z-index:1;box-sizing:border-box;white-space:nowrap;overflow:visible;text-align:left}
+ table.qso .qso-b1{top:0;height:24px;line-height:24px;font:800 12.5px/24px -apple-system,system-ui,sans-serif;letter-spacing:.03em;padding-left:10px}
+ table.qso .qso-b2{top:24px;height:20px;font:700 10.5px/20px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding-left:8px}
+ table.qso .qso-b1::before,table.qso .qso-b2::before{content:attr(data-t)}
+ table.qso .qso-b1[data-t]:not([data-t=""]),table.qso .qso-b2[data-t]:not([data-t=""]){z-index:3}
+ table.qso th.qso-prev .qso-b1{background:#eceef2;color:#6b7482}table.qso th.qso-prev .qso-b2{background:#f3f4f7;color:#8b93a1}
+ table.qso th.qso-cur .qso-b1{background:#dbe6f5;color:#2f5f9b}table.qso th.qso-cur .qso-b2{background:#edf2fa;color:#5b78a3}
+ table.qso th.qso-hj .qso-b1{background:#2f5f9b;color:#fff}table.qso th.qso-hj .qso-b2{background:#e3ebf7}
+ table.qso th.qso-qs .qso-b1{border-top-left-radius:10px}table.qso th.qso-qe .qso-b1{border-top-right-radius:10px}
+ table.qso th.qso-qs:not(:nth-child(2)) .qso-b1,table.qso th.qso-qs:not(:nth-child(2)) .qso-b2{left:4px}
+ table.qso .qso-tg{position:absolute;top:2px;left:34px;z-index:6;height:20px;border:1px solid #c3cad6;background:#fff;color:#5b6b82;border-radius:999px;font:600 11px/18px -apple-system,system-ui,sans-serif;padding:0 8px;cursor:pointer;white-space:nowrap}
+ table.qso .qso-tg::before{content:attr(data-t)}table.qso .qso-tg:hover{background:#f2f6fc}
+ table.qso .qso-hid{display:none!important}
+ table.qso .compact-heading-label[data-short]{font-size:0!important}
+ table.qso .compact-heading-label[data-short]::before{content:attr(data-short)!important;font-size:.74rem;font-weight:700;letter-spacing:.01em}
+ table.qso th.qso-r .compact-heading-label[data-short]::before{color:#2f5f9b;font-weight:800}table.qso th.qso-prev .compact-heading-label[data-short]::before{color:#8b93a1}table.qso th.qso-prev.qso-r .compact-heading-label[data-short]::before{color:#6b7482}
+ table.qso td.qso-gs,table.qso th.qso-gs .compact-slanted-heading{border-left:2px solid #c9d4e4!important}
+ table.qso td.qso-cur.qso-qs{border-left:5px double #9fb3ce!important}
+ table.qso td.qso-d>span,table.qso td.qso-d .previous-quarter-value{transform:scale(.86);filter:saturate(.7) brightness(1.05);opacity:.85}
+ table.qso td.qso-r>span{font-weight:800!important}
+ table.qso .qso-stk{position:sticky!important;z-index:2}
+ table.qso td.qso-stk{background-color:#f3f7fd}table.qso td.qso-stk.qa-edit{background-color:#fff}
+ table.qso th.qso-stk{z-index:4}table.qso th.qso-stk1{z-index:5}
+ table.qso .qso-stk1{box-shadow:-8px 0 10px -6px rgba(35,61,96,.35)!important;border-left:2px solid #2f5f9b!important}
+ @media print{table.qso .qso-b1,table.qso .qso-b2,table.qso .qso-tg{display:none!important}table.qso .qso-stk{position:static!important;box-shadow:none!important}}`;
+ document.head.append(st);
+ run();watch();
+})();
+;
+
 /* ==== noten/compact-view.js ==== */
 // Read-only projection of the rendered entries; it never writes assessment data.
 (()=>{
