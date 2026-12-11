@@ -3294,13 +3294,13 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   /* 1.762: Digitale Lerneinheiten als eigene Gruppe „iPad“ */
   if(/^Digital[^·]*· Mittelwert/.test(t))return {q,g:'iPad',k:'r',s:'Ø'};
   if(/^Digital · /.test(t)){const n=t.replace(/^Digital · /,'');return {q,g:'iPad',k:'d',s:n.length>14?n.slice(0,13)+'…':n}}
-  if(/^HA · Fehlend/.test(t))return {q,g:'HA',k:'n',s:'HA'};
-  if(/^MA Fehlend/.test(t))return {q,g:'HA',k:'n',s:'MA'};
+  if(/^HA · Fehlend/.test(t))return {q,g:'HA',k:'n',s:'fehlend'};
+  if(/^MA Fehlend/.test(t))return {q,g:'MA',k:'n',s:'fehlend'};
   if(/^Sonstige Mitarbeit/.test(t))return {q,g:'Ergebnis',k:'r',s:'SoMi'};
   if(/^Selbsteinschätzung/.test(t))return {q,g:'Ergebnis',k:'n',s:'Selbst'};
   if(/^Quartalsnote/.test(t))return {q,g:'Ergebnis',k:'r',s:'Note'};
   return {q,g:'Ergebnis',k:date?'d':'r',s:date}}
- const CLS=['qso-nr','qso-prev','qso-cur','qso-hj','qso-d','qso-r','qso-n','qso-gs','qso-qs','qso-qe','qso-hid','qso-stk','qso-stk1'];
+ const CLS=['qso-alt','qso-nr','qso-prev','qso-cur','qso-hj','qso-d','qso-r','qso-n','qso-gs','qso-qs','qso-qe','qso-hid','qso-stk','qso-stk1'];
  function process(table,force){
   if(document.documentElement.classList.contains('ph-lite'))return;
   const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];if(ths.length<3)return;
@@ -3318,9 +3318,11 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   /* Gruppen- und Blockanfang auf die erste sichtbare Spalte legen (eingeklappte Spalten sind ausgeblendet) */
   const visIdx=info.map((x,i)=>x&&!x.hid?i:-1).filter(i=>i>0);
   for(const i of visIdx){const x=info[i],pv=info[visIdx[visIdx.indexOf(i)-1]],nx=info[visIdx[visIdx.indexOf(i)+1]];x.vbs=!pv||pv.q!==x.q||(x.q==='hj'&&pv.b1!==x.b1);x.vbe=!nx||nx.q!==x.q||(x.q==='hj'&&nx.b1!==x.b1);x.vgs=x.vbs||pv.g!==x.g}
+  /* 1.764: Gruppen abwechselnd hell/dunkel getönt – innerhalb einer Gruppe einheitlich (auch die Ø-Spalte) */
+  {let par=0;for(const i of visIdx){const x=info[i];if(x.vbs)par=0;else if(x.vgs)par^=1;x.alt=par===1}}
   /* 1.763: zwei Ergebnis-Spalten nebeneinander hatten je 2 px Rand – zusammen ein zu dicker Strich. Rechter Rand entfällt, wenn rechts daneben wieder eine Ergebnis-Spalte (oder ein Gruppen-/Blockanfang mit eigener Linie) steht. */
-  const avg=ths.map(c=>c.classList.contains('quarter-summary-average'));for(let j=0;j<visIdx.length;j++){const i=visIdx[j],n=visIdx[j+1];info[i].nr=!!(n&&(avg[n]||info[n].vgs||info[n].vbs))}
-  for(const row of rows)for(let i=1;i<row.cells.length;i++){const c=row.cells[i],x=info[i];if(!x)continue;c.classList.remove(...CLS);c.classList.add('qso-'+x.q,'qso-'+x.k);if(x.hid)c.classList.add('qso-hid');if(x.vgs)c.classList.add('qso-gs');if(x.vbs)c.classList.add('qso-qs');if(x.vbe)c.classList.add('qso-qe');if(x.nr)c.classList.add('qso-nr');/* Vorquartal: übernommene Ränder (inline) entfernen, damit die Linien wie in Q2 laufen */if(x.q==='prev'){c.style.removeProperty('border-left');c.style.removeProperty('border-right')}}
+  const avg=ths.map(c=>c.classList.contains('quarter-summary-average'));for(let j=0;j<visIdx.length;j++){const i=visIdx[j],n=visIdx[j+1];info[i].nr=!!(avg[i]||(n&&(avg[n]||info[n].vgs||info[n].vbs)))}
+  for(const row of rows)for(let i=1;i<row.cells.length;i++){const c=row.cells[i],x=info[i];if(!x)continue;c.classList.remove(...CLS);c.classList.add('qso-'+x.q,'qso-'+x.k);if(x.hid)c.classList.add('qso-hid');if(x.vgs)c.classList.add('qso-gs');if(x.vbs)c.classList.add('qso-qs');if(x.vbe)c.classList.add('qso-qe');if(x.nr)c.classList.add('qso-nr');if(x.alt)c.classList.add('qso-alt');/* Vorquartal: übernommene Ränder (inline) entfernen, damit die Linien wie in Q2 laufen */if(x.q==='prev'){c.style.removeProperty('border-left');c.style.removeProperty('border-right')}}
   /* Kopf: Kurzbeschriftung + Bänder (Text nur per attr, nicht im DOM-Text) */
   ths.forEach((th,i)=>{const x=info[i];if(!x)return;const lab=th.querySelector('.compact-heading-label');if(lab){if(x.s)lab.dataset.short=x.s;else delete lab.dataset.short}
    let b1=th.querySelector(':scope>.qso-b1'),b2=th.querySelector(':scope>.qso-b2');if(!b1){b1=document.createElement('i');b1.className='qso-b1';b1.setAttribute('aria-hidden','true');th.prepend(b1)}if(!b2){b2=document.createElement('i');b2.className='qso-b2';b2.setAttribute('aria-hidden','true');b1.after(b2)}
@@ -3338,6 +3340,9 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  /* 1.762: Bänder exakt an die schräge Kopfleiste anschließen – Höhe und Lage der schrägen Köpfe messen */
  function align(table,ths){const th=ths.find((c,i)=>i&&!c.classList.contains('qso-hid')&&c.querySelector('.compact-slanted-heading'));if(!th)return;const hd=th.querySelector('.compact-slanted-heading'),top=hd.offsetTop,h=hd.offsetHeight,t=Math.tan(Math.PI/6);if(!h)return;/* gemessene obere linke Ecke des schrägen Kopfes (Umriss rechts minus Breite) statt gerechnet */const hr=hd.getBoundingClientRect(),tr=th.getBoundingClientRect();let s2=hr.right-hd.offsetWidth-tr.left;if(!(s2>0&&s2<h))s2=h*t;const v=[['--qso-top',top+'px'],['--qso-s2',s2.toFixed(2)+'px'],['--qso-s1',(s2+22*t).toFixed(2)+'px']];for(const [k,x] of v)if(table.style.getPropertyValue(k)!==x)table.style.setProperty(k,x)
   /* Linke Kante der Gruppen- und Blockanfänge (Linie des schrägen Kopfes) durch die Bänder fortsetzen */
+  /* 1.764: Die Tabelle hat zusammenfallende Ränder – der Rand einer Zelle liegt zur Hälfte in der linken Nachbarspalte. Schräger Kopf und Bänder um die halbe Randbreite nach links, damit Doppel-/Trennstrich deckungsgleich durchlaufen. */
+  const body=table.tBodies[0]?.rows[0];
+  for(const c of ths){const hh=c.querySelector('.compact-slanted-heading');if(!hh||c.cellIndex===0)continue;const td=body?.cells[c.cellIndex];const half=td?(parseFloat(getComputedStyle(td).borderLeftWidth)||0)/2:0;const lv=(c.classList.contains('qso-gs')||c.classList.contains('qso-qs'))&&half>=1?(-half)+'px':'';if(hh.style.left!==lv){hh.style.left=lv;hh.style.width=lv?'calc(100% + '+half+'px)':''}for(const sel of ['.qso-b1','.qso-b2']){const bd=c.querySelector(':scope>'+sel);if(bd&&bd.style.left!==lv)bd.style.left=lv}}
   for(const c of ths){if(!c.classList.contains('qso-gs')&&!c.classList.contains('qso-qs'))continue;const hh=c.querySelector('.compact-slanted-heading');if(!hh)continue;const cs=getComputedStyle(hh),bl=cs.borderLeftWidth+' '+cs.borderLeftStyle+' '+cs.borderLeftColor;
    for(const sel of c.classList.contains('qso-qs')?['.qso-b1','.qso-b2']:['.qso-b2']){const b=c.querySelector(':scope>'+sel);if(b&&b.style.borderLeft!==bl)b.style.borderLeft=bl}}}
  function stick(table,info){const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];try{align(table,ths)}catch(e){console.error(e)}try{centerBands(ths)}catch(e){console.error(e)}const idx=ths.map((c,i)=>c.classList.contains('qso-hj')&&!c.classList.contains('qso-hid')?i:-1).filter(i=>i>0);if(!idx.length)return;
@@ -3356,7 +3361,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  table.qso .qso-b1,table.qso .qso-b2{position:absolute;left:0;right:0;display:block;font-style:normal;pointer-events:none;z-index:1;box-sizing:border-box;white-space:nowrap;overflow:visible;text-align:center}
  /* 1.761: Bänder folgen der schrägen Kopfleiste – oben sind die Spalten um Höhe·tan 30° (78 px → 45 px) nach rechts versetzt */
  /* 1.762: Bänder selbst schräg – sie setzen die schräge Kopfleiste nach oben fort (Unterkante b2 = Oberkante der Köpfe bei +45 px, b1 darüber um 22·tan 30° weiter) */
- table.qso .qso-b1,table.qso .qso-b2{transform-origin:left bottom}table.qso .qso-b2{top:calc(var(--qso-top,46px) - 22px)!important;height:23px!important;transform:translateX(calc(var(--qso-s2,45px) - .58px)) skewX(-30deg)}table.qso .qso-b1{top:calc(var(--qso-top,46px) - 46px)!important;transform:translateX(var(--qso-s1,57.7px)) skewX(-30deg)}
+ table.qso .qso-b1,table.qso .qso-b2{transform-origin:left bottom}table.qso .qso-b2{top:calc(var(--qso-top,46px) - 22px)!important;height:23px!important;transform:translateX(calc(var(--qso-s2,45px) + var(--qso-fx,.4px))) skewX(-30deg)}table.qso .qso-b1{top:calc(var(--qso-top,46px) - 46px)!important;transform:translateX(calc(var(--qso-s1,57.7px) + var(--qso-fx,.4px) + .58px)) skewX(-30deg)}
  table.qso .qso-b1::before,table.qso .qso-b2::before{display:inline-block;transform:skewX(30deg)}
  table.qso .qso-b1{top:0;height:24px;line-height:24px;font:800 12.5px/24px -apple-system,system-ui,sans-serif;letter-spacing:.03em}
  table.qso .qso-b2{top:24px;height:22px;font:700 10.5px/22px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -3373,11 +3378,21 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  table.qso .compact-heading-label[data-short]{font-size:0!important}
  table.qso .compact-heading-label[data-short]::before{content:attr(data-short)!important;font-size:.74rem;font-weight:700;letter-spacing:.01em}
  table.qso th.qso-r .compact-heading-label[data-short]::before{color:#2f5f9b;font-weight:800}table.qso th.qso-prev .compact-heading-label[data-short]::before{color:#8b93a1}table.qso th.qso-prev.qso-r .compact-heading-label[data-short]::before{color:#6b7482}
- table.qso td.qso-gs,table.qso th.qso-gs .compact-slanted-heading{border-left:2px solid #c9d4e4!important}
+ table.qso td.qso-gs,table.qso th.qso-gs .compact-slanted-heading{border-left:2px solid #9caec8!important}
+ /* 1.764: Linien nach Bedeutung – innerhalb einer Gruppe (z. B. 09.12. | Ø) dünn und hell, zwischen Gruppen (Ø | HA) kräftig */
+ html body table.qso td.quarter-summary-average:not(.qso-gs):not(.qso-qs):not(#_):not(#__),html body table.qso th.quarter-summary-average:not(.qso-gs):not(.qso-qs) .compact-slanted-heading:not(#_):not(#__){border-left:1px solid #d3dce8!important}
  html body table.qso td.qso-nr:not(#_):not(#__),html body table.qso th.qso-nr .compact-slanted-heading:not(#_):not(#__){border-right-width:0!important}
  table.qso td.qso-cur.qso-qs,table.qso th.qso-cur.qso-qs .compact-slanted-heading{border-left:5px double #9fb3ce!important}
  table.qso td.qso-d>span,table.qso td.qso-d .previous-quarter-value{transform:scale(.86);filter:saturate(.7) brightness(1.05);opacity:.85}
  table.qso td.qso-r>span{font-weight:800!important}
+ /* Tönung je Gruppe (Kopf und Zellen); Ergebnis-Spalten nicht mehr eigens eingefärbt */
+ html body table.qso th.qso-cur .compact-slanted-heading:not(#_):not(#__){background:#e9eff8!important}html body table.qso th.qso-cur.qso-alt .compact-slanted-heading:not(#_):not(#__){background:#d9e4f3!important}
+ html body table.qso td.qso-cur:not(#_):not(#__){background-color:#fff!important}html body table.qso td.qso-cur.qso-alt:not(#_):not(#__){background-color:#eef3fa!important}
+ html body table.qso th.qso-prev .compact-slanted-heading:not(#_):not(#__){background:#f0f1f4!important}html body table.qso th.qso-prev.qso-alt .compact-slanted-heading:not(#_):not(#__){background:#e4e7ec!important}
+ html body table.qso td.qso-prev:not(#_):not(#__){background-color:#fff!important}html body table.qso td.qso-prev.qso-alt:not(#_):not(#__){background-color:#f4f5f8!important}
+ html body table.qso th.qso-hj:not(.qa-edit) .compact-slanted-heading:not(#_):not(#__){background:#dfe8f5!important}html body table.qso td.qso-hj:not(.qa-edit):not(#_):not(#__){background-color:#f2f6fc!important}
+ /* Gruppenband in der Farbe seiner Spalten */
+ table.qso th.qso-cur .qso-b2{background:#e9eff8!important}table.qso th.qso-cur.qso-alt .qso-b2{background:#d9e4f3!important}table.qso th.qso-prev .qso-b2{background:#f0f1f4!important}table.qso th.qso-prev.qso-alt .qso-b2{background:#e4e7ec!important}table.qso th.qso-hj .qso-b2{background:#dfe8f5!important}
  table.qso .qso-stk{position:sticky!important;z-index:2}
  table.qso td.qso-stk{background-color:#f3f7fd}table.qso td.qso-stk.qa-edit{background-color:#fff}
  table.qso th.qso-stk{z-index:4}table.qso th.qso-stk1{z-index:5}
