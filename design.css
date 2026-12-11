@@ -1144,3 +1144,8 @@ html body #einView :is(button,select):not(.mt-si):not(.ein-tile):not(.ein-tile *
 html body #einView .ein-tile .ein-acts :is(button,a):not(#_):not(#__):not(#___):not(#____){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
 html body #einView :is(.ein-icb,.ein-libup):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important}
 }
+
+/* 1.757: Spalten des vorherigen Quartals (Q1 in Q2) grau statt blau – so sind beide Quartale auf einen Blick getrennt. */
+body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-cell .compact-slanted-heading{background:#f1f2f5;border-color:#e1e4ea}
+body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-cell.task-result-heading .compact-slanted-heading{background:#e4e7ec}
+body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-cell .compact-heading-label{color:#8b93a1}
