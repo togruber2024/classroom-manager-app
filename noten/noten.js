@@ -3278,7 +3278,8 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
    5. Halbjahres-/Schuljahresspalten bleiben rechts stehen (sticky)
    Text der Kopfzellen bleibt unverändert (Gruppen und Kurzbeschriftungen nur per CSS-attr) – andere Programmteile lesen ihn. */
 (()=>{
- const OPEN='classroom-qs-q1-open-v1';
+ const OPEN='classroom-qs-q1-open-v1';/* 1.769: Einzelnoten einer Gruppe im laufenden Quartal einklappen (nur Ø sichtbar) */const FOLD='classroom-qs-fold-v1';const folds=()=>{try{return JSON.parse(localStorage.getItem(FOLD)||'{}')||{}}catch{return {}}};const FOLDABLE=new Set(['Mündlich','Tests','iPad']);
+ /* 1.769: Auf-/Zuklappen als ‹n› (aufziehen) bzw. ›n‹ (zusammenschieben) statt Pille */const CL='<svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6 2 2 6l4 4"/></svg>',CR='<svg viewBox="0 0 8 12" aria-hidden="true"><path d="M2 2l4 4-4 4"/></svg>';const fillTg=(b,closed,n)=>{const k=(closed?'c':'o')+n;if(b.dataset.k===k)return;b.dataset.k=k;b.innerHTML=(closed?CL:CR)+'<span>'+n+'</span>'+(closed?CR:CL)};
  const isOpen=()=>{try{return localStorage.getItem(OPEN)==='1'}catch{return false}};
  function curQuarter(table){const lab=[...table.tHead.rows[0].cells].find(c=>!c.classList.contains('previous-quarter-history-cell')&&c.querySelector('.compact-heading-label[data-qp]'))?.querySelector('.compact-heading-label');const m=/Q(\d)/.exec(lab?.dataset.qp||'');if(m)return +m[1];const h=table.closest('[data-custom-panel]')?.querySelector('h2')?.textContent||'';const n=/(\d)\.\s*Quartal/.exec(h);return n?+n[1]:1}
  function classify(th){
@@ -3306,16 +3307,18 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  function process(table,force){
   if(document.documentElement.classList.contains('ph-lite'))return;
   const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];if(ths.length<3)return;
-  const open=isOpen(),sig=ths.map(c=>c.className.replace(/\bqso-\S+/g,'')+':'+(c.querySelector('.compact-heading-label')?.textContent||'')).join('|')+'|'+open+'|'+table.tBodies[0]?.rows.length;
+  const open=isOpen(),sig=ths.map(c=>c.className.replace(/\bqso-\S+/g,'')+':'+(c.querySelector('.compact-heading-label')?.textContent||'')).join('|')+'|'+open+'|'+localStorage.getItem(FOLD)+'|'+table.tBodies[0]?.rows.length;
   if(!force&&table.dataset.qsoSig===sig){stick(table);return}
   const cq=curQuarter(table),info=ths.map((th,i)=>i?classify(th):null);
   /* eingeklappt: das Vorquartal zeigt nur Ergebnisse – eine Gruppe „Ergebnis“, Ø mit Herkunft */
   if(!open)for(const x of info)if(x&&x.q==='prev'&&x.k==='r'){if(x.s==='Ø')x.s=(x.g==='Mündlich'?'MM':'Tests')+' Ø';x.g='Ergebnis'}
   const prevCount=info.filter(x=>x&&x.q==='prev'&&x.k!=='r').length;
+  const fd=folds(),gCount={};for(const x of info)if(x&&x.q==='cur'&&FOLDABLE.has(x.g)&&x.k==='d')gCount[x.g]=(gCount[x.g]||0)+1;for(const g in gCount)if(gCount[g]<2)delete gCount[g];
+  for(const x of info)if(x&&x.q==='cur'&&fd[x.g]&&gCount[x.g]&&x.k==='r'&&x.s==='Ø')x.s=(x.g==='Mündlich'?'MM':x.g)+' Ø';
   const rows=[head,...(table.tBodies[0]?.rows||[])];
   info.forEach((x,i)=>{if(!x)return;const p=info[i-1],n=info[i+1];
    const blockStart=!p||p.q!==x.q||(x.q==='hj'&&p.b1!==x.b1),blockEnd=!n||n.q!==x.q||(x.q==='hj'&&n.b1!==x.b1);
-   const vis=y=>y&&!(y.q==='prev'&&!open&&y.k!=='r');
+   const vis=y=>y&&!(y.q==='prev'&&!open&&y.k!=='r')&&!(y.q==='cur'&&y.k==='d'&&fd[y.g]&&gCount[y.g]);
    x.hid=!vis(x);x.bs=blockStart;x.be=blockEnd;x.gs=blockStart||p.g!==x.g});
   /* Gruppen- und Blockanfang auf die erste sichtbare Spalte legen (eingeklappte Spalten sind ausgeblendet) */
   const visIdx=info.map((x,i)=>x&&!x.hid?i:-1).filter(i=>i>0);
@@ -3328,9 +3331,11 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   /* Kopf: Kurzbeschriftung + Bänder (Text nur per attr, nicht im DOM-Text) */
   ths.forEach((th,i)=>{const x=info[i];if(!x)return;const lab=th.querySelector('.compact-heading-label');if(lab){if(x.s)lab.dataset.short=x.s;else delete lab.dataset.short}
    let b1=th.querySelector(':scope>.qso-b1'),b2=th.querySelector(':scope>.qso-b2');if(!b1){b1=document.createElement('i');b1.className='qso-b1';b1.setAttribute('aria-hidden','true');th.prepend(b1)}if(!b2){b2=document.createElement('i');b2.className='qso-b2';b2.setAttribute('aria-hidden','true');b1.after(b2)}
-   const t1=x.vbs?(x.q==='hj'?x.b1:'Q'+(x.q==='prev'?Math.max(1,cq-1):cq)):'',t2=x.vgs&&x.q!=='hj'?x.g:'';if((b1.dataset.t||'')!==t1)b1.dataset.t=t1;if((b2.dataset.t||'')!==t2)b2.dataset.t=t2;
+   const t1=x.vbs?(x.q==='hj'?x.b1:'Q'+(x.q==='prev'?Math.max(1,cq-1):cq)):'',t2=x.vgs&&x.q!=='hj'&&!(x.q==='cur'&&fd[x.g]&&gCount[x.g])?x.g:'';if((b1.dataset.t||'')!==t1)b1.dataset.t=t1;if((b2.dataset.t||'')!==t2)b2.dataset.t=t2;
    let tg=th.querySelector(':scope>.qso-tg');const wantTg=x.q==='prev'&&x.vbs&&prevCount>0;
-   if(wantTg){if(!tg){tg=document.createElement('button');tg.type='button';tg.className='qso-tg';tg.onclick=e=>{e.stopPropagation();try{localStorage.setItem(OPEN,isOpen()?'0':'1')}catch{}for(const t of document.querySelectorAll('table.qso'))process(t,true)};b2.after(tg)}/* 1.766: Zähler-Chip „+11“ / „−11“ */const lbl=(open?'\u2212':'+')+prevCount;if(tg.dataset.t!==lbl){tg.dataset.t=lbl;tg.setAttribute('aria-label',(prevCount===1?'1 Eintrag':prevCount+' Einträge')+' von Q'+Math.max(1,cq-1)+(open?' einklappen':' zeigen'));tg.title=tg.getAttribute('aria-label')}}else tg?.remove()});
+   if(wantTg){if(!tg){tg=document.createElement('button');tg.type='button';tg.className='qso-tg';tg.onclick=e=>{e.stopPropagation();try{localStorage.setItem(OPEN,isOpen()?'0':'1')}catch{}for(const t of document.querySelectorAll('table.qso'))process(t,true)};b2.after(tg)}/* 1.766: Zähler-Chip „+11“ / „−11“ */fillTg(tg,!open,prevCount);const lbl=(open?'o':'c')+prevCount;if(tg.dataset.l!==lbl){tg.dataset.l=lbl;tg.setAttribute('aria-label',(prevCount===1?'1 Eintrag':prevCount+' Einträge')+' von Q'+Math.max(1,cq-1)+(open?' einklappen':' zeigen'));tg.title=tg.getAttribute('aria-label')}}else tg?.remove();
+   let gt=th.querySelector(':scope>.qso-gt');const wantGt=x.q==='cur'&&x.vgs&&gCount[x.g]>0;
+   if(wantGt){if(!gt){gt=document.createElement('button');gt.type='button';gt.className='qso-gt';gt.onclick=e=>{e.stopPropagation();const f=folds(),g=gt.dataset.g;if(f[g])delete f[g];else f[g]=1;try{localStorage.setItem(FOLD,JSON.stringify(f))}catch{}for(const t of document.querySelectorAll('table.qso'))process(t,true)};b2.after(gt)}const fo=!!fd[x.g],n=gCount[x.g],lb=(fo?'c':'o')+n;gt.dataset.g=x.g;fillTg(gt,fo,n);if(gt.dataset.l!==lb){gt.dataset.l=lb;gt.setAttribute('aria-label',(n===1?'1 Einzelnote':n+' Einzelnoten')+' ('+x.g+')'+(fo?' zeigen':' einklappen – nur Ø'));gt.title=gt.getAttribute('aria-label')}}else gt?.remove()});
   /* Ergebnisse des Vorquartals kräftig (dort steht die Schriftstärke inline) */
   for(const row of rows)for(let i=1;i<row.cells.length;i++){const x=info[i];if(!x||x.q!=='prev')continue;for(const f of row.cells[i].querySelectorAll('.previous-quarter-value'))f.style.setProperty('font-weight',x.k==='r'?'800':'500','important')}
   table.classList.add('qso');table.dataset.qsoSig=sig;stick(table,info);
@@ -3352,7 +3357,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   for(const c of ths){if(!c.classList.contains('qso-gs')&&!c.classList.contains('qso-qs'))continue;const hh=c.querySelector('.compact-slanted-heading');if(!hh)continue;const cs=getComputedStyle(hh),bl=cs.borderLeftWidth+' '+cs.borderLeftStyle+' '+cs.borderLeftColor;
    for(const sel of c.classList.contains('qso-qs')?['.qso-b1','.qso-b2']:['.qso-b2']){const b=c.querySelector(':scope>'+sel);if(b&&b.style.borderLeft!==bl)b.style.borderLeft=bl}}}
  /* 1.766: „Q1“ mittig – Beschriftung und Ein-/Ausklapp-Knopf zusammen in der Mitte des Bandes */
- function placeTg(ths){for(const c of ths){const tg=c.querySelector(':scope>.qso-tg'),b=c.querySelector(':scope>.qso-b1');if(!tg||!b)continue;const w=b.offsetWidth,tw=tg.offsetWidth,gap=8;const cv=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(b);cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const lw=cv.measureText(b.dataset.t||'').width+(b.dataset.t||'').length*(parseFloat(cs.letterSpacing)||0);const pr=(tw+gap)+'px';if(b.style.paddingRight!==pr)b.style.paddingRight=pr;const br=b.getBoundingClientRect(),cr=c.getBoundingClientRect();/* schräges Band: in halber Höhe um h/2·tan 30° nach rechts versetzt */const x0=br.left-cr.left+b.offsetHeight/2*Math.tan(Math.PI/6);const v=Math.round(x0+(w-tw-gap)/2+lw/2+gap)+'px';if(tg.style.left!==v)tg.style.left=v}}
+ function placeTg(ths){for(const c of ths)for(const [bs,ts] of [['.qso-b1','.qso-tg'],['.qso-b2','.qso-gt']]){const tg=c.querySelector(':scope>'+ts),b=c.querySelector(':scope>'+bs);if(!tg||!b)continue;const w=b.offsetWidth,tw=tg.offsetWidth,gap=b.dataset.t?7:0;const cv=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(b);cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;let t=b.dataset.t||'';if(cs.textTransform==='uppercase')t=t.toUpperCase();const lw=t?cv.measureText(t).width+t.length*(parseFloat(cs.letterSpacing)||0):0;const pr=t?(tw+gap)+'px':'';if(b.style.paddingRight!==pr)b.style.paddingRight=pr;const br=b.getBoundingClientRect(),cr=c.getBoundingClientRect();/* schräges Band: in halber Höhe um h/2·tan 30° nach rechts versetzt */const x0=br.left-cr.left+b.offsetHeight/2*Math.tan(Math.PI/6);const v=Math.round(x0+(t?(w-tw-gap)/2+lw/2+gap:(w-tw)/2))+'px';if(tg.style.left!==v)tg.style.left=v}}
  function stick(table,info){const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];try{align(table,ths)}catch(e){console.error(e)}try{centerBands(ths)}catch(e){console.error(e)}try{placeTg(ths)}catch(e){console.error(e)}const idx=ths.map((c,i)=>c.classList.contains('qso-hj')&&!c.classList.contains('qso-hid')?i:-1).filter(i=>i>0);if(!idx.length)return;
   /* 1.760: feste Spalten kleben am Inhaltsrand des Scrollbereichs – dessen Innenabstand rechts (Platz für schräge Köpfe) würde sonst eine Lücke lassen, in der Q2-Spalten durchscheinen. Den Platz gibt jetzt der Rand der Tabelle. */
   const wrap=table.closest('.compact-table-wrap');if(wrap&&!wrap.classList.contains('qso-wrap'))wrap.classList.add('qso-wrap');
@@ -3381,8 +3386,10 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  table.qso th.qso-cur .qso-b1{background:#dbe6f5;color:#2f5f9b}table.qso th.qso-cur .qso-b2{background:#edf2fa;color:#5b78a3}
  table.qso th.qso-hj .qso-b1{background:#2f5f9b;color:#fff}table.qso th.qso-hj .qso-b2{background:#e3ebf7}
  
+ table.qso .qso-gt{position:absolute;top:calc(var(--qso-top,46px) - 20.5px);z-index:6;height:18px;border:1px solid #c3cad6;background:#fff;color:#5b6b82;border-radius:999px;font:700 10.5px/16px -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:0 6px;cursor:pointer;white-space:nowrap}table.qso .qso-tg,table.qso .qso-gt{border:0!important;background:transparent!important;color:#5b78a3!important;border-radius:6px!important;display:inline-flex;align-items:center;gap:2px;padding:0 4px!important}table.qso th.qso-prev .qso-tg{color:#6b7482!important}table.qso .qso-tg span,table.qso .qso-gt span{font-weight:700;font-family:-apple-system,system-ui,sans-serif}table.qso .qso-tg svg,table.qso .qso-gt svg{width:6px;height:10px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}table.qso .qso-tg:hover,table.qso .qso-gt:hover{background:rgba(47,95,155,.12)!important;color:#2f5f9b!important}table.qso .qso-tg:focus-visible,table.qso .qso-gt:focus-visible{outline:2px solid #2f5f9b;outline-offset:1px}
+ /* Klickfläche unsichtbar vergrößern (Finger auf dem iPad); ohne Maus leicht hinterlegt, damit erkennbar ist, dass man tippen kann */table.qso .qso-tg::after,table.qso .qso-gt::after{content:'';position:absolute;inset:-10px -8px}@media (hover:none){table.qso .qso-tg,table.qso .qso-gt{background:rgba(47,95,155,.09)!important}}
  table.qso .qso-tg{position:absolute;top:calc(var(--qso-top,46px) - 44px);left:calc(var(--qso-s1,57.7px) + 62px);z-index:6;height:20px;border:1px solid #c3cad6;background:#fff;color:#5b6b82;border-radius:999px;font:700 11px/18px -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:0 7px;cursor:pointer;white-space:nowrap}
- table.qso .qso-tg::before{content:attr(data-t)}table.qso .qso-tg:hover{background:#f2f6fc}
+ 
  table.qso .qso-hid{display:none!important}
  body[data-module=noten] .compact-table-wrap.qso-wrap{padding-right:0!important}body[data-module=noten] table.qso{margin-right:72px}
  table.qso .compact-heading-label[data-short]{font-size:0!important}
@@ -3409,7 +3416,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  table.qso td.qso-stk{background-color:#f3f7fd}table.qso td.qso-stk.qa-edit{background-color:#fff}
  table.qso th.qso-stk{z-index:4}table.qso th.qso-stk1{z-index:5}
  table.qso .qso-stk1{box-shadow:-8px 0 10px -6px rgba(35,61,96,.35)!important;border-left:2px solid #2f5f9b!important}
- @media print{table.qso .qso-b1,table.qso .qso-b2,table.qso .qso-tg{display:none!important}table.qso .qso-stk{position:static!important;box-shadow:none!important}}`;
+ @media print{table.qso .qso-b1,table.qso .qso-b2,table.qso .qso-tg,table.qso .qso-gt{display:none!important}table.qso .qso-stk{position:static!important;box-shadow:none!important}}`;
  document.head.append(st);
  run();watch();
 })();
