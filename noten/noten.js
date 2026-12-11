@@ -8482,9 +8482,10 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
     for(let i=1;i<source.head.cells.length;i++){
      if(source.head.cells[i]?.classList.contains('quarter-exam-column'))continue;/* Klassenarbeiten/Klausuren gehören zum Halbjahr, nie zu einem Quartal – nicht als „Q1 · …“ wiederholen. */
      const cell=from?.cells[i]?.cloneNode(true)||document.createElement(isHead?'th':'td');
-     cell.dataset.previousQuarterCell='';cell.classList.add('previous-quarter-history-cell');
+     cell.dataset.previousQuarterCell='';cell.classList.add('previous-quarter-history-cell');/* 1.758: Quartalsnote des Vorquartals fett wie die Ergebnis-Spalten */if(/^Quartalsnote/.test((source.head.cells[i]?.textContent||'').trim()))cell.classList.add('pq-qn');
      if(cellStyle)for(const property of isHead?['width','min-width','max-width']:['width','min-width','max-width','padding','border-left','border-right'])cell.style.setProperty(property,cellStyle[property],'important');/* Kopfzellen erhalten keine Seitenränder, sonst erscheint eine zusätzliche senkrechte Linie. */
      for(const field of cell.querySelectorAll('.previous-quarter-value'))for(const [name,value] of Object.entries(fieldStyle)){field.style.setProperty(name,value,'important');if(name==='height')field.style.setProperty('min-height',value,'important')}
+     if(cell.classList.contains('pq-qn'))for(const field of cell.querySelectorAll('.previous-quarter-value'))field.style.setProperty('font-weight','700','important');
      if(target.matches('.compact-entry-table,.quarter-summary-table'))for(const field of cell.querySelectorAll('.previous-quarter-value'))field.style.setProperty('width','auto','important');
      if(!from)cell.textContent='—';
      if(isHead){const caption=cell.querySelector('.compact-heading-label');if(caption)caption.textContent='Q1 · '+caption.textContent;else{const label=document.createElement('small');label.className='previous-quarter-label';label.textContent='1. Quartal';cell.prepend(label)}}

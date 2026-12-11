@@ -1149,3 +1149,5 @@ html body #einView :is(.ein-icb,.ein-libup):not(#_):not(#__):not(#___):not(#____
 body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-cell .compact-slanted-heading{background:#f1f2f5;border-color:#e1e4ea}
 body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-cell.task-result-heading .compact-slanted-heading{background:#e4e7ec}
 body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-cell .compact-heading-label{color:#8b93a1}
+/* 1.758: Quartalsnote des Vorquartals (Q1 · Quartalsnote) fett */
+body[data-module=noten] td.pq-qn{font-weight:700}
