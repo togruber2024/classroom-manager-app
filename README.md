@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 11.12.2026 · Version 1.769
+Stand: 11.12.2026 · Version 1.770
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2049,3 +2049,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.767: Halbjahresblock: SoMi Q1, SoMi Q2, SoMi Ø
 1.768: Halbjahresblock: berechnete SoMi blass
 1.769: Quartalsübersicht: Mündlich/Tests/iPad einklappbar
+1.770: Schnellerer Start, Q2-Streifen mittelblau
