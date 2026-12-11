@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 11.12.2026 · Version 1.762
+Stand: 11.12.2026 · Version 1.763
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2042,3 +2042,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.760: Quartalsübersicht: Halbjahresspalten bündig am Rand, Gruppenköpfe mittig, Klassenarbeit als KA
 1.761: Quartalsübersicht: Gruppenköpfe an der schrägen Kopfleiste ausgerichtet
 1.762: Quartalsübersicht: schräge Gruppenbänder mit durchgezogenen Kanten, digitale Lerneinheiten als Gruppe iPad
+1.763: Quartalsübersicht: Doppelstrich Q1/Q2 bis oben, gleichmäßige Trennstriche

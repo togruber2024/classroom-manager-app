@@ -3300,7 +3300,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   if(/^Selbsteinschätzung/.test(t))return {q,g:'Ergebnis',k:'n',s:'Selbst'};
   if(/^Quartalsnote/.test(t))return {q,g:'Ergebnis',k:'r',s:'Note'};
   return {q,g:'Ergebnis',k:date?'d':'r',s:date}}
- const CLS=['qso-prev','qso-cur','qso-hj','qso-d','qso-r','qso-n','qso-gs','qso-qs','qso-qe','qso-hid','qso-stk','qso-stk1'];
+ const CLS=['qso-nr','qso-prev','qso-cur','qso-hj','qso-d','qso-r','qso-n','qso-gs','qso-qs','qso-qe','qso-hid','qso-stk','qso-stk1'];
  function process(table,force){
   if(document.documentElement.classList.contains('ph-lite'))return;
   const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];if(ths.length<3)return;
@@ -3318,7 +3318,9 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   /* Gruppen- und Blockanfang auf die erste sichtbare Spalte legen (eingeklappte Spalten sind ausgeblendet) */
   const visIdx=info.map((x,i)=>x&&!x.hid?i:-1).filter(i=>i>0);
   for(const i of visIdx){const x=info[i],pv=info[visIdx[visIdx.indexOf(i)-1]],nx=info[visIdx[visIdx.indexOf(i)+1]];x.vbs=!pv||pv.q!==x.q||(x.q==='hj'&&pv.b1!==x.b1);x.vbe=!nx||nx.q!==x.q||(x.q==='hj'&&nx.b1!==x.b1);x.vgs=x.vbs||pv.g!==x.g}
-  for(const row of rows)for(let i=1;i<row.cells.length;i++){const c=row.cells[i],x=info[i];if(!x)continue;c.classList.remove(...CLS);c.classList.add('qso-'+x.q,'qso-'+x.k);if(x.hid)c.classList.add('qso-hid');if(x.vgs)c.classList.add('qso-gs');if(x.vbs)c.classList.add('qso-qs');if(x.vbe)c.classList.add('qso-qe')}
+  /* 1.763: zwei Ergebnis-Spalten nebeneinander hatten je 2 px Rand – zusammen ein zu dicker Strich. Rechter Rand entfällt, wenn rechts daneben wieder eine Ergebnis-Spalte (oder ein Gruppen-/Blockanfang mit eigener Linie) steht. */
+  const avg=ths.map(c=>c.classList.contains('quarter-summary-average'));for(let j=0;j<visIdx.length;j++){const i=visIdx[j],n=visIdx[j+1];info[i].nr=!!(n&&(avg[n]||info[n].vgs||info[n].vbs))}
+  for(const row of rows)for(let i=1;i<row.cells.length;i++){const c=row.cells[i],x=info[i];if(!x)continue;c.classList.remove(...CLS);c.classList.add('qso-'+x.q,'qso-'+x.k);if(x.hid)c.classList.add('qso-hid');if(x.vgs)c.classList.add('qso-gs');if(x.vbs)c.classList.add('qso-qs');if(x.vbe)c.classList.add('qso-qe');if(x.nr)c.classList.add('qso-nr');/* Vorquartal: übernommene Ränder (inline) entfernen, damit die Linien wie in Q2 laufen */if(x.q==='prev'){c.style.removeProperty('border-left');c.style.removeProperty('border-right')}}
   /* Kopf: Kurzbeschriftung + Bänder (Text nur per attr, nicht im DOM-Text) */
   ths.forEach((th,i)=>{const x=info[i];if(!x)return;const lab=th.querySelector('.compact-heading-label');if(lab){if(x.s)lab.dataset.short=x.s;else delete lab.dataset.short}
    let b1=th.querySelector(':scope>.qso-b1'),b2=th.querySelector(':scope>.qso-b2');if(!b1){b1=document.createElement('i');b1.className='qso-b1';b1.setAttribute('aria-hidden','true');th.prepend(b1)}if(!b2){b2=document.createElement('i');b2.className='qso-b2';b2.setAttribute('aria-hidden','true');b1.after(b2)}
@@ -3372,7 +3374,8 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  table.qso .compact-heading-label[data-short]::before{content:attr(data-short)!important;font-size:.74rem;font-weight:700;letter-spacing:.01em}
  table.qso th.qso-r .compact-heading-label[data-short]::before{color:#2f5f9b;font-weight:800}table.qso th.qso-prev .compact-heading-label[data-short]::before{color:#8b93a1}table.qso th.qso-prev.qso-r .compact-heading-label[data-short]::before{color:#6b7482}
  table.qso td.qso-gs,table.qso th.qso-gs .compact-slanted-heading{border-left:2px solid #c9d4e4!important}
- table.qso td.qso-cur.qso-qs{border-left:5px double #9fb3ce!important}
+ html body table.qso td.qso-nr:not(#_):not(#__),html body table.qso th.qso-nr .compact-slanted-heading:not(#_):not(#__){border-right-width:0!important}
+ table.qso td.qso-cur.qso-qs,table.qso th.qso-cur.qso-qs .compact-slanted-heading{border-left:5px double #9fb3ce!important}
  table.qso td.qso-d>span,table.qso td.qso-d .previous-quarter-value{transform:scale(.86);filter:saturate(.7) brightness(1.05);opacity:.85}
  table.qso td.qso-r>span{font-weight:800!important}
  table.qso .qso-stk{position:sticky!important;z-index:2}
