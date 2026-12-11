@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 11.12.2026 · Version 1.777
+Stand: 11.12.2026 · Version 1.778
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2057,3 +2057,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.775: Tabelle reicht bis zum Live-Notenspiegel
 1.776: Wörterbuch Latein-Deutsch, Komma bei Rohwerten
 1.777: Notengrenzen-Schieber mit halben Fehlern
+1.778: Arbeiten ohne Kompaktansicht-Knopf, Kompaktansicht scrollbar
