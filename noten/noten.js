@@ -3344,6 +3344,8 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  body[data-module=noten] table.qso thead th:not(:first-child){overflow:visible!important}
  body[data-module=noten] table.qso .compact-slanted-heading{height:calc(100% - 46px)!important}
  table.qso .qso-b1,table.qso .qso-b2{position:absolute;left:0;right:0;display:block;font-style:normal;pointer-events:none;z-index:1;box-sizing:border-box;white-space:nowrap;overflow:visible;text-align:center}
+ /* 1.761: Bänder folgen der schrägen Kopfleiste – oben sind die Spalten um Höhe·tan 30° (78 px → 45 px) nach rechts versetzt */
+ table.qso .qso-b1,table.qso .qso-b2{transform:translateX(45px)}
  table.qso .qso-b1{top:0;height:24px;line-height:24px;font:800 12.5px/24px -apple-system,system-ui,sans-serif;letter-spacing:.03em}
  table.qso .qso-b2{top:24px;height:20px;font:700 10.5px/20px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
  table.qso .qso-b1::before,table.qso .qso-b2::before{content:attr(data-t)}
@@ -3353,7 +3355,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  table.qso th.qso-hj .qso-b1{background:#2f5f9b;color:#fff}table.qso th.qso-hj .qso-b2{background:#e3ebf7}
  table.qso th.qso-qs .qso-b1{border-top-left-radius:10px}table.qso th.qso-qe .qso-b1{border-top-right-radius:10px}
  table.qso th.qso-qs:not(:nth-child(2)) .qso-b1,table.qso th.qso-qs:not(:nth-child(2)) .qso-b2{left:4px}
- table.qso .qso-tg{position:absolute;top:2px;left:34px;z-index:6;height:20px;border:1px solid #c3cad6;background:#fff;color:#5b6b82;border-radius:999px;font:600 11px/18px -apple-system,system-ui,sans-serif;padding:0 8px;cursor:pointer;white-space:nowrap}
+ table.qso .qso-tg{position:absolute;top:2px;left:79px;z-index:6;height:20px;border:1px solid #c3cad6;background:#fff;color:#5b6b82;border-radius:999px;font:600 11px/18px -apple-system,system-ui,sans-serif;padding:0 8px;cursor:pointer;white-space:nowrap}
  table.qso .qso-tg::before{content:attr(data-t)}table.qso .qso-tg:hover{background:#f2f6fc}
  table.qso .qso-hid{display:none!important}
  body[data-module=noten] .compact-table-wrap.qso-wrap{padding-right:0!important}body[data-module=noten] table.qso{margin-right:72px}
