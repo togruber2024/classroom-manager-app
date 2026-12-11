@@ -6281,6 +6281,73 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 /* 13.65: Suchfeld (Lupe) – Enter schließt die Eingabe, die Treffer bleiben */document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target;if(!t?.matches?.('input.ein-q,input.mt-q'))return;e.preventDefault();t.blur()},true);
 ;
 
+/* ==== sitzplan/woerterbuch.js ==== */
+/* 1.776: Wörterbuch Latein ⇄ Deutsch – im Bereich Unterricht (Latein) neben der Lupe.
+   Grundlage: die geladenen Lern- und Wiederholungsvokabeln (localStorage, nur auf diesem Gerät).
+   Latein → Deutsch: Grundform, Stammformen/Angaben, Bedeutung, Lektion – Stammformen und Längenzeichen-frei („misi“ findet „mīsī“).
+   Deutsch → Latein: alle Wörter, deren Bedeutung das deutsche Wort enthält. Filter „bis Lektion N“ (Stand der Klasse) oder alle. */
+(()=>{
+ const KEYS={main:'classroom-vocab-library-v1',wh:'classroom-vocab-library-wh-v1'};
+ const top=()=>{try{return parent!==window?parent:null}catch{return null}};
+ const NF=()=>{try{return top().document.getElementById('view-noten').contentWindow}catch{return null}};
+ const B=()=>{try{return NF()?.classroomBibliothek||null}catch{return null}};
+ const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ /* zeichenweise ohne Längenzeichen – gleiche Länge wie das Original, damit Markierungen passen */
+ const pc=c=>{const d=c.normalize('NFD');return (d[0]||c).toLowerCase()};
+ const plain=s=>[...String(s||'')].map(pc).join('');
+ const ctx=()=>{try{return B()?.context()||{}}catch{return {}}};
+ const order=k=>{try{return NF()?.classroomVocabPdf?.lessonOrder?.(k)}catch{}const n=parseFloat(k);return Number.isFinite(n)?n:999};
+ const lab=k=>/^\d+$/.test(String(k))?'L '+k:String(k);
+ let IDX=null,SIG='';
+ function index(){let raw='';try{raw=(localStorage.getItem(KEYS.main)||'').length+'|'+(localStorage.getItem(KEYS.wh)||'').length}catch{}if(IDX&&SIG===raw)return IDX;SIG=raw;
+  const out=[],seen=new Map();
+  for(const src of ['main','wh']){let v=null;try{v=JSON.parse(localStorage.getItem(KEYS[src])||'null')}catch{}if(!v?.lessons)continue;
+   for(const [k,L] of Object.entries(v.lessons))for(const sec of L.sections||[])for(const e of sec.entries||[]){const lemma=String(e.lemma||'').trim(),meaning=String(e.meaning||'').trim();if(!lemma||!meaning)continue;
+    const id=plain(lemma)+'|'+plain(meaning),o=order(k),prev=seen.get(id);if(prev){if(o<prev.o){prev.o=o;prev.k=k}continue}
+    const x={lemma,info:String(e.info||'').trim(),meaning,k,o,pl:plain(lemma),pi:plain(e.info||''),pm:plain(meaning)};seen.set(id,x);out.push(x)}}
+  return IDX=out}
+ const toks=s=>{const r=[];const re=/[a-zäöüß]+/g;let m;while((m=re.exec(s)))r.push({t:m[0],i:m.index});return r};
+ function latRank(x,q){let best=99;for(const [s,w] of [[x.pl,0],[x.pi,2]])for(const t of toks(s)){if(t.t===q)best=Math.min(best,w);else if(t.t.startsWith(q))best=Math.min(best,w+1);else if(q.length>=3&&t.t.includes(q))best=Math.min(best,w+4)}return best}
+ function deRank(x,q){let best=99;for(const t of toks(x.pm)){if(t.t===q)best=Math.min(best,0);else if(t.t.startsWith(q))best=Math.min(best,1)}if(best===99&&q.length>=4&&x.pm.includes(q))best=2;return best}
+ function mark(orig,pl,q){if(!q)return esc(orig);let h='',i=0;const re=/[a-zäöüß]+/g;let m;while((m=re.exec(pl))){const j=m[0].startsWith(q)?0:(q.length>=3?m[0].indexOf(q):-1);if(j>=0){const a=m.index+j;h+=esc(orig.slice(i,a))+'<mark>'+esc(orig.slice(a,a+q.length))+'</mark>';i=a+q.length}}return h+esc(orig.slice(i))}
+ let dlg=null,limit=null;
+ function stand(){try{const c=ctx(),key=(c.subject||'')+'::'+(c.classId||''),s=top()?.document?.getElementById('view-sitzplan')?.contentWindow?.classroomEinheiten?.standOf?.(key)||window.classroomEinheiten?.standOf?.(key),m=/^l:(.+)$/.exec(s?.id||'');return m?m[1]:null}catch{return null}}
+ function render(){const q=plain(dlg.querySelector('input').value.trim()),res=dlg.querySelector('.wb-res');const all=index();
+  if(!all.length){res.innerHTML='<p class="wb-empty">Noch keine Vokabeln geladen. Lade zuerst das Lern- bzw. Wiederholungsvokabular (Bibliothek).</p>';return}
+  if(!q){res.innerHTML='<p class="wb-empty">Lateinisches oder deutsches Wort eingeben – Längenzeichen sind egal, auch Stammformen werden gefunden.</p>';return}
+  const lim=limit!=null?order(limit):Infinity,pool=all.filter(x=>x.o<=lim);
+  const lat=pool.map(x=>[latRank(x,q),x]).filter(a=>a[0]<99).sort((a,b)=>a[0]-b[0]||a[1].o-b[1].o||a[1].pl.localeCompare(b[1].pl)).slice(0,25).map(a=>a[1]);
+  const de=q.length<2?[]:pool.map(x=>[deRank(x,q),x]).filter(a=>a[0]<99).sort((a,b)=>a[0]-b[0]||a[1].o-b[1].o).slice(0,25).map(a=>a[1]);
+  const card=(x,mode)=>'<div class="wb-e"><div class="wb-l"><span class="wb-lem">'+(mode==='la'?mark(x.lemma,x.pl,q):esc(x.lemma))+'</span>'+(x.info?'<span class="wb-inf">'+(mode==='la'?mark(x.info,x.pi,q):esc(x.info))+'</span>':'')+'<span class="wb-les">'+esc(lab(x.k))+'</span></div><div class="wb-m">'+(mode==='de'?mark(x.meaning,x.pm,q):esc(x.meaning))+'</div></div>';
+  res.innerHTML=(lat.length?'<h4>Latein → Deutsch</h4>'+lat.map(x=>card(x,'la')).join(''):'')+(de.length?'<h4>Deutsch → Latein</h4>'+de.map(x=>card(x,'de')).join(''):'')+(!lat.length&&!de.length?'<p class="wb-empty">Kein Treffer'+(limit!=null?' bis '+esc(lab(limit))+' – „alle Lektionen“ probieren?':'')+'.</p>':'')}
+ function open(){const s=stand();limit=s;if(!dlg){dlg=document.createElement('dialog');dlg.className='wb-dlg';document.body.append(dlg);dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()})}
+  dlg.innerHTML='<div class="wb-hd"><h3>Wörterbuch Latein ⇄ Deutsch</h3><button type="button" class="wb-x" aria-label="Schließen">✕</button></div><label class="wb-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="text" enterkeyhint="search" placeholder="z. B. mittere, misi oder schicken" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Wort suchen"></label>'
+   +'<div class="wb-chips">'+(s?'<button type="button" class="wb-c on" data-lim="'+esc(s)+'">bis '+esc(lab(s).replace(/^L /,'Lektion '))+'</button>':'')+'<button type="button" class="wb-c'+(s?'':' on')+'" data-lim="">alle Lektionen</button></div><div class="wb-res"></div>';
+  dlg.querySelector('.wb-x').onclick=()=>dlg.close();const inp=dlg.querySelector('input');inp.oninput=render;
+  dlg.querySelectorAll('.wb-c').forEach(b=>b.onclick=()=>{limit=b.dataset.lim||null;dlg.querySelectorAll('.wb-c').forEach(x=>x.classList.toggle('on',x===b));render()});
+  render();dlg.showModal();setTimeout(()=>inp.focus(),30)}
+ window.classroomWoerterbuch={open,index};
+ const ICON='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6M9 10.5h4"/></svg>';
+ /* im Kopf der Lektion/Einheit (links oben ist neben „Meine Klasse | Bibliothek“ kein Platz) – vor Lesezeichen, Nadel, Stift */
+ function place(){const h=document.querySelector('#einView .ein-mh');document.querySelectorAll('#einView .ein-top .ein-wb').forEach(x=>x.remove());if(!h)return;const latin=/^latein/.test(String(ctx().subject||''));let b=h.querySelector('.ein-wb');if(!latin){b?.remove();return}
+  if(!b){b=document.createElement('button');b.type='button';b.className='ein-curb ein-wb';b.title='Wörterbuch Latein ⇄ Deutsch';b.setAttribute('aria-label','Wörterbuch');b.innerHTML=ICON;b.onclick=e=>{e.preventDefault();e.stopPropagation();open()};const ref=h.querySelector('.ein-togw');if(ref)ref.before(b);else h.append(b)}}
+ let q=0;new MutationObserver(()=>{q||(q=requestAnimationFrame(()=>{q=0;place()}))}).observe(document.body,{childList:true,subtree:true});setTimeout(place,500);
+ const st=document.createElement('style');st.textContent=`
+ .wb-dlg{width:min(600px,calc(100vw - 32px));max-height:min(760px,calc(100vh - 48px));box-sizing:border-box;border:1px solid #dce3ef;border-radius:16px;padding:18px;box-shadow:0 16px 40px #1c2b4630;color:#243247;overflow:auto}
+ .wb-dlg::backdrop{background:#1c2b4630}
+ .wb-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.wb-hd h3{margin:0;font-size:18px}
+ .wb-x{width:32px;height:32px;border:1px solid #dce3ef;border-radius:50%;background:#fff;color:#66758a;font-size:14px;cursor:pointer;display:grid;place-items:center;padding:0}
+ .wb-in{display:flex;align-items:center;gap:8px;height:44px;border:1.5px solid #2f5f9b;border-radius:11px;padding:0 12px;background:#fff}.wb-in svg{width:18px;height:18px;color:#66758a;flex:none}.wb-in input{flex:1;min-width:0;border:0!important;outline:0;box-shadow:none!important;-webkit-appearance:none;appearance:none;padding:0;height:auto;font:inherit;font-size:16px;background:transparent;color:#243247}
+ .wb-chips{display:flex;gap:6px;margin:10px 0 2px}.wb-c{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:0;background:#f1f3f6;color:#66758a;cursor:pointer}.wb-c.on{background:#eaf0fa;color:#2f5f9b;font-weight:600}
+ .wb-res h4{margin:14px 0 6px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#66758a}
+ .wb-e{border:1px solid #e4e9f1;border-radius:12px;padding:9px 12px;margin-bottom:7px}
+ .wb-l{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.wb-lem{font-weight:700;font-size:16px}.wb-inf{color:#46566c;font-size:14px}.wb-les{margin-left:auto;font-size:12px;color:#5b78a3;background:#eef3fa;border-radius:999px;padding:2px 8px;font-weight:600;white-space:nowrap}
+ .wb-m{margin-top:3px;font-size:14.5px}.wb-dlg mark{background:#fff2b3;color:inherit;border-radius:3px;padding:0 1px}
+ .wb-empty{color:#66758a;font-size:14px;margin:14px 2px}
+ `;document.head.append(st);
+})();
+;
+
 /* ==== sitzplan/view-pills.js ==== */
 /* 11.28: Sitzplan-Leiste wie im Noten-Manager – runde Knöpfe ändern nur die Ansicht, eckige tun etwas.
    ① Einstellungen | Noten-Spalte | Seite tauschen: Umschalter-Pille (36 hoch, Felder 38 × 30)
