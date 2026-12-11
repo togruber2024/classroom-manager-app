@@ -88,11 +88,14 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
  for(const t of ['mousedown','mouseup','click','dblclick','contextmenu'])addEventListener(t,e=>{if(!swallow)return;if(Date.now()-swallow>900){swallow=0;return}if(t==='click'||t==='contextmenu')setTimeout(()=>{swallow=0},0);e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()},true);
  /* Menüs im sichtbaren Bereich halten */
  function scrollBox(el){for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/(auto|scroll)/.test(s.overflowY)&&p.scrollHeight>p.clientHeight)return p;if(p.tagName==='DIALOG')return p}return null}
- function fit(m){if(m._fit||!vis(m))return;m._fit=1;requestAnimationFrame(()=>{const r=m.getBoundingClientRect(),box=scrollBox(m),lim=Math.min(innerHeight,box?box.getBoundingClientRect().bottom:innerHeight)-8,top=Math.max(8,box?box.getBoundingClientRect().top+8:8);
+ function fit(m,now){if(m._fit||!vis(m))return;m._fit=1;const go=()=>{const r=m.getBoundingClientRect(),box=scrollBox(m),lim=Math.min(innerHeight,box?box.getBoundingClientRect().bottom:innerHeight)-8,top=Math.max(8,box?box.getBoundingClientRect().top+8:8);
   if(r.bottom<=lim)return;const a=m._a?.getBoundingClientRect?.();let dy;
   if(a&&a.top-r.height-4>=top)dy=(a.top-r.height-4)-r.top;else dy=-Math.min(r.bottom-lim,r.top-top);
-  if(dy){const cs=getComputedStyle(m);if(cs.position==='absolute'||cs.position==='fixed'){m.style.top=(parseFloat(cs.top)||0)+dy+'px'}else m.style.transform='translateY('+dy+'px)'}})}
- new MutationObserver(ms=>{for(const x of ms)for(const n of x.addedNodes){if(n.nodeType!==1)continue;if(n.matches?.(POP))fit(n);else n.querySelectorAll?.(POP).forEach(fit)}}).observe(document.documentElement,{childList:true,subtree:true});
+  if(dy){const cs=getComputedStyle(m);if(cs.position==='absolute'||cs.position==='fixed'){m.style.top=(parseFloat(cs.top)||0)+dy+'px'}else m.style.transform='translateY('+dy+'px)'}};if(now)go();else requestAnimationFrame(go)}
+ /* 1.756: neue Elemente einmal pro Bild prüfen (vor dem Zeichnen) statt bei jeder Einzeländerung; Menüs ohne Kinder-Elemente überspringen */
+ const add=new Set();let planned=false;
+ const flush=()=>{planned=false;const list=[...add],set=new Set(list);add.clear();for(const n of list){if(!n.isConnected)continue;let up=n.parentElement,inner=false;while(up){if(set.has(up)){inner=true;break}up=up.parentElement}if(inner)continue;if(n.matches(POP))fit(n,true);else if(n.firstElementChild)n.querySelectorAll(POP).forEach(m=>fit(m,true))}};
+ new MutationObserver(ms=>{for(const x of ms)for(const n of x.addedNodes)if(n.nodeType===1)add.add(n);if(add.size&&!planned){planned=true;requestAnimationFrame(flush)}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 
 /* 1.704: Fenster (modale <dialog>) schließen bei einem Tipp daneben – wie ✕, Abbrechen oder Esc. App-weit, auch über die Grenze
@@ -3679,7 +3682,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   w.onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;({z:openCheck,t:()=>termine(),w:woche})[b.dataset.pl]()};ew.after(w)}
  /* 1.641: „Meine Klassenarbeiten“ öffnet nur noch über das Schuljahr-Menü („Klassenarbeiten …“); hier bleibt nur die Zählung für dieses Menü */
  let MCNT=null,MT=0;const mcount=()=>{const n=Date.now();if(MCNT===null||n-MT>20000){try{MCNT=missing().out.reduce((a,x)=>a+x.soll-x.h,0)}catch{MCNT=0}MT=n}return MCNT};
- setInterval(place,1500);
+ /* 1.756: place() räumt nur noch alte Knöpfe weg – einmal genügt */setTimeout(place,1500);
  /* freitags ab 12 Uhr einmal je Woche: Hinweis auf den Wochenrückblick */
  setTimeout(()=>{try{const n=new Date();if(n.getDay()!==5||n.getHours()<12)return;const K='classroom-wochenrueckblick-v1',w=monday(today());if(localStorage.getItem(K)===w)return;if(document.documentElement.classList.contains('ph-lite'))return;
   const t=document.createElement('div');t.className='pl-toast';t.innerHTML='<span>Freitag – <b>Wochenrückblick</b> ansehen?</span><button type="button" class="go">Ansehen</button><button type="button" class="no">Später</button>';
@@ -8193,11 +8196,13 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  function addQuick(){const add=document.getElementById('addExamQuick');if(add){const label='＋ '+terms().singular,title=terms().singular+' hinzufügen';/* Nur bei Änderung schreiben – sonst löst jede Zuweisung andere Beobachter aus (Endlosschleife mit der Kompaktansicht). */if(add.textContent!==label)add.textContent=label;if(add.title!==title)add.title=title}}
  let lastNoun='';
  function paint(){observer.disconnect();updateGroups();try{lastNoun=terms().singular}catch{}for(const element of document.querySelectorAll(SEL))fix(element);addQuick();watch()}
- function paintSome(records){let noun='';try{noun=terms().singular}catch{}if(noun!==lastNoun){paint();return}observer.disconnect();updateGroups();const seen=new Set();const visit=el=>{if(!el||seen.has(el))return;seen.add(el);fix(el)};
-  for(const r of records){const n=r.type==='characterData'?r.target.parentElement:r.target;const roots=r.type==='childList'?[...r.addedNodes].map(x=>x.nodeType===1?x:x.parentElement):[n];
-   for(const root of roots){if(!root||!root.isConnected||!HAS.test(root.textContent))continue;visit(root.closest?.(SEL));if(root.querySelectorAll)for(const el of root.querySelectorAll(SEL))visit(el)}
-   if(r.type==='childList'){const c=r.target.closest?.(SEL);if(c)visit(c)}}
-  addQuick();watch()}
+ /* 1.756: Änderungen sammeln und einmal pro Bild (vor dem Zeichnen) prüfen – beim Aufbau einer Seite kamen sonst über hundert Einzeldurchläufe */
+ const pend=new Set();let planned=false;
+ function paintSome(records){for(const r of records){if(r.type==='characterData'){if(r.target.parentElement)pend.add(r.target.parentElement);continue}for(const x of r.addedNodes){const e=x.nodeType===1?x:x.parentElement;if(e)pend.add(e)}if(r.target.nodeType===1)pend.add(r.target.closest?.(SEL)||null)}pend.delete(null);if(!planned&&pend.size){planned=true;requestAnimationFrame(flush)}}
+ function flush(){planned=false;const roots=[...pend];pend.clear();let noun='';try{noun=terms().singular}catch{}if(noun!==lastNoun){paint();return}observer.disconnect();try{updateGroups();const seen=new Set();const visit=el=>{if(!el||seen.has(el))return;seen.add(el);fix(el)};
+  /* nur äußerste Elemente – Kinder werden über querySelectorAll mitgeprüft */const set=new Set(roots);
+  for(const root of roots){if(!root.isConnected)continue;let up=root.parentElement,inner=false;while(up){if(set.has(up)){inner=true;break}up=up.parentElement}if(inner)continue;if(!HAS.test(root.textContent))continue;visit(root.closest?.(SEL));if(root.querySelectorAll)for(const el of root.querySelectorAll(SEL))visit(el)}
+  addQuick()}finally{observer.takeRecords();watch()}}
  const observer=new MutationObserver(paintSome);function watch(){observer.observe(document.body,{childList:true,subtree:true,characterData:true})}
  classroomHooks.add('refreshExamNavigation','exam-terminology: Bezeichnungen',{before(){updateGroups()},after(){paint()}});
  paint();
@@ -8881,6 +8886,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
    if(!ok)for(const el of wanted)hatch.before(el)}
   // Schalter auf Seiten mit Noten immer zeigen; ohne Schraffur-Werte ausgegraut (8.45).
   for(const label of document.querySelectorAll('[data-hatching-toggle]')){const scope=label.closest('[data-custom-panel]')||label.closest('section,.panel,.card')||label.parentElement?.parentElement;if(!scope)continue;
+   /* 1.756: ausgeblendete Seiten nicht prüfen – sobald sie gezeigt werden, läuft die Prüfung ohnehin erneut */if(!scope.getClientRects().length)continue;
    let any=!!scope.querySelector('.classroom-unstriped,.grade-four-fail,[class*=participation-between-]');
    /* 11.07: Die teure Stil-Abfrage je Zelle nur, wenn sich der Bereich geändert hat (vorher bei jeder Änderung irgendwo auf der Seite) */
    if(!any){const sig=scope.getElementsByTagName('*').length+':'+scope.textContent.length+':'+(scope.className||''),c=gradCache.get(scope);if(c&&c.sig===sig)any=c.any;else{for(const el of scope.querySelectorAll('td span,td input,td select,td button,.cell,.classroom-rating-choice')){if(getComputedStyle(el).backgroundImage.includes('gradient')){any=true;break}}gradCache.set(scope,{sig,any})}}
@@ -8893,7 +8899,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
    for(const b of seg.querySelectorAll('[data-hatch]:not([data-hatch="white"])')){if(b.disabled!==none){b.disabled=none;if(none){b.dataset.tipOrig=b.title;b.title='Erst möglich, wenn es Tendenzen oder eine 4 gibt'}else if(b.dataset.tipOrig!==undefined){b.title=b.dataset.tipOrig;delete b.dataset.tipOrig}}}}
   }catch(e){console.error(e)}finally{observer.observe(document.body,{childList:true,subtree:true})}
  }
- const observer=new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;apply()})});
+ /* 1.756: höchstens alle 200 ms prüfen – beim Aufbau einer Seite kamen sonst Dutzende Durchläufe hintereinander */let lastRun=0;const run=()=>{queued=false;lastRun=performance.now();apply()};const observer=new MutationObserver(()=>{if(queued)return;queued=true;const wait=200-(performance.now()-lastRun);if(wait>0)setTimeout(()=>requestAnimationFrame(run),wait);else requestAnimationFrame(run)});
  window.addEventListener('storage',e=>{if(e.key===key){enabled=e.newValue!=='off';apply()}});window.addEventListener('storage',e=>{if(e.key===CKEY){colorsOff=e.newValue==='on';apply();window.classroomHatchSync?.()}});apply();
 })();
 ;

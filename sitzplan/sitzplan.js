@@ -88,11 +88,14 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
  for(const t of ['mousedown','mouseup','click','dblclick','contextmenu'])addEventListener(t,e=>{if(!swallow)return;if(Date.now()-swallow>900){swallow=0;return}if(t==='click'||t==='contextmenu')setTimeout(()=>{swallow=0},0);e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()},true);
  /* Menüs im sichtbaren Bereich halten */
  function scrollBox(el){for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/(auto|scroll)/.test(s.overflowY)&&p.scrollHeight>p.clientHeight)return p;if(p.tagName==='DIALOG')return p}return null}
- function fit(m){if(m._fit||!vis(m))return;m._fit=1;requestAnimationFrame(()=>{const r=m.getBoundingClientRect(),box=scrollBox(m),lim=Math.min(innerHeight,box?box.getBoundingClientRect().bottom:innerHeight)-8,top=Math.max(8,box?box.getBoundingClientRect().top+8:8);
+ function fit(m,now){if(m._fit||!vis(m))return;m._fit=1;const go=()=>{const r=m.getBoundingClientRect(),box=scrollBox(m),lim=Math.min(innerHeight,box?box.getBoundingClientRect().bottom:innerHeight)-8,top=Math.max(8,box?box.getBoundingClientRect().top+8:8);
   if(r.bottom<=lim)return;const a=m._a?.getBoundingClientRect?.();let dy;
   if(a&&a.top-r.height-4>=top)dy=(a.top-r.height-4)-r.top;else dy=-Math.min(r.bottom-lim,r.top-top);
-  if(dy){const cs=getComputedStyle(m);if(cs.position==='absolute'||cs.position==='fixed'){m.style.top=(parseFloat(cs.top)||0)+dy+'px'}else m.style.transform='translateY('+dy+'px)'}})}
- new MutationObserver(ms=>{for(const x of ms)for(const n of x.addedNodes){if(n.nodeType!==1)continue;if(n.matches?.(POP))fit(n);else n.querySelectorAll?.(POP).forEach(fit)}}).observe(document.documentElement,{childList:true,subtree:true});
+  if(dy){const cs=getComputedStyle(m);if(cs.position==='absolute'||cs.position==='fixed'){m.style.top=(parseFloat(cs.top)||0)+dy+'px'}else m.style.transform='translateY('+dy+'px)'}};if(now)go();else requestAnimationFrame(go)}
+ /* 1.756: neue Elemente einmal pro Bild prüfen (vor dem Zeichnen) statt bei jeder Einzeländerung; Menüs ohne Kinder-Elemente überspringen */
+ const add=new Set();let planned=false;
+ const flush=()=>{planned=false;const list=[...add],set=new Set(list);add.clear();for(const n of list){if(!n.isConnected)continue;let up=n.parentElement,inner=false;while(up){if(set.has(up)){inner=true;break}up=up.parentElement}if(inner)continue;if(n.matches(POP))fit(n,true);else if(n.firstElementChild)n.querySelectorAll(POP).forEach(m=>fit(m,true))}};
+ new MutationObserver(ms=>{for(const x of ms)for(const n of x.addedNodes)if(n.nodeType===1)add.add(n);if(add.size&&!planned){planned=true;requestAnimationFrame(flush)}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 
 /* 1.704: Fenster (modale <dialog>) schließen bei einem Tipp daneben – wie ✕, Abbrechen oder Esc. App-weit, auch über die Grenze
@@ -3610,6 +3613,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    if(!ok)for(const el of wanted)hatch.before(el)}
   // Schalter auf Seiten mit Noten immer zeigen; ohne Schraffur-Werte ausgegraut (8.45).
   for(const label of document.querySelectorAll('[data-hatching-toggle]')){const scope=label.closest('[data-custom-panel]')||label.closest('section,.panel,.card')||label.parentElement?.parentElement;if(!scope)continue;
+   /* 1.756: ausgeblendete Seiten nicht prüfen – sobald sie gezeigt werden, läuft die Prüfung ohnehin erneut */if(!scope.getClientRects().length)continue;
    let any=!!scope.querySelector('.classroom-unstriped,.grade-four-fail,[class*=participation-between-]');
    /* 11.07: Die teure Stil-Abfrage je Zelle nur, wenn sich der Bereich geändert hat (vorher bei jeder Änderung irgendwo auf der Seite) */
    if(!any){const sig=scope.getElementsByTagName('*').length+':'+scope.textContent.length+':'+(scope.className||''),c=gradCache.get(scope);if(c&&c.sig===sig)any=c.any;else{for(const el of scope.querySelectorAll('td span,td input,td select,td button,.cell,.classroom-rating-choice')){if(getComputedStyle(el).backgroundImage.includes('gradient')){any=true;break}}gradCache.set(scope,{sig,any})}}
@@ -3622,7 +3626,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    for(const b of seg.querySelectorAll('[data-hatch]:not([data-hatch="white"])')){if(b.disabled!==none){b.disabled=none;if(none){b.dataset.tipOrig=b.title;b.title='Erst möglich, wenn es Tendenzen oder eine 4 gibt'}else if(b.dataset.tipOrig!==undefined){b.title=b.dataset.tipOrig;delete b.dataset.tipOrig}}}}
   }catch(e){console.error(e)}finally{observer.observe(document.body,{childList:true,subtree:true})}
  }
- const observer=new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;apply()})});
+ /* 1.756: höchstens alle 200 ms prüfen – beim Aufbau einer Seite kamen sonst Dutzende Durchläufe hintereinander */let lastRun=0;const run=()=>{queued=false;lastRun=performance.now();apply()};const observer=new MutationObserver(()=>{if(queued)return;queued=true;const wait=200-(performance.now()-lastRun);if(wait>0)setTimeout(()=>requestAnimationFrame(run),wait);else requestAnimationFrame(run)});
  window.addEventListener('storage',e=>{if(e.key===key){enabled=e.newValue!=='off';apply()}});window.addEventListener('storage',e=>{if(e.key===CKEY){colorsOff=e.newValue==='on';apply();window.classroomHatchSync?.()}});apply();
 })();
 ;
@@ -4676,7 +4680,7 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
   +'html.ph-lite.pl-more-open .pl-more{background:#eaf1fb}'
   +'html.ph-lite body:has(.classroom-quick.is-sheet) .pl-more{display:none}}';
  document.head.append(st);return true};
- /* die Leiste wird erst eingesetzt, wenn das iPhone erkannt ist */const t=setInterval(()=>{if(start())clearInterval(t)},300);setTimeout(()=>clearInterval(t),30000);
+ /* die Leiste wird erst eingesetzt, wenn das iPhone erkannt ist *//* 1.756: nicht endlos im Hintergrund suchen (iPad/Mac haben die Leiste nie) – 20 s nach dem Laden und nach Größenänderungen */let t=0,done=false;const poll=ms=>{if(done)return;clearInterval(t);const id=setInterval(()=>{if(start()){done=true;clearInterval(id)}},300);t=id;setTimeout(()=>clearInterval(id),ms)};poll(20000);addEventListener('resize',()=>poll(5000));setTimeout(()=>clearInterval(t),30000);
 })();
 ;
 
