@@ -1151,3 +1151,10 @@ body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-c
 body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-cell .compact-heading-label{color:#8b93a1}
 /* 1.758: Quartalsnote des Vorquartals (Q1 · Quartalsnote) fett */
 body[data-module=noten] td.pq-qn{font-weight:700}
+/* 1.780: Schalter Vorquartal als Schrift „Q1“ statt Auge mit Abzeichen – orange, wenn eingeblendet */
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;flex:none!important;pointer-events:none}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span{position:static!important;font-size:0!important;line-height:1}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span::after{min-width:0;height:auto;padding:0;border-radius:0;background:none!important;color:#5b6b82;font:800 15px/1 system-ui,-apple-system,sans-serif;letter-spacing:.02em}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:checked){background:#fff4e8!important;border-color:#e8a25a!important}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:checked) span::after{color:#b85d00}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:focus-visible){outline:3px solid #2f5f9b55;outline-offset:2px}
