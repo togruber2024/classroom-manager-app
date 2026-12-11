@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 11.12.2026 · Version 1.759
+Stand: 11.12.2026 · Version 1.760
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2039,3 +2039,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.757: Gewichtung Q1 : Q2 für SoMi · Halbjahr (Knopf 1:1); Q1-Spalten in der Kompaktansicht grau
 1.758: Q1 · Quartalsnote in der Quartalsübersicht fett
 1.759: Quartalsübersicht übersichtlicher: Q1 einklappbar, Gruppenköpfe, kurze Beschriftungen, Ergebnisse kräftig, Halbjahr rechts fest
+1.760: Quartalsübersicht: Halbjahresspalten bündig am Rand, Gruppenköpfe mittig, Klassenarbeit als KA

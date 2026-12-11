@@ -3285,7 +3285,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   const q=th.classList.contains('previous-quarter-history-cell')?'prev':(th.classList.contains('qa-col')||th.classList.contains('qa-edit'))?'hj':'cur';
   const dm=/(\d\d)\.(\d\d)\.\d{4}/.exec(t),date=dm?dm[1]+'.'+dm[2]+'.':null;
   if(q==='hj'){const sj=/^Schuljahr/.test(t),edit=th.classList.contains('qa-edit');let s=null;
-   if(edit)s='Note';else if(/^Quartalsnote · Q(\d)/.test(t))s='Q'+/Q(\d)/.exec(t)[1];else if(/^SoMi/.test(t))s='SoMi';else if(/[∑Σ]/.test(t))s=(/Halbjahr (\d)/.test(t)?'HJ '+/Halbjahr (\d)/.exec(t)[1]+' ':'')+'Σ';else if(/^Halbjahr (\d)$/.test(t))s='HJ '+/(\d)/.exec(t)[1];
+   if(edit)s='Note';else if(/^Quartalsnote · Q(\d)/.test(t))s='Q'+/Q(\d)/.exec(t)[1];else if(/^SoMi/.test(t))s='SoMi';else if(/[∑Σ]/.test(t))s=(/Halbjahr (\d)/.test(t)?'HJ '+/Halbjahr (\d)/.exec(t)[1]+' ':'')+'Σ';else if(/^Halbjahr (\d)$/.test(t))s='HJ '+/(\d)/.exec(t)[1];else if(/Klassenarbeit/.test(t))s=t.replace(/Klassenarbeit/,'KA');
    return {q,g:sj?'Schuljahr':'Halbjahr',k:edit?'n':'r',s,b1:sj?'Schuljahr':'Halbjahr'}}
   if(/^MM · Mittelwert/.test(t))return {q,g:'Mündlich',k:'r',s:'Ø'};
   if(/^MM · /.test(t))return {q,g:'Mündlich',k:'d',s:date};
@@ -3327,7 +3327,12 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   table.classList.add('qso');table.dataset.qsoSig=sig;stick(table,info);
   /* feste Spalten neu ausrichten, sobald sich Breiten ändern (Schrift geladen, Fenster, Auf-/Zuklappen) */
   if(!table._qsoRO&&window.ResizeObserver){table._qsoRO=new ResizeObserver(()=>requestAnimationFrame(()=>stick(table)));table._qsoRO.observe(table)}requestAnimationFrame(()=>stick(table))}
- function stick(table,info){const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];const idx=ths.map((c,i)=>c.classList.contains('qso-hj')&&!c.classList.contains('qso-hid')?i:-1).filter(i=>i>0);if(!idx.length)return;
+ /* 1.760: Gruppenköpfe mittig über ihrer Gruppe – das Band der ersten Spalte reicht über alle Spalten der Gruppe */
+ function centerBands(ths){const vis=ths.filter((c,i)=>i&&!c.classList.contains('qso-hid'));
+  for(const sel of ['.qso-b1','.qso-b2']){for(let j=0;j<vis.length;j++){const b=vis[j].querySelector(':scope>'+sel);if(!b||!b.dataset.t)continue;let w=vis[j].offsetWidth;for(let k=j+1;k<vis.length;k++){const n=vis[k].querySelector(':scope>'+sel);if(n&&n.dataset.t)break;if(sel==='.qso-b1'&&vis[k].classList.contains('qso-qs'))break;if(sel==='.qso-b2'&&(vis[k].classList.contains('qso-gs')||vis[k].classList.contains('qso-qs')))break;w+=vis[k].offsetWidth}const v=w+'px';if(b.style.width!==v){b.style.right='auto';b.style.width=v}}}}
+ function stick(table,info){const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];try{centerBands(ths)}catch(e){console.error(e)}const idx=ths.map((c,i)=>c.classList.contains('qso-hj')&&!c.classList.contains('qso-hid')?i:-1).filter(i=>i>0);if(!idx.length)return;
+  /* 1.760: feste Spalten kleben am Inhaltsrand des Scrollbereichs – dessen Innenabstand rechts (Platz für schräge Köpfe) würde sonst eine Lücke lassen, in der Q2-Spalten durchscheinen. Den Platz gibt jetzt der Rand der Tabelle. */
+  const wrap=table.closest('.compact-table-wrap');if(wrap&&!wrap.classList.contains('qso-wrap'))wrap.classList.add('qso-wrap');
   let off=0;const rows=[head,...(table.tBodies[0]?.rows||[])];
   for(let j=idx.length-1;j>=0;j--){const i=idx[j],w=ths[i].offsetWidth;for(const row of rows){const c=row.cells[i];if(!c)continue;c.classList.add('qso-stk');c.classList.toggle('qso-stk1',j===0);const v=off+'px';if(c.style.right!==v)c.style.right=v}off+=w}}
  let q=0;const run=()=>{for(const t of document.querySelectorAll('[data-custom-panel] table.quarter-summary-table'))try{process(t)}catch(e){console.error(e)}};
@@ -3338,12 +3343,12 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  body[data-module=noten] table.qso thead th:not(:first-child):not(.qso-stk){position:relative}
  body[data-module=noten] table.qso thead th:not(:first-child){overflow:visible!important}
  body[data-module=noten] table.qso .compact-slanted-heading{height:calc(100% - 46px)!important}
- table.qso .qso-b1,table.qso .qso-b2{position:absolute;left:0;right:0;display:block;font-style:normal;pointer-events:none;z-index:1;box-sizing:border-box;white-space:nowrap;overflow:visible;text-align:left}
- table.qso .qso-b1{top:0;height:24px;line-height:24px;font:800 12.5px/24px -apple-system,system-ui,sans-serif;letter-spacing:.03em;padding-left:10px}
- table.qso .qso-b2{top:24px;height:20px;font:700 10.5px/20px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding-left:8px}
+ table.qso .qso-b1,table.qso .qso-b2{position:absolute;left:0;right:0;display:block;font-style:normal;pointer-events:none;z-index:1;box-sizing:border-box;white-space:nowrap;overflow:visible;text-align:center}
+ table.qso .qso-b1{top:0;height:24px;line-height:24px;font:800 12.5px/24px -apple-system,system-ui,sans-serif;letter-spacing:.03em}
+ table.qso .qso-b2{top:24px;height:20px;font:700 10.5px/20px -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
  table.qso .qso-b1::before,table.qso .qso-b2::before{content:attr(data-t)}
  table.qso .qso-b1[data-t]:not([data-t=""]),table.qso .qso-b2[data-t]:not([data-t=""]){z-index:3}
- table.qso th.qso-prev .qso-b1{background:#eceef2;color:#6b7482}table.qso th.qso-prev .qso-b2{background:#f3f4f7;color:#8b93a1}
+ table.qso th.qso-prev .qso-b1{background:#eceef2;color:#6b7482;text-align:left;padding-left:10px}table.qso th.qso-prev .qso-b2{background:#f3f4f7;color:#8b93a1}
  table.qso th.qso-cur .qso-b1{background:#dbe6f5;color:#2f5f9b}table.qso th.qso-cur .qso-b2{background:#edf2fa;color:#5b78a3}
  table.qso th.qso-hj .qso-b1{background:#2f5f9b;color:#fff}table.qso th.qso-hj .qso-b2{background:#e3ebf7}
  table.qso th.qso-qs .qso-b1{border-top-left-radius:10px}table.qso th.qso-qe .qso-b1{border-top-right-radius:10px}
@@ -3351,6 +3356,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  table.qso .qso-tg{position:absolute;top:2px;left:34px;z-index:6;height:20px;border:1px solid #c3cad6;background:#fff;color:#5b6b82;border-radius:999px;font:600 11px/18px -apple-system,system-ui,sans-serif;padding:0 8px;cursor:pointer;white-space:nowrap}
  table.qso .qso-tg::before{content:attr(data-t)}table.qso .qso-tg:hover{background:#f2f6fc}
  table.qso .qso-hid{display:none!important}
+ body[data-module=noten] .compact-table-wrap.qso-wrap{padding-right:0!important}body[data-module=noten] table.qso{margin-right:72px}
  table.qso .compact-heading-label[data-short]{font-size:0!important}
  table.qso .compact-heading-label[data-short]::before{content:attr(data-short)!important;font-size:.74rem;font-weight:700;letter-spacing:.01em}
  table.qso th.qso-r .compact-heading-label[data-short]::before{color:#2f5f9b;font-weight:800}table.qso th.qso-prev .compact-heading-label[data-short]::before{color:#8b93a1}table.qso th.qso-prev.qso-r .compact-heading-label[data-short]::before{color:#6b7482}
