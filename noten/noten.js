@@ -2563,6 +2563,124 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
 })();
 ;
 
+/* ==== noten/grammar-focus.js ==== */
+/* 1.803: Grammatik-Schwerpunkte bei Klassenarbeiten/Klausuren – zählt NICHT zur Note.
+   Je Arbeit: Schwerpunkte mit Namen und konkreten Formen (z. B. Relativpronomen: quem · cuius · quibus).
+   In der Ergebnistabelle je Schwerpunkt eine Spalte „richtig/Anzahl“; Zelle antippen hakt die Formen einzeln ab (✓ / ✗).
+   Darunter die Klassenquote je Schwerpunkt und die schwächste Form.
+   Daten: customPageValues(Fach, Ergebnisseite).grammarFoci = [{id,name,forms:[…]}], .grammarHits = {Schülername:{id:[1|0|null,…]}} */
+(()=>{
+ if(window.classroomGrammarFocus)return;
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const uid=()=>'gf'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const isPhone=()=>document.documentElement.classList.contains('ph-lite');
+ const vals=key=>{try{return customPageValues(currentSubject,key)}catch{return null}};
+ const save=()=>{try{saveCurrentSubject()}catch(e){console.error(e)}};
+ const foci=v=>Array.isArray(v?.grammarFoci)?v.grammarFoci.filter(f=>f&&f.id):[];
+ const hitsOf=(v,name,id,n)=>{const a=v?.grammarHits?.[name]?.[id];const out=[];for(let i=0;i<n;i++)out.push(Array.isArray(a)&&(a[i]===1||a[i]===0)?a[i]:null);return out};
+ const setHits=(v,name,id,arr)=>{v.grammarHits??={};v.grammarHits[name]??={};v.grammarHits[name][id]=arr};
+ const nameOf=row=>(row.cells[0]?.querySelector('input')?.value||row.cells[0]?.textContent||'').trim();
+ const locked=panel=>!!panel.closest('.exam-locked');
+ let busy=false;
+
+ /* ---------- Schwerpunkte festlegen ---------- */
+ function editor(panel,key){
+  const v=vals(key);if(!v)return;const F=foci(v);
+  let sec=panel.querySelector(':scope>.gf-sec');
+  const sig=JSON.stringify(F)+(locked(panel)?'L':'');
+  if(sec&&sec.dataset.sig===sig)return;
+  if(!sec){sec=document.createElement('div');sec.className='gf-sec';const anchor=panel.querySelector(':scope>.exam-task-cards');if(!anchor)return;anchor.after(sec)}
+  sec.dataset.sig=sig;const L=locked(panel);
+  sec.innerHTML='<div class="gf-h"><h3>Grammatik-Schwerpunkte</h3><small>zählt nicht zur Note</small></div><div class="gf-cards">'
+   +F.map(f=>'<div class="gf-card" data-id="'+esc(f.id)+'"><input class="gf-name" value="'+esc(f.name||'')+'" placeholder="z. B. Relativpronomen" aria-label="Name des Schwerpunkts"'+(L?' disabled':'')+'><div class="gf-forms">'
+     +(f.forms||[]).map((x,i)=>'<span class="gf-form">'+esc(x)+(L?'':'<button type="button" data-rm="'+i+'" aria-label="Form entfernen">×</button>')+'</span>').join('')
+     +(L?'':'<input class="gf-fadd" placeholder="＋ Form" aria-label="Form hinzufügen">')+'</div><span class="gf-cnt">'+(f.forms||[]).length+' '+((f.forms||[]).length===1?'Form':'Formen')+'</span>'
+     +(L?'':'<button type="button" class="gf-del" aria-label="Schwerpunkt entfernen" title="Schwerpunkt entfernen">−</button>')+'</div>').join('')
+   +(L?'':'<button type="button" class="gf-add" title="Grammatik-Schwerpunkt hinzufügen" aria-label="Grammatik-Schwerpunkt hinzufügen">＋'+(F.length?'':'<span>Schwerpunkt</span>')+'</button>')+'</div>';
+  if(L)return;
+  const find=id=>foci(vals(key)).find(f=>f.id===id);
+  sec.querySelector('.gf-add').onclick=()=>{const v=vals(key);v.grammarFoci=[...foci(v),{id:uid(),name:'',forms:[]}];save();run();setTimeout(()=>{const c=[...panel.querySelectorAll('.gf-card .gf-name')].pop();c&&c.focus()},30)};
+  for(const card of sec.querySelectorAll('.gf-card')){const id=card.dataset.id;
+   card.querySelector('.gf-name').onchange=e=>{const f=find(id);if(f){f.name=e.target.value.trim();save();run()}};
+   const add=card.querySelector('.gf-fadd');const commit=()=>{const parts=add.value.split(/[·;,]/).map(s=>s.trim()).filter(Boolean);if(!parts.length)return;const f=find(id);if(f){f.forms=[...(f.forms||[]),...parts];add.value='';save();run();setTimeout(()=>panel.querySelector('.gf-card[data-id="'+id+'"] .gf-fadd')?.focus(),30)}};
+   add.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit()}};add.onblur=commit;
+   card.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const f=find(id);if(!f)return;const i=+b.dataset.rm;f.forms.splice(i,1);const v=vals(key);for(const n of Object.keys(v.grammarHits||{})){const a=v.grammarHits[n]?.[id];if(Array.isArray(a))a.splice(i,1)}save();run()});
+   card.querySelector('.gf-del').onclick=async()=>{const f=find(id);const ok=!(f&&(f.forms||[]).length)||(window.classroomConfirm?await window.classroomConfirm('Schwerpunkt „'+(f.name||'ohne Namen')+'“ mit allen Häkchen entfernen?',{ok:'Entfernen',danger:true}):confirm('Schwerpunkt entfernen?'));if(!ok)return;const v=vals(key);v.grammarFoci=foci(v).filter(x=>x.id!==id);for(const n of Object.keys(v.grammarHits||{}))delete v.grammarHits[n]?.[id];save();run()}}
+ }
+
+ /* ---------- Spalten in der Ergebnistabelle ---------- */
+ const cls=(r,n)=>!n?'':r===n?'gf-g':r/n>=.5?'gf-y':'gf-r';
+ function columns(panel,key){
+  const t=[...panel.querySelectorAll('table.task-table')].find(x=>x.offsetParent&&!x.classList.contains('compact-entry-table'));if(!t||!t.tHead)return;
+  const v=vals(key);const F=foci(v).filter(f=>(f.forms||[]).length);
+  const hr=t.tHead.rows[0];
+  hr.querySelectorAll(':scope>th.gf-col').forEach(x=>{if(!F.some(f=>f.id===x.dataset.id))x.remove()});
+  for(const f of F){let th=hr.querySelector(':scope>th.gf-col[data-id="'+f.id+'"]');if(!th){th=document.createElement('th');th.className='gf-col';th.dataset.id=f.id;th.scope='col';hr.append(th)}
+   const h='<span class="gf-th-n">'+esc(f.name||'Schwerpunkt')+'</span><small>'+esc(f.forms.join(' · '))+'</small>';if(th.innerHTML!==h)th.innerHTML=h}
+  const sums=F.map(f=>({f,r:0,n:0,per:f.forms.map(()=>({r:0,n:0}))}));
+  for(const row of t.tBodies[0]?.rows||[]){if(row.cells.length<2)continue;const name=nameOf(row);
+   row.querySelectorAll(':scope>td.gf-col').forEach(x=>{if(!F.some(f=>f.id===x.dataset.id))x.remove()});
+   F.forEach((f,fi)=>{let td=row.querySelector(':scope>td.gf-col[data-id="'+f.id+'"]');if(!td){td=document.createElement('td');td.className='gf-col';td.dataset.id=f.id;row.append(td)}
+    const H=hitsOf(v,name,f.id,f.forms.length),done=H.filter(x=>x!==null).length,r=H.filter(x=>x===1).length;
+    const h=done?'<button type="button" class="gf-chip '+cls(r,done===f.forms.length?f.forms.length:done)+'" title="'+esc(f.name)+': '+r+' von '+f.forms.length+' richtig – antippen zum Abhaken">'+r+'/'+f.forms.length+'</button>':'<button type="button" class="gf-chip gf-e" title="Formen abhaken">–</button>';
+    if(td.innerHTML!==h)td.innerHTML=h;
+    H.forEach((x,i)=>{if(x!==null){sums[fi].per[i].n++;if(x===1)sums[fi].per[i].r++}});if(done){sums[fi].n+=done;sums[fi].r+=r}})}
+  /* Klassenquote in eigener Fußzeile (tfoot, damit Sortierung und Zählungen sie nicht erfassen) */
+  let tf=t.querySelector(':scope>tfoot.gf-foot');
+  if(!F.length){tf?.remove();return}
+  if(!tf){tf=document.createElement('tfoot');tf.className='gf-foot';t.append(tf)}
+  const cols=[...hr.cells].filter(c=>!c.classList.contains('gf-col')&&getComputedStyle(c).display!=='none');const span=cols.reduce((a,c)=>a+(c.colSpan||1),0);
+  const h='<tr><td colspan="'+span+'" class="gf-sum-l">Klasse richtig</td>'+sums.map(s=>{if(!s.n)return '<td class="gf-col gf-sum">–</td>';const pc=Math.round(s.r/s.n*100);let weak='';if(s.f.forms.length>1){const w=s.per.map((p,i)=>({i,pc:p.n?p.r/p.n:1})).sort((a,b)=>a.pc-b.pc)[0];if(w&&w.pc<pc/100-.04)weak='<small>'+esc(s.f.forms[w.i])+' nur '+Math.round(w.pc*100)+' %</small>'}return '<td class="gf-col gf-sum"><b>'+pc+' %</b>'+weak+'<div class="gf-bar"><i style="width:'+pc+'%"></i></div></td>'}).join('')+'</tr>';
+  if(tf.innerHTML!==h)tf.innerHTML=h}
+
+ /* ---------- Formen abhaken ---------- */
+ let pop=null;
+ function closePop(){pop?.remove();pop=null}
+ function openPop(td){
+  const panel=td.closest('.exam-combined-results');const key=panel?.dataset.customPanel;const v=vals(key);if(!v)return;
+  const f=foci(v).find(x=>x.id===td.dataset.id);const row=td.closest('tr');const name=nameOf(row);if(!f||!name)return;
+  closePop();const L=locked(panel);
+  pop=document.createElement('div');pop.className='gf-pop';pop.setAttribute('role','dialog');
+  const draw=()=>{const H=hitsOf(vals(key),name,f.id,f.forms.length),r=H.filter(x=>x===1).length;
+   pop.innerHTML='<b>'+esc(f.name||'Schwerpunkt')+' · '+r+'/'+f.forms.length+'</b><span class="gf-who">'+esc(name)+'</span>'
+    +f.forms.map((x,i)=>'<div class="gf-pr"><i>'+esc(x)+'</i><span><button type="button" data-i="'+i+'" data-s="1" class="'+(H[i]===1?'on ok':'')+'"'+(L?' disabled':'')+' aria-label="richtig">✓</button><button type="button" data-i="'+i+'" data-s="0" class="'+(H[i]===0?'on no':'')+'"'+(L?' disabled':'')+' aria-label="falsch">✗</button></span></div>').join('')
+    +(L?'':'<div class="gf-pa"><button type="button" data-all="1">Alle richtig</button><button type="button" data-all="x">Leeren</button></div>');
+   pop.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=vals(key),H=hitsOf(v,name,f.id,f.forms.length),i=+b.dataset.i,s=+b.dataset.s;H[i]=H[i]===s?null:s;setHits(v,name,f.id,H);save();draw();run()});
+   pop.querySelectorAll('[data-all]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=vals(key);setHits(v,name,f.id,f.forms.map(()=>b.dataset.all==='1'?1:null));save();draw();run()})};
+  draw();document.body.append(pop);
+  const r=td.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;let x=r.left+r.width/2-pw/2,y=r.bottom+6;x=Math.max(8,Math.min(innerWidth-pw-8,x));if(y+ph>innerHeight-8)y=Math.max(8,r.top-ph-6);pop.style.left=x+'px';pop.style.top=y+'px'}
+ document.addEventListener('click',e=>{const b=e.target.closest?.('td.gf-col .gf-chip');if(b){e.preventDefault();e.stopPropagation();const td=b.closest('td');if(pop&&pop.__td===td){closePop();return}openPop(td);if(pop)pop.__td=td;return}if(pop&&!pop.contains(e.target))closePop()},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+ addEventListener('scroll',()=>closePop(),true);
+
+ /* ---------- Ablauf ---------- */
+ function run(){if(busy||isPhone())return;busy=true;try{for(const panel of document.querySelectorAll('.exam-combined-results[data-custom-panel]')){if(!panel.offsetParent)continue;const key=panel.dataset.customPanel;try{editor(panel,key);columns(panel,key)}catch(e){console.error(e)}}}finally{busy=false}}
+ let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})};
+ new MutationObserver(m=>{if(busy)return;if(m.some(x=>[...x.addedNodes,...x.removedNodes].some(n=>n.nodeType===1&&!n.closest?.('.gf-sec,.gf-pop')&&!(n.classList&&(n.classList.contains('gf-col')||n.classList.contains('gf-foot'))))))sched()}).observe(document.body,{childList:true,subtree:true});
+ try{classroomHooks.add('renderAll','grammar-focus',{after:sched});classroomHooks.add('setPage','grammar-focus',{after:()=>{closePop();sched()}})}catch{}
+ window.classroomGrammarFocus={run};
+
+ const st=document.createElement('style');st.textContent=
+  '.gf-sec{margin:46px 0 0}.gf-h{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.gf-h h3{margin:0;font-size:1.15rem}.gf-h small{color:#66758a;font-size:.85rem}'
+  +'.gf-cards{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}.gf-card{border:1px solid #dfe6ef;border-radius:14px;background:#f8fafd;padding:10px 12px;display:flex;align-items:center;gap:10px;flex:1 1 420px;min-width:0}'
+  +'.gf-card input{font:inherit;border:1px solid #d5dde9;border-radius:9px;padding:6px 10px;background:#fff;color:#243247}.gf-name{font-weight:650;width:190px;flex:none}'
+  +'.gf-forms{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}.gf-form{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #d5dde9;border-radius:999px;padding:3px 6px 3px 10px;font-size:.9rem;font-style:italic;color:#33445c}'
+  +'.gf-form button{border:0;background:none;color:#8a96a8;font:inherit;font-style:normal;cursor:pointer;padding:0 4px;line-height:1}.gf-form button:hover{color:#c0392b}'
+  +'.gf-card input.gf-fadd{border-style:dashed;border-radius:999px;width:110px;padding:4px 10px;font-size:.88rem;background:transparent}.gf-card input.gf-fadd::placeholder{color:#2f5f9b}'
+  +'.gf-cnt{color:#66758a;font-size:.85rem;white-space:nowrap}.gf-del{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid #d5dde9;background:#fff;color:#66758a;cursor:pointer;font-size:18px;line-height:1}'
+  +'.gf-add{border:1.5px dashed #b9c6d8;border-radius:14px;background:transparent;color:#2f5f9b;min-width:64px;min-height:54px;font:inherit;font-size:22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}.gf-add span{font-size:1rem}'
+  +'table.task-table th.gf-col{background:#f3f6fb;color:#4a5262;text-align:center;border-left:2px solid #dfe6ef!important;min-width:96px;vertical-align:middle}table.task-table th.gf-col .gf-th-n{display:block}table.task-table th.gf-col small{display:block;max-width:170px;margin:2px auto 0;font-weight:500;letter-spacing:0;text-transform:none;color:#7d8aa0;font-size:.78rem;white-space:normal;font-style:italic}'
+  +'table.task-table td.gf-col{text-align:center;border-left:2px solid #dfe6ef!important;background:#fbfcfe}.gf-chip{display:inline-block;min-width:52px;padding:4px 8px;border-radius:8px;border:0;font:inherit;font-weight:700;cursor:pointer;color:#1f2a3d}.gf-g{background:#b9e18f}.gf-y{background:#fff65c}.gf-r{background:#f68880}.gf-chip.gf-e{background:transparent;color:#b8c3d2;border:1px dashed #d5dde9;font-weight:600}'
+  +'tfoot.gf-foot td{background:#f3f6fb;color:#33445c;font-weight:600;padding:10px 12px}tfoot.gf-foot .gf-sum-l{text-align:right}tfoot.gf-foot .gf-sum{text-align:center}.gf-sum small{display:block;font-weight:500;color:#7d8aa0;font-size:.78rem}.gf-bar{height:6px;border-radius:3px;background:#e3e9f1;margin:4px auto 0;max-width:120px;overflow:hidden}.gf-bar i{display:block;height:100%;background:#7c9cc6}'
+  +'.gf-pop{position:fixed;z-index:3000;background:#fff;border:1px solid #d5dde9;border-radius:14px;box-shadow:0 10px 26px #1c2b4630;padding:12px 14px;font-size:.95rem;min-width:240px;color:#243247}.gf-pop>b{display:block;color:#2f5f9b}.gf-who{display:block;color:#7d8aa0;font-size:.82rem;margin:0 0 6px}'
+  +'.gf-pr{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0;border-top:1px solid #eef2f7}.gf-pr i{font-style:italic}.gf-pr span{display:flex;gap:6px}.gf-pr button{width:38px;height:34px;border-radius:9px;border:1px solid #d5dde9;background:#fff;font:inherit;font-weight:700;color:#8a96a8;cursor:pointer}'
+  +'.gf-pr button.on.ok{background:#b9e18f;border-color:#8cc56a;color:#1f5f2e}.gf-pr button.on.no{background:#f68880;border-color:#e2645b;color:#6b1a14}.gf-pa{display:flex;gap:8px;margin-top:8px}.gf-pa button{flex:1;border:1px solid #d5dde9;background:#f6f8fb;border-radius:9px;padding:6px 8px;font:inherit;font-size:.85rem;color:#2f5f9b;cursor:pointer}'
+  +'html.classroom-privacy .gf-who{filter:blur(4px)}@media print{.gf-sec,.gf-pop{display:none!important}}';
+ document.head.append(st);
+ run();
+})();
+;
+
 /* ==== table-navigation.js ==== */
 // Enter commits a table field and selects the next editable field in its column.
 document.addEventListener('keydown',event=>{
