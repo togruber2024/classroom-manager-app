@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 12.12.2026 · Version 1.819
+Stand: 12.12.2026 · Version 1.820
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2099,3 +2099,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.817: Formentest: Anzahl stimmt; Fehleranalyse: Offenes blasser
 1.818: Grammatiktest: Bestimmen, Übersetzen oder beides
 1.819: aktuell und Testdatum untereinander; Grammatiktest ohne Abbrechen
+1.820: Lernstand: auch Grammatiktests zählen
