@@ -2581,21 +2581,34 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
  const setHits=(v,name,id,arr)=>{v.grammarHits??={};v.grammarHits[name]??={};v.grammarHits[name][id]=arr};
  const nameOf=row=>(row.cells[0]?.querySelector('input')?.value||row.cells[0]?.textContent||'').trim();
  const locked=panel=>!!panel.closest('.exam-locked');
+ const isOn=v=>v?.grammarOn===undefined?foci(v).length>0:!!v.grammarOn;
  let busy=false;
 
  /* ---------- Schwerpunkte festlegen ---------- */
+ /* Ein-/Ausblenden über ein Symbol im Kopf von „Aufgaben“ (Daten bleiben erhalten) */
+ const GF_ICO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8l7 7M9.5 8l-7 7"/><path d="m12.5 12.5 3.5 3.5L22.5 7.5"/></svg>';
+ function toggleBtn(panel,key){
+  const bar=panel.querySelector('.task-actions');if(!bar)return;
+  panel.querySelector('.exam-task-cards-head>.gf-tgl')?.remove();
+  let b=bar.querySelector(':scope>.gf-tgl');
+  if(!b){b=document.createElement('button');b.type='button';b.className='pi-icon gf-tgl';b.innerHTML=GF_ICO;const ref=bar.querySelector(':scope>.exam-progress-btn');if(ref)ref.after(b);else bar.prepend(b);
+   b.onclick=e=>{e.preventDefault();const v=vals(key);if(!v)return;const on=!isOn(v);v.grammarOn=on;save();run();if(on)setTimeout(()=>panel.querySelector(':scope>.gf-sec')?.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}}
+  {const ref=bar.querySelector(':scope>.exam-progress-btn');if(ref){if(b.previousElementSibling!==ref)ref.after(b);const o=getComputedStyle(ref).order;if(b.style.order!==o)b.style.order=o}}
+  const on=isOn(vals(key));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const t=on?'Fehleranalyse ausblenden (Einträge bleiben erhalten)':'Fehleranalyse: typische Fehler je Form abhaken (zählt nicht zur Note)';b.title=t;b.setAttribute('aria-label',t)}
  function editor(panel,key){
   const v=vals(key);if(!v)return;const F=foci(v);
+  toggleBtn(panel,key);
+  if(!isOn(v)){panel.querySelector(':scope>.gf-sec')?.remove();return}
   let sec=panel.querySelector(':scope>.gf-sec');
   const sig=JSON.stringify(F)+(locked(panel)?'L':'');
   if(sec&&sec.dataset.sig===sig)return;
   if(!sec){sec=document.createElement('div');sec.className='gf-sec';const anchor=panel.querySelector(':scope>.exam-task-cards');if(!anchor)return;anchor.after(sec)}
   sec.dataset.sig=sig;const L=locked(panel);
-  sec.innerHTML='<div class="gf-h"><h3>Grammatik-Schwerpunkte</h3><small>zählt nicht zur Note</small></div><div class="gf-wrap"><div class="gf-cards">'
+  sec.innerHTML='<div class="gf-h"><h3>Fehleranalyse</h3><small>zählt nicht zur Note</small></div><div class="gf-wrap"><div class="gf-cards">'
    +F.map(f=>'<div class="gf-card" data-id="'+esc(f.id)+'"><div class="gf-top"><input class="gf-name" value="'+esc(f.name||'')+'" placeholder="z. B. Relativpronomen" aria-label="Name des Schwerpunkts"'+(L?' disabled':'')+'><span class="gf-cnt">'+(f.forms||[]).length+' '+((f.forms||[]).length===1?'Form':'Formen')+'</span>'+(L?'':'<button type="button" class="gf-del" aria-label="Schwerpunkt entfernen" title="Schwerpunkt entfernen">−</button>')+'</div><div class="gf-forms">'
      +(f.forms||[]).map((x,i)=>'<span class="gf-form">'+esc(x)+(L?'':'<button type="button" data-rm="'+i+'" aria-label="Form entfernen">×</button>')+'</span>').join('')
      +(L?'':'<input class="gf-fadd" placeholder="＋ Form" aria-label="Form hinzufügen">')+'</div></div>').join('')
-   +'</div>'+(L?'':'<button type="button" class="gf-add" title="Grammatik-Schwerpunkt hinzufügen" aria-label="Grammatik-Schwerpunkt hinzufügen">＋'+(F.length?'':'<span>Schwerpunkt</span>')+'</button>')+'</div>';
+   +'</div>'+(L?'':'<button type="button" class="gf-add" title="Fehlerschwerpunkt hinzufügen" aria-label="Fehlerschwerpunkt hinzufügen">＋'+(F.length?'':'<span>Schwerpunkt</span>')+'</button>')+'</div>';
   if(L)return;
   const find=id=>foci(vals(key)).find(f=>f.id===id);
   sec.querySelector('.gf-add').onclick=()=>{const v=vals(key);v.grammarFoci=[...foci(v),{id:uid(),name:'',forms:[]}];save();run();setTimeout(()=>{const c=[...panel.querySelectorAll('.gf-card .gf-name')].pop();c&&c.focus()},30)};
@@ -2618,7 +2631,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
  const cls=(r,n)=>!n?'':r===n?'gf-g':r/n>=.5?'gf-y':'gf-r';
  function columns(panel,key){
   const t=[...panel.querySelectorAll('table.task-table')].find(x=>x.offsetParent&&!x.classList.contains('compact-entry-table'));if(!t||!t.tHead)return;
-  const v=vals(key);const F=foci(v).filter(f=>(f.forms||[]).length);
+  const v=vals(key);const F=isOn(v)?foci(v).filter(f=>(f.forms||[]).length):[];
   const hr=t.tHead.rows[0];
   hr.querySelectorAll(':scope>th.gf-col').forEach(x=>{if(!F.some(f=>f.id===x.dataset.id))x.remove()});
   for(const f of F){let th=hr.querySelector(':scope>th.gf-col[data-id="'+f.id+'"]');if(!th){th=document.createElement('th');th.className='gf-col';th.dataset.id=f.id;th.scope='col';hr.append(th)}
@@ -2663,7 +2676,10 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
   const names=[...(t.tBodies[0]?.rows||[])].filter(r=>r.cells.length>1).map(nameOf).filter(Boolean);
   const rows=f.forms.map((form,i)=>{const ok=[],no=[],open=[];for(const n of names){const x=hitsOf(v,n,f.id,f.forms.length)[i];(x===1?ok:x===0?no:open).push(n)}const d=ok.length+no.length;return {form,ok,no,open,pc:d?Math.round(ok.length/d*100):null}}).sort((a,b)=>(a.pc??101)-(b.pc??101));
   closePop();pop=document.createElement('div');pop.className='gf-pop gf-pop-sum';pop.setAttribute('role','dialog');
-  const L=a=>'<span class="gf-nl">'+a.map(n=>'<span>'+esc(n)+'</span>').join('')+'</span>';
+  const sp=n=>{const i=n.indexOf(',');return i>0?[n.slice(i+1).trim(),n.slice(0,i).trim()]:[n.split(/\s+/)[0],n.split(/\s+/).slice(1).join(' ')]};
+  const cnt={};names.forEach(n=>{const f=sp(n)[0];cnt[f]=(cnt[f]||0)+1});
+  const short=n=>{const [f,l]=sp(n);return cnt[f]>1&&l?f+' '+l[0]+'.':f};
+  const L=a=>'<span class="gf-nl">'+a.map(short).sort((x,y)=>x.localeCompare(y,'de')).map(n=>'<span>'+esc(n)+'</span>').join('')+'</span>';
   pop.innerHTML='<b>'+esc(f.name||'Schwerpunkt')+'</b><span class="gf-who">Wer hatte welche Form falsch?</span>'
    +rows.map(r=>'<div class="gf-sr"><div class="gf-sh"><i>'+esc(r.form)+'</i><span class="gf-chip '+(r.pc===null?'gf-e':r.pc===100?'gf-g':r.pc>=50?'gf-y':'gf-r')+'">'+(r.pc===null?'–':r.pc+' %')+'</span></div>'
     +(r.no.length?'<div class="gf-sl gf-sl-no"><em>✗ falsch ('+r.no.length+')</em>'+L(r.no)+'</div>':(r.ok.length?'<div class="gf-sl gf-sl-ok"><em>✓ alle richtig</em></div>':''))
@@ -2694,7 +2710,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
   +'.gf-add{border:1.5px dashed #b9c6d8;border-radius:14px;background:transparent;color:#2f5f9b;min-width:64px;min-height:54px;flex:none;font:inherit;font-size:22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}.gf-add span{font-size:1rem}'
   +'table.task-table th.gf-col,table.task-table td.gf-col{width:148px;min-width:148px;max-width:148px;box-sizing:border-box}html body table.task-table tr>th.gf-col.gf-col{background:#f3f6fb;color:#4a5262;text-align:center;border-left:2px solid #dfe6ef!important;vertical-align:middle;padding-left:10px!important;padding-right:10px!important}table.task-table th.gf-col .gf-th-n,table.task-table th.gf-col small{display:block;width:126px;max-width:126px;margin-left:auto!important;margin-right:auto!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.task-table th.gf-col .gf-th-n{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25}table.task-table th.gf-col small{margin:2px 0 0;font-weight:500;letter-spacing:0;text-transform:none;color:#7d8aa0;font-size:.78rem;font-style:italic}'
   +'table.task-table td.gf-col{text-align:center;border-left:2px solid #dfe6ef!important;background:#fbfcfe}.gf-chip{display:inline-block;min-width:52px;padding:4px 8px;border-radius:8px;border:0;font:inherit;font-weight:700;cursor:pointer;color:#1f2a3d}.gf-g{background:#b9e18f}.gf-y{background:#fff65c}.gf-r{background:#f68880}.gf-chip.gf-e{background:transparent;color:#b8c3d2;border:1px dashed #d5dde9;font-weight:600}'
-  +'tfoot.gf-sum-x{cursor:pointer}.gf-sum-x:hover{background:#e9eff8!important}.gf-pop-sum{width:330px;max-height:70vh;overflow:auto}.gf-sr{padding:8px 0;border-top:1px solid #e6ecf3}.gf-sr:first-of-type{border-top:0}.gf-sh{display:flex;align-items:center;justify-content:space-between;gap:10px}.gf-sh i{font-weight:600;color:#243247}.gf-sh .gf-chip{min-width:58px;text-align:center;cursor:default;font-size:.85rem;padding:3px 8px}.gf-sl{font-size:.86rem;color:#33445c;margin-top:4px;line-height:1.35}.gf-sl em{display:block;font-style:normal;font-size:.76rem;font-weight:650;color:#7d8aa0}.gf-sl-no em{color:#b23b31}.gf-sl-ok em{color:#3d7a2a}.gf-nl{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.gf-nl span{background:#f1f4f9;border:1px solid #e1e7f0;border-radius:7px;padding:1px 7px;font-size:.82rem;white-space:nowrap}.gf-sl-no .gf-nl span{background:#fdeceb;border-color:#f5cfcc;color:#7a2a24}.gf-sl-open summary{cursor:pointer;font-size:.76rem;font-weight:650;color:#7d8aa0;list-style:none}.gf-sl-open summary::-webkit-details-marker{display:none}.gf-sl-open summary::before{content:"▸ "}.gf-sl-open[open] summary::before{content:"▾ "}.gf-foot td{background:#f3f6fb;color:#33445c;font-weight:600;padding:10px 12px}tfoot.gf-foot .gf-sum-l{text-align:right}tfoot.gf-foot .gf-sum{text-align:center}.gf-sum small{display:block;font-weight:500;color:#7d8aa0;font-size:.78rem}.gf-bar{height:6px;border-radius:3px;background:#e3e9f1;margin:4px auto 0;max-width:120px;overflow:hidden}.gf-bar i{display:block;height:100%;background:#7c9cc6}'
+  +'tfoot.gf-sum-x{cursor:pointer}.gf-sum-x:hover{background:#e9eff8!important}.gf-pop-sum{width:330px;max-height:70vh;overflow:auto}.gf-sr{padding:8px 0;border-top:1px solid #e6ecf3}.gf-sr:first-of-type{border-top:0}.gf-sh{display:flex;align-items:center;justify-content:space-between;gap:10px}.gf-sh i{font-weight:600;color:#243247}.gf-sh .gf-chip{min-width:58px;text-align:center;cursor:default;font-size:.85rem;padding:3px 8px}.gf-sl{font-size:.86rem;color:#33445c;margin-top:4px;line-height:1.35}.gf-sl em{display:block;font-style:normal;font-size:.76rem;font-weight:650;color:#7d8aa0}.gf-sl-no em{color:#b23b31}.gf-sl-ok em{color:#3d7a2a}.gf-nl{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.gf-nl span{background:#f1f4f9;border:1px solid #e1e7f0;border-radius:7px;padding:1px 7px;font-size:.82rem;white-space:nowrap}.gf-sl-no .gf-nl span{background:#fdeceb;border-color:#f5cfcc;color:#7a2a24}.gf-sl-open summary{cursor:pointer;font-size:.76rem;font-weight:650;color:#7d8aa0;list-style:none}.gf-sl-open summary::-webkit-details-marker{display:none}.gf-sl-open summary::before{content:"▸ "}.gf-sl-open[open] summary::before{content:"▾ "}.gf-tgl.on:not(#_):not(#__):not(#___):not(#____){background:#fff4e0!important;border-color:#e8a23a!important;border-width:1px!important;border-style:solid!important;color:#c2410c!important;box-shadow:none!important}.gf-foot td{background:#f3f6fb;color:#33445c;font-weight:600;padding:10px 12px}tfoot.gf-foot .gf-sum-l{text-align:right}tfoot.gf-foot .gf-sum{text-align:center}.gf-sum small{display:block;font-weight:500;color:#7d8aa0;font-size:.78rem}.gf-bar{height:6px;border-radius:3px;background:#e3e9f1;margin:4px auto 0;max-width:120px;overflow:hidden}.gf-bar i{display:block;height:100%;background:#7c9cc6}'
   +'.gf-pop{position:fixed;z-index:3000;background:#fff;border:1px solid #d5dde9;border-radius:14px;box-shadow:0 10px 26px #1c2b4630;padding:12px 14px;font-size:.95rem;min-width:240px;color:#243247}.gf-pop>b{display:block;color:#2f5f9b}.gf-who{display:block;color:#7d8aa0;font-size:.82rem;margin:0 0 6px}'
   +'.gf-pr{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0;border-top:1px solid #eef2f7}.gf-pr i{font-style:italic}.gf-pr span{display:flex;gap:6px}.gf-pr button{width:38px;height:34px;border-radius:9px;border:1px solid #d5dde9;background:#fff;font:inherit;font-weight:700;color:#8a96a8;cursor:pointer}'
   +'.gf-pr button.on.ok{background:#b9e18f;border-color:#8cc56a;color:#1f5f2e}.gf-pr button.on.no{background:#f68880;border-color:#e2645b;color:#6b1a14}.gf-pa{display:flex;gap:8px;margin-top:8px}.gf-pa button{flex:1;border:1px solid #d5dde9;background:#f6f8fb;border-radius:9px;padding:6px 8px;font:inherit;font-size:.85rem;color:#2f5f9b;cursor:pointer}'
