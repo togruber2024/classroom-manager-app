@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 12.12.2026 · Version 1.814
+Stand: 12.12.2026 · Version 1.815
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2094,3 +2094,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.812: Formentest: Individuell mit Lernstand, Pronomina, Mischen kombiniert, bessere Erkennung; ✕ in iPad-Test-Fenstern
 1.813: Formentest: Mischen (markierte Merkmale dürfen sich ändern), Fenster ruhig, ohne Abbrechen
 1.814: Formentest: Lernstand berücksichtigen, im Assistenten
+1.815: Formentest im Assistenten Schritt für Schritt; Sitzplan-Spalte standardmäßig rechts
