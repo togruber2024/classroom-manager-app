@@ -1158,3 +1158,9 @@ html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_)
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:checked){background:#fff4e8!important;border-color:#e8a25a!important}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:checked) span::after{color:#b85d00}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:focus-visible){outline:3px solid #2f5f9b55;outline-offset:2px}
+
+/* 1.802: iPad/iPhone (Safari) – Datum in Datumsfeldern mittig wie in Chrome (Safari setzt den Text sonst oben links) */
+@supports (-webkit-touch-callout:none){
+  input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center}
+  input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value,input[type=datetime-local]::-webkit-date-and-time-value{margin:0;width:100%;text-align:center;line-height:normal}
+}
