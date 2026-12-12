@@ -10543,6 +10543,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   if(document.documentElement.classList.contains('ph-lite'))return;
   const mode=get();const done=new Set();
   for(const panel of document.querySelectorAll('[data-custom-panel],.test-detail-panel,.exam-overview-page')){if(!panel.offsetParent||done.has(panel))continue;
+   /* 1.799: Halbjahresnote (Halbjahres-/Schuljahrestabelle) – nach der Note in der letzten Spalte (eingetragen, sonst berechnet) */{const st=panel.querySelector('table.semester-table, table.schoolyear-table');if(st&&st.offsetParent&&st.tBodies[0]?.rows.length){done.add(panel);const seg=ensureSeg(panel,st,mode,'grade');if(seg)paint(seg,mode);sortRows(st,mode,r=>{const e=r.lastElementChild?.querySelector('[data-value]');const inp=r.lastElementChild?.querySelector('input'),raw=String((e&&e.dataset.value)||inp?.value||(inp?.dataset.sugg)||r.dataset.finalValue||'').replace(',','.').trim();const v=raw===''?NaN:Number(raw);return Number.isFinite(v)?v:null},'grade');continue}}
    const table=panel.querySelector('table.quarter-summary-table')||[...panel.querySelectorAll('table')].find(t=>t.querySelector('tbody tr[data-final-value],tbody tr[data-computed]'));
    if(table){done.add(panel);const heads=[...(table.tHead?.rows[0]?.cells||[])].map(c=>c.textContent.replace(/\s+/g,' ').trim());
     const seg=ensureSeg(panel,table,mode,'grade');if(seg)paint(seg,mode);
@@ -12003,7 +12004,7 @@ return}
   ['.compact-view-toggle','Spalten schmal (Kompaktansicht)'],['.row-compact-toggle','Zeilen schmal'],['.fs-btn','Vollbild'],['.tr-est','Elternsprechtag'],['.student-overview-button','Schülerübersicht'],['.notenspiegel-button','Notenspiegel'],['.page-print-button','Drucken und Exportieren'],
   ['.ew-btn','Auffällige Schüler:innen'],['.cm-pin-pg','Seite anheften'],['.clear-students-button','Alle Eingaben löschen'],['.task-tendency-toggle',c=>c.textContent.trim()]];
  const textOf=c=>{for(const [sel,v] of SHORT)if(c.matches(sel))return typeof v==='function'?v(c):v;const t=String(c.getAttribute('aria-label')||c.title||c.textContent.trim()||'');return t.split(/:| – |\. /)[0].trim().slice(0,40)};
- function controls(st){const out=[];for(const area of st.querySelectorAll(':scope>.oral-display-actions,:scope>.task-actions'))for(const c of area.children){if(!vis(c)||c.classList.contains('nl-info'))continue;out.push(c)}
+ function controls(st){const out=[];for(const area of st.querySelectorAll(':scope>.oral-display-actions,:scope>.task-actions,:scope>.semester-table-tools'))for(const c of area.children){if(!vis(c)||c.classList.contains('nl-info'))continue;out.push(c)}
   return out.sort((a,b)=>{const A=a.getBoundingClientRect(),B=b.getBoundingClientRect();return Math.abs(A.top-B.top)>12?A.top-B.top:A.left-B.left})}
  function iconOf(c){const cl=x=>{const k=x.cloneNode(true);k.removeAttribute('id');k.removeAttribute('class');k.removeAttribute('style');return k.outerHTML};
   if(c.matches('.mean-seg'))return '<span class="nl-seg">'+[...c.querySelectorAll('button')].filter(vis).map(b=>{const i=b.querySelector('i.hs-sw');return '<span class="nl-sg">'+(i?i.outerHTML:esc(b.textContent.trim()))+'</span>'}).join('')+'</span>';
@@ -12022,7 +12023,7 @@ return}
   pop.querySelector('h4 button').onclick=close;document.body.append(pop);owner=btn;btn.setAttribute('aria-expanded','true');
   const R=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let left=Math.min(innerWidth-w-8,Math.max(8,R.right-w)),y=R.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);
   pop.style.left=left+'px';pop.style.top=y+'px'}
- function ensure(){for(const ta of document.querySelectorAll('section.panel .section-title>.task-actions')){let b=ta.querySelector(':scope>.nl-info');
+ function ensure(){/* 1.799: auch Halbjahres-/Schuljahresnote (Werkzeuge in .semester-table-tools) */for(const ta of document.querySelectorAll('section.panel .section-title>.task-actions, section.panel .section-title>.semester-table-tools')){let b=ta.querySelector(':scope>.nl-info');
    if(!b){b=document.createElement('button');b.type='button';b.className='nl-info';b.innerHTML=INFO;b.setAttribute('aria-label','Legende');b.title='Legende: was die Symbole dieser Leiste bedeuten';b.setAttribute('aria-expanded','false');b.dataset.buttonHelp='true';
     b.addEventListener('click',e=>{e.stopPropagation();if(owner===b)close();else open(b)})}
    if(!b.parentElement)ta.append(b)}}
