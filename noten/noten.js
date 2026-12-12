@@ -2595,10 +2595,11 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
    +F.map(f=>'<div class="gf-card" data-id="'+esc(f.id)+'"><div class="gf-top"><input class="gf-name" value="'+esc(f.name||'')+'" placeholder="z. B. Relativpronomen" aria-label="Name des Schwerpunkts"'+(L?' disabled':'')+'><span class="gf-cnt">'+(f.forms||[]).length+' '+((f.forms||[]).length===1?'Form':'Formen')+'</span>'+(L?'':'<button type="button" class="gf-del" aria-label="Schwerpunkt entfernen" title="Schwerpunkt entfernen">−</button>')+'</div><div class="gf-forms">'
      +(f.forms||[]).map((x,i)=>'<span class="gf-form">'+esc(x)+(L?'':'<button type="button" data-rm="'+i+'" aria-label="Form entfernen">×</button>')+'</span>').join('')
      +(L?'':'<input class="gf-fadd" placeholder="＋ Form" aria-label="Form hinzufügen">')+'</div></div>').join('')
-   +(L?'':'<button type="button" class="gf-add" title="Grammatik-Schwerpunkt hinzufügen" aria-label="Grammatik-Schwerpunkt hinzufügen">＋'+(F.length?'':'<span>Schwerpunkt</span>')+'</button>')+'</div></div>';
+   +'</div>'+(L?'':'<button type="button" class="gf-add" title="Grammatik-Schwerpunkt hinzufügen" aria-label="Grammatik-Schwerpunkt hinzufügen">＋'+(F.length?'':'<span>Schwerpunkt</span>')+'</button>')+'</div>';
   if(L)return;
   const find=id=>foci(vals(key)).find(f=>f.id===id);
   sec.querySelector('.gf-add').onclick=()=>{const v=vals(key);v.grammarFoci=[...foci(v),{id:uid(),name:'',forms:[]}];save();run();setTimeout(()=>{const c=[...panel.querySelectorAll('.gf-card .gf-name')].pop();c&&c.focus()},30)};
+  gfSync(sec);
   for(const card of sec.querySelectorAll('.gf-card')){const id=card.dataset.id;
    card.querySelector('.gf-name').onchange=e=>{const f=find(id);if(f){f.name=e.target.value.trim();save();run()}};
    const add=card.querySelector('.gf-fadd');const commit=()=>{const parts=add.value.split(/[·;,]/).map(s=>s.trim()).filter(Boolean);if(!parts.length)return;const f=find(id);if(f){f.forms=[...(f.forms||[]),...parts];add.value='';save();run();setTimeout(()=>panel.querySelector('.gf-card[data-id="'+id+'"] .gf-fadd')?.focus(),30)}};
@@ -2610,6 +2611,9 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
  /* Grammatik-Begriffe für den Spaltenkopf abkürzen (voller Text im Tooltip) */
  const AB=[['plusquamperfekt','Plqpf.'],['perfekt','Perf.'],['imperfekt','Impf.'],['präsens','Präs.'],['futur','Fut.'],['passiv','Pass.'],['aktiv','Akt.'],['relativpronomen','Rel.-Pron.'],['demonstrativpronomen','Dem.-Pron.'],['personalpronomen','Pers.-Pron.'],['pronomina','Pron.'],['pronomen','Pron.'],['partizip','Part.'],['konjunktiv','Konj.'],['indikativ','Ind.'],['infinitiv','Inf.'],['imperativ','Imp.'],['ablativus absolutus','Abl. abs.'],['ablativ','Abl.'],['akkusativ','Akk.'],['genitiv','Gen.'],['dativ','Dat.'],['nominativ','Nom.'],['vokativ','Vok.'],['gerundivum','Gdv.'],['gerundium','Ger.'],['deponentien','Dep.'],['deponens','Dep.'],['komparativ','Komp.'],['superlativ','Superl.'],['adjektive','Adj.'],['adjektiv','Adj.'],['adverbien','Adv.'],['adverb','Adv.'],['substantive','Subst.'],['deklination','Dekl.'],['konjugation','Konj.'],['singular','Sg.'],['plural','Pl.'],[' und ',' & ']];
  const abbr=n=>{let s=' '+n+' ';for(const [w,a] of AB){const re=new RegExp('(^|[^A-Za-zÄÖÜäöüß])'+w.trim().replace(/ /g,'\\s+')+'(?=$|[^A-Za-zÄÖÜäöüß])','gi');s=w.startsWith(' ')?s.replace(/\s+und\s+/gi,' & '):s.replace(re,(m,p)=>p+a)}return s.trim().replace(/\s{2,}/g,' ')};
+ /* ＋ rechts neben der letzten Kartenreihe, so hoch wie eine Karte */
+ const gfSync=sec=>{const b=sec.querySelector('.gf-wrap>.gf-add'),c=sec.querySelector('.gf-card');if(b)b.style.height=c?c.offsetHeight+'px':''};
+ addEventListener('resize',()=>document.querySelectorAll('.gf-sec').forEach(gfSync));
  /* ---------- Spalten in der Ergebnistabelle ---------- */
  const cls=(r,n)=>!n?'':r===n?'gf-g':r/n>=.5?'gf-y':'gf-r';
  function columns(panel,key){
@@ -2665,7 +2669,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
 
  const st=document.createElement('style');st.textContent=
   '.gf-sec{margin:46px 0 0}.gf-h{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.gf-h h3{margin:0;font-size:1.15rem}.gf-h small{color:#66758a;font-size:.85rem}'
-  +'.gf-wrap{display:flex;gap:12px;align-items:flex-end}.gf-cards{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.gf-cards>.gf-add{grid-column:-2/-1;justify-self:end;align-self:stretch}.gf-card{border:1px solid #dfe6ef;border-radius:14px;background:#f8fafd;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}.gf-top{display:flex;align-items:center;gap:10px;min-width:0}.gf-cnt{color:#66758a;font-size:.88rem;white-space:nowrap;margin-left:auto}'
+  +'.gf-wrap{display:flex;gap:12px;align-items:flex-end}.gf-cards{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.gf-cards{grid-auto-rows:1fr}.gf-cards:empty{display:none}.gf-wrap>.gf-add{align-self:flex-end}.gf-card{border:1px solid #dfe6ef;border-radius:14px;background:#f8fafd;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}.gf-top{display:flex;align-items:center;gap:10px;min-width:0}.gf-cnt{color:#66758a;font-size:.88rem;white-space:nowrap;margin-left:auto}'
   +'.gf-card input{font:inherit;border:1px solid #d5dde9;border-radius:9px;padding:6px 10px;background:#fff;color:#243247}.gf-name{font-weight:650;flex:1 1 auto;min-width:0;width:auto}'
   +'.gf-forms{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}.gf-form{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #d5dde9;border-radius:999px;padding:3px 6px 3px 10px;font-size:.9rem;font-style:italic;color:#33445c;white-space:nowrap;flex:none}'
   +'.gf-form button{border:0;background:none;color:#8a96a8;font:inherit;font-style:normal;cursor:pointer;padding:0 4px;line-height:1}.gf-form button:hover{color:#c0392b}'
