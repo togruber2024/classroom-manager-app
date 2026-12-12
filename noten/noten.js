@@ -2600,6 +2600,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
   toggleBtn(panel,key);
   if(!isOn(v)){panel.querySelector(':scope>.gf-sec')?.remove();return}
   let sec=panel.querySelector(':scope>.gf-sec');
+  {const a=panel.querySelector(':scope>.exam-task-cards');if(sec&&a&&sec.previousElementSibling!==a)a.after(sec)}
   const sig=JSON.stringify(F)+(locked(panel)?'L':'');
   if(sec&&sec.dataset.sig===sig)return;
   if(!sec){sec=document.createElement('div');sec.className='gf-sec';const anchor=panel.querySelector(':scope>.exam-task-cards');if(!anchor)return;anchor.after(sec)}
