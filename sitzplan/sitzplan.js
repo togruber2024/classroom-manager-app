@@ -4725,22 +4725,22 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
  const lr=document.createElement('div');lr.className='cq-late';lr.hidden=true;lr.innerHTML='<span data-ll></span><span class="cq-late-st"><button type="button" data-ld="-1" aria-label="Eine Minute weniger">−</button><b data-lm></b><button type="button" data-ld="1" aria-label="Eine Minute mehr">+</button></span>';row.after(lr);
  const clock='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
  const send=(slot,min,ctx)=>{const g=ctx?.g||grp(),id=ctx?.id||pid(),d=ctx?.d||date();if(!g||!id||!d)return;g.lates??={};const day=g.lates[d]??={},me=day[id]??={};if(min==null)delete me[slot];else{me[slot]=min;if(g.attendance?.[d]?.[id])g.attendance[d][id]=false}parent.postMessage({type:'classroom:late',classId:g.id,studentId:id,date:d,slot:+slot,min},'*');try{classroomMarkAbsent()}catch{}try{quickReadValues()}catch{}};
- const syncLate=()=>{const st=state(),k=curKey(),L=slots();ab.classList.toggle('cq-is-late',st==='late');ab.classList.toggle('cq-is-abs',st==='abs');ab.innerHTML=st==='late'?'<span class="cq-li">'+clock+'Verspätet</span>':st==='abs'?'<span class="cq-li">'+clock+'Verspätung</span>':'Abwesend';ab.title=st==='abs'?'Verspätung eintragen oder Abwesenheit zurücknehmen':st==='late'?'Verspätung ändern oder entfernen':'Abwesend markieren';
-  lr.hidden=st!=='late';if(st==='late'){const s=L[+k];lr.querySelector('[data-ll]').textContent=(+k+1)+'. Stunde'+(s?.s?' · ab '+s.s:'');lr.querySelector('[data-lm]').textContent='+'+lateOf()[k]+' Min.'}};
+ const syncLate=()=>{const st=state(),k=curKey(),L=slots();ab.classList.toggle('cq-is-late',st==='late');ab.classList.toggle('cq-is-abs',st==='abs');ab.innerHTML=st==='late'?'Verspätet · '+(lateOf()[k]??'')+' Min.':st==='abs'?'Verspätung':'Abwesend';ab.title=st==='abs'?'Verspätung eintragen oder Abwesenheit zurücknehmen':st==='late'?'Verspätung ändern oder entfernen':'Abwesend markieren';
+  lr.hidden=true;if(st==='late'){const s=L[+k];lr.querySelector('[data-ll]').textContent=(+k+1)+'. Stunde'+(s?.s?' · ab '+s.s:'');lr.querySelector('[data-lm]').textContent='+'+lateOf()[k]+' Min.'}};
  const syncAbs=()=>{ab.setAttribute('aria-pressed',String(absent.checked));syncLate()};
  /* 1.845: bei „abwesend“ heißt der Knopf „Verspätung“ – er öffnet ein Fenster: Minuten (aus der Uhrzeit vorgeschlagen) eintragen oder „Doch anwesend“ (Abwesenheit zurücknehmen) */
  /* 1.845: kleines Kontextmenü am Knopf (statt Fenster): Minuten (aus der Uhrzeit vorgeschlagen) mit − / +, „Eintragen“ und „Doch anwesend“ bzw. „Verspätung entfernen“ */
  let menuClose=null;
- const lateDlg=(ctx,mode,name)=>new Promise(res=>{menuClose?.();const sn=slotNow(),L=slots(),k=mode==='late'?curKey():sn?String(sn.i):(curKey()??'0'),cur=lateOf()[k],s=L[+k];let v=mode==='late'&&cur?cur:sn?Math.max(1,Math.floor(sn.now-sn.start)):5;
-  const m=document.createElement('div');m.className='cq-lmenu';m.setAttribute('role','menu');
-  m.innerHTML='<div class="cq-lm-h">'+clock+'<span>'+(sn||mode==='late'?(+k+1)+'. Stunde'+(s?.s?' · ab '+s.s:''):'Keine laufende Stunde')+'</span></div><div class="cq-lm-st"><button type="button" data-d="-1" aria-label="Eine Minute weniger">−</button><b data-v></b><button type="button" data-d="1" aria-label="Eine Minute mehr">+</button></div>'
-   +'<button type="button" class="cq-lm-ok" data-a="ok" role="menuitem">'+(mode==='late'?'Übernehmen':'Verspätung eintragen')+'</button><button type="button" class="cq-lm-back" data-a="back" role="menuitem">'+(mode==='late'?'Verspätung entfernen':'Doch anwesend')+'</button>';
-  const show=()=>{m.querySelector('[data-v]').textContent='+'+v+' Min.'};show();
-  let done=false;const fin=r=>{if(done)return;done=true;m.remove();document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc,true);menuClose=null;res(r)};
-  const out=e=>{if(!m.contains(e.target)&&e.target!==ab&&!ab.contains(e.target)){e.stopPropagation();fin(null)}},esc=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(null)}else if(e.key==='Enter'){e.preventDefault();fin({act:'late',k,min:v})}};
+ /* 1.849: statt Menü: die untere Zeile selbst wechselt – links Minuten (− / +) mit OK, rechts „Doch anwesend“ bzw. „Entfernen“; Fenstergröße bleibt gleich */
+ const lateDlg=(ctx,mode,name)=>new Promise(res=>{menuClose?.();const sn=slotNow(),k=mode==='late'?curKey():sn?String(sn.i):(curKey()??'0'),cur=lateOf()[k];let v=mode==='late'&&cur?cur:sn?Math.max(1,Math.floor(sn.now-sn.start)):5;
+  const m=document.createElement('div');m.className='cq-lrow';
+  m.innerHTML='<div class="cq-lr-st" role="group" aria-label="Minuten zu spät"><button type="button" data-d="-1" aria-label="Eine Minute weniger">−</button><b data-v></b><button type="button" data-d="1" aria-label="Eine Minute mehr">+</button><button type="button" class="cq-lr-ok" data-a="ok">OK</button></div><button type="button" class="cq-lr-back" data-a="back">'+(mode==='late'?'Entfernen':'Doch anwesend')+'</button>';
+  const show=()=>{m.querySelector('[data-v]').textContent=v+' Min.'};show();
+  ab.hidden=true;nb.hidden=true;row.append(m);
+  let done=false;const fin=r=>{if(done)return;done=true;m.remove();ab.hidden=false;nb.hidden=false;document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc,true);menuClose=null;res(r)};
+  const out=e=>{if(!m.contains(e.target)){fin(null)}},esc=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(null)}else if(e.key==='Enter'){e.preventDefault();fin({act:'late',k,min:v})}};
   m.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.d){v=Math.max(1,Math.min(240,v+ +b.dataset.d));show();return}fin(b.dataset.a==='ok'?{act:'late',k,min:v}:{act:mode==='late'?'remove':'present',k})});
-  box.append(m);const br=box.getBoundingClientRect(),r=ab.getBoundingClientRect();m.style.left=Math.max(8,r.left-br.left)+'px';m.style.bottom=(br.bottom-r.top+6)+'px';
-  menuClose=()=>fin(null);setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',esc,true)},0);m.querySelector('.cq-lm-ok').focus()});
+  menuClose=()=>fin(null);setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',esc,true)},0);m.querySelector('.cq-lr-ok').focus()});
  ab.onclick=async()=>{if(menuClose){menuClose();return}const st=state();if(st==='pres'){absent.click();syncAbs();return}
   const ctx={g:grp(),id:pid(),d:date()},name=(()=>{try{return quickPerson?.name||''}catch{return ''}})();if(!ctx.g||!ctx.id)return;
   const r=await lateDlg(ctx,st,name);if(!r)return;
@@ -4764,6 +4764,12 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
  .classroom-quick .cq-bottom>button{flex:1 1 0;min-width:0;padding:9px 8px;font:inherit;font-size:15px;line-height:1.3;white-space:nowrap;text-align:center;border:1px solid #d5deea;border-radius:10px;background:#f6f8fc;color:#2f5f9b;cursor:pointer}
  .classroom-quick .cq-abs[aria-pressed=true]{background:#fdecea;border-color:#e6a8a1;color:#b0453c;font-weight:650}
  .classroom-quick .cq-abs.cq-is-abs[aria-pressed=true]{background:#f6f8fc;border-color:#d5deea;color:#2f5f9b;font-weight:600}
+ .classroom-quick .cq-lrow{display:flex;gap:12px;justify-content:space-between;flex:1 1 auto;min-width:0;width:100%} .classroom-quick .cq-bottom>.cq-abs,.classroom-quick .cq-bottom>.cq-note,.classroom-quick .cq-lr-st,.classroom-quick .cq-lr-back{box-sizing:border-box;height:41px}
+ .classroom-quick .cq-lr-st{flex:0 0 calc(50% - 6px);min-width:0;display:flex;align-items:stretch;overflow:hidden;box-sizing:border-box;border:1px solid #c9d5e4;border-radius:10px;background:#fff}
+ .classroom-quick .cq-lr-st>button{border:0;background:none;color:#2f5f9b;font-family:inherit;font-size:18px;font-weight:700;width:27px;flex:0 0 27px;padding:0;cursor:pointer}
+ .classroom-quick .cq-lr-st>b{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;color:#2f5f9b;font-size:14.5px;white-space:nowrap}
+ .classroom-quick .cq-lr-st>.cq-lr-ok:not(#_){width:38px;flex:0 0 38px;background:#2f5f9b;color:#fff;font-size:15px;font-weight:650}
+ .classroom-quick .cq-lr-back{flex:0 0 calc(50% - 6px);min-width:0;padding:9px 8px;font:inherit;font-size:15px;white-space:nowrap;border:1px solid #d5deea;border-radius:10px;background:#f6f8fc;color:#2f5f9b;cursor:pointer}
  .classroom-quick .cq-lmenu{position:absolute;z-index:30;width:230px;box-sizing:border-box;padding:10px;border:1px solid #d5deea;border-radius:14px;background:#fff;box-shadow:0 12px 32px #1c2b4630;display:flex;flex-direction:column;gap:8px}
  .classroom-quick .cq-lm-h{display:flex;align-items:center;gap:6px;color:#4a5b73;font-size:13px;padding:0 2px}
  .classroom-quick .cq-lm-st{display:flex;align-items:center;justify-content:space-between;gap:8px}
