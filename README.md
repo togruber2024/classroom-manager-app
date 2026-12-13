@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 13.12.2026 · Version 1.833
+Stand: 13.12.2026 · Version 1.834
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2113,3 +2113,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.831: Fehleranalyse der Übersetzung; Symbole wie in den Tests; ähnliche Abgaben eingeklappt
 1.832: Gründliche Claude-Prüfung; Fehler je Schüler:in; Lösung per Tipp auf den Namen; Öffnen führt zur Auswertung
 1.833: Test aus Fehlern; Fehleranalyse zeigt nur die Fehlerstelle
+1.834: Test aus Fehlern: Satz einblendbar, Bedeutung aus dem Satz, auch ohne Übersetzung
