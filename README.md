@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 13.12.2026 · Version 1.836
+Stand: 13.12.2026 · Version 1.837
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2116,3 +2116,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.834: Test aus Fehlern: Satz einblendbar, Bedeutung aus dem Satz, auch ohne Übersetzung
 1.835: Fehleranalyse: Schüler und Fehlerstellen einklappbar
 1.836: Testseiten: Zeilen schmal repariert, einheitliche Knöpfe, Alle iPad-Tests, Entfernen in der Seitenleiste
+1.837: Fehleranalyse mit Satznummer; Wendungen mit -wort; Perfekt Passiv als Zustand
