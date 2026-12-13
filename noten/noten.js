@@ -13035,7 +13035,7 @@ return}
   d.querySelector('.sn-ex').onclick=()=>done(null);d.querySelector('.sn-ecan').onclick=()=>done(null);d.querySelector('.sn-edel')?.addEventListener('click',()=>done(''));
   d.querySelector('form').onsubmit=e=>{e.preventDefault();done(ta.value)};ta.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();done(ta.value)}};
   d.addEventListener('click',e=>{if(e.target===d)done(null)});document.body.append(d);d.showModal();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)})}
- window.classroomStudentNotes={get:n=>get(n),set:(n,t)=>set(n,t),list:()=>list(),openList:()=>openList(),edit:noteEdit};
+ /* 1.845: optional mit Bereich (z. B. „d:2026-12-14“ = Notiz einer Unterrichtsstunde aus dem Sitzplan) */window.classroomStudentNotes={get:(n,sc)=>get(n,sc),set:(n,t,sc)=>set(n,t,sc),list:()=>list(),openList:()=>openList(),edit:noteEdit};
  // Mac/iPad: Symbol in der Quartalsübersicht (Name-Zelle bleibt textlich unverändert, das Symbol hat keinen Text)
  let planned=false;const schedule=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;marks()})};
  /* 1.810: auch in den Tabellen der Seiten (Klassenarbeiten, Tests …) neben dem Namen */

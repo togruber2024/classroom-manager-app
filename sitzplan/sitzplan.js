@@ -4711,7 +4711,8 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
    +'html.ph-lite .classroom-quick .cq-seg>button:disabled:not(#_):not(#__){opacity:.4}';document.head.append(st)}
  const person=()=>box.title||document.getElementById('classroomQuickName')?.textContent||'';
  let shownFor=null;
- const syncNote=open=>{const n=notes(),t=n?n.get(person()):'';nb.disabled=!n;nb.title=n?'Notiz zu dieser Person (wie auf dem iPhone unter „Noten“)':'Notizen sind verfügbar, sobald der Noten-Manager geladen ist.';
+ /* 1.845: Notizen aus dem Sitzplan gehören zur Stunde (Datum) – getrennt von der Notiz an der Quartalsnote */const nsc=()=>{try{return /^\d{4}-\d{2}-\d{2}$/.test(classroomDate.value)?'d:'+classroomDate.value:''}catch{return ''}};
+ const syncNote=open=>{const n=notes(),t=n?n.get(person(),nsc()):'';nb.disabled=!n;nb.title=n?'Notiz zu dieser Person in dieser Stunde':'Notizen sind verfügbar, sobald der Noten-Manager geladen ist.';
   nb.textContent=t?'Notiz •':'Notiz';if(open!==undefined){ta.hidden=!open;nb.setAttribute('aria-expanded',String(open))}if(document.activeElement!==ta)ta.value=t};
  /* 1.844: Verspätung – „Abwesend“ wechselt bei jedem Tippen: anwesend → abwesend → verspätet (Minuten aus Uhrzeit und Stundenbeginn) → anwesend. Gespeichert je Unterrichtsstunde. */
  const LK='notenrechner-stundenplan-v1',iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),hm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
@@ -4724,28 +4725,53 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
  const lr=document.createElement('div');lr.className='cq-late';lr.hidden=true;lr.innerHTML='<span data-ll></span><span class="cq-late-st"><button type="button" data-ld="-1" aria-label="Eine Minute weniger">−</button><b data-lm></b><button type="button" data-ld="1" aria-label="Eine Minute mehr">+</button></span>';row.after(lr);
  const clock='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
  const send=(slot,min,ctx)=>{const g=ctx?.g||grp(),id=ctx?.id||pid(),d=ctx?.d||date();if(!g||!id||!d)return;g.lates??={};const day=g.lates[d]??={},me=day[id]??={};if(min==null)delete me[slot];else{me[slot]=min;if(g.attendance?.[d]?.[id])g.attendance[d][id]=false}parent.postMessage({type:'classroom:late',classId:g.id,studentId:id,date:d,slot:+slot,min},'*');try{classroomMarkAbsent()}catch{}try{quickReadValues()}catch{}};
- const syncLate=()=>{const st=state(),k=curKey(),L=slots();ab.classList.toggle('cq-is-late',st==='late');ab.innerHTML=st==='late'?'<span class="cq-li">'+clock+'Verspätet</span>':'Abwesend';ab.title=st==='abs'?'Nochmal tippen: kam zu spät':st==='late'?'Nochmal tippen: doch pünktlich':'Abwesend markieren';
+ const syncLate=()=>{const st=state(),k=curKey(),L=slots();ab.classList.toggle('cq-is-late',st==='late');ab.classList.toggle('cq-is-abs',st==='abs');ab.innerHTML=st==='late'?'<span class="cq-li">'+clock+'Verspätet</span>':st==='abs'?'<span class="cq-li">'+clock+'Verspätung</span>':'Abwesend';ab.title=st==='abs'?'Verspätung eintragen oder Abwesenheit zurücknehmen':st==='late'?'Verspätung ändern oder entfernen':'Abwesend markieren';
   lr.hidden=st!=='late';if(st==='late'){const s=L[+k];lr.querySelector('[data-ll]').textContent=(+k+1)+'. Stunde'+(s?.s?' · ab '+s.s:'');lr.querySelector('[data-lm]').textContent='+'+lateOf()[k]+' Min.'}};
  const syncAbs=()=>{ab.setAttribute('aria-pressed',String(absent.checked));syncLate()};
- ab.onclick=async()=>{const st=state();if(st==='pres'){absent.click();syncAbs();return}
-  if(st==='late'){send(curKey(),null);syncAbs();return}
-  const ctx={g:grp(),id:pid(),d:date()};/* vor der Rückfrage merken – das Fenster kann sich dabei schließen */const sn=slotNow();let slot,min;if(sn){slot=sn.i;min=Math.max(1,Math.floor(sn.now-sn.start))}else{const v=await (window.classroomPrompt?window.classroomPrompt('Wie viele Minuten zu spät?\n\nFür dieses Datum gibt es keine laufende Stunde im Stundenplan – bitte die Minuten eingeben.','5',{ok:'Eintragen'}):Promise.resolve(prompt('Wie viele Minuten zu spät?','5')));min=parseInt(String(v||'').replace(/\D/g,''),10);if(!min)return;slot=+(curKey()??0)}
-  absent.checked=false;send(String(slot),min,ctx);if(!classroomQuick.hidden&&pid()===ctx.id)syncAbs()};
+ /* 1.845: bei „abwesend“ heißt der Knopf „Verspätung“ – er öffnet ein Fenster: Minuten (aus der Uhrzeit vorgeschlagen) eintragen oder „Doch anwesend“ (Abwesenheit zurücknehmen) */
+ /* 1.845: kleines Kontextmenü am Knopf (statt Fenster): Minuten (aus der Uhrzeit vorgeschlagen) mit − / +, „Eintragen“ und „Doch anwesend“ bzw. „Verspätung entfernen“ */
+ let menuClose=null;
+ const lateDlg=(ctx,mode,name)=>new Promise(res=>{menuClose?.();const sn=slotNow(),L=slots(),k=mode==='late'?curKey():sn?String(sn.i):(curKey()??'0'),cur=lateOf()[k],s=L[+k];let v=mode==='late'&&cur?cur:sn?Math.max(1,Math.floor(sn.now-sn.start)):5;
+  const m=document.createElement('div');m.className='cq-lmenu';m.setAttribute('role','menu');
+  m.innerHTML='<div class="cq-lm-h">'+clock+'<span>'+(sn||mode==='late'?(+k+1)+'. Stunde'+(s?.s?' · ab '+s.s:''):'Keine laufende Stunde')+'</span></div><div class="cq-lm-st"><button type="button" data-d="-1" aria-label="Eine Minute weniger">−</button><b data-v></b><button type="button" data-d="1" aria-label="Eine Minute mehr">+</button></div>'
+   +'<button type="button" class="cq-lm-ok" data-a="ok" role="menuitem">'+(mode==='late'?'Übernehmen':'Verspätung eintragen')+'</button><button type="button" class="cq-lm-back" data-a="back" role="menuitem">'+(mode==='late'?'Verspätung entfernen':'Doch anwesend')+'</button>';
+  const show=()=>{m.querySelector('[data-v]').textContent='+'+v+' Min.'};show();
+  let done=false;const fin=r=>{if(done)return;done=true;m.remove();document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',esc,true);menuClose=null;res(r)};
+  const out=e=>{if(!m.contains(e.target)&&e.target!==ab&&!ab.contains(e.target)){e.stopPropagation();fin(null)}},esc=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(null)}else if(e.key==='Enter'){e.preventDefault();fin({act:'late',k,min:v})}};
+  m.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.d){v=Math.max(1,Math.min(240,v+ +b.dataset.d));show();return}fin(b.dataset.a==='ok'?{act:'late',k,min:v}:{act:mode==='late'?'remove':'present',k})});
+  box.append(m);const br=box.getBoundingClientRect(),r=ab.getBoundingClientRect();m.style.left=Math.max(8,r.left-br.left)+'px';m.style.bottom=(br.bottom-r.top+6)+'px';
+  menuClose=()=>fin(null);setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',esc,true)},0);m.querySelector('.cq-lm-ok').focus()});
+ ab.onclick=async()=>{if(menuClose){menuClose();return}const st=state();if(st==='pres'){absent.click();syncAbs();return}
+  const ctx={g:grp(),id:pid(),d:date()},name=(()=>{try{return quickPerson?.name||''}catch{return ''}})();if(!ctx.g||!ctx.id)return;
+  const r=await lateDlg(ctx,st,name);if(!r)return;
+  if(r.act==='late'){absent.checked=false;send(r.k,r.min,ctx)}
+  else if(r.act==='remove')send(r.k,null,ctx);
+  else if(r.act==='present'){ctx.g.attendance??={};(ctx.g.attendance[ctx.d]??={})[ctx.id]=false;absent.checked=false;parent.postMessage({type:'classroom:attendance',classId:ctx.g.id,studentId:ctx.id,date:ctx.d,absent:false},'*');try{classroomMarkAbsent()}catch{}try{quickReadValues()}catch{}}
+  if(!classroomQuick.hidden&&pid()===ctx.id)syncAbs()};
  lr.onclick=e=>{const b=e.target.closest('[data-ld]');if(!b)return;e.stopPropagation();const k=curKey();if(k==null)return;const v=Math.max(1,(lateOf()[k]||1)+ +b.dataset.ld);send(k,v);syncLate()};
  absent.addEventListener('change',syncAbs);
  /* Abzeichen am Platz: Verspätung der laufenden (sonst letzten) Stunde, Punkt bei weiteren am selben Tag */
  window.classroomLateBadge=(cell,group,person)=>{const d=date(),me=group?.lates?.[d]?.[person.id]||{},keys=Object.keys(me).sort((a,b)=>a-b);let b=cell.querySelector(':scope>.cq-lb');if(!keys.length||group.attendance?.[d]?.[person.id]){b?.remove();cell.classList.remove('cq-has-late');return}
   const sn=slotNow(),k=sn&&me[sn.i]!=null?String(sn.i):keys.at(-1);if(!b){b=document.createElement('span');b.className='cq-lb';b.setAttribute('aria-hidden','true');cell.append(b)}cell.classList.add('cq-has-late');const html=clock+'+'+me[k]+(keys.length>1?'<i></i>':'');if(b.innerHTML!==html)b.innerHTML=html;b.title='';cell.title=person.name+' – verspätet: '+keys.map(x=>(+x+1)+'. Std. +'+me[x]+' Min.').join(', ')};
  nb.onclick=()=>{const open=ta.hidden;syncNote(open);if(open)ta.focus()};
- const save=()=>{const n=notes();if(!n)return;n.set(person(),ta.value);nb.textContent=ta.value.trim()?'Notiz •':'Notiz'};
+ const save=()=>{const n=notes();if(!n)return;n.set(person(),ta.value,nsc());nb.textContent=ta.value.trim()?'Notiz •':'Notiz'};
  ta.addEventListener('input',()=>{clearTimeout(ta._t);ta._t=setTimeout(save,400)});ta.addEventListener('change',save);ta.addEventListener('blur',save);
  ta.addEventListener('keydown',e=>e.stopPropagation());
  // Beim Öffnen des Fensters (neue Person) Zustand übernehmen
- new MutationObserver(()=>{if(box.hidden){if(shownFor!==null&&!ta.hidden)save();shownFor=null;return}const p=person();if(p===shownFor)return;shownFor=p;syncAbs();const n=notes();syncNote(!!(n&&n.get(p)))}).observe(box,{attributes:true,attributeFilter:['hidden','title']});
+ new MutationObserver(()=>{if(box.hidden){if(shownFor!==null&&!ta.hidden)save();shownFor=null;return}const p=person();if(p===shownFor)return;shownFor=p;syncAbs();const n=notes();syncNote(!!(n&&n.get(p,nsc())))}).observe(box,{attributes:true,attributeFilter:['hidden','title']});
  const st=document.createElement('style');st.textContent=`
  .classroom-quick .cq-bottom{margin:14px 0 0;padding-top:12px;}
  .classroom-quick .cq-bottom>button{flex:1 1 0;min-width:0;padding:9px 8px;font:inherit;font-size:15px;line-height:1.3;white-space:nowrap;text-align:center;border:1px solid #d5deea;border-radius:10px;background:#f6f8fc;color:#2f5f9b;cursor:pointer}
  .classroom-quick .cq-abs[aria-pressed=true]{background:#fdecea;border-color:#e6a8a1;color:#b0453c;font-weight:650}
+ .classroom-quick .cq-abs.cq-is-abs[aria-pressed=true]{background:#f6f8fc;border-color:#d5deea;color:#2f5f9b;font-weight:600}
+ .classroom-quick .cq-lmenu{position:absolute;z-index:30;width:230px;box-sizing:border-box;padding:10px;border:1px solid #d5deea;border-radius:14px;background:#fff;box-shadow:0 12px 32px #1c2b4630;display:flex;flex-direction:column;gap:8px}
+ .classroom-quick .cq-lm-h{display:flex;align-items:center;gap:6px;color:#4a5b73;font-size:13px;padding:0 2px}
+ .classroom-quick .cq-lm-st{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .classroom-quick .cq-lm-st button{width:36px;height:36px;padding:0;border-radius:9px;border:1px solid #c9d5e4;background:#fff;color:#2f5f9b;font-family:inherit;font-size:19px;font-weight:700;line-height:1;cursor:pointer}
+ .classroom-quick .cq-lm-st b{flex:1;text-align:center;color:#2f5f9b;font-size:17px}
+ .classroom-quick .cq-lmenu>button{width:100%;padding:9px 10px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer;text-align:center}
+ .classroom-quick .cq-lm-ok{border:1px solid #2f5f9b;background:#2f5f9b;color:#fff;font-weight:600}
+ .classroom-quick .cq-lm-back{border:1px solid #d5deea;background:#f6f8fc;color:#2f5f9b}
  .classroom-quick .cq-abs.cq-is-late{background:#fff4ea;border-color:#e8833a;color:#b4561a;font-weight:650}
  .classroom-quick .cq-li{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
  .classroom-quick .cq-late{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 10px;border:1px solid #dbe3ee;border-radius:12px;font-size:14px;color:#33415c}

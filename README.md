@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 13.12.2026 · Version 1.844
+Stand: 13.12.2026 · Version 1.845
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2124,3 +2124,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.842: Übersichten zeigen Noten nach dem Umbenennen sofort
 1.843: KSA und Klassenarbeit Nr. bei allen Klassenarbeiten, Seitenleiste nach Umbenennen aktuell
 1.844: Verspätung im Sitzplan mit automatischer Minutenberechnung
+1.845: Notizen und Fehlzeiten im Profil, Notizen je Stunde, Verspätung per Kontextmenü
