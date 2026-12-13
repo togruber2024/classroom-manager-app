@@ -4746,7 +4746,7 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
   const r=await lateDlg(ctx,st,name);if(!r)return;
   if(r.act==='late'){absent.checked=false;send(r.k,r.min,ctx)}
   else if(r.act==='remove')send(r.k,null,ctx);
-  else if(r.act==='present'){ctx.g.attendance??={};(ctx.g.attendance[ctx.d]??={})[ctx.id]=false;absent.checked=false;parent.postMessage({type:'classroom:attendance',classId:ctx.g.id,studentId:ctx.id,date:ctx.d,absent:false},'*');try{classroomMarkAbsent()}catch{}try{quickReadValues()}catch{}}
+  else if(r.act==='present'){ctx.g.attendance??={};(ctx.g.attendance[ctx.d]??={})[ctx.id]=false;absent.checked=false;parent.postMessage({type:'classroom:attendance',classId:ctx.g.id,studentId:ctx.id,date:ctx.d,absent:false},'*');try{classroomMarkAbsent()}catch{}/* 1.846: wie früher beim Abwählen von „Abwesend“ – Fenster schließen (iPhone-Blatt bleibt offen) */try{if(typeof qeSheet==='function'&&qeSheet()){quickReadValues();qeMarkCurrent()}else{quickClose();return}}catch{}}
   if(!classroomQuick.hidden&&pid()===ctx.id)syncAbs()};
  lr.onclick=e=>{const b=e.target.closest('[data-ld]');if(!b)return;e.stopPropagation();const k=curKey();if(k==null)return;const v=Math.max(1,(lateOf()[k]||1)+ +b.dataset.ld);send(k,v);syncLate()};
  absent.addEventListener('change',syncAbs);
