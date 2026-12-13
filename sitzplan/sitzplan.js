@@ -2303,7 +2303,7 @@ const classroomMode=document.createElement('label');classroomMode.className='cla
 document.getElementById('classroomEditRoom').addEventListener('change',event=>{document.getElementById('classroomModeLabel').textContent=event.target.checked?'Sitzplanmodus':'Bewertungsmodus'});
 const classroomRosterButton=document.createElement('button');classroomRosterButton.type='button';classroomRosterButton.className='btn btn-secondary';classroomRosterButton.textContent='Gemeinsame Klassenliste';document.querySelector('.class-selector-box')?.append(classroomRosterButton);
 function classroomCurrentGroup(){return classroomLinkedModel?.classes.find(g=>classroomReadLinks()[g.id]?.storageName===aktuelleKlasse)}
-function classroomMarkAbsent(){const group=classroomCurrentGroup();if(!group)return;for(const cell of document.querySelectorAll('.room-grid .cell')){const name=gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)],person=group.students.find(s=>ClassroomCore.normalize(s.name)===ClassroomCore.normalize(name));const absent=person&&group.attendance?.[classroomDate.value]?.[person.id];cell.classList.toggle('classroom-absent',!!absent);if(person){cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label',person.name+(absent?' – abwesend':' – Bewertung erfassen'));}}}
+function classroomMarkAbsent(){const group=classroomCurrentGroup();if(!group)return;for(const cell of document.querySelectorAll('.room-grid .cell')){const name=gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)],person=group.students.find(s=>ClassroomCore.normalize(s.name)===ClassroomCore.normalize(name));const absent=person&&group.attendance?.[classroomDate.value]?.[person.id];cell.classList.toggle('classroom-absent',!!absent);if(person){cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label',person.name+(absent?' – abwesend':' – Bewertung erfassen'));}/* 1.844: Verspätung als kleines Uhr-Abzeichen */if(person)try{window.classroomLateBadge?.(cell,group,person)}catch{}else cell.querySelector(":scope>.cq-lb")?.remove()}}
 classroomHooks.add('initGrid','classroom-link: Abwesende markieren',{after(){classroomMarkAbsent()}});
 function classroomApplyAttendance(){const group=classroomCurrentGroup();if(!group)return;const flags=group.attendance?.[classroomDate.value]||{};for(const person of schuelerEinzel){const central=group.students.find(s=>s.id===person.classroomId||ClassroomCore.normalize(s.name)===ClassroomCore.normalize(person.name));person.abwesend=!!flags[central?.id]}
  for(const pair of schuelerPaare)for(const side of ['s1','s2']){const person=group.students.find(s=>ClassroomCore.normalize(s.name)===ClassroomCore.normalize(pair[side]));pair[side+'Abwesend']=!!flags[person?.id]}
@@ -4711,10 +4711,31 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
    +'html.ph-lite .classroom-quick .cq-seg>button:disabled:not(#_):not(#__){opacity:.4}';document.head.append(st)}
  const person=()=>box.title||document.getElementById('classroomQuickName')?.textContent||'';
  let shownFor=null;
- const syncAbs=()=>ab.setAttribute('aria-pressed',String(absent.checked));
  const syncNote=open=>{const n=notes(),t=n?n.get(person()):'';nb.disabled=!n;nb.title=n?'Notiz zu dieser Person (wie auf dem iPhone unter „Noten“)':'Notizen sind verfügbar, sobald der Noten-Manager geladen ist.';
   nb.textContent=t?'Notiz •':'Notiz';if(open!==undefined){ta.hidden=!open;nb.setAttribute('aria-expanded',String(open))}if(document.activeElement!==ta)ta.value=t};
- ab.onclick=()=>{absent.click();syncAbs()};absent.addEventListener('change',syncAbs);
+ /* 1.844: Verspätung – „Abwesend“ wechselt bei jedem Tippen: anwesend → abwesend → verspätet (Minuten aus Uhrzeit und Stundenbeginn) → anwesend. Gespeichert je Unterrichtsstunde. */
+ const LK='notenrechner-stundenplan-v1',iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),hm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
+ const slots=()=>{try{return (JSON.parse(localStorage.getItem(LK)||'{}').slots||[]).map(x=>({start:hm(x.start),end:hm(x.end),s:x.start}))}catch{return []}};
+ const date=()=>typeof classroomDate!=='undefined'?classroomDate.value:'',grp=()=>{try{return classroomCurrentGroup()}catch{return null}},pid=()=>{try{return quickPerson?.id||null}catch{return null}};
+ const slotNow=()=>{if(date()!==iso(new Date()))return null;const n=new Date(),now=n.getHours()*60+n.getMinutes()+n.getSeconds()/60,L=slots();for(let i=0;i<L.length;i++){const x=L[i];if(x.start!=null&&x.end!=null&&now>=x.start&&now<=x.end)return {i,start:x.start,s:x.s,now}}return null};
+ const lateOf=()=>{const g=grp(),id=pid();return (g&&id&&g.lates?.[date()]?.[id])||{}};
+ const curKey=()=>{const sn=slotNow();if(sn)return String(sn.i);const k=Object.keys(lateOf());return k.length?k.sort((a,b)=>a-b).at(-1):null};
+ const state=()=>{if(absent.checked)return 'abs';const k=curKey();return k!=null&&lateOf()[k]!=null?'late':'pres'};
+ const lr=document.createElement('div');lr.className='cq-late';lr.hidden=true;lr.innerHTML='<span data-ll></span><span class="cq-late-st"><button type="button" data-ld="-1" aria-label="Eine Minute weniger">−</button><b data-lm></b><button type="button" data-ld="1" aria-label="Eine Minute mehr">+</button></span>';row.after(lr);
+ const clock='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+ const send=(slot,min,ctx)=>{const g=ctx?.g||grp(),id=ctx?.id||pid(),d=ctx?.d||date();if(!g||!id||!d)return;g.lates??={};const day=g.lates[d]??={},me=day[id]??={};if(min==null)delete me[slot];else{me[slot]=min;if(g.attendance?.[d]?.[id])g.attendance[d][id]=false}parent.postMessage({type:'classroom:late',classId:g.id,studentId:id,date:d,slot:+slot,min},'*');try{classroomMarkAbsent()}catch{}try{quickReadValues()}catch{}};
+ const syncLate=()=>{const st=state(),k=curKey(),L=slots();ab.classList.toggle('cq-is-late',st==='late');ab.innerHTML=st==='late'?'<span class="cq-li">'+clock+'Verspätet</span>':'Abwesend';ab.title=st==='abs'?'Nochmal tippen: kam zu spät':st==='late'?'Nochmal tippen: doch pünktlich':'Abwesend markieren';
+  lr.hidden=st!=='late';if(st==='late'){const s=L[+k];lr.querySelector('[data-ll]').textContent=(+k+1)+'. Stunde'+(s?.s?' · ab '+s.s:'');lr.querySelector('[data-lm]').textContent='+'+lateOf()[k]+' Min.'}};
+ const syncAbs=()=>{ab.setAttribute('aria-pressed',String(absent.checked));syncLate()};
+ ab.onclick=async()=>{const st=state();if(st==='pres'){absent.click();syncAbs();return}
+  if(st==='late'){send(curKey(),null);syncAbs();return}
+  const ctx={g:grp(),id:pid(),d:date()};/* vor der Rückfrage merken – das Fenster kann sich dabei schließen */const sn=slotNow();let slot,min;if(sn){slot=sn.i;min=Math.max(1,Math.floor(sn.now-sn.start))}else{const v=await (window.classroomPrompt?window.classroomPrompt('Wie viele Minuten zu spät?\n\nFür dieses Datum gibt es keine laufende Stunde im Stundenplan – bitte die Minuten eingeben.','5',{ok:'Eintragen'}):Promise.resolve(prompt('Wie viele Minuten zu spät?','5')));min=parseInt(String(v||'').replace(/\D/g,''),10);if(!min)return;slot=+(curKey()??0)}
+  absent.checked=false;send(String(slot),min,ctx);if(!classroomQuick.hidden&&pid()===ctx.id)syncAbs()};
+ lr.onclick=e=>{const b=e.target.closest('[data-ld]');if(!b)return;e.stopPropagation();const k=curKey();if(k==null)return;const v=Math.max(1,(lateOf()[k]||1)+ +b.dataset.ld);send(k,v);syncLate()};
+ absent.addEventListener('change',syncAbs);
+ /* Abzeichen am Platz: Verspätung der laufenden (sonst letzten) Stunde, Punkt bei weiteren am selben Tag */
+ window.classroomLateBadge=(cell,group,person)=>{const d=date(),me=group?.lates?.[d]?.[person.id]||{},keys=Object.keys(me).sort((a,b)=>a-b);let b=cell.querySelector(':scope>.cq-lb');if(!keys.length||group.attendance?.[d]?.[person.id]){b?.remove();cell.classList.remove('cq-has-late');return}
+  const sn=slotNow(),k=sn&&me[sn.i]!=null?String(sn.i):keys.at(-1);if(!b){b=document.createElement('span');b.className='cq-lb';b.setAttribute('aria-hidden','true');cell.append(b)}cell.classList.add('cq-has-late');const html=clock+'+'+me[k]+(keys.length>1?'<i></i>':'');if(b.innerHTML!==html)b.innerHTML=html;b.title='';cell.title=person.name+' – verspätet: '+keys.map(x=>(+x+1)+'. Std. +'+me[x]+' Min.').join(', ')};
  nb.onclick=()=>{const open=ta.hidden;syncNote(open);if(open)ta.focus()};
  const save=()=>{const n=notes();if(!n)return;n.set(person(),ta.value);nb.textContent=ta.value.trim()?'Notiz •':'Notiz'};
  ta.addEventListener('input',()=>{clearTimeout(ta._t);ta._t=setTimeout(save,400)});ta.addEventListener('change',save);ta.addEventListener('blur',save);
@@ -4725,6 +4746,17 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
  .classroom-quick .cq-bottom{margin:14px 0 0;padding-top:12px;}
  .classroom-quick .cq-bottom>button{flex:1 1 0;min-width:0;padding:9px 8px;font:inherit;font-size:15px;line-height:1.3;white-space:nowrap;text-align:center;border:1px solid #d5deea;border-radius:10px;background:#f6f8fc;color:#2f5f9b;cursor:pointer}
  .classroom-quick .cq-abs[aria-pressed=true]{background:#fdecea;border-color:#e6a8a1;color:#b0453c;font-weight:650}
+ .classroom-quick .cq-abs.cq-is-late{background:#fff4ea;border-color:#e8833a;color:#b4561a;font-weight:650}
+ .classroom-quick .cq-li{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+ .classroom-quick .cq-late{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 10px;border:1px solid #dbe3ee;border-radius:12px;font-size:14px;color:#33415c}
+ .classroom-quick .cq-late[hidden]{display:none}
+ .classroom-quick .cq-late-st{display:flex;align-items:center;gap:8px}
+ .classroom-quick .cq-late-st button{width:34px;height:34px;padding:0;border-radius:9px;border:1px solid #c9d5e4;background:#fff;color:#2f5f9b;font-family:inherit;font-size:19px;font-weight:700;line-height:1;cursor:pointer}
+ .classroom-quick .cq-late-st b{min-width:62px;text-align:center;color:#2f5f9b;font-size:15px}
+ .room-grid .cell.cq-has-late{overflow:visible;position:relative}
+ .room-grid .cell>.cq-lb{position:absolute;top:-8px;right:-6px;display:inline-flex;align-items:center;gap:2px;background:#fff;border:1.5px solid #2f5f9b;color:#2f5f9b;border-radius:999px;font:700 10px/1 system-ui,sans-serif;padding:2px 5px 2px 4px;box-shadow:0 1px 3px rgba(0,0,0,.12);pointer-events:none;z-index:2;text-decoration:none}
+ .room-grid .cell>.cq-lb svg{width:10px;height:10px;stroke-width:2.6}
+ .room-grid .cell>.cq-lb i{position:absolute;top:-4px;left:-5px;width:7px;height:7px;border-radius:50%;background:#e8833a;border:1.5px solid #fff}
  .classroom-quick .cq-note[aria-expanded=true]{background:#eaf1fb;border-color:#9fb8da}
  .classroom-quick .cq-note:disabled{opacity:.5;cursor:default}
  .classroom-quick .cq-note-text{display:block;box-sizing:border-box;width:100%;margin:10px 0 0;padding:8px 10px;border:1px solid #efcf9c;border-radius:10px;background:#fffdf6;font:inherit;font-size:14px;resize:vertical;color:#243247}
