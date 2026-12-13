@@ -3557,7 +3557,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   const body=table.tBodies[0]?.rows[0];
   for(const c of ths){const hh=c.querySelector('.compact-slanted-heading');if(!hh||c.cellIndex===0)continue;const td=body?.cells[c.cellIndex];const half=td?(parseFloat(getComputedStyle(td).borderLeftWidth)||0)/2:0;const lv=(c.classList.contains('qso-gs')||c.classList.contains('qso-qs'))&&half>=1?(-half)+'px':'';if(hh.style.left!==lv){hh.style.left=lv;hh.style.width=lv?'calc(100% + '+half+'px)':''}for(const sel of ['.qso-b1','.qso-b2']){const bd=c.querySelector(':scope>'+sel);if(bd&&bd.style.left!==lv)bd.style.left=lv}}
   for(const c of ths){if(!c.classList.contains('qso-gs')&&!c.classList.contains('qso-qs'))continue;const hh=c.querySelector('.compact-slanted-heading');if(!hh)continue;const cs=getComputedStyle(hh),bl=cs.borderLeftWidth+' '+cs.borderLeftStyle+' '+cs.borderLeftColor;
-   for(const sel of c.classList.contains('qso-qs')?['.qso-b1','.qso-b2']:['.qso-b2']){const b=c.querySelector(':scope>'+sel);if(b&&b.style.borderLeft!==bl)b.style.borderLeft=bl}}}
+   /* 1.853: der Strich endet am Quartalsband (Q1/Q2) wie die übrigen Linien */{const b1=c.querySelector(':scope>.qso-b1');if(b1&&b1.style.borderLeft)b1.style.borderLeft=''}for(const sel of ['.qso-b2']){const b=c.querySelector(':scope>'+sel);if(b&&b.style.borderLeft!==bl)b.style.borderLeft=bl}}}
  /* 1.766: „Q1“ mittig – Beschriftung und Ein-/Ausklapp-Knopf zusammen in der Mitte des Bandes */
  function placeTg(ths){for(const c of ths)for(const [bs,ts] of [['.qso-b1','.qso-tg'],['.qso-b1','.qso-mt'],['.qso-b2','.qso-gt']]){const tg=c.querySelector(':scope>'+ts),b=c.querySelector(':scope>'+bs);if(!tg||!b)continue;const w=b.offsetWidth,tw=tg.offsetWidth,gap=b.dataset.t?7:0;const cv=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(b);cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;let t=b.dataset.t||'';if(cs.textTransform==='uppercase')t=t.toUpperCase();const lw=t?cv.measureText(t).width+t.length*(parseFloat(cs.letterSpacing)||0):0;const pr=t?(tw+gap)+'px':'';if(b.style.paddingRight!==pr)b.style.paddingRight=pr;const br=b.getBoundingClientRect(),cr=c.getBoundingClientRect();/* schräges Band: in halber Höhe um h/2·tan 30° nach rechts versetzt */const x0=br.left-cr.left+b.offsetHeight/2*Math.tan(Math.PI/6);const v=Math.round(x0+(t?(w-tw-gap)/2+lw/2+gap:(w-tw)/2))+'px';if(tg.style.left!==v)tg.style.left=v}}
  /* 1.781: leere Halbjahres-/Schuljahresnote – gerundeter Σ-Wert blass als Vorschlag, Enter übernimmt */
@@ -3613,7 +3613,7 @@ const hs=[...table.tHead.rows[0].cells];const sIdx=hs.findIndex((c,i)=>info[i]&&
  /* 1.764: Linien nach Bedeutung – innerhalb einer Gruppe (z. B. 09.12. | Ø) dünn und hell, zwischen Gruppen (Ø | HA) kräftig */
  html body table.qso td.quarter-summary-average:not(.qso-gs):not(.qso-qs):not(#_):not(#__),html body table.qso th.quarter-summary-average:not(.qso-gs):not(.qso-qs) .compact-slanted-heading:not(#_):not(#__){border-left:1px solid #d3dce8!important}
  html body table.qso td.qso-nr:not(#_):not(#__),html body table.qso th.qso-nr .compact-slanted-heading:not(#_):not(#__){border-right-width:0!important}
- table.qso td.qso-cur.qso-qs,table.qso th.qso-cur.qso-qs .compact-slanted-heading{border-left:5px double #9fb3ce!important}
+ table.qso td.qso-cur.qso-qs,table.qso th.qso-cur.qso-qs .compact-slanted-heading{border-left:4px solid #9fb3ce!important}/* 1.853: Quartalsgrenze als ein dicker Strich statt Doppellinie (im Band schien die Lücke dunkelblau) */
  /* 1.778: ganz links (kein Vorquartal davor) einfache Linie statt Doppellinie */html body table.qso td.qso-q0:not(#_),html body table.qso th.qso-q0 .compact-slanted-heading:not(#_){border-left:2px solid #9caec8!important}
  table.qso td.qso-d>span,table.qso td.qso-d .previous-quarter-value{transform:scale(.86)}
  table.qso td.qso-r>span{font-weight:800!important}
@@ -3636,6 +3636,9 @@ const hs=[...table.tHead.rows[0].cells];const sIdx=hs.findIndex((c,i)=>info[i]&&
 
 /* 1.852: berechnete Durchschnitte des laufenden Quartals (Ø mündlich, Ø Tests, SoMi-Ergebnis) blass wie die übrigen berechneten Werte */
 (()=>{const st=document.createElement('style');st.textContent='html body table.qso td.qso-cur.qso-r:not(#_):not(#__)>span{opacity:.5;font-weight:500!important}';(document.head||document.documentElement).append(st)})();
+
+/* 1.853: dicker Quartalsstrich in den Zeilen als aufgelegter Balken – ein 4-px-Rahmen der Tabelle (border-collapse) ragte an den waagerechten Linien als kleiner Zacken nach links */
+(()=>{const st=document.createElement('style');st.textContent='html body table.qso td.qso-cur.qso-qs:not(.qso-q0):not(#_):not(#__){position:relative;border-left:1px solid #dce3ef!important}html body table.qso td.qso-cur.qso-qs:not(.qso-q0)::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:4px;background:#9fb3ce;pointer-events:none;z-index:1}';(document.head||document.documentElement).append(st)})();
 ;
 
 /* ==== noten/compact-view.js ==== */
