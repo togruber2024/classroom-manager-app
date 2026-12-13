@@ -10414,7 +10414,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  .cm-ro-grid{flex:1;min-height:0;display:grid;gap:22px 44px;align-content:start;align-items:start;overflow:auto}
  .cm-ro table{border-collapse:collapse;width:100%;font-size:15.5px}.cm-ro th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#7a889c;text-align:left;font-weight:600;padding:4px 8px;border-bottom:1px solid #e3e9f1}
  .cm-ro td{padding:0 8px;height:43px;border-bottom:1px solid #f0f3f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}.cm-ro td:first-child{width:auto}
- .cm-ro .n{text-align:right;width:62px;font-variant-numeric:tabular-nums;color:#4a5b73}.cm-ro .t{text-align:center;width:50px;overflow:visible}.cm-ro .cm-ro-part{min-width:36px;height:24px;font-size:13px;font-weight:650}.cm-ro td.g{border-left:1px solid #e3e9f1}.cm-ro .g{text-align:center;width:64px;overflow:visible}.cm-ro td.b,.cm-ro th.b{width:64px;padding:0 4px;text-overflow:clip}
+ .cm-ro .n{text-align:right;width:62px;font-variant-numeric:tabular-nums;color:#4a5b73}.cm-ro .t{text-align:center;width:50px;overflow:visible}.cm-ro .cm-ro-part{min-width:36px;height:24px;font-size:13px;font-weight:650}/* 1.850: Teilnoten der Aufgaben blass, die Endnote kräftig */.cm-ro .cm-ro-part{position:relative;isolation:isolate;color:#5b6b82}.cm-ro .cm-ro-part::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.55);z-index:-1;pointer-events:none}.cm-ro td.g{border-left:1px solid #e3e9f1}.cm-ro .g{text-align:center;width:64px;overflow:visible}.cm-ro td.b,.cm-ro th.b{width:64px;padding:0 4px;text-overflow:clip}
  .cm-ro tbody tr:nth-child(even) td{background:#f8fafd}
  .cm-ro .cm-ro-chip{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:28px;padding:0 8px;border-radius:8px;font-weight:700;font-size:14.5px;box-sizing:border-box}
  .cm-ro-bar{display:inline-block;width:56px;height:6px;border-radius:3px;background:#e9eef5;vertical-align:middle;position:relative;overflow:hidden}.cm-ro-bar i{position:absolute;left:0;top:0;bottom:0;background:#8fb0dc}
@@ -12063,10 +12063,17 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  'body .exam-combined-page .task-table:not(#_),body table.test-detail-results:not(#_){width:auto!important;min-width:0!important;max-width:100%;table-layout:auto!important;margin-right:auto}'
  +'body .exam-combined-page .task-table:not(#_) thead th:first-child,body table.test-detail-results:not(#_) thead th:first-child{text-align:left!important;padding-left:14px!important}'
  +'body .exam-combined-page .task-table:not(#_) td:first-child,body .exam-combined-page .task-table:not(#_) th:first-child{width:300px;min-width:240px}'
- +'body table.test-detail-results:not(#_) td:first-child,body table.test-detail-results:not(#_) th:first-child{min-width:200px;text-align:left}'
+ +'body table.test-detail-results:not(#_) td:first-child,body table.test-detail-results:not(#_) th:first-child{min-width:200px;text-align:left}/* 1.850: Klassenarbeiten/Klausuren – Namensspalte nur so breit wie die Namen, der Rest gleichmäßig für Aufgaben und Ergebnis */html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__):not(#___):not(#____) :is(td,th):first-child,body .exam-combined-results table.task-table:not(#_):not(#__):not(#___):not(#____)>*>tr>:first-child{width:1%!important;max-width:none!important;white-space:nowrap}'
  +'body .exam-combined-page .task-table:not(#_) th:not(:first-child),body table.test-detail-results:not(#_) th:not(:first-child){min-width:96px;padding-left:12px;padding-right:12px}'
  +'.exam-combined-page .table-wrap:has(>.task-table),.test-detail-panel .table-wrap:has(>.test-detail-results),.exam-overview-page .table-wrap{width:fit-content;max-width:100%}';
  document.head.append(st)})();
+/* 1.850: Klassenarbeiten/Klausuren – Namensspalte so breit wie der längste Name (Namen stehen in Eingabefeldern, daher gemessen) */
+(()=>{const cv=document.createElement('canvas').getContext('2d');let sig='';
+ const run=()=>{for(const t of document.querySelectorAll('.exam-combined-results table.task-table')){if(!t.getClientRects().length)continue;const ins=[...t.querySelectorAll('tbody td:first-child input[data-student-name]')];if(!ins.length)continue;const cs=getComputedStyle(ins[0]);cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+  const w=Math.ceil(Math.max(...ins.map(i=>cv.measureText(i.value||i.placeholder||'').width)));const s2=t.dataset.nw;const need=Math.min(380,Math.max(160,w+parseFloat(cs.paddingLeft||0)+parseFloat(cs.paddingRight||0)+84));if(String(need)===s2)continue;t.dataset.nw=String(need);
+  for(const c of t.querySelectorAll(':scope>*>tr>:first-child'))c.style.setProperty('min-width',need+'px','important')}};
+ let planned=false;const go=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;try{run()}catch{}})};
+ if(typeof classroomOnDomChange==='function')classroomOnDomChange(go);else new MutationObserver(go).observe(document.body,{childList:true,subtree:true});document.addEventListener('input',e=>{if(e.target.matches?.('input[data-student-name]')){const t=e.target.closest('table');if(t)delete t.dataset.nw;go()}},true);go()})();
 ;
 
 /* ==== noten/phone-cards.js ==== */
