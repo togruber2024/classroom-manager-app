@@ -12780,6 +12780,9 @@ return}
   +'.section-title>.task-actions>.nl-info:not(#_){order:20000!important}';
  document.head.append(css);
 })();
+
+/* 1.851: In der Übersicht (runde Knöpfe daneben) ist auch ⓘ rund */
+(()=>{const st=document.createElement('style');st.textContent='html body .oral-display-actions>.nl-info:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______){width:36px!important;height:36px!important;min-height:36px!important;max-height:none!important;min-width:36px!important;border-radius:999px!important;border-color:#d5deea!important}';(document.head||document.documentElement).append(st)})();
 ;
 
 /* ==== noten/mean-guard.js ==== */
