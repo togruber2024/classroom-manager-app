@@ -3639,6 +3639,9 @@ const hs=[...table.tHead.rows[0].cells];const sIdx=hs.findIndex((c,i)=>info[i]&&
 
 /* 1.853: dicker Quartalsstrich in den Zeilen als aufgelegter Balken – ein 4-px-Rahmen der Tabelle (border-collapse) ragte an den waagerechten Linien als kleiner Zacken nach links */
 (()=>{const st=document.createElement('style');st.textContent='html body table.qso td.qso-cur.qso-qs:not(.qso-q0):not(#_):not(#__){position:relative;border-left:1px solid #dce3ef!important}html body table.qso td.qso-cur.qso-qs:not(.qso-q0)::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:4px;background:#9fb3ce;pointer-events:none;z-index:1}';(document.head||document.documentElement).append(st)})();
+
+/* 1.855: Nach Eingabe einer Note (Enter/Ändern) wird die Tabelle neu aufgebaut – die waagerechte Scrollposition bleibt jetzt erhalten (vorher sprang sie nach links, die Ergebnisspalten lagen dann unter dem Halbjahresblock) */
+(()=>{let keep=null;const save=e=>{const w=e.target?.closest?.('.qso-wrap');if(!w)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!=='Tab')return;keep={l:w.scrollLeft,t:Date.now()};const tick=()=>{if(!keep||Date.now()-keep.t>1500)return;for(const x of document.querySelectorAll('.qso-wrap'))if(Math.abs(x.scrollLeft-keep.l)>1&&x.scrollWidth-x.clientWidth>=keep.l-1)x.scrollLeft=keep.l;requestAnimationFrame(tick)};requestAnimationFrame(tick)};for(const ev of ['keydown','change','input'])document.addEventListener(ev,save,true);for(const ev of ['pointerdown','wheel','touchstart'])document.addEventListener(ev,()=>{keep=null},{capture:true,passive:true})})();
 ;
 
 /* ==== noten/compact-view.js ==== */
