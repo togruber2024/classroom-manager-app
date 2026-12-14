@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f6f8fc">
-<link rel="icon" type="image/svg+xml" href="../icon.svg?v=1866">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=1866">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1866">
+<link rel="icon" type="image/svg+xml" href="../icon.svg?v=1867">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=1867">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1867">
 <title>Classroom-Manager · Noten</title>
 <style>
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),select { box-sizing:border-box; height:32px; padding-top:3px; padding-bottom:3px }
@@ -363,7 +363,7 @@
   @media(max-width:540px) { .header-main { flex-wrap:wrap; align-items:flex-start; gap:8px } .header-actions { width:100%; margin:0 0 8px; justify-content:flex-end } }
   @media(max-width:540px){.notenspiegel-boundary-editor{padding:12px}.notenspiegel-boundary-controls{align-items:flex-start;flex-direction:column;gap:8px}.notenspiegel-boundary-source{align-items:flex-start;flex-direction:column;gap:4px}.notenspiegel-boundary-list{margin-right:8px;margin-left:8px}.notenspiegel-boundary-handle{width:24px}}
 </style>
-<link rel="stylesheet" href="../design.css?v=1866">
+<link rel="stylesheet" href="../design.css?v=1867">
 </head>
 <body data-module="noten">
 <main>
@@ -374,16 +374,16 @@
     </div><div class="header-actions"><button class="settings-button" id="settingsButton" type="button">Backup</button><button class="export-button" id="exportButton" type="button">Drucken</button></div></div>
     <p id="intro">Noten berechnen · Klausuren, Tests und Mitarbeit verwalten · Halbjahre auswerten.</p>
   </header>
-  <div class="navigation-frame" id="navigationFrame"><div class="subject-picker"><button class="rename-row-button" id="editSubjectsQuick" type="button" title="Fächer umbenennen" aria-label="Fächer umbenennen">✎</button><nav class="subject-tabs" id="subjectTabs" role="tablist" aria-label="Fach auswählen">
+  <div class="navigation-frame" id="navigationFrame"><div class="subject-picker"><button class="rename-row-button" id="editSubjectsQuick" type="button" title="Fächer verwalten" aria-label="Fächer verwalten">✎</button><nav class="subject-tabs" id="subjectTabs" role="tablist" aria-label="Fach auswählen">
     <button class="subject-tab" id="subject-erdkunde" role="tab" aria-selected="true" type="button">Erdkunde</button>
     <button class="subject-tab" id="subject-geschichte" role="tab" aria-selected="false" type="button">Geschichte</button>
     <button class="subject-tab" id="subject-latein" role="tab" aria-selected="false" type="button">Latein</button>
   </nav><button class="add-subject-button quick-add" id="addSubjectQuick" type="button" title="Fach hinzufügen" aria-label="Fach hinzufügen">＋ Fach</button></div>
-  <div class="class-picker"><button class="rename-row-button hide" id="editClassesQuick" type="button" title="Klassen umbenennen" aria-label="Klassen umbenennen">✎</button><nav class="subject-tabs" id="classTabs" role="tablist" aria-label="Klasse auswählen"></nav><button class="add-subject-button quick-add" id="addClassQuick" type="button" title="Klasse hinzufügen" aria-label="Klasse hinzufügen">＋ Klasse</button></div>
-  <div class="half-year-picker hide" id="halfYearPicker"><button class="rename-row-button hide" id="editHalfYearsQuick" type="button" title="Halbjahre umbenennen" aria-label="Halbjahre umbenennen">✎</button><nav class="page-tabs" id="halfYearTabs" role="tablist" aria-label="Halbjahr auswählen"></nav><button class="add-subject-button quick-add" id="addHalfYearQuick" type="button">＋ Halbjahr</button></div>
-  <div class="exam-picker" id="examPicker"><button class="rename-row-button hide" id="editExamsQuick" type="button" title="Bereiche umbenennen" aria-label="Bereiche umbenennen">✎</button><nav class="page-tabs hide" id="performanceTabs" role="tablist" aria-label="Mündliche Mitarbeit auswählen"></nav><nav class="page-tabs hide" id="homeworkTabs" role="tablist" aria-label="Hausaufgaben auswählen"></nav><nav class="page-tabs hide" id="testTabs" role="tablist" aria-label="Tests auswählen"></nav><nav class="page-tabs hide" id="examTabs" role="tablist" aria-label="Klausur auswählen"></nav><nav class="page-tabs hide" id="semesterTabs" role="tablist" aria-label="Halbjahresnote auswählen"></nav><button class="add-subject-button quick-add" id="addPerformanceQuick" type="button" title="Mündliche Mitarbeit hinzufügen" aria-label="Mündliche Mitarbeit hinzufügen">＋ Mündliche Mitarbeit</button><button class="add-subject-button quick-add" id="addHomeworkQuick" type="button" title="Hausaufgabenübersicht hinzufügen" aria-label="Hausaufgabenübersicht hinzufügen">＋ Hausaufgaben</button><button class="add-subject-button quick-add" id="addTestsQuick" type="button" title="Tests hinzufügen" aria-label="Tests hinzufügen">＋ Tests</button><button class="add-subject-button quick-add" id="addExamQuick" type="button" title="Klausur hinzufügen" aria-label="Klausur hinzufügen">＋ Klausur</button><button class="add-subject-button quick-add" id="addSemesterQuick" type="button" title="Halbjahresnote hinzufügen" aria-label="Halbjahresnote hinzufügen">＋ Halbjahresnoten</button></div>
+  <div class="class-picker"><button class="rename-row-button hide" id="editClassesQuick" type="button" title="Klassen verwalten" aria-label="Klassen verwalten">✎</button><nav class="subject-tabs" id="classTabs" role="tablist" aria-label="Klasse auswählen"></nav><button class="add-subject-button quick-add" id="addClassQuick" type="button" title="Klasse hinzufügen" aria-label="Klasse hinzufügen">＋ Klasse</button></div>
+  <div class="half-year-picker hide" id="halfYearPicker"><button class="rename-row-button hide" id="editHalfYearsQuick" type="button" title="Halbjahre verwalten" aria-label="Halbjahre verwalten">✎</button><nav class="page-tabs" id="halfYearTabs" role="tablist" aria-label="Halbjahr auswählen"></nav><button class="add-subject-button quick-add" id="addHalfYearQuick" type="button">＋ Halbjahr</button></div>
+  <div class="exam-picker" id="examPicker"><button class="rename-row-button hide" id="editExamsQuick" type="button" title="Bereiche verwalten" aria-label="Bereiche verwalten">✎</button><nav class="page-tabs hide" id="performanceTabs" role="tablist" aria-label="Mündliche Mitarbeit auswählen"></nav><nav class="page-tabs hide" id="homeworkTabs" role="tablist" aria-label="Hausaufgaben auswählen"></nav><nav class="page-tabs hide" id="testTabs" role="tablist" aria-label="Tests auswählen"></nav><nav class="page-tabs hide" id="examTabs" role="tablist" aria-label="Klausur auswählen"></nav><nav class="page-tabs hide" id="semesterTabs" role="tablist" aria-label="Halbjahresnote auswählen"></nav><button class="add-subject-button quick-add" id="addPerformanceQuick" type="button" title="Mündliche Mitarbeit hinzufügen" aria-label="Mündliche Mitarbeit hinzufügen">＋ Mündliche Mitarbeit</button><button class="add-subject-button quick-add" id="addHomeworkQuick" type="button" title="Hausaufgabenübersicht hinzufügen" aria-label="Hausaufgabenübersicht hinzufügen">＋ Hausaufgaben</button><button class="add-subject-button quick-add" id="addTestsQuick" type="button" title="Tests hinzufügen" aria-label="Tests hinzufügen">＋ Tests</button><button class="add-subject-button quick-add" id="addExamQuick" type="button" title="Klausur hinzufügen" aria-label="Klausur hinzufügen">＋ Klausur</button><button class="add-subject-button quick-add" id="addSemesterQuick" type="button" title="Halbjahresnote hinzufügen" aria-label="Halbjahresnote hinzufügen">＋ Halbjahresnoten</button></div>
   <div class="toolbar" id="toolbar">
-    <div class="page-nav-group" id="pageNavGroup"><button class="rename-row-button" id="editPagesQuick" type="button" title="Berechnungsseiten umbenennen" aria-label="Berechnungsseiten umbenennen">✎</button><nav class="page-tabs" id="normalTabs" role="tablist" aria-label="Berechnungsart">
+    <div class="page-nav-group" id="pageNavGroup"><button class="rename-row-button" id="editPagesQuick" type="button" title="Berechnungsseiten verwalten" aria-label="Berechnungsseiten verwalten">✎</button><nav class="page-tabs" id="normalTabs" role="tablist" aria-label="Berechnungsart">
       <button class="page-tab" id="tab-points" role="tab" aria-selected="true" aria-controls="points-panel" type="button">Noten (Sek. I)</button>
       <button class="page-tab" id="tab-new-format" role="tab" aria-selected="false" aria-controls="new-format-panel" type="button">Notenpunkte (Sek. II)</button>
     </nav>
@@ -606,6 +606,6 @@
     </form>
   </dialog>
 </main>
-<script src="noten.js?v=1866"></script>
+<script src="noten.js?v=1867"></script>
 </body>
 </html>
