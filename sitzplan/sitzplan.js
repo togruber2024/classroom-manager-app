@@ -2754,7 +2754,7 @@ window.addEventListener('message',event=>{const d=event.data;if(event.source!==p
  const triple=grid.querySelector('button[data-rating-symbol="---"]'),dbl=grid.querySelector('button[data-rating-symbol="--"]');
  if(triple)triple.classList.add('qe-hidden-choice');
  const av=document.createElement('button');av.type='button';av.value='__av';av.className='qe-av-tile';av.textContent='AV';av.title='Arbeitsverhalten';av.setAttribute('aria-label','Arbeitsverhalten eintragen');grid.append(av);
- const letters=LET.map(x=>{const b=document.createElement('button');b.type='button';b.value='__av'+x;b.className='qe-av-letter';b.textContent=x;b.dataset.av=x;b.setAttribute('aria-label','Arbeitsverhalten '+x);grid.append(b);return b});
+ const letters=LET.map(x=>{const b=document.createElement('button');b.type='button';b.value='__av'+x;b.className='qe-av-letter';b.textContent=x;b.dataset.av=x;b.setAttribute('aria-label','Arbeitsverhalten '+x);b.title=x+' – '+({A:'verdient besondere Anerkennung',B:'entspricht den Erwartungen in vollem Umfang',C:'entspricht den Erwartungen',D:'entspricht den Erwartungen mit Einschränkungen',E:'entspricht nicht den Erwartungen'})[x];grid.append(b);return b});
  const mode=on=>{if(on){const t=grid.querySelector('.classroom-rating-choice')?.getBoundingClientRect(),r=av.getBoundingClientRect();if(t)grid.style.setProperty('--qe-avh',Math.round(r.bottom-t.top)+'px')}grid.classList.toggle('qe-av-mode',on);if(legend)legend.textContent=on?'Arbeitsverhalten':legendText};
  av.addEventListener('click',e=>{e.stopPropagation();if(!quickPerson)return;mode(true)});
  new MutationObserver(()=>{if(classroomQuick.hidden)mode(false)}).observe(classroomQuick,{attributes:true,attributeFilter:['hidden']});
