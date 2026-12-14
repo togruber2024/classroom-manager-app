@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 14.12.2026 · Version 1.860
+Stand: 14.12.2026 · Version 1.861
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2140,3 +2140,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.858: Halbjahresnote ohne Neuaufbau der Seite
 1.859: Halbjahresnoten für iServ kopieren
 1.860: Eingetragene Noten in gleicher Schrift
+1.861: Abgaben: ganzer Ordner auf einmal
