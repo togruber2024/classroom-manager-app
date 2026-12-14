@@ -2516,7 +2516,7 @@ const quickGrade=document.getElementById('classroomQuickGrade'),quickHomework=do
  const button=document.createElement('button');button.type='button';button.value=symbol?String(1+i/2):'';button.dataset.ratingSymbol=symbol;
  const number=i%2?`${Math.floor(1+i/2)}–${Math.ceil(1+i/2)}`:String(1+i/2);
  const main=document.createElement('span');if(symbol){main.className='classroom-aligned-symbol';main.setAttribute('aria-hidden','true');for(const char of symbol){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 32');svg.setAttribute('class','classroom-symbol-glyph'+(char==='/'?' classroom-symbol-slash':char==='+'||char==='-'?' classroom-symbol-sign':''));svg.innerHTML=char==='o'?'<circle cx="12" cy="16" r="8" stroke-width="4"/>':char==='+'?'<path d="M2 16h20M12 6v20"/>':char==='-'?'<path d="M4 16h16"/>':'<path d="M7 28L17 4"/>';main.append(svg)}}else main.textContent=symbol||'∅';button.append(main);
- if(symbol){const palette=['','#b8e9ce','#e0f2ce','#fffbb8','#ffedb8','#fbcbc7','#edb8b8'],grade=Number(button.value),low=Math.floor(grade),high=Math.ceil(grade);button.classList.add('classroom-rating-choice');button.style.setProperty('--rating-fill',low===high?palette[low]:`repeating-linear-gradient(135deg,${palette[low]} 0 9px,${palette[high]} 9px 18px)`);button.style.setProperty('--rating-ink','#24334b')}
+ if(symbol){const palette=['','#b8e9ce','#e0f2ce','#fffbb8','#ffedb8','#fbcbc7','#e1a9ac'],grade=Number(button.value),low=Math.floor(grade),high=Math.ceil(grade);button.classList.add('classroom-rating-choice');button.style.setProperty('--rating-fill',low===high?palette[low]:`repeating-linear-gradient(135deg,${palette[low]} 0 9px,${palette[high]} 9px 18px)`);button.style.setProperty('--rating-ink','#24334b')}
 
  button.setAttribute('aria-label',symbol||'Bewertung entfernen');button.setAttribute('aria-pressed','false');
  button.onclick=()=>{quickGrade.value=quickGrade.value===button.value?'':button.value;quickSave('grade')};quickGrade.append(button);
@@ -2603,7 +2603,7 @@ function classroomPaintAssessments(){
  const group=classroomCurrentGroup(),target=lessonSource()?.targets.find(t=>t.key===lessonGrade.value),data=target?.data;
  const task=data?.tasks?.find(t=>t.date===classroomDate.value);
  const homeworkData=lessonSource()?.targets.find(t=>t.key===lessonHomework.value)?.data,assignment=homeworkData?.assignments?.find(t=>t.date===classroomDate.value);
- const palette=['','#b8e9ce','#e0f2ce','#fffbb8','#ffedb8','#fbcbc7','#edb8b8'];
+ const palette=['','#b8e9ce','#e0f2ce','#fffbb8','#ffedb8','#fbcbc7','#e1a9ac'];
  for(const cell of document.querySelectorAll('.room-grid .cell')){
   cell.classList.remove('classroom-seat-assessed','classroom-seat-homework-missing','classroom-unstriped');cell.style.removeProperty('--unstriped-color');cell.style.removeProperty('--seat-grade-background');cell.style.removeProperty('--seat-grade-ink');
   const name=gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)],person=group?.students.find(s=>!s.deleted&&ClassroomCore.normalize(s.name)===ClassroomCore.normalize(name));
@@ -2766,10 +2766,11 @@ window.addEventListener('message',event=>{const d=event.data;if(event.source!==p
   try{parent.postMessage({type:'classroom:av-saved'},'*')}catch{}
   window.classroomToast?.('AV '+b.dataset.av+' gespeichert');mode(false);quickClose()});
  /* langer Druck auf „--“ → „---“ */
- if(dbl&&triple){let timer=0,long=false,skip=false;
-  const glyphs=dbl.querySelector('.classroom-aligned-symbol');let extra=null;
-  const reset=()=>{clearTimeout(timer);timer=0;dbl.classList.remove('qe-long');extra?.remove();extra=null};
-  dbl.addEventListener('pointerdown',()=>{long=false;reset();timer=setTimeout(()=>{long=true;dbl.classList.add('qe-long');const g=glyphs?.querySelector('.classroom-symbol-sign');if(g){extra=g.cloneNode(true);glyphs.append(extra)}try{navigator.vibrate?.(15)}catch{}},500)});
+ if(dbl&&triple){let timer=0,long=false,skip=false,bubble=null;
+  /* 1.871: Vorschau-Blase über dem Finger (wie die iPhone-Tastatur) + Hinweis in der Überschrift */
+  const dash='<svg viewBox="0 0 24 32" width="22" height="30" aria-hidden="true"><path d="M3 16h18" stroke="#24334b" stroke-width="4" stroke-linecap="round"/></svg>';
+  const reset=()=>{clearTimeout(timer);timer=0;bubble?.remove();bubble=null;if(legend&&!grid.classList.contains('qe-av-mode'))legend.textContent=legendText;legend?.classList.remove('qe-hint')};
+  dbl.addEventListener('pointerdown',()=>{long=false;reset();timer=setTimeout(()=>{long=true;const r=dbl.getBoundingClientRect();bubble=document.createElement('div');bubble.className='qe-bubble';{const sym=triple.querySelector('.classroom-aligned-symbol');if(sym)bubble.append(sym.cloneNode(true));else bubble.innerHTML=dash+dash+dash;const cs=getComputedStyle(dbl);bubble.style.fontSize=cs.fontSize;bubble.style.fontWeight=cs.fontWeight;bubble.style.color='#24334b'}bubble.style.width=r.width+'px';bubble.style.height=r.height+'px';bubble.style.borderRadius=getComputedStyle(dbl).borderRadius;document.body.append(bubble);const w=bubble.offsetWidth,h=bubble.offsetHeight;bubble.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';bubble.style.top=Math.max(6,r.top-h-10)+'px';if(legend){legend.textContent='Loslassen setzt ---';legend.classList.add('qe-hint')}try{navigator.vibrate?.(15)}catch{}},500)});
   dbl.addEventListener('pointerup',e=>{clearTimeout(timer);if(long){e.preventDefault();skip=true;long=false;reset();quickGrade.value=triple.value;quickSave('grade')}});
   for(const t of ['pointerleave','pointercancel'])dbl.addEventListener(t,()=>{long=false;reset()});
   dbl.addEventListener('click',e=>{if(skip){skip=false;e.stopImmediatePropagation();e.preventDefault()}},true);
@@ -2783,7 +2784,7 @@ window.addEventListener('message',event=>{const d=event.data;if(event.source!==p
   +'#classroomQuickGrade .qe-av-letter:hover{background:#eef3fa;border-color:#9fb3ce}'
   +'#classroomQuickGrade.qe-av-mode>button:not(.qe-av-letter){display:none!important}#classroomQuickGrade.qe-av-mode>.qe-av-letter{display:flex;height:var(--qe-avh);min-height:0}'+'#classroomQuickGrade .qe-av-tile,#classroomQuickGrade .qe-av-letter{box-shadow:none!important}#classroomQuickGrade .qe-av-letter:not(#_){font-weight:800;font-size:1.5rem;color:#2f5f9b}#classroomQuickGrade .qe-av-tile:not(#_){font-weight:800;font-size:1.05rem}'
   +'#classroomQuickGrade button[data-rating-symbol="--"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}'
-  +'#classroomQuickGrade button.qe-long{--rating-fill:#edb8b8!important;background:#edb8b8!important}';
+  +'.qe-bubble{position:fixed;z-index:10000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:0;border:1px solid #cc9497;background:#e1a9ac;box-shadow:0 8px 22px rgba(60,20,20,.25);pointer-events:none}'+'.qe-bubble::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;margin-left:-7px;background:#e1a9ac;border-right:1px solid #cc9497;border-bottom:1px solid #cc9497;transform:rotate(45deg)}'+'#classroomQuickGrade legend.qe-hint{color:#c0392b;font-weight:700}';
  document.head.append(st);
  /* Rundung der Notenkacheln übernehmen */
  requestAnimationFrame(()=>{const r=getComputedStyle(grid.querySelector('.classroom-rating-choice')||av).borderRadius;for(const b of [av,...letters])b.style.borderRadius=r});
