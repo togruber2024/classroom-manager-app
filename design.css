@@ -1177,3 +1177,5 @@ html body[data-module=noten] table.task-table.participation-task-table th.task-a
 html body[data-module=noten] table.participation-task-table th.task-assessment-column .task-header-editor:not(#_):not(#__){width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
 html body[data-module=noten] table.participation-task-table th.task-assessment-column .task-header-editor :is(.task-label-input,.task-name-input):not(#_):not(#__){width:100%!important;min-width:0!important;max-width:100%!important}
 html body[data-module=noten] .task-header-editor input.task-date-input::-webkit-calendar-picker-indicator{display:none}
+/* 1.868: Minus im Verwalten-Dialog quadratisch (war 30 × 34) */
+html body #renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):not(#____){height:30px!important;min-height:30px!important;max-height:30px!important;align-self:center}
