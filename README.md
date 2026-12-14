@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 14.12.2026 · Version 1.864
+Stand: 14.12.2026 · Version 1.866
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2144,3 +2144,5 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.862: Lerneinheiten: Abgaben-Ordner auf einmal
 1.863: Abgaben einlesen mit Rückmeldung
 1.864: Abgaben bei durchgeführten Einheiten einlesen
+1.865: (übersprungen)
+1.866: Uhr in Pausen, Zuordnen-Karten für mehrere Gruppen

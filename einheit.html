@@ -275,7 +275,7 @@ function solveK(k){const _s=(BOOK.def.steps||[]).find(x=>x.k===k),_w=_s&&_s.w;if
 const triesStay=(N,ok)=>fb(0,'⚠︎ '+ok+' von '+N+' richtig – diese Punkte zählen. Die falschen Karten sind rot markiert: zieh sie in ein anderes Feld – <b>ein</b> zweiter Versuch (ohne Punkte).');/* 14.42 */
 const tries=(r,N,wrong)=>r===0?'':r===1?fb(0,'⚠︎ '+(N-wrong)+' von '+N+' richtig – diese Punkte zählen. Die falschen Karten liegen wieder oben: <b>ein</b> zweiter Versuch (ohne Punkte).'):'';
 function sorter(k,o){if(SOLV&&!ST[k])solveW('sorter',k,o);let pick=null;const pl=ST[k+'P']??={},N=o.items.length,R=()=>ST[k+'R']||0,sol=ST[k+'S']??=[];const ord=shuffleOnce(k,o.items.map((_,i)=>i));
- const fixed=i=>R()>0&&pl[i]===o.items[i][1],XS=ST[k+'X']??={},BAD=i=>XS[i]!=null&&pl[i]===XS[i];/* 14.42: falsche Karten bleiben im falschen Feld (rot) */
+ /* 1.866: eine Karte darf auch zu mehreren Gruppen richtig sein (items[i][1] als Liste) */const okc=(i,v)=>[].concat(o.items[i][1]).includes(v),fixed=i=>R()>0&&okc(i,pl[i]),XS=ST[k+'X']??={},BAD=i=>XS[i]!=null&&pl[i]===XS[i];/* 14.42: falsche Karten bleiben im falschen Feld (rot) */
  const draw=()=>keep(k,()=>{const n=Object.keys(pl).length,r=R(),still=Object.keys(XS).some(i=>BAD(+i));
   frame(o.title,(typeof o.before==='function'?o.before():o.before||'')+'<div class="card"><h2>'+o.h+'</h2><p style="margin:0">'+o.task+' <b>'+n+' von '+N+'</b></p><div class="pool" style="margin-top:12px">'+ord.map(i=>pl[i]==null?'<button class="chip'+(pick===i?' on':'')+(r===1?' retry':'')+'" data-c="'+i+'" data-dg="'+i+'">'+esc(o.items[i][0])+'</button>':'').join('')+(n===N&&r<2?'<span class="muted">Alle Karten liegen in einer Gruppe.</span>':'')+'</div>'
    +'<div class="cols c'+o.cats.length+'">'+o.cats.map((c,e)=>'<div class="col'+(pick!=null?' tgt':'')+'" data-col="'+e+'" data-drop="'+e+'"><h3>'+esc(c)+'</h3>'+ord.map(i=>pl[i]!==e?'':sol.includes(i)?'<span class="chip sol" title="richtige Lösung">'+esc(o.items[i][0])+'</span>':fixed(i)?'<span class="chip ok">'+esc(o.items[i][0])+'</span>':'<button class="chip'+(r===1&&BAD(i)?' bad':'')+'" data-back="'+i+'" data-dg="'+i+'">'+esc(o.items[i][0])+'</button>').join('')+'</div>').join('')+'</div>'
@@ -285,9 +285,9 @@ function sorter(k,o){if(SOLV&&!ST[k])solveW('sorter',k,o);let pick=null;const pl
   app.querySelectorAll('[data-col]').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-back]')||pick==null)return;pl[pick]=+c.dataset.col;pick=null;save();draw()});
   app.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(b.dataset.moved)return;delete pl[+b.dataset.back];save();draw()});
   dragify((i,e)=>{if(fixed(+i)||R()>=2)return;pl[+i]=+e;pick=null;save();draw()});
-  const chk=app.querySelector('[data-chk]');if(chk)chk.onclick=()=>{const wrong=o.items.map((x,i)=>pl[i]===x[1]?-1:i).filter(i=>i>=0);
+  const chk=app.querySelector('[data-chk]');if(chk)chk.onclick=()=>{const wrong=o.items.map((x,i)=>okc(i,pl[i])?-1:i).filter(i=>i>=0);
    if(R()===0){fin(k,N-wrong.length,N,wrong);if(wrong.length){wrong.forEach(i=>{XS[i]=pl[i]});ST[k+'R']=1}else ST[k+'R']=2}
-   else{wrong.forEach(i=>{pl[i]=o.items[i][1];sol.push(i)});ST[k+'R']=2}save();draw()};
+   else{wrong.forEach(i=>{pl[i]=[].concat(o.items[i][1])[0];sol.push(i)});ST[k+'R']=2}save();draw()};
   o.wire?.(draw)});draw()}
 /* Wischen: rechts / links */
 function swiper(k,o){if(SOLV&&!ST[k])solveW('swiper',k,o);const A=ST[k+'A']??=[];const ord=shuffleOnce(k,o.cards.map((_,i)=>i));let show=null;
