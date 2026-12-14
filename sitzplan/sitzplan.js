@@ -2742,6 +2742,54 @@ window.addEventListener('message',event=>{const d=event.data;if(event.source!==p
 {const st=document.createElement('style');st.textContent='.classroom-quick.is-sheet #classroomQuickName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.classroom-quick #classroomQuickStatus.cq-ok:not(#_){color:#2c7a4b!important;font-weight:650}#classroomQuickGrade button.cq-flash{outline:3px solid #2c7a4b!important;outline-offset:1px;box-shadow:0 0 0 7px rgba(44,122,75,.2)!important}';document.head.append(st)}
 ;
 
+/* ==== sitzplan/av-quick.js ==== */
+/* 1.869: Schnellauswahl im Sitzplan
+   – „AV“ statt „---“: ein Tipp zeigt A–E (Arbeitsverhalten), ein Tipp auf einen Buchstaben speichert den Eintrag
+     mit Datum im Schülerprofil (classroom-av-v1, je Fach::Klasse und Name) und schließt das Fenster.
+   – „---“ per langem Druck (0,5 s) auf „--“; die „---“-Kachel bleibt unsichtbar im Raster, damit das Speichern wie bisher läuft. */
+(()=>{
+ const KEY='classroom-av-v1',LET=['A','B','C','D','E'];
+ const grid=document.getElementById('classroomQuickGrade');if(!grid)return;
+ const legend=grid.querySelector('legend'),legendText=legend?.textContent||'';
+ const triple=grid.querySelector('button[data-rating-symbol="---"]'),dbl=grid.querySelector('button[data-rating-symbol="--"]');
+ if(triple)triple.classList.add('qe-hidden-choice');
+ const av=document.createElement('button');av.type='button';av.value='__av';av.className='qe-av-tile';av.textContent='AV';av.title='Arbeitsverhalten';av.setAttribute('aria-label','Arbeitsverhalten eintragen');grid.append(av);
+ const letters=LET.map(x=>{const b=document.createElement('button');b.type='button';b.value='__av'+x;b.className='qe-av-letter';b.textContent=x;b.dataset.av=x;b.setAttribute('aria-label','Arbeitsverhalten '+x);grid.append(b);return b});
+ const mode=on=>{if(on){const t=grid.querySelector('.classroom-rating-choice')?.getBoundingClientRect(),r=av.getBoundingClientRect();if(t)grid.style.setProperty('--qe-avh',Math.round(r.bottom-t.top)+'px')}grid.classList.toggle('qe-av-mode',on);if(legend)legend.textContent=on?'Arbeitsverhalten':legendText};
+ av.addEventListener('click',e=>{e.stopPropagation();if(!quickPerson)return;mode(true)});
+ new MutationObserver(()=>{if(classroomQuick.hidden)mode(false)}).observe(classroomQuick,{attributes:true,attributeFilter:['hidden']});
+ const rd=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}};
+ for(const b of letters)b.addEventListener('click',e=>{e.stopPropagation();const src=lessonSource(),p=quickPerson;if(!p||!src)return;
+  const o=rd(),s=o[src.id]||(o[src.id]={}),k=String(p.name||'').trim().toLowerCase(),L=s[k]||(s[k]=[]);
+  L.push({d:classroomDate.value,v:b.dataset.av,s:src.subject||'',c:src.label||''});
+  try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}
+  try{parent.postMessage({type:'classroom:av-saved'},'*')}catch{}
+  window.classroomToast?.('AV '+b.dataset.av+' gespeichert');mode(false);quickClose()});
+ /* langer Druck auf „--“ → „---“ */
+ if(dbl&&triple){let timer=0,long=false,skip=false;
+  const glyphs=dbl.querySelector('.classroom-aligned-symbol');let extra=null;
+  const reset=()=>{clearTimeout(timer);timer=0;dbl.classList.remove('qe-long');extra?.remove();extra=null};
+  dbl.addEventListener('pointerdown',()=>{long=false;reset();timer=setTimeout(()=>{long=true;dbl.classList.add('qe-long');const g=glyphs?.querySelector('.classroom-symbol-sign');if(g){extra=g.cloneNode(true);glyphs.append(extra)}try{navigator.vibrate?.(15)}catch{}},500)});
+  dbl.addEventListener('pointerup',e=>{clearTimeout(timer);if(long){e.preventDefault();skip=true;long=false;reset();quickGrade.value=triple.value;quickSave('grade')}});
+  for(const t of ['pointerleave','pointercancel'])dbl.addEventListener(t,()=>{long=false;reset()});
+  dbl.addEventListener('click',e=>{if(skip){skip=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+  dbl.addEventListener('contextmenu',e=>e.preventDefault());
+  dbl.title='Langes Drücken: ---'}
+ const st=document.createElement('style');st.textContent=
+  '#classroomQuickGrade .qe-hidden-choice{display:none!important}'
+  +'#classroomQuickGrade .qe-av-tile{border:1px solid #d5dce6;border-radius:inherit;background:#f3f5f9;color:#5b6b82;font:inherit;font-weight:800;letter-spacing:.06em;cursor:pointer}'
+  +'#classroomQuickGrade .qe-av-tile:hover{background:#eaeef5;color:#2f5f9b}'
+  +'#classroomQuickGrade .qe-av-letter{display:none;grid-row:span 2;border:1px solid #d5dce6;background:#fff;color:#2f5f9b;font:inherit;font-size:1.35rem;font-weight:800;cursor:pointer}'
+  +'#classroomQuickGrade .qe-av-letter:hover{background:#eef3fa;border-color:#9fb3ce}'
+  +'#classroomQuickGrade.qe-av-mode>button:not(.qe-av-letter){display:none!important}#classroomQuickGrade.qe-av-mode>.qe-av-letter{display:flex;height:var(--qe-avh);min-height:0}'+'#classroomQuickGrade .qe-av-tile,#classroomQuickGrade .qe-av-letter{box-shadow:none!important}#classroomQuickGrade .qe-av-letter:not(#_){font-weight:800;font-size:1.5rem;color:#2f5f9b}#classroomQuickGrade .qe-av-tile:not(#_){font-weight:800;font-size:1.05rem}'
+  +'#classroomQuickGrade button[data-rating-symbol="--"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}'
+  +'#classroomQuickGrade button.qe-long{--rating-fill:#edb8b8!important;background:#edb8b8!important}';
+ document.head.append(st);
+ /* Rundung der Notenkacheln übernehmen */
+ requestAnimationFrame(()=>{const r=getComputedStyle(grid.querySelector('.classroom-rating-choice')||av).borderRadius;for(const b of [av,...letters])b.style.borderRadius=r});
+})();
+;
+
 /* ==== sitzplan/student-notes.js ==== */
 /* Notizen (aus dem Noten-Manager, notenrechner-notizen-v1) im Sitzplan zeigen:
    orangener Punkt am Tisch der Person, Notiztext oben im Bewertungsfenster.
