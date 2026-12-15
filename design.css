@@ -717,8 +717,8 @@ body[data-module=sitzplan] .layout-category-actions>.btn{height:40px!important;m
 /* 1.711: Symbol ohne Rand gezeichnet (theme-icon.js) – statt scale(1.18) nur so groß wie vorher sichtbar: 824/1024 × 1.18 ≈ 95 % */.app-header .brand-mark img{width:95%;height:95%;margin:2.5%}
 
 /* 6.10/6.12: Versionsnummer dezent; Schuljahr klein ganz rechts in der kompakten Navigationsleiste */
-.app-header h1 .app-version{font-weight:400;color:#8a97aa;font-size:.8em;letter-spacing:-.01em}
-.compact-navigation-bar>.school-year{flex:none;margin-left:auto;padding:0 6px 0 12px;font-size:.8rem;line-height:1.2;color:#8a97aa;white-space:nowrap}
+.app-header h1 .app-version{font-weight:400;color:#66758a;font-size:.8em;letter-spacing:-.01em}
+.compact-navigation-bar>.school-year{flex:none;margin-left:auto;padding:0 6px 0 12px;font-size:.8rem;line-height:1.2;color:#66758a;white-space:nowrap}
 @media(max-width:650px){.module-tabs button{white-space:nowrap;padding-left:10px;padding-right:10px}}
 /* 6.13: Datumsfeld bei Tests wie bei Klassenarbeiten/Klausuren */
 .test-detail-date{gap:10px;font-weight:400}
