@@ -2733,6 +2733,12 @@ addEventListener('scroll',e=>{if(pop&&e.target instanceof Node&&pop.contains(e.t
  document.head.append(st);
  run();
 })();
+/* 1.880: Fehleranalyse in der Tabelle blass (zählt nicht zur Note); unvollständig ausgefüllte Felder ohne Farbe */
+(()=>{const st=document.createElement('style');st.textContent=
+ 'html body td .gf-chip.gf-g:not(#_):not(#__){background:#dcf0c7!important}html body td .gf-chip.gf-y:not(#_):not(#__){background:#fffaad!important}html body td .gf-chip.gf-r:not(#_):not(#__){background:#fbc4bf!important}'
+ +'html body td .gf-chip:not(.gf-e):not(#_):not(#__){font-weight:600!important;color:#3d4c62!important}'
+ +'html body td .gf-chip.gf-inc:not(#_):not(#__){background:#fff!important;opacity:1;box-shadow:inset 0 0 0 1px #d5deea}';
+ document.head.append(st)})();
 ;
 
 /* ==== table-navigation.js ==== */
