@@ -3577,7 +3577,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   document.body.append(m);btn.setAttribute('aria-expanded','true');
   const r=btn.getBoundingClientRect(),w=280;m.style.top=Math.round(r.bottom+6)+'px';m.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,r.right-w)))+'px';
   const own=m.querySelector('.qw-own'),i1=m.querySelector('[data-q="1"]'),i2=m.querySelector('[data-q="2"]');let md=mode;
-  const setMode=x=>{md=x;m.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===x));m.querySelector('[data-unit]').textContent=x==='pct'?'%':'';m.querySelector('[data-sep]').textContent=x==='pct'?'/':':';if(x==='pct'){const s=a+b;i1.value=fmtIn(a/s*100);i2.value=fmtIn(b/s*100)}else{i1.value=fmtIn(a);i2.value=fmtIn(b)}};
+  const setMode=x=>{md=x;m.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===x));m.querySelector('[data-unit]').textContent=x==='pct'?'%':'';m.querySelector('[data-sep]').textContent=x==='pct'?'':':';if(x==='pct'){const s=a+b;i1.value=fmtIn(a/s*100);i2.value=fmtIn(b/s*100)}else{i1.value=fmtIn(a);i2.value=fmtIn(b)}};
   const fmtIn=x=>String(Math.round(x*100)/100);
   m.onclick=e=>{const p=e.target.closest('button[data-a]');if(p){closeMenu();setW(st,+p.dataset.a,+p.dataset.b,'ratio');return}
    if(e.target.closest('[data-own]')){own.hidden=false;setMode(md);i1.focus();i1.select();return}
@@ -3607,6 +3607,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  .qw-act{display:flex;justify-content:flex-end;margin-top:10px}.qw-ok{height:32px;padding:0 14px;border:0;border-radius:9px;background:#2f5f9b;color:#fff;font:inherit;font-weight:600;cursor:pointer}`;document.head.append(st);
  sync();watch();
 })();
+/* 1.878: Trennzeichen fest breit – bei Prozent kein Schrägstrich, bei Verhältnis „:“; die Felder bleiben an derselben Stelle */(()=>{const st=document.createElement('style');st.textContent='.qw-in [data-sep]{display:inline-flex;align-items:center;justify-content:center;width:14px;height:32px;font-size:18px;line-height:1;font-weight:600;color:#5b6b82;transform:translateY(-1px)}.qw-in>label{margin:0!important}';document.head.append(st)})();
 ;
 
 /* ==== noten/qs-overview.js ==== */
