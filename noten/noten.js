@@ -3475,6 +3475,70 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
 })();
 ;
 
+/* ==== noten/exam-settings.js ==== */
+/* 1.875: Klassenarbeit/Klausur nachträglich einstellen – Knopf mit Schieberegler-Symbol rechts neben „Schülerübersicht“.
+   Fenster wie „Klassenarbeit erstellen“: Name, Format (Rohpunkte · Fehler · Direkt), bei „Direkt“ der Schalter „Tendenzen“.
+   Format ändern = Bereiche (Rohpunkteskala/Fehlerskala) ergänzen oder entfernen, wie beim Neuanlegen; vorhandene Einträge nur nach Rückfrage. */
+(()=>{
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const SL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
+ const group=()=>{try{return subjectExamGroups(currentSubject).find(g=>(!g.type||g.type==='exam')&&(g.pages||[]).includes(activePage))||null}catch{return null}};
+ const src=()=>subjectPageSource(currentSubject);
+ const isRes=k=>/^tasks(-\d+)?$/.test(k),isPts=k=>/^points-/.test(k),isTxt=k=>/^text-/.test(k);
+ const fmtOf=g=>({points:g.pages.some(isPts),text:g.pages.some(isTxt)});
+ function persist(){const source=src();const record=customSubjects.find(i=>i.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};if(!currentClassId)record.examGroups=source.examGroups}
+  if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}
+  persistExamGroups(currentSubject);if(!subjects[currentSubject].custom)try{localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}}
+ async function apply(g,want,name,tend){const source=src(),res=g.pages.find(isRes);if(!res)return;const data=customPageValues(currentSubject,res);const have=fmtOf(g);
+  const system=classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'?'gradePoints':'grades';
+  const direct=!want.points&&!want.text,wasDirect=!have.points&&!have.text,changed=want.points!==have.points||want.text!==have.text;
+  if(changed){
+   /* was geht verloren? */const drop=new Set();for(const t of data.tasks||[]){if(!t.basisPage&&!direct)drop.add(t.id);if(t.basisPage&&((isPts(t.basisPage)&&!want.points)||(isTxt(t.basisPage)&&!want.text)))drop.add(t.id)}
+   const hit=(data.students||[]).filter(s=>[...drop].some(id=>(s.grades?.[id]!=null&&s.grades[id]!=='')||(s.rawScores?.[id]!=null&&s.rawScores[id]!==''))).length;
+   if(hit&&!(await classroomConfirm('Bei '+hit+' Schüler:'+(hit===1?'in':'innen')+' sind schon '+(wasDirect?'Noten':'Einträge')+' eingetragen. Sie werden durch das neue Format ersetzt.\n\nFortfahren?')))return false;
+   /* Bereiche entfernen */const rm=g.pages.filter(k=>(isPts(k)&&!want.points)||(isTxt(k)&&!want.text));g.pages=g.pages.filter(k=>!rm.includes(k));source.pages=source.pages.filter(k=>!rm.includes(k));for(const k of rm){delete source.pageNames[k];delete source.pageSystems?.[k]}
+   /* Bereiche ergänzen (wie beim Neuanlegen) */const existing=new Set(customPagesFor(currentSubject).map(p=>p.key)),added=[];
+   const add=(base,label)=>{const baseKey=base+'-'+system;let key=baseKey,n=2;while(existing.has(key))key=baseKey+'-'+n++;existing.add(key);source.pages.push(key);source.pageNames[key]=label;const page=customPageForKey(key);percentageDefaults['custom-'+currentSubject+'-'+key+'-pass']=page.defaultPass;added.push(key);g.pages.splice(g.pages.indexOf(res),0,key)};
+   if(want.text&&!have.text)add('text','Fehlerskala');if(want.points&&!have.points)add('points','Rohpunkteskala');
+   /* Aufgaben der Ergebnisseite */const scales=g.pages.filter(k=>k!==res);
+   for(const s of data.students||[])for(const id of drop){if(s.grades)delete s.grades[id];if(s.rawScores)delete s.rawScores[id]}
+   let tasks=(data.tasks||[]).filter(t=>!drop.has(t.id));
+   if(direct){if(!tasks.length)tasks=[{id:makeTaskId('task'),name:'Aufgabe 1',weight:100,weightEdited:false}];data.tendencies=system==='grades'}
+   else{for(const k of scales)if(!tasks.some(t=>t.basisPage===k))tasks.push({id:makeTaskId('task'),name:'Aufgabe '+(tasks.length+1),basisPage:k,basisPageEdited:true,weight:0,ratioWeight:1});const w=100/tasks.length;tasks.forEach(t=>{t.weight=w;t.ratioWeight=1});delete data.weightMode}
+   data.tasks=tasks}
+  if(name&&name!==g.label)g.label=name;
+  if(direct&&tend!=null)data.tendencies=!!tend;
+  persist();try{saveCurrentSubject()}catch{}
+  const target=changed?(g.pages.find(k=>!isRes(k))||res):activePage;
+  buildCustomSubjectPanels(currentSubject);buildCustomSettingRows();fillCustomDefaultInputs();setPage(target);return true}
+ function open(){const g=group();if(!g)return;const res=g.pages.find(isRes),data=res?customPageValues(currentSubject,res):{},f=fmtOf(g),direct=!f.points&&!f.text,klausur=/klausur/i.test(g.label||'');
+  const d=document.createElement('dialog');d.className='add-page-dialog exs-dlg';
+  d.innerHTML='<form method="dialog"><h2>'+(klausur?'Klausur':'Klassenarbeit')+' bearbeiten</h2><p>Name und Format ändern. Ein neues Format legt die passenden Bereiche an – wie beim Erstellen.</p>'
+   +'<label for="exsName">Name</label><input id="exsName" type="text" maxlength="40" autocomplete="off" value="'+esc(g.label||'')+'">'
+   +'<fieldset class="new-subject-options exs-fmt"><legend>Format</legend><label><input type="checkbox" data-f="points"'+(f.points?' checked':'')+'> Rohpunkte</label><label><input type="checkbox" data-f="text"'+(f.text?' checked':'')+'> Fehler</label><label><input type="checkbox" data-f="direct"'+(direct?' checked':'')+'> Direkt</label></fieldset>'
+   +'<fieldset class="new-subject-options exs-tend"'+(direct?'':' style="visibility:hidden"')+'><legend>Eingabe</legend><label><input type="checkbox" data-tend'+(data.tendencies?' checked':'')+'> Tendenzen (z. B. 2+, 3−)</label></fieldset>'
+   +'<div class="form-error exs-err" aria-live="polite"></div><div class="dialog-actions"><button type="button" data-c>Abbrechen</button><button type="button" class="primary" data-ok>Speichern</button></div></form>';
+  document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();
+  const cb=k=>d.querySelector('[data-f="'+k+'"]');
+  d.addEventListener('change',e=>{const k=e.target.dataset.f;if(!k)return;if(k==='direct'&&e.target.checked){cb('points').checked=false;cb('text').checked=false}else if(k!=='direct'&&e.target.checked)cb('direct').checked=false;if(!cb('points').checked&&!cb('text').checked)cb('direct').checked=true;d.querySelector('.exs-tend').style.visibility=cb('direct').checked?'':'hidden'});
+  d.querySelector('[data-c]').onclick=()=>d.close();
+  d.querySelector('[data-ok]').onclick=async()=>{const name=d.querySelector('#exsName').value.trim();if(!name){d.querySelector('.exs-err').textContent='Bitte gib einen Namen ein.';return}
+   const ok=await apply(g,{points:cb('points').checked,text:cb('text').checked},name,cb('direct').checked?d.querySelector('[data-tend]').checked:null);if(ok!==false)d.close()}}
+ window.classroomOpenExamSettings=open;
+ /* Knopf einsetzen, „Tendenzen“-Schalter in Klassenarbeiten ausblenden */
+ function place(){const g=group();for(const bar of document.querySelectorAll('.task-actions')){const ov=bar.querySelector(':scope>.student-overview-button');let b=bar.querySelector(':scope>.exs-btn');
+   if(!g||!ov){b?.remove();bar.querySelectorAll(':scope>label.toggle.exs-hid').forEach(l=>{l.classList.remove('exs-hid')});continue}
+   if(!b){b=document.createElement('button');b.type='button';b.className='exs-btn';b.title='Klassenarbeit bearbeiten: Name, Format, Tendenzen';b.setAttribute('aria-label','Klassenarbeit bearbeiten');b.innerHTML=SL;b.onclick=open}
+   if(b.previousElementSibling!==ov)ov.after(b);{const o=getComputedStyle(ov).order;if(b.style.order!==o)b.style.order=o}
+   for(const l of bar.querySelectorAll(':scope>label.toggle'))if(/^Tendenzen$/.test(l.textContent.trim()))l.classList.add('exs-hid')}}
+ let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;place()})}).observe(document.documentElement,{childList:true,subtree:true});
+ const st=document.createElement('style');st.textContent='html body[data-module=noten] .task-actions>label.toggle.exs-hid:not(#_):not(#__):not(#___):not(#____){display:none!important}'
+  +'html body .task-actions>.exs-btn:not(#_){display:inline-grid;place-items:center;box-sizing:border-box;width:34px;height:34px;min-height:34px;padding:0;border:1px solid #a8bdd8;border-radius:10px;background:#fff;color:#2f5f9b;cursor:pointer}html body .task-actions>.exs-btn:hover{background:#eef3fa}'
+  +'.exs-dlg form{position:relative}.exs-x{position:absolute;top:0;right:0;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#eef2f7;color:#5b6b82;cursor:pointer}.exs-dlg h2{padding-right:44px}';
+ document.head.append(st);
+})();
+;
+
 /* ==== noten/quarter-weight.js ==== */
 /* 1.757: Gewichtung Q1 : Q2 für „SoMi · Halbjahr“ – Knopf „1:1“ links neben dem Notenspiegel (Quartalsnoten des 2. Quartals).
    Menü: 1:1 · 2:1 · 1:2 · Eigene … (Prozent oder Verhältnis). Gespeichert je Klasse und Halbjahr bei der Halbjahresnote (quarterWeights). */
