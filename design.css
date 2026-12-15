@@ -1193,3 +1193,7 @@ html body table.qso :is(.qso-gt,.qso-mt,.qso-tg){overflow:visible}
 /* Datumsfeld der Hausaufgaben: Datum nicht abschneiden */
 html body[data-module=noten] .homework-header-editor input.task-date-input::-webkit-calendar-picker-indicator{display:none}
 html body[data-module=noten] .homework-header-editor button.task-remove:not(#_):not(#__){width:30px!important;min-width:30px!important;height:30px!important;padding:0}
+/* 1.874: keine große Lücke vor dem Quartalsmittel – der Platz verteilt sich auf die Termin-Spalten statt auf die Leerspalte */
+html body[data-module=noten] table.task-table.participation-task-table.has-task-add-column :is(th,td).task-space-column:not(#_):not(#__){width:16px!important;min-width:16px!important;max-width:16px!important}
+html body[data-module=noten] table.task-table.participation-task-table.has-task-add-column:not(#_){width:auto!important;min-width:0!important}
+html body[data-module=noten] .table-wrap:has(>table.task-table.participation-task-table.has-task-add-column):not(#_){width:fit-content!important;max-width:100%!important}

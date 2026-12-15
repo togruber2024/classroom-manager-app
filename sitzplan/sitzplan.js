@@ -4247,6 +4247,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  function place(){if(!pop)return;const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.top-h-8;if(y<8)y=Math.min(r.bottom+8,innerHeight-h-8);pop.style.left=x+'px';pop.style.top=y+'px'}
  function open(){
   close();const today=day(),g=group(),k=hkey(),d=due(today),next=nextLesson(today),cur=(all()[k]||{})[today]||'';
+  /* 1.874: Klassenarbeit heute → automatisch als Thema der Stunde (nur wenn noch kein Thema eingetragen ist) */
+  {const t0=(tall()[k]||{})[today];if(!String(t0||'').trim()){let L=[];try{L=(parent.classroomNotes?.contentWindow?.classroomKaAll?.()||parent.document.getElementById('classroomNotes')?.contentWindow?.classroomKaAll?.()||[])}catch{}const R=refs(),kt=L.find(x=>x.date===today&&R.includes(x.ref));if(kt){const o=tall();o[k]??={};o[k][today]=(kt.label||'Klassenarbeit')+(kt.topic?': '+kt.topic:'');tstore(o)}}}
   const tm=tall()[k]||{},topic=tm[today]||'',prevK=(()=>{const ks=Object.keys(tm).filter(x=>x<today&&String(tm[x]||'').trim()).sort();const own=ks.filter(hasLesson);return (own.length?own:ks).at(-1)||''})();
   let sug='';try{const r=refs()[0];const st=r&&window.classroomEinheiten?.standOf?.(r);sug=st?.t||''}catch{}
   const olds=[...new Set(Object.values(tm).map(x=>String(x||'').trim()).filter(Boolean))].slice(-30);
