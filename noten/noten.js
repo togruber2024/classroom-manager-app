@@ -3539,6 +3539,25 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
 })();
 ;
 
+/* ==== noten/name-fit.js ==== */
+/* 1.876: Namen in den Notentabellen vollständig zeigen – die Namensspalte wird so breit wie der längste Name (höchstens 340 px). */
+(()=>{
+ const cv=document.createElement('canvas').getContext('2d');
+ const fit=()=>{for(const t of document.querySelectorAll('table.task-table')){if(!t.offsetWidth)continue;const ins=[...t.querySelectorAll('tbody td:first-child input[type=text], tbody td:first-child .task-student-cell input:not([type])')].filter(i=>i.offsetParent);if(!ins.length)continue;
+   const cs=getComputedStyle(ins[0]);cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;let w=0;for(const i of ins)w=Math.max(w,cv.measureText(i.value||i.placeholder||'').width);
+   const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+4,iw=Math.ceil(Math.min(300,w+pad));
+   const cell=ins[0].closest('td'),cc=getComputedStyle(cell),extra=[...ins[0].parentElement.children].filter(e=>e!==ins[0]&&e.offsetWidth).reduce((a,e)=>a+e.offsetWidth+6,0);
+   const col=Math.ceil(Math.min(340,iw+extra+parseFloat(cc.paddingLeft)+parseFloat(cc.paddingRight)+4));
+   /* nur verbreitern, nie schmaler als bisher */const base=+t.dataset.nfBase||Math.round(cell.getBoundingClientRect().width);t.dataset.nfBase=base;const need=ins.some(i=>i.scrollWidth>i.clientWidth+1)||t.classList.contains('nf-on');if(!need)continue;const colF=Math.max(col,base);if(t.style.getPropertyValue('--nf-col')!==colF+'px'){t.style.setProperty('--nf-col',colF+'px');t.style.setProperty('--nf-in',iw+'px');t.classList.add('nf-on')}}};
+ let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fit()})};
+ new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});addEventListener('resize',go);document.addEventListener('input',e=>{if(e.target.closest?.('table.task-table td:first-child'))go()});
+ const st=document.createElement('style');st.textContent='html:not(.ph-lite) body table.task-table.nf-on:not(#_):not(#__):not(#___) :is(td,th):first-child{min-width:var(--nf-col)!important;width:var(--nf-col)!important;max-width:none!important}'
+  +'html:not(.ph-lite) body table.task-table.nf-on:not(#_):not(#__):not(#___) tbody td:first-child .task-student-cell{max-width:none!important}'
+  +'html:not(.ph-lite) body table.task-table.nf-on:not(#_):not(#__):not(#___) tbody td:first-child input{width:var(--nf-in)!important;min-width:var(--nf-in)!important;max-width:none!important;flex:0 0 auto!important}';
+ document.head.append(st);
+})();
+;
+
 /* ==== noten/quarter-weight.js ==== */
 /* 1.757: Gewichtung Q1 : Q2 für „SoMi · Halbjahr“ – Knopf „1:1“ links neben dem Notenspiegel (Quartalsnoten des 2. Quartals).
    Menü: 1:1 · 2:1 · 1:2 · Eigene … (Prozent oder Verhältnis). Gespeichert je Klasse und Halbjahr bei der Halbjahresnote (quarterWeights). */
