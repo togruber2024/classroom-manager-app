@@ -2256,7 +2256,7 @@ function classroomRosterSnapshot(){
 }
 function classroomApplyCentral(model){
  const signature=JSON.stringify([model.sourceClasses,model.classes.map(group=>[group.id,group.students,group.gradingSystem])]);
- classroomCanonical=model;classroomApplying=true;let changed=signature!==classroomRosterSignature;classroomRosterSignature=signature;
+ classroomCanonical=model;classroomApplying=true;/* 1.886: beim ersten Abgleich nach dem Start nur neu zeichnen, wenn sich wirklich etwas an den Daten ändert (vorher immer: ganze Notenseiten doppelt aufgebaut) */let changed=classroomRosterSignature!==null&&signature!==classroomRosterSignature;classroomRosterSignature=signature;
  try{
  for(const [subjectId,items] of Object.entries(classesBySubject))for(const item of items){
   const key=`${subjectId}::${item.id}`,group=classroomCentralGroup(key);if(!group)continue;
@@ -10068,7 +10068,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
    if(!ok)for(const el of wanted)hatch.before(el)}
   // Schalter auf Seiten mit Noten immer zeigen; ohne Schraffur-Werte ausgegraut (8.45).
   for(const label of document.querySelectorAll('[data-hatching-toggle]')){const scope=label.closest('[data-custom-panel]')||label.closest('section,.panel,.card')||label.parentElement?.parentElement;if(!scope)continue;
-   /* 1.756: ausgeblendete Seiten nicht prüfen – sobald sie gezeigt werden, läuft die Prüfung ohnehin erneut */if(!scope.getClientRects().length)continue;
+   /* 1.756: ausgeblendete Seiten nicht prüfen – sobald sie gezeigt werden, läuft die Prüfung ohnehin erneut */if(scope.closest('.hide,[hidden]'))continue;/* 1.886: ohne Layout-Abfrage (erzwang beim Start mehrfach eine Neuberechnung der ganzen Tabelle) */
    let any=!!scope.querySelector('.classroom-unstriped,.grade-four-fail,[class*=participation-between-]');
    /* 11.07: Die teure Stil-Abfrage je Zelle nur, wenn sich der Bereich geändert hat (vorher bei jeder Änderung irgendwo auf der Seite) */
    if(!any){const sig=scope.getElementsByTagName('*').length+':'+scope.textContent.length+':'+(scope.className||''),c=gradCache.get(scope);if(c&&c.sig===sig)any=c.any;else{for(const el of scope.querySelectorAll('td span,td input,td select,td button,.cell,.classroom-rating-choice')){if(getComputedStyle(el).backgroundImage.includes('gradient')){any=true;break}}gradCache.set(scope,{sig,any})}}
