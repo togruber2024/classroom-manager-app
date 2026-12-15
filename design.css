@@ -1197,3 +1197,18 @@ html body[data-module=noten] .homework-header-editor button.task-remove:not(#_):
 html body[data-module=noten] table.task-table.participation-task-table.has-task-add-column :is(th,td).task-space-column:not(#_):not(#__){width:16px!important;min-width:16px!important;max-width:16px!important}
 html body[data-module=noten] table.task-table.participation-task-table.has-task-add-column:not(#_){width:auto!important;min-width:0!important}
 html body[data-module=noten] .table-wrap:has(>table.task-table.participation-task-table.has-task-add-column):not(#_){width:fit-content!important;max-width:100%!important}
+/* 1.877: einheitliche Fenster – Gruppen ohne Rahmenkasten, Überschrift als kleine Zeile, Optionen als Kacheln (gewählt = blau) */
+html body dialog fieldset:not(.keep-legacy):not(.hide):not([hidden]):not(#_):not(#__){display:flex!important;flex-wrap:wrap;gap:8px;min-width:0;margin:18px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__)>legend{float:left;width:100%;margin:0 0 2px!important;padding:0!important;font-size:12px!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;color:#66758a!important}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__)>div:not([class*=dialog-actions]){display:contents}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>input:is([type=checkbox],[type=radio])){display:flex!important;align-items:center;gap:10px;flex:1 1 0;min-width:max-content;white-space:nowrap;box-sizing:border-box;margin:0!important;padding:10px 12px!important;border:1px solid #d5dce6!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;color:#24334b;font-weight:550;line-height:1.25;cursor:pointer;transition:border-color .12s,background .12s}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>input:is([type=checkbox],[type=radio])):hover{border-color:#a8bdd8!important}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>input:checked){border-color:#2f5f9b!important;background:#eef3fa!important}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>input:disabled){opacity:.5;cursor:default}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>input:is([type=checkbox],[type=radio])):has(small){flex:1 1 100%;white-space:normal}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(small) b{color:#24334b}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(small) small{color:#66758a}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) input:is([type=checkbox],[type=radio]){accent-color:#2f5f9b}
+/* Datei wählen: Knopf im App-Stil statt „Choose File“ */
+html body dialog input[type=file]:not(#_):not(#__){box-sizing:border-box;width:100%;height:auto!important;min-height:48px;line-height:30px;padding:8px;border:1px dashed #c9d6e8;border-radius:12px;background:#f8fafd;color:#66758a;font:inherit;font-size:14px}
+html body dialog input[type=file]::file-selector-button{margin-right:12px;padding:8px 14px;border:1px solid #a8bdd8;border-radius:10px;background:#fff;color:#2f5f9b;font:inherit;font-weight:600;cursor:pointer}
