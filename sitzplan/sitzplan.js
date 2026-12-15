@@ -3684,6 +3684,12 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  /* 1.756: höchstens alle 200 ms prüfen – beim Aufbau einer Seite kamen sonst Dutzende Durchläufe hintereinander */let lastRun=0;const run=()=>{queued=false;lastRun=performance.now();apply()};const observer=new MutationObserver(()=>{if(queued)return;queued=true;const wait=200-(performance.now()-lastRun);if(wait>0)setTimeout(()=>requestAnimationFrame(run),wait);else requestAnimationFrame(run)});
  window.addEventListener('storage',e=>{if(e.key===key){enabled=e.newValue!=='off';apply()}});window.addEventListener('storage',e=>{if(e.key===CKEY){colorsOff=e.newValue==='on';apply();window.classroomHatchSync?.()}});apply();
 })();
+/* 1.883: Dunkler Modus – die App wird per Filter invertiert; Notenfarben wurden dadurch trüb (3 oliv wie 2, 4 braun wie 3, 5/6 grell).
+   Notenfelder heben den Filter auf (hue-rotate + invert + contrast = Umkehrung von invert(.9) hue-rotate(180deg)) und bekommen gleich helle, klar getrennte Töne. */
+(()=>{let top=null;try{top=window.top!==window?window.top.document.documentElement:null}catch{}if(!top)return;
+ const st=document.createElement('style');st.textContent='@media screen{html.cm-dark-grades :is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *){filter:brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25)}}';document.head.append(st);
+ const own=document.documentElement,sync=()=>{const d=top.classList.contains('classroom-dark');if(own.classList.contains('cm-dark-grades')!==d)own.classList.toggle('cm-dark-grades',d)};sync();
+ /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}})();
 ;
 
 /* ==== sitzplan/student-finder.js ==== */
