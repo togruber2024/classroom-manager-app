@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 16.12.2026 · Version 1.890
+Stand: 16.12.2026 · Version 1.891
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2170,3 +2170,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.888: Würfel ohne Zurücklegen, Design-Feinschliff
 1.889: Stundenplan-Knöpfe quadratisch, Schülerübersicht schlank
 1.890: Notenbesprechung mit Namensliste
+1.891: Notenbesprechung mit Noten und Selbsteinschätzung, Semesterende 12/13

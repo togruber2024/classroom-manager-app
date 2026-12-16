@@ -8336,8 +8336,8 @@ function seatMapHtml(t,big){if(vtSeatOff())return big?'':'<div class="vt-card vt
  function periodFor(date,fallbackYearId){
   const years=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear');if(!years.length||!isDate(date))return null;
   let dates={},legacy={};try{dates=JSON.parse(localStorage.getItem('notenrechner-period-dates')||'{}')||{}}catch{}try{legacy=JSON.parse(localStorage.getItem('notenrechner-quarter-boundaries')||'{}')||{}}catch{}
-  const label=y=>String(y.label||'').trim(),start=y=>dates[label(y)]?.start;let year=null;
-  if(years.some(y=>isDate(start(y)))){const begun=years.filter(y=>isDate(start(y))&&start(y)<=date).sort((a,b)=>start(a)<start(b)?-1:1);year=begun.at(-1)||null}
+  const label=y=>String(y.label||'').trim(),start=y=>typeof classroomEffectiveStart==='function'?classroomEffectiveStart(y):dates[label(y)]?.start;let year=null;
+  if(years.some(y=>isDate(start(y)))){const begun=years.filter(y=>isDate(start(y))&&start(y)<=date).sort((a,b)=>start(a)<start(b)?-1:1);year=begun.at(-1)||(!isDate(start(years[0]))?years[0]:null)}
   else year=years.find(y=>y.id===fallbackYearId)||null;
   if(!year)return null;const second=dates[label(year)]?.second??legacy[label(year)];
   return {yearId:year.id,quarter:isDate(second)?(date>=second?1:0):null};
@@ -8582,6 +8582,14 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
  function inClass(key,fn){const [subject,classId]=String(key||'').split('::');if(!subjects[subject]||!(classesBySubject[subject]||[]).some(c=>c.id===classId))throw new Error('Fach nicht gefunden');saveCurrentSubject();const s0=currentSubject,c0=currentClassId,sw=s0!==subject||c0!==classId;let r;
   if(sw){currentSubject=subject;currentClassId=classId}try{r=fn(subject)}finally{if(sw){currentSubject=s0;currentClassId=c0}}
   if(r?.changed){try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}if(!sw){try{saveCurrentSubject();renderAll(true);setPage(activePage)}catch(e){console.warn(e)}}}return r}
+ function selfNames(half){const subject=currentSubject,item=(classesBySubject[subject]||[]).find(c=>c.id===currentClassId),groups=subjectExamGroups(subject),lc=n=>String(n||'').trim().toLowerCase();
+  const hys=groups.filter(g=>g.type==='halfYear'),hy=hys.find(g=>String(g.label||'').trim()===String(half||'').trim())||hys.at(-1)||{id:null},hid=hy.id??null,same=g=>(g.halfYearId??null)===hid;
+  const q=Number(item?.sharedQuarterSelection?.[hid])||0,perf=groups.find(g=>g.type==='performance'&&!g.digital&&!g.material&&same(g)&&g.pages?.[q]),oral=perf?taskPageData(subject,perf.pages[q]):null;
+  const sum=groups.find(g=>g.type==='quarterSummary'&&same(g)),R=sum?(customPageValues(subject,sum.pages[0])?.reviews||{}):{},ok=v=>v!==''&&v!=null&&v!=='x'&&Number.isFinite(Number(v)),out=new Set();
+  for(const st of oral?.students||[])if(ok(st.quarterReview?.self))out.add(lc(st.name));
+  const inOral=new Set((oral?.students||[]).map(st=>lc(st.name)));for(const [n,r] of Object.entries(R))if(!inOral.has(n)&&ok(r?.self))out.add(n);
+  const sem=groups.find(g=>g.type==='semester'&&same(g)),F=sem?(customPageValues(subject,sem.pages[0])?.finalGrades||{}):{},fin={};for(const [n,v] of Object.entries(F))if(ok(v))fin[n]=Number(v);
+  return {names:[...out],fin}}
  function review(half,name,field,value){const subject=currentSubject,item=(classesBySubject[subject]||[]).find(c=>c.id===currentClassId),groups=subjectExamGroups(subject),pts=classUsesGradePoints(subject),lc=n=>String(n||'').trim().toLowerCase(),nm=lc(name);
   const hys=groups.filter(g=>g.type==='halfYear'),hy=hys.find(g=>String(g.label||'').trim()===String(half||'').trim())||hys.at(-1)||{id:null},hid=hy.id??null,same=g=>(g.halfYearId??null)===hid;
   const q=Number(item?.sharedQuarterSelection?.[hid])||0,perf=groups.find(g=>g.type==='performance'&&!g.digital&&!g.material&&same(g)&&g.pages?.[q]),oral=perf?taskPageData(subject,perf.pages[q]):null,st=oral?.students?.find(x=>lc(x.name)===nm);
@@ -8731,6 +8739,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
    else if(msg.type==='classroom:archive-sheets'){const sheets=withArchive(msg.values||{},()=>window.classroomExcelExport.collect(true));reply(msg,{sheets:sheets.map(s=>({name:s.name,label:s.label,subjectLabel:s.subjectLabel,classKey:s.classKey,rows:s.rows}))})}
    else if(msg.type==='classroom:new-school-year'){reply(msg,newSchoolYear(msg.plan||{}))}
    else if(msg.type==='classroom:review-get'){reply(msg,{palette:palette(),items:(msg.keys||[]).map(k=>{try{return {key:k.key,...inClass(k.key,()=>review(k.half,msg.name))}}catch(e){return {key:k.key,error:e.message}}})})}
+   else if(msg.type==='classroom:review-selfs'){/* 1.891: wer hat sich im aktuellen Quartal selbst eingeschätzt (nur lesen) */const per=(msg.keys||[]).map(k=>{try{return {key:k.key,...inClass(k.key,()=>selfNames(k.half))}}catch{return null}}).filter(Boolean);const all=per.length?per.map(x=>x.names).reduce((a,b)=>a.filter(n=>b.includes(n))):[];const finals={};for(const x of per)finals[x.key]=x.fin;reply(msg,{names:all,finals})}
    else if(msg.type==='classroom:review-set'){const r=inClass(msg.key,()=>review(msg.half,msg.name,msg.field,msg.value));reply(msg,r)}
    else if(msg.type==='classroom:select-class'){
     if(msg.subject&&subjects[msg.subject]&&msg.subject!==currentSubject)setSubject(msg.subject);
@@ -9847,6 +9856,9 @@ function classroomPeriodSettings(){try{return JSON.parse(localStorage.getItem('n
 function classroomPeriodKey(year){return String(year?.label||'').trim()}
 function classroomPeriodDate(year,kind){const saved=classroomPeriodSettings()[classroomPeriodKey(year)]?.[kind];if(saved!==undefined)return saved;if(kind==='second'){try{return JSON.parse(localStorage.getItem('notenrechner-quarter-boundaries')||'{}')[classroomPeriodKey(year)]||''}catch{}}return ''}
 function classroomQuarterPeriodName(year,index){const years=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear');return `${(years.indexOf(year)===1?2:0)+index+1}. Quartal`}
+/* 1.891: Oberstufe 12/13 – das 1. bzw. 3. Semester endet mit den Weihnachtsferien; das 2. Halbjahr beginnt dort am ersten Tag danach (sonst die schulweiten Daten) */
+function classroomUpperGrade(label){const m=/^[A-Za-zÄÖÜäöü]{1,4}\s*\d?\s*[A-Za-z]{0,2}\s*(\d{2})$/.exec(String(label||'').trim());if(!m){const k=/^\s*(1[23])(?!\d)/.exec(String(label||''));return k?+k[1]:0}const d=new Date(),end=d.getMonth()>=7?d.getFullYear()+1:d.getFullYear(),jg=13-(2000+ +m[1]-end);return jg===12||jg===13?jg:0}
+function classroomEffectiveStart(year){const s=classroomPeriodDate(year,'start');try{const years=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear');if(years.indexOf(year)!==1)return s;const item=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId);if(!classroomUpperGrade(item?.label))return s;const d=new Date(),end=/^\d{4}/.test(s||'')?(+s.slice(5,7)>=8?+s.slice(0,4)+1:+s.slice(0,4)):(d.getMonth()>=7?d.getFullYear()+1:d.getFullYear());const to=(window.top.classroomChristmasEnd||window.classroomChristmasEnd)?.(end);if(!/^\d{4}-\d{2}-\d{2}$/.test(to||''))return s;const n=new Date(to+'T12:00:00');n.setDate(n.getDate()+1);const x=n.toLocaleDateString('sv-SE');return s&&s<x?s:x}catch{return s}}
 function classroomQuarterBoundary(year){return classroomPeriodDate(year,'second')}
 function classroomQuarterForDate(year,date,fallback=0){const boundary=classroomQuarterBoundary(year);return boundary&&/^\d{4}-\d{2}-\d{2}$/.test(date)?(date>=boundary?1:0):fallback}
 function classroomPeriodField(item,row){
@@ -13033,7 +13045,7 @@ return}
  const years=()=>subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear');
  const holder=()=>(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId);
  function wantedHalf(){const ys=years();if(!ys.length)return null;const chosen=ss.get(sk());if(chosen&&ys.some(y=>y.id===chosen))return chosen;
-  const t=today(),dated=ys.map(y=>({id:y.id,start:typeof classroomPeriodDate==='function'?classroomPeriodDate(y,'start'):''})).filter(y=>y.start&&y.start<=t).sort((a,b)=>a.start<b.start?1:-1);
+  const t=today(),dated=ys.map(y=>({id:y.id,start:typeof classroomEffectiveStart==='function'?classroomEffectiveStart(y):typeof classroomPeriodDate==='function'?classroomPeriodDate(y,'start'):''})).filter(y=>y.start&&y.start<=t).sort((a,b)=>a.start<b.start?1:-1);
   return dated[0]?.id||currentHalfYearId||ys[0].id}
  function dateQuarter(){const y=years().find(g=>g.id===currentHalfYearId),sel=Number(holder()?.sharedQuarterSelection?.[currentHalfYearId])||0;
   return typeof classroomQuarterForDate==='function'?classroomQuarterForDate(y,today(),sel):sel}
