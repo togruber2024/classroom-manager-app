@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 16.12.2026 · Version 1.900
+Stand: 16.12.2026 · Version 1.901
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2180,3 +2180,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.898: Kleinere Ecken bei schmalen Zeilen, Notiz-Symbol hinter dem Namen
 1.899: Dark Mode: Klassenarbeitsfelder und iPhone-Leiste
 1.900: Dark Mode: einheitliche Notenfarben, iPhone-Schülerübersicht passt
+1.901: Druck aufgeräumt, Klassenarbeit-Fenster ohne Tendenzen-Schalter, PDF-Knopf repariert

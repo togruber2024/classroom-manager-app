@@ -108,7 +108,7 @@ body[data-module=sitzplan] #roomGrid{display:flex;flex-direction:column;gap:10px
 .semester-table-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.semester-table-tools .notenspiegel-button{font-weight:400}
 /* Consistent light action labels; navigation retains its hierarchy. */
 body button:not([role=tab]):not(.subject-tab):not(.page-tab):not(.tab-btn):not([data-view]){font-weight:400!important}
-@media print{#notenspiegelDialog #notenspiegelBoundaryEditor{display:none!important}}
+@media print{#notenspiegelDialog #notenspiegelBoundaryEditor,#notenspiegelDialog .dialog-actions,#notenspiegelDialog button{display:none!important}#notenspiegelDialog{box-shadow:none!important;border:0!important}}
 body[data-module=sitzplan] .class-selector-box>label:has(input[aria-label="Unterrichtsdatum"]){display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}body[data-module=sitzplan] .class-selector-box input[aria-label="Unterrichtsdatum"]{display:block;box-sizing:border-box;width:190px;min-width:0;max-width:100%;min-height:40px;padding:7px 10px;text-align:left;-webkit-appearance:none;appearance:none}body[data-module=sitzplan] input[aria-label="Unterrichtsdatum"]::-webkit-date-and-time-value{text-align:left}
 /* Navigation: existing entries first, add actions together on the right. */
 #examPicker>.rename-row-button{order:0}#examPicker>nav{order:1}#examPicker>.add-subject-button{order:2}
