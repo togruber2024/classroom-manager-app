@@ -3924,6 +3924,41 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
 })();
 ;
 
+/* ==== noten/row-find.js ==== */
+/* 1.895: Versteckte Schnellsuche in den Notentabellen – einfach die Anfangsbuchstaben eines Namens tippen (z. B. „kr“),
+   die passende Zeile wird markiert und in die Mitte gerollt. Eingabetaste springt ins erste leere Feld der Zeile, Esc hebt die Markierung auf.
+   Wie „Tisch zuweisen: Namen eintippen“ im Sitzplan. Greift nur, wenn gerade kein Eingabefeld aktiv ist. */
+(()=>{
+ const st=document.createElement('style');st.textContent='body .panel .table-wrap>table>tbody>tr.cm-find>td:not(#_):not(#__){background-color:#fff1e2!important}body .panel .table-wrap>table>tbody>tr.cm-find>td:first-child:not(#_){box-shadow:inset 3px 0 0 #e8790c}'
+  +'.cm-find-chip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;padding:6px 14px;border-radius:999px;background:#24334b;color:#fff;font:600 15px/1.3 -apple-system,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(20,35,60,.25);pointer-events:none;transition:opacity .2s}.cm-find-chip.off{opacity:0}.cm-find-chip i{font-style:normal;font-weight:400;color:#c9d3df;margin-left:8px}';
+ document.head.append(st);
+ let buf='',tm=0,chip=null,cur=null;
+ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss').trim();
+ const rows=()=>{const t=[...document.querySelectorAll('.panel .table-wrap:not(.compact-table-wrap)>table')].find(x=>x.offsetParent&&x.tBodies[0]);return t?[...t.tBodies[0].rows].filter(r=>r.offsetParent):[]};
+ const nameOf=r=>{const c=r.cells[0];if(!c)return '';const i=c.querySelector('input[type=text]');return i?i.value:c.textContent};
+ const keys=n=>{const s=norm(n),[a,b]=s.split(',').map(x=>(x||'').trim());return b?[a,b,b+' '+a,a+' '+b]:[s,...s.split(/\s+/).slice(1)]};
+ const clear=()=>{cur?.classList.remove('cm-find');cur=null};
+ const show=(t,hit)=>{if(!chip){chip=document.createElement('div');chip.className='cm-find-chip';document.body.append(chip)}chip.innerHTML='';chip.append(t);const i=document.createElement('i');i.textContent=hit?'↵ eintragen':'kein Treffer';chip.append(i);chip.classList.remove('off');clearTimeout(chip._t);chip._t=setTimeout(()=>chip.classList.add('off'),1600)};
+ document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+  const a=document.activeElement;if(a&&a.matches('input,textarea,select,[contenteditable],[contenteditable] *'))return;
+  if(document.querySelector('dialog[open]'))return;
+  if(e.key==='Escape'&&cur){clear();buf='';chip?.classList.add('off');return}
+  if(e.key==='Enter'&&cur){e.preventDefault();const ins=[...cur.querySelectorAll('input:not([type=checkbox]):not([readonly]),select')].filter(x=>x.offsetParent&&x!==cur.cells[0].querySelector('input'));const t=ins.find(x=>x.value==='')||ins[0];if(t){t.focus();t.select?.()}return}
+  if(e.key==='Backspace'&&buf){buf=buf.slice(0,-1);e.preventDefault()}
+  else if(/^[\p{L} \-]$/u.test(e.key)){if(e.key===' '&&!buf)return;buf+=e.key}
+  else return;
+  clearTimeout(tm);tm=setTimeout(()=>{buf=''},1500);
+  const q=norm(buf);if(!q){clear();return}
+  const hit=rows().find(r=>keys(nameOf(r)).some(k=>k.startsWith(q)));
+  clear();if(hit){cur=hit;hit.classList.add('cm-find');hit.scrollIntoView({block:'center',behavior:'smooth'})}
+  show(buf,!!hit);
+ });
+ document.addEventListener('pointerdown',e=>{if(cur&&!cur.contains(e.target))clear()},true);
+ document.addEventListener('focusin',e=>{if(cur&&!cur.contains(e.target))clear()});
+})();
+;
+
 /* ==== noten/quarter-labels.js ==== */
 /* 10.07: Kompaktansicht und Quartalsübersicht – einheitliche Spaltenköpfe „Q1 · …“ / „Q2 · …“ für alles, was zu einem Quartal gehört
    (Mündlich, Tests, Hausaufgaben, Quartalsnote …). Halbjahresspalten (Klassenarbeit, SoMi · Halbjahr, Halbjahr ∑) bleiben ohne Vorsatz.
@@ -9212,7 +9247,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
    if(one&&(!name.trim()||/^Aufgabe\s*1?$/i.test(name.trim()))){const bp=ed.querySelector('select[data-task-edit="basisPage"]')?.value||t0?.basisPage||'',raw=!!bp||!!panel.querySelector('input.task-raw-score');let base=null;try{base=bp?taskBasisConfig(currentSubject,bp)?.base:null}catch{}label=raw?(base==='text'?'Fehler':'Rohpunkte'):'Note';th.dataset.oneTask='1'}else delete th.dataset.oneTask;
    th.replaceChildren(document.createTextNode(label),document.createElement('br'));if(!one){const w=document.createElement('span');w.className='exam-th-weight';w.textContent=cmFmtW(weight)+(/ratio/.test(String(TD?.weightMode))?'×':' %');th.append(w)}th.title=label}}
   const add=table.querySelector('[data-task-action="add-task"]');if(add){add.classList.add('exam-task-add');add.textContent='＋ Aufgabe';list.append(add);/* 9.46: quadratisch – Breite = Höhe der Aufgabenkarten */requestAnimationFrame(()=>{if(!add.classList.contains('exam-task-add')||!add.closest('.exam-task-card-list'))return;const h=add.offsetHeight;if(h)add.style.setProperty('width',h+'px','important')})}
-  /* 10.66: bei nur einer Aufgabe steht „＋ Aufgabe“ als quadratischer Knopf im Tabellenkopf (wie „＋ Klassenarbeit“, „＋ Test“) */if(editors.length===1&&add){add.classList.remove('exam-task-add');add.classList.add('exam-task-add-sq');add.innerHTML='<b aria-hidden="true">＋</b><span>Aufgabe</span>';add.title='Aufgabe hinzufügen';add.setAttribute('aria-label','Aufgabe hinzufügen');const th=table.querySelector('thead th.task-add-column');if(th&&!th.contains(add))th.append(add);table.classList.add('exam-add-in-head');if(th){const nb=th.previousElementSibling;requestAnimationFrame(()=>{const bg=nb&&getComputedStyle(nb).backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)')th.style.setProperty('background-color',bg,'important')})}}else table.classList.remove('exam-add-in-head');
+  /* 10.66: bei nur einer Aufgabe steht „＋ Aufgabe“ als quadratischer Knopf im Tabellenkopf (wie „＋ Klassenarbeit“, „＋ Test“) */if(editors.length===1&&add){add.classList.remove('exam-task-add');add.classList.add('exam-task-add-sq');/* 1.895: schlanker runder ＋-Knopf (30×30, Linien-Symbol) statt großer Kachel */add.innerHTML='<span class="ea-c"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ea-l">Aufgabe</span>';add.title='Aufgabe hinzufügen';add.setAttribute('aria-label','Aufgabe hinzufügen');const th=table.querySelector('thead th.task-add-column');if(th&&!th.contains(add))th.append(add);table.classList.add('exam-add-in-head');if(th){const nb=th.previousElementSibling;requestAnimationFrame(()=>{const bg=nb&&getComputedStyle(nb).backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)')th.style.setProperty('background-color',bg,'important')})}}else table.classList.remove('exam-add-in-head');
   if(table.tBodies[0]?.rows.length>=12)ngGrid(table,'ng-grid-students');const single=editors.length===1;combined.querySelectorAll('.ng-basis-row').forEach(x=>x.remove());
   panel.querySelectorAll('.exam-task-add-bar').forEach(x=>x.remove());
   if(single){wrap.classList.add('exam-task-cards-single');const imp=[...panel.querySelectorAll('button')].find(b=>/^Import/.test(b.textContent.trim())&&!b.closest('.exam-task-cards'));/* 10.66: nicht mehr in die Leiste – siehe Tabellenkopf */}
@@ -9371,6 +9406,9 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  window.addEventListener('storage',e=>{if(e.key==='classroom-manager-hatching-v1')window.classroomHatchSync()});window.addEventListener('storage',e=>{if(e.key===K)window.classroomHatchSync()});window.classroomHatchSync()})();
 /* 7.63: Kopfzeile Klassenarbeit/Klausur/Test bei mittlerer Breite (z. B. iPad quer): Übersichts-Knopf wieder exakt mittig */
 (()=>{const st=document.createElement('style');st.textContent='@media (min-width:901px) and (max-width:1180px){body .section-title.exam-head.exam-head:not(#_):not(#__),body .section-title.test-detail-head.test-detail-head:not(#_):not(#__){grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr)!important}body .section-title.exam-head>.exam-head-actions,body .test-detail-head>.oral-display-actions:not(#_):not(#__){justify-self:end}}';document.head.append(st)})();
+
+/* 1.895: ＋ Aufgabe im Tabellenkopf als kleiner runder Knopf, die Spalte schmal */
+(()=>{const st=document.createElement('style');st.textContent='html body .exam-task-add-sq:not(#_):not(#__){width:58px!important;height:auto!important;min-width:58px;padding:2px 0!important;border:0!important;border-radius:8px!important;background:transparent!important;gap:4px;display:inline-flex!important;flex-direction:column;align-items:center}html body .exam-task-add-sq .ea-c{box-sizing:border-box;width:30px;height:30px;border:1px solid #cbd6e5;border-radius:50%;background:#fff;display:grid;place-items:center}html body .exam-task-add-sq .ea-l{font-size:11.5px;font-weight:500;line-height:1;color:#2f5f9b;white-space:nowrap}html body .exam-task-add-sq:not(#_):not(#__):hover .ea-c{background:#f3f6fb;border-color:#8fa6c6}body .exam-combined-page table.exam-add-in-head th.task-add-column:not(#_):not(#__),body table.exam-add-in-head td.task-add-column:not(#_):not(#__){width:68px!important;min-width:68px!important;max-width:68px!important;padding:4px!important}';document.head.append(st)})();
 ;
 
 /* ==== noten/exam-terminology.js ==== */
@@ -10865,6 +10903,16 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  }
  if(typeof classroomOnDomChange==='function')classroomOnDomChange(layout);layout();
 })();
+/* 1.895: „＋ Datum“ / „＋ Test“ im Tabellenkopf als runder ＋-Knopf (30×30, Linien-Symbol) mit kleiner Beschriftung – wie „＋ Aufgabe“ bei der Klassenarbeit, Spalte schmal */
+(()=>{const P="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f5f9b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E\")";
+ const B=':is(.mm-add-big,.tests-ov-reduced) thead th.task-add-column .task-add-button:not(#_):not(#__)';
+ const st=document.createElement('style');st.textContent='body '+B+'{box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:58px!important;min-width:58px!important;max-width:58px!important;height:auto!important;min-height:0!important;margin:0 auto;padding:2px 0!important;border:0!important;border-radius:8px!important;background:transparent!important;font-size:0!important;line-height:1;cursor:pointer}'
+  +'body '+B+'::before{content:"";box-sizing:border-box;width:30px;height:30px;border:1px solid #cbd6e5;border-radius:50%;background:#fff '+P+' center/16px no-repeat}'
+  +'body '+B+'::after{font-size:11.5px;font-weight:500;color:#2f5f9b;white-space:nowrap}'
+  +'body .mm-add-big thead th.task-add-column .task-add-button:not(#_):not(#__)::after{content:"Datum"}body .tests-ov-reduced thead th.task-add-column .task-add-button:not(#_):not(#__)::after{content:"Test"}'
+  +'body '+B+':hover::before{background-color:#f3f6fb;border-color:#8fa6c6}'
+  +'body :is(.mm-add-big,.tests-ov-reduced) table :is(th,td).task-add-column:not(#_):not(#__){width:68px!important;min-width:68px!important;max-width:68px!important;padding:6px 4px!important}';
+ document.head.append(st)})();
 ;
 
 /* ==== noten/language-deduct.js ==== */
