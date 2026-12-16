@@ -10146,7 +10146,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
 /* 1.883: Dunkler Modus – die App wird per Filter invertiert; Notenfarben wurden dadurch trüb (3 oliv wie 2, 4 braun wie 3, 5/6 grell).
    Notenfelder heben den Filter auf (hue-rotate + invert + contrast = Umkehrung von invert(.9) hue-rotate(180deg)) und bekommen gleich helle, klar getrennte Töne. */
 (()=>{let top=null;try{top=window.top!==window?window.top.document.documentElement:null}catch{}if(!top)return;
- const st=document.createElement('style');st.textContent='@media screen{html.cm-dark-grades :is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *){filter:brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25)}}';document.head.append(st);
+ const st=document.createElement('style');st.textContent='@media screen{html.cm-dark-grades :is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score){filter:brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25)}}';document.head.append(st);
  const own=document.documentElement,sync=()=>{const d=top.classList.contains('classroom-dark');if(own.classList.contains('cm-dark-grades')!==d)own.classList.toggle('cm-dark-grades',d)};sync();
  /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}})();
 ;
