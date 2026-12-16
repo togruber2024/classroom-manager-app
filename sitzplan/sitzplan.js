@@ -1,3 +1,68 @@
+/* ==== sheet-style.js ==== */
+/* 1.902: Neues Fenster-Design (iPad-Blatt-Stil) für alle Fenster.
+   Grauer Grund, weiße abgerundete Gruppen, kleine graue Überschriften.
+   Fenster mit genau „Abbrechen“ + Hauptknopf: Kopfzeile „Abbrechen · Titel · Aktion“, die Fußleiste entfällt. */
+(()=>{if(window.__cmSheet)return;window.__cmSheet=1;
+ const SKIP='.student-overview,.so-dlg,.nsv-sheet,.tt-dialog,.cr-dialog,.vt-guide,.dice-sheet,[data-no-sheet]';
+ const FOOT='.dialog-actions,.ui-dialog-actions,.hb-actions,.exs-actions';
+ const isCancel=b=>/^(Abbrechen|Schließen|Nein|Zurück|Später|Nicht jetzt)$/i.test(b.textContent.trim())||b.hasAttribute('data-c')||b.value==='cancel';
+ const isPrimary=b=>/(^|\s)(primary|hb-pri|ui-pri|pri|danger)(\s|$)/.test(b.className)||b.type==='submit'&&!isCancel(b);
+ const short=t=>{t=t.trim().replace(/\s+/g,' ');if(t.length<=13)return t;const w=t.split(' '),l=w[w.length-1];return w.length>1&&/en$/.test(l)&&l.length>3?l[0].toUpperCase()+l.slice(1):t};
+ const vis=b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden';
+ function setup(d){if(d.__sh||d.matches(SKIP))return;const foot=[...d.querySelectorAll(FOOT)].filter(vis).pop();d.classList.add('cm-sheet');d.__sh=1;
+  const h=d.querySelector('h2,h3');if(!foot||!h)return;
+  const btns=[...foot.querySelectorAll('button,a.button,input[type=submit]')].filter(vis);if(!btns.length||btns.length>2)return;
+  const pri=btns.find(isPrimary)||(btns.length===1&&!isCancel(btns[0])?btns[0]:null),can=btns.find(b=>b!==pri&&isCancel(b));
+  if(btns.length===2&&!(pri&&can))return;
+  const bar=document.createElement('div');bar.className='cm-sh-bar';
+  const mk=(src,cls)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=cls==='cm-sh-ok'?short(src.textContent):src.textContent.trim();b.onclick=e=>{e.preventDefault();src.click()};
+   const sync=()=>{b.disabled=src.disabled;b.hidden=src.hidden||src.style.display==='none';if(cls==='cm-sh-ok')b.textContent=short(src.textContent);b.classList.toggle('cm-sh-danger',/danger|delete|red/.test(src.className))};sync();new MutationObserver(sync).observe(src,{attributes:true,childList:true,characterData:true,subtree:true});return b};
+  const isX=x=>{const l=(x.getAttribute('aria-label')||x.title||'')+' '+x.className;return /(^|\s)(Schließen|close)|-x(\s|$)|exs-x|hb-x|ui-x|dialog-close/i.test(l)&&x.textContent.trim().length<=1};
+  const xb=[...d.querySelectorAll('button')].find(x=>isX(x)&&vis(x));const left=can?mk(can,'cm-sh-cancel'):xb?mk(xb,'cm-sh-cancel'):null;if(left&&!can)left.textContent='Abbrechen';
+  bar.append(left||Object.assign(document.createElement('span'),{className:'cm-sh-sp'}));
+  const t=document.createElement('div');t.className='cm-sh-title';bar.append(t);
+  bar.append(pri?mk(pri,'cm-sh-ok'):Object.assign(document.createElement('span'),{className:'cm-sh-sp'}));
+  /* Titel: h2 wandert in die Leiste; eine Kicker-Zeile darüber (z. B. „LEISTUNGSSTAND“) bleibt als Untertitel */
+    h.parentNode.insertBefore(bar,h.parentNode.firstChild);t.append(h);
+  foot.classList.add('cm-sh-hidden');d.classList.add('cm-sh-has-bar');
+  for(const x of d.querySelectorAll('button'))if(!bar.contains(x)&&isX(x)&&left)x.classList.add('cm-sh-hidden');
+  requestAnimationFrame(()=>fit(d,bar))}
+ function fit(d,bar){const dr=d.getBoundingClientRect(),br=bar.getBoundingClientRect(),cs=getComputedStyle(d);if(!dr.width)return;
+  const l=br.left-dr.left-parseFloat(cs.borderLeftWidth),r=dr.right-br.right-parseFloat(cs.borderRightWidth),t=br.top-dr.top-parseFloat(cs.borderTopWidth);
+  bar.style.marginLeft=-l+'px';bar.style.marginRight=-r+'px';bar.style.marginTop=-t+'px';bar.style.paddingLeft=bar.style.paddingRight=Math.max(14,Math.min(l,r))+'px'}
+ const scan=()=>{for(const d of document.querySelectorAll('dialog[open]'))setup(d)};
+ new MutationObserver(scan).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});scan();
+ const B='#2f5f9b',S='dialog.cm-sheet:not(#_):not(#__):not(#___)';
+ const css=`
+${S}{background:#f2f3f7!important;border:0!important;border-radius:18px!important;box-shadow:0 24px 64px rgba(15,25,40,.32)!important}
+${S} form,${S} .ui-dialog-body{background:transparent!important}
+.cm-sh-bar{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:14px;min-height:54px;margin-bottom:14px;background:rgba(255,255,255,.92);border-bottom:1px solid #dfe3ea;border-radius:18px 18px 0 0;position:relative;z-index:3}
+.cm-sh-title{text-align:center;min-width:0}.cm-sh-title>h2:not(#_):not(#__):not(#___),.cm-sh-title>h3:not(#_):not(#__):not(#___){max-width:none!important;width:auto!important;margin:0!important;padding:0!important;font-size:15px!important;line-height:1.25!important;font-weight:650!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-sh-cancel{justify-self:start;border:0!important;background:none!important;color:${B}!important;font:inherit!important;font-size:15px!important;padding:6px 2px!important;min-height:0!important;box-shadow:none!important;cursor:pointer;width:auto!important}
+.cm-sh-ok{justify-self:end;border:0!important;background:${B}!important;color:#fff!important;font:inherit!important;font-size:14px!important;font-weight:600!important;padding:7px 14px!important;border-radius:9px!important;min-height:0!important;width:auto!important;box-shadow:none!important;cursor:pointer;white-space:nowrap}
+.cm-sh-ok.cm-sh-danger{background:#c43d3d!important}.cm-sh-ok:disabled{opacity:.45;cursor:default}.cm-sh-cancel:hover{text-decoration:underline}.cm-sh-ok:hover:not(:disabled){filter:brightness(1.08)}
+.cm-sh-hidden:not(#_):not(#__):not(#___):not(#____){display:none!important}
+${S} :is(h2,h3)+p,${S} .cm-sh-bar+p{color:#6b7686!important}
+${S} label[for],${S} legend{display:block;font-size:12px!important;font-weight:500!important;letter-spacing:.04em;text-transform:uppercase;color:#6b7686!important;margin:14px 12px 6px!important;padding:0!important}
+${S} :is(input:not([type]),input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],input[type=password],input[type=search],select,textarea):not(.cm-keep){background-color:#fff!important;border:1px solid #fff!important;border-radius:11px!important;min-height:44px;box-shadow:none!important;padding-left:14px!important}
+${S} textarea:not(.cm-keep){padding-top:11px!important}
+${S} :is(input,select,textarea):focus-visible{border-color:${B}!important;outline:0!important;box-shadow:0 0 0 3px #2f5f9b22!important}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox])):not(.hide){display:block!important;border:0!important;padding:0!important;margin:0!important;background:none!important}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label{display:flex!important;align-items:center;gap:12px;margin:0!important;min-height:46px;padding:0 14px!important;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;position:relative;width:auto!important;font-weight:400!important}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label+label::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:1px solid #e6e9ef}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:first-of-type{border-radius:12px 12px 0 0!important}${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:last-of-type{border-radius:0 0 12px 12px!important}${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:only-of-type{border-radius:12px!important}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label>input[type=checkbox],${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label>input[type=radio]{order:9;margin:0 0 0 auto!important;appearance:none;-webkit-appearance:none;width:22px;height:22px;border:0!important;background:none!important;box-shadow:none!important;flex:none}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:not(:only-of-type)>input::before,${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:not(:only-of-type)>input::after{display:none!important;content:none!important}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label>input:checked{background:no-repeat center/20px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f5f9b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:only-of-type>input[type=checkbox]{width:44px;height:26px;border-radius:13px;background:#d6dbe3!important;position:relative;transition:background .15s}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:only-of-type>input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:only-of-type>input[type=checkbox]:checked{background:${B}!important}${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:only-of-type>input[type=checkbox]:checked::after{left:20px}
+${S} fieldset:is(.new-subject-options,:has(>label>input[type=radio]),:has(>label>input[type=checkbox]))>label:has(input:disabled){opacity:.5}
+${S} :is(.dialog-actions,.ui-dialog-actions,.hb-actions):not(.cm-sh-hidden){background:transparent!important;border-top:0!important}
+`;const st=document.createElement('style');st.id='cm-sheet-css';st.textContent=css;(document.head||document.documentElement).append(st);
+})();
+;
+
 /* ==== device.js ==== */
 /* 9.10: Gemeinsame Geräteerkennung für alle Bereiche (statt verstreuter Einzelprüfungen).
    touch(): Gerät mit Touch (iPhone, iPad, Android) – Mac und PC mit Maus: false.
