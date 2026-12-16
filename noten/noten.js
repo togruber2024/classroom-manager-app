@@ -1576,7 +1576,7 @@ if(window.parent!==window)parent.postMessage({type:'classroom:rosters',snapshot:
       if(!rawMode)for(const student of data.students)for(const values of [student.grades,student.tendencyGrades])if(values)for(const task of data.tasks){const value=values[task.id],number=Number(value);if(value===''||value===null||value===undefined||!Number.isFinite(number))continue;const tenth=Math.round(number*10);if(Math.abs(number-tenth/10)<1e-9&&[3,7].includes(tenth%10))values[task.id]=Math.round(number*3)/3}
     }
     if(tests){let renamed=false;data.tasks.forEach((task,index)=>{if(!task.name||/^Aufgabe\s+\d+$/.test(task.name)){task.name=`Test ${index+1}`;renamed=true}});if(renamed)saveCurrentSubject()}
-    if(rawMode)for(const [index,task] of data.tasks.entries()){if(!task.basisPageEdited||!basisPages.some(page=>page.key===task.basisPage))task.basisPage=basisPages[Math.min(index,basisPages.length-1)].key;const basis=taskBasisConfig(subject,task.basisPage);if(!task.maximumEdited||!Number.isFinite(Number(task.maximum))||Number(task.maximum)<=0)task.maximum=basis.total;for(const student of data.students){const raw=student.rawScores[task.id];if(raw!==''&&raw!==undefined&&raw!==null)student.grades[task.id]=taskRawValue(subject,task,raw,data.calculationTendencies??data.tendencies)}}
+    if(rawMode)for(const [index,task] of data.tasks.entries()){if(task.basisPage!=='__direct'&&(!task.basisPageEdited||!basisPages.some(page=>page.key===task.basisPage)))task.basisPage=basisPages[Math.min(index,basisPages.length-1)].key;const basis=taskBasisConfig(subject,task.basisPage);if(!task.maximumEdited||!Number.isFinite(Number(task.maximum))||Number(task.maximum)<=0)task.maximum=basis.total;for(const student of data.students){const raw=student.rawScores[task.id];if(raw!==''&&raw!==undefined&&raw!==null)student.grades[task.id]=taskRawValue(subject,task,raw,data.calculationTendencies??data.tendencies)}}
     const actions=section.querySelector('.task-actions');section.querySelectorAll('.task-tendency-toggle,.task-participation-display').forEach(el=>el.remove());/* 10.66: nur, wenn mindestens eine Aufgabe direkt benotet wird – bei Fehler-/Punkteskala gelten die Tendenzen der Notengrenzen */if(actions&&system==='grades'&&(data.tasks||[]).some(t=>!t.basisPage))actions.insertAdjacentHTML('afterbegin',`<label class="toggle task-tendency-toggle"><input type="checkbox" data-task-option="tendencies" ${data.tendencies?'checked':''}><span class="task-tendency-label">Tendenzen</span></label>`);if(actions&&system==='participation'&&!data.oralSymbolsOnly)actions.insertAdjacentHTML('afterbegin',`<label class="toggle task-participation-display"><input type="checkbox" data-task-option="participation-numeric" ${data.numericParticipation?'checked':''}><span>${data.numericParticipation?(classUsesGradePoints()?'Notenpunkte':'Noten'):'Zeichen'}</span></label>`);
     if(commitParticipationDates(subject,pageKey))saveCurrentSubject();
     const config=section.querySelector('.task-config'),head=section.querySelector('.task-table thead'),body=section.querySelector('.task-table tbody'),foot=section.querySelector('.task-table tfoot');
@@ -13481,5 +13481,59 @@ return}
  window.classroomSkipSameWriteReset=()=>last.clear();
  /* Lesende Auswertungen (Heute, fehlende Klassenarbeiten, Excel-Sammlung) sichern vorher den aktuellen Stand – innerhalb eines Durchlaufs genügt das einmal */
  let once=false;window.classroomSaveOnce=()=>{if(once)return;once=true;queueMicrotask(()=>{once=false});try{saveCurrentSubject()}catch(e){console.error(e)}};
+})();
+;
+
+/* ==== noten/task-add.js ==== */
+/* 1.904: „＋ Aufgabe“ in Klassenarbeiten/Klausuren fragt nach der Bewertungsart (Rohpunkte oder Fehler).
+   Fehlt die passende Skala, wird sie angelegt (wie beim Erstellen). Jede Aufgabenkarte zeigt die Auswahl immer,
+   damit die Bewertungsart auch nachträglich geändert werden kann. Bei „Direkt“ (ohne Skalen) wird die Aufgabe ohne Rückfrage ergänzt. */
+(()=>{
+ const DIRECT='__direct';const isRes=k=>/^tasks(-\d+)?$/.test(k),isPts=k=>/^points-/.test(k),isTxt=k=>/^text-/.test(k);
+ const groupOf=pageKey=>{try{return subjectExamGroups(currentSubject).find(g=>(!g.type||g.type==='exam')&&(g.pages||[]).includes(pageKey))||null}catch{return null}};
+ const scaleOf=(g,base)=>g.pages.find(base==='text'?isTxt:isPts)||null;
+ function persist(){const source=subjectPageSource(currentSubject);const record=customSubjects.find(i=>i.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};if(!currentClassId)record.examGroups=source.examGroups}
+  if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}
+  persistExamGroups(currentSubject);if(!subjects[currentSubject].custom)try{localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}}
+ function ensureScale(g,base){const have=scaleOf(g,base);if(have)return {key:have,added:false};const source=subjectPageSource(currentSubject);
+  const system=classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'?'gradePoints':'grades';
+  const existing=new Set(customPagesFor(currentSubject).map(p=>p.key)),baseKey=base+'-'+system;let key=baseKey,n=2;while(existing.has(key))key=baseKey+'-'+n++;
+  source.pages.push(key);source.pageNames[key]=base==='text'?'Fehlerskala':'Rohpunkteskala';const page=customPageForKey(key);percentageDefaults['custom-'+currentSubject+'-'+key+'-pass']=page.defaultPass;
+  const res=g.pages.find(isRes);g.pages.splice(Math.max(0,g.pages.indexOf(res)),0,key);persist();return {key,added:true}}
+ function refresh(pageKey,added){saveCurrentSubject();if(added){buildCustomSubjectPanels(currentSubject);buildCustomSettingRows();fillCustomDefaultInputs();setPage(pageKey)}else renderTasksPage(currentSubject,pageKey)}
+ function assign(pageKey,taskId,base){const g=groupOf(pageKey);if(!g)return;const {key,added}=base==='direct'?{key:DIRECT,added:false}:ensureScale(g,base);const data=taskPageData(currentSubject,pageKey);const t=data.tasks.find(x=>x.id===taskId);if(!t)return;t.basisPage=key;t.basisPageEdited=true;delete t.maximumEdited;delete t.maximum;refresh(pageKey,added)}
+ function ask(pageKey,n){return new Promise(done=>{const g=groupOf(pageKey);const cur=(()=>{const d=taskPageData(currentSubject,pageKey),last=d.tasks[d.tasks.length-1];return last?.basisPage===DIRECT?'direct':last?.basisPage&&isTxt(last.basisPage)?'text':'points'})(),gp=upper();
+  const d=document.createElement('dialog');d.className='add-page-dialog ta-dlg';
+  d.innerHTML='<form method="dialog"><h2>Aufgabe hinzufügen</h2><p>Wie wird die neue Aufgabe bewertet?</p><label for="taName">Name</label><input id="taName" type="text" maxlength="40" autocomplete="off" value="Aufgabe '+n+'">'
+   +'<fieldset class="new-subject-options"><legend>Bewertung</legend><label><input type="radio" name="taBase" value="points"'+(cur==='points'?' checked':'')+'> <span>Rohpunkte<small class="ta-s">Note über die Notengrenzen der Rohpunkte'+(scaleOf(g,'points')?'':' – wird angelegt')+'</small></span></label><label><input type="radio" name="taBase" value="text"'+(cur==='text'?' checked':'')+'> <span>Fehler<small class="ta-s">Fehler zählen, z. B. Übersetzung'+(scaleOf(g,'text')?'':' – Fehlerskala wird angelegt')+'</small></span></label><label><input type="radio" name="taBase" value="direct"'+(cur==='direct'?' checked':'')+'> <span>Direkt<small class="ta-s">'+(gp?'Notenpunkte direkt eintragen (0–15)':'Note direkt eintragen, z. B. 2+ oder 3−')+'</small></span></label></fieldset>'
+   +'<div class="dialog-actions"><button type="button" data-c>Abbrechen</button><button type="button" class="primary" data-ok>Hinzufügen</button></div></form>';
+  document.body.append(d);let res=null;d.addEventListener('close',()=>{d.remove();done(res)});d.showModal();const nm=d.querySelector('#taName');nm.select();
+  d.querySelector('[data-c]').onclick=()=>d.close();
+  const ok=()=>{res={name:nm.value.trim()||('Aufgabe '+n),base:d.querySelector('[name=taBase]:checked')?.value||'points'};d.close()};d.querySelector('[data-ok]').onclick=ok;nm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ok()}})})}
+ /* „Direkt“ je Aufgabe: Skala __direct – der eingetragene Wert ist die Note (Sek. I mit Tendenz) bzw. die Notenpunkte (Sek. II) */
+ const upper=()=>{try{return classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'}catch{return false}};
+ const prevCfg=window.taskBasisConfig;if(typeof prevCfg==='function')window.taskBasisConfig=taskBasisConfig=function(subject,key){if(key!==DIRECT)return prevCfg.apply(this,arguments);const gp=upper();return {base:'direct',system:gp?'gradePoints':'grades',total:gp?15:6,pass:.5,tendencies:!gp,allowHalf:false,manualPercentages:{}}};
+ const parseGrade=raw=>{const s=String(raw??'').trim().replace(/,/g,'.').replace(/[–−]/g,'-');if(s==='')return null;if(upper()){const n=Number(s);return Number.isFinite(n)&&n>=0&&n<=15?Math.round(n):null}
+  const m=s.match(/^([1-6])\s*([+-]?)$/);if(m){const v=Number(m[1])+(m[2]==='+'?-1/3:m[2]==='-'?1/3:0);return v<0.6||v>6?null:v}const n=Number(s);return Number.isFinite(n)&&n>=1&&n<=6?n:null};
+ const prevRaw=window.taskRawValue;if(typeof prevRaw==='function')window.taskRawValue=taskRawValue=function(subject,task,raw){if(task?.basisPage===DIRECT)return parseGrade(raw);return prevRaw.apply(this,arguments)};
+ const orig=window.addTask;if(typeof orig!=='function')return;
+ window.addTask=addTask=async function(subject,pageKey){const g=subject===currentSubject?groupOf(pageKey):null;
+  if(!g||!isRes(pageKey)||!g.pages.some(k=>isPts(k)||isTxt(k)))return orig.apply(this,arguments);
+  const n=taskPageData(subject,pageKey).tasks.length+1,r=await ask(pageKey,n);if(!r)return;
+  orig.call(this,subject,pageKey);const data=taskPageData(subject,pageKey),t=data.tasks[data.tasks.length-1];if(!t)return;t.name=r.name;assign(pageKey,t.id,r.base)};
+ /* Auswahl auf jeder Karte immer sichtbar: Rohpunkte · Fehler (fehlende Skala wird beim Wählen angelegt) */
+ function enhance(){for(const sel of document.querySelectorAll('select.task-basis-select[data-task-id]')){const panel=sel.closest('[data-custom-panel]');const pageKey=panel?.dataset.customPanel;const g=pageKey&&groupOf(pageKey);if(!g)continue;
+   if(sel.hidden)sel.hidden=false;const tid=sel.dataset.taskId,tk=taskPageData(currentSubject,pageKey).tasks.find(x=>x.id===tid);
+   if(!sel.querySelector('option[value="'+DIRECT+'"]')){const o=document.createElement('option');o.value=DIRECT;o.textContent='Direkt';sel.append(o)}if(tk?.basisPage===DIRECT&&sel.value!==DIRECT)sel.value=DIRECT;
+   for(const inp of panel.querySelectorAll('[data-student-raw][data-task-id="'+CSS.escape(tid)+'"]'))if(tk?.basisPage===DIRECT){const ph=upper()?'Punkte':'Note';if(inp.placeholder!==ph){inp.placeholder=ph;inp.removeAttribute('step');inp.setAttribute('inputmode','text')}}
+   for(const o of sel.options)if(!o.value.startsWith('__'))o.textContent=isTxt(o.value)?'Fehler':isPts(o.value)?'Rohpunkte':o.textContent;
+   for(const base of ['points','text'])if(!scaleOf(g,base)&&!sel.querySelector('option[value="__'+base+'"]')){const o=document.createElement('option');o.value='__'+base;o.textContent=base==='text'?'Fehler':'Rohpunkte';sel.append(o)}
+   if(!sel.__ta){sel.__ta=1;sel.addEventListener('change',async e=>{const v=sel.value,id=sel.dataset.taskId;const base=v===DIRECT?'direct':v.startsWith('__')?v.slice(2):isTxt(v)?'text':'points';
+     e.stopImmediatePropagation();const data=taskPageData(currentSubject,pageKey),t=data.tasks.find(x=>x.id===id);
+     const has=(data.students||[]).some(s=>s.rawScores?.[id]!=null&&s.rawScores[id]!=='');
+     if(has&&!(await classroomConfirm('Für diese Aufgabe sind schon Werte eingetragen. Sie werden ab jetzt als '+(base==='direct'?'Noten':base==='text'?'Fehler':'Rohpunkte')+' gewertet.\n\nFortfahren?'))){sel.value=t?.basisPage||'';return}
+     assign(pageKey,id,base)},true)}}}
+ let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;enhance()})}).observe(document.documentElement,{childList:true,subtree:true});
+ const st=document.createElement('style');st.textContent='.ta-dlg .ta-s{display:block;font-size:12.5px;color:#7a8494;margin-top:1px}.ta-dlg fieldset label>span{display:block}';document.head.append(st);
 })();
 ;
