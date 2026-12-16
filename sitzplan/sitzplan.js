@@ -1658,13 +1658,23 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
                 return;
             }
 
-            let auswahl = kandidaten;
-            if (kandidaten.length > 1 && zufallsAuswahl) {
-                auswahl = kandidaten.filter(k => k.r !== zufallsAuswahl.r || k.c !== zufallsAuswahl.c);
+            /* 1.888: Ziehen ohne Zurücklegen – jede:r kommt einmal dran, bevor die Runde neu beginnt (je Klasse und Tag) */
+            const RK = 'classroom-dice-round-v1', heute = new Date().toLocaleDateString('sv'), nk = n => String(n || '').trim().toLowerCase();
+            let runden = {}; try { runden = JSON.parse(localStorage.getItem(RK) || '{}') || {}; } catch {}
+            let runde = runden[aktuelleKlasse]; if (!runde || runde.d !== heute) runde = { d: heute, n: [] };
+            let rest = kandidaten.filter(k => !runde.n.includes(nk(k.name)));
+            if (!rest.length) { runde.n = []; rest = kandidaten; }
+            let auswahl = rest;
+            if (rest.length > 1 && zufallsAuswahl) {
+                auswahl = rest.filter(k => k.r !== zufallsAuswahl.r || k.c !== zufallsAuswahl.c);
             }
             zufallsAuswahl = auswahl[Math.floor(Math.random() * auswahl.length)];
+            runde.n.push(nk(zufallsAuswahl.name));
+            for (const [k, v] of Object.entries(runden)) if (v?.d !== heute) delete runden[k];
+            runden[aktuelleKlasse] = runde; try { localStorage.setItem(RK, JSON.stringify(runden)); } catch {}
+            const uebrig = kandidaten.filter(k => !runde.n.includes(nk(k.name))).length;
             const status = document.getElementById('randomStudentStatus');
-            if (status) status.textContent = `Ausgewählt: ${zufallsAuswahl.name}`;
+            if (status) status.textContent = `Ausgewählt: ${zufallsAuswahl.name} · ` + (uebrig ? `noch ${uebrig} in dieser Runde` : 'Runde komplett – beim nächsten Wurf beginnt eine neue');
             initGrid();
         }
 
