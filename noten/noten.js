@@ -3427,7 +3427,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  const rules=()=>{let o={};try{o=JSON.parse(localStorage.getItem(RK)||'{}')||{}}catch{}return {...DEF,...o}};
  const setRule=(k,v)=>{const o=rules();o[k]=v;const d={};for(const x in o)if(o[x]!==DEF[x])d[x]=o[x];try{if(Object.keys(d).length)localStorage.setItem(RK,JSON.stringify(d));else localStorage.removeItem(RK)}catch{}};
  const pm=v=>(v>0?'+':'−')+fmt(Math.abs(v));
- const isOn=()=>{try{return localStorage.getItem(ON)==='1'}catch{return false}};
+ const isOn=()=>{/* 1.921: am iPhone nie – dort Karten mit den Noten */if(document.documentElement.classList.contains('is-phone'))return false;try{return localStorage.getItem(ON)==='1'}catch{return false}};
  function ctx(){try{/* 1.749: Kopfnoten nur in der Sek. I (nicht bei Notenpunkten) */if(classUsesGradePoints(currentSubject))return null;const g=subjectExamGroups(currentSubject).find(x=>x.type==='quarterSummary'&&(x.pages||[]).includes(activePage));if(!g)return null;return {subject:currentSubject,classId:currentClassId,hy:g.halfYearId||'',key:currentSubject+'::'+currentClassId+'::'+(g.halfYearId||'')}}catch{return null}}
  function hours(subject,classId){let n=0;try{const tt=parent.classroomTimetableFor?.(new Date());for(const d of Object.values(tt?.days||{}))for(const e of Object.values(d||{}))if(e&&e.ref===subject+'::'+classId)n++}catch{}return n}
  function stats(c){const item=(classesBySubject[c.subject]||[]).find(x=>x.id===c.classId);if(!item)return {rows:[],pts:false,lim:4,hrs:0};

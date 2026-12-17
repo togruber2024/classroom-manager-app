@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 17.12.2026 · Version 1.920
+Stand: 17.12.2026 · Version 1.921
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2200,3 +2200,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.918: Notenspiegel: Schaltersymbole passen zur Beschriftung
 1.919: Notenspiegel: Ansicht links, Als Noten/Tendenzen rechts
 1.920: iPhone: mündliche Noten bei eingeschalteten Kopfnoten, Hinweis nennt fehlenden Bereich
+1.921: iPhone: Kopfnoten-Ansicht aus, Noten sichtbar
