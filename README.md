@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 17.12.2026 · Version 1.909
+Stand: 17.12.2026 · Version 1.910
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2189,3 +2189,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.907: Notenbesprechung mit Herleitungen, eigener und berechneter Quartalsnote
 1.908: Notenbesprechung Q1 und Q2 nebeneinander, Herleitungen als Tabelle
 1.909: Notenbesprechung: Teilnoten der Klassenarbeiten, Beschriftungen ausgeschrieben
+1.910: Notenbesprechung: Teilnoten ohne Titel, Q1 normal
