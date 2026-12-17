@@ -8713,7 +8713,8 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
    if(t){let p=null;const m=!pts&&/^([1-6])([+-])$/.exec(t);if(m)p={value:String(Number(m[1])+(m[2]==='+'?-1/3:1/3)),absence:false};else p=parseParticipationGrade(t);if(!p||p.absence)throw new Error('Keine gültige Note: '+value);v=field==='final'&&pts?participationPoints(p.value):p.value}
    if(field==='final')fin[nm]=v;else{rv[field]=v;if(oral){oral.quarterReviewEnabled=true;oral.quarterReviewDate||=new Date().toISOString().slice(0,10)}}changed=true}
   const opts=pts?Array.from({length:16},(_,i)=>String(15-i)):['1+','1','1−','1-2','2+','2','2−','2-3','3+','3','3−','3-4','4+','4','4−','4-5','5+','5','5−','5-6','6']/* 14.56: auch Zwischennoten wie am iPhone */;
-  return {changed,q:'Q'+(q+1),pts,opts,canReview:!!rv,canFinal:!!fin,self:rv?out(rv.self):null,teacher:rv?out(rv.teacher):null,final:fin?out(fin[nm],true):null}}
+  /* 1.907: eigene Quartalsnoten aller Quartale (für die Notenbesprechung: Rechner- und Personen-Symbol) */const own={};if(perf)(perf.pages||[]).forEach((pg,i)=>{try{const s2=taskPageData(subject,pg)?.students?.find(x=>lc(x.name)===nm);const t=i===q?rv?.teacher:s2?.quarterReview?.teacher;const o=out(t);if(o)own['Q'+(i+1)]=o}catch{}});
+  return {changed,own,q:'Q'+(q+1),pts,opts,canReview:!!rv,canFinal:!!fin,self:rv?out(rv.self):null,teacher:rv?out(rv.teacher):null,final:fin?out(fin[nm],true):null}}
  // Notenfarben genau wie in den Tabellen (abhängig von der Farbgestaltung).
  function palette(){const out=[''];for(let g=1;g<=6;g++){const e=document.createElement('span');e.className='compact-cell-value g'+g;e.style.cssText='position:absolute;left:-9999px';document.body.append(e);const c=getComputedStyle(e);out.push({bg:c.backgroundColor,fg:c.color});e.remove()}return out}
  let memo={key:'',raw:'',sheets:null};
