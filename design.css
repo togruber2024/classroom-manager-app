@@ -1213,3 +1213,6 @@ html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) input:is([type=chec
 html body dialog input[type=file]:not(#_):not(#__){box-sizing:border-box;width:100%;height:auto!important;min-height:48px;line-height:30px;padding:8px;border:1px dashed #c9d6e8;border-radius:12px;background:#f8fafd;color:#66758a;font:inherit;font-size:14px}
 html body dialog input[type=file]::file-selector-button{margin-right:12px;padding:8px 14px;border:1px solid #a8bdd8;border-radius:10px;background:#fff;color:#2f5f9b;font:inherit;font-weight:600;cursor:pointer}
 
+/* 1.919: Notenspiegel – Ansicht (Farbe/Schraffur) links, „Als Noten“/„Als Tendenzen“ rechts (beide Fenster) */
+body[data-module] .tr-ns-tools .tr-ns-hs:not(#_):not(#__){order:-1;margin:0!important}
+body[data-module] .tr-ns-tools label.tr-ns-mode:not(#_):not(#__):not(#___){margin:0 0 0 auto!important}
