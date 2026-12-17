@@ -3548,6 +3548,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   +'.kni-g{border:1px solid #dce3ef;border-radius:12px;margin:0 0 8px;background:#fff}.kni-g>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-weight:650;cursor:pointer;color:#24334b}.kni-g>summary::-webkit-details-marker{display:none}.kni-g[open]>summary .kni-chev{transform:rotate(180deg)}.kni-chev{color:#2f5f9b;transition:transform .15s}'
   +'.kni-r{display:flex;gap:10px;align-items:flex-start;padding:7px 14px;border-top:1px solid #edf1f6}';
  document.head.append(st);
+ /* 1.912: für die Notenbesprechung (Schülerübersicht) */window.classroomKopfnotenInfo={STUFEN,AV,SV};
 })();
 ;
 
