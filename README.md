@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 17.12.2026 · Version 1.914
+Stand: 17.12.2026 · Version 1.915
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2194,3 +2194,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.912: Kopfnoten in der Notenbesprechung bei jedem Fach
 1.913: Kopfnoten direkt wählen, Herleitung Halbjahr an richtiger Stelle
 1.914: Klassenarbeit zählt wie eingestellt (2 | 2− | 2,3), Kopfnote per Pfeil übernehmen
+1.915: Speicher sparen (gepackte Bereiche), Hinweis bei Speicherfehlern, Anheftungen zusammenführen
