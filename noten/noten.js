@@ -3488,6 +3488,9 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  @media print{.kn-box .kn-bar{display:none}}`;document.head.append(st);
  let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mo.disconnect();try{sync()}finally{watch()}})});const watch=()=>mo.observe(document.getElementById('customPanels')||document.body,{childList:true,subtree:true});
  sync();watch();
+ /* 1.911: Kopfnoten in der Notenbesprechung (Halbjahr im Überblick) – Vorschlag AV/SV und eigene Wahl, gleiche Ablage wie die Tabelle */
+ window.classroomKopfnotenFor=({subject,classId,hy,name})=>{try{if(classUsesGradePoints(subject))return null;const c={subject,classId,hy:hy||'',key:subject+'::'+classId+'::'+(hy||'')};const S=stats(c),r=S.rows.find(x=>norm(x.name)===norm(name));if(!r)return null;const m=(rd()[c.key]||{})[norm(name)]||{};return {sug:r.sug,hint:r.hint,why:r.why,sv:S.RU.sv,av_:m.av||'',sv_:m.sv||''}}catch{return null}};
+ window.classroomKopfnotenSet=({subject,classId,hy,name},field,value)=>{const k=subject+'::'+classId+'::'+(hy||''),o=rd(),x=o[k]||(o[k]={}),n=norm(name),p=x[n]||(x[n]={});if(value&&LET.includes(value))p[field]=value;else delete p[field];if(!Object.keys(p).length)delete x[n];wr(o)};
 })();
 ;
 
@@ -8708,13 +8711,15 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
   const num=v=>v===''||v==null||v==='x'||!Number.isFinite(Number(v))?null:Number(v);
   const tl=g=>{if(Math.abs(g%1-.5)<1e-8)return Math.floor(g)+'-'+Math.ceil(g);const t=Math.round(g*3)/3,b=Math.round(t);return b+(t<b-1e-6?'+':t>b+1e-6?'−':'')};
   const out=(v,final)=>{const n=num(v);if(n==null)return null;if(pts){const p=final?n:participationPoints(n);return {text:String(Math.round(p)),grade:Math.max(1,Math.min(6,(17-p)/3))}}return {text:tl(n),grade:n}};
-  let changed=false;
+  let changed=false;const knc={subject,classId:currentClassId,hy:hid||'',name};
+  if(field==='av'||field==='sv'){window.classroomKopfnotenSet?.(knc,field,String(value??'').trim().toUpperCase());field=null;changed=true}
   if(field){if(field==='final'?!fin:!rv)throw new Error('Hier gibt es kein Feld dafür');const t=String(value??'').trim().replace(/[−–—]/g,'-');let v='';
    if(t){let p=null;const m=!pts&&/^([1-6])([+-])$/.exec(t);if(m)p={value:String(Number(m[1])+(m[2]==='+'?-1/3:1/3)),absence:false};else p=parseParticipationGrade(t);if(!p||p.absence)throw new Error('Keine gültige Note: '+value);v=field==='final'&&pts?participationPoints(p.value):p.value}
    if(field==='final')fin[nm]=v;else{rv[field]=v;if(oral){oral.quarterReviewEnabled=true;oral.quarterReviewDate||=new Date().toISOString().slice(0,10)}}changed=true}
   const opts=pts?Array.from({length:16},(_,i)=>String(15-i)):['1+','1','1−','1-2','2+','2','2−','2-3','3+','3','3−','3-4','4+','4','4−','4-5','5+','5','5−','5-6','6']/* 14.56: auch Zwischennoten wie am iPhone */;
   /* 1.907: eigene Quartalsnoten aller Quartale (für die Notenbesprechung: Rechner- und Personen-Symbol) */const own={};if(perf)(perf.pages||[]).forEach((pg,i)=>{try{const s2=taskPageData(subject,pg)?.students?.find(x=>lc(x.name)===nm);const t=i===q?rv?.teacher:s2?.quarterReview?.teacher;const o=out(t);if(o)own['Q'+(i+1)]=o}catch{}});
-  return {changed,own,q:'Q'+(q+1),pts,opts,canReview:!!rv,canFinal:!!fin,self:rv?out(rv.self):null,teacher:rv?out(rv.teacher):null,final:fin?out(fin[nm],true):null}}
+  let kn=null;try{kn=window.classroomKopfnotenFor?.(knc)||null}catch{}
+  return {changed,own,kn,q:'Q'+(q+1),pts,opts,canReview:!!rv,canFinal:!!fin,self:rv?out(rv.self):null,teacher:rv?out(rv.teacher):null,final:fin?out(fin[nm],true):null}}
  // Notenfarben genau wie in den Tabellen (abhängig von der Farbgestaltung).
  function palette(){const out=[''];for(let g=1;g<=6;g++){const e=document.createElement('span');e.className='compact-cell-value g'+g;e.style.cssText='position:absolute;left:-9999px';document.body.append(e);const c=getComputedStyle(e);out.push({bg:c.backgroundColor,fg:c.color});e.remove()}return out}
  let memo={key:'',raw:'',sheets:null};
