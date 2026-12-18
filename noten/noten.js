@@ -99,6 +99,8 @@ ${S} #exportTemplates>.blank-roster-settings+label:not(#_):not(#__)::before{cont
 ${S} .cm-hint:not(#_){font-size:12px!important;color:#6b7686!important;margin:6px 14px 14px!important;line-height:1.35}
 `;const st=document.createElement('style');st.id='cm-sheet-css';st.textContent=css;(document.head||document.documentElement).append(st);
 })();
+/* 1.932: Tastatur – sichtbarer Fokus auch an Schuljahr-Anzeige, Legende und den Schaltern (Kompaktansicht, Quartal ein-/ausblenden) */
+(()=>{const st=document.createElement('style');st.textContent='html body .sy-trigger:focus-visible:not(#_),html body .nl-info:focus-visible:not(#_){outline:3px solid #a8bdd8!important;outline-offset:2px!important;border-radius:8px}html body label.toggle:has(>input:focus-visible):not(#_){outline:3px solid #a8bdd8!important;outline-offset:2px!important;border-radius:10px}';(document.head||document.documentElement).append(st)})();
 ;
 
 /* ==== device.js ==== */
