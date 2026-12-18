@@ -10013,7 +10013,16 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
 // Explicit school-wide period dates; legacy second-quarter boundaries are retained.
 function classroomPeriodSettings(){try{return JSON.parse(localStorage.getItem('notenrechner-period-dates')||'{}')}catch{return {}}}
 function classroomPeriodKey(year){return String(year?.label||'').trim()}
-function classroomPeriodDate(year,kind){const saved=classroomPeriodSettings()[classroomPeriodKey(year)]?.[kind];if(saved!==undefined)return saved;if(kind==='second'){try{return JSON.parse(localStorage.getItem('notenrechner-quarter-boundaries')||'{}')[classroomPeriodKey(year)]||''}catch{}}return ''}
+function classroomPeriodDate(year,kind){const saved=classroomPeriodSettings()[classroomPeriodKey(year)]?.[kind];if(saved!==undefined&&saved!=='')return saved;if(kind==='second'){try{const legacy=JSON.parse(localStorage.getItem('notenrechner-quarter-boundaries')||'{}')[classroomPeriodKey(year)];if(legacy)return legacy}catch{}return classroomDefaultSecond(year)}return saved??''}
+/* 1.926: ohne eingetragene Grenze beginnt Q2 nach den Herbstferien, Q4 nach den Osterferien (erster Schultag danach) */
+function classroomDefaultSecond(year){try{const ys=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear'),i=ys.indexOf(year);if(i<0)return '';
+ const R=(window.classroomHolidayRanges||parent.classroomHolidayRanges)?.()||[];if(!R.length)return '';
+ const st=classroomPeriodSettings()[classroomPeriodKey(year)]?.start||'';const now=new Date(),sy=now.getMonth()>=7?now.getFullYear():now.getFullYear()-1;
+ const from=/^\d{4}-\d\d-\d\d$/.test(st)?st:(i===0?sy+'-08-01':(sy+1)+'-01-15'),until=i===0?(+from.slice(0,4)+1)+'-01-31':from.slice(0,4)+'-07-31';
+ const h=R.filter(x=>(i===0?/herbst/i:/oster/i).test(x.name||'')&&x.from>=from&&x.from<=until).sort((a,b)=>a.from<b.from?-1:1)[0];if(!h)return '';
+ return classroomSchoolDayAfter(h.to||h.from,R)}catch{return ''}}
+/* erster Schultag nach einem Datum (Wochenende und Ferien übersprungen) */
+function classroomSchoolDayAfter(date,R){R=R||(window.classroomHolidayRanges||parent.classroomHolidayRanges)?.()||[];const free=t=>R.some(x=>t>=x.from&&t<=(x.to||x.from));const d=new Date(date+'T12:00:00');for(let k=0;k<30;k++){d.setDate(d.getDate()+1);const t=d.toISOString().slice(0,10),wd=d.getDay();if(wd!==0&&wd!==6&&!free(t))return t}return ''}
 /* 1.923: im 2. Halbjahr heißen die Quartale Q3/Q4 (nur Anzeige) */function classroomQOff(){try{const ys=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear');return ys.findIndex(g=>g.id===currentHalfYearId)===1?2:0}catch{return 0}}
 function classroomQuarterPeriodName(year,index){const years=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear');return `${(years.indexOf(year)===1?2:0)+index+1}. Quartal`}
 /* 1.891: Oberstufe 12/13 – das 1. bzw. 3. Semester endet mit den Weihnachtsferien; das 2. Halbjahr beginnt dort am ersten Tag danach (sonst die schulweiten Daten) */
@@ -13622,14 +13631,14 @@ return}
  /* Aufbau des 1. Halbjahres in das neue übernehmen – aktuelle Klasse */
  function cloneStructure(s,firstId,secondId){
   const groups=subjectExamGroups(s),source=subjectPageSource(s)||(builtInExtraPages[s]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};
-  const used=new Set(customPagesFor(s).map(p=>p.key));const newKey=()=>{let k='tasks',n=2;while(used.has(k)||source.pages.includes(k))k='tasks-'+n++;used.add(k);return k};
+  const used=new Set(customPagesFor(s).map(p=>p.key));/* Schlüssel wie in der App: Hausaufgaben-/Materialseiten heißen homework…, alle anderen tasks… (daran erkennt die App die Seitenart) */const newKey=(base='tasks')=>{let k=base,n=2;while(used.has(k)||source.pages.includes(k))k=base+'-'+n++;used.add(k);return k};
   const firstGroups=groups.filter(g=>g.halfYearId===firstId&&['performance','homework','tests','quarterSummary'].includes(g.type));
   const created=[];
   for(const G of firstGroups){
    const g={...G,id:G.type+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),pages:[],halfYearId:secondId};delete g.lastPage;if(G.type==='quarterSummary')g.enabledQuarters=[0];
    /* Seiten einfügen: Gruppe vor die Halbjahresnote des neuen Halbjahres */
    const sem=groups.find(x=>x.type==='semester'&&x.halfYearId===secondId);groups.splice(sem?groups.indexOf(sem):groups.length,0,g);
-   G.pages.forEach((old,qi)=>{const k=newKey();source.pages.push(k);
+   G.pages.forEach((old,qi)=>{const k=newKey(/^homework/.test(old)?'homework':'tasks');source.pages.push(k);
     const nm=String(source.pageNames[old]||'');source.pageNames[k]=/^\d+\.\s*Quartal$/i.test(nm)?(qi+3)+'. Quartal':nm;if(source.pageSystems[old])source.pageSystems[k]=source.pageSystems[old];
     g.pages.push(k);
     const prev=customPageValues(s,old)||{},d=customPageValues(s,k);if(G.type!=='quarterSummary')for(const [key,v] of Object.entries(prev))if(!COPY_SKIP.has(key))d[key]=JSON.parse(JSON.stringify(v));
@@ -13646,8 +13655,11 @@ return}
   if(subjects[s]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}
   persistExamGroups(s);try{saveCurrentSubject()}catch{}return created}
  function makeSecond(){const ys=years(currentSubject);if(ys.length!==1)return false;const first=ys[0];addHalfYear();const second=years(currentSubject).find(y=>y.id!==first.id);if(!second)return false;cloneStructure(currentSubject,first.id,second.id);return true}
- function run(sel){const back={s:currentSubject,c:currentClassId};let n=0;
-  for(const it of sel){try{if(currentSubject!==it.subject)setSubject(it.subject);if(currentClassId!==it.classId)selectClass(it.classId);if(makeSecond())n++}catch(e){console.error(e);window.classroomLogError?.('2. Halbjahr: '+it.label+' – '+e.message,'half-year-next.js')}}
+ /* Beginn des 2. Halbjahres (für den Sitzplan: Einträge ab diesem Tag gehen ins 3. Quartal) – aus den gemerkten Halbjahresgrenzen, sonst 1. Februar */
+ function suggestStart(){try{const st=classroomPeriodSettings();if(st['2. Halbjahr']?.start)return st['2. Halbjahr'].start;const s1=st['1. Halbjahr']?.start||'';const now=new Date();const y=/^\d{4}/.test(s1)?+s1.slice(0,4):now.getMonth()>=7?now.getFullYear():now.getFullYear()-1;let hj={};try{hj=JSON.parse(localStorage.getItem('classroom-hj-grenzen-v1')||'{}')||{}}catch{}if(hj[String(y)]?.[1])return hj[String(y)][1];/* 1.926: erster Schultag nach den Winter-/Zeugnisferien (Ende Januar/Anfang Februar), sonst 1. Februar */try{const R=(window.classroomHolidayRanges||parent.classroomHolidayRanges)?.()||[];const h=R.filter(x=>/winter|zeugnis|halbjahr/i.test(x.name||'')&&x.from>=(y+1)+'-01-10'&&x.from<=(y+1)+'-02-28').sort((a,b)=>a.from<b.from?-1:1)[0];if(h&&typeof classroomSchoolDayAfter==='function'){const t=classroomSchoolDayAfter(h.to||h.from,R);if(t)return t}}catch{}return (y+1)+'-02-01'}catch{return ''}}
+ function setStart(label,start){try{if(!/^\d{4}-\d\d-\d\d$/.test(start||''))return;const st=classroomPeriodSettings();st[label]={...(st[label]||{}),start};localStorage.setItem('notenrechner-period-dates',JSON.stringify(st))}catch{}}
+ function run(sel,start){const back={s:currentSubject,c:currentClassId};let n=0;start=start||suggestStart();
+  for(const it of sel){try{if(currentSubject!==it.subject)setSubject(it.subject);if(currentClassId!==it.classId)selectClass(it.classId);if(makeSecond()){n++;const ys=years(currentSubject);if(ys.length>=2)setStart(classroomPeriodKey(ys[1]),start)}}catch(e){console.error(e);window.classroomLogError?.('2. Halbjahr: '+it.label+' – '+e.message,'half-year-next.js')}}
   try{if(currentSubject!==back.s)setSubject(back.s);if(currentClassId!==back.c)selectClass(back.c);buildCustomSubjectPanels(currentSubject);buildCustomSettingRows();fillCustomDefaultInputs();refreshExamNavigation();
    const y=years(currentSubject);if(y.length>=2){currentHalfYearId=y[1].id;refreshExamNavigation();const g=subjectExamGroups(currentSubject).find(g=>g.halfYearId===y[1].id&&g.type!=='halfYear');if(g)setPage(g.pages[0])}}catch(e){console.error(e)}
   return n}
@@ -13655,16 +13667,16 @@ return}
   if(!list.length){window.classroomAlert?.('Alle Lerngruppen haben schon ein 2. Halbjahr.')??alert('Alle Lerngruppen haben schon ein 2. Halbjahr.');return}
   const d=document.createElement('dialog');d.className='classroom-dialog hy-next';
   d.innerHTML='<form method="dialog"><h2>2. Halbjahr anlegen</h2><p class="hy-intro">Für die angehakten Lerngruppen werden dieselben Seiten wie im 1. Halbjahr angelegt – leer, mit dem 3. und 4. Quartal. Das 1. Halbjahr bleibt unverändert. Epochale Fächer, die im 2. Halbjahr nicht unterrichtet werden, bitte abwählen.</p>'
-   +'<fieldset class="hy-list"><legend>Lerngruppen</legend>'+list.map((x,i)=>'<label class="hy-row"><input type="checkbox" checked data-i="'+i+'"><span>'+esc(x.label)+'</span></label>').join('')+'</fieldset>'
+   +'<label class="hy-date"><span>Beginn des 2. Halbjahres<small>Ab diesem Tag kommen Einträge aus dem Sitzplan ins 3. Quartal.</small></span><input type="date" data-start value="'+esc(suggestStart())+'"></label>'+'<fieldset class="hy-list"><legend>Lerngruppen</legend>'+list.map((x,i)=>'<label class="hy-row"><input type="checkbox" checked data-i="'+i+'"><span>'+esc(x.label)+'</span></label>').join('')+'</fieldset>'
    +'<div class="dialog-actions"><button type="button" data-all>Alle abwählen</button><button value="cancel">Abbrechen</button><button value="ok" class="primary" data-go>Anlegen</button></div></form>';
   document.body.append(d);d.addEventListener('close',()=>d.remove());
   const boxes=()=>[...d.querySelectorAll('input[data-i]')],sync=()=>{const n=boxes().filter(b=>b.checked).length;d.querySelector('[data-go]').textContent=n?(n===1?'1 Lerngruppe anlegen':n+' Lerngruppen anlegen'):'Anlegen';d.querySelector('[data-go]').disabled=!n;d.querySelector('[data-all]').textContent=n?'Alle abwählen':'Alle auswählen'};
   d.addEventListener('change',sync);d.querySelector('[data-all]').onclick=()=>{const any=boxes().some(b=>b.checked);boxes().forEach(b=>b.checked=!any);sync()};
-  d.querySelector('[data-go]').onclick=e=>{e.preventDefault();const sel=boxes().filter(b=>b.checked).map(b=>list[Number(b.dataset.i)]);d.close();const n=run(sel);try{window.classroomToast?.(n===1?'2. Halbjahr angelegt.':n+' Lerngruppen: 2. Halbjahr angelegt.')}catch{}};
+  d.querySelector('[data-go]').onclick=e=>{e.preventDefault();const sel=boxes().filter(b=>b.checked).map(b=>list[Number(b.dataset.i)]);d.close();const n=run(sel,d.querySelector('[data-start]').value);try{window.classroomToast?.(n===1?'2. Halbjahr angelegt.':n+' Lerngruppen: 2. Halbjahr angelegt.')}catch{}};
   sync();d.showModal()}
  window.classroomHalfYearNext={dialog,candidates,run};
  /* „＋ Halbjahr“ öffnet die Auswahl (vor dem bisherigen Klick-Handler) */
  window.addEventListener('click',e=>{const b=e.target.closest?.('#addHalfYearQuick');if(!b)return;if(years(currentSubject).length!==1)return;e.preventDefault();e.stopImmediatePropagation();dialog()},true);
- const st=document.createElement('style');st.textContent='.hy-next .hy-intro{margin:0 0 12px;color:#55657a;font-size:14px;line-height:1.45}.hy-next .hy-list{max-height:50vh;overflow:auto}.hy-next .hy-row{display:flex;align-items:center;gap:10px}';document.head.append(st);
+ const st=document.createElement('style');st.textContent='.hy-next .hy-intro{margin:0 0 12px;color:#55657a;font-size:14px;line-height:1.45}.hy-next .hy-list{max-height:50vh;overflow:auto}.hy-next .hy-row{display:flex;align-items:center;gap:10px}.hy-next .hy-date{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;background:#fff;border-radius:12px}.hy-next .hy-date span{display:flex;flex-direction:column;font-size:15px}.hy-next .hy-date small{color:#6b7686;font-size:12.5px;margin-top:2px}.hy-next .hy-date input{height:32px;border:1px solid #c9d6e8;border-radius:8px;padding:0 8px;font:inherit}';document.head.append(st);
 })();
 ;
