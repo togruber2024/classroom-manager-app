@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 18.12.2026 · Version 1.928
+Stand: 18.12.2026 · Version 1.929
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2208,3 +2208,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.926: Sitzplan trägt im 2. Halbjahr richtig ein, Quartalsgrenzen aus den Ferien
 1.927: Halbjahresnoten nur ganz (4− rot), Schuljahr aus berechneten Noten, Ganzjahresnote bei Epochalfächern, Dialoge
 1.928: Abgewählte Lerngruppen beim 2. Halbjahr werden Epochalfach
+1.929: Große Bildschirme (KA-Tabelle ungeteilt, Live-Notenspiegel automatisch), Design-Korrekturen
