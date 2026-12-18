@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 18.12.2026 · Version 1.926
+Stand: 18.12.2026 · Version 1.927
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2206,3 +2206,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.924: Oberstufe: Zwischenstufen als x,5 und wählbar, Notenbesprechung Q1 links
 1.925: Notenbesprechung immer mit beiden Quartalen, Dezimalwert bei Zwischennoten
 1.926: Sitzplan trägt im 2. Halbjahr richtig ein, Quartalsgrenzen aus den Ferien
+1.927: Halbjahresnoten nur ganz (4− rot), Schuljahr aus berechneten Noten, Ganzjahresnote bei Epochalfächern, Dialoge
