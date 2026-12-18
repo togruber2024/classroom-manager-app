@@ -8749,13 +8749,13 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
   const sem=q>=1?groups.find(g=>g.type==='semester'&&same(g)):null,fin=sem?(customPageValues(subject,sem.pages[0]).finalGrades??={}):null;
   const num=v=>v===''||v==null||v==='x'||!Number.isFinite(Number(v))?null:Number(v);
   const tl=g=>{if(Math.abs(g%1-.5)<1e-8)return Math.floor(g)+'-'+Math.ceil(g);const t=Math.round(g*3)/3,b=Math.round(t);return b+(t<b-1e-6?'+':t>b+1e-6?'−':'')};
-  const out=(v,final)=>{const n=num(v);if(n==null)return null;if(pts){const p=final?n:participationPoints(n);return {text:String(Math.round(p)),grade:Math.max(1,Math.min(6,(17-p)/3))}}return {text:tl(n),grade:n}};
+  const out=(v,final)=>{const n=num(v);if(n==null)return null;if(pts){const p=final?n:participationPoints(n);/* 1.924: Zwischenstufen konsequent als x,5 (9,5 statt gerundet 10) */const half=Math.abs(p*2-Math.round(p*2))<1e-6&&!Number.isInteger(Math.round(p*2)/2);return {text:half?String(Math.round(p*2)/2).replace('.',','):String(Math.round(p)),grade:Math.max(1,Math.min(6,(17-p)/3))}}return {text:tl(n),grade:n}};
   let changed=false;const knc={subject,classId:currentClassId,hy:hid||'',name};
   if(field==='av'||field==='sv'){window.classroomKopfnotenSet?.(knc,field,String(value??'').trim().toUpperCase());field=null;changed=true}
   if(field){if(field==='final'?!fin:!rv)throw new Error('Hier gibt es kein Feld dafür');const t=String(value??'').trim().replace(/[−–—]/g,'-');let v='';
    if(t){let p=null;const m=!pts&&/^([1-6])([+-])$/.exec(t);if(m)p={value:String(Number(m[1])+(m[2]==='+'?-1/3:1/3)),absence:false};else p=parseParticipationGrade(t);if(!p||p.absence)throw new Error('Keine gültige Note: '+value);v=field==='final'&&pts?participationPoints(p.value):p.value}
    if(field==='final')fin[nm]=v;else{rv[field]=v;if(oral){oral.quarterReviewEnabled=true;oral.quarterReviewDate||=new Date().toISOString().slice(0,10)}}changed=true}
-  const opts=pts?Array.from({length:16},(_,i)=>String(15-i)):['1+','1','1−','1-2','2+','2','2−','2-3','3+','3','3−','3-4','4+','4','4−','4-5','5+','5','5−','5-6','6']/* 14.56: auch Zwischennoten wie am iPhone */;
+  const opts=pts?/* 1.924: auch Zwischenstufen 14,5 … 0,5 (z. B. 9-10 → 9,5) */Array.from({length:31},(_,i)=>String((30-i)/2).replace('.',',')):['1+','1','1−','1-2','2+','2','2−','2-3','3+','3','3−','3-4','4+','4','4−','4-5','5+','5','5−','5-6','6']/* 14.56: auch Zwischennoten wie am iPhone */;
   /* 1.907: eigene Quartalsnoten aller Quartale (für die Notenbesprechung: Rechner- und Personen-Symbol) */const own={};if(perf)(perf.pages||[]).forEach((pg,i)=>{try{const s2=taskPageData(subject,pg)?.students?.find(x=>lc(x.name)===nm);const t=i===q?rv?.teacher:s2?.quarterReview?.teacher;const o=out(t);if(o)own['Q'+(i+1)]=o}catch{}});
   let kn=null;try{kn=window.classroomKopfnotenFor?.(knc)||null}catch{}
   return {changed,own,kn,q:'Q'+(q+1),pts,opts,canReview:!!rv,canFinal:!!fin,self:rv?out(rv.self):null,teacher:rv?out(rv.teacher):null,final:fin?out(fin[nm],true):null}}
