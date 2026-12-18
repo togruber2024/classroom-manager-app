@@ -3942,7 +3942,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  const currentMode=()=>unfolded()?'unfolded':landscape()?'landscape':'normal';
  let mode=currentMode();
  const storeKey=()=>mode==='unfolded'?'classroom-manager-seat-sidebar-unfolded-v1':mode==='landscape'?'classroom-manager-seat-sidebar-landscape-v1':key;
- function initial(){let stored=null;try{stored=localStorage.getItem(storeKey())}catch{}return stored?stored==='open':mode==='unfolded'||mode==='landscape'||!ios}
+ function initial(){let stored=null;try{stored=localStorage.getItem(storeKey())}catch{}return stored?stored==='open':mode==='unfolded'||mode==='landscape'||(!ios&&innerWidth>950)}/* 1.931: schmales Fenster (Leiste stünde über dem Plan und verdeckte ihn) – Leiste anfangs aus */
  let open=initial(),timer=0;
  const button=document.createElement('button');button.type='button';button.className='classroom-sidebar-toggle';button.dataset.buttonHelp='';
  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -3954,6 +3954,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   if(open){container.classList.remove('sidebar-hidden');void panel.offsetWidth;container.classList.remove('sidebar-collapsed');timer=setTimeout(refit,duration+20)}
   else{container.classList.add('sidebar-collapsed');timer=setTimeout(()=>{container.classList.add('sidebar-hidden');refit()},duration)}
  }
+ /* 1.931: ohne eigene Wahl folgt die Leiste der Fensterbreite (schmal: aus, breit: an) */addEventListener('resize',()=>{if(ios||mode!=='normal')return;let st=null;try{st=localStorage.getItem(storeKey())}catch{}if(st!=null)return;const want=innerWidth>950;if(want!==open){open=want;apply(false)}});
  button.onclick=()=>{open=!open;try{localStorage.setItem(storeKey(),open?'open':'closed')}catch{}apply(true)};
  // Auf- oder Zuklappen während der Nutzung: passenden Zustand übernehmen.
  addEventListener('resize',()=>{const next=currentMode();if(next===mode)return;mode=next;const want=initial();if(want!==open){open=want;apply(true)}else label()});

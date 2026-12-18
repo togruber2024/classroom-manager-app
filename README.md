@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 18.12.2026 · Version 1.930
+Stand: 18.12.2026 · Version 1.931
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2210,3 +2210,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.928: Abgewählte Lerngruppen beim 2. Halbjahr werden Epochalfach
 1.929: Große Bildschirme (KA-Tabelle ungeteilt, Live-Notenspiegel automatisch), Design-Korrekturen
 1.930: Notenbesprechung 2. Halbjahr (Q3/Q4, iPhone), KA-Tabelle iPad hochkant, Schuljahr-Namen
+1.931: iPhone: Karten nach Neuladen, Klassen verwalten; Sitzplan schmale Fenster; lange Namen
