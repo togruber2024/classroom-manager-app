@@ -1216,3 +1216,16 @@ html body dialog input[type=file]::file-selector-button{margin-right:12px;paddin
 /* 1.919: Notenspiegel – Ansicht (Farbe/Schraffur) links, „Als Noten“/„Als Tendenzen“ rechts (beide Fenster) */
 body[data-module] .tr-ns-tools .tr-ns-hs:not(#_):not(#__){order:-1;margin:0!important}
 body[data-module] .tr-ns-tools label.tr-ns-mode:not(#_):not(#__):not(#___){margin:0 0 0 auto!important}
+/* 1.922: Notenspiegel-Druck – keine Schalter, kein grauer Fensterhintergrund, kein Schatten */
+@media print{#notenspiegelDialog .tr-ns-tools:not(#_){display:none!important}#notenspiegelDialog:not(#_):not(#__){box-shadow:none!important;background:#fff!important;border:0!important}#notenspiegelDialog:not(#_) form{background:#fff!important}html:has(#notenspiegelDialog[open]),body:has(#notenspiegelDialog[open]){background:#fff!important}}
+/* 1.922: HA-Druck – Datumsköpfe passen über ihre Spalte, Tabelle passt aufs Blatt, „Entschuldigt“/„Abwesend“ nicht abgeschnitten */
+@media print{
+.homework-table:not(#_){min-width:0!important;width:100%!important}
+.homework-table .homework-header-editor:not(#_){min-width:0!important;width:auto!important;display:block!important}
+.homework-table th .task-date-input:not(#_){width:auto!important;min-width:0!important;display:inline!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.homework-table td:not(#_){overflow:hidden}
+.homework-table td :is(button,span,select,.pdf-field):not(#_){max-width:100%;white-space:nowrap;padding-left:3px!important;padding-right:3px!important}
+.homework-table td:not(#_){padding-left:2px!important;padding-right:2px!important;font-size:12px!important}
+.homework-table td:not(#_) *{font-size:inherit!important}
+}
+@media print{#pagePrintRoot .exam-overview-page .table-wrap:not(#_){width:100%!important;max-width:100%!important}#pagePrintRoot .exam-overview-page table:not(#_){width:100%!important;min-width:0!important}}/* 1.922: KA-Übersicht-Druck volle Breite */

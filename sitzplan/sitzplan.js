@@ -54,6 +54,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
  const css=`
 ${S}{background:#f2f3f7!important;border:0!important;border-radius:18px!important;box-shadow:0 24px 64px rgba(15,25,40,.32)!important}
 ${S} form,${S} .ui-dialog-body{background:transparent!important}
+@media print{${S}{background:#fff!important;box-shadow:none!important;border-radius:0!important}}/* 1.922: Fenster-Druck ohne Grau und Schatten */
 .cm-sh-bar{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:14px;min-height:54px;margin-bottom:14px;background:rgba(255,255,255,.92);border-bottom:1px solid #dfe3ea;border-radius:18px 18px 0 0;position:relative;z-index:3}
 .cm-sh-title{text-align:center;min-width:0}.cm-sh-title>h2:not(#_):not(#__):not(#___),.cm-sh-title>h3:not(#_):not(#__):not(#___){max-width:none!important;width:auto!important;margin:0!important;padding:0!important;font-size:15px!important;line-height:1.25!important;font-weight:650!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm-sh-cancel{justify-self:start;border:0!important;background:none!important;color:${B}!important;font:inherit!important;font-size:15px!important;padding:6px 2px!important;min-height:0!important;box-shadow:none!important;cursor:pointer;width:auto!important}
