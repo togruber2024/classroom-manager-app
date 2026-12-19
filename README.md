@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 19.12.2026 · Version 1.936
+Stand: 19.12.2026 · Version 1.937
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2216,3 +2216,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.934: Epochal (2. Hj.): nur 2. Halbjahr sichtbar, fehlende Seiten ergänzt
 1.935: Kopfnoten-Knöpfe als zusammenhängende Leiste
 1.936: Ab 1. Februar Frage: 2. Halbjahr anlegen
+1.937: Safari: Ergebnis-Tabellen nach dem Scrollen vollständig

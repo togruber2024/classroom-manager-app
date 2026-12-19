@@ -103,6 +103,12 @@ ${S} .cm-hint:not(#_){font-size:12px!important;color:#6b7686!important;margin:6p
 (()=>{const st=document.createElement('style');st.textContent='html body .sy-trigger:focus-visible:not(#_),html body .nl-info:focus-visible:not(#_){outline:3px solid #a8bdd8!important;outline-offset:2px!important;border-radius:8px}html body label.toggle:has(>input:focus-visible):not(#_){outline:3px solid #a8bdd8!important;outline-offset:2px!important;border-radius:10px}';(document.head||document.documentElement).append(st)})();
 /* 1.934: Epochalfach – ausgeblendetes Halbjahr/Schuljahr auch im Auswahlmenü der Kopfzeile verbergen (die Zeilen kommen als Kopie aus dem Noten-Manager) */
 (()=>{const st=document.createElement('style');st.textContent='html body .compact-navigation-flyout .page-tab.is-epoch-off:not(#_){display:none!important}';(document.head||document.documentElement).append(st)})();
+/* 1.937: Safari/iPad – nach dem Scrollen blieben Teile der Ergebnis-Tabellen leer (Noten-/Ergebnisspalte nicht neu gezeichnet).
+   Unschärfe-Ebenen (backdrop-filter) in scrollenden Bereichen weglassen und nach dem Scrollen die sichtbaren Tabellen einmal neu zeichnen lassen. */
+(()=>{const ua=navigator.userAgent||'';const webkit=/AppleWebKit/.test(ua)&&!/Chrome|Chromium|CriOS|Android|Edg\//.test(ua)||/iPad|iPhone/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!webkit)return;
+ const st=document.createElement('style');st.textContent='html body .exam-progress.ep-stuck::before:not(#_){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(to bottom,rgba(255,255,255,.75),#fff)!important}html body .sd-bar:not(#_){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';(document.head||document.documentElement).append(st);
+ let tm=0;const repaint=sc=>{try{const root=sc&&sc.querySelectorAll?sc:document;const vh=innerHeight;for(const t of root.querySelectorAll('table')){if(!t.offsetParent||t.style.transform)continue;const r=t.getBoundingClientRect();if(r.bottom<0||r.top>vh)continue;t.style.setProperty('transform','translateZ(0)');requestAnimationFrame(()=>requestAnimationFrame(()=>t.style.removeProperty('transform')))}}catch{}};
+ document.addEventListener('scroll',e=>{clearTimeout(tm);const sc=e.target===document?document:e.target;tm=setTimeout(()=>repaint(sc),140)},{capture:true,passive:true})})();
 ;
 
 /* ==== device.js ==== */
