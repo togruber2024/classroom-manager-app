@@ -101,6 +101,8 @@ ${S} .cm-hint:not(#_){font-size:12px!important;color:#6b7686!important;margin:6p
 })();
 /* 1.932: Tastatur – sichtbarer Fokus auch an Schuljahr-Anzeige, Legende und den Schaltern (Kompaktansicht, Quartal ein-/ausblenden) */
 (()=>{const st=document.createElement('style');st.textContent='html body .sy-trigger:focus-visible:not(#_),html body .nl-info:focus-visible:not(#_){outline:3px solid #a8bdd8!important;outline-offset:2px!important;border-radius:8px}html body label.toggle:has(>input:focus-visible):not(#_){outline:3px solid #a8bdd8!important;outline-offset:2px!important;border-radius:10px}';(document.head||document.documentElement).append(st)})();
+/* 1.934: Epochalfach – ausgeblendetes Halbjahr/Schuljahr auch im Auswahlmenü der Kopfzeile verbergen (die Zeilen kommen als Kopie aus dem Noten-Manager) */
+(()=>{const st=document.createElement('style');st.textContent='html body .compact-navigation-flyout .page-tab.is-epoch-off:not(#_){display:none!important}';(document.head||document.documentElement).append(st)})();
 ;
 
 /* ==== device.js ==== */
