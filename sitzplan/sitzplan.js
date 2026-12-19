@@ -35,7 +35,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
   const bar=document.createElement('div');bar.className='cm-sh-bar';
   const mk=(src,cls)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=cls==='cm-sh-ok'?short(src.textContent):src.textContent.trim();b.onclick=e=>{e.preventDefault();src.click()};
    const sync=()=>{b.disabled=src.disabled;b.hidden=src.hidden||src.style.display==='none';if(cls==='cm-sh-ok')b.textContent=short(src.textContent);b.classList.toggle('cm-sh-danger',/danger|delete|red/.test(src.className))};sync();new MutationObserver(sync).observe(src,{attributes:true,childList:true,characterData:true,subtree:true});return b};
-  const isX=x=>{const l=(x.getAttribute('aria-label')||x.title||'')+' '+x.className;return /(^|\s)(Schließen|close)|-x(\s|$)|exs-x|hb-x|ui-x|dialog-close/i.test(l)&&x.textContent.trim().length<=1};
+  /* 1.933: Klassenname „…EF-x“ im Löschen-Knopf galt als ✕-Knopf und wurde ausgeblendet – Muster „-x“ nur noch an der Klasse prüfen */const isX=x=>{const l=(x.getAttribute('aria-label')||x.title||'').trim(),c=String(x.className||'');return (/(^|\s)(Schließen|close)/i.test(l)||/(^|\s)[\w-]*-x(\s|$)|exs-x|hb-x|ui-x|dialog-close/i.test(c))&&x.textContent.trim().length<=1};
   const xb=[...d.querySelectorAll('button')].find(x=>isX(x)&&vis(x));const left=can?mk(can,'cm-sh-cancel'):xb?mk(xb,'cm-sh-cancel'):null;if(left&&!can)left.textContent='Abbrechen';
   bar.append(left||Object.assign(document.createElement('span'),{className:'cm-sh-sp'}));
   const t=document.createElement('div');t.className='cm-sh-title';bar.append(t);
