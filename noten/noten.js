@@ -10359,6 +10359,31 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  const st=document.createElement('style');st.textContent='@media screen{html.cm-dark-grades :is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score),html.cm-dark-grades .nsc-bar>i,html.cm-dark-grades .exam-progress .ep-fill{filter:brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25)}}';document.head.append(st);
  const own=document.documentElement,sync=()=>{const d=top.classList.contains('classroom-dark');if(own.classList.contains('cm-dark-grades')!==d)own.classList.toggle('cm-dark-grades',d)};sync();
  /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}})();
+/* 1.939: Safari zeichnet die eigenen Filter der Notenfelder (oben) innerhalb des Dunkel-Filters beim Scrollen nicht – Noten erschienen erst verzögert.
+   In Safari darum ohne Filter: dieselbe Farbumrechnung wird einmal ausgerechnet und als feste Farbe gesetzt (sieht gleich aus, kostet beim Scrollen nichts). */
+(()=>{let top=null;try{top=window.top!==window?window.top.document.documentElement:null}catch{}if(!top)return;
+ const ua=navigator.userAgent||'';const wk=(/AppleWebKit/.test(ua)&&!/Chrome|Chromium|CriOS|Android|Edg\//.test(ua))||/iPad|iPhone/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let force=false;try{force=localStorage.getItem('cm-dark-js')==='1'}catch{}if(!wk&&!force)return;
+ const own=document.documentElement;own.classList.add('cm-dark-js');
+ const SEL=':is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score),.nsc-bar>i,.exam-progress .ep-fill';
+ const st=document.createElement('style');st.textContent='html.cm-dark-js.cm-dark-grades :is('+SEL+'){filter:none!important}';document.head.append(st);
+ /* brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25) – Schritt für Schritt wie im Browser (sRGB, nach jedem Schritt begrenzt) */
+ const cl=v=>v<0?0:v>1?1:v,mul=(m,c)=>[cl(m[0]*c[0]+m[1]*c[1]+m[2]*c[2]),cl(m[3]*c[0]+m[4]*c[1]+m[5]*c[2]),cl(m[6]*c[0]+m[7]*c[1]+m[8]*c[2])];
+ const s=1.6,SAT=[.213+.787*s,.715-.715*s,.072-.072*s,.213-.213*s,.715+.285*s,.072-.072*s,.213-.213*s,.715-.715*s,.072+.928*s];
+ const co=-1,si=0,HUE=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.140,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072];
+ const G=c=>{c=c.map(v=>cl(v*.74));c=mul(SAT,c);c=mul(HUE,c);c=c.map(v=>1-v);return c.map(v=>cl((v-.5)*1.25+.5))};
+ const memo=new Map();const conv=str=>{if(!str||str==='none'||!/rgb/.test(str))return null;let r=memo.get(str);if(r!==undefined)return r;
+  r=str.replace(/rgba?\(([^)]+)\)/g,(m,a)=>{const p=a.split(/[\s,\/]+/).filter(Boolean).map(Number);const o=G([p[0]/255,p[1]/255,p[2]/255]).map(v=>Math.round(v*255));return p.length>3?'rgba('+o.join(', ')+', '+p[3]+')':'rgb('+o.join(', ')+')'});memo.set(str,r);return r};
+ const PROPS=['background-color','background-image','color','border-top-color','border-right-color','border-bottom-color','border-left-color','box-shadow','-webkit-text-fill-color','outline-color','fill','stroke'];
+ const done=new Set();
+ const restore=el=>{const o=el._dk;if(!o)return;for(const [p,[v,pr]] of Object.entries(o)){if(v)el.style.setProperty(p,v,pr);else el.style.removeProperty(p)}el._dk=null};
+ const apply=el=>{restore(el);const cs=getComputedStyle(el),o={};const set=[];for(const p of PROPS){const n=conv(cs.getPropertyValue(p));if(n)set.push([p,n])}for(const [p] of set)o[p]=[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)];el._dk=o;el._dkCls=el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className;for(const [p,n] of set)el.style.setProperty(p,n,'important');done.add(el)};
+ const key=el=>el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className;
+ let raf=0;const run=()=>{raf=0;const on=own.classList.contains('cm-dark-grades');
+  for(const el of [...done]){if(!on||!el.isConnected||!el.closest(SEL.split(',').map(x=>x.trim()).join(','))){restore(el);done.delete(el)}}
+  if(!on)return;for(const root of document.querySelectorAll(SEL)){for(const el of [root,...root.querySelectorAll('*')]){if(done.has(el)&&el._dkCls===key(el))continue;apply(el)}}};
+ const plan=()=>{if(!raf)raf=requestAnimationFrame(run)};
+ const start=()=>{plan();new MutationObserver(plan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});new MutationObserver(plan).observe(own,{attributes:true,attributeFilter:['class']})};
+ if(document.body)start();else document.addEventListener('DOMContentLoaded',start,{once:true})})();
 ;
 
 /* ==== noten/exam-warning.js ==== */
