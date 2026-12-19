@@ -10311,12 +10311,12 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  const style=document.createElement('style');style.textContent='[data-hatching-toggle][hidden]{display:none!important}html.hatching-off .classroom-unstriped:not(.grade-four-fail){background-image:none!important;background-color:var(--unstriped-color)!important}';document.head.append(style);
  const SEL='td span,td input,td select,td button,.cell,.classroom-rating-choice,.qs-big,.qs-edit input,.qs-sq i,.qs-val i,.qs-q1chip i,.qs-chip i,.qd-val';
  /* auch von den iPhone-Karten direkt aufrufbar (8.15) */
- function unstripe(root){for(const el of root.querySelectorAll(SEL)){const fill=getComputedStyle(el).backgroundImage;if(!fill.includes('gradient')||el.classList.contains('grade-four-fail'))continue;/* 4 Notenpunkte bleiben immer schraffiert. */el.classList.remove('classroom-unstriped');const base=getComputedStyle(el).backgroundColor,color=base&&!/rgba\(0, 0, 0, 0\)|transparent/.test(base)?base:fill.match(/rgba?\([^)]+\)|#[\da-f]{3,8}/i)?.[0];/* Ohne Schraffur gilt die Grundfarbe der Note (z. B. 2+ grün-gelb wie 2). */if(color){if(el.style.getPropertyValue('--unstriped-color')!==color)el.style.setProperty('--unstriped-color',color);if(!el.classList.contains('classroom-unstriped'))el.classList.add('classroom-unstriped')}}}
+ function unstripe(root){try{window.cmDarkRaw?.(root)}catch{}for(const el of root.querySelectorAll(SEL)){const fill=getComputedStyle(el).backgroundImage;if(!fill.includes('gradient')||el.classList.contains('grade-four-fail'))continue;/* 4 Notenpunkte bleiben immer schraffiert. */el.classList.remove('classroom-unstriped');const base=getComputedStyle(el).backgroundColor,color=base&&!/rgba\(0, 0, 0, 0\)|transparent/.test(base)?base:fill.match(/rgba?\([^)]+\)|#[\da-f]{3,8}/i)?.[0];/* Ohne Schraffur gilt die Grundfarbe der Note (z. B. 2+ grün-gelb wie 2). */if(color){if(el.style.getPropertyValue('--unstriped-color')!==color)el.style.setProperty('--unstriped-color',color);if(!el.classList.contains('classroom-unstriped'))el.classList.add('classroom-unstriped')}}}
  window.classroomUnstripe=root=>{if(!enabled)unstripe(root||document)};
  /* 9.51: „Aus“ (weißer Kasten) – alle Bewertungsfelder ohne Farbe, für die ganze App (alle Rahmen). Gilt auch für 4 Notenpunkte. */
  const CKEY='classroom-manager-colors-off-v1';let colorsOff=localStorage.getItem(CKEY)==='on';
  const colored=el=>{const cs=getComputedStyle(el);if(cs.backgroundImage.includes('gradient'))return true;const m=cs.backgroundColor.match(/[\d.]+/g);if(!m||m.length<3||(m.length>3&&Number(m[3])===0))return false;const [r,g,b]=m.map(Number);return Math.max(r,g,b)-Math.min(r,g,b)>=20};
- function decolor(root){for(const el of root.querySelectorAll(SEL)){if(el.classList.contains('classroom-colorless')||el.classList.contains('classroom-rating-choice'))continue;if(el.classList.contains('cell')&&!el.classList.contains('classroom-seat-assessed'))continue;if(colored(el))el.classList.add('classroom-colorless')}}
+ function decolor(root){try{window.cmDarkRaw?.(root)}catch{}for(const el of root.querySelectorAll(SEL)){if(el.classList.contains('classroom-colorless')||el.classList.contains('classroom-rating-choice'))continue;if(el.classList.contains('cell')&&!el.classList.contains('classroom-seat-assessed'))continue;if(colored(el))el.classList.add('classroom-colorless')}}
  window.classroomColorsOff={get:()=>colorsOff,set:v=>{v=!!v;try{localStorage.setItem(CKEY,v?'on':'off')}catch{}if(colorsOff!==v){colorsOff=v;apply()}}};
  style.textContent+='html.colors-off body .classroom-colorless:not(#_):not(#__){background:#fff!important;background-image:none!important;color:#243247!important;box-shadow:inset 0 0 0 1px #d5deea!important}html.colors-off body .room-grid .cell.classroom-seat-assessed.classroom-colorless:not(#_):not(#__){box-shadow:none!important}';
  const gradCache=new WeakMap();
@@ -10374,15 +10374,21 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  const memo=new Map();const conv=str=>{if(!str||str==='none'||!/rgb/.test(str))return null;let r=memo.get(str);if(r!==undefined)return r;
   r=str.replace(/rgba?\(([^)]+)\)/g,(m,a)=>{const p=a.split(/[\s,\/]+/).filter(Boolean).map(Number);const o=G([p[0]/255,p[1]/255,p[2]/255]).map(v=>Math.round(v*255));return p.length>3?'rgba('+o.join(', ')+', '+p[3]+')':'rgb('+o.join(', ')+')'});memo.set(str,r);return r};
  const PROPS=['background-color','background-image','color','border-top-color','border-right-color','border-bottom-color','border-left-color','box-shadow','-webkit-text-fill-color','outline-color','fill','stroke'];
- const done=new Set();
- const restore=el=>{const o=el._dk;if(!o)return;for(const [p,[v,pr]] of Object.entries(o)){if(v)el.style.setProperty(p,v,pr);else el.style.removeProperty(p)}el._dk=null};
- const apply=el=>{restore(el);const cs=getComputedStyle(el),o={};const set=[];for(const p of PROPS){const n=conv(cs.getPropertyValue(p));if(n)set.push([p,n])}for(const [p] of set)o[p]=[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)];el._dk=o;el._dkCls=el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className;for(const [p,n] of set)el.style.setProperty(p,n,'important');done.add(el)};
- const key=el=>el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className;
+ /* 1.940: Original-Werte am Element (data-dk) statt in einer JS-Eigenschaft – kopierte Felder und Umschalten von Farbe/Schraffur rechnen sauber neu */
+ let epoch=0;const key=el=>(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className)+'|'+epoch;
+ const restore=el=>{let o=null;try{o=JSON.parse(el.dataset.dk||'null')}catch{}if(o)for(const [p,[v,pr]] of Object.entries(o)){if(v)el.style.setProperty(p,v,pr);else el.style.removeProperty(p)}delete el.dataset.dk;delete el.dataset.dkk};
+ const apply=el=>{restore(el);const cs=getComputedStyle(el),o={},set=[];for(const p of PROPS){const n=conv(cs.getPropertyValue(p));if(n)set.push([p,n])}if(!set.length){el.dataset.dkk=key(el);el.dataset.dk='{}';return}for(const [p] of set)o[p]=[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)];el.dataset.dk=JSON.stringify(o);el.dataset.dkk=key(el);for(const [p,n] of set)el.style.setProperty(p,n,'important')};
  let raf=0;const run=()=>{raf=0;const on=own.classList.contains('cm-dark-grades');
-  for(const el of [...done]){if(!on||!el.isConnected||!el.closest(SEL.split(',').map(x=>x.trim()).join(','))){restore(el);done.delete(el)}}
-  if(!on)return;for(const root of document.querySelectorAll(SEL)){for(const el of [root,...root.querySelectorAll('*')]){if(done.has(el)&&el._dkCls===key(el))continue;apply(el)}}};
+  for(const el of document.querySelectorAll('[data-dk]')){if(!on||!el.closest(SEL))restore(el)}
+  if(!on)return;const roots=[...document.querySelectorAll(SEL)];
+  /* erst alle zurücksetzen, dann alle neu lesen – sonst liest ein Kind die schon umgerechnete Farbe des Elternfelds */
+  const todo=[];for(const root of roots)for(const el of [root,...root.querySelectorAll('*')])if(el.dataset.dkk!==key(el))todo.push(el);
+  for(const el of todo)restore(el);for(const el of todo)apply(el)};
  const plan=()=>{if(!raf)raf=requestAnimationFrame(run)};
- const start=()=>{plan();new MutationObserver(plan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});new MutationObserver(plan).observe(own,{attributes:true,attributeFilter:['class']})};
+ /* Schraffur-/Farbschalter lesen die echten Farben – vorher die Safari-Farben kurz entfernen */window.cmDarkRaw=root=>{root=root||document;for(const el of root.querySelectorAll('[data-dk]'))restore(el);if(root.dataset&&root.dataset.dk!==undefined)restore(root);plan()};
+ const isOurs=n=>n&&n.nodeType===1&&n.closest&&n.closest(SEL);
+ const obs=list=>{for(const m of list){if(m.type==='attributes'&&!isOurs(m.target)){epoch++;break}if(m.type==='childList'&&[...m.addedNodes,...m.removedNodes].some(n=>n.nodeName==='STYLE'||n.nodeName==='LINK')){epoch++;break}}plan()};
+ const start=()=>{plan();new MutationObserver(obs).observe(own,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})};
  if(document.body)start();else document.addEventListener('DOMContentLoaded',start,{once:true})})();
 ;
 
