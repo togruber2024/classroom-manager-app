@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 19.12.2026 · Version 1.940
+Stand: 20.12.2026 · Version 1.941
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2220,3 +2220,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.938: Gesperrte Klausuren: Noten in Safari vollständig sichtbar
 1.939: Dunkler Modus in Safari: Noten beim Scrollen sofort sichtbar
 1.940: Dunkler Modus in Safari: Schraffur umschalten korrekt
+1.941: Sprachrichtigkeit: Knopf RZG, Begründungssatz, Infotext
