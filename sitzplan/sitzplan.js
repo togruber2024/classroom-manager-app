@@ -5291,7 +5291,7 @@ html.sp-fit .sp-fit-box{overflow:auto;overscroll-behavior:auto;-webkit-overflow-
  const st=document.createElement('style');st.textContent=
   'html.spi-on .spi-btn:not(#_):not(#__){position:relative;display:inline-flex!important;align-items:center;justify-content:center;min-width:42px!important;width:42px!important;padding:0!important;gap:0!important}'
   +'html.spi-on .spi-btn>svg.spi{width:22px;height:22px;flex:none}html.spi-on .spi-btn>svg.spi-pr{width:26px;height:26px}html.spi-on .spi-btn>.spi-lbl,html.spi-on label.plan-assess-switch.spi-btn>span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'
-  +'html.spi-on .spi-btn[aria-pressed=true]:not(#_):not(#__){background:#e8f0fb!important;border-color:#9bb6dc!important}'
+  +'html.spi-on .spi-btn[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){background:#fff4e0!important;border-color:#e8a23a!important;color:#c2410c!important}'
   /* „Schüler finden“ geöffnet: Lupe neben dem Eingabefeld */
   +'html.spi-on .student-finder[data-open=true]>#studentSearchToggle.spi-btn:not(#_):not(#__){width:36px!important;min-width:36px!important}';
  document.head.append(st);
