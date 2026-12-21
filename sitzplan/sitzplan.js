@@ -2863,6 +2863,13 @@ window.addEventListener('message',event=>{const d=event.data;if(event.source!==p
   if(next){classroomOpenStudent(next.name);quickStatus.textContent=msg;quickStatus.classList.add('cq-ok')}
   else{quickStatus.textContent='✓ Alle bewertet';quickStatus.classList.add('cq-ok')}},450)});
 {const st=document.createElement('style');st.textContent='.classroom-quick.is-sheet #classroomQuickName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.classroom-quick #classroomQuickStatus.cq-ok:not(#_){color:#2c7a4b!important;font-weight:650}#classroomQuickGrade button.cq-flash{outline:3px solid #2c7a4b!important;outline-offset:1px;box-shadow:0 0 0 7px rgba(44,122,75,.2)!important}';document.head.append(st)}
+
+/* 1.950: Name im Bewertungsfenster antippen → Schülerübersicht dieser Person */
+(()=>{const h=document.getElementById('classroomQuickName');if(!h)return;h.title='Schülerübersicht öffnen';h.setAttribute('role','button');h.tabIndex=0;
+ const st=document.createElement('style');st.textContent='#classroomQuickName{cursor:pointer;width:fit-content}#classroomQuickName:hover{color:#2f5f9b;text-decoration:underline;text-decoration-color:#2f5f9b80;text-underline-offset:3px}';document.head.append(st);
+ const go=()=>{try{const p=quickPerson,g=classroomCurrentGroup();if(!p)return;quickClose();parent.classroomOpenStudentOverview?.({classId:g?.id||null,studentId:p.id})}catch(err){console.warn(err)}};
+ h.addEventListener('click',e=>{e.stopPropagation();go()});h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+})();
 ;
 
 /* ==== sitzplan/av-quick.js ==== */
@@ -4931,7 +4938,7 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
  let shownFor=null;
  /* 1.845: Notizen aus dem Sitzplan gehören zur Stunde (Datum) – getrennt von der Notiz an der Quartalsnote */const nsc=()=>{try{return /^\d{4}-\d{2}-\d{2}$/.test(classroomDate.value)?'d:'+classroomDate.value:''}catch{return ''}};
  const syncNote=open=>{const n=notes(),t=n?n.get(person(),nsc()):'';nb.disabled=!n;nb.title=n?'Notiz zu dieser Person in dieser Stunde':'Notizen sind verfügbar, sobald der Noten-Manager geladen ist.';
-  nb.textContent=t?'Notiz •':'Notiz';if(open!==undefined){ta.hidden=!open;nb.setAttribute('aria-expanded',String(open))}if(document.activeElement!==ta)ta.value=t};
+  if(nb.classList.contains('cq-note-ic')){nb.classList.toggle('cq-has-note',!!t);nb.setAttribute('aria-label',t?'Notiz (vorhanden)':'Notiz')}else nb.textContent=t?'Notiz •':'Notiz';if(open!==undefined){ta.hidden=!open;nb.setAttribute('aria-expanded',String(open))}if(document.activeElement!==ta)ta.value=t};
  /* 1.844: Verspätung – „Abwesend“ wechselt bei jedem Tippen: anwesend → abwesend → verspätet (Minuten aus Uhrzeit und Stundenbeginn) → anwesend. Gespeichert je Unterrichtsstunde. */
  const LK='notenrechner-stundenplan-v1',iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),hm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
  const slots=()=>{try{return (JSON.parse(localStorage.getItem(LK)||'{}').slots||[]).map(x=>({start:hm(x.start),end:hm(x.end),s:x.start}))}catch{return []}};
@@ -4943,7 +4950,7 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
  const lr=document.createElement('div');lr.className='cq-late';lr.hidden=true;lr.innerHTML='<span data-ll></span><span class="cq-late-st"><button type="button" data-ld="-1" aria-label="Eine Minute weniger">−</button><b data-lm></b><button type="button" data-ld="1" aria-label="Eine Minute mehr">+</button></span>';row.after(lr);
  const clock='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
  const send=(slot,min,ctx)=>{const g=ctx?.g||grp(),id=ctx?.id||pid(),d=ctx?.d||date();if(!g||!id||!d)return;g.lates??={};const day=g.lates[d]??={},me=day[id]??={};if(min==null)delete me[slot];else{me[slot]=min;if(g.attendance?.[d]?.[id])g.attendance[d][id]=false}parent.postMessage({type:'classroom:late',classId:g.id,studentId:id,date:d,slot:+slot,min},'*');try{classroomMarkAbsent()}catch{}try{quickReadValues()}catch{}};
- const syncLate=()=>{const st=state(),k=curKey(),L=slots();ab.classList.toggle('cq-is-late',st==='late');ab.classList.toggle('cq-is-abs',st==='abs');ab.innerHTML=st==='late'?'Verspätet · '+(lateOf()[k]??'')+' Min.':st==='abs'?'Verspätung':'Abwesend';ab.title=st==='abs'?'Verspätung eintragen oder Abwesenheit zurücknehmen':st==='late'?'Verspätung ändern oder entfernen':'Abwesend markieren';
+ const syncLate=()=>{const st=state(),k=curKey(),L=slots();ab.classList.toggle('cq-is-late',st==='late');ab.classList.toggle('cq-is-abs',st==='abs');ab.innerHTML=st==='late'?(ab.closest('.qe-status')?/* 1.950: kompakt – Uhr + Minuten */clock+' '+(lateOf()[k]??'')+' Min. spät':'Verspätet · '+(lateOf()[k]??'')+' Min.'):st==='abs'?'Verspätung':'Abwesend';ab.title=st==='abs'?'Verspätung eintragen oder Abwesenheit zurücknehmen':st==='late'?'Verspätung ändern oder entfernen':'Abwesend markieren';
   lr.hidden=true;if(st==='late'){const s=L[+k];lr.querySelector('[data-ll]').textContent=(+k+1)+'. Stunde'+(s?.s?' · ab '+s.s:'');lr.querySelector('[data-lm]').textContent='+'+lateOf()[k]+' Min.'}};
  const syncAbs=()=>{ab.setAttribute('aria-pressed',String(absent.checked));syncLate()};
  /* 1.845: bei „abwesend“ heißt der Knopf „Verspätung“ – er öffnet ein Fenster: Minuten (aus der Uhrzeit vorgeschlagen) eintragen oder „Doch anwesend“ (Abwesenheit zurücknehmen) */
@@ -5016,6 +5023,32 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
  .classroom-quick .cq-bottom{border-top:1px solid var(--line,#dbe3ef)}
  .classroom-quick.is-sheet .cq-bottom{margin-top:6px;padding-top:8px}`;document.head.append(st);
 })();
+
+/* 1.950: kompaktes Bewertungsfenster – Kopfzeile: Name + Sprechblase (Notiz); darunter „HA | MA fehlt“ und „Abwesend“ (wechselt wie bisher zu Verspätet); dann „Mündliche Mitarbeit“ */
+(()=>{const q=document.querySelector('.classroom-quick');if(!q)return;const head=q.querySelector('.classroom-quick-heading'),top=q.querySelector('.classroom-quick-top:not(.cq-bottom)'),bot=q.querySelector('.cq-bottom'),nb=q.querySelector('.cq-note'),lr=q.querySelector('.cq-late'),nm=document.getElementById('classroomQuickName');if(!head||!top||!bot||!nm)return;
+ const row=document.createElement('div');row.className='qe-status';const f=document.createElement('span');f.className='qe-fehlt';f.textContent='fehlt';f.setAttribute('aria-hidden','true');
+ head.after(row);row.append(top,f,bot);if(lr)row.after(lr);top.classList.add('qe-seg');
+ const ha=document.getElementById('classroomQuickHomeworkButton'),ma=document.getElementById('classroomQuickMaterialButton');
+ if(ha){ha.querySelector('span')?.replaceChildren('HA');ha.setAttribute('aria-label','Hausaufgabe fehlt')}if(ma){ma.textContent='MA';ma.setAttribute('aria-label','Material fehlt')}
+ if(nb){nb.classList.add('cq-note-ic');nb.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L4.5 19.5l1.3-3.7C4.4 14.6 3.5 12.9 3.5 11c0-3.9 3.8-7 8.5-7z"/><path d="M8.5 9.8h7M8.5 12.8h4.5"/></svg>';nb.setAttribute('aria-label','Notiz');nm.after(nb)}
+ const X=':not(#_):not(#__):not(#___)';const st=document.createElement('style');st.textContent=
+  '.classroom-quick .classroom-quick-heading'+X+'{display:flex;justify-content:flex-start;align-items:center;gap:8px}'
+  +'.classroom-quick .cq-note.cq-note-ic'+X+'{position:relative;flex:none;width:30px;height:30px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1px solid #cbd6e5;border-radius:8px;background:#fff;color:#2f5f9b;box-shadow:none}'
+  +'.classroom-quick .cq-note.cq-note-ic[aria-expanded=true]'+X+'{background:#e8790c;border-color:#e8790c;color:#fff}'
+  +'.classroom-quick .cq-note.cq-has-note'+X+'::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#e8790c;border:2px solid #fff}'
+  +'.classroom-quick .qe-status'+X+'{display:flex;align-items:center;gap:8px;margin:2px 0 10px}'
+  +'.classroom-quick .qe-status>.qe-seg'+X+'{display:flex;flex:none;gap:0;margin:0;padding:0;border:1px solid #cbd6e5;border-radius:10px;overflow:hidden;background:#fff}'
+  +'.classroom-quick .qe-seg>button'+X+'{flex:none;width:48px;min-width:0;max-width:none;height:38px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:0;background:#fff;color:#2f5f9b;font-weight:600;font-size:15px;box-shadow:none}'
+  +'.classroom-quick .qe-seg>button+button'+X+'{border-left:1px solid #dce3ef}'
+  +'.classroom-quick .qe-seg>button[aria-pressed=true]'+X+'{background:#e8790c;color:#fff}'
+  +'.classroom-quick .qe-fehlt'+X+'{flex:none;color:#7a879a;font-size:14px}'
+  +'.classroom-quick .qe-status>.cq-bottom'+X+'{flex:0 0 calc((100% - 24px)*2/5 + 6px);min-width:0;display:flex;gap:8px;margin:0 0 0 auto;padding:0;border:0}'+'.classroom-quick .qe-status:has(.cq-lrow)>.cq-bottom'+X+'{flex:1 1 auto;margin-left:0}'+'.classroom-quick .qe-status .cq-lrow'+X+'{flex:1 1 auto;display:grid;grid-template-columns:max-content minmax(0,1fr) calc((100% - 24px)*2/5 + 6px);gap:6px;align-items:stretch;margin:0}'+'.classroom-quick .qe-status .cq-lrow>*'+X+'{min-width:0;height:38px;min-height:0;margin:0;box-sizing:border-box}.classroom-quick .qe-status .cq-lr-back'+X+'{width:100%;justify-self:stretch;padding:0 4px;font-size:13.5px;white-space:nowrap}'+'.classroom-quick .qe-status .cq-lr-back'+X+'{grid-column:3}.classroom-quick .qe-status .cq-lr-st'+X+'{display:inline-flex;width:auto}.classroom-quick .qe-status .cq-lr-st>b'+X+'{flex:none;min-width:0;padding:0 4px}.classroom-quick .qe-status .cq-lr-st>button:not(.cq-lr-ok)'+X+'{flex:none;width:34px;min-width:0;padding:0}.classroom-quick .qe-status .cq-lr-ok'+X+'{flex:none;width:46px;min-width:0;padding:0}'+'.classroom-quick .qe-status .cq-abs'+X+'{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:0 6px}'+'.classroom-quick .qe-status .cq-abs[hidden]'+X+'{display:none}'+'.classroom-quick .cq-note.cq-note-ic[hidden]'+X+'{display:grid}'+'html:not(.ph-lite) .classroom-quick'+X+'{padding-top:16px}'
+  +'.classroom-quick .qe-status>.cq-bottom>.cq-abs'+X+'{flex:1 1 auto;min-width:0;height:38px;min-height:0;margin:0}'
+  /* Minuten-Eingabe der Verspätung braucht die ganze Zeile */
+  +'.classroom-quick .qe-status:has(.cq-lrow)>:is(.qe-seg,.qe-fehlt)'+X+'{display:none}'
+  /* iPhone: Platzwechsel-Schalter in eigener Zeile */
+  +'html.ph-lite .classroom-quick .qe-status'+X+'{flex-wrap:wrap}html.ph-lite .classroom-quick .qe-status>.cq-bottom'+X+'{flex-basis:100%}';
+ document.head.append(st)})();
 ;
 
 /* ==== sitzplan/orga-seat.js ==== */
