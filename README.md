@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 21.12.2026 · Version 1.948
+Stand: 21.12.2026 · Version 1.949
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2228,3 +2228,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.946: Notenbesprechung: heute Abwesende durchgestrichen, Gewichtung Q1:Q2 im Halbjahresüberblick
 1.947: Schülerübersicht in der Sitzplan-Leiste, Notenkarten öffnen Notenbesprechung, Namensklick im Noten-Manager
 1.948: Notenkarten-Einzelansicht öffnet die Notenbesprechung
+1.949: Seitenleiste: Klick in die Einzelansicht öffnet die Notenbesprechung, ✕ schließt ganz

@@ -13235,13 +13235,15 @@ return}
 (()=>{
  const SEL='.qs-card :is(.qs-sq,.qs-val,.qs-hjw,.qs-q1chip) i,.qs-card .qs-big,.qs-card .qs-sq,.qs-edit,.qs-edit input,.qd-body :is(.qs-sq,.qs-val) i,.qd-body .qs-big,.qd-body [class*=qd-hj] :is(i,b,input)';
  const st=document.createElement('style');st.textContent='html.cm-quick :is('+SEL+'){cursor:pointer!important}html.cm-quick .qs-card :is(.qs-sq,.qs-val) i:hover,html.cm-quick .qs-card .qs-big:hover,html.cm-quick .qs-edit input:hover{box-shadow:0 0 0 2px #2f5f9b66}';document.head.append(st);
- const nameOf=t=>{const n=t.closest('.qs-card')?.querySelector(':scope>.qs-top>.qs-name, .qs-name')?.textContent.trim();if(n)return n;
+ const nameOf=t=>{/* Einzelansicht: Name aus der Kopfzeile */const tb=t.closest('.qs-detail')?.querySelector('.qd-title b');if(tb){const x=[...tb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||tb.textContent.trim();if(x)return x}const n=t.closest('.qs-card')?.querySelector(':scope>.qs-top>.qs-name, .qs-name')?.textContent.trim();if(n)return n;
   /* Einzelansicht: Name aus den Feldern der Notenbesprechung („… für Name“) */let box=t.closest('.qd-body')||t.closest('.qs-card')?.parentElement;for(let i=0;box&&i<4;i++,box=box.parentElement){const a=[...box.querySelectorAll('.qs-edit input[aria-label]')].map(x=>/ für (.+)$/.exec(x.getAttribute('aria-label'))?.[1]).find(Boolean);if(a)return a.trim()}return null};
  const hit=e=>{if(!document.documentElement.classList.contains('cm-quick'))return null;const t=e.target.closest?.(SEL);return t&&nameOf(t)?t:null};
  const stop=e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()};
  for(const ty of ['pointerdown','mousedown','touchstart'])document.addEventListener(ty,e=>{if(hit(e))stop(e)},{capture:true,passive:false});
  document.addEventListener('focusin',e=>{if(hit(e)&&e.target.matches('input'))e.target.blur()},true);
- document.addEventListener('click',e=>{const t=hit(e);if(!t)return;stop(e);parent.postMessage({type:'classroom:open-profile',name:nameOf(t),talk:true},'*')},true);
+ document.addEventListener('click',e=>{let t=hit(e);
+  /* 1.949: in der Einzelansicht öffnet jeder Klick (außer Knöpfe, Notizen, Blättern) die Notenbesprechung */if(!t&&document.documentElement.classList.contains('cm-quick')){const p=e.target.closest?.('.qs-detail .qd-panel');if(p&&!e.target.closest('button,a,textarea,select,input:not(.qs-pick-in),.qd-note,.qd-notes,[contenteditable],.qd-grab,[data-note]')&&nameOf(p.querySelector('.qd-body')||p))t=p.querySelector('.qd-body')||p}
+  if(!t)return;stop(e);parent.postMessage({type:'classroom:open-profile',name:nameOf(t),talk:true},'*')},true);
 })();
 ;
 
