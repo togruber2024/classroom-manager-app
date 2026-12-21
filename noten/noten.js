@@ -8784,7 +8784,8 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
   for(const st of oral?.students||[])if(ok(st.quarterReview?.self))out.add(lc(st.name));
   const inOral=new Set((oral?.students||[]).map(st=>lc(st.name)));for(const [n,r] of Object.entries(R))if(!inOral.has(n)&&ok(r?.self))out.add(n);
   const sem=groups.find(g=>g.type==='semester'&&same(g)),F=sem?(customPageValues(subject,sem.pages[0])?.finalGrades||{}):{},fin={};for(const [n,v] of Object.entries(F))if(ok(v))fin[n]=Number(v);
-  return {names:[...out],fin}}
+  /* 1.944: Halbjahresnote eingetragen, aber kein Arbeitsverhalten (Sek. I) */const noav=[];for(const n of Object.keys(fin)){try{const k=window.classroomKopfnotenFor?.({subject,classId:currentClassId,hy:hid||'',name:n});if(k&&!k.av_)noav.push(n)}catch{}}
+   return {names:[...out],fin,noav}}
  function review(half,name,field,value,qi){const subject=currentSubject,item=(classesBySubject[subject]||[]).find(c=>c.id===currentClassId),groups=subjectExamGroups(subject),pts=classUsesGradePoints(subject),lc=n=>String(n||'').trim().toLowerCase(),nm=lc(name);
   const hys=groups.filter(g=>g.type==='halfYear'),hy=hys.find(g=>String(g.label||'').trim()===String(half||'').trim())||hys.at(-1)||{id:null},hid=hy.id??null,same=g=>(g.halfYearId??null)===hid;
   const q=qi!=null&&Number.isFinite(Number(qi))?Number(qi):Number(item?.sharedQuarterSelection?.[hid])||0,perf=groups.find(g=>g.type==='performance'&&!g.digital&&!g.material&&same(g)&&g.pages?.[q]),oral=perf?taskPageData(subject,perf.pages[q]):null,st=oral?.students?.find(x=>lc(x.name)===nm);
@@ -8938,7 +8939,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
    else if(msg.type==='classroom:archive-sheets'){const sheets=withArchive(msg.values||{},()=>window.classroomExcelExport.collect(true));reply(msg,{sheets:sheets.map(s=>({name:s.name,label:s.label,subjectLabel:s.subjectLabel,classKey:s.classKey,rows:s.rows}))})}
    else if(msg.type==='classroom:new-school-year'){reply(msg,newSchoolYear(msg.plan||{}))}
    else if(msg.type==='classroom:review-get'){reply(msg,{palette:palette(),items:(msg.keys||[]).map(k=>{try{return {key:k.key,...inClass(k.key,()=>review(k.half,msg.name,undefined,undefined,k.q))}}catch(e){return {key:k.key,error:e.message}}})})}
-   else if(msg.type==='classroom:review-selfs'){/* 1.891: wer hat sich im aktuellen Quartal selbst eingeschätzt (nur lesen) */const per=(msg.keys||[]).map(k=>{try{return {key:k.key,...inClass(k.key,()=>selfNames(k.half))}}catch{return null}}).filter(Boolean);const all=per.length?per.map(x=>x.names).reduce((a,b)=>a.filter(n=>b.includes(n))):[];const finals={};for(const x of per)finals[x.key]=x.fin;reply(msg,{names:all,finals})}
+   else if(msg.type==='classroom:review-selfs'){/* 1.891: wer hat sich im aktuellen Quartal selbst eingeschätzt (nur lesen) */const per=(msg.keys||[]).map(k=>{try{return {key:k.key,...inClass(k.key,()=>selfNames(k.half))}}catch{return null}}).filter(Boolean);const all=per.length?per.map(x=>x.names).reduce((a,b)=>a.filter(n=>b.includes(n))):[];const finals={},noav={};for(const x of per){finals[x.key]=x.fin;noav[x.key]=x.noav||[]}reply(msg,{names:all,finals,noav})}
    else if(msg.type==='classroom:review-set'){const r=inClass(msg.key,()=>review(msg.half,msg.name,msg.field,msg.value,msg.q));reply(msg,r)}
    else if(msg.type==='classroom:select-class'){
     if(msg.subject&&subjects[msg.subject]&&msg.subject!==currentSubject)setSubject(msg.subject);
