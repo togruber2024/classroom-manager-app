@@ -3817,7 +3817,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
 /* 1.883: Dunkler Modus – die App wird per Filter invertiert; Notenfarben wurden dadurch trüb (3 oliv wie 2, 4 braun wie 3, 5/6 grell).
    Notenfelder heben den Filter auf (hue-rotate + invert + contrast = Umkehrung von invert(.9) hue-rotate(180deg)) und bekommen gleich helle, klar getrennte Töne. */
 (()=>{let top=null;try{top=window.top!==window?window.top.document.documentElement:null}catch{}if(!top)return;
- const st=document.createElement('style');st.textContent='@media screen{html.cm-dark-grades :is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score),html.cm-dark-grades .nsc-bar>i,html.cm-dark-grades .exam-progress .ep-fill{filter:brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25)}}';document.head.append(st);
+ const st=document.createElement('style');st.textContent='@media screen{html.cm-dark-grades :is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score),html.cm-dark-grades .nsc-bar>i,html.cm-dark-grades .exam-progress .ep-fill,html.cm-dark-grades .classroom-quick .classroom-rating-choice,html.cm-dark-grades i.hs-sw{filter:brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25)}}';document.head.append(st);
  const own=document.documentElement,sync=()=>{const d=top.classList.contains('classroom-dark');if(own.classList.contains('cm-dark-grades')!==d)own.classList.toggle('cm-dark-grades',d)};sync();
  /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}})();
 /* 1.939: Safari zeichnet die eigenen Filter der Notenfelder (oben) innerhalb des Dunkel-Filters beim Scrollen nicht – Noten erschienen erst verzögert.
@@ -3825,7 +3825,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
 (()=>{let top=null;try{top=window.top!==window?window.top.document.documentElement:null}catch{}if(!top)return;
  const ua=navigator.userAgent||'';const wk=(/AppleWebKit/.test(ua)&&!/Chrome|Chromium|CriOS|Android|Edg\//.test(ua))||/iPad|iPhone/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let force=false;try{force=localStorage.getItem('cm-dark-js')==='1'}catch{}if(!wk&&!force)return;
  const own=document.documentElement;own.classList.add('cm-dark-js');
- const SEL=':is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score),.nsc-bar>i,.exam-progress .ep-fill';
+ const SEL=':is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score),.nsc-bar>i,.exam-progress .ep-fill,.classroom-quick .classroom-rating-choice,i.hs-sw';
  const st=document.createElement('style');st.textContent='html.cm-dark-js.cm-dark-grades :is('+SEL+'){filter:none!important}';document.head.append(st);
  /* brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25) – Schritt für Schritt wie im Browser (sRGB, nach jedem Schritt begrenzt) */
  const cl=v=>v<0?0:v>1?1:v,mul=(m,c)=>[cl(m[0]*c[0]+m[1]*c[1]+m[2]*c[2]),cl(m[3]*c[0]+m[4]*c[1]+m[5]*c[2]),cl(m[6]*c[0]+m[7]*c[1]+m[8]*c[2])];
@@ -3838,13 +3838,15 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  /* 1.940: Original-Werte am Element (data-dk) statt in einer JS-Eigenschaft – kopierte Felder und Umschalten von Farbe/Schraffur rechnen sauber neu */
  let epoch=0;const key=el=>(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className)+'|'+epoch;
  const restore=el=>{let o=null;try{o=JSON.parse(el.dataset.dk||'null')}catch{}if(o)for(const [p,[v,pr]] of Object.entries(o)){if(v)el.style.setProperty(p,v,pr);else el.style.removeProperty(p)}delete el.dataset.dk;delete el.dataset.dkk};
- const apply=el=>{restore(el);const cs=getComputedStyle(el),o={},set=[];for(const p of PROPS){const n=conv(cs.getPropertyValue(p));if(n)set.push([p,n])}if(!set.length){el.dataset.dkk=key(el);el.dataset.dk='{}';return}for(const [p] of set)o[p]=[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)];el.dataset.dk=JSON.stringify(o);el.dataset.dkk=key(el);for(const [p,n] of set)el.style.setProperty(p,n,'important')};
+ /* 1.954: erst lesen, dann schreiben – sonst erbt ein Kind (Symbol, SVG) die schon umgerechnete Farbe und wird doppelt umgerechnet */const read=el=>{const cs=getComputedStyle(el),set=[];for(const p of PROPS){const n=conv(cs.getPropertyValue(p));if(n)set.push([p,n])}return set};
+ const write=(el,set)=>{if(!set.length){el.dataset.dkk=key(el);el.dataset.dk='{}';return}const o={};for(const [p] of set)o[p]=[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)];el.dataset.dk=JSON.stringify(o);el.dataset.dkk=key(el);for(const [p,n] of set)el.style.setProperty(p,n,'important')};
+ const apply=el=>{restore(el);write(el,read(el))};
  let raf=0;const run=()=>{raf=0;const on=own.classList.contains('cm-dark-grades');
   for(const el of document.querySelectorAll('[data-dk]')){if(!on||!el.closest(SEL))restore(el)}
   if(!on)return;const roots=[...document.querySelectorAll(SEL)];
   /* erst alle zurücksetzen, dann alle neu lesen – sonst liest ein Kind die schon umgerechnete Farbe des Elternfelds */
   const todo=[];for(const root of roots)for(const el of [root,...root.querySelectorAll('*')])if(el.dataset.dkk!==key(el))todo.push(el);
-  for(const el of todo)restore(el);for(const el of todo)apply(el)};
+  for(const el of todo)restore(el);const R=todo.map(el=>[el,read(el)]);for(const [el,set] of R)write(el,set)};
  const plan=()=>{if(!raf)raf=requestAnimationFrame(run)};
  /* Schraffur-/Farbschalter lesen die echten Farben – vorher die Safari-Farben kurz entfernen */window.cmDarkRaw=root=>{root=root||document;for(const el of root.querySelectorAll('[data-dk]'))restore(el);if(root.dataset&&root.dataset.dk!==undefined)restore(root);plan()};
  const isOurs=n=>n&&n.nodeType===1&&n.closest&&n.closest(SEL);
@@ -4979,7 +4981,7 @@ st.textContent='@media (max-height:500px) and (orientation:landscape) and (point
  window.classroomLateBadge=(cell,group,person)=>{const d=date(),me=group?.lates?.[d]?.[person.id]||{},keys=Object.keys(me).sort((a,b)=>a-b);let b=cell.querySelector(':scope>.cq-lb');if(!keys.length||group.attendance?.[d]?.[person.id]){b?.remove();cell.classList.remove('cq-has-late');return}
   const sn=slotNow(),k=sn&&me[sn.i]!=null?String(sn.i):keys.at(-1);if(!b){b=document.createElement('span');b.className='cq-lb';b.setAttribute('aria-hidden','true');cell.append(b)}cell.classList.add('cq-has-late');const html=clock+'+'+me[k]+(keys.length>1?'<i></i>':'');if(b.innerHTML!==html)b.innerHTML=html;b.title='';cell.title=person.name+' – verspätet: '+keys.map(x=>(+x+1)+'. Std. +'+me[x]+' Min.').join(', ')};
  nb.onclick=()=>{const open=ta.hidden;syncNote(open);if(open)ta.focus()};
- const save=()=>{const n=notes();if(!n)return;n.set(person(),ta.value,nsc());nb.textContent=ta.value.trim()?'Notiz •':'Notiz'};
+ const save=()=>{const n=notes();if(!n)return;n.set(person(),ta.value,nsc());if(nb.classList.contains('cq-note-ic')){nb.classList.toggle('cq-has-note',!!ta.value.trim())}else nb.textContent=ta.value.trim()?'Notiz •':'Notiz'};
  ta.addEventListener('input',()=>{clearTimeout(ta._t);ta._t=setTimeout(save,400)});ta.addEventListener('change',save);ta.addEventListener('blur',save);
  ta.addEventListener('keydown',e=>e.stopPropagation());
  // Beim Öffnen des Fensters (neue Person) Zustand übernehmen
