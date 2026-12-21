@@ -13231,10 +13231,17 @@ return}
   const r=panel.getBoundingClientRect();top.style.display=r.top<6?'block':'none';bot.style.display=r.bottom>innerHeight-6?'block':'none'};
  addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);document.addEventListener('click',()=>setTimeout(sync,350),true);try{parent.addEventListener('click',()=>setTimeout(sync,350),true)}catch{}setTimeout(sync,600);setTimeout(sync,2000);sync()})();
 
-/* 1.947: Notenkarten neben dem Sitzplan – Klick auf eine Note öffnet die Notenbesprechung dieser Person (großes Fenster) */
+/* 1.947/1.948: Notenkarten neben dem Sitzplan – Klick auf eine Note oder ein Feld der Notenbesprechung öffnet das große Fenster der Notenbesprechung dieser Person */
 (()=>{
- const st=document.createElement('style');st.textContent='html.cm-quick .qs-card :is(.qs-sq,.qs-val,.qs-hjw,.qs-q1chip) i,html.cm-quick .qs-card .qs-big{cursor:pointer}html.cm-quick .qs-card :is(.qs-sq,.qs-val) i:hover,html.cm-quick .qs-card .qs-big:hover{box-shadow:0 0 0 2px #2f5f9b66}';document.head.append(st);
- document.addEventListener('click',e=>{if(!document.documentElement.classList.contains('cm-quick'))return;const t=e.target.closest?.('.qs-card :is(.qs-sq,.qs-val,.qs-hjw,.qs-q1chip) i,.qs-card .qs-big,.qs-card .qs-sq');if(!t)return;const card=t.closest('.qs-card'),name=card?.querySelector('.qs-name')?.textContent.trim();if(!name)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();parent.postMessage({type:'classroom:open-profile',name,talk:true},'*')},true);
+ const SEL='.qs-card :is(.qs-sq,.qs-val,.qs-hjw,.qs-q1chip) i,.qs-card .qs-big,.qs-card .qs-sq,.qs-edit,.qs-edit input,.qd-body :is(.qs-sq,.qs-val) i,.qd-body .qs-big,.qd-body [class*=qd-hj] :is(i,b,input)';
+ const st=document.createElement('style');st.textContent='html.cm-quick :is('+SEL+'){cursor:pointer!important}html.cm-quick .qs-card :is(.qs-sq,.qs-val) i:hover,html.cm-quick .qs-card .qs-big:hover,html.cm-quick .qs-edit input:hover{box-shadow:0 0 0 2px #2f5f9b66}';document.head.append(st);
+ const nameOf=t=>{const n=t.closest('.qs-card')?.querySelector(':scope>.qs-top>.qs-name, .qs-name')?.textContent.trim();if(n)return n;
+  /* Einzelansicht: Name aus den Feldern der Notenbesprechung („… für Name“) */let box=t.closest('.qd-body')||t.closest('.qs-card')?.parentElement;for(let i=0;box&&i<4;i++,box=box.parentElement){const a=[...box.querySelectorAll('.qs-edit input[aria-label]')].map(x=>/ für (.+)$/.exec(x.getAttribute('aria-label'))?.[1]).find(Boolean);if(a)return a.trim()}return null};
+ const hit=e=>{if(!document.documentElement.classList.contains('cm-quick'))return null;const t=e.target.closest?.(SEL);return t&&nameOf(t)?t:null};
+ const stop=e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()};
+ for(const ty of ['pointerdown','mousedown','touchstart'])document.addEventListener(ty,e=>{if(hit(e))stop(e)},{capture:true,passive:false});
+ document.addEventListener('focusin',e=>{if(hit(e)&&e.target.matches('input'))e.target.blur()},true);
+ document.addEventListener('click',e=>{const t=hit(e);if(!t)return;stop(e);parent.postMessage({type:'classroom:open-profile',name:nameOf(t),talk:true},'*')},true);
 })();
 ;
 
