@@ -13247,6 +13247,9 @@ return}
   /* 1.949: in der Einzelansicht öffnet jeder Klick (außer Knöpfe, Notizen, Blättern) die Notenbesprechung */if(!t&&document.documentElement.classList.contains('cm-quick')){const p=e.target.closest?.('.qs-detail .qd-panel');if(p&&!e.target.closest('button,a,textarea,select,input:not(.qs-pick-in),.qd-note,.qd-notes,[contenteditable],.qd-grab,[data-note]')&&nameOf(p.querySelector('.qd-body')||p))t=p.querySelector('.qd-body')||p}
   if(!t)return;stop(e);parent.postMessage({type:'classroom:open-profile',name:nameOf(t),talk:true},'*')},true);
 })();
+
+/* 1.952: Notenkarten neben dem Sitzplan – Note rechts neben dem Namen kleiner (42 × 34, 18 px), optisch mittig */
+(()=>{const st=document.createElement('style');st.textContent='html.cm-quick .qs-card:not(.qd-card)>.qs-top .qs-big:not(#_):not(#__):not(#___){min-width:42px;width:auto;height:34px;min-height:34px;max-height:34px;display:inline-grid;place-items:center;line-height:34px;font-size:18px;border-radius:9px;padding:1px 6px 0;box-sizing:border-box}';document.head.append(st)})();
 ;
 
 /* ==== noten/top-collapse.js ==== */
