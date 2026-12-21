@@ -2537,7 +2537,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
    geschehen in der „Schülerübersicht“ (Bearbeiten). Die „−“-Knöpfe und „＋ Schüler:in“ entfallen, die Namen sind normaler Text. */
 (function(){
  const SEL='input[data-student-name],input[data-homework-name]';
- function apply(){for(const i of document.querySelectorAll(SEL)){if(!i.readOnly){i.readOnly=true;i.tabIndex=-1;i.title=i.value?i.value+' – bearbeiten in der Schülerübersicht':''}}}
+ function apply(){for(const i of document.querySelectorAll(SEL)){if(!i.readOnly){i.readOnly=true;i.tabIndex=-1;i.title=i.value?i.value+' – Profil in der Schülerübersicht öffnen':''}}}
  if(typeof classroomOnDomChange==='function')classroomOnDomChange(apply);else new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true});
  addEventListener('load',apply);apply();
  const st=document.createElement('style');st.textContent=
@@ -2545,6 +2545,9 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
   +'input[data-student-name][readonly],input[data-homework-name][readonly]{border-color:transparent!important;background:transparent!important;box-shadow:none!important;cursor:default;color:inherit;padding-left:2px!important;outline:none}'
   +'.task-student-cell{gap:0!important}';
  document.head.append(st);
+ /* 1.947: Klick auf den Namen öffnet das Profil in der Schülerübersicht */
+ const st2=document.createElement('style');st2.textContent='input[data-student-name][readonly]{cursor:pointer!important}input[data-student-name][readonly]:hover{text-decoration:underline;text-decoration-color:#2f5f9b80;text-underline-offset:3px;color:#2f5f9b!important}body.privacy-mode input[data-student-name][readonly]{cursor:default!important}';document.head.append(st2);
+ document.addEventListener('click',e=>{const i=e.target.closest?.('input[data-student-name][readonly]');if(!i||!i.value.trim()||e.defaultPrevented)return;if(i.closest('.exam-combined-page,[data-print]'))return;parent.postMessage({type:'classroom:open-profile',name:i.value.trim()},'*')});
 })();
 ;
 
@@ -12669,6 +12672,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   /* 14.54: Klassenarbeit antippen – glatte ↔ genaue Note */if(o.kind==='ka'){const all=[...prev,...cur],P=[];const vi=val.querySelector('i');if(it?.alt&&vi)P.push([vi,it.alt]);[...seq.querySelectorAll('.qs-sq')].forEach((c,k)=>{const m=all[k];if(m?.alt)P.push([c.querySelector('i'),m.alt])});if(P.length){w.classList.add('qs-katog');w.title='Antippen: genaue Note';for(const [el,a] of P){el.dataset.kg=el.textContent;el.dataset.kgc=el.className;el.dataset.kx=a.text;el.dataset.kxc=a.cls||''}}}
   return w}
  /* Gewichtung Sonstige Mitarbeit : Klassenarbeit aus der Halbjahresnote (Standard 50 : 50) */
+ /* 1.947: Gewichtung Q1 : Q2 der Halbjahresnote */function quarterWeights(){try{const g=subjectExamGroups(currentSubject).find(g=>g.type==='semester'&&g.halfYearId===currentHalfYearId),v=g&&(g.pages||[]).map(k=>customPageValues(currentSubject,k)?.quarterWeights).find(Boolean),a=Number(v?.q1),b=Number(v?.q2);return a>0&&b>0?[a,b]:[1,1]}catch{return [1,1]}}
  function finalWeights(){try{const g=subjectExamGroups(currentSubject).find(g=>g.type==='semester'&&g.halfYearId===currentHalfYearId),v=g&&(g.pages||[]).map(k=>customPageValues(currentSubject,k)?.finalWeights).find(Boolean);if(!g)return null;return {other:Number(v?.other??50),exams:Number(v?.exams??50)}}catch{return null}}
  function tree(box,items,panel,mmList=[],testList=[],examDates={},prev={},tail=[]){
   const ka=re=>/^Klassenarbeit/i.test(re.head)?'Klassenarbeit':longLabel(re.head);
@@ -12896,7 +12900,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
     const dec=v=>{if(!v||pts||!/[+\-−–]/.test(v.text))return v;const n=gradeNum(v.text);return n===null?v:{...v,text:String(Math.round(n*10)/10).replace('.',',')}};/* 9.85: eingetragene Quartalsnoten mit Tendenz als Dezimalzahl (3+ → 2,7) – die Rechnung bleibt nachvollziehbar */
     const chip=(v,lab,soft)=>{v=dec(colorOf(v));/* 9.79: Q1-Note mit Farbkästchen wie Q2 */const sq=document.createElement('span');sq.className='qs-sq qs-qn-chip'+(soft?' qs-qn-soft':'');const i=document.createElement('i');if(v){const f=fmtMean(v.text,v.cls);i.textContent=f.text;i.className=f.cls||''}else{i.textContent='—';i.className='qs-abs'}const sm=document.createElement('small');sm.textContent=lab;sq.append(i,sm);return sq};
     const val=so.querySelector(':scope>.qs-sh .qs-val');if(val){const row=document.createElement('div');row.className='qs-row';const seq=document.createElement('div');seq.className='qs-seq';const sep=document.createElement('span');sep.className='qs-sep';seq.append(chip(q1,'Q'+(1+QO()),false),sep,chip(q2,'Q'+(2+QO()),!q2set));
-     /* 14.38: Ø aus den angezeigten Werten – eingetragene Quartalsnote maßgeblich, sonst errechnete Sonstige Mitarbeit (wie im Elternsprechtag) */{const ns=[q1,q2].map(v=>v?gradeNum(v.text):null).filter(x=>x!=null&&Number.isFinite(x)).map(x=>Math.abs(x*3-Math.round(x*3))<.04?Math.round(x*3)/3:x);const el=val.querySelector('i');if(ns.length&&el){const m=ns.reduce((a,b)=>a+b,0)/ns.length;try{setVal(el,{text:String(Math.round(m*100)/100).replace('.',','),cls:taskGradeClass(pts?m:m,pts?'gradePoints':'participation')})}catch{}}}
+     /* 14.38: Ø aus den angezeigten Werten – eingetragene Quartalsnote maßgeblich, sonst errechnete Sonstige Mitarbeit (wie im Elternsprechtag) */{const QW=quarterWeights(),nw=[q1,q2].map((v,i)=>[v?gradeNum(v.text):null,QW[i]]).filter(([x])=>x!=null&&Number.isFinite(x)).map(([x,w])=>[Math.abs(x*3-Math.round(x*3))<.04?Math.round(x*3)/3:x,w]),ns=nw.map(([x])=>x);const el=val.querySelector('i');if(ns.length&&el){const m=nw.reduce((a,[x,w])=>a+x*w,0)/nw.reduce((a,[,w])=>a+w,0);try{setVal(el,{text:String(Math.round(m*100)/100).replace('.',','),cls:taskGradeClass(pts?m:m,pts?'gradePoints':'participation')})}catch{}}}
      if(!val.querySelector('small')&&(val.querySelector('i')?.textContent.trim()||'—')!=='—'){const o=document.createElement('small');o.textContent='Ø';val.prepend(o)}row.append(seq,val);so.append(row)}}}
    /* Ø Q1 und Ø Q2 je zur Hälfte – nur Anzeige */
    for(const [re,h1,h2] of [[/^Mündliche Mitarbeit/,/^Q1 · MM · Mittelwert/,/^MM · Mittelwert/],[/^Tests?(?![a-zäöü])/,/^Q1 · Tests · Mittelwert/,/^Tests · Mittelwert/]]){
@@ -13226,6 +13230,12 @@ return}
   for(const c of [top,bot]){if(!c.isConnected)document.body.append(c);c.style.background=bg;const i=c.firstChild;i.style.background=cs.backgroundColor;i.style.border=cs.borderTopWidth+' '+cs.borderTopStyle+' '+cs.borderTopColor}
   const r=panel.getBoundingClientRect();top.style.display=r.top<6?'block':'none';bot.style.display=r.bottom>innerHeight-6?'block':'none'};
  addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);document.addEventListener('click',()=>setTimeout(sync,350),true);try{parent.addEventListener('click',()=>setTimeout(sync,350),true)}catch{}setTimeout(sync,600);setTimeout(sync,2000);sync()})();
+
+/* 1.947: Notenkarten neben dem Sitzplan – Klick auf eine Note öffnet die Notenbesprechung dieser Person (großes Fenster) */
+(()=>{
+ const st=document.createElement('style');st.textContent='html.cm-quick .qs-card :is(.qs-sq,.qs-val,.qs-hjw,.qs-q1chip) i,html.cm-quick .qs-card .qs-big{cursor:pointer}html.cm-quick .qs-card :is(.qs-sq,.qs-val) i:hover,html.cm-quick .qs-card .qs-big:hover{box-shadow:0 0 0 2px #2f5f9b66}';document.head.append(st);
+ document.addEventListener('click',e=>{if(!document.documentElement.classList.contains('cm-quick'))return;const t=e.target.closest?.('.qs-card :is(.qs-sq,.qs-val,.qs-hjw,.qs-q1chip) i,.qs-card .qs-big,.qs-card .qs-sq');if(!t)return;const card=t.closest('.qs-card'),name=card?.querySelector('.qs-name')?.textContent.trim();if(!name)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();parent.postMessage({type:'classroom:open-profile',name,talk:true},'*')},true);
+})();
 ;
 
 /* ==== noten/top-collapse.js ==== */
