@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 22.12.2026 · Version 1.976
+Stand: 22.12.2026 · Version 1.977
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2256,3 +2256,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.974: Quartalsnote n. b.; Seitenleisten-Symbol
 1.975: n. b. in der Namensliste
 1.976: Halbjahresnote in der Namensliste; Noten eintragen: Prüfungsart korrigiert
+1.977: Klassenwechsel behält die geöffnete Seite, auch die Klassenarbeit
