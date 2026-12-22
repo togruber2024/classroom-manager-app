@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 22.12.2026 · Version 1.962
+Stand: 22.12.2026 · Version 1.963
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2242,3 +2242,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.960: Zeugnis-Check: Fast fertig oben, Kopfnoten, eingetragene Halbjahresnoten
 1.961: Schülerlisten: speichern, nach Jahrgang/Fach ansehen, Namenssuche, drucken
 1.962: Schülerlisten: Klassenlisten-PDF direkt einlesen
+1.963: Schülerlisten: mehrere PDFs auf einmal einlesen, Auswahl nach Abiturjahrgang
