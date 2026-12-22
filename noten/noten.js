@@ -3530,7 +3530,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   return {rows,pts,lim,hrs,RU}}
  /* 1.748: Mitarbeit sichtbar – stark (+ oder besser) / solide / schwach (– oder schlechter), zählt ab 6 Einträgen */
  const mmCell=r=>{const m=r.mm||[];if(!m.length)return '—';const st=m.filter(v=>v<=2).length,wk=m.filter(v=>v>=4).length;return '<span class="kn-mm" title="'+m.length+' Einträge: '+st+' stark (+ oder besser), '+(m.length-st-wk)+' solide, '+wk+' schwach (– oder schlechter)'+(m.length<rules().mmin?' – zählt erst ab '+rules().mmin+' Einträgen':'')+'"><b class="kn-mp">'+st+'</b> · '+(m.length-st-wk)+' · <b class="kn-mn">'+wk+'</b></span>'+(m.length<rules().mmin?'<div class="kn-why">'+m.length+' Einträge – zählt ab '+rules().mmin+'</div>':'')};
- const fmt=v=>(Math.round(v*10)/10).toLocaleString('de-DE');
+ /* 1.978: Zahlenformat einmal anlegen – toLocaleString je Wert war der größte Zeitfresser */const NF=new Intl.NumberFormat('de-DE'),fmt=v=>NF.format(Math.round(v*10)/10);
  function render(panel,c){let box=panel.querySelector('.kn-box');if(!box){box=document.createElement('div');box.className='kn-box';const tw=panel.querySelector('.table-wrap');(tw||panel.lastElementChild).before(box)}
   box.dataset.k=c.key;const S=stats(c),store=rd(),mine=store[c.key]||{};
   const U=S.RU,fr=v=>({.5:'50 %',.6666666666666666:'67 %',.75:'75 %'})[v]||fmt(v),wt=v=>({0:'aus',.5:'halb',1:'',2:'doppelt'})[v];
@@ -3595,6 +3595,8 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  sync();watch();
  /* 1.911: Kopfnoten in der Notenbesprechung (Halbjahr im Überblick) – Vorschlag AV/SV und eigene Wahl, gleiche Ablage wie die Tabelle */
  window.classroomKopfnotenFor=({subject,classId,hy,name})=>{try{if(classUsesGradePoints(subject))return null;const c={subject,classId,hy:hy||'',key:subject+'::'+classId+'::'+(hy||'')};const S=stats(c),r=S.rows.find(x=>norm(x.name)===norm(name));if(!r)return null;const m=(rd()[c.key]||{})[norm(name)]||{};return {sug:r.sug,hint:r.hint,why:r.why,sv:S.RU.sv,av_:m.av||'',sv_:m.sv||'',note:r.note||''}}catch{return null}};
+ /* 1.978: nur die eingetragenen Buchstaben einer Klasse (ohne Vorschläge zu berechnen) – für Zeugnis-Check und Namensliste. Ergebnis: Funktion Name → {av_,sv_} oder null (Person nicht in der Klasse) */
+ window.classroomKopfnotenEntries=({subject,classId,hy})=>{try{if(classUsesGradePoints(subject))return null;const item=(classesBySubject[subject]||[]).find(x=>x.id===classId);if(!item)return null;const values=subjectStates?.[subject+'::class::'+classId]?.customValues||{},S=new Set(),M=rd()[subject+'::'+classId+'::'+(hy||'')]||{};for(const g of item.examGroups||[])if((g.halfYearId||'')===(hy||''))for(const k of g.pages||[])for(const st of values[k]?.students||[])S.add(norm(st.name));return name=>{const k=norm(name);return k&&S.has(k)?{av_:M[k]?.av||'',sv_:M[k]?.sv||''}:null}}catch{return null}};
  window.classroomKopfnotenSet=({subject,classId,hy,name},field,value)=>{const k=subject+'::'+classId+'::'+(hy||''),o=rd(),x=o[k]||(o[k]={}),n=norm(name),p=x[n]||(x[n]={});if(value&&LET.includes(value))p[field]=value;else delete p[field];if(!Object.keys(p).length)delete x[n];wr(o)};
 })();
 ;
@@ -4389,7 +4391,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  function check(s,c){const D=data(s,c.id);if(!D?.found)return null;if(D.notStarted)return null;/* 1.970: epochale Klassen nur im eigenen Halbjahr (z. B. „Epochal (2. Hj.)“ erscheint im 1. Halbjahr nicht) */if(c.epoch==='h1'||c.epoch==='h2'){let pos=-1;try{const ys=subjectExamGroups(s).filter(g=>g.type==='halfYear');pos=ys.findIndex(g=>g.id===D.hid)}catch{}if(pos<0)pos=/^\s*2\./.test(D.halfLabel||'')?1:0;if((c.epoch==='h2'&&pos<1)||(c.epoch==='h1'&&pos>=1))return null}/* 1.970: Lerngruppen ohne jede Note in diesem Halbjahr (noch nicht unterrichtet) weglassen */if(!Object.keys(D.half||{}).length&&!(D.fin&&Object.keys(D.fin).length)&&!(D.ka||[]).some(k=>Object.keys(k.grades||{}).length))return null;const t=today(),names=D.names||[],rows=[];
   /* 1.960: „Fast fertig“ – ab 75 % eingetragen stehen die Fehlenden ganz oben (Halbjahresnote, Arbeits- und Sozialverhalten) */const near=[],cat=(label,miss,none)=>{if(!names.length||!miss.length)return;if(miss.length/names.length<=.25){near.push([label,miss]);return}if(miss.length<names.length)rows.push(['Ohne '+label,miss]);else rows.push([label,none])};
   if(D.fin){const lc=n=>String(n||'').trim().toLowerCase(),noFin=names.filter(n=>!(lc(n) in D.fin));cat('Halbjahresnote',noFin,Object.keys(D.half||{}).length?'noch für niemanden eingetragen':'noch für niemanden – es fehlen Bewertungen')}else{const noHalf=names.filter(n=>!(n in (D.half||{})));cat('Halbjahresnote',noHalf,'noch für niemanden – es fehlen Bewertungen')}
-  if(!D.points&&typeof window.classroomKopfnotenFor==='function'){const K=names.map(n=>[n,window.classroomKopfnotenFor({subject:s,classId:c.id,hy:D.hid||'',name:n})]).filter(([,k])=>k);if(K.length){cat('Arbeitsverhalten',K.filter(([,k])=>!k.av_).map(([n])=>n),'noch für niemanden eingetragen');cat('Sozialverhalten',K.filter(([,k])=>!k.sv_).map(([n])=>n),'noch für niemanden eingetragen')}}
+  const KE=D.points?null:window.classroomKopfnotenEntries?.({subject:s,classId:c.id,hy:D.hid||''});if(KE){const K=names.map(n=>[n,KE(n)]).filter(([,k])=>k);if(K.length){cat('Arbeitsverhalten',K.filter(([,k])=>!k.av_).map(([n])=>n),'noch für niemanden eingetragen');cat('Sozialverhalten',K.filter(([,k])=>!k.sv_).map(([n])=>n),'noch für niemanden eingetragen')}}
   /* 1.969: keine Tests und keine Mindestzahl mündlicher Noten mehr – nur Zeugnisrelevantes (Noten, Kopfnoten, Klassenarbeiten) */
   for(const k of D.ka||[]){if(k.date&&k.date>t)continue;const g=Object.keys(k.grades||{});if(!g.length){if(k.date)rows.push([k.label+' vom '+de(k.date),'noch keine Ergebnisse eingetragen']);continue}const miss=names.filter(n=>!g.includes(n));if(miss.length&&miss.length<=Math.max(3,names.length*.3))rows.push([k.label,miss.map(first).join(', ')+' – nachschreiben?'])}
   return {label:c.label||c.name||'Klasse',half:D.halfLabel||'',rows,near,names}}
@@ -8809,21 +8811,6 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
   }
   return out;
  }
- /* 10.65: Fächervergleich – je Fach dieser Klasse: Quartals- und Halbjahresnoten (aus den Übersichten) und alle Klassenarbeiten */
- function compareData(keys){
-  const sheets=collect(keys),out=[];
-  for(const key of keys){const [subject,classId]=key.split('::'),item=(classesBySubject[subject]||[]).find(c=>c.id===classId);if(!item)continue;
-   const system=classGradingSystem(item)==='gradePoints'?'gradePoints':'grades',hys=[];
-   for(const sheet of sheets){if(sheet.classKey!==key)continue;let title='',header=[],cur=null;
-    for(const row of sheet.rows){
-     if(row.kind==='title'){title=String(row.cells[0]?.v||'');const parts=title.split(' · ');cur=/· Halbjahresübersicht/.test(title)?{label:parts[2]||'',quarters:[],students:{}}:null;if(cur)hys.push(cur)}
-     else if(row.kind==='header'&&cur){header=row.cells.slice(1).map(c=>({label:String(c.v??''),summary:!!c.summary}));cur.quarters=header.filter(h=>/^Quartalsnote/.test(h.label)).map(h=>h.label.replace(/^Quartalsnote\s*·?\s*/,'')||'Quartal')}
-     else if(row.kind==='data'&&cur){const name=String(row.cells[0]?.v||'').trim();if(!name)continue;const q=[];let calc=null,man=null;row.cells.slice(1).forEach((c,i)=>{const h=header[i];if(!h)return;const g=typeof c.grade==='number'&&Number.isFinite(c.grade)?c.grade:null;if(/^Quartalsnote/.test(h.label))q.push(g);else if(/^Halbjahresnote/.test(h.label)){if(h.summary)calc=g;else man=g}});cur.students[name]={q,hj:man??calc}}
-    }}
-   let exams=[];try{exams=window.classroomExamValues?.(subject,classId)||[]}catch(e){console.warn(e)}
-   out.push({key,subject,subjectLabel:subjects[subject]?.label||subject,classLabel:item.label||'',system,halfYears:hys,exams});
-  }
-  return out}
  /* 14.56: Notenbesprechung aus der Schülerübersicht – Selbsteinschätzung, Quartalsnote und eigene Halbjahresnote in jedem Fach der Klasse.
     Gespeichert genau dort, wo die Quartals- bzw. Halbjahresübersicht sie ablegt (Fach kurz als aktuelles Fach, danach zurück). */
  function inClass(key,fn){const [subject,classId]=String(key||'').split('::');if(!subjects[subject]||!(classesBySubject[subject]||[]).some(c=>c.id===classId))throw new Error('Fach nicht gefunden');saveCurrentSubject();const s0=currentSubject,c0=currentClassId,sw=s0!==subject||c0!==classId;let r;
@@ -8837,7 +8824,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
   const inOral=new Set((oral?.students||[]).map(st=>lc(st.name)));for(const [n,r] of Object.entries(R))if(!inOral.has(n)&&(ok(r?.self)||r?.self==='na')){out.add(n);if(r.self==='na')none.add(n)}
   const sem=groups.find(g=>g.type==='semester'&&same(g)),F=sem?(customPageValues(subject,sem.pages[0])?.finalGrades||{}):{},fin={};for(const [n,v] of Object.entries(F))if(ok(v))fin[n]=Number(v);else if(v==='nb')fin[n]='nb';
   /* 1.975: Quartalsnote „n. b.“ (irgendein Quartal des Halbjahres) – für die Namensliste */const nbq=new Set();for(const g of groups)if(g.type==='performance'&&same(g))for(const pg of g.pages||[])for(const st of taskPageData(subject,pg)?.students||[])if(st.quarterReview?.teacher==='nb')nbq.add(lc(st.name));for(const [n,r] of Object.entries(R))if(r?.teacher==='nb')nbq.add(n);
-  /* 1.944: Halbjahresnote eingetragen, aber kein Arbeitsverhalten (Sek. I) */const noav=[];for(const n of Object.keys(fin)){try{const k=window.classroomKopfnotenFor?.({subject,classId:currentClassId,hy:hid||'',name:n});if(k&&!k.av_)noav.push(n)}catch{}}
+  /* 1.944: Halbjahresnote eingetragen, aber kein Arbeitsverhalten (Sek. I) */const noav=[];try{const KE=window.classroomKopfnotenEntries?.({subject,classId:currentClassId,hy:hid||''});if(KE)for(const n of Object.keys(fin)){const k=KE(n);if(k&&!k.av_)noav.push(n)}}catch{}
    return {names:[...out],none:[...none],fin,noav,nbq:[...nbq]}}
  function review(half,name,field,value,qi){const subject=currentSubject,item=(classesBySubject[subject]||[]).find(c=>c.id===currentClassId),groups=subjectExamGroups(subject),pts=classUsesGradePoints(subject),lc=n=>String(n||'').trim().toLowerCase(),nm=lc(name);
   const hys=groups.filter(g=>g.type==='halfYear'),hy=hys.find(g=>String(g.label||'').trim()===String(half||'').trim())||hys.at(-1)||{id:null},hid=hy.id??null,same=g=>(g.halfYearId??null)===hid;
@@ -9004,7 +8991,6 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
    if(msg.type==='classroom:student-profile'){saveCurrentSubject();let details={};try{details=detailsFor(msg.name)}catch{}reply(msg,{blocks:blocksFor(collect(msg.keys||null),msg.keys||null,msg.name),palette:palette(),details})}
    /* 14.92: „Heute“-Blatt – Rohdaten einer Lerngruppe im laufenden Halbjahr */else if(msg.type==='classroom:heute-data'){saveCurrentSubject();reply(msg,heuteData(msg.key))}
    /* 1.972: zwei Einträge einer Klasse zusammenführen (alle Fächer) – dry: nur zählen */else if(msg.type==='classroom:merge-persons'){reply(msg,mergePersons(msg))}
-   else if(msg.type==='classroom:subject-compare'){saveCurrentSubject();reply(msg,{subjects:compareData(msg.keys||[]),palette:palette()})}
    else if(msg.type==='classroom:archive-sheets'){const sheets=withArchive(msg.values||{},()=>window.classroomExcelExport.collect(true));reply(msg,{sheets:sheets.map(s=>({name:s.name,label:s.label,subjectLabel:s.subjectLabel,classKey:s.classKey,rows:s.rows}))})}
    else if(msg.type==='classroom:new-school-year'){reply(msg,newSchoolYear(msg.plan||{}))}
    else if(msg.type==='classroom:review-get'){reply(msg,{palette:palette(),items:(msg.keys||[]).map(k=>{try{return {key:k.key,...inClass(k.key,()=>review(k.half,msg.name,undefined,undefined,k.q))}}catch(e){return {key:k.key,error:e.message}}})})}
