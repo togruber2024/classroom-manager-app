@@ -4112,27 +4112,30 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
    die passende Zeile wird markiert und in die Mitte gerollt. Eingabetaste springt ins erste leere Feld der Zeile, eine Ziffer (z. B. „joh35“) trägt dort direkt ein, Esc hebt die Markierung auf.
    Wie „Tisch zuweisen: Namen eintippen“ im Sitzplan. Greift nur, wenn gerade kein Eingabefeld aktiv ist. */
 (()=>{
- const st=document.createElement('style');st.textContent='body .panel .table-wrap>table>tbody>tr.cm-find>td:not(#_):not(#__){background-color:#fff1e2!important}body .panel .table-wrap>table>tbody>tr.cm-find>td:first-child:not(#_){box-shadow:inset 3px 0 0 #e8790c}'
+ const st=document.createElement('style');st.textContent='body .panel :is(.table-wrap,.kn-wrap)>table>tbody>tr.cm-find>:is(td,th):not(#_):not(#__):not(#___):not(#____):not(#_____){background-color:#fff1e2!important}body .panel :is(.table-wrap,.kn-wrap)>table>tbody>tr.cm-find>:first-child:not(#_):not(#__):not(#___):not(#____):not(#_____){box-shadow:inset 3px 0 0 #e8790c!important}'
   +'.cm-find-chip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;padding:6px 14px;border-radius:999px;background:#24334b;color:#fff;font:600 15px/1.3 -apple-system,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(20,35,60,.25);pointer-events:none;transition:opacity .2s}.cm-find-chip.off{opacity:0}.cm-find-chip i{font-style:normal;font-weight:400;color:#c9d3df;margin-left:8px}';
  document.head.append(st);
  let buf='',tm=0,chip=null,cur=null,pend=false;
  /* 1.897: nach „joh35“ schließt ↵ das Feld ab (die Tabelle speichert wie gewohnt) – danach direkt den nächsten Namen tippen */
  document.addEventListener('keydown',e=>{if(!pend)return;if(e.key==='Escape'||e.key==='Tab'){pend=false;return}if(e.key!=='Enter')return;pend=false;setTimeout(()=>{const x=document.activeElement;if(x&&x.matches('input,select'))x.blur();clear()},40)},true);
  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss').trim();
- const rows=()=>{const t=[...document.querySelectorAll('.panel .table-wrap:not(.compact-table-wrap)>table')].find(x=>x.offsetParent&&x.tBodies[0]);return t?[...t.tBodies[0].rows].filter(r=>r.offsetParent):[]};
+ const rows=()=>{const t=/* 1.980: auch Quartalsnoten, Kompaktansicht und Kopfnoten */[...document.querySelectorAll('.panel .table-wrap>table,.panel .kn-wrap>table')].find(x=>x.offsetParent&&x.tBodies[0]);return t?[...t.tBodies[0].rows].filter(r=>r.offsetParent):[]};
  const nameOf=r=>{const c=r.cells[0];if(!c)return '';const i=c.querySelector('input[type=text]');return i?i.value:c.textContent};
  const keys=n=>{const s=norm(n),[a,b]=s.split(',').map(x=>(x||'').trim());return b?[a,b,b+' '+a,a+' '+b]:[s,...s.split(/\s+/).slice(1)]};
+ /* 1.980: Quartalsnoten – Selbsteinschätzung überspringen, das Ziel ist die Note. Ist schon alles eingetragen, überschreibt eine Ziffer nichts – ↵ öffnet das Feld */
+ const fields=()=>cur?[...cur.querySelectorAll('input:not([type=checkbox]):not([readonly]):not([disabled]),select')].filter(x=>x.offsetParent&&!cur.cells[0].contains(x)&&!/^Selbsteinschätzung/.test(x.getAttribute('aria-label')||'')):[];
+ const target=()=>{const ins=fields();return ins.find(x=>x.value==='')||ins[0]};
+ const hint=()=>{const t=target();if(!t)return 'gefunden';if(t.value!=='')return '↵ zum Ändern';if(t.tagName==='SELECT'||cur.closest('.participation-task-table,.homework-table'))return '↵ zum Eintragen';return (cur.closest('.qso')?'Note':'Punkte')+' tippen oder ↵'};
  const clear=()=>{cur?.classList.remove('cm-find');cur=null};
- const show=(t,hit)=>{if(!chip){chip=document.createElement('div');chip.className='cm-find-chip';document.body.append(chip)}chip.innerHTML='';chip.append(t);const i=document.createElement('i');i.textContent=hit?'Punkte tippen oder ↵':'kein Treffer';chip.append(i);chip.classList.remove('off');clearTimeout(chip._t);chip._t=setTimeout(()=>chip.classList.add('off'),1600)};
+ const show=(t,hit)=>{if(!chip){chip=document.createElement('div');chip.className='cm-find-chip';document.body.append(chip)}chip.innerHTML='';chip.append(t);const i=document.createElement('i');i.textContent=hit?hint():'kein Treffer';chip.append(i);chip.classList.remove('off');clearTimeout(chip._t);chip._t=setTimeout(()=>chip.classList.add('off'),1600)};
  document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
   const a=document.activeElement;if(a&&a.matches('input,textarea,select,[contenteditable],[contenteditable] *'))return;
   if(document.querySelector('dialog[open]'))return;
   if(e.key==='Escape'&&cur){clear();buf='';chip?.classList.add('off');return}
-  const target=()=>{const ins=[...cur.querySelectorAll('input:not([type=checkbox]):not([readonly]),select')].filter(x=>x.offsetParent&&x!==cur.cells[0].querySelector('input'));return ins.find(x=>x.value==='')||ins[0]};
   if(e.key==='Enter'&&cur){e.preventDefault();const t=target();if(t){t.focus();t.select?.()}return}
   /* 1.897: „joh35“ – Zeile ist markiert, die erste Ziffer springt ins erste leere Feld und wird dort schon eingetragen; weitertippen, dann ↵ */
-  if(cur&&/^[0-9]$/.test(e.key)){const t=target();if(t&&t.tagName==='INPUT'){e.preventDefault();buf='';chip?.classList.add('off');t.focus();pend=true;t.value=e.key;t.dispatchEvent(new Event('input',{bubbles:true}));try{t.setSelectionRange(1,1)}catch{}}return}
+  if(cur&&/^[0-9]$/.test(e.key)){const t=target();if(t&&t.tagName==='INPUT'&&t.value===''){e.preventDefault();buf='';chip?.classList.add('off');t.focus();pend=true;t.value=e.key;t.dispatchEvent(new Event('input',{bubbles:true}));try{t.setSelectionRange(1,1)}catch{}}return}
   if(e.key==='Backspace'&&buf){buf=buf.slice(0,-1);e.preventDefault()}
   else if(/^[\p{L} \-]$/u.test(e.key)){if(e.key===' '&&!buf)return;buf+=e.key}
   else return;
