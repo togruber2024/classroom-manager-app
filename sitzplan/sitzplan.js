@@ -3672,10 +3672,10 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  new MutationObserver(()=>labels()).observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
  const style=document.createElement('style');style.textContent=
  /* Zwei gleich große Hälften; „Rollen“ steht mittig darüber. Links ↓ (nach unten), rechts ↑ (nach oben). */
- 'body[data-module=sitzplan] .classroom-plan-actions>.classroom-roll-split{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;flex:0 0 auto;min-width:11.5em}'
+ 'body[data-module=sitzplan] .classroom-plan-actions>.classroom-roll-split{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;flex:0 0 auto;min-width:10.6em}'
  +'.classroom-roll-split>.btn{margin:0!important;width:100%!important;min-width:0!important;flex:none}'
- +'.classroom-roll-split>#classroomRollButton{border-top-right-radius:0!important;border-bottom-right-radius:0!important;border-right:0!important;text-align:left!important;justify-content:flex-start!important;padding-left:14px!important;padding-right:4px!important}'
- +'.classroom-roll-split>#classroomRollBackButton{border-top-left-radius:0!important;border-bottom-left-radius:0!important;border-left:0!important;text-align:right!important;justify-content:flex-end!important;padding-right:14px!important;padding-left:4px!important}'
+ +'.classroom-roll-split>#classroomRollButton{border-top-right-radius:0!important;border-bottom-right-radius:0!important;border-right:0!important;text-align:left!important;justify-content:flex-start!important;padding-left:12px!important;padding-right:2px!important}'
+ +'.classroom-roll-split>#classroomRollBackButton{border-top-left-radius:0!important;border-bottom-left-radius:0!important;border-left:0!important;text-align:right!important;justify-content:flex-end!important;padding-right:12px!important;padding-left:2px!important}'
  +'.classroom-roll-split>.classroom-roll-caption{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--accent,#315f99);font:inherit;font-size:1rem;font-weight:500}'
  +'.classroom-roll-split>.btn:disabled~.classroom-roll-caption{opacity:.55}';document.head.append(style);
  classroomHooks.add('initGrid','roll-seats: Rollen-Knöpfe',{after(){refresh()}});refresh();
