@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 22.12.2026 · Version 1.972
+Stand: 22.12.2026 · Version 1.973
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2252,3 +2252,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.970: Zeugnis-Check: nur Klassen des laufenden Halbjahres
 1.971: 4- bei ILE plus: Kopie, Lesezeichen und Excel
 1.972: Einträge zusammenführen; Kopieren-Symbol; Fächer erst ab ihrem Halbjahr
+1.973: Halbjahresnote n. b. (nicht bewertbar)
