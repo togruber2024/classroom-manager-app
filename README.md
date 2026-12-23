@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 23.12.2026 · Version 1.985
+Stand: 23.12.2026 · Version 1.986
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2265,3 +2265,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.983: Diagramm auch in der Notenbesprechung; neue Symbole für Balken und Ring
 1.984: Gestaltung aus einem Guss: einheitliche Fenster, Dunkelmodus, iPhone
 1.985: Schon übertragen? Änderungen nach dem Kopieren; Was brauche ich noch? im Diagramm; Anleitung nur beim ersten Mal
+1.986: Umbau Schritt 1: Gestaltung geordnet, schnellerer Start
