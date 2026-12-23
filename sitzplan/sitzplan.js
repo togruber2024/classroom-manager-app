@@ -3133,8 +3133,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   const rotate=grid.querySelector('#classroomRotateButton');if(rotate){rotate.setAttribute('aria-pressed',String(rotated));rotate.textContent='Lehrer-/Schülersicht';rotate.title=rotated?'Schülerperspektive aktiv – zur Lehrerperspektive wechseln':'Lehrerperspektive aktiv – zur Schülerperspektive wechseln'}
   const occupied=[...board.querySelectorAll('.cell')].filter(cell=>!!gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)]);
   if(occupied.length){
-   const cols=occupied.map(cell=>parseInt(cell.style.gridColumn,10)),rows=occupied.map(cell=>parseInt(cell.style.gridRow,10)),left=Math.min(...cols),top=Math.min(...rows),width=(Math.max(...cols)-left)*80+75,height=(Math.max(...rows)-top)*50+45,printScale=Math.min((178*96/25.4)/width,(215*96/25.4)/height);
-   board.style.setProperty('--print-seat-left',-(hw()+5+(left-2)*80)+'px');board.style.setProperty('--print-seat-top',-(hh()+5+(top-2)*50)+'px');board.style.setProperty('--print-seat-scale',printScale);viewport.style.setProperty('--print-seat-height',height*printScale+'px');
+   /* 9 px Rand für Nummern und Rahmen */const cols=occupied.map(cell=>parseInt(cell.style.gridColumn,10)),rows=occupied.map(cell=>parseInt(cell.style.gridRow,10)),left=Math.min(...cols),top=Math.min(...rows),width=(Math.max(...cols)-left)*80+75+18,height=(Math.max(...rows)-top)*50+45+18,printScale=Math.min((178*96/25.4)/width,(215*96/25.4)/height);
+   board.style.setProperty('--print-seat-left',-(hw()-4+(left-2)*80)+'px');board.style.setProperty('--print-seat-top',-(hh()-4+(top-2)*50)+'px');board.style.setProperty('--print-seat-scale',printScale);viewport.style.setProperty('--print-seat-height',height*printScale+'px');
   }
   const d={width:hw()+colCount*80,height:hh()+rowCount*50};board.style.width=d.width+'px';board.style.height=d.height+'px';board.style.gridTemplateColumns=`${hw()}px repeat(${colCount},75px)`;board.style.gridTemplateRows=`${hh()}px repeat(${rowCount},45px)`;
   for(const cell of cells){cell.style.removeProperty('height');cell.style.removeProperty('width');cell.style.removeProperty('min-height');cell.style.removeProperty('box-sizing')}
@@ -3177,7 +3177,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   /* 9.89: Plan waagerecht mittig (nicht in der schlanken iPhone-Ansicht); ist er breiter als die Fläche, beginnt er links und scrollt */const centered=liteScale===null;viewport.style.marginLeft=centered?'auto':'';viewport.style.marginRight=centered?'auto':'';scroll.style.paddingLeft=centered&&scroll.classList.contains('pz-wide')&&d.width*scale<=scroll.clientWidth-PZL-PZR?PZL+'px':'';
   // Gruppenlegende endet bündig mit dem rechten Rand des Sitzplans.
   const legend=grid.querySelector(':scope > .main-group-legend');if(legend){const w=Math.round(d.width*scale);for(const [k,v] of [['width',w+'px'],['max-width','100%'],['justify-self','start'],['align-self',liteScale===null?'center':'flex-start'],['justify-content','flex-end'],['box-sizing','border-box'],['margin-left',liteScale===null?'auto':'0'],['margin-right',liteScale===null?'auto':'0'],['padding-right','0']])legend.style.setProperty(k,v,'important')}
-  slider.value=String(Math.round(scale*100));output.textContent=Math.round(scale*100)+' %';controls.querySelector('[data-zoom-minus]').disabled=scale<=min;controls.querySelector('[data-zoom-plus]').disabled=scale>=max;controls.querySelector('[data-zoom-fit]').setAttribute('aria-pressed',String(fit));
+  slider.value=String(Math.round(scale*100));output.textContent=Math.round(scale*100)+' %';controls.querySelector('[data-zoom-minus]').disabled=scale<=min;controls.querySelector('[data-zoom-plus]').disabled=scale>=max;controls.querySelector('[data-zoom-fit]').setAttribute('aria-pressed',String(fit));window.classroomGruppenZeigen?.();
  }
  const randomChoice=document.getElementById('randomStudentButton');
  function build(){
@@ -4712,6 +4712,55 @@ async function clearNames(){
   const help=document.querySelector('.room-header+.info-text');const t='Namen antippen öffnet die Bewertung · Namen ziehen verschiebt oder tauscht Plätze. Tische setzt du über „Sitzplan bearbeiten“.';if(help&&!on&&help.textContent!==t&&/Bewertungsmodus|Sitzplanmodus|Tische setzen oder entfernen/.test(help.textContent))help.textContent=t}
  document.addEventListener('change',e=>{if(e.target?.id==='classroomEditRoom')sync()});
  if(typeof classroomOnDomChange==='function')classroomOnDomChange(place);place();setTimeout(place,600);
+})();
+;
+
+/* ==== sitzplan/gruppen.js ==== */
+/* 1.989: „Gruppen zeigen“ – fasst Sitznachbarn zu 2er-, 3er- oder 4er-Gruppen zusammen (niemand wechselt den Platz):
+   Rahmen um die Tische, leichte Farbfläche, Nummer. Abwesende und Tabu-Paare werden beachtet, niemand bleibt allein.
+   Die Rahmen liegen im festen Raster des Plans (Tisch 75 × 45, Abstand 5) und passen so auch bei Zoom, Drehung und im Druck. */
+(()=>{
+ const KEY='classroom-gruppen-zeigen-v1',FARBEN=['#2f6fc4','#2c8a55','#8a4fb5','#c2476f','#0f8b98','#a07a10','#5b6bd6','#6b7f2a'];/* kein Rot/Orange: Hausaufgaben und Material */
+ let opt={n:0,mix:1};try{Object.assign(opt,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+ const klein=s=>String(s||'').trim().toLowerCase(),frei=(r,c)=>!gridData[r]?.[c];
+ /* Nachbarn mit Gewicht: nebeneinander vor hintereinander, auch über eine leere Reihe oder einen Gang */
+ const RICHTUNG=[[0,1,1],[1,0,1.2],[2,0,1.6],[0,2,4]];
+ function nachbarn(sitze){const an=new Map(sitze.map((s,i)=>[s.r+'/'+s.c,i])),N=sitze.map(()=>[]);
+  sitze.forEach((s,i)=>{for(const [dr,dc,w] of RICHTUNG){const j=an.get((s.r+dr)+'/'+(s.c+dc));if(j===undefined||(dr===2&&!frei(s.r+1,s.c))||(dc===2&&!frei(s.r,s.c+1)))continue;N[i].push([j,w]);N[j].push([i,w])}});return N}
+ function teile(sitze,N,n){let z=opt.mix*7919%2147483647||1,best=null;const rnd=()=>(z=z*16807%2147483647)/2147483647;
+  const tabu=new Set(tabuPaare.flatMap(t=>[klein(t.s1)+'|'+klein(t.s2),klein(t.s2)+'|'+klein(t.s1)])),verboten=(g,x)=>g.some(y=>tabu.has(klein(sitze[x].name)+'|'+klein(sitze[y].name)));
+  for(let k=0;k<400;k++){const offen=new Set(sitze.keys()),G=[];let kosten=0;
+   while(offen.size){let start=-1,min=99;for(const i of offen){const m=N[i].filter(x=>offen.has(x[0])).length+rnd()*1.2;if(m<min){min=m;start=i}}
+    const g=[start];offen.delete(start);
+    while(g.length<n){let x=-1,w=99,echt=0;for(const m of g)for(const [j,v] of N[m])if(offen.has(j)&&!verboten(g,j)){const q=v+rnd()*(n>2?1.6:.3);if(q<w){w=q;x=j;echt=v}}if(x<0)break;g.push(x);offen.delete(x);kosten+=echt}
+    kosten+=(n-g.length)**2*9;G.push(g)}
+   if(!best||kosten<best.kosten)best={kosten,G}}
+  /* Wer übrig bleibt, kommt zur nächsten Gruppe – möglichst zu einer kleinen */
+  const G=best?.G||[],weit=(a,b)=>Math.abs(sitze[a].r-sitze[b].r)+Math.abs(sitze[a].c-sitze[b].c);
+  for(const g of G.filter(g=>g.length===1)){const ziel=G.filter(h=>h!==g&&h.length&&!verboten(h,g[0])).map(h=>[Math.min(...h.map(x=>weit(x,g[0])))*3+h.length,h]).sort((a,b)=>a[0]-b[0])[0];if(ziel)ziel[1].push(g.pop())}
+  return G.filter(g=>g.length).sort((a,b)=>Math.min(...a)-Math.min(...b))}
+ let stand='',gruppen=[],sitze=[],N=[];
+ function zeichne(){const board=document.querySelector('#roomGrid .classroom-zoom-board');if(!board)return;
+  board.querySelector('.gz-plan')?.remove();for(const c of board.querySelectorAll('.gz')){c.classList.remove('gz');c.style.removeProperty('--gz')}
+  /* nicht beim Bearbeiten und nicht am iPhone (dort ohne Kopfzeile und mit anderem Raster) */const aus=!!document.getElementById('classroomEditRoom')?.checked||board.querySelector('.grid-corner')?.style.display==='none';leiste(aus);if(!opt.n||aus)return;
+  const neu=ermittleZufaelligeSitzplaetze(),jetzt=JSON.stringify([opt,neu,tabuPaare]);if(jetzt!==stand){stand=jetzt;sitze=neu;N=nachbarn(sitze);gruppen=teile(sitze,N,opt.n)}
+  const zelle=new Map([...board.querySelectorAll('.cell')].map(c=>[c.dataset.row+'/'+c.dataset.col,c])),ort=i=>{const c=zelle.get(sitze[i].r+'/'+sitze[i].c);return [40+(parseInt(c.style.gridColumn,10)-2)*80,50+(parseInt(c.style.gridRow,10)-2)*50,c]};
+  const farbe=[];let rahmen='',nummern='';
+  gruppen.forEach((g,i)=>{/* benachbarte Gruppen nie in derselben Farbe */
+   const nah=new Set(gruppen.slice(0,i).flatMap((h,j)=>h.some(a=>g.some(b=>Math.abs(sitze[a].r-sitze[b].r)<3&&Math.abs(sitze[a].c-sitze[b].c)<3))?[farbe[j]]:[]));
+   const f=farbe[i]=FARBEN.map((_,q)=>[q,(nah.has(q)?99:0)+farbe.filter(x=>x===q).length]).sort((a,b)=>a[1]-b[1])[0][0],F=FARBEN[f],P=new Map(g.map(x=>[x,ort(x)])),in_=x=>N[x].map(y=>y[0]).filter(y=>P.has(y));
+   let form='';const feld=(a,b,rx)=>{const [x,y]=P.get(a),[u,v]=P.get(b),l=Math.min(x,u),o=Math.min(y,v);form+=`<rect x="${l+.5}" y="${o+.5}" width="${Math.abs(x-u)+74}" height="${Math.abs(y-v)+44}" rx="${rx}"/>`};
+   for(const a of g){const c=P.get(a)[2];c.classList.add('gz');c.style.setProperty('--gz',F+'26');feld(a,a,8);
+    for(const b of in_(a))if(b>a){feld(a,b,8);/* Viererblock: Mitte füllen */for(const d of in_(b))if(d>b&&sitze[d].r!==sitze[a].r&&sitze[d].c!==sitze[a].c&&in_(a).some(e=>e!==b&&in_(e).includes(d)))feld(a,d,8)}}
+   rahmen+=`<mask id="gz${i}"><path d="M-9-9h900v700h-900z" fill="#fff"/><g>${form}</g></mask><g mask="url(#gz${i})" fill="none" stroke="${F}" stroke-width="5">${form}</g>`;
+   /* Nummer oben links, bei getrennt sitzenden Teilen an jedem Teil */
+   const rest=new Set(g);while(rest.size){const teil=[[...rest][0]];for(const x of teil){rest.delete(x);for(const y of in_(x))if(rest.has(y)&&!teil.includes(y))teil.push(y)}const [x,y]=teil.map(t=>P.get(t)).sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0];nummern+=`<circle cx="${x+1}" cy="${y+1}" r="9.5" fill="${F}"/><text x="${x+1}" y="${y+5}">${i+1}</text>`}});
+  board.insertAdjacentHTML('beforeend',`<svg class="gz-plan" aria-hidden="true">${rahmen}${nummern}</svg>`)}
+ const wahl=document.createElement('div');wahl.className='gz-wahl';wahl.setAttribute('role','group');wahl.setAttribute('aria-label','Gruppen zeigen');
+ wahl.innerHTML='<span>Gruppen</span><span class="rg-seg">'+[0,2,3,4].map(n=>`<button type="button" data-gz="${n}" title="${n?n+'er-Gruppen aus Sitznachbarn zeigen – niemand wechselt den Platz':'Keine Gruppen zeigen'}">${n?n+'er':'Aus'}</button>`).join('')+'</span><button type="button" class="gz-neu" title="Gruppen neu mischen" aria-label="Gruppen neu mischen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></button>';
+ wahl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gz)opt.n=+b.dataset.gz;else opt.mix=opt.mix%9999+1;try{localStorage.setItem(KEY,JSON.stringify(opt))}catch{}zeichne()};
+ function leiste(aus){const ort=document.querySelector('.room-head-actions');if(ort&&wahl.parentElement!==ort)ort.prepend(wahl);wahl.hidden=aus;wahl.querySelector('.gz-neu').hidden=!opt.n;for(const b of wahl.querySelectorAll('[data-gz]'))b.setAttribute('aria-pressed',String(+b.dataset.gz===opt.n))}
+ window.classroomGruppenZeigen=zeichne;zeichne();
 })();
 ;
 

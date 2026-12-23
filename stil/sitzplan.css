@@ -602,6 +602,17 @@ html.meb-layout-open #applyLayoutButton{display:none!important}
 html.ph-lite .mode-edit-btn,html.ph-lite .mode-edit-bar{display:none!important}
 html.classroom-beamer .mode-edit-btn,html.classroom-beamer .mode-edit-bar{display:none!important}
 
+/* ===== sitzplan/gruppen.js ===== */
+.gz-wahl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--cm-text-hell);white-space:nowrap}
+.gz-wahl[hidden],.gz-neu[hidden]{display:none}
+@media(max-width:1250px){.gz-wahl>span:first-child{display:none}}
+.gz-neu{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+.gz-neu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.room-grid .cell.gz:not(.classroom-seat-assessed,.random-selected,.classroom-absent){background:var(--gz)}
+.gz-plan{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.classroom-plan-viewport:has(.gz-plan){margin-bottom:4px}
+.gz-plan text{font:700 11px system-ui,sans-serif;fill:#fff;text-anchor:middle}
+
 /* ===== sitzplan/side-resize.js ===== */
 body[data-module=sitzplan] .container{position:relative}
 html.sp-side-sized:not(.classroom-beamer) body[data-module=sitzplan] .container:not(.sidebar-collapsed):not(.sidebar-hidden):not(#_){grid-template-columns:var(--sp-side-w) minmax(0,1fr)!important}

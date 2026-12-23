@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 23.12.2026 · Version 1.988
+Stand: 23.12.2026 · Version 1.989
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2268,3 +2268,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.986: Umbau Schritt 1: Gestaltung geordnet, schnellerer Start
 1.987: ✕ im Bewertungsfenster, Rahmen-Ansicht entfernt, Notenspiegel ohne Erklärtext, Umbau Schritt 2
 1.988: Drucken mit ✕ und hellen Farben, zwei Leistungsstände je Seite, Fachkürzel im Zeugnis-Check, Umbau Schritt 3
+1.989: Gruppen im Sitzplan zeigen (2er, 3er, 4er aus Sitznachbarn)
