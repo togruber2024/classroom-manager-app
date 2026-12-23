@@ -51,7 +51,7 @@ window.classroomStilDavor=el=>{const r=document.querySelector('[data-stil]');if(
   bar.style.marginLeft=-l+'px';bar.style.marginRight=-r+'px';bar.style.marginTop=-t+'px';bar.style.paddingLeft=bar.style.paddingRight=Math.max(14,Math.min(l,r))+'px'}
  const scan=()=>{for(const d of document.querySelectorAll('dialog[open]'))setup(d)};
  new MutationObserver(scan).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});scan();
- const B='#2f5f9b',S='dialog.cm-sheet:not(#_):not(#__):not(#___)';
+ 
 })();
 /* 1.937: Safari/iPad – nach dem Scrollen blieben Teile der Ergebnis-Tabellen leer (Noten-/Ergebnisspalte nicht neu gezeichnet).
    Unschärfe-Ebenen (backdrop-filter) in scrollenden Bereichen weglassen und nach dem Scrollen die sichtbaren Tabellen einmal neu zeichnen lassen. */
@@ -9924,7 +9924,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  const restore=el=>{let o=null;try{o=JSON.parse(el.dataset.dk||'null')}catch{}if(o)for(const [p,[v,pr]] of Object.entries(o)){if(v)el.style.setProperty(p,v,pr);else el.style.removeProperty(p)}delete el.dataset.dk;delete el.dataset.dkk};
  /* 1.954: erst lesen, dann schreiben – sonst erbt ein Kind (Symbol, SVG) die schon umgerechnete Farbe und wird doppelt umgerechnet */const read=el=>{const cs=getComputedStyle(el),set=[];for(const p of PROPS){const n=conv(cs.getPropertyValue(p));if(n)set.push([p,n])}return set};
  const write=(el,set)=>{if(!set.length){el.dataset.dkk=key(el);el.dataset.dk='{}';return}const o={};for(const [p] of set)o[p]=[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)];el.dataset.dk=JSON.stringify(o);el.dataset.dkk=key(el);for(const [p,n] of set)el.style.setProperty(p,n,'important')};
- const apply=el=>{restore(el);write(el,read(el))};
+ 
  let raf=0,druck=false;const run=()=>{raf=0;if(druck)return;const on=own.classList.contains('cm-dark-grades');
   for(const el of document.querySelectorAll('[data-dk]')){if(!on||!el.closest(SEL))restore(el)}
   if(!on)return;const roots=[...document.querySelectorAll(SEL)];

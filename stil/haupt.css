@@ -344,7 +344,7 @@ details.kn-dd.kn-on>summary{font-weight:600;color:var(--cm-text)}
 .ec-hj-rv .ec-hjv{display:none}
 .ec-hj{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;background:#f4f7fb;border-radius:10px;font-size:.86rem;color:#3d4b5e;line-height:1.7}
 .ec-hj>div:first-child{flex:1}
-.ec-mini .est-v{min-width:0!important;padding:0 6px!important;font-size:.8rem!important;line-height:1.5!important}
+
 .so-dia{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#edf0f5}
 .so-dia button:not(#_):not(#__){display:grid;place-items:center;width:38px;height:28px;min-height:0;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--cm-text-hell)}
 .so-dia button[aria-pressed=true]:not(#_):not(#__){background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand);color:var(--cm-aktiv-text)}
@@ -890,7 +890,7 @@ html.classroom-dark .tt-eff button{background:transparent;color:#f3b566}
   .tt-toast span{flex:1}
 }
 .tt-toast button{border:1px solid #ffffff55;border-radius:8px;background:none;color:#fff;padding:4px 10px;font:inherit;cursor:pointer}
-.tt-toast .tt-toast-x{border:0;font-size:18px;padding:0 4px}
+
 .classroom-global-actions>.classroom-help-button{order:-3}
 .classroom-global-actions>.classroom-now-split{order:-2}
 

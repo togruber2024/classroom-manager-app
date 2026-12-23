@@ -29,7 +29,7 @@
   const p=new Promise(res=>{const im=new Image();im.onload=()=>{try{const s=Math.min(1,maxPx/Math.max(im.naturalWidth||1,im.naturalHeight||1)),w=Math.max(1,Math.round((im.naturalWidth||800)*s)),h=Math.max(1,Math.round((im.naturalHeight||600)*s));
      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);const d=c.toDataURL('image/jpeg',.85);res({jpg:atob(d.split(',')[1]),w,h})}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src});
   IMG.set(src,p);return p}
- const ready=src=>{const p=IMG.get(src);return p&&p.v};
+ 
  function build(blocks,meta){const pages=[];let ops=[],y=TOP;const xo=[];
   const newPage=()=>{if(ops.length)pages.push(ops.join('\n'));ops=[];y=TOP};
   const need=h=>{if(y-h<BOT)newPage()};

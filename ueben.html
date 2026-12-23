@@ -78,7 +78,7 @@ table.gt td small{display:block;color:var(--ok);font-weight:600}
   let S=ls.get();if(!S||!Array.isArray(S.zk)||S.zk.length!==W.length)S={zk:W.map(()=>0),known:W.map(()=>0),tab:'zettel',dir:'ld',test:null};
   /* 1.720: Vokabelzettel mit Abgabe (Pflicht) – gewertet wird der letzte Test, dazu wie weit der Zettel ausgefüllt ist */const ZAB=P.u&&window.cmAbgabe?cmAbgabe({u:P.u,title:P.t,cls:P.c,names:P.n,score:()=>({d:!!S.last,s:{te:S.last?[S.last.p,S.last.m]:[0,0],zk:[S.zk.filter(Boolean).length,W.length]},x:{te:S.last?.x||''}})}):null;
   const save=()=>{ls.set(S);ZAB?.update()},shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  const okDe=window.cmVocabOk,deS=s=>String(s||'').replace(/\s*\|\s*/g,'; '),deShow=s=>String(s||'').replace(/\s*\|\s*/g,' · ');
+  const okDe=window.cmVocabOk,deShow=s=>String(s||'').replace(/\s*\|\s*/g,' · ');
   const lev=w=>String(w[2]||'').split('|').map(x=>x.trim()).filter(Boolean);
   const toks=s=>plain(s).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
   const angOk=(inp,w)=>{if(w[3]==='x')return true;const U=toks(inp);if(!U.length)return false;return String(w[4]||w[1]).split('/').some(alt=>{const E=toks(alt);const g=E.find(x=>/^[mfn]$/.test(x));if(g&&U.some(u=>/^[mfn]$/.test(u)&&u!==g))return false;return E.every(e=>U.some(u=>u===e||(u.length>=2&&!/^[mfn]$/.test(e)&&e.length>u.length&&e.endsWith(u))))})};
@@ -145,7 +145,7 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
   let S=ls.get();if(!S||!Array.isArray(S.b)||S.b.length!==W.length)S={tab:'liste',b:W.map(()=>0),u:W.map(()=>0),k:W.map(()=>0),dir:'lp'};
   const save=()=>ls.set(S),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const deShow=s=>String(s||'').replace(/\s*\|\s*/g,' · ');
-  const parts=w=>Array.isArray(w[6])&&w[6].length?w[6]:(window.cmPartizip?.list(w[4])||[]);
+  
   const partShow=w=>{if(Array.isArray(w[6])&&w[6].length)return w[6].join(', ');return (window.cmPartizip?.show(w[4])||[]).join(', ')};
   const stem=w=>String(w[3]).replace(/um$/,'');
   const END=[['us','Nom. Sg. m'],['a','Nom. Sg. f / Nom. Pl. n'],['um','Nom./Akk. Sg. n · Akk. Sg. m'],['ī','Nom. Pl. m · Gen. Sg. m/n'],['ae','Nom. Pl. f · Gen./Dat. Sg. f'],['ōs','Akk. Pl. m'],['ās','Akk. Pl. f'],['īs','Dat./Abl. Pl.'],['am','Akk. Sg. f'],['ō','Dat./Abl. Sg. m/n']];
@@ -202,7 +202,7 @@ const sol=w=>'<b>'+esc(w[0])+'</b>'+(w[1]?' <span class="muted">'+esc(w[1])+'</s
   const de=(t,p,pt,g)=>(p===2&&g&&/^p[fq]$/.test(t)?GP[g]:PRS[p])+' '+AUX[t][p]+' '+pt+(TAIL[t]?' '+TAIL[t]:'');
   const plainDe=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
   const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
-  const near=(x,y)=>x===y||(y.length>=6&&lev(x,y)<=1);
+  
   /* richtig: Pronomen der Person, Hilfsverb der Zeit, Partizip einer Bedeutung, bei Futur „werden“ bzw. Perfekt/Plusqpf. „worden“ */
   const okDe=(inp,it)=>{const w=W[it.v],T=plainDe(inp);if(!T.length)return false;const gq=it.p===2&&it.g&&/^p[fq]$/.test(it.t),pr=gq?[GP[it.g]]:PRON[it.p].map(x=>plainDe(x)[0]);let gm=false;if(!pr.includes(T[0])){if(gq&&['er','sie','es'].includes(T[0])){gm=true;T[0]=pr[0]}else return false}const r=okRest(T,it,w);return r&&gm?'g':r};
   const okRest=(T,it,w)=>{if(T[1]!==plainDe(AUX[it.t][it.p])[0])return false;const rest=T.slice(2);if(TAIL[it.t]){if(rest[rest.length-1]!==TAIL[it.t])return false;rest.pop()}const ans=rest.join(' ');if(!ans)return false;

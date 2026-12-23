@@ -136,7 +136,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
  
  /* 10.22: 1 Punkt je verlangtem Wort, je Genus und für die Bedeutung; Latein: jeder Fehler = falsch; 10.62: Deutsch 1 Buchstabe falsch = ½ */
  const lemmaMax=item=>item.kind==='x'?0:item.kind==='n'?2:item.kind==='v'?Math.max(1,(item.need||[]).length):1;
- const maxOf=item=>item&&item.k?window.classroomGrammar.pts(item):lemmaMax(item)+1;
+ 
  function gradeLemma(item,ans){
   const max=lemmaMax(item);if(!max)return {p:0,max:0};
   const toks=latTokens(ans.l);let ge=ans.ge||'';const rest=[];for(const t of toks){if(GENUS_WORDS[t]&&!(item.need||[]).map(normLat).includes(t)){if(!ge)ge=GENUS_WORDS[t];continue}if(t==='pl'||t==='plural')continue;rest.push(t)}
@@ -150,7 +150,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
 
  /* 13.75: Synonyme bei der deutschen Bedeutung – feste Liste (Bindewörter, kleine Wörter, häufige gleichbedeutende Verben); Verben auch mit gleicher Vorsilbe (zurückverlangen = zurückfordern) */
  const SYN_BASE=[['nämlich','denn'],['aber','jedoch','doch','allerdings'],['deshalb','daher','deswegen','darum'],['also','folglich'],['sehr','überaus','äußerst'],['auch','sogar'],['und','sowie'],['oder','bzw'],['nun','jetzt'],['sofort','sogleich','unverzüglich'],['oft','häufig'],['immer','stets'],['niemals','nie'],['schon','bereits'],['vielleicht','möglicherweise'],['gleichsam','sozusagen'],['obwohl','obgleich','obschon'],['weil','da'],['wenn','falls'],['endlich','schließlich'],['verlangen','fordern'],['beginnen','anfangen'],['erblicken','sehen'],['beeilen','eilen'],['bitten','ersuchen'],['erhalten','bekommen'],['schicken','senden'],['töten','umbringen'],['retten','bewahren'],['verteidigen','schützen'],['zögern','zaudern'],['verlassen','zurücklassen'],['erreichen','gelangen'],['erzählen','berichten'],['antworten','erwidern'],['ergreifen','packen'],['verbieten','untersagen'],['erlauben','gestatten'],['helfen','unterstützen'],['siegen','gewinnen'],['bauen','errichten'],['zerstören','vernichten'],['klein','gering'],['schnell','rasch'],['schön','hübsch'],['schwer','schwierig'],['leicht','einfach'],['furcht','angst'],['feind','gegner'],['gebäude','bauwerk']];
- const SYNK='classroom-vocab-syn-v1',synSt=()=>{try{const o=JSON.parse(localStorage.getItem(SYNK)||'{}');return {off:o.off||[],add:o.add||[],lem:o.lem||{}}}catch{return {off:[],add:[],lem:{}}}},synSave=o=>{try{localStorage.setItem(SYNK,JSON.stringify(o))}catch{}};
+ const SYNK='classroom-vocab-syn-v1',synSt=()=>{try{const o=JSON.parse(localStorage.getItem(SYNK)||'{}');return {off:o.off||[],add:o.add||[],lem:o.lem||{}}}catch{return {off:[],add:[],lem:{}}}};
  const gKey=g=>g.join(' = ');
  function synGroups(){const st=typeof localStorage!=='undefined'?synSt():{off:[],add:[]};return [...SYN_BASE.filter(g=>!st.off.includes(gKey(g))),...st.add].map(g=>g.map(w=>normDe(w)).filter(Boolean))}
  function synCanon(ph,G){return ph.split(' ').map(w=>{for(const g of G)for(const m of [...g].sort((a,b)=>b.length-a.length)){if(m.includes(' '))continue;if(w===m)return g[0];if(m.length>=5&&w.length>m.length&&w.endsWith(m))return w.slice(0,w.length-m.length)+g[0]}return w}).join(' ').replace(/\bsich\s+/g,'')}
@@ -335,7 +335,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
    const fb=e.target.closest('.gch button[data-fr]');if(fb){const card=fb.closest('.gcard'),a=draft.a[+card.dataset.i],ri=+fb.dataset.fr,di=+fb.dataset.d;a.r[ri][di]=a.r[ri][di]===fb.dataset.v?'':fb.dataset.v;card.querySelectorAll('.gch button[data-fr="'+ri+'"][data-d="'+di+'"]').forEach(x=>x.classList.toggle('on',x.dataset.v===a.r[ri][di]));save();count();return}
    const b=e.target.closest('.gch button');if(!b)return;const card=b.closest('.gcard'),a=draft.a[+card.dataset.i],di=+b.dataset.d;a.d[di]=a.d[di]===b.dataset.v?'':b.dataset.v;card.querySelectorAll('.gch button[data-d="'+di+'"]').forEach(x=>x.classList.toggle('on',x.dataset.v===a.d[di]));save();count()});
   count();
-  const ascii=x=>String(x||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+  
   const fileName=()=>subFn(String(test.t||'Kombitest').split(' · ')[0]+' Gruppe '+test.g,draft.name);/* 12.80 */
   const makeBody=()=>sealBody({type:'classroom-vokabeltest-abgabe',v:1,k:'kb',i:test.i,g:test.g,t:test.t,name:draft.name.trim(),ts:new Date().toISOString(),a:draft.a.map((a,i)=>i<nV?{l:a.l.trim(),ge:a.ge,m:a.m.trim(),...(a.sx?{sx:1}:{})}:a)});let sentBody=null;
   async function send(){const body=sentBody||makeBody();
@@ -365,14 +365,14 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
    +'<div class="card foot"><div style="display:flex;align-items:center;gap:12px"><div class="bar"><i id="bar"></i></div><span class="muted" id="cnt"></span></div><button class="btn" id="go">Abgeben</button></div>'
    +'<div class="done" id="done"><div class="card"><h2>Fast fertig!</h2><p class="muted" id="dmsg">Tippe auf „Per AirDrop senden“ und wähle das Gerät deiner Lehrkraft. Das geht ohne Internet.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">Per AirDrop senden</button><button class="btn sec" id="edit">Zurück zum Test</button></div></div></div>';
   const full=(it,a)=>it.k==='fb'?a.r.length>0&&a.r.every(x=>x.every(Boolean))&&(!it.tr||!!(a.t||'').trim()):it.k==='tab'?it.gv.every((row,ri)=>row.every((g,ci)=>g!==''||(a.c[ri][ci]||'').trim())):it.k==='det'?a.d.every(Boolean):a.v.every(x=>(x||'').trim());
-  const any=(it,a)=>it.k==='fb'?a.r.some(x=>x.some(Boolean))||!!(a.t||'').trim():it.k==='tab'?a.c.some(r=>r.some(x=>(x||'').trim())):it.k==='det'?a.d.some(Boolean):a.v.some(x=>(x||'').trim());
+  
   const count=()=>{const n=test.q.filter((it,i)=>full(it,draft.a[i])).length;document.getElementById('cnt').textContent=n+' von '+test.q.length+' Aufgaben fertig';document.getElementById('bar').style.width=(100*n/test.q.length)+'%'};
   NM.wire(draft,save,off);app.addEventListener('input',e=>{const t=e.target;if(t.id==='nm'){draft.name=t.value;save();return}const card=t.closest('.gcard');if(!card)return;const a=draft.a[+card.dataset.i];if(t.dataset.t!=null){a.t=t.value;save();count();return}if(t.dataset.c){const [r,c]=t.dataset.c.split(',').map(Number);a.c[r][c]=t.value}else if(t.dataset.v!=null)a.v[+t.dataset.v]=t.value;save();count()});
   app.addEventListener('click',e=>{const fx=e.target.closest('[data-fadd],[data-fdel]');if(fx){const card=fx.closest('.gcard'),i=+card.dataset.i,it=test.q[i],a=draft.a[i];if(fx.dataset.fadd!=null)a.r.push(it.d.map(()=>''));else a.r.splice(+fx.dataset.fdel,1);card.querySelector('.gb').innerHTML=body(it,i);save();count();return}
    const fb=e.target.closest('.gch button[data-fr]');if(fb){const card=fb.closest('.gcard'),a=draft.a[+card.dataset.i],ri=+fb.dataset.fr,di=+fb.dataset.d;a.r[ri][di]=a.r[ri][di]===fb.dataset.v?'':fb.dataset.v;card.querySelectorAll('.gch button[data-fr="'+ri+'"][data-d="'+di+'"]').forEach(x=>x.classList.toggle('on',x.dataset.v===a.r[ri][di]));save();count();return}
    const b=e.target.closest('.gch button');if(!b)return;const card=b.closest('.gcard'),a=draft.a[+card.dataset.i],di=+b.dataset.d;a.d[di]=a.d[di]===b.dataset.v?'':b.dataset.v;card.querySelectorAll('.gch button[data-d="'+di+'"]').forEach(x=>x.classList.toggle('on',x.dataset.v===a.d[di]));save();count()});
   count();
-  const ascii=x=>String(x||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+  
   const fileName=()=>subFn(String(test.t||'Grammatiktest').split(' · ')[0]+' Gruppe '+test.g,draft.name);/* 12.80 */
   const makeBody=()=>sealBody({type:'classroom-vokabeltest-abgabe',v:1,k:'gr',i:test.i,g:test.g,t:test.t,name:draft.name.trim(),ts:new Date().toISOString(),a:draft.a});let sentBody=null;
   async function send(){const body=sentBody||makeBody();
@@ -399,7 +399,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
  app.addEventListener('click',e=>{const b=e.target.closest('.gen button');if(!b||b.disabled)return;const row=b.closest('.row'),a=draft.a[+row.dataset.i];a.ge=a.ge===b.dataset.g?'':b.dataset.g;row.querySelectorAll('.gen button').forEach(x=>x.classList.toggle('on',x.dataset.g===a.ge));save();count()});
  count();
  /* Dateiname nur aus einfachen Zeichen – AirDrop, Dateien-App und Browser kommen damit überall zurecht */
- const ascii=x=>String(x||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+ 
  const fileName=()=>subFn(String(test.t||'Vokabeltest').split(' · ')[0]+' Gruppe '+test.g,draft.name);/* 12.80 */
  const makeBody=()=>sealBody({type:'classroom-vokabeltest-abgabe',v:1,i:test.i,g:test.g,t:test.t,name:draft.name.trim(),ts:new Date().toISOString(),a:draft.a.map(a=>({l:a.l.trim(),ge:a.ge,m:a.m.trim(),...(a.sx?{sx:1}:{})}))});let sentBody=null;
  async function send(){
