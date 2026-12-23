@@ -310,6 +310,13 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
 ;
 
 /* ==== ui-dialogs.js ==== */
+/* Druckansicht für alle Module: eigenes Fenster mit ✕ oben rechts (wird nicht gedruckt). In der Web-App am iPad/iPhone gäbe es daraus
+   kein Zurück – dort ein unsichtbarer Rahmen, aus dem print-pdf.js die PDF macht. html = ganze Seite (auch als Promise: das Fenster öffnet sofort, sonst blockt Safari es), ms = Wartezeit bis zum Drucken */
+window.classroomDruck=async(html,ms=300)=>{let f=null,w;try{if(window.top.classroomPrintPdfOn){f=document.createElement('iframe');f.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';document.body.append(f);w=f.contentWindow}}catch{}
+ w??=window.open('','_blank');if(!w){(window.classroomAlert||alert)('Bitte Pop-ups für den Druck erlauben.');return}
+ html=await html;const d=w.document;d.write(html);d.close();
+ if(!f){d.head.insertAdjacentHTML('beforeend','<style>@media screen{html{padding:calc(56px + env(safe-area-inset-top)) 24px 24px}#druck-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:16px;width:36px;height:36px;border:0;border-radius:50%;background:#e3e7ee;color:#4a5a70;font:19px/1 system-ui;cursor:pointer}}@media print{#druck-x{display:none}}</style>');d.body.insertAdjacentHTML('beforeend','<button type="button" id="druck-x" aria-label="Schließen" title="Schließen (Esc)">✕</button>');d.getElementById('druck-x').onclick=()=>w.close();d.addEventListener('keydown',e=>{if(e.key==='Escape')w.close()})}
+ setTimeout(()=>{try{w.focus();w.print()}catch(e){console.warn(e)}if(f)setTimeout(()=>f.remove(),1000)},ms)};
 /* 1.705: ohne viewport-fit=cover liefert iOS für den Home-Balken kein Rand-Maß mehr (0). Als App vom Home-Bildschirm auf iPhone/iPad halten Knopfleisten unten deshalb mindestens 28 px Abstand. --sab ersetzt env(safe-area-inset-bottom). */(()=>{const r=document.documentElement;let sa=false;try{sa=(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||top.navigator.standalone===true)&&matchMedia('(pointer:coarse)').matches}catch{}if(sa)r.classList.add('cm-standalone');})();
 /* 8.29: Kein Hineinzoomen per Zwei-Finger-Geste oder Doppeltippen (iPad/iPhone) – die App ist für den Bildschirm fertig gelayoutet.
    Scrollen bleibt erlaubt; der Sitzplan-Zoom läuft weiter über seine Tasten. */
@@ -3703,7 +3710,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  /* 1.954: erst lesen, dann schreiben – sonst erbt ein Kind (Symbol, SVG) die schon umgerechnete Farbe und wird doppelt umgerechnet */const read=el=>{const cs=getComputedStyle(el),set=[];for(const p of PROPS){const n=conv(cs.getPropertyValue(p));if(n)set.push([p,n])}return set};
  const write=(el,set)=>{if(!set.length){el.dataset.dkk=key(el);el.dataset.dk='{}';return}const o={};for(const [p] of set)o[p]=[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)];el.dataset.dk=JSON.stringify(o);el.dataset.dkk=key(el);for(const [p,n] of set)el.style.setProperty(p,n,'important')};
  const apply=el=>{restore(el);write(el,read(el))};
- let raf=0;const run=()=>{raf=0;const on=own.classList.contains('cm-dark-grades');
+ let raf=0,druck=false;const run=()=>{raf=0;if(druck)return;const on=own.classList.contains('cm-dark-grades');
   for(const el of document.querySelectorAll('[data-dk]')){if(!on||!el.closest(SEL))restore(el)}
   if(!on)return;const roots=[...document.querySelectorAll(SEL)];
   /* erst alle zurücksetzen, dann alle neu lesen – sonst liest ein Kind die schon umgerechnete Farbe des Elternfelds */
@@ -3711,6 +3718,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   for(const el of todo)restore(el);const R=todo.map(el=>[el,read(el)]);for(const [el,set] of R)write(el,set)};
  const plan=()=>{if(!raf)raf=requestAnimationFrame(run)};
  /* Schraffur-/Farbschalter lesen die echten Farben – vorher die Safari-Farben kurz entfernen */window.cmDarkRaw=root=>{root=root||document;for(const el of root.querySelectorAll('[data-dk]'))restore(el);if(root.dataset&&root.dataset.dk!==undefined)restore(root);plan()};
+ /* Papier ist weiß: beim Drucken gelten die hellen Farben */for(const e of ['beforeprint','afterprint'])addEventListener(e,()=>{druck=e==='beforeprint';window.cmDarkRaw()});
  const isOurs=n=>n&&n.nodeType===1&&n.closest&&n.closest(SEL);
  const obs=list=>{for(const m of list){if(m.type==='attributes'&&!isOurs(m.target)){epoch++;break}if(m.type==='childList'&&[...m.addedNodes,...m.removedNodes].some(n=>n.nodeName==='STYLE'||n.nodeName==='LINK')){epoch++;break}}plan()};
  const start=()=>{plan();new MutationObserver(obs).observe(own,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})};
@@ -4122,8 +4130,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   if(t.hasAttribute('data-rg-reveal')){revealed=!revealed;renderLots();return true}
   if(t.hasAttribute('data-rg-shuffle')){rebuild();return true}
   if(t.hasAttribute('data-rg-big')){openDesk();return true}
-  if(t.hasAttribute('data-rg-print')){const w=window.open('','_blank');if(!w){alert('Bitte Pop-ups für den Druck erlauben.');return true}const arrow=opt.lart==='ring'?'→':'↔';
-   w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(dlg.querySelector('h2').textContent)}</title><style>body{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:14mm;color:#24334b}h1{font-size:18px;margin:0 0 12px}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px}.r{display:flex;gap:8px;border-bottom:1px solid #e1e7f0;padding:4px 0;break-inside:avoid}.r span:first-child{flex:1}.r b{flex:1;color:#2f5f9b}</style></head><body><h1>${esc(dlg.querySelector('h2').textContent)} · ${new Date().toLocaleDateString('de-DE')}</h1><div class="g">${(lots?.list||[]).map(x=>`<div class="r"><span>${esc(nmL(x.from.name))}</span><span>${arrow}</span><b>${esc(x.to.map(t=>nmL(t.name)).join(' & '))}</b></div>`).join('')}</div></body></html>`);w.document.close();setTimeout(()=>{w.focus();w.print()},250);return true}
+  if(t.hasAttribute('data-rg-print')){const arrow=opt.lart==='ring'?'→':'↔';
+   classroomDruck(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(dlg.querySelector('h2').textContent)}</title><style>body{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:14mm;color:#24334b}h1{font-size:18px;margin:0 0 12px}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px}.r{display:flex;gap:8px;border-bottom:1px solid #e1e7f0;padding:4px 0;break-inside:avoid}.r span:first-child{flex:1}.r b{flex:1;color:#2f5f9b}</style></head><body><h1>${esc(dlg.querySelector('h2').textContent)} · ${new Date().toLocaleDateString('de-DE')}</h1><div class="g">${(lots?.list||[]).map(x=>`<div class="r"><span>${esc(nmL(x.from.name))}</span><span>${arrow}</span><b>${esc(x.to.map(t=>nmL(t.name)).join(' & '))}</b></div>`).join('')}</div></body></html>`);return true}
   return false}
  button.onclick=open;/* 13.86: Übersetzungsvergleich öffnet das Fenster mit vorgegebener Gruppenzahl */window.classroomRandomGroupsOpen=o=>{Object.assign(opt,o||{});try{localStorage.setItem(key,JSON.stringify(opt))}catch{}open()};
  dlg.addEventListener('click',e=>{
@@ -4137,7 +4145,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   else if(t.hasAttribute('data-rg-close'))dlg.close();
   else if(t.hasAttribute('data-rg-small')){dlg.classList.remove('rg-big');dlg.querySelector('[data-rg-big]').textContent='Groß zeigen'}
   else if(t.hasAttribute('data-rg-big')){const big=dlg.classList.toggle('rg-big');t.textContent=big?'Normale Ansicht':'Groß zeigen'}
-  else if(t.hasAttribute('data-rg-print')){const w=window.open('','_blank');if(!w){alert('Bitte Pop-ups für den Druck erlauben.');return}w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(dlg.querySelector('h2').textContent)}</title><style>body{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:14mm;color:#24334b}h1{font-size:18px;margin:0 0 12px}.rg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.rg-card{border:1px solid #cfd8e6;border-radius:10px;overflow:hidden;break-inside:avoid}.rg-card h4{margin:0;padding:6px 10px;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rg-card ul{margin:0;padding:6px 10px 8px;list-style:none}</style></head><body><h1>${esc(dlg.querySelector('h2').textContent)} · ${new Date().toLocaleDateString('de-DE')}</h1><div class="rg-grid">${grid.innerHTML.replace(/<span class="rg-v[^"]*">[^<]*<\/span>/g,'')}</div></body></html>`);w.document.close();setTimeout(()=>{w.focus();w.print()},250)}
+  else if(t.hasAttribute('data-rg-print')){classroomDruck(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(dlg.querySelector('h2').textContent)}</title><style>body{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:14mm;color:#24334b}h1{font-size:18px;margin:0 0 12px}.rg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.rg-card{border:1px solid #cfd8e6;border-radius:10px;overflow:hidden;break-inside:avoid}.rg-card h4{margin:0;padding:6px 10px;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rg-card ul{margin:0;padding:6px 10px 8px;list-style:none}</style></head><body><h1>${esc(dlg.querySelector('h2').textContent)} · ${new Date().toLocaleDateString('de-DE')}</h1><div class="rg-grid">${grid.innerHTML.replace(/<span class="rg-v[^"]*">[^<]*<\/span>/g,'')}</div></body></html>`)}
  });
  dlg.addEventListener('change',e=>{if(e.target.matches('[data-col]')){opt.col=e.target.value;for(const x of dlg.querySelectorAll('[data-col]'))x.value=opt.col;save();rebuild();return}const c=e.target.closest('[data-opt]');if(c){opt[c.dataset.opt]=c.checked;save();for(const x of dlg.querySelectorAll('[data-opt="'+c.dataset.opt+'"]'))x.checked=c.checked;if(c.dataset.opt==='last'){render();if(opt.kind==='lots')renderLots()}else rebuild()}});
  dlg.addEventListener('cancel',e=>{if(!desk.hidden){e.preventDefault();closeDesk()}});
