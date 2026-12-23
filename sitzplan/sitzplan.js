@@ -63,7 +63,7 @@ window.classroomStilDavor=el=>{const r=document.querySelector('[data-stil]');if(
    Der Dunkelmodus kehrt die Bereiche im Rahmen als Ganzes um – dort muss der Schleier hell sein, damit er dunkel ankommt (cm-dark-outer). */
 (()=>{if(window.__cmUnity)return;window.__cmUnity=1;
  const T=window.top===window,N=':not(#_):not(#__):not(#___):not(#____):not(#_____)',D='html body dialog'+N,P='@media(max-width:720px)';
-const X=D+':not(.rg-big) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.rg-primary):not(.ui-primary)';
+const X=':is('+D+':not(.rg-big) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.rg-primary):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x)';/* .cq-x: Bewertungsfenster im Sitzplan (kein dialog) */
 if(!T)try{const pd=parent.document.documentElement,sy=()=>document.documentElement.classList.toggle('cm-dark-outer',pd.classList.contains('classroom-dark')&&!document.documentElement.classList.contains('classroom-dark'));sy();new MutationObserver(sy).observe(pd,{attributes:true,attributeFilter:['class']})}catch{}
 const B={
 1:`html:not(.classroom-dark):not(.cm-dark-outer) dialog:not(.cm-pm-silent)::backdrop{background:rgba(28,43,70,.36)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html:is(.classroom-dark,.cm-dark-outer) dialog:not(.cm-pm-silent)::backdrop{background:${T?'rgba(0,0,0,.6)':'rgba(255,255,255,.62)'}!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html:is(.classroom-dark,.cm-dark-outer) ${D.slice(5)}:not(#_){box-shadow:0 0 0 1px rgba(60,72,92,.22),0 24px 64px rgba(255,255,255,.55)!important}`,
@@ -320,7 +320,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
    „1. Quartal“ oder Notengrenzen-Aufklappen ihren Zustand im Arbeitsspeicher, statt still zu scheitern. Noten und andere Daten sind
    ausdrücklich NICHT betroffen – dort bleibt die Fehlermeldung bestehen, damit nichts unbemerkt verloren geht. */
 (()=>{try{const P=Storage.prototype;if(P.__classroomGuard)return;P.__classroomGuard=true;const set=P.setItem,get=P.getItem,rem=P.removeItem,mem=new Map();
- const ui=k=>/^classroom-(previous-quarter:|next-quarter:|progress-v1$|ng-open-v1$|ov-mean-v1$|hatch-style-v1$|manager-hatching-v1$|manager-theme-v1$|mm-last-v1$)/.test(String(k));
+ const ui=k=>/^classroom-(previous-quarter:|next-quarter:|progress-v1$|ng-open-v1$|ov-mean-v1$|manager-hatching-v1$|manager-theme-v1$|mm-last-v1$)/.test(String(k));
  P.setItem=function(k,v){try{/* 11.99: unveränderte Werte nicht erneut schreiben (laut Standard ohnehin ohne Wirkung – spart beim Start Zeit) */if(get.call(this,k)===String(v)){if(this===window.localStorage)mem.delete(String(k));return}set.call(this,k,v);if(this===window.localStorage)mem.delete(String(k))}catch(e){if(this===window.localStorage&&ui(k)){mem.set(String(k),String(v));return}throw e}};
  P.getItem=function(k){if(this===window.localStorage&&mem.has(String(k)))return mem.get(String(k));return get.call(this,k)};
  P.removeItem=function(k){if(this===window.localStorage)mem.delete(String(k));return rem.call(this,k)}}catch{}})();
@@ -2774,8 +2774,8 @@ classroomDate.addEventListener('change',()=>{classroomRefreshLesson();if(typeof 
   if(d>80){classroomQuick.style.setProperty('transition','transform .18s ease','important');classroomQuick.style.setProperty('transform','translateY(100%)','important');setTimeout(()=>{quickClose();classroomQuick.style.removeProperty('transform');classroomQuick.style.removeProperty('transition')},180)}
   else{classroomQuick.style.removeProperty('transition');classroomQuick.style.removeProperty('transform')}},{passive:true});
  classroomQuick.addEventListener('touchcancel',()=>{y0=null;dy=0;classroomQuick.style.removeProperty('transition');classroomQuick.style.removeProperty('transform')},{passive:true});}
-/* 8.23: ✕ oben rechts im Bewertungsblatt (iPhone), wie bei den anderen Blättern */
-{const x=document.createElement('button');x.type='button';x.className='cq-x';x.setAttribute('aria-label','Schließen');x.textContent='✕';x.onclick=()=>quickClose();document.querySelector('.classroom-quick-heading')?.append(x);
+/* ✕ oben rechts im Bewertungsfenster (Mac/iPad; am iPhone wird gewischt) */
+{const x=document.createElement('button');x.type='button';x.className='cq-x';x.setAttribute('aria-label','Schließen');x.title='Schließen (Esc)';x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.onclick=()=>quickClose();document.querySelector('.classroom-quick-heading')?.append(x);
  }
 
 /* 8.82: Noten-Schnellansicht (Mac/iPad) – beim Öffnen der Bewertung springt die Notenliste links zur Karte dieser Person */

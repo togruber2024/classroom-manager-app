@@ -46,7 +46,7 @@ body[data-module=sitzplan] .btn-delete {background:#fff; color:var(--danger); bo
 body[data-module=sitzplan] h2,body[data-module=sitzplan] h3,body[data-module=sitzplan] label {color:var(--ink);}
 body[data-module=sitzplan] .panel h2 {border-top:1px solid var(--line); padding-top:14px;}
 body[data-module=sitzplan] .tabs {padding:4px; border-radius:13px; background:var(--cm-reiter); gap:3px;}
-body[data-module=sitzplan] .tab-btn {flex:1; border-radius:10px; min-height:34px; background:transparent; color:var(--muted); font:inherit; font-size:.85rem;}
+body[data-module=sitzplan] .tab-btn { border-radius:10px; min-height:34px; background:transparent; color:var(--muted); font:inherit; font-size:.85rem;}
 body[data-module=sitzplan] .tab-btn.active {background:#fff; color:var(--ink); box-shadow:0 2px 5px #233d6012;}
 body[data-module=sitzplan] input:not([type=checkbox]):not([type=radio]),body[data-module=sitzplan] select,body[data-module=sitzplan] textarea {color:var(--ink); background:#fff; border:1px solid var(--cm-linie); border-radius:8px;}
 body[data-module=sitzplan] table.data-table th {background:var(--cm-grund); color:var(--muted);}
@@ -118,20 +118,20 @@ body[data-module=sitzplan] .classroom-mode-toggle{position:relative;display:inli
 #classroomQuickHomeworkButton{display:flex;align-items:center;gap:9px;box-sizing:border-box;min-width:190px;margin:8px 0 16px -8px;padding:9px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-akzent);line-height:1.3;transition:background .12s,border-color .12s}#classroomQuickHomeworkButton svg{width:21px;height:21px;flex:none}#classroomQuickHomeworkButton span{white-space:nowrap}#classroomQuickHomeworkButton:hover:not(:disabled){background:var(--cm-zart);border-color:var(--cm-rand)}#classroomQuickHomeworkButton[aria-pressed=true]{background:#fce8e6;border-color:#e8aaa3;color:#a33127}#classroomQuickHomeworkButton[aria-pressed=true]:hover:not(:disabled){background:#f8d9d5;border-color:#d98a80}#classroomQuickHomeworkButton:focus-visible{outline:2px solid var(--cm-rand);outline-offset:2px}
 body[data-module=noten] .task-actions>.toggle{align-self:center;align-items:center;margin:0;min-height:40px}body[data-module=noten] .task-actions>.toggle input,body[data-module=noten] .task-actions>.toggle span{top:auto;transform:none}.task-table [data-quarter-heading]{min-width:165px;white-space:normal}
 body[data-module=noten] header{display:none}body[data-module=sitzplan] .grid-container:fullscreen{background:var(--cm-grund);box-sizing:border-box;width:100vw;height:100vh;max-width:none;overflow:auto;padding:24px}.grid-container:fullscreen .room-grid{margin-inline:auto}
-.classroom-backup-dialog .classroom-dialog-actions{display:grid;margin-top:24px}.classroom-backup-dialog .classroom-dialog-actions button{min-width:0;min-height:42px;text-align:center}#classroomExportBackup{background:var(--green);border-color:var(--green);color:#fff}#classroomExportBackup:hover{background:var(--cm-akzent-dunkel)}#classroomBackupStatus:empty{display:none}@media(max-width:420px){.classroom-backup-dialog .classroom-dialog-actions{grid-template-columns:1fr}}
+.classroom-backup-dialog .classroom-dialog-actions{display:grid;margin-top:24px}.classroom-backup-dialog .classroom-dialog-actions button{min-width:0;min-height:42px;text-align:center}#classroomExportBackup{background:var(--green);border-color:var(--green);color:#fff}#classroomExportBackup:hover{background:var(--cm-akzent-dunkel)}#classroomBackupStatus:empty{display:none}@media(max-width:420px){}
 button.brand-mark{border:0;cursor:pointer;padding:0;flex-shrink:0}button.brand-mark:hover{filter:brightness(.97)}.classroom-theme-choices{display:grid;gap:12px;margin-top:20px}.classroom-theme-choices button{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}.classroom-theme-choices button[aria-pressed=true]{outline:2px solid var(--green);outline-offset:2px;background:var(--pale)}.classroom-theme-dialog .classroom-dialog-actions button{font-weight:400}
 .classroom-theme-dialog{max-height:calc(100dvh - 32px);overflow:auto}.classroom-theme-choices{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:380px){.classroom-theme-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .classroom-theme-choices button{padding:10px 10px 12px;gap:9px}.classroom-theme-preview{display:block;width:100%;height:86px;overflow:hidden;border:1px solid var(--preview-line);border-radius:8px;background:var(--preview-bg)}.theme-preview-header{display:flex;align-items:center;gap:5px;height:20px;padding:0 7px;background:#fff;border-bottom:1px solid var(--preview-line)}.theme-preview-logo{width:9px;height:9px;border-radius:3px;background:var(--preview-accent)}.theme-preview-title{width:30%;height:3px;border-radius:2px;background:var(--preview-muted);opacity:.65}.theme-preview-action{width:17px;height:7px;margin-left:auto;border-radius:3px;background:var(--preview-accent)}.theme-preview-content{display:block;padding:7px}.theme-preview-tabs{display:flex;gap:3px;align-items:center;width:68%;height:12px;padding:2px;border-radius:4px;background:var(--preview-tabs)}.theme-preview-tabs i{flex:1;height:7px;border-radius:2px;background:var(--preview-pale)}.theme-preview-tabs i:first-child{background:var(--preview-accent)}.theme-preview-card{display:block;margin-top:5px;border:1px solid var(--preview-line);border-radius:4px;background:#fff;overflow:hidden}.theme-preview-table-head{display:block;height:6px;background:var(--preview-pale)}.theme-preview-row{display:flex;align-items:center;gap:6px;height:9px;padding:0 5px;border-top:1px solid var(--preview-line)}.theme-preview-row i{display:block;height:2px;width:40%;border-radius:2px;background:var(--preview-line)}.theme-preview-row i:last-child{width:22%;background:var(--preview-accent);opacity:.65}@media(max-width:380px){.classroom-theme-preview{height:80px}}
 body[data-module=sitzplan] #roomGrid{min-width:0;width:100%}.classroom-plan-scroll{width:100%;min-width:0;overflow:auto;overscroll-behavior-x:contain}.classroom-plan-viewport{position:relative;flex:none}.classroom-zoom-board{display:grid;gap:5px;transform-origin:top left;position:absolute;top:0;left:0}.classroom-plan-zoom{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px;font-size:.85rem}.classroom-plan-zoom button{min-width:42px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--green);font:inherit;cursor:pointer}.classroom-plan-zoom button:disabled{opacity:.4;cursor:default}.classroom-plan-zoom button[aria-pressed=true]{background:var(--pale);border-color:var(--green)}.classroom-plan-zoom input[type=range]{width:130px;accent-color:var(--green);padding:0!important;border:0!important}.classroom-plan-zoom output{min-width:45px;text-align:center;font-variant-numeric:tabular-nums}@media print{.classroom-plan-zoom{display:none!important}.classroom-plan-scroll{overflow:visible!important}.classroom-plan-viewport{width:100%!important;height:auto!important}.classroom-zoom-board{position:static!important;transform:none!important;width:100%!important;height:auto!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;grid-template-rows:repeat(10,1fr)!important}}
 /* Keep all five plan actions together independently of board zoom. */
-body[data-module=sitzplan] #roomGrid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto;}#roomGrid>.classroom-plan-scroll,#roomGrid>.main-group-legend{grid-column:1/-1}body[data-module=sitzplan] #roomGrid>.grid-action-buttons,body[data-module=sitzplan] #roomGrid>.grid-primary-buttons{display:contents}body[data-module=sitzplan] #roomGrid>.grid-save-button{grid-column:auto;width:100%;margin:0}body[data-module=sitzplan] #roomGrid .grid-action-buttons>.btn,body[data-module=sitzplan] #roomGrid .grid-primary-buttons>.btn{width:100%;min-width:0;margin:0;padding-inline:6px;white-space:normal}@media(max-width:600px){body[data-module=sitzplan] #roomGrid{gap:5px}body[data-module=sitzplan] #roomGrid .btn{font-size:.72rem;min-height:42px}}
-body[data-module=sitzplan] #roomGrid{display:flex;flex-direction:column;gap:10px}body[data-module=sitzplan] .classroom-plan-actions{grid-template-columns:repeat(5,minmax(0,1fr));}body[data-module=sitzplan] .classroom-plan-actions>.btn{grid-column:auto!important;grid-row:auto!important;position:static;}@media(max-width:600px){body[data-module=sitzplan] .classroom-plan-actions{gap:5px}body[data-module=sitzplan] .classroom-plan-actions>.btn{font-size:.72rem}}@media print{.classroom-plan-actions{display:none!important}}
+body[data-module=sitzplan] #roomGrid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto;}#roomGrid>.classroom-plan-scroll,#roomGrid>.main-group-legend{grid-column:1/-1}body[data-module=sitzplan] #roomGrid>.grid-action-buttons,body[data-module=sitzplan] #roomGrid>.grid-primary-buttons{display:contents}body[data-module=sitzplan] #roomGrid>.grid-save-button{grid-column:auto;width:100%;margin:0}body[data-module=sitzplan] #roomGrid .grid-action-buttons>.btn,body[data-module=sitzplan] #roomGrid .grid-primary-buttons>.btn{width:100%;min-width:0;margin:0;padding-inline:6px;white-space:normal}@media(max-width:600px){body[data-module=sitzplan] #roomGrid .btn{font-size:.72rem;min-height:42px}}
+body[data-module=sitzplan] #roomGrid{display:flex;flex-direction:column;gap:10px}body[data-module=sitzplan] .classroom-plan-actions{grid-template-columns:repeat(5,minmax(0,1fr));}body[data-module=sitzplan] .classroom-plan-actions>.btn{grid-column:auto!important;grid-row:auto!important;position:static;}@media(max-width:600px){}@media print{.classroom-plan-actions{display:none!important}}
 .shared-quarter-picker{display:flex;align-items:center;gap:8px;margin-block:4px}.half-year-assessments{display:flex;align-items:center;gap:8px;margin-block:4px;padding-left:40px}.half-year-assessments:has(>.hide):not(:has(>:not(.hide))){display:none}.shared-quarter-picker .page-tabs{flex:0 1 auto}body[data-module=noten] .half-year-assessments .page-tabs{flex:0 1 auto}
 .classroom-backup-dialog .classroom-dialog-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.classroom-backup-dialog .classroom-dialog-actions [data-close]{grid-column:auto;justify-self:stretch;margin-top:0;padding-inline:10px}.classroom-backup-dialog .classroom-dialog-actions button{padding-inline:10px;overflow-wrap:anywhere}
 .semester-table-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.semester-table-tools .notenspiegel-button{font-weight:400}
 /* Consistent light action labels; navigation retains its hierarchy. */
 body button:not([role=tab]):not(.subject-tab):not(.page-tab):not(.tab-btn):not([data-view]){font-weight:400!important}
-@media print{#notenspiegelDialog #notenspiegelBoundaryEditor,#notenspiegelDialog .dialog-actions,#notenspiegelDialog button{display:none!important}#notenspiegelDialog{box-shadow:none!important;border:0!important}}
+@media print{#notenspiegelDialog #notenspiegelBoundaryEditor,#notenspiegelDialog .dialog-actions,#notenspiegelDialog button{display:none!important}#notenspiegelDialog{border:0!important}}
 body[data-module=sitzplan] .class-selector-box>label:has(input[aria-label="Unterrichtsdatum"]){display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}body[data-module=sitzplan] .class-selector-box input[aria-label="Unterrichtsdatum"]{display:block;box-sizing:border-box;width:190px;min-width:0;max-width:100%;min-height:40px;padding:7px 10px;text-align:left;-webkit-appearance:none;appearance:none}body[data-module=sitzplan] input[aria-label="Unterrichtsdatum"]::-webkit-date-and-time-value{text-align:left}
 /* Navigation: existing entries first, add actions together on the right. */
 #examPicker>.rename-row-button{order:0}#examPicker>nav{order:1}#examPicker>.add-subject-button{order:2}
@@ -257,7 +257,7 @@ body[data-module=noten] .task-header-editor { grid-template-columns:112px 28px; 
 body[data-module=noten] .task-header-editor .task-remove { width:28px; min-width:28px; }
 
 /* Keep oral assessment columns compact; give spare width to the name column. */
-body[data-module=noten] table.task-table.participation-task-table.has-task-add-column { table-layout:fixed; width:100%; }
+body[data-module=noten] table.task-table.participation-task-table.has-task-add-column { table-layout:fixed;  }
 body[data-module=noten] table.task-table.participation-task-table.has-task-add-column th.task-assessment-column { width:174px; min-width:174px; padding-inline:6px; }
 body[data-module=noten] table.task-table.participation-task-table.has-task-add-column th:last-child,
 body[data-module=noten] table.task-table.participation-task-table.has-task-add-column th[data-quarter-heading] { width:155px; min-width:155px; }
@@ -324,7 +324,7 @@ body[data-module=noten] .compact-entry-table tbody tr>:first-child{position:stic
 
 #pagePrintRoot{display:none}.page-print-button{flex:none;border:1px solid var(--line,#dbe3ef);border-radius:9px;padding:8px 12px;background:var(--paper,#fff);color:var(--green,#315f99);font:inherit;font-size:1rem;cursor:pointer}body[data-module=noten] #exportButton{display:none!important}@media print{body.printing-single-page>*:not(#pagePrintRoot){display:none!important}body.printing-single-page #pagePrintRoot{display:block!important}#pagePrintRoot .panel{display:block!important;border:0;box-shadow:none;padding:0;margin:0}#pagePrintRoot .table-wrap{overflow:visible!important}#pagePrintRoot .task-add-column{display:none!important}#pagePrintRoot *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#pagePrintRoot .section-title{margin:0 0 16px}#pagePrintRoot .compact-entry-table{font-size:9px}@page{size:A4 portrait;margin:12mm}}
 
-body[data-module=noten] .page-print-button{font-size:1rem;padding:8px 12px;line-height:normal;min-height:40px}
+body[data-module=noten] .page-print-button{padding:8px 12px;}
 
 body[data-module=noten] .task-actions>.compact-view-toggle{margin-left:0;flex:none}body[data-module=noten] .task-actions>.page-print-button{flex:none}body[data-module=noten] .panel>.section-title .task-actions{flex-basis:0;min-width:0}
 
@@ -448,7 +448,7 @@ body[data-module=sitzplan] .room-grid .cell.classroom-seat-assessed{color:var(--
 
 /* Action sizes follow their labels, independently of seat columns and zoom. */
 body[data-module=sitzplan] .classroom-plan-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;width:100%;max-width:100%;margin:0}
-body[data-module=sitzplan] .classroom-plan-actions>.btn{flex:0 0 auto;align-self:auto;box-sizing:border-box;width:auto;max-width:100%;min-width:0;margin:0;padding:7px 12px;font:inherit;font-size:1rem;font-weight:500;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+body[data-module=sitzplan] .classroom-plan-actions>.btn{flex:0 0 auto;align-self:auto;width:auto;max-width:100%;min-width:0;margin:0;padding:7px 12px;font:inherit;font-weight:500;white-space:normal;overflow-wrap:anywhere}
 
 body[data-module=sitzplan] .classroom-plan-actions{margin-top:16px}
 
@@ -465,9 +465,9 @@ body[data-module=sitzplan] .student-search #studentSearchInput[hidden]{display:n
 
 body[data-module=sitzplan] .student-search{width:100%;max-width:none;gap:10px;align-items:center}
 body[data-module=sitzplan] .student-search .random-student-action{grid-column:1/-1}
-@media(max-width:650px){body[data-module=sitzplan] .student-search{grid-template-columns:minmax(0,1fr)}body[data-module=sitzplan] .student-search #studentSearchInput{grid-column:1;grid-row:auto}}
+@media(max-width:650px){body[data-module=sitzplan] .student-search{grid-template-columns:minmax(0,1fr)}}
 
-@media(min-width:651px){body[data-module=sitzplan] .student-search{box-sizing:border-box;padding-right:var(--search-print-gap,0px)}}
+@media(min-width:651px){body[data-module=sitzplan] .student-search{box-sizing:border-box;}}
 
 body[data-module=noten] .participation-lean-low{--participation-first-band:12px}
 body[data-module=noten] .participation-lean-high{--participation-first-band:6px}
@@ -640,7 +640,7 @@ body[data-module=sitzplan] .classroom-plan-zoom>button{flex:0 0 auto;width:auto;
 .compact-navigation-row nav{padding:3px;border-radius:13px;background:var(--cm-reiter)}
 .compact-navigation-row button{font:inherit;font-size:15px;line-height:1.25;padding:8px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:#66778f;cursor:pointer}
 .compact-navigation-row button[aria-selected=true]{background:white;color:#253349;font-weight:700;box-shadow:0 1px 4px #25334914}
-.compact-navigation-row .rename-row-button{border-color:#d8e1ee;}
+
 .compact-navigation-row .add-subject-button{border:1px dashed #aabbd3;color:#315f9b}
 .compact-navigation-row .hide{display:none!important}
 @keyframes navigation-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
@@ -696,17 +696,17 @@ body[data-module=noten] table.compact-entry-table thead tr th.previous-quarter-h
 .classroom-quick-top #classroomQuickHomeworkButton svg{display:none}
 
 /* Zoomleiste im Unterrichts-Manager: alle Buttons in der Höhe von „Vollbild“ (36 px), auch „Bewertungen ausblenden“. */
-body[data-module=sitzplan] .classroom-plan-zoom button{box-sizing:border-box;height:40px!important;min-height:40px!important;padding-top:0!important;padding-bottom:0!important;align-self:center;line-height:1.2;font-size:14.4px}
+body[data-module=sitzplan] .classroom-plan-zoom button{align-self:center;}
 
 /* Raumauswahl: Auswahlfeld in Chrome und Safari gleich hoch wie „+ Raum“ und Stift, bündig in einer Linie. */
 body[data-module=sitzplan] .classroom-room-selector{align-items:flex-end!important}
 body[data-module=sitzplan] .classroom-room-selector label{margin:0!important}
 body[data-module=sitzplan] .classroom-room-selector select{-webkit-appearance:none;appearance:none;box-sizing:border-box;height:40px!important;min-height:40px!important;margin:0!important;padding:0 34px 0 12px!important;font:inherit;font-size:15.2px;line-height:38px;border:1px solid #d7dfed;border-radius:10px;color:var(--cm-text);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23718096' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px}
-body[data-module=sitzplan] .classroom-room-selector>.btn{box-sizing:border-box;height:40px!important;min-height:40px!important;margin:0!important}
+body[data-module=sitzplan] .classroom-room-selector>.btn{margin:0!important}
 
 /* Gespeicherte Sitzpläne: „Version löschen“ und „Tag bereinigen“ teilen sich genau die Breite des Auswahlfelds. */
 body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%;box-sizing:border-box}
-body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions .classroom-history-delete{width:100%!important;min-width:0;margin:0;align-self:stretch;box-sizing:border-box;padding-left:8px;padding-right:8px;white-space:nowrap}
+body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions .classroom-history-delete{width:100%!important;min-width:0;margin:0;align-self:stretch;box-sizing:border-box;padding-left:8px;padding-right:8px;}
 
 /* Backup: Dateiformat als zwei Auswahlkarten direkt über den Buttons; JSON ist Standard. */
 .classroom-backup-format{border:0;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -741,7 +741,7 @@ body[data-module=sitzplan] .layout-category-actions>.btn{height:40px!important;m
 .test-detail-date{gap:10px;font-weight:400}
 .test-detail-date input[type=date]{box-sizing:border-box;width:150px;min-width:140px;height:auto;min-height:0;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;letter-spacing:normal;color:var(--ink);background:white;text-align:left}
 /* 6.14: „Tests-Übersicht“ (zurück zur Übersicht) als gefüllter Button in der Akzentfarbe – gleiche Form wie „Drucken“ */
-.oral-display-actions button[data-test-overview]{box-sizing:border-box;height:40px;padding:8px 14px;border:1px solid var(--primary,var(--cm-akzent));border-radius:9px;background:var(--primary,var(--cm-akzent));color:#fff;font:inherit;font-size:14.4px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 2px #25334918}
+.oral-display-actions button[data-test-overview]{padding:8px 14px;border:1px solid var(--primary,var(--cm-akzent));border-radius:9px;background:var(--primary,var(--cm-akzent));color:#fff;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 2px #25334918}
 .oral-display-actions button[data-test-overview]:hover{background:var(--primary-hover,var(--cm-akzent-dunkel));border-color:var(--primary-hover,var(--cm-akzent-dunkel))}
 .oral-display-actions button[data-test-overview]:focus-visible{outline:3px solid var(--primary,var(--cm-akzent));outline-offset:2px}
 /* 6.15: Gesperrte Datumsfelder (z. B. Beginn des 1. Quartals = Halbjahresbeginn) grau hinterlegt */
@@ -792,7 +792,7 @@ body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more{height:40p
 .plan-actions-sep{height:22px!important}
 body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more>.plan-actions-more-toggle{margin:0!important;height:40px!important;min-height:40px!important;box-sizing:border-box;align-self:center}
 /* 6.36: Tischanordnung – „Anwenden“ in normaler Buttongröße, rechtsbündig */
-body[data-module=sitzplan] .layout-view .layout-apply-button{display:flex!important;align-items:center;justify-content:center;width:fit-content!important;min-width:0!important;max-width:none!important;height:40px!important;min-height:40px!important;padding:0 18px!important;margin:12px 0 0 auto!important;font-size:14.4px!important;border-radius:8px!important}
+body[data-module=sitzplan] .layout-view .layout-apply-button{display:flex!important;align-items:center;justify-content:center;width:fit-content!important;min-width:0!important;max-width:none!important;padding:0 18px!important;margin:12px 0 0 auto!important;border-radius:8px!important}
 /* 6.42: Kompaktansicht – Hausaufgaben-/Materialstatus farbig wie die Symbole */
 .compact-cell-value[data-hw-status]{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:6px;border:1px solid transparent;font-weight:700;line-height:1}
 .compact-cell-value[data-hw-status=done]{color:#15803d;background:#ecfdf3;border-color:#a7e3bd}
@@ -843,7 +843,6 @@ body[data-module=noten] .section-title .oral-display-actions .task-tendency-togg
 body[data-module=noten] .task-header-editor .task-basis-select{width:155px;max-width:100%;justify-self:center}
 body[data-module=sitzplan] .classroom-room-selector>.room-layout-button{flex:1 0 100%;width:100%!important;box-sizing:border-box;height:40px;min-height:40px;margin:2px 0 0!important}
 /* 6.80/6.81 Einheitliche Buttons überall: 40 px hoch, 14,4 px Schrift, Beschriftung exakt mittig (Großbuchstabenhöhe bis Grundlinie). */
-.classroom-global-actions button{box-sizing:border-box;height:40px;font-size:14.4px;padding-top:0;padding-bottom:0}
 
 html body[data-module=sitzplan] .container>.panel select{box-sizing:border-box;height:40px;min-height:40px;font-size:14.4px}
 /* 6.81 Alle Buttons: Kasten 40 px, Schrift 14,4 px. Ohne Innenabstand oben/unten, normale Zeilenhöhe; text-box schneidet die Zeile auf Großbuchstabenhöhe bis Grundlinie zu, so sitzt die Beschriftung unabhängig von der Schriftart exakt mittig (Chrome ab 133, Safari ab 18.2; ältere Browser zentrieren die Zeile). */
@@ -1043,9 +1042,9 @@ body[data-module=noten] th.task-student-heading-with-weight .task-weight-menu-op
 
 /* 10.44: „Auge 1./2. Quartal“ als Symbolknopf mit Q1/Q2-Plakette (Mac/iPad) */
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__){position:relative;width:42px;min-width:42px;height:40px;min-height:40px;padding:0!important;gap:0!important;justify-content:center!important;border-radius:10px;overflow:visible}
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) input{flex:0 0 20px!important;width:20px!important;height:20px!important}
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span{position:absolute!important;right:-7px;top:-8px;font-size:0!important;line-height:0}
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span::after{content:attr(data-q);display:block;min-width:20px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#9aa9bd;color:#fff;font:800 10.5px/18px system-ui,-apple-system,sans-serif;text-align:center;letter-spacing:.01em}
+
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span{right:-7px;top:-8px;}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span::after{content:attr(data-q);display:block;padding:0 5px;box-sizing:border-box;background:#9aa9bd;text-align:center;}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):has(input:checked) span::after{background:var(--cm-akzent)}
 
 /* 10.48: „−“ im Fenster „Fächer umbenennen“ so groß wie das Zahnrad */
@@ -1109,19 +1108,19 @@ select:not([multiple]):not([size]):not(#_)::-ms-expand{display:none}
 #renameRowDialog #renameRowFields{gap:0!important;background:#fff;border:1px solid #e3e7ee;border-radius:12px;overflow:hidden;margin-bottom:10px!important}
 #renameRowDialog .rename-row-field:not(#_):not(#__){display:flex!important;align-items:center;gap:8px!important;padding:3px 10px;border-top:1px solid #eef0f4;min-height:44px}
 #renameRowDialog .rename-row-field:first-child{border-top:0}
-#renameRowDialog .rename-row-field input[type=text]:not(#_){order:1;flex:1 1 auto;min-width:0;border:0!important;background:transparent;padding:9px 4px!important;border-radius:7px;font-size:15px}
+#renameRowDialog .rename-row-field input[type=text]:not(#_){order:1;border:0!important;background:transparent;padding:9px 4px!important;border-radius:7px;font-size:15px}
 #renameRowDialog .rename-row-field input[type=text]:not(#_):focus{background:transparent;outline:none;box-shadow:none}
 #renameRowDialog .rename-row-field:focus-within{background:#f3f6fa}
-#renameRowDialog .rename-row-field>select:not(#_){order:2;flex:none;height:32px!important;min-height:0!important;font-size:13.5px!important;border:1px solid #e3e7ee!important;border-radius:8px!important;background-color:#f6f7f9!important;padding-left:10px!important}
+#renameRowDialog .rename-row-field>select:not(#_){order:2;height:32px!important;min-height:0!important;font-size:13.5px!important;border:1px solid #e3e7ee!important;border-radius:8px!important;background-color:#f6f7f9!important;padding-left:10px!important}
 #renameRowDialog .rename-row-field>.subject-settings-gear:not(#_){order:3;flex:none}
-#renameRowDialog .rename-row-remove:not(#_):not(#__){order:9;flex:0 0 28px;width:28px;height:28px;min-width:0;padding:0;border:0!important;border-radius:50%;background:transparent!important;color:transparent!important;font-size:0;position:relative;opacity:1}
-@media (hover:hover) and (pointer:fine){#renameRowDialog .rename-row-remove:not(#_):not(#__){opacity:0}#renameRowDialog .rename-row-field:is(:hover,:focus-within) .rename-row-remove:not(#_):not(#__):not(#___){opacity:1}}
+#renameRowDialog .rename-row-remove:not(#_):not(#__){order:9;min-width:0;padding:0;border:0!important;background:transparent!important;color:transparent!important;font-size:0;position:relative;}
+@media (hover:hover) and (pointer:fine){#renameRowDialog .rename-row-field:is(:hover,:focus-within) .rename-row-remove:not(#_):not(#__):not(#___){opacity:1}}
 #renameRowDialog .rename-row-remove.hide:not(#_):not(#__){display:block!important;visibility:hidden}
 #renameRowDialog .rename-row-remove::after{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:linear-gradient(#fff,#fff) center/8px 2px no-repeat,#e5484d}
-#renameRowDialog .rename-row-field input[type=text]:not(#_):not(#__){flex:1 1 140px!important;width:auto!important}
+#renameRowDialog .rename-row-field input[type=text]:not(#_):not(#__){width:auto!important}
 #renameRowDialog .rename-row-field>select:not(#_):not(#__){width:auto!important;max-width:16ch;flex:0 0 auto!important}
 #renameRowDialog .rename-row-field>input[type=date]:not(#_):not(#__){order:2;flex:0 0 150px!important;width:150px!important;height:32px;min-height:0;font-size:13.5px;border:1px solid #e3e7ee!important;border-radius:8px!important;background:#f6f7f9!important;padding:0 8px!important}
-#renameRowDialog .rename-row-field>.subject-settings-gear:not(#_):not(#__){border:1px solid #d5dce6!important;background:#fff!important;box-shadow:none!important;color:#8a93a3;width:30px;height:30px;min-width:0;min-height:0;padding:0;box-sizing:border-box;align-self:center}
+#renameRowDialog .rename-row-field>.subject-settings-gear:not(#_):not(#__){border:1px solid #d5dce6!important;background:#fff!important;box-shadow:none!important;width:30px;height:30px;min-width:0;min-height:0;padding:0;box-sizing:border-box;align-self:center}
 #renameRowDialog .rename-row-field input[type=text]:not(#_):not(#__):not(#___){flex:1 1 0!important;min-width:60px!important}
 #renameRowDialog .rename-row-field:not(#_):not(#__):not(#___){overflow:visible}
 #renameRowDialog .rename-row-field>*{box-sizing:border-box}
@@ -1183,7 +1182,7 @@ html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_)
 }
 
 /* 1.867: Entfernen als Papierkorb (Linien-Symbol) wie überall in der App – grau, beim Zeigen rot; fester Platz in jeder Zeile, gleich groß wie die Regler */
-#renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___){flex:0 0 30px;width:30px;height:30px;box-sizing:border-box;border:1px solid #d5dce6!important;border-radius:8px;opacity:1!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366758a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center/16px 16px no-repeat!important}
+#renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___){flex:0 0 30px;width:30px;box-sizing:border-box;border:1px solid #d5dce6!important;border-radius:8px;opacity:1!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366758a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center/16px 16px no-repeat!important}
 #renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):hover,#renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):focus-visible{border-color:#f0b4ae!important;background:#fef3f2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b42318' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center/16px 16px no-repeat!important}
 #renameRowDialog .rename-row-remove::after{content:none!important}
 /* 1.867: Minus im Spaltenkopf quadratisch (so hoch wie das %-Feld), Notenfelder so breit wie die Zeile „25 % −“ */

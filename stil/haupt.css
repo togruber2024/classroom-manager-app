@@ -546,7 +546,7 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-list input{box-sizing:border-box;width:100%;min-height:36px;padding:6px 10px;border:1px solid var(--cm-linie);border-radius:9px;font:inherit}
 .so-sort{display:inline-flex;gap:2px;padding:3px;border-radius:9px;background:var(--cm-reiter);align-self:flex-start}
 .so-sort button{border:0;background:none;padding:3px 12px;border-radius:7px;color:var(--cm-text-hell);font-size:.84rem;cursor:pointer}
-.so-sort button[aria-pressed=true]{background:#fff;color:var(--primary,var(--cm-akzent));font-weight:650;box-shadow:0 1px 3px #1c2b4626}
+.so-sort button[aria-pressed=true]{background:#fff;font-weight:650;}
 .so-list ol{flex:1;min-height:0;overflow:auto;margin:0;padding:0;list-style:none}
 .so-list li button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 9px;border:0;border-radius:8px;background:none;text-align:left;color:var(--cm-text);cursor:pointer;font-size:.92rem}
 .so-list li button:hover{background:var(--cm-grund)}
@@ -865,7 +865,7 @@ html.classroom-dark .tt-eff button{background:transparent;color:#f3b566}
 .tt-ab-l{font-weight:650}
 .tt-seg2{display:inline-flex;background:#e9eef5;border-radius:999px;padding:3px}
 .tt-seg2 button{border:0;background:none;padding:5px 12px;border-radius:999px;font:inherit;font-size:13px;color:#4a5b73;cursor:pointer}
-.tt-seg2 button.on{background:#fff;color:#1f2a3d;font-weight:650;box-shadow:0 1px 3px #0002}
+.tt-seg2 button.on{background:#fff;font-weight:650;}
 .tt-ab-now{margin-left:auto;color:#4a5b73}
 .tt-wk{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800}
 .tt-wk-a{background:#dcefe3;color:#1f6a3e}
@@ -894,7 +894,7 @@ html.classroom-dark .tt-eff button{background:transparent;color:#f3b566}
 .tt-toast .tt-toast-x{border:0;font-size:18px;padding:0 4px}
 .classroom-global-actions>.classroom-help-button{order:-3}
 .classroom-global-actions>.classroom-now-split{order:-2}
-.classroom-global-actions>.classroom-privacy-button{order:-1}
+
 .classroom-now-split{display:inline-flex;align-items:stretch;flex:none;box-sizing:border-box;height:40px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff}
 .classroom-now-split>button:first-child{border-radius:9px 0 0 9px!important}
 .classroom-now-split>button:last-child{border-radius:0 9px 9px 0!important}
@@ -1782,7 +1782,7 @@ html.cm-only-noten:not(.is-phone) .app-header>.classroom-global-actions{margin-l
   .help-content{padding:14px 16px 20px}
 }
 @media screen and (max-width:540px) and (orientation:portrait){
-  .app-header .classroom-global-actions>.classroom-help-button{width:100%}
+
 }
 /* 8.22: App-Name im Hilfefenster nur auf dem iPhone */ .help-brand{display:none}
 @media (max-width:540px) and (orientation:portrait),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
@@ -2021,7 +2021,7 @@ html.classroom-dark dialog.cm-nonmodal img{filter:invert(1) hue-rotate(180deg)}
 .appearance-row>span{font-weight:650}
 .appearance-seg{display:inline-flex;gap:2px;padding:3px;border-radius:11px;background:var(--cm-reiter)}
 .appearance-seg>button{height:32px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#66778f;font:inherit;font-size:14.4px;cursor:pointer}
-.appearance-seg>button[aria-checked=true]{background:#fff;color:var(--cm-text);font-weight:650;box-shadow:0 2px 5px #233d6014}
+.appearance-seg>button[aria-checked=true]{background:#fff;font-weight:650;}
 .compact-navigation-row .nav-add-bundled{display:none!important}
 .compact-navigation-row .add-subject-button.nav-plus{min-width:0;box-sizing:border-box;padding-left:0!important;padding-right:0!important;justify-content:center;font-size:20px!important;line-height:1}
 .nav-add-wrap{position:relative;display:inline-flex}
