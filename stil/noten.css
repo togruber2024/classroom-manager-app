@@ -3223,7 +3223,6 @@ body .tests-ov-reduced .oral-display-actions>.hatch-seg:not([hidden]):not(#_){di
   .pl-seg{display:inline-flex;padding:3px;gap:2px;border-radius:11px;background:var(--cm-reiter)}
   .pl-seg[hidden]{display:none}
   .pl-seg button{min-height:32px;padding:0 11px;border:0;border-radius:8px;background:transparent;color:var(--cm-text-hell);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
-  .pl-seg button[aria-pressed=true]{background:#fff;}
   .pl-mean{margin-left:auto}
   .pl-row2{margin-top:8px;justify-content:flex-start}
   .pl-mean button:disabled{opacity:.38;cursor:not-allowed}
