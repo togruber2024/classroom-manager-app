@@ -28,7 +28,7 @@
 .vw-n input.vw-nin:not(#_){width:44px!important;padding:3px 4px!important;min-height:0!important;height:auto!important;flex:none;border:1.5px solid #dce3ef;border-radius:10px;padding:3px 8px;font:inherit;font-weight:600;color:var(--cm-akzent);text-align:center;-moz-appearance:textfield}
 .vw-nin::-webkit-inner-spin-button{-webkit-appearance:none}
 .vw-nin.on{border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
-.vw-n button.on{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
+
 .vw-n button:disabled{opacity:.4}
 .vw-hint{background:#f6f8fc;border-radius:10px;padding:9px 12px;color:#55657a;font-size:13px;margin-top:12px}
 .vw-sum{border:1px solid #e7edf6;border-radius:12px}
@@ -255,7 +255,7 @@
 .fa-stab .fa-st1 .fa-chev{margin:0;justify-self:end}
 .fa-filt{display:flex;flex-wrap:wrap;gap:6px}
 .fa-dlg .fa-filt button:not(#_){display:inline-flex;align-items:center;gap:5px;height:32px;min-height:0;padding:0 12px;border:1px solid #dce3ef;border-radius:999px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:none}
-.fa-dlg .fa-filt button.on:not(#_){background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
+.vw-n button.on,.fa-dlg .fa-filt button.on:not(#_){background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .fa-filt small{font-weight:500;opacity:.75}
 @media (max-width:760px){.fa-kinds{grid-template-columns:1fr}
 .fa-sth,.fa-stab .fa-st1 summary{grid-template-columns:minmax(90px,1fr) 1fr 56px 40px 20px!important}}

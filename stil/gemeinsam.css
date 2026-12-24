@@ -100,10 +100,10 @@ html,body{touch-action:pan-x pan-y}
 .cm-toast button:hover{opacity:1}
 .cm-toast .u{color:#a8bdd8;font-weight:700;opacity:1}
 dialog.cmd{position:fixed;overflow:auto}
-dialog.cmd .cmd-x{position:absolute;top:14px;right:14px;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:999px;background:#eaf0fa;color:var(--cm-text-hell);display:grid;place-items:center;cursor:pointer;z-index:3;box-shadow:none}
+dialog.cmd .cmd-x,dialog.cmd-xonly>.cmd-x{position:absolute;top:14px;right:14px;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:999px;background:#eaf0fa;color:var(--cm-text-hell);display:grid;place-items:center;cursor:pointer;z-index:3;box-shadow:none}
 dialog .cmd-vtx{padding-right:48px}
 dialog.cmd-xonly{position:fixed}
-dialog.cmd-xonly>.cmd-x{position:absolute;top:14px;right:14px;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:999px;background:#eaf0fa;color:var(--cm-text-hell);display:grid;place-items:center;cursor:pointer;z-index:3;box-shadow:none}
+
 dialog.cmd-xonly>.cmd-x svg{width:16px;height:16px}
 dialog.cmd-xonly>.cmd-x:hover{background:#e7edf6;color:var(--cm-text)}
 dialog.cmd .cmd-x:hover{background:#e7edf6;color:var(--cm-text)}

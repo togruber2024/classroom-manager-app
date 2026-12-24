@@ -213,7 +213,7 @@ h1 {
  align-items: center;
 }
 
-.grid-action-buttons .btn {
+.grid-action-buttons .btn,.grid-primary-buttons .btn {
  flex: 1 1 0;
  min-width: 0;
  box-sizing: border-box;
@@ -230,16 +230,6 @@ h1 {
  flex-direction: row;
  gap: 6px;
  align-items: center;
-}
-
-.grid-primary-buttons .btn {
- flex: 1 1 0;
- min-width: 0;
- box-sizing: border-box;
- height: 40px;
- margin: 0;
- padding: 6px 4px;
- font-size: 13px;
 }
 
 .grid-save-button {

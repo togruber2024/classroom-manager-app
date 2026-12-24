@@ -24,7 +24,7 @@ body[data-module=sitzplan] main{padding-top:0!important}
 #classroomQuickGrade .qe-av-tile,#classroomQuickGrade .qe-av-letter{box-shadow:none!important}
 #classroomQuickGrade .qe-av-letter:not(#_){font-weight:800;font-size:26px;color:var(--cm-akzent)}
 #classroomQuickGrade .qe-av-tile:not(#_){font-weight:800;font-size:16px}
-#classroomQuickGrade button[data-rating-symbol="--"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#classroomQuickGrade button[data-rating-symbol="--"],.zoom-more-menu button,.plan-actions-menu button,.si-pill>button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .qe-bubble{position:fixed;z-index:10000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:0;border:1px solid #cc9497;background:#d8a6a1;box-shadow:0 8px 22px rgba(60,20,20,.25);pointer-events:none}
 .qe-bubble::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;margin-left:-7px;background:#d8a6a1;border-right:1px solid #cc9497;border-bottom:1px solid #cc9497;transform:rotate(45deg)}
 #classroomQuickGrade legend.qe-hint{color:#c0392b;font-weight:700}
@@ -60,7 +60,7 @@ html body label.plan-assess-switch:not(#_):not(#__):not(#___) input::before{disp
 html body label.plan-assess-switch:not(#_):not(#__):not(#___) input:focus-visible{outline:3px solid var(--cm-rand);outline-offset:3px}
 .classroom-beamer .plan-assess-switch{display:none!important}
 html body .classroom-plan-zoom>.sp-fs-btn:not(#_):not(#__):not(#___){flex:none;width:40px!important;min-width:40px!important;height:40px!important;min-height:0!important;padding:0!important;margin:0 0 0 6px!important;border:0!important;border-radius:999px!important;background:var(--cm-reiter)!important;color:#66758a!important;display:inline-grid!important;place-items:center;box-shadow:none!important;cursor:pointer;align-self:center}
-html body .classroom-plan-zoom>.sp-fs-btn[aria-pressed=true]:not(#_):not(#__):not(#___){background:var(--cm-akzent)!important;border-color:var(--cm-akzent)!important;color:#fff!important}
+
 html body .classroom-plan-zoom>.sp-fs-btn:not([aria-pressed=true]):hover:not(#_):not(#__):not(#___){color:var(--cm-text)!important}
 html body .classroom-plan-zoom .zoom-more-toggle:not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;border:0!important;border-radius:999px!important;background:var(--cm-reiter)!important;color:#66758a!important;justify-content:center!important;box-shadow:none!important}
 .sp-fs-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -100,7 +100,7 @@ html.ph-lite .room-head-layout{display:none!important}
 .cd-seg button:not(:disabled):hover{background:#f6f8fc}
 .cd-seg .cd-today{width:36px;display:flex;align-items:center;justify-content:center}
 .cd-today i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;position:relative;box-sizing:border-box}
-.cd-today i:after{content:"";position:absolute;inset:2px;border-radius:50%;background:currentColor}
+.cd-today i:after,html.ph-lite .pl-dnav .pl-dtoday i:after{content:"";position:absolute;inset:2px;border-radius:50%;background:currentColor}
 .cd-pop{position:absolute;z-index:60;left:0;top:calc(100% + 6px);width:min(300px,calc(100vw - 24px));background:#fff;border:1px solid #dce3ef;border-radius:14px;padding:12px;box-shadow:0 12px 28px rgba(30,50,80,.16)}
 .cd-pop[hidden]{display:none}
 .cd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;font-size:14px}
@@ -227,7 +227,9 @@ html.cm-side-right .plan-col-pair>.plan-col-swap:not(#_){order:-1;border-left:0!
 .gs-s button{width:26px;height:22px;padding:0;border:1px solid var(--cm-rand);border-radius:8px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:15px;line-height:1;cursor:pointer}
 .gs-n{color:#b3560c;font-size:13px;padding:0 6px 6px}
 .gs-l{flex:1 0 auto;border-top:1px solid var(--cm-linie);padding-top:8px}
-.gs-r{display:flex;align-items:center;gap:9px;box-sizing:border-box;width:100%;padding:6px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left}
+/* Baustein: gleiche Gestaltung */
+.gs-r,.hwp textarea,.hwp input.hwp-topic{box-sizing:border-box;width:100%;border-radius:10px;color:inherit;font:inherit}
+.gs-r{display:flex;align-items:center;gap:9px;padding:6px;border:0;background:none;text-align:left}
 button.gs-r{cursor:pointer}
 @media(hover:hover){button.gs-r:hover{background:var(--cm-grund)}}
 .gs-r[aria-pressed=true]{background:#fff4e0!important;box-shadow:inset 0 0 0 1px #e8a23a}
@@ -242,8 +244,10 @@ button.gs-d::after{content:"";display:inline-block;width:6px;height:6px;margin:0
 .gs-r small{display:block;color:var(--cm-text-hell);font-size:13px}
 .gs-v{padding:16px;border-radius:12px;background:var(--cm-grund);color:var(--cm-text-hell);line-height:1.45;text-align:center}
 .gs-a{display:flex;justify-content:center;gap:8px;margin:10px 0}
-.gs-a>button:first-child{height:36px;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;cursor:pointer}
-.gs-k{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+/* Baustein: Knopf (weiß) */
+.gs-a>button:first-child,.gs-k,.fd-toast button,.fd-dialog button,.mode-edit-bar button{border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+.gs-a>button:first-child{height:36px;padding:0 14px;border:1px solid var(--cm-rand);font:inherit}
+.gs-k{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid var(--cm-rand)}
 .gs-k svg{width:18px;height:18px}
 /* iPad hochkant: Spalte flach über dem Plan, links die Einstellungen, rechts die Liste */
 @media(max-width:950px){
@@ -282,7 +286,7 @@ button.gs-d::after{content:"";display:inline-block;width:6px;height:6px;margin:0
 .hwp-btn{position:relative}
 .hwp-btn[aria-expanded=true] .hwp-dot{display:none}
 .hwp-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--cm-akzent);box-shadow:0 0 0 2px #fff}
-html body .hwp-btn[aria-expanded=true]:not(#_):not(#__):not(#___){background:var(--cm-akzent)!important;border-color:var(--cm-akzent)!important;color:#fff!important}
+html body .classroom-plan-zoom>.sp-fs-btn[aria-pressed=true]:not(#_):not(#__):not(#___),html body .hwp-btn[aria-expanded=true]:not(#_):not(#__):not(#___){background:var(--cm-akzent)!important;border-color:var(--cm-akzent)!important;color:#fff!important}
 .hwp{position:fixed;z-index:20000;width:min(360px,calc(100vw - 16px));background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 12px 32px rgba(35,61,96,.18);padding:12px 14px 14px;color:var(--cm-text);font:14px/1.4 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;animation:hwpIn .12s ease-out}
 @keyframes hwpIn{
   from{opacity:0;transform:translateY(4px)}
@@ -299,11 +303,11 @@ html body .hwp-btn[aria-expanded=true]:not(#_):not(#__):not(#___){background:var
 .hwp-k span{font-weight:500;letter-spacing:0;text-transform:none;color:var(--cm-text-hell)}
 .hwp-txt{white-space:pre-wrap;background:var(--cm-grund);border-radius:10px;padding:8px 10px}
 .hwp-none{color:var(--cm-text-hell);font-size:13px}
-.hwp textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;border:1px solid #c9d6e8;border-radius:10px;padding:8px 10px;font:inherit;color:inherit}
-.hwp textarea:focus{outline:none;border-color:var(--cm-akzent);box-shadow:0 0 0 3px #dce3ef}
-.hwp input.hwp-topic{width:100%;box-sizing:border-box;height:38px;border:1px solid #c9d6e8;border-radius:10px;padding:0 10px;font:inherit;color:inherit}
+.hwp textarea{min-height:64px;resize:vertical;border:1px solid #c9d6e8;padding:8px 10px}
+.hwp textarea:focus,.hwp input.hwp-topic:focus{outline:none;border-color:var(--cm-akzent);box-shadow:0 0 0 3px #dce3ef}
+.hwp input.hwp-topic{height:38px;border:1px solid #c9d6e8;padding:0 10px}
 .hwp input.hwp-topic::-webkit-calendar-picker-indicator,.hwp input.hwp-topic::-webkit-list-button{display:none!important;opacity:0}
-.hwp input.hwp-topic:focus{outline:none;border-color:var(--cm-akzent);box-shadow:0 0 0 3px #dce3ef}
+
 .hwp-last{font-size:13px;color:var(--cm-text-hell);margin-top:5px}
 .hwp-last b{font-weight:600;color:#46566c}
 .hwp-sug{display:inline-flex;align-items:center;gap:6px;margin-top:6px;max-width:100%;height:28px;padding:0 10px;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -331,13 +335,13 @@ body[data-module=sitzplan] .plan-actions-right>.btn,body[data-module=sitzplan] .
 .plan-actions-menu-sep{display:none!important}
 body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy.plan-actions-proxy:not(#_){width:46px!important;height:46px!important;padding:0!important;justify-content:center;border:1px solid #e7edf6!important;border-radius:10px!important}
 body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy.pa-danger:not(#_){border-color:#f0c9c4!important}
-.plan-actions-proxy .pa-mi-ic{width:22px;height:22px;flex:none}
+.plan-actions-proxy .pa-mi-ic,.pa-tool>.pa-mi-ic,body :is(.plan-actions-more-toggle,.zoom-more-toggle)>svg,html.spi-on .spi-btn>svg.spi{width:22px;height:22px;flex:none}
 .pa-ictxt{font-size:18px;font-weight:700}
 body[data-module=sitzplan] .classroom-plan-actions>.pa-tool:not(.plan-actions-collapsed):not(#_):not(#__):not(#___){display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;font-size:0!important;gap:0!important;flex:none;background:#fff!important;border:1px solid var(--cm-rand)!important;border-radius:10px!important;color:var(--cm-akzent)!important;box-shadow:none!important}
 body[data-module=sitzplan] .classroom-plan-actions>.pa-tool:hover:not(#_):not(#__):not(#___){background:var(--cm-grund)!important}
 body[data-module=sitzplan] .classroom-plan-actions>:is(#classroomResetButton,#classroomClearNamesButton).pa-tool:not(#_):not(#__):not(#___){color:#b42318!important}
 body[data-module=sitzplan] .classroom-plan-actions>.pa-tool:disabled{opacity:.45}
-.pa-tool>.pa-mi-ic{width:22px;height:22px;flex:none}
+
 body[data-module=sitzplan] .classroom-roll-split:has(.btn:disabled){opacity:.45;filter:grayscale(1);cursor:not-allowed}
 body[data-module=sitzplan] .classroom-roll-split:has(.btn:disabled)>.btn{background:#fff!important;color:inherit}
 body[data-module=sitzplan] .classroom-roll-split:has(.btn:disabled)>.classroom-roll-caption{opacity:1!important}
@@ -380,14 +384,13 @@ body[data-module=sitzplan] .zoom-more-menu>button:hover{background:var(--cm-grun
   body[data-module=sitzplan] .classroom-plan-zoom.zoom-fit-row{gap:6px}
 }
 /* 10.55: „Mehr“ als Symbol (drei Punkte) */ body :is(.plan-actions-more-toggle,.zoom-more-toggle):not(#_):not(#__){display:inline-flex!important;align-items:center;justify-content:center;width:42px!important;min-width:42px!important;padding:0!important}
-body :is(.plan-actions-more-toggle,.zoom-more-toggle)>svg{width:22px;height:22px;flex:none}
+
 .cm-more-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cm-hold-tip{position:fixed;z-index:3000;padding:6px 10px;border-radius:8px;background:var(--cm-text);color:#fff;font:600 13px/1.3 Inter,system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 6px 16px #1c2b4640}
-.zoom-more-menu button,.plan-actions-menu button,.si-pill>button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 
 /* ===== sitzplan/flicker-diag.js ===== */
 .fd-toast{position:fixed;left:16px;bottom:16px;z-index:9990;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:8px 8px 8px 14px;background:#fff;border:1px solid var(--cm-linie);border-radius:12px;box-shadow:0 10px 30px #1c2b4626;font-size:14px;color:var(--cm-text)}
-.fd-toast button,.fd-dialog button{height:40px;border-radius:10px;border:1px solid #c9d6e8;background:#fff;color:var(--cm-akzent);font:inherit;font-weight:600;padding:0 14px;cursor:pointer}
+.fd-toast button,.fd-dialog button{height:40px;border:1px solid #c9d6e8;font:inherit;font-weight:600;padding:0 14px}
 .fd-toast .fd-show,.fd-dialog .fd-copy{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .fd-toast .fd-x{width:40px;padding:0;font-size:20px}
 .fd-dialog{width:min(560px,calc(100vw - 32px));border:0;border-radius:18px;padding:20px;box-shadow:0 20px 50px #1c2b4640}
@@ -464,7 +467,7 @@ html.ph-lite .pl-dnav>button{width:38px;height:34px;padding:0;border:0;backgroun
 html.ph-lite .pl-dnav>button+button{border-left:1px solid #dce3ef}
 html.ph-lite .pl-dnav>button:disabled{color:#b8c3d2}
 html.ph-lite .pl-dnav .pl-dtoday i{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;position:relative;box-sizing:border-box}
-html.ph-lite .pl-dnav .pl-dtoday i:after{content:"";position:absolute;inset:2px;border-radius:50%;background:currentColor}
+
 html.ph-lite .pl-seatbar>.pl-cal:not(#_){top:calc(100% + 6px);left:0;z-index:80}
 @media (max-width:540px) and (orientation:portrait) and (pointer:coarse){
   html.ph-lite .pl-seatbar>.pl-rotate:not(#_):not(#__):not(#___){font-size:0!important;width:44px!important;min-width:44px!important;padding:0!important;justify-content:center}
@@ -569,7 +572,7 @@ body[data-module=sitzplan] .room-head-actions>.room-head-layout:not(#_){display:
 .mode-edit-bar[hidden]{display:none}
 .mode-edit-bar .meb-text{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mode-edit-bar .meb-actions{display:flex;gap:8px}
-.mode-edit-bar button{height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
+.mode-edit-bar button{height:34px;padding:0 14px;border:1px solid var(--cm-linie);font:inherit;font-size:14px}
 .mode-edit-bar .meb-done{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff;font-weight:600}
 html.meb-layout-open #applyLayoutButton{display:none!important}
 .mode-edit-bar .meb-cancel[hidden]{display:none}
@@ -617,7 +620,7 @@ html.sp-fit .sp-fit-box{overflow:auto;overscroll-behavior:auto;-webkit-overflow-
 
 /* ===== sitzplan/sp-icons.js ===== */
 html.spi-on .spi-btn:not(#_):not(#__){position:relative;display:inline-flex!important;align-items:center;justify-content:center;min-width:42px!important;width:42px!important;padding:0!important;gap:0!important}
-html.spi-on .spi-btn>svg.spi{width:22px;height:22px;flex:none}
+
 html.spi-on .spi-btn>svg.spi-pr{width:26px;height:26px}
 html.spi-on .spi-btn>.spi-lbl,html.spi-on label.plan-assess-switch.spi-btn>span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html.spi-on .spi-btn[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){background:var(--cm-aktiv-grund)!important;border-color:var(--cm-aktiv-rand)!important;color:var(--cm-aktiv-text)!important}
@@ -789,6 +792,6 @@ html body .si-pill>button:not(#_):not(#__){height:34px!important}
 html body .classroom-plan-zoom .plan-col-pair:not(#_):not(#__):not(#___):not(#____){height:34px!important;box-sizing:content-box!important}
 html body .classroom-plan-zoom .plan-col-pair>button:not(#_):not(#__):not(#___):not(#____){height:34px!important}
 html body :is(.zoom-more-toggle,.plan-actions-more-toggle):not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;border-radius:10px!important}
-html body .classroom-plan-actions>.spi-btn:not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;border-radius:10px!important}
-html body .classroom-plan-actions>.student-finder:not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;border-radius:10px!important}
+html body .classroom-plan-actions>.spi-btn:not(#_):not(#__):not(#___),html body .classroom-plan-actions>.student-finder:not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;border-radius:10px!important}
+
 html body .sp-lg-btn:not(#_):not(#__):not(#___){width:40px!important;height:40px!important;min-width:40px!important}

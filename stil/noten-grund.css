@@ -26,11 +26,11 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   #halfYearTabs { width:max-content; flex:0 1 auto; min-width:0 }
   .subject-tabs { margin-bottom:0 }
   .page-tabs { margin:0 }
-  #customTabs .page-tab { cursor:grab; touch-action:pan-x pan-y; user-select:none; -webkit-user-select:none }
+  #customTabs .page-tab,#subjectTabs .subject-tab,#classTabs .subject-tab,#examTabs .page-tab,#performanceTabs .page-tab,#homeworkTabs .page-tab,#examPageTabs .page-tab,#normalTabs .page-tab,#latinTabs .page-tab { cursor:grab; touch-action:pan-x pan-y; user-select:none; -webkit-user-select:none }
   #customTabs .page-tab.is-dragging { opacity:.55; cursor:grabbing }
-  #subjectTabs .subject-tab { cursor:grab; touch-action:pan-x pan-y; user-select:none; -webkit-user-select:none }
+
   #subjectTabs .subject-tab.is-dragging { opacity:.55; cursor:grabbing }
-  #classTabs .subject-tab,#examTabs .page-tab,#performanceTabs .page-tab,#homeworkTabs .page-tab,#examPageTabs .page-tab,#normalTabs .page-tab,#latinTabs .page-tab { cursor:grab; touch-action:pan-x pan-y; user-select:none; -webkit-user-select:none }
+
   #classTabs .subject-tab.is-dragging,#examTabs .page-tab.is-dragging,#performanceTabs .page-tab.is-dragging,#homeworkTabs .page-tab.is-dragging,#examPageTabs .page-tab.is-dragging,#normalTabs .page-tab.is-dragging,#latinTabs .page-tab.is-dragging { opacity:.55; cursor:grabbing }
   .subject-tab,.page-tab { display:inline-flex; align-items:center; justify-content:center; height:32px; min-height:32px; border:0; border-radius:10px; padding:2px 15px; color:var(--muted); background:transparent; font:inherit; font-weight:650; line-height:1.25; cursor:pointer; white-space:nowrap }
   .subject-tab[aria-selected="true"],.page-tab[aria-selected="true"] { background:var(--paper); color:var(--ink); box-shadow:0 1px 4px #1c2b4618 }
@@ -57,12 +57,14 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .rename-row-field input { grid-column:2; grid-row:1 }
   .rename-row-remove { display:grid; place-items:center; width:38px; height:38px; padding:0; border:1px solid #d8a6a1; border-radius:10px; color:#b42318; background:#fff; font:inherit; font-size:20px; font-weight:650; cursor:pointer }
   .rename-row-remove:hover { border-color:#e6877d; color:#a33b32; background:#fffaf2 }
-  .rename-row-field input { width:100%; min-width:0; padding:9px 11px; border:1px solid var(--cm-linie); border-radius:10px; color:var(--ink); font:inherit }
+  /* Baustein: gleiche Gestaltung */
+.rename-row-field input,.paste-names-dialog textarea,.add-page-dialog input[type="text"],.new-subject-dialog input[type="text"]{width:100%;border:1px solid var(--cm-linie);border-radius:10px;color:var(--ink);font:inherit}
+.rename-row-field input{min-width:0;padding:9px 11px}
   @media(max-width:420px) { .rename-row-field { grid-template-columns:38px minmax(0,1fr); gap:6px 9px } .rename-row-field input { grid-column:2; grid-row:1 } .rename-row-remove { grid-row:1 } }
   button { font:inherit; cursor:pointer }
-  .export-button { border:1px solid var(--line); border-radius:10px; padding:8px 12px; background:#fff; color:var(--ink); font-weight:600; white-space:nowrap }
+  .export-button,.settings-button { border:1px solid var(--line); border-radius:10px; padding:8px 12px; background:#fff; color:var(--ink); font-weight:600; white-space:nowrap }
   .export-button:hover { background:var(--cm-grund) }
-  .settings-button { border:1px solid var(--line); border-radius:10px; padding:8px 12px; background:#fff; color:var(--ink); font-weight:600; white-space:nowrap }
+
   .settings-button:hover { background:var(--cm-grund) }
   .panel { background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:clamp(20px,4vw,32px); box-shadow:0 8px 30px #20355308 }
   .empty-custom-panel { min-height:clamp(280px,55vh,520px) }
@@ -126,7 +128,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .paste-names-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
   .paste-names-dialog h2 { margin:0 0 5px; font-size:20px }
   .paste-names-dialog p { margin:0 0 14px; color:var(--muted) }
-  .paste-names-dialog textarea { display:block; width:100%; min-height:190px; margin:0 0 18px; padding:11px 12px; border:1px solid var(--cm-linie); border-radius:10px; color:var(--ink); font:inherit; resize:vertical }
+  .paste-names-dialog textarea{display:block;min-height:190px;margin:0 0 18px;padding:11px 12px;resize:vertical}
   .export-dialog h2 { margin:0 0 5px; font-size:20px }
   .export-dialog p { margin:0 0 16px; color:var(--muted) }
   .export-options { display:grid; gap:9px; margin-bottom:18px }
@@ -134,7 +136,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .export-option { display:flex; align-items:center; gap:10px; margin:0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-weight:600; cursor:pointer }
   .export-option input { width:18px; height:18px; margin:0; accent-color:var(--green) }
   .export-style { margin:0 0 18px; padding:12px; border:1px solid var(--line); border-radius:10px }
-  .export-style legend { padding:0 5px; color:var(--muted); font-size:14px; font-weight:650 }
+  .export-style legend,.new-subject-options legend { padding:0 5px; color:var(--muted); font-size:14px; font-weight:650 }
   .dialog-actions { display:flex; justify-content:flex-end; gap:9px }
   .dialog-actions button { border:1px solid var(--line); border-radius:10px; padding:8px 12px; background:#fff; color:var(--ink); font-weight:600 }
   .dialog-actions .primary { border-color:var(--green); background:var(--green); color:#fff }
@@ -148,21 +150,21 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .performance-scale-item { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; padding:6px 9px; border-radius:8px; background:#fff; color:var(--muted); font-size:15px }
   .performance-scale-item strong { color:var(--ink); font-size:16px }
   @media(max-width:520px) { .performance-scale-hint { grid-template-columns:1fr } }
-  .add-page-dialog input[type="text"] { width:100%; margin:4px 0 18px; padding:10px 12px; border:1px solid var(--cm-linie); border-radius:10px; color:var(--ink); background:#fff; font:inherit }
+  .add-page-dialog input[type="text"]{margin:4px 0 18px;padding:10px 12px;background:#fff}
   .add-page-dialog input[type="text"]::placeholder { color:#9aa6b6 }
   .settings-data-tools { margin:0 }
-  .settings-backup-note { margin:0 0 12px; color:var(--muted); font-size:14px }
+  .settings-backup-note,.settings-data-tools p { margin:0 0 12px; color:var(--muted); font-size:14px }
   .settings-data-tools h3 { margin:0 0 5px; font-size:16px }
-  .settings-data-tools p { margin:0 0 12px; color:var(--muted); font-size:14px }
+
   .settings-data-actions { display:flex; flex-wrap:wrap; gap:9px; padding-top:14px }
-  .settings-data-actions button { border:1px solid var(--line); border-radius:10px; padding:8px 12px; background:#fff; color:var(--ink); font:inherit; font-weight:600; cursor:pointer }
+  .settings-data-actions button { border:1px solid var(--line); border-radius:10px; height:38px; box-sizing:border-box; padding:0 12px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:600; cursor:pointer }
   .settings-data-actions button:hover { background:var(--pale) }
   .settings-data-actions .settings-reset-button { border-color:#d8a6a1; color:#a33b32 }
   .settings-data-actions .settings-reset-button:hover { background:#fffaf2 }
   .settings-import-status { min-height:1.2em; margin-top:8px!important; color:#b42318!important }
-  .new-subject-dialog input[type="text"] { width:100%; margin:4px 0 18px; padding:11px 12px; border:1px solid var(--cm-linie); border-radius:10px; color:var(--ink); font:inherit }
+  .new-subject-dialog input[type="text"]{margin:4px 0 18px;padding:11px 12px}
   .new-subject-options { display:grid; gap:6px; margin:0 0 14px; padding:10px 12px; border:1px solid var(--line); border-radius:10px }
-  .new-subject-options legend { padding:0 5px; color:var(--muted); font-size:14px; font-weight:650 }
+
   .new-subject-options label { display:flex; align-items:center; gap:8px; margin:0; font-weight:550; cursor:pointer }
   .new-subject-options input { appearance:none; display:grid; place-content:center; flex:0 0 18px; width:18px; height:18px; margin:0; border:2px solid #aab4c5; border-radius:6px; background:#fff; cursor:pointer }
   .new-subject-options input::before { content:""; width:9px; height:5px; border:solid #fff; border-width:0 0 2px 2px; transform:rotate(-45deg) scale(0); transition:transform .12s ease }
@@ -348,6 +350,6 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .task-end-grade { display:inline-flex; min-width:4.5em; justify-content:center; border-radius:8px; padding:3px 8px; font-weight:750 }
   .form-error { min-height:1.3em; margin:-10px 0 10px; color:#b42318; font-size:13px }
   @media(max-width:760px) { .entry { grid-template-columns:repeat(2,minmax(0,1fr)) } .custom-entry { grid-template-columns:repeat(2,minmax(0,1fr)) } .options-stack { grid-column:1/-1; flex-direction:row; transform:none } .options-stack .toggle + .toggle { margin-top:0 } }
-  @media(max-width:540px) { main { padding:28px 14px 42px } .page-nav-group { flex:1 1 100%; min-width:0; flex-wrap:nowrap } .custom-entry { grid-template-columns:1fr } .custom-entry .options-stack { grid-column:1; flex-wrap:wrap; gap:8px 14px } .subject-picker { align-items:center; flex-wrap:nowrap } .subject-tabs,.page-tabs { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y; scroll-snap-type:x proximity } .subject-tabs { flex:1 1 0; width:0; min-width:0 } #examTabs,#performanceTabs,#testTabs,#semesterTabs,#homeworkTabs { flex:1 1 0; width:0; min-width:0 } #normalTabs,#latinTabs,#customTabs,#examPageTabs { flex:1 1 0; width:0; min-width:0 } .subject-tab,.page-tab { flex:0 0 auto; padding:4px 10px; font-size:14px; scroll-snap-align:start } .add-subject-button { margin-left:0; flex:none; padding-top:4px; padding-bottom:4px } .rename-row-button { width:36px; height:36px } .toolbar { flex-wrap:wrap } .entry { grid-template-columns:1fr } .options-stack { grid-column:auto } .task-results-heading { display:block; } .task-results-heading h2 { margin-bottom:10px } .task-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; width:100%; gap:8px } .task-actions > .task-tendency-toggle,.task-actions > .task-participation-display { grid-column:1/-1; justify-self:start; margin:0 0 2px } .task-actions > button { width:100%; min-width:0; justify-content:center; padding:7px 6px; white-space:normal; text-align:center } .homework-actions { display:flex; justify-content:flex-end; } .homework-actions > button { width:auto; flex:0 0 auto; } .homework-task-config { flex-basis:300px; min-width:280px; } th,td { padding:9px 7px; font-size:14px } .grade { width:9em } }
+  @media(max-width:540px) { main { padding:28px 14px 42px } .page-nav-group { flex:1 1 100%; min-width:0; flex-wrap:nowrap } .custom-entry { grid-template-columns:1fr } .custom-entry .options-stack { grid-column:1; flex-wrap:wrap; gap:8px 14px } .subject-picker { align-items:center; flex-wrap:nowrap } .subject-tabs,.page-tabs { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y; scroll-snap-type:x proximity } .subject-tabs,#examTabs,#performanceTabs,#testTabs,#semesterTabs,#homeworkTabs,#normalTabs,#latinTabs,#customTabs,#examPageTabs { flex:1 1 0; width:0; min-width:0 }   .subject-tab,.page-tab { flex:0 0 auto; padding:4px 10px; font-size:14px; scroll-snap-align:start } .add-subject-button { margin-left:0; flex:none; padding-top:4px; padding-bottom:4px } .rename-row-button { width:36px; height:36px } .toolbar { flex-wrap:wrap } .entry { grid-template-columns:1fr } .options-stack { grid-column:auto } .task-results-heading { display:block; } .task-results-heading h2 { margin-bottom:10px } .task-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; width:100%; gap:8px } .task-actions > .task-tendency-toggle,.task-actions > .task-participation-display { grid-column:1/-1; justify-self:start; margin:0 0 2px } .task-actions > button { width:100%; min-width:0; justify-content:center; padding:7px 6px; white-space:normal; text-align:center } .homework-actions { display:flex; justify-content:flex-end; } .homework-actions > button { width:auto; flex:0 0 auto; } .homework-task-config { flex-basis:300px; min-width:280px; } th,td { padding:9px 7px; font-size:14px } .grade { width:9em } }
   @media(max-width:540px) { .header-main { flex-wrap:wrap; align-items:flex-start; gap:8px } .header-actions { width:100%; margin:0 0 8px; justify-content:flex-end } }
   @media(max-width:540px){.notenspiegel-boundary-editor{padding:12px}.notenspiegel-boundary-controls{align-items:flex-start;flex-direction:column;gap:8px}.notenspiegel-boundary-source{align-items:flex-start;flex-direction:column;gap:4px}.notenspiegel-boundary-list{margin-right:8px;margin-left:8px}.notenspiegel-boundary-handle{width:24px}}

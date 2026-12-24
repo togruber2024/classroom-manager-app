@@ -1,0 +1,98 @@
+/* Bausteine: Fenster, Knöpfe und Umschalter sehen überall gleich aus. Lädt in allen Bereichen zuletzt und hat Vorrang.
+   Neue Knöpfe und Fenster hier einordnen statt eigene Regeln anzulegen. */
+@media screen{
+/* Fenster: Schleier hinter Fenstern */
+html:not(.classroom-dark):not(.cm-dark-outer) dialog:not(.cm-pm-silent)::backdrop{background:rgba(28,43,70,.36)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.classroom-dark dialog:not(.cm-pm-silent)::backdrop{background:rgba(0,0,0,.6)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.cm-dark-outer dialog:not(.cm-pm-silent)::backdrop{background:rgba(255,255,255,.62)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:is(.classroom-dark,.cm-dark-outer) body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#_){box-shadow:0 0 0 1px rgba(60,72,92,.22),0 24px 64px rgba(255,255,255,.55)!important}
+/* Fenster: ✕-Knopf */
+:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x){width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#e3e7ee!important;color:#4a5a70!important;box-shadow:none!important;display:inline-grid!important;place-items:center!important}
+:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x) svg{width:18px!important;height:18px!important}
+:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x){font-size:18px!important;line-height:1!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is(.ew-x,.rg-x){margin:-6px -8px 0 0!important}
+:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x):hover{background:#d5dbe5!important}
+/* Fenster: Titel */
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____):not(.cm-sh-has-bar) h2:is(dialog>h2,dialog>form>h2,dialog>:first-child h2,dialog>form>:first-child h2,.so-head h2,.cr-head h2,.classroom-help header h2,.help-head h2,.help-top h2){font-size:20px!important;font-weight:650!important;line-height:1.3!important}
+/* Fenster: Fußknöpfe */
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :is(.ui-dialog-actions,.classroom-backup-actions,.dialog-actions,.settings-actions) button,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).est-dlg button.pri,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomImportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).classroom-backup-dialog #classroomExportBackup~button{height:38px!important;min-height:38px!important;padding-top:0!important;padding-bottom:0!important;border-radius:10px!important;font-size:15px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .cm-sh-ok{height:36px!important;border-radius:10px!important;font-size:15px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).ew-dialog button:not(.ew-x):not(.ew-chip){height:32px!important;border-radius:10px!important}
+/* Fenster: Erinnerungen und Schülerübersicht */
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).cr-dialog,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview{border:0!important;border-radius:18px!important;box-shadow:0 24px 64px rgba(15,25,40,.32)!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).cr-dialog{background:#f6f8fc!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).cr-dialog .cr-it{background:#fff!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview{background:#f6f8fc!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-profile{background:#f6f8fc!important}
+/* Fenster: iPhone: Kopfzeile der Schülerübersicht */
+@media(max-width:540px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head{display:flex!important;flex-wrap:wrap!important;position:relative!important;padding-right:60px!important;min-height:36px}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head .so-x{position:absolute!important;right:14px!important;top:12px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head h2{font-size:16px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-talk .so-head{padding-right:112px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-talk .so-head-actions{position:absolute!important;right:58px!important;top:10px!important;margin:0!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-talk .so-head-actions .so-x{position:absolute!important;right:-46px!important;top:2px!important}
+}
+/* Fenster: schmale Fenster */
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).ui-dialog{box-sizing:border-box!important}
+@media(max-width:720px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .cm-sh-bar{gap:8px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .cm-sh-title>:is(h2,h3){font-size:14px!important}
+}
+@media(max-width:720px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).ui-dialog{max-width:calc(100vw - 24px)!important;margin-inline:auto!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ln-add{flex-wrap:wrap!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ln-add>input{flex:1 1 100%!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ln-add select{flex:1 1 auto!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomImportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup~button{padding-inline:8px!important;font-size:14px!important;flex:1 1 auto!important;width:auto!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav{flex-wrap:wrap!important;row-gap:8px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav h3{flex:1 1 calc(100% - 110px)!important;min-width:0;font-size:16px}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-zmode .so-nav h3{flex-basis:calc(100% - 170px)!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab){grid-template-columns:minmax(0,1fr)!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab)>*{grid-column:1!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab)>.hj-p{display:none!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .kn-pair{justify-content:flex-end}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav small{order:5!important;flex:1 1 40%!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav .so-dia{order:6!important}
+}
+/* Fenster: iPhone: Notenkarten */
+@media(max-width:720px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-sph{display:none!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp.ec-sp2{grid-template-columns:28px minmax(0,1fr) auto!important;row-gap:6px!important;position:relative}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-l:nth-child(1){grid-column:1/-1!important;grid-row:1!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-l br{display:none}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-sp2>.ec-spl{display:none!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>:nth-child(2){grid-column:1/3!important;grid-row:2!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>:nth-child(3){grid-column:3!important;grid-row:2!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>:nth-child(5){grid-column:1/3!important;grid-row:3!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>:nth-child(6){grid-column:3!important;grid-row:3!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-b::before{font-size:11px;font-weight:600;color:#66758a;width:22px;flex:none;align-self:flex-start;line-height:31px}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-b:nth-child(2)::before{content:var(--qa,"Q1")}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-b:nth-child(5)::before{content:var(--qb,"Q2")}
+}
+}
+/* eckige Knöpfe: 10 px Ecken, blauer Rand */
+html body :is(.pi-icon,.classroom-plan-zoom>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,.spi-btn:not(.plan-assess-switch),.btn.btn-secondary,.mode-edit-btn,.classroom-beamer-button,.ew-btn,.exam-overview-back,.test-head-overview):not(.classroom-roll-split>*):not(#_):not(#__){border-radius:10px!important}
+html body :is(.pi-icon:not(.pi-danger),.classroom-plan-zoom>button,:is(.ng-badge,.test-defaults-badge,.exam-lock-banner)>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,#classroomBackupButton,.cb-split>button,.spi-btn:not([aria-pressed=true]):not(.plan-assess-switch),.btn.btn-secondary,.mode-edit-btn,.classroom-beamer-button,.cd-seg,.ew-btn:not(.ew-hot)):not(#_):not(#__){border-color:var(--cm-rand)!important}
+html body .cb-split>:first-child:not(#_):not(#__){border-radius:10px 0 0 10px!important}
+html body .cb-split>.cb-quick:not(:last-child):not(#_):not(#__){border-right-width:0!important}
+html body .cb-split>.cb-quick+.cb-quick:not(#_):not(#__){border-left:1px solid var(--cm-rand)!important}
+html body .cb-split>:last-child:not(#_):not(#__){border-radius:0 10px 10px 0!important}
+html body .classroom-roll-split>:first-child:not(#_):not(#__){border-radius:10px 0 0 10px!important}
+html body .classroom-roll-split>:last-child:not(#_):not(#__){border-radius:0 10px 10px 0!important}
+/* Löschen: weiß, roter Rand, rote Schrift */
+html body .classroom-history-delete:not(#_):not(#__){background:#fff!important;border-color:#efb4b4!important;color:#b42318!important}
+html body .classroom-history-delete:hover:not(#_):not(#__){background:#fdeceb!important}
+/* Schalter in Leisten als Knopf mit „gedrückt“-Zustand (wie im Sitzplan) */
+html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:not(#_):not(#__):not(#___){position:relative;gap:0!important;padding:0 14px!important;border-radius:10px!important;font-size:14px!important;font-weight:400!important;color:var(--cm-akzent)}
+html:not(.ph-lite) body .task-actions>label.task-tendency-toggle input:not(#_):not(#__){position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;margin:0!important;cursor:pointer}
+html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:checked):not(#_):not(#__):not(#___){background:#eaf0fa!important;border-color:#a8bdd8!important;font-weight:600!important}
+html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:focus-visible){outline:3px solid var(--cm-akzent-55);outline-offset:2px}
+/* Textknöpfe */
+html body :is(.ng-badge,.test-defaults-badge,.exam-lock-banner)>button:not(#_):not(#__){box-sizing:border-box;height:40px!important;min-height:40px!important;border-radius:10px!important;font-size:14px!important}
+html body .ew-btn:not(#_):not(#__){font-size:14px!important}
+/* Umschalter (Segmente) */
+html body :is(.mean-seg,.ps-seg,.so-sort,.vt-seg,.so-cseg)>button:not(#_):not(#__){font-size:14px!important;font-weight:400!important}
+html body :is(.mean-seg,.ps-seg)>button:is([aria-checked=true],[aria-pressed=true],.on,.active):not(#_):not(#__){font-weight:600!important}
+html body th .mean-seg>button:not(#_):not(#__){color:var(--cm-text)}
+/* Auswahllisten in Leisten 40 px / 10 px */
+html body .ng-basis-row select:not(#_):not(#__){box-sizing:border-box;height:40px!important;border-radius:10px!important;font-size:14px!important;font-weight:400!important}
+html body select[aria-label="Gespeicherte Sitzpläne"]:not(#_):not(#__){border-radius:10px!important}
+/* kleine „−“-Knöpfe 30 px */
+html body button.task-remove:not(#_):not(#__){box-sizing:border-box;height:30px!important;min-height:30px!important}

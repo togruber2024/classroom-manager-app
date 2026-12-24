@@ -1143,7 +1143,7 @@ body[data-module=sitzplan] .tabs:not(#_){padding:3px!important;min-height:0!impo
 html body[data-module=sitzplan] .tabs>.tab-btn:not(#_):not(#__){height:34px!important;min-height:34px!important;padding-top:0!important;padding-bottom:0!important;line-height:1}
 /* 15.88: am Mac (Maus) einheitlich 34 px – Knöpfe und Felder in Leisten und Seitenköpfen wie in der Kopfzeile; Tabellen, Dialoge, Kacheln und iPad bleiben */
 @media (pointer:fine){
-html body :is(.btn,.mode-edit-btn,.cd-field,.cd-prev,.cd-today,.cd-next,.test-head-overview,.ein-pen,.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.spi-btn,.sp-fs-btn,.sp-lg-btn):not(dialog *):not(td *):not(.cmpv *):not(#_):not(#__):not(#___){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+html body :is(.btn,.mode-edit-btn,.cd-field,.cd-prev,.cd-today,.cd-next,.test-head-overview,.ein-pen,.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.spi-btn,.sp-fs-btn,.sp-lg-btn):not(dialog *):not(td *):not(.cmpv *):not(#_):not(#__):not(#___),html body #einView :is(button,select):not(.mt-si):not(.ein-tile):not(.ein-tile *):not(.ein-row):not(.ein-row *):not(.rh-row):not(.rh-row *):not(dialog *):not(.cmpv *):not(#_):not(#__):not(#___):not(#____),html body #einView .ein-tile .ein-acts :is(button,a):not(#_):not(#__):not(#___):not(#____){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
 html body :is(select,input[type=text],input[type=date],input[type=number],input[type=search],input[type=time]):not(dialog *):not(td *):not(th *):not(.cmpv *):not(.tsl *):not(#_):not(#__):not(#___){height:34px!important;min-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
 html body :is(.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.ein-pen,.spi-btn,.sp-fs-btn,.sp-lg-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___){min-width:34px!important}
 }
@@ -1155,8 +1155,7 @@ html body :is(.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.
 @media (pointer:fine){html body .classroom-roll-split:not(#_):not(#__):not(#___){height:34px!important;min-height:34px!important;align-items:stretch!important;box-sizing:border-box!important}html body .classroom-roll-split>button:not(#_):not(#__):not(#___){height:100%!important;min-height:0!important;max-height:none!important}}
 /* 15.90: Unterricht – Knöpfe ebenfalls 34 px (Öffnen, Ansehen, Üben, Start, Datei laden, Bearbeiten, Nachhilfe-Paket); Symbol-Knöpfe 34 × 34 */
 @media (pointer:fine){
-html body #einView :is(button,select):not(.mt-si):not(.ein-tile):not(.ein-tile *):not(.ein-row):not(.ein-row *):not(.rh-row):not(.rh-row *):not(dialog *):not(.cmpv *):not(#_):not(#__):not(#___):not(#____){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
-html body #einView .ein-tile .ein-acts :is(button,a):not(#_):not(#__):not(#___):not(#____){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+
 html body #einView :is(.ein-icb,.ein-libup):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important}
 }
 
