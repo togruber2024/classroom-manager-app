@@ -3806,7 +3806,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   /* 8.91: zweiter Klick auf ☑ Noten holt die Einstellungen zurück; zweiter Klick auf ☰ klappt die Spalte zu */
   /* 9.07: Klick auf den aktiven Knopf (☰ oder ☑) blendet die Spalte aus; der andere Knopf wechselt den Inhalt */
   if(active){if(isOpen())tog.click()}
-  else{try{parent.localStorage.setItem('classroom-quickview-v1',k==='notes'?'1':'0');localStorage.setItem(GK,k==='gruppen'?'1':'0')}catch{}if(!isOpen())tog.click();if(k==='gruppen')window.classroomGruppenAuf?.()}
+  else{try{parent.localStorage.setItem('classroom-quickview-v1',k==='notes'?'1':'0');localStorage.setItem(GK,k==='gruppen'?'1':'0')}catch{}if(!isOpen())tog.click();}
   try{parent.classroomQuickLayout?.()}catch{}setTimeout(()=>{try{parent.classroomQuickLayout?.()}catch{}sync()},380);sync()};
  seg.addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(b)waehle(b.dataset.col)});window.classroomSpalte=k=>{if(cur()!==k)waehle(k)};
  new MutationObserver(sync).observe(tog,{attributes:true,attributeFilter:['aria-expanded']});/* 12.55: statt jede Sekunde nachzusehen auf Änderungen reagieren – Spalteninhalt (Hauptfenster), Seite links/rechts, Rückkehr in die App */addEventListener('storage',e=>{if(!e.key||e.key==='classroom-quickview-v1')sync()});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setTimeout(sync,0);sync();
@@ -3859,16 +3859,15 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    Die Sitzordnung bleibt immer unverändert. Was die vier Dateien brauchen, liegt an window.cmGruppen (hier RG). */
 (()=>{
  const RG=window.cmGruppen={};
- Object.assign(RG,{people,gradeOf,npOf,shuffle,gradeCols,ergebnis,mischen});
- const KEY='classroom-random-groups-v1',LAST='classroom-random-groups-last-v1';let alt={};try{alt=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+ Object.assign(RG,{people,gradeOf,npOf,shuffle,gradeCols,ergebnis,mischen,laden,oeffnen,holen});
+ const KEY='classroom-random-groups-v1',LAST='classroom-random-groups-last-v1',JE='classroom-gruppen-klassen-v1';let alt={};try{alt=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
  RG.opt={art:'gruppen',an:false,nach:'nachbar',mode:'size',size:4,count:6,mix:0,exp:true,perf:'mix',sex:'off',abc:true,absent:true,tabu:true,avg:false,lart:'ring',lsex:'off',lperf:'off',nb:true,col:'',...(alt.art?alt:{}),last:alt.art?!!alt.last:false};
- RG.save=()=>{try{localStorage.setItem(KEY,JSON.stringify(RG.opt))}catch{}};
  RG.esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  RG.display=n=>{const m=/^\s*([^,]+),\s*(.+)$/.exec(n||'');return m?m[2].trim()+' '+m[1].trim():String(n||'').trim()};
  RG.kurz=n=>RG.opt.last?RG.display(n):sitzplatzKurzname(n);
  function people(){
   const list=(typeof schuelerEinzel!=='undefined'?schuelerEinzel:[]).filter(s=>String(s.name||'').trim());
-  return list.map(s=>({name:s.name.trim(),gender:String(s.geschlecht||'').toLowerCase(),absent:!!s.abwesend}));
+  return list.map(s=>({id:s.classroomId||s.name,name:s.name.trim(),gender:String(s.geschlecht||'').toLowerCase(),absent:!!s.abwesend}));
  }
  /* leistungsbezogen – Noten aus dem Noten-Manager (aktuelles Halbjahr, gewählte Spalte) */
  RG.GC={half:'',cols:[]};
@@ -3889,13 +3888,29 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   for(let it=0;it<3000;it++){const a=Math.floor(Math.random()*k);let b=Math.floor(Math.random()*(k-1));if(b>=a)b++;const A=g[a],B=g[b];if(!A.length||!B.length)continue;
    const i=Math.floor(Math.random()*A.length),j=Math.floor(Math.random()*B.length);[A[i],B[j]]=[B[j],A[i]];const nx=mixScore(g,conflicts);if(nx<=cur+1e-9)cur=nx;else[A[i],B[j]]=[B[j],A[i]]}
   return cur}
- /* Zufall und Leistung: neu einteilen; das Ergebnis bleibt je Klasse stehen, bis neu gemischt wird */
- const fest=new Map();try{const L=JSON.parse(localStorage.getItem(LAST)||'null');if(L?.klasse&&L.nach===RG.opt.nach)fest.set(L.klasse,L.groups)}catch{}
- function mischen(){
-  RG.opt.mix++;if(RG.opt.nach==='nachbar'||RG.opt.art!=='gruppen')return;
-  const present=people().filter(p=>!(RG.opt.absent&&p.absent)),n=present.length;if(RG.opt.nach==='leistung')gradeCols();
+ /* Je Klasse gespeichert: an/aus und die letzten fünf Einteilungen (neueste zuerst) mit Einstellungen, Gruppen und Expertengruppen als
+    Personen-Kennungen – so geht die Arbeit in der nächsten Stunde weiter, auch wenn jemand fehlt, umgesetzt oder umbenannt wurde. */
+ let alle={};try{alle=JSON.parse(localStorage.getItem(JE)||'{}')}catch{}
+ const WAHL=['art','nach','mode','size','count','perf','sex','col'],klasse=()=>alle[aktuelleKlasse]??={ts:0,an:false,liste:[]},tag=e=>new Date(e.ts).toDateString()+e.wahl.art;
+ const sichern=()=>{klasse().ts=Date.now();try{localStorage.setItem(JE,JSON.stringify(alle))}catch{}};
+ RG.liste=()=>klasse().liste;RG.jetzige=()=>klasse().liste.find(e=>e.wahl.art===RG.opt.art);
+ RG.save=()=>{klasse().an=RG.opt.an;sichern();try{localStorage.setItem(KEY,JSON.stringify(RG.opt))}catch{}};
+ let geladen=null;function laden(){if(geladen===aktuelleKlasse)return;geladen=aktuelleKlasse;RG.fokus=null;Object.assign(RG.opt,klasse().liste[0]?.wahl,{an:klasse().an})}
+ /* Gruppen, Puzzle: letzte Einteilung dieser Art weiterführen, sonst neu einteilen */
+ function oeffnen(){const e=RG.jetzige();if(e)holen(e);else mischen()}
+ function holen(e){const L=klasse().liste;L.unshift(L.splice(L.indexOf(e),1)[0]);Object.assign(RG.opt,e.wahl)}
+ function mischen(){const pz=RG.opt.art==='puzzle',sitze=plaetze();let g,x;if(!people().length)return;
+  if(pz||RG.opt.nach==='nachbar'){if(!sitze.length)return;const id=new Map(people().map(p=>[klein(p.name),p.id])),c=Math.min(RG.opt.count,sitze.length),n=pz?Math.max(3,RG.opt.size):RG.opt.size;
+   const A=RG.einteilungen(sitze,!pz&&RG.opt.mode==='count'?Array.from({length:c},(_,i)=>Math.floor(sitze.length/c)+(i<sitze.length%c?1:0)):n,tabus()),stamm=A[RG.opt.mix%A.length].map(g=>g.sort((a,b)=>a-b)),ids=g=>g.map(i=>id.get(klein(sitze[i].name))??sitze[i].name);
+   if(pz)x=experten(sitze,stamm,n).map(e=>({...e,wer:ids(e.wer)}));g=stamm.map(ids)}
+  else g=losen();
+  const L=klasse().liste;L.unshift({ts:Date.now(),wahl:Object.fromEntries(WAHL.map(k=>[k,RG.opt[k]])),g,x,k:RG.opt.mode==='size'||pz?Math.max(pz?3:2,RG.opt.size):Math.max(...g.map(g=>g.length)),plan:planBild()});
+  /* höchstens fünf: zuerst entfallen ältere Zwischenstände desselben Tages, damit die Einteilungen früherer Stunden bleiben */
+  if(L.length>5){const h=L.findLastIndex((e,i)=>L.findIndex(x=>tag(x)===tag(e))<i);L.splice(h>0?h:5,1)}}
+ /* Zufall und Leistung */
+ function losen(){const present=people().filter(p=>!(RG.opt.absent&&p.absent)),n=present.length;if(RG.opt.nach==='leistung')gradeCols();
   const perf=RG.opt.nach==='leistung'&&RG.GC.cols.length?RG.opt.perf:'';for(const p of present)p.g=perf?gradeOf(p.name):null;
-  const count=Math.max(1,Math.min(RG.opt.mode==='count'?RG.opt.count:Math.ceil(n/RG.opt.size),Math.max(1,n)));
+  const count=Math.max(1,Math.min(RG.opt.mode==='count'?RG.opt.count:Math.ceil(n/RG.opt.size),n));
   const tabu=(typeof tabuPaare!=='undefined'?tabuPaare:[]).map(t=>[String(t.s1||'').trim(),String(t.s2||'').trim()]).filter(t=>t[0]&&t[1]);
   const conflicts=g=>RG.opt.tabu?g.reduce((c,members)=>c+tabu.filter(([a,b])=>members.some(m=>m.name===a)&&members.some(m=>m.name===b)).length,0):0;
   let best=null,bestScore=Infinity;
@@ -3921,40 +3936,42 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    if(perf==='mix'){const sc=mixImprove(g,conflicts);if(sc<bestScore){best=g;bestScore=sc}if(attempt>=11)break;continue}
    const score=conflicts(g);if(score<bestScore){best=g;bestScore=score}
   }
-  fest.set(aktuelleKlasse,(best||[]).map(g=>g.map(p=>p.name).sort((a,b)=>RG.display(a).localeCompare(RG.display(b),'de'))))}
- /* stehende Gruppen an die Anwesenden anpassen: Abwesende auslassen, wer dazukommt, geht in die kleinste Gruppe */
- function stehend(){if(!fest.has(aktuelleKlasse))mischen();const da=new Set(people().filter(p=>!(RG.opt.absent&&p.absent)).map(p=>p.name)),G=fest.get(aktuelleKlasse).map(g=>g.filter(n=>da.delete(n))).filter(g=>g.length);
-  for(const n of da){if(!G.length)G.push([]);G.reduce((a,b)=>b.length<a.length?b:a).push(n)}return G}
+  return (best||[]).map(g=>g.sort((a,b)=>RG.display(a.name).localeCompare(RG.display(b.name),'de')).map(p=>p.id))}
  /* Sitzplätze der eingeteilten Personen */
  const klein=s=>String(s||'').trim().toLowerCase();
  function plaetze(){if(RG.opt.absent)return ermittleZufaelligeSitzplaetze();return gridData.flatMap((z,r)=>z.map((name,c)=>({r,c,name})).filter(s=>s.name&&s.name!=='X'&&s.name!=='PULT'))}
+ /* Kurzwert der Sitzordnung: zeigt, ob seit der Einteilung nach Sitznachbarn jemand umgesetzt wurde */
+ const planBild=()=>{const id=new Map(people().map(p=>[klein(p.name),p.id]));return [...JSON.stringify(gridData.map(z=>z.map(n=>id.get(klein(n))||0)))].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7)};
  const tabus=()=>RG.opt.tabu?tabuPaare.map(t=>[klein(t.s1),klein(t.s2)]).filter(t=>t[0]&&t[1]):[];
  const konflikte=G=>{const T=tabus();return T.length?G.reduce((s,g)=>{const S=new Set(g.map(klein));return s+T.filter(([a,b])=>S.has(a)&&S.has(b)).length},0):0};
- /* Puzzle: in jeder Stammgruppe bekommt jede Person einen Buchstaben; gleiche Buchstaben bilden Expertengruppen zu höchstens vier.
-    Unter vielen Verteilungen die mit den wenigsten Tabu-Paaren; danach Tische suchen, die nah beieinanderstehen – wer kann, bleibt sitzen. */
- function puzzle(sitze,stamm,n){let best=null,wenig=1e9,z=RG.opt.mix*97+1;const rnd=()=>(z=z*16807%2147483647)/2147483647,misch=a=>a.map(x=>[rnd(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-  for(let v=0;v<40&&wenig;v++){const buch=new Map(),E=[];for(const g of stamm)(v?misch(g):[...g].sort((a,b)=>a-b)).forEach((x,k)=>buch.set(x,k%n));
-   for(let l=0;l<n;l++){const L=[...buch].filter(x=>x[1]===l).map(x=>x[0]),k=Math.ceil(L.length/4);for(let j=0;j<k;j++)E.push({marke:RG.ABC[l]+(k>1?j+1:''),l,wer:L.filter((_,i)=>i%k===j)})}
-   const w=konflikte(E.map(e=>e.wer.map(x=>sitze[x].name)));if(w<wenig){wenig=w;best={buch,E}}}
-  const orte=RG.einteilungen(sitze,best.E.map(e=>e.wer.length),[])[0],ziel=new Map();
-  for(const e of best.E){const i=orte.map((o,i)=>[o.length===e.wer.length?o.filter(x=>e.wer.includes(x)).length:-1,i]).sort((a,b)=>b[0]-a[0])[0][1],[o]=orte.splice(i,1),frei=o.filter(x=>!e.wer.includes(x));for(const x of e.wer)ziel.set(x,o.includes(x)?x:frei.pop())}
-  return {...best,ziel}}
+ /* Puzzle: in jeder Stammgruppe bekommt jede Person einen Buchstaben (= Reihenfolge in der Gruppe); gleiche Buchstaben bilden
+    Expertengruppen zu höchstens vier. Unter vielen Verteilungen die mit den wenigsten Tabu-Paaren. */
+ function experten(sitze,stamm,n){let best=null,wenig=1e9,z=RG.opt.mix*97+1;const rnd=()=>(z=z*16807%2147483647)/2147483647,misch=a=>a.map(x=>[rnd(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+  for(let v=0;v<40&&wenig;v++){const S=v?stamm.map(misch):stamm,E=[];
+   for(let l=0;l<n;l++){const L=S.flatMap(g=>g.filter((_,i)=>i%n===l)),k=Math.ceil(L.length/4);for(let j=0;j<k;j++)E.push({marke:RG.ABC[l]+(k>1?j+1:''),l,wer:L.filter((_,i)=>i%k===j)})}
+   const w=konflikte(E.map(e=>e.wer.map(x=>sitze[x].name)));if(w<wenig){wenig=w;best={S,E}}}
+  stamm.splice(0,stamm.length,...best.S);return best.E}
+ /* Expertentische, die nah beieinanderstehen – wer kann, bleibt sitzen */
+ function expertenplaetze(sitze,E){const orte=RG.einteilungen(sitze,E.map(e=>e.length),[])[0],ziel=new Map();
+  for(const e of [...E].sort((a,b)=>b.length-a.length)){const i=orte.map((o,i)=>[o.length===e.length?o.filter(x=>e.includes(x)).length:-1,i]).sort((a,b)=>b[0]-a[0])[0][1],[o]=orte.splice(i,1),frei=o.filter(x=>!e.includes(x));for(const x of e)ziel.set(x,o.includes(x)?x:frei.pop())}
+  return ziel}
  /* Was Plan, Spalte, Vollbild und Druck zeigen: Gruppen mit Marke, Farbe und Mitgliedern (Name, Buchstabe, Stammgruppe, Platz) */
  let stand='',erg=null;
- function ergebnis(){if(RG.opt.art==='los')return null;const pz=RG.opt.art==='puzzle',sitze=plaetze(),nach=pz||RG.opt.nach==='nachbar';
-  const ziel=!pz&&RG.opt.mode==='count'?Array.from({length:Math.min(RG.opt.count,sitze.length)},(_,i,k=Math.min(RG.opt.count,sitze.length))=>Math.floor(sitze.length/k)+(i<sitze.length%k?1:0)):pz?Math.max(3,RG.opt.size):RG.opt.size;
-  const fertig=nach?null:stehend(),jetzt=JSON.stringify([aktuelleKlasse,pz,pz&&RG.opt.exp,ziel,RG.opt.mix,sitze,tabus(),fertig]);if(jetzt===stand)return erg;stand=jetzt;
-  const ort=new Map(sitze.map((s,i)=>[klein(s.name),i]));let G,verteilt=null;
-  if(nach){const A=sitze.length?RG.einteilungen(sitze,ziel,tabus()):[[]],stamm=A[RG.opt.mix%A.length];if(pz&&sitze.length)verteilt=puzzle(sitze,stamm,ziel);G=stamm.map(g=>[...g].sort((a,b)=>a-b).map(i=>({n:sitze[i].name,i})))}
-  else G=fertig.map(g=>g.map(n=>({n,i:ort.get(klein(n))??-1})));
-  const k=typeof ziel==='number'&&nach?ziel:RG.opt.mode==='size'?RG.opt.size:Math.max(0,...G.map(g=>g.length));
-  let L=G.map((g,i)=>({marke:String(i+1),wer:g.map((p,j)=>({...p,abc:verteilt?verteilt.buch.get(p.i):j%k,stamm:i+1,platz:p.i}))}));
-  if(verteilt&&RG.opt.exp){const alle=new Map(L.flatMap(g=>g.wer).map(p=>[p.i,p]));L=verteilt.E.map(e=>({marke:e.marke,f:e.l,wer:e.wer.map(x=>({...alle.get(x),platz:verteilt.ziel.get(x)}))}))}
+ function ergebnis(){const da=people().filter(p=>!(RG.opt.absent&&p.absent)),sitze=plaetze(),pz=RG.opt.art==='puzzle',nach=pz||RG.opt.nach==='nachbar';if(!RG.jetzige()){mischen();sichern()}
+  const E=RG.jetzige();if(!E)return {gruppen:[],sitze:[]};
+  const ort=new Map(sitze.map((s,i)=>[klein(s.name),i])),P=new Map(da.map(p=>[p.id,{n:p.name,i:ort.get(klein(p.name))??-1}]).filter(p=>!nach||p[1].i>=0));
+  /* wer neu dazukommt, geht dauerhaft in die kleinste Gruppe und bekommt dort den nächsten Buchstaben */
+  const drin=new Set(E.g.flat()),neue=[...P.keys()].filter(id=>!drin.has(id)),klein_=L=>L.reduce((a,b)=>b.filter(i=>P.has(i)).length<a.filter(i=>P.has(i)).length?b:a);
+  for(const id of neue){const g=klein_(E.g),l=g.length%E.k;g.push(id);if(E.x)klein_(E.x.filter(e=>e.l===l).map(e=>e.wer)).push(id)}if(neue.length)sichern();
+  const jetzt=JSON.stringify([aktuelleKlasse,E.ts,RG.opt.exp,[...P],sitze,tabus()]);if(jetzt===stand)return erg;stand=jetzt;
+  let L=E.g.map((g,i)=>({marke:String(i+1),wer:g.map((id,j)=>({id,abc:j%E.k,stamm:i+1})).filter(p=>P.has(p.id)).map(p=>({...p,...P.get(p.id),platz:P.get(p.id).i}))}));const exp=pz&&RG.opt.exp;
+  if(exp){const wer=new Map(L.flatMap(g=>g.wer).map(p=>[p.id,p]));L=E.x.map(e=>({marke:e.marke,f:e.l,wer:e.wer.filter(id=>wer.has(id)).map(id=>wer.get(id))}))}
+  L=L.filter(g=>g.wer.length);if(exp&&L.length){const ziel=expertenplaetze(sitze,L.map(g=>g.wer.map(p=>p.i)));for(const p of L.flatMap(g=>g.wer))p.platz=ziel.get(p.i)}
   /* Farben: benachbarte Gruppen nie gleich */
   const nahe=(g,h)=>g.wer.some(a=>h.wer.some(b=>a.platz>=0&&b.platz>=0&&Math.abs(sitze[a.platz].r-sitze[b.platz].r)<3&&Math.abs(sitze[a.platz].c-sitze[b.platz].c)<3));
   L.forEach((g,i)=>{if(g.f!==undefined)return;const v=L.slice(0,i),nah=new Set(v.filter(h=>nahe(g,h)).map(h=>h.f));g.f=RG.FARBEN.map((_,q)=>[q,(nah.has(q)?99:0)+v.filter(h=>h.f===q).length]).sort((a,b)=>a[1]-b[1])[0][0]});
-  erg={gruppen:L,sitze,exp:!!verteilt&&RG.opt.exp,verbunden:nach,tabu:konflikte(L.map(g=>g.wer.map(p=>p.n))),ohne:nach?people().filter(p=>!(RG.opt.absent&&p.absent)&&!ort.has(klein(p.name))).length:0};
-  /* letzte Gruppen merken – der Übersetzungsvergleich (Noten) kann sie übernehmen */if(!pz){const c=RG.GC.cols.find(x=>x.id===RG.opt.col);try{localStorage.setItem(LAST,JSON.stringify({ts:Date.now(),klasse:aktuelleKlasse,nach:RG.opt.nach,perf:RG.opt.nach==='leistung'&&c?(RG.opt.perf==='mix'?'gemischt nach ':'gleich nach ')+(c.short||c.label):'',groups:nach?L.map(g=>g.wer.map(p=>p.n)):fest.get(aktuelleKlasse)}))}catch{}}
+  erg={gruppen:L,sitze,exp,verbunden:nach,umgesetzt:nach&&E.plan!==planBild(),tabu:konflikte(L.map(g=>g.wer.map(p=>p.n))),ohne:da.length-P.size};
+  /* letzte Gruppen merken – der Übersetzungsvergleich (Noten) kann sie übernehmen */if(!pz){const c=RG.GC.cols.find(x=>x.id===RG.opt.col);try{localStorage.setItem(LAST,JSON.stringify({ts:E.ts,perf:RG.opt.nach==='leistung'&&c?(RG.opt.perf==='mix'?'gemischt nach ':'gleich nach ')+(c.short||c.label):'',groups:L.map(g=>g.wer.map(p=>p.n))}))}catch{}}
   return erg}
  RG.ABC='ABCDEFGHIJKLMNOP';RG.FARBEN=['#2f6fc4','#2c8a55','#8a4fb5','#c2476f','#0f8b98','#a07a10','#5b6bd6','#6b7f2a'];/* kein Rot/Orange: Hausaufgaben und Material */
 })();
@@ -4614,7 +4631,7 @@ async function clearNames(){
   return R.map(x=>x.G.sort((a,b)=>Math.min(...a)-Math.min(...b)))}
  let versetzt=[];
  /* neuGesetzt: der Plan hat die Tische gerade selbst angeordnet */
- function zeichne(neuGesetzt){const board=document.querySelector('#roomGrid .classroom-zoom-board');RG.spalte?.();if(!board)return;
+ function zeichne(neuGesetzt){const board=document.querySelector('#roomGrid .classroom-zoom-board');RG.laden();RG.spalte?.();if(!board)return;
   if(!neuGesetzt)for(const [c,r,s] of versetzt){c.style.gridRow=r;c.style.gridColumn=s}versetzt=[];
   board.querySelector('.gz-plan')?.remove();for(const c of board.querySelectorAll('.gz')){c.classList.remove('gz','gz-aus');c.style.removeProperty('--gz')}board.classList.remove('gz-exp');
   /* nicht beim Bearbeiten und nicht am iPhone (dort ohne Kopfzeile und mit anderem Raster) */if(!RG.opt.an||RG.opt.art==='los'||document.getElementById('classroomEditRoom')?.checked||board.querySelector('.grid-corner')?.style.display==='none')return;
@@ -4645,8 +4662,7 @@ async function clearNames(){
  const box=document.createElement('section');box.id='gruppenSpalte';box.setAttribute('aria-label','Gruppen');panel.append(box);
  const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
  const I={voll:S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),druck:S('<path d="M7 9V4h10v5M7 17H5a1.500 1.500 0 0 1-1.500-1.500V11a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v4.500A1.500 1.500 0 0 1 19 17h-2M7 14h10v6H7z"/>'),
-  neu:S('<path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/>'),auge:S('<path d="M2.700 12C3.700 9.500 7 5.500 12 5.500s8.300 4 9.300 6.500c-1 2.500-4.300 6.500-9.300 6.500S3.700 14.500 2.700 12z"/><circle cx="12" cy="12" r="3"/>'),
-  zu:S('<path d="M4 4l16 16M9.900 5.700A9.500 9.500 0 0 1 12 5.500c5 0 8.300 4 9.300 6.500a12 12 0 0 1-2.700 3.700M6.300 7.500A12.500 12.500 0 0 0 2.700 12c1 2.500 4.300 6.500 9.300 6.500 1.700 0 3.200-.450 4.500-1.150M9.900 9.900a3 3 0 0 0 4.200 4.200"/>'),x:S('<path d="M6 6l12 12M18 6L6 18"/>')};
+  neu:S('<path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/>'),x:S('<path d="M6 6l12 12M18 6L6 18"/>')};
  const knopf=(tun,name,icon)=>`<button type="button" class="gs-k" data-tun="${tun}" title="${name}" aria-label="${name}">${icon}</button>`;
  const seg=(k,L)=>`<div class="rg-seg" role="group">${L.map(([v,t,h])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(O[k])===String(v)}"${h?` title="${h}"`:''}>${t}</button>`).join('')}</div>`;
  const zeile=(t,h,r='')=>`<div class="gs-z"><span>${t}${r}</span>${h}</div>`,haken=(...L)=>`<div class="gs-o">${L.map(([k,t])=>`<label><input type="checkbox" data-h="${k}"${O[k]?' checked':''}> ${t}</label>`).join('')}</div>`;
@@ -4656,22 +4672,29 @@ async function clearNames(){
  const schnitt=g=>{const v=g.wer.map(p=>RG.GC.pts?RG.npOf(p.n):RG.gradeOf(p.n)).filter(x=>x!=null);return v.length?'Ø '+zahl(v.reduce((a,b)=>a+b,0)/v.length):''};
  const hinweis=L=>{const t=L.filter(Boolean);return t.length?`<p class="gs-n">${t.join('<br>')}</p>`:''},ohneMW=on=>on&&RG.people().some(p=>!['m','w'].includes(p.gender))?'Bei einigen fehlt das Geschlecht (Klasse bearbeiten).':'';
  const groesse=()=>{const k=O.mode==='count';return zeile('Größe',`<div class="rg-seg" role="group">${[2,3,4].map(n=>`<button type="button" data-k="size" data-v="${n}" aria-pressed="${!k&&O.size===n}" title="${N}">${n}er</button>`).join('')}<button type="button" data-k="mode" data-v="count" aria-pressed="${k}" title="Anzahl der Gruppen festlegen">Anzahl</button></div>`,k?`<span class="gs-s"><button type="button" data-tun="weniger" aria-label="Eine Gruppe weniger">−</button><b>${O.count} Gruppen</b><button type="button" data-tun="mehr" aria-label="Eine Gruppe mehr">+</button></span>`:'')};
- let offen=false,html='';
+ let offen=false,frueher=false,html='';
+ const datum=t=>{const d=new Date(t);return d.toDateString()===new Date().toDateString()?'heute':'am '+d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})},uhr=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ const NACH={nachbar:'Sitznachbarn',zufall:'Zufall',leistung:'Leistung'};
+ /* Datum der Einteilung; antippen zeigt die letzten der Klasse zum Zurückholen */
+ function alte(){const L=RG.liste(),e=RG.jetzige();if(!e)return '';const t='Eingeteilt '+datum(e.ts);if(L.length<2)return `<p class="gs-d">${t}</p>`;
+  return `<button type="button" class="gs-d" data-tun="alte" aria-expanded="${frueher}" title="Frühere Einteilungen dieser Klasse">${t}</button>`+(frueher?L.map((x,i)=>x===e?'':`<button type="button" class="gs-r" data-alt="${i}"><span>${datum(x.ts).replace(/^am /,'')}, ${uhr(x.ts)}<small>${x.wahl.art==='puzzle'?'Puzzle, '+x.k+'er':(x.wahl.mode==='count'?x.g.length+' Gruppen':x.wahl.size+'er')+', '+NACH[x.wahl.nach]}</small></span></button>`).join(''):'')}
  function inhalt(){
-  const E=RG.ergebnis(),los=O.art==='los';if(los&&RG.lose?.klasse!==aktuelleKlasse){RG.losen();offen=false}
+  const art=[['aus','Aus','Keine Gruppen im Plan'],['gruppen','Gruppen'],['puzzle','Puzzle'],['los','Lospartner']].map(([v,t,h])=>`<button type="button" data-k="art" data-v="${v}" aria-pressed="${v===(O.an?O.art:'aus')}"${h?` title="${h}"`:''}>${t}</button>`).join(''),schalter=`<div class="rg-seg" role="group">${art}</div>`;
+  if(!O.an)return `<div class="gs-w"><div class="gs-h"><h3>Gruppen</h3></div>${schalter}</div>`;
+  const los=O.art==='los',E=los?null:RG.ergebnis();if(los&&RG.lose?.klasse!==aktuelleKlasse){RG.losen();offen=false}
   if((O.art==='gruppen'&&O.nach==='leistung'||los&&O.lperf!=='off')&&!RG.GC.cols.length)RG.gradeCols();
   const n=los?RG.lose.n:RG.people().filter(p=>!(O.absent&&p.absent)).length,ab=['absent','Ohne Abwesende'],tab=['tabu',los?'Tabu beachten':'Tabu trennen'],nn=['last','Nachnamen'];
-  const kopf=`<div class="gs-h"><h3>Gruppen</h3><small>${n} ${O.absent?'anwesend':'in der Klasse'}</small>${knopf('voll','Vollbild für die Klasse',I.voll)}</div>`+seg('art',[['gruppen','Gruppen'],['puzzle','Puzzle'],['los','Lospartner']]);
+  const kopf=`<div class="gs-h"><h3>Gruppen</h3><small>${n} ${O.absent?'anwesend':'in der Klasse'}</small>${knopf('druck','Drucken',I.druck)}${knopf('voll','Vollbild für die Klasse',I.voll)}</div>`+schalter;
   let wahl,liste;
   if(los){wahl=zeile('Art',seg('lart',[['ring','reihum','Jede:r zieht eine:n andere:n – wie beim Wichteln'],['pair','gegenseitig','Feste Paare, bei ungerader Zahl ein Dreierteam']]))+zeile('Geschlecht',seg('lsex',GL))+zeile('Leistung',seg('lperf',GL)+(O.lperf!=='off'?spalten():''))+haken(tab,['nb','Kein Sitznachbar'],ab,nn);
    const b=RG.lose.bad,pf=O.lart==='ring'?'→':'↔';liste=hinweis([b.tabu&&`${b.tabu} Tabu-Paar${b.tabu===1?'':'e'} ließ${b.tabu===1?'':'en'} sich nicht vermeiden.`,b.nb&&`${b.nb}-mal ist es der Sitznachbar.`,ohneMW(O.lsex!=='off')])
-    +(offen?RG.lose.list.map(x=>`<div class="gs-r"><span>${RG.esc(RG.kurz(x.from.name))}</span><i>${pf}</i><span>${RG.esc(x.to.map(t=>RG.kurz(t.name)).join(' & '))}</span></div>`).join(''):`<div class="gs-v">${n} Lose gezogen<br>Die Partner sind verdeckt, auch beim Spiegeln aufs Smartboard.</div>`)+`<button type="button" class="gs-a" data-tun="auf">${offen?'Liste verdecken':'Liste aufdecken'}</button>`}
+    +(offen?RG.lose.list.map(x=>`<div class="gs-r"><span>${RG.esc(RG.kurz(x.from.name))}</span><i>${pf}</i><span>${RG.esc(x.to.map(t=>RG.kurz(t.name)).join(' & '))}</span></div>`).join(''):`<div class="gs-v">${n} Lose gezogen<br>Die Partner sind verdeckt, auch beim Spiegeln aufs Smartboard.</div>`)+`<div class="gs-a"><button type="button" data-tun="auf">${offen?'Liste verdecken':'Liste aufdecken'}</button>${knopf('neu','Neu losen',I.neu)}</div>`}
   else{const pz=O.art==='puzzle',le=O.nach==='leistung';
    wahl=pz?zeile('Stammgruppen',seg('size',[[3,'3er',N],[4,'4er',N]]))+zeile('Im Plan zeigen',seg('exp',[['false','Stammgruppen'],['true','Expertengruppen']]))+haken(tab,ab,nn)
     :groesse()+zeile('Einteilen nach',seg('nach',[['nachbar','Sitznachbarn','Niemand wechselt den Platz'],['zufall','Zufall',N],['leistung','Leistung',N]]))+(le?zeile('Leistung',seg('perf',[['mix','gemischt'],['same','gleich']])+spalten()):'')+(O.nach!=='nachbar'?zeile('Geschlecht',seg('sex',MW)):'')+haken(['abc','Buchstaben'],tab,ab,nn,...(le&&RG.GC.cols.length?[['avg','Ø zeigen']]:[]));
-   liste=hinweis([E.tabu&&`${E.tabu} Tabu-Paar${E.tabu===1?'':'e'} ließ${E.tabu===1?'':'en'} sich nicht trennen.`,E.ohne&&`${E.ohne} ohne Sitzplatz – nicht eingeteilt.`,!pz&&O.nach!=='nachbar'&&ohneMW(O.sex!=='off')])
+   liste=alte()+hinweis([E.umgesetzt&&'Der Sitzplan hat sich seitdem geändert. Größe antippen teilt neu ein.',E.tabu&&`${E.tabu} Tabu-Paar${E.tabu===1?'':'e'} ließ${E.tabu===1?'':'en'} sich nicht trennen.`,E.ohne&&`${E.ohne} ohne Sitzplatz – nicht eingeteilt.`,!pz&&O.nach!=='nachbar'&&ohneMW(O.sex!=='off')])
     +E.gruppen.map((g,i)=>`<button type="button" class="gs-r" data-g="${i}" aria-pressed="${RG.fokus===i}" title="Im Plan hervorheben"><b style="background:${RG.FARBEN[g.f]}">${g.marke}</b><span>${RG.esc(g.wer.map(p=>RG.kurz(p.n)).join(', '))}</span>${le&&!pz&&O.avg?`<em>${schnitt(g)}</em>`:''}</button>`).join('')}
-  return `<div class="gs-w">${kopf}${wahl}</div><div class="gs-l">${liste}</div><div class="gs-f">${knopf('druck','Drucken',I.druck)}${los?knopf('neu','Neu losen',I.neu):O.an?knopf('sicht','Im Plan ausblenden',I.zu):knopf('sicht','Im Plan zeigen',I.auge)}</div>`}
+  return `<div class="gs-w">${kopf}${wahl}</div><div class="gs-l">${liste}</div>`}
  /* neu schreiben nur bei Änderung; der bediente Knopf behält den Fokus */
  function spalte(){if(!box.parentElement.parentElement.classList.contains('gs-on'))return;const neu=inhalt();if(neu===html)return;html=neu;
   const a=box.contains(document.activeElement)?document.activeElement.dataset:null,wo=a&&Object.keys(a).map(k=>`[data-${k}="${a[k]}"]`).join(''),top=box.scrollTop;box.innerHTML=neu;box.scrollTop=top;if(wo)box.querySelector(wo)?.focus()}
@@ -4688,19 +4711,19 @@ async function clearNames(){
   classroomDruck(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${T}</title><style>body{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:14mm;color:#24334b}h1{font-size:18px;margin:0 0 12px}.g{display:grid;grid-template-columns:repeat(${los?2:3},1fr);gap:${los?'6px 18px':'10px'}}.r{display:flex;gap:8px;border-bottom:1px solid #e1e7f0;padding:4px 0;break-inside:avoid}.r span:first-child{flex:1}.r b{flex:1;color:#2f5f9b}.rg-card{border:1px solid #cfd8e6;border-radius:10px;overflow:hidden;break-inside:avoid}.rg-card h4{margin:0;padding:6px 10px;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rg-card ul{margin:0;padding:6px 10px 8px;list-style:none}.rg-card li{display:flex;justify-content:space-between}.rg-m{font-weight:700}</style></head><body><h1>${T} · ${new Date().toLocaleDateString('de-DE')}</h1><div class="g">${los?RG.lose.list.map(x=>`<div class="r"><span>${RG.esc(RG.kurz(x.from.name))}</span><span>${pf}</span><b>${RG.esc(x.to.map(t=>RG.kurz(t.name)).join(' & '))}</b></div>`).join(''):karten()}</div></body></html>`)}
  const fertig=()=>{RG.save();window.classroomGruppenZeigen()};
  const neuLosen=()=>{offen=false;RG.losen()};
- function setze(k,v){const gleich=String(O[k])===String(v)&&!(k==='size'&&O.mode==='count'&&O.art==='gruppen');O[k]=k==='size'?+v:k==='exp'?v==='true':v;
-  if(k==='size'&&O.art==='gruppen')O.mode='size';if(k==='art'&&O.art==='puzzle')O.size=Math.max(3,O.size);RG.fokus=null;O.an=true;
-  if(/^l(art|sex|perf)$/.test(k)||k==='col'&&O.art==='los')neuLosen();else if(k!=='art'&&k!=='exp'){if(O.nach==='nachbar'||O.art==='puzzle')O.mix=gleich?O.mix+1:0;else RG.mischen()}}
+ function setze(k,v){if(v==='aus'){O.an=false;RG.fokus=null;return}frueher=false;if(k==='art'&&v==='puzzle')O.size=Math.max(3,O.size);const gleich=String(O[k])===String(v)&&!(k==='size'&&O.mode==='count'&&O.art==='gruppen');O[k]=k==='size'?+v:k==='exp'?v==='true':v;
+  if(k==='size'&&O.art==='gruppen')O.mode='size';RG.fokus=null;O.an=true;
+  if(/^l(art|sex|perf)$/.test(k)||k==='col'&&O.art==='los')neuLosen();else if(k==='art'){if(v!=='los')RG.oeffnen()}else if(k!=='exp'){O.mix=gleich?O.mix+1:0;RG.mischen()}}
  box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.k)setze(d.k,d.v);else if(d.g){RG.fokus=RG.fokus===+d.g?null:+d.g;O.an=true}
+  if(d.k)setze(d.k,d.v);else if(d.g){RG.fokus=RG.fokus===+d.g?null:+d.g}
+  else if(d.alt){RG.holen(RG.liste()[+d.alt]);RG.fokus=null;frueher=false}else if(d.tun==='alte')frueher=!frueher;
   else if(d.tun==='voll')return zeigeVoll();else if(d.tun==='druck')return drucke();
-  else if(d.tun==='neu')neuLosen();else if(d.tun==='auf')offen=!offen;else if(d.tun==='sicht')O.an=!O.an;
+  else if(d.tun==='neu')neuLosen();else if(d.tun==='auf')offen=!offen;
   else{O.count=Math.max(2,Math.min(15,O.count+(d.tun==='mehr'?1:-1)));setze('mode','count')}
   fertig()});
- box.addEventListener('change',e=>{const {k,h}=e.target.dataset;if(k)setze(k,e.target.value);else if(h){O[h]=e.target.checked;RG.fokus=null;if(O.art==='los'){if(h!=='last')neuLosen()}else if(h==='tabu'&&O.nach!=='nachbar')RG.mischen()}fertig()});
+ box.addEventListener('change',e=>{const {k,h}=e.target.dataset;if(k)setze(k,e.target.value);else if(h){O[h]=e.target.checked;RG.fokus=null;if(O.art==='los'){if(h!=='last')neuLosen()}else if(h==='tabu')RG.mischen()}fertig()});
  /* Übersetzungsvergleich: Gruppen mit vorgegebener Anzahl bilden; am iPhone gibt es keine Spalte, dort direkt das Vollbild */
  window.classroomRandomGroupsOpen=count=>{Object.assign(O,{art:'gruppen',nach:'zufall',mode:'count',count,an:true});RG.mischen();fertig();if(document.documentElement.classList.contains('ph-lite'))zeigeVoll();else window.classroomSpalte('gruppen')};
- window.classroomGruppenAuf=()=>{O.an=true;fertig()};
  window.classroomGruppenZeigen();
 })();
 ;
@@ -6402,8 +6425,8 @@ async function clearNames(){
   pop.innerHTML='<h4>'+(top?'Ansicht (oben)':'Aktionen (unten)')+'<button type="button" aria-label="Legende schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h4>'+(top?topRows(bar):botRows(bar)).join('');
   pop.querySelector('h4 button').onclick=close;document.body.append(pop);owner=btn;btn.setAttribute('aria-expanded','true');
   const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;/* 12.19: im Sitzplan-Kasten bleiben – Safari malte die Notenspalte daneben über die Legende */const cb=btn.closest('.grid-container')?.getBoundingClientRect(),L=cb&&cb.width>=w+16?Math.max(8,cb.left):8,R=cb&&cb.width>=w+16?Math.min(innerWidth,cb.right):innerWidth;let left=Math.min(R-w-8,Math.max(L+8,r.left+r.width/2-w/2));
-  let y=top?r.bottom+8:r.top-h-8;if(!top&&y<8)y=r.bottom+8;if(top&&y+h>innerHeight-8&&r.top-h-8>8)y=r.top-h-8;
-  pop.style.left=left+'px';pop.style.top=Math.max(8,y)+'px';pop.style.setProperty('--lg-dy',(y<r.top?'4px':'-4px'))}
+  /* immer ganz im Bild: unter bzw. über dem Knopf, bei wenig Platz so weit verschoben wie nötig */const y=Math.max(8,Math.min(top?r.bottom+8:r.top-h-8,innerHeight-h-8));
+  pop.style.left=left+'px';pop.style.top=y+'px';pop.style.setProperty('--lg-dy',(y<r.top?'4px':'-4px'))}
  function mk(id,top){const b=document.createElement('button');b.type='button';b.id=id;b.className='sp-lg-btn';b.innerHTML=INFO;b.setAttribute('aria-label','Legende');b.title='Legende: was die Symbole dieser Leiste bedeuten';b.setAttribute('aria-expanded','false');
   b.addEventListener('click',e=>{e.stopPropagation();if(owner===b)close();else open(b,top)});return b}
  const btnTop=mk('spLegendView',true),btnBot=mk('spLegendActions',false);
