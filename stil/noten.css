@@ -821,7 +821,7 @@ dialog:has(>form.ft-wiz){width:min(860px,calc(100vw - 24px))!important}
   .ft-rds,.ft-de{grid-column:2}
 }
 
-/* ===== noten/vocab-test.js ===== */
+/* ===== noten/ipad-tests/ ===== */
 .le-imp{border:1px solid #f0d9b5;background:#fff8ec;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:.92rem;display:flex;flex-direction:column;gap:6px}
 .le-bad{color:#b42318;font-weight:600}
 .le-pend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -938,7 +938,7 @@ html body .vx-head.vx-ipad:not(#_):hover{background:#d9741c}
 }
 .vt-dl{position:relative;display:inline-block;cursor:pointer;color:var(--cm-akzent);text-decoration:underline dotted;text-underline-offset:3px}
 .vt-dl input[data-tdate]:not(#_){position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-height:0;padding:0;margin:0;border:0}
-.vt-chip.vt-plan{background:var(--cm-zart);color:var(--cm-akzent)}
+.vt-chip.vt-plan{background:var(--cm-zart);}
 .vs-sub.vs-nach{border-color:var(--nb)!important;background:var(--nbg)!important;box-shadow:inset 4px 0 0 var(--nb)}
 .vs-sub.nc1{--nb:var(--cm-akzent);--nbg:var(--cm-zart)}
 .vs-sub.nc2{--nb:#7a4fb5;--nbg:#f3edfb}
@@ -1965,7 +1965,7 @@ body .test-results-head>.cv-in-results+.hatch-seg.hs-results:not(#_):not(#__){ma
 .test-create-dialog .tc-tiles label b{font-weight:700;color:var(--cm-text)}
 .test-create-dialog .tc-tiles label small{color:var(--cm-text-hell);font-size:.82rem}
 
-/* ===== noten/exam-overview.js ===== */
+/* ===== noten/arbeit-*.js, arbeiten-uebersicht.js ===== */
 .exam-untis{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:40px;width:42px;padding:0;border:1px solid var(--cm-rand);border-radius:9px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;font-weight:700;letter-spacing:.01em;cursor:pointer;flex:none}
 .exam-untis:hover{background:#f2f6fc}
 html body .exam-combined-results .task-actions>:is(.exam-untis,.exam-sg-toggle,.page-print-button):not(#_):not(#__){box-sizing:border-box!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px!important}
@@ -2913,7 +2913,7 @@ html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(
 body .exam-combined-page .task-table:not(#_) th:not(:first-child),body table.test-detail-results:not(#_) th:not(:first-child){min-width:96px;padding-left:12px;padding-right:12px}
 .exam-combined-page .table-wrap:has(>.task-table),.test-detail-panel .table-wrap:has(>.test-detail-results),.exam-overview-page .table-wrap{width:fit-content;max-width:100%}
 
-/* ===== noten/phone-cards.js ===== */
+/* ===== noten/iphone-*.js ===== */
 .qs-sq.qs-kpart>i{transform:scale(.84);transform-origin:center top}
 .qs-sq:not(.qs-kpart)+.qs-sq.qs-kpart{margin-left:6px}
 .qs-sq.qs-kasep{margin-left:6px;padding-left:9px;border-left:1px solid #dfe6ef}

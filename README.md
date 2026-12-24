@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 23.12.2026 · Version 1.991
+Stand: 24.12.2026 · Version 1.992
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2271,3 +2271,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.989: Gruppen im Sitzplan zeigen (2er, 3er, 4er aus Sitznachbarn)
 1.990: Gruppen im Sitzplan korrigiert, A–Z am iPhone markiert, Umbau Schritt 4 (Sitzplan)
 1.991: Sitzplan-Druck mit halbem Abstand unter der Überschrift, Umbau Schritt 5 (Unterricht)
+1.992: Umbenannte Personen behalten ihren Sitzplatz, Sitzplan-PDF am iPad richtig, Umbau Schritt 6 (Noten-Manager)

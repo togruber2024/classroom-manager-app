@@ -571,14 +571,14 @@ window.classroomDruck=async(html,ms=300)=>{let f=null,w;try{if(window.top.classr
  const dist=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];let m=i;for(let j=1;j<=b.length;j++){q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q[j]<m)m=q[j]}if(m>2)return 9;p=q}return p[b.length]};
  const readJ=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
  /* 11.99: normierte Namen einmal vorab statt bei jedem Vergleich */function prep(group){const active=(group?.students||[]).filter(s=>!s.deleted&&norm(s.name));const activeN=active.map(p=>[p,norm(p.name)]);const cur=new Set(active.map(s=>norm(s.name))),gone=new Set((group?.students||[]).filter(s=>s.deleted).map(s=>norm(s.name))),map=new Map();
-  for(const p of active)for(const f of p.formerNames||[])if(!cur.has(norm(f)))map.set(norm(f),p.name);return {active,activeN,cur,gone,map}}
- function target(v,P,present){const n=norm(v);if(typeof v!=='string'||TOK.has(v.trim().toUpperCase())||P.cur.has(n)||P.gone.has(n))return null;
-  let to=P.map.get(n);if(!to&&n.length>=6){const c=P.activeN.filter(([,pn])=>!(present&&present.has(pn))&&dist(n,pn)<=2);if(c.length===1)to=c[0][0].name}
-  return to&&!(present&&present.has(norm(to)))?to:null}
+  for(const p of active)for(const f of p.formerNames||[])if(!cur.has(norm(f)))map.set(norm(f),p);return {active,activeN,cur,gone,map}}
+ function target(v,P,present){const n=norm(v);if(typeof v!=='string'||TOK.has(v.trim().toUpperCase())||P.cur.has(n))return null;
+  let to=P.map.get(n);if(!to&&n.length>=6&&!P.gone.has(n)){const c=P.activeN.filter(([,pn])=>!(present&&present.has(pn))&&dist(n,pn)<=2);if(c.length===1)to=c[0][0]}
+  return to&&!(present&&present.has(norm(to.name)))?to.name:null}
  function fixGrid(grid,P){if(!Array.isArray(grid)||!grid.length||!grid.every(Array.isArray))return false;const present=new Set(grid.flat().filter(v=>typeof v==='string').map(norm));let ch=false;
   for(const row of grid)for(let i=0;i<row.length;i++){const to=target(row[i],P,present);if(to){row[i]=to;present.add(norm(to));ch=true}}return ch}
  function fixPairs(list,P){let ch=false;if(Array.isArray(list))for(const p of list)for(const f of ['s1','s2']){const to=p&&target(p[f],P,null);if(to){p[f]=to;ch=true}}return ch}
- function fixRoom(r,P){let ch=fixGrid(r?.grid,P);for(const x of r?.people||[]){const to=target(x?.name,P,null);if(to){if(x.id===x.name)x.id=to;x.name=to;ch=true}}
+ function fixRoom(r,P){let ch=fixGrid(r?.grid,P);for(const x of r?.people||[]){const to=target(x?.name,P,null);if(to){x.id=P.active.find(p=>p.name===to).id;x.name=to;ch=true}}
   if(r?.anchors&&typeof r.anchors==='object')for(const k of Object.keys(r.anchors)){const to=target(k,P,null);if(to&&!(to in r.anchors)){r.anchors[to]=r.anchors[k];delete r.anchors[k];ch=true}}return ch}
  const prefix=name=>'sitzplan_'+name.replace(/\s+/g,'_')+'_';
  /* Gespeicherte Daten aller verknüpften Klassen */
@@ -589,7 +589,7 @@ window.classroomDruck=async(html,ms=300)=>{let f=null,w;try{if(window.top.classr
    for(const f of ['paare','tabu']){const l=readJ(pre+f,null);if(fixPairs(l,P)){localStorage.setItem(pre+f,JSON.stringify(l));n++}}
    for(const r of rooms[sn]?.rooms||[])if(fixRoom(r,P)){rCh=true;n++}
    for(const [k,days] of Object.entries(dated))if(k===sn||k.startsWith(sn+'::room::'))for(const vs of Object.values(days||{}))for(const v of Array.isArray(vs)?vs:[vs])if(fixGrid(v?.grid,P)){dCh=true;n++}}
-  try{if(rCh)localStorage.setItem('sitzplan_rooms_v1',JSON.stringify(rooms));if(dCh)localStorage.setItem('sitzplan_dated_layouts_v1',JSON.stringify(dated))}catch{}return n}
+  try{if(rCh){localStorage.setItem('sitzplan_rooms_v1',JSON.stringify(rooms));window.classroomRoomsReload?.()}if(dCh)localStorage.setItem('sitzplan_dated_layouts_v1',JSON.stringify(dated))}catch{}return n}
  try{fixStorage(readJ('classroom-manager-common-v2',null))}catch(e){window.classroomLogError?.('Sitzplan: Namen nachziehen ('+e.message+')','seat-rename.js')}
  /* Laufende Sitzung: angezeigtes Raster vor dem Zeichnen prüfen (z. B. beim Öffnen einer älteren Version) */
  window.classroomSeatRenameFix=()=>{try{const group=typeof classroomCurrentGroup==='function'&&classroomCurrentGroup();if(!group)return;const P=prep(group);
@@ -2355,8 +2355,8 @@ function classroomMigrateSeatNames(model){
  const links=classroomReadLinks();
  for(const group of model.classes){
   const previous=classroomLinkedModel?.classes.find(g=>g.id===group.id),storageName=links[group.id]?.storageName;if(!storageName)continue;
-  const renames=new Map();for(const person of group.students){const old=previous?.students.find(s=>s.id===person.id);if(old&&old.name!==person.name)renames.set(old.name,person.name)}
-  const removed=new Set(group.students.filter(s=>s.deleted).map(s=>s.name));
+  const live=group.students.filter(s=>!s.deleted),names=new Set(live.map(s=>s.name)),renames=new Map();for(const person of live)for(const old of [...(person.formerNames||[]),previous?.students.find(s=>s.id===person.id)?.name])if(old&&!names.has(old))renames.set(old,person.name);
+  /* Entfernte Doppel unter dem früheren oder heutigen Namen einer Person geben deren Platz nicht frei */const removed=new Set(group.students.filter(s=>s.deleted&&!names.has(s.name)&&!renames.has(s.name)).map(s=>s.name));
   const prefix=classroomStoragePrefix(storageName),active=storageName===aktuelleKlasse;
   const changeGrid=grid=>grid?.map(row=>row.map(name=>removed.has(name)?'X':renames.get(name)||name));
   const changePairs=pairs=>pairs.filter(p=>!removed.has(p.s1)&&!removed.has(p.s2)).map(p=>({...p,s1:renames.get(p.s1)||p.s1,s2:renames.get(p.s2)||p.s2}));
@@ -3067,7 +3067,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   const occupied=[...board.querySelectorAll('.cell')].filter(cell=>!!gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)]);
   if(occupied.length){
    /* 9 px Rand für Nummern und Rahmen */const cols=occupied.map(cell=>parseInt(cell.style.gridColumn,10)),rows=occupied.map(cell=>parseInt(cell.style.gridRow,10)),left=Math.min(...cols),top=Math.min(...rows),width=(Math.max(...cols)-left)*80+75+18,height=(Math.max(...rows)-top)*50+45+18,printScale=Math.min((178*96/25.4)/width,(215*96/25.4)/height);
-   board.style.setProperty('--print-seat-left',-(hw()-4+(left-2)*80)+'px');board.style.setProperty('--print-seat-top',-(hh()-4+(top-2)*50)+'px');board.style.setProperty('--print-seat-scale',printScale);viewport.style.setProperty('--print-seat-height',height*printScale+'px');
+   board.style.setProperty('--print-seat-left',-(31+(left-2)*80)+'px');board.style.setProperty('--print-seat-top',-(41+(top-2)*50)+'px');board.style.setProperty('--print-seat-scale',printScale);viewport.style.setProperty('--print-seat-height',height*printScale+'px');
   }
   const d={width:hw()+colCount*80,height:hh()+rowCount*50};board.style.width=d.width+'px';board.style.height=d.height+'px';board.style.gridTemplateColumns=`${hw()}px repeat(${colCount},75px)`;board.style.gridTemplateRows=`${hh()}px repeat(${rowCount},45px)`;
   for(const cell of cells){cell.style.removeProperty('height');cell.style.removeProperty('width');cell.style.removeProperty('min-height');cell.style.removeProperty('box-sizing')}
@@ -3106,7 +3106,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   }else{const b=grid.previousElementSibling;if(b?.classList.contains('pl-compact'))b.classList.remove('pl-compact')}
   /* 9.57: Einpassen – rechts bündig mit dem Ende der Schalterzeile, links 20 px in den Kartenrand; die Pillen ragen in den rechten Innenabstand */{const wide=liteScale===null&&(auto||fit);if(scroll.classList.contains('pz-wide')!==wide)scroll.classList.toggle('pz-wide',wide)}
   if(liteScale!==null){scale=liteScale}else if(auto&&!mobileDevice&&innerWidth<1700&&!document.documentElement.classList.contains('classroom-beamer')){/* 9.89: Mac – 100 % (ist der Plan breiter, scrollt er in seinem Rahmen); 10.40: auf sehr breiten Bildschirmen (Fernseher) und im Beamer-Modus wird eingepasst */scale=1}else if(auto){/* 9.89: iPad – einpassen (Breite und Höhe, auch größer als 100 %); 10.40: am Mac/Fernseher bleibt die Knopfzeile darunter sichtbar */const fitW=Math.max(0,scroll.clientWidth-PZR)/d.width,top=scroll.getBoundingClientRect().top+window.scrollY,availH=window.innerHeight-top-70-(mobileDevice?0:((document.querySelector('.classroom-plan-actions')?.offsetHeight||40)+34)),fitH=availH>160?availH/d.height:1;scale=Math.max(min,Math.min(max,fitW,Math.max(.55,fitH)))}else if(fit)scale=Math.max(min,Math.min(max,Math.max(0,scroll.clientWidth-PZR)/d.width));
-  board.style.transform=liteScale!==null&&!hw()?`scale(${scale}) translateX(-5px)`:`scale(${scale})`;/* 8.64: iPhone – linke Tischkante bündig (leere Kopfspalte hat 5 px Abstand) */viewport.style.width=d.width*scale+'px';viewport.style.height=d.height*scale+'px';
+  board.style.setProperty('--plan-lage',liteScale!==null&&!hw()?`scale(${scale}) translateX(-5px)`:`scale(${scale})`);/* 8.64: iPhone – linke Tischkante bündig (leere Kopfspalte hat 5 px Abstand) */viewport.style.width=d.width*scale+'px';viewport.style.height=d.height*scale+'px';
   /* 9.89: Plan waagerecht mittig (nicht in der schlanken iPhone-Ansicht); ist er breiter als die Fläche, beginnt er links und scrollt */const centered=liteScale===null;viewport.style.marginLeft=centered?'auto':'';viewport.style.marginRight=centered?'auto':'';scroll.style.paddingLeft=centered&&scroll.classList.contains('pz-wide')&&d.width*scale<=scroll.clientWidth-PZL-PZR?PZL+'px':'';
   // Gruppenlegende endet bündig mit dem rechten Rand des Sitzplans.
   const legend=grid.querySelector(':scope > .main-group-legend');if(legend){const w=Math.round(d.width*scale);for(const [k,v] of [['width',w+'px'],['max-width','100%'],['justify-self','start'],['align-self',liteScale===null?'center':'flex-start'],['justify-content','flex-end'],['box-sizing','border-box'],['margin-left',liteScale===null?'auto':'0'],['margin-right',liteScale===null?'auto':'0'],['padding-right','0']])legend.style.setProperty(k,v,'important')}
@@ -3177,7 +3177,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
 // Each class has independent rooms; the roster and lesson assessments stay shared.
 (()=>{
  const key='sitzplan_rooms_v1';
- let store;try{store=JSON.parse(localStorage.getItem(key)||'{}')}catch{store={}}
+ let store;const reload=()=>{try{store=JSON.parse(localStorage.getItem(key)||'{}')}catch{store={}}};reload();window.classroomRoomsReload=reload;
  const persist=()=>localStorage.setItem(key,JSON.stringify(store));
  const blank=()=>Array.from({length:ROWS},()=>Array(COLS).fill(''));
  const valid=value=>Array.isArray(value)&&value.length<=ROWS&&value.every(row=>Array.isArray(row)&&row.length===COLS);
