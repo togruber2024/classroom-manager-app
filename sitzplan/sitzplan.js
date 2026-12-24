@@ -63,17 +63,16 @@ window.classroomStilDavor=el=>{const r=document.querySelector('[data-stil]');if(
    Der Dunkelmodus kehrt die Bereiche im Rahmen als Ganzes um – dort muss der Schleier hell sein, damit er dunkel ankommt (cm-dark-outer). */
 (()=>{if(window.__cmUnity)return;window.__cmUnity=1;
  const T=window.top===window,N=':not(#_):not(#__):not(#___):not(#____):not(#_____)',D='html body dialog'+N,P='@media(max-width:720px)';
-const X=':is('+D+':not(.rg-big) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.rg-primary):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x)';/* .cq-x: Bewertungsfenster im Sitzplan (kein dialog) */
+const X=':is('+D+' button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x)';/* .cq-x: Bewertungsfenster im Sitzplan (kein dialog) */
 if(!T)try{const pd=parent.document.documentElement,sy=()=>document.documentElement.classList.toggle('cm-dark-outer',pd.classList.contains('classroom-dark')&&!document.documentElement.classList.contains('classroom-dark'));sy();new MutationObserver(sy).observe(pd,{attributes:true,attributeFilter:['class']})}catch{}
 const B={
 1:`html:not(.classroom-dark):not(.cm-dark-outer) dialog:not(.cm-pm-silent)::backdrop{background:rgba(28,43,70,.36)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html:is(.classroom-dark,.cm-dark-outer) dialog:not(.cm-pm-silent)::backdrop{background:${T?'rgba(0,0,0,.6)':'rgba(255,255,255,.62)'}!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html:is(.classroom-dark,.cm-dark-outer) ${D.slice(5)}:not(#_){box-shadow:0 0 0 1px rgba(60,72,92,.22),0 24px 64px rgba(255,255,255,.55)!important}`,
-2:`${X}{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#e3e7ee!important;color:#4a5a70!important;box-shadow:none!important;display:inline-grid!important;place-items:center!important}${X} svg{width:18px!important;height:18px!important}${X}{font-size:19px!important;line-height:1!important}${D}:not(.rg-big) button:is(.ew-x,.rg-x){margin:-6px -8px 0 0!important}${X}:hover{background:#d5dbe5!important}`,
+2:`${X}{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#e3e7ee!important;color:#4a5a70!important;box-shadow:none!important;display:inline-grid!important;place-items:center!important}${X} svg{width:18px!important;height:18px!important}${X}{font-size:19px!important;line-height:1!important}${D} button:is(.ew-x,.rg-x){margin:-6px -8px 0 0!important}${X}:hover{background:#d5dbe5!important}`,
 3:`${D}:not(.cm-sh-has-bar) h2:is(dialog>h2,dialog>form>h2,dialog>:first-child h2,dialog>form>:first-child h2,.so-head h2,.cr-head h2,.classroom-help header h2,.help-head h2,.help-top h2){font-size:19px!important;font-weight:650!important;line-height:1.3!important}`,
-4:`${D} :is(.ui-dialog-actions,.classroom-backup-actions,.dialog-actions,.rg-foot,.rg-actions,.settings-actions) button,${D}.est-dlg button.pri,${D} #classroomExportBackup,${D} #classroomImportBackup,${D}.classroom-backup-dialog #classroomExportBackup~button{height:38px!important;min-height:38px!important;padding-top:0!important;padding-bottom:0!important;border-radius:10px!important;font-size:15px!important}${D} .cm-sh-ok{height:36px!important;border-radius:10px!important;font-size:15px!important}${D}.ew-dialog button:not(.ew-x):not(.ew-chip){height:32px!important;border-radius:10px!important}`,
+4:`${D} :is(.ui-dialog-actions,.classroom-backup-actions,.dialog-actions,.settings-actions) button,${D}.est-dlg button.pri,${D} #classroomExportBackup,${D} #classroomImportBackup,${D}.classroom-backup-dialog #classroomExportBackup~button{height:38px!important;min-height:38px!important;padding-top:0!important;padding-bottom:0!important;border-radius:10px!important;font-size:15px!important}${D} .cm-sh-ok{height:36px!important;border-radius:10px!important;font-size:15px!important}${D}.ew-dialog button:not(.ew-x):not(.ew-chip){height:32px!important;border-radius:10px!important}`,
 5:`${D}.cr-dialog,${D}.student-overview{border:0!important;border-radius:18px!important;box-shadow:0 24px 64px rgba(15,25,40,.32)!important}${D}.cr-dialog{background:#f2f3f7!important}${D}.cr-dialog .cr-it{background:#fff!important}${D}.student-overview{background:#f2f3f7!important}${D}.student-overview .so-profile{background:#f2f3f7!important}`,
-6:`${D}.rg-dialog :is(.rg-seg,.rg-tabs,.rg-modes,[role=group],[role=tablist]){border-radius:10px!important}${D}.rg-dialog :is(.rg-seg,.rg-tabs,.rg-modes,[role=group],[role=tablist]) button{border-radius:7px!important}`,
 7:`@media(max-width:540px){${D}.student-overview .so-head{display:flex!important;flex-wrap:wrap!important;position:relative!important;padding-right:60px!important;min-height:36px}${D}.student-overview .so-head .so-x{position:absolute!important;right:14px!important;top:12px!important}${D}.student-overview .so-head h2{font-size:17px!important}${D}.so-talk .so-head{padding-right:112px!important}${D}.so-talk .so-head-actions{position:absolute!important;right:58px!important;top:10px!important;margin:0!important}${D}.so-talk .so-head-actions .so-x{position:absolute!important;right:-46px!important;top:2px!important}}`,
-8:`${D}.ui-dialog{box-sizing:border-box!important}${D}.rg-dialog:not(.rg-big){box-sizing:border-box!important;width:min(944px,calc(100vw - 24px))!important;max-width:none!important}@media(max-width:900px){${D}.rg-dialog:not(.rg-big) .rg-grid:has(>.rg-card:nth-child(4):last-child){grid-template-columns:1fr 1fr!important}}@media(max-width:520px){${D}.rg-dialog:not(.rg-big) .rg-grid:has(>.rg-card:nth-child(4):last-child){grid-template-columns:1fr!important}}${P}{${D} .cm-sh-bar{gap:8px!important}${D} .cm-sh-title>:is(h2,h3){font-size:14px!important}}${P}{${D}.ui-dialog{max-width:calc(100vw - 24px)!important;margin-inline:auto!important}${D} .ln-add{flex-wrap:wrap!important}${D} .ln-add>input{flex:1 1 100%!important}${D} .ln-add select{flex:1 1 auto!important}${D} #classroomImportBackup,${D} #classroomExportBackup,${D} #classroomExportBackup~button{padding-inline:8px!important;font-size:14px!important;flex:1 1 auto!important;width:auto!important}${D}.student-overview .so-nav{flex-wrap:wrap!important;row-gap:8px!important}${D}.student-overview .so-nav h3{flex:1 1 calc(100% - 110px)!important;min-width:0;font-size:1rem}${D}.so-zmode .so-nav h3{flex-basis:calc(100% - 170px)!important}${D} :has(>.kn-lab){grid-template-columns:minmax(0,1fr)!important}${D} :has(>.kn-lab)>*{grid-column:1!important}${D} :has(>.kn-lab)>.hj-p{display:none!important}${D} .kn-pair{justify-content:flex-end}${D}.student-overview .so-nav small{order:5!important;flex:1 1 40%!important}${D}.student-overview .so-nav .so-dia{order:6!important}}`,
+8:`${D}.ui-dialog{box-sizing:border-box!important}${P}{${D} .cm-sh-bar{gap:8px!important}${D} .cm-sh-title>:is(h2,h3){font-size:14px!important}}${P}{${D}.ui-dialog{max-width:calc(100vw - 24px)!important;margin-inline:auto!important}${D} .ln-add{flex-wrap:wrap!important}${D} .ln-add>input{flex:1 1 100%!important}${D} .ln-add select{flex:1 1 auto!important}${D} #classroomImportBackup,${D} #classroomExportBackup,${D} #classroomExportBackup~button{padding-inline:8px!important;font-size:14px!important;flex:1 1 auto!important;width:auto!important}${D}.student-overview .so-nav{flex-wrap:wrap!important;row-gap:8px!important}${D}.student-overview .so-nav h3{flex:1 1 calc(100% - 110px)!important;min-width:0;font-size:1rem}${D}.so-zmode .so-nav h3{flex-basis:calc(100% - 170px)!important}${D} :has(>.kn-lab){grid-template-columns:minmax(0,1fr)!important}${D} :has(>.kn-lab)>*{grid-column:1!important}${D} :has(>.kn-lab)>.hj-p{display:none!important}${D} .kn-pair{justify-content:flex-end}${D}.student-overview .so-nav small{order:5!important;flex:1 1 40%!important}${D}.student-overview .so-nav .so-dia{order:6!important}}`,
 9:`${P}{${D} .ec-split .ec-sph{display:none!important}${D} .ec-split .ec-r.ec-sp.ec-sp2{grid-template-columns:28px minmax(0,1fr) auto!important;row-gap:6px!important;position:relative}${D} .ec-split .ec-r.ec-sp2>.ec-l:nth-child(1){grid-column:1/-1!important;grid-row:1!important}${D} .ec-split .ec-r.ec-sp2>.ec-l br{display:none}${D} .ec-split .ec-sp2>.ec-spl{display:none!important}${D} .ec-split .ec-r.ec-sp2>:nth-child(2){grid-column:1/3!important;grid-row:2!important}${D} .ec-split .ec-r.ec-sp2>:nth-child(3){grid-column:3!important;grid-row:2!important}${D} .ec-split .ec-r.ec-sp2>:nth-child(5){grid-column:1/3!important;grid-row:3!important}${D} .ec-split .ec-r.ec-sp2>:nth-child(6){grid-column:3!important;grid-row:3!important}${D} .ec-split .ec-r.ec-sp2>.ec-b::before{font-size:11px;font-weight:600;color:#6b7686;width:22px;flex:none;align-self:flex-start;line-height:31px}${D} .ec-split .ec-r.ec-sp2>.ec-b:nth-child(2)::before{content:var(--qa,"Q1")}${D} .ec-split .ec-r.ec-sp2>.ec-b:nth-child(5)::before{content:var(--qb,"Q2")}}`};
  const st=document.createElement('style');st.id='cm-unity-css';st.textContent='@media screen{'+Object.values(B).join('\n')+'}';(document.head||document.documentElement).append(st);
 })();
@@ -2852,7 +2851,7 @@ document.addEventListener('pointerdown',event=>{
 },true);
 document.addEventListener('pointermove',event=>{
  const state=classroomSeatDrag;if(!state||event.pointerId!==state.id)return;
- /* 8.28: iPhone – keine Plätze tauschen/verschieben */if(document.documentElement.classList.contains('ph-lite')){if(Math.hypot(event.clientX-state.startX,event.clientY-state.startY)>=8)state.lite=true;return}
+ /* 8.28: iPhone – keine Plätze tauschen/verschieben */if(document.documentElement.classList.contains('ph-lite')||/* Gruppenpuzzle: Plätze sind nur Anzeige */state.source.closest('.gz-exp')){if(Math.hypot(event.clientX-state.startX,event.clientY-state.startY)>=8)state.lite=true;return}
  if(!state.moved&&Math.hypot(event.clientX-state.startX,event.clientY-state.startY)<8)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(!state.moved){state.moved=true;state.source.classList.add('classroom-drag-source');document.body.classList.add('classroom-dragging');const ghost=document.createElement('div');ghost.className='classroom-drag-ghost';ghost.textContent=sitzplatzKurzname(state.name);ghost.setAttribute('aria-hidden','true');const rect=state.source.getBoundingClientRect();ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';document.body.append(ghost);state.ghost=ghost;}
@@ -3110,7 +3109,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   /* 9.89: Plan waagerecht mittig (nicht in der schlanken iPhone-Ansicht); ist er breiter als die Fläche, beginnt er links und scrollt */const centered=liteScale===null;viewport.style.marginLeft=centered?'auto':'';viewport.style.marginRight=centered?'auto':'';scroll.style.paddingLeft=centered&&scroll.classList.contains('pz-wide')&&d.width*scale<=scroll.clientWidth-PZL-PZR?PZL+'px':'';
   // Gruppenlegende endet bündig mit dem rechten Rand des Sitzplans.
   const legend=grid.querySelector(':scope > .main-group-legend');if(legend){const w=Math.round(d.width*scale);for(const [k,v] of [['width',w+'px'],['max-width','100%'],['justify-self','start'],['align-self',liteScale===null?'center':'flex-start'],['justify-content','flex-end'],['box-sizing','border-box'],['margin-left',liteScale===null?'auto':'0'],['margin-right',liteScale===null?'auto':'0'],['padding-right','0']])legend.style.setProperty(k,v,'important')}
-  slider.value=String(Math.round(scale*100));output.textContent=Math.round(scale*100)+' %';controls.querySelector('[data-zoom-minus]').disabled=scale<=min;controls.querySelector('[data-zoom-plus]').disabled=scale>=max;controls.querySelector('[data-zoom-fit]').setAttribute('aria-pressed',String(fit));window.classroomGruppenZeigen?.();
+  slider.value=String(Math.round(scale*100));output.textContent=Math.round(scale*100)+' %';controls.querySelector('[data-zoom-minus]').disabled=scale<=min;controls.querySelector('[data-zoom-plus]').disabled=scale>=max;controls.querySelector('[data-zoom-fit]').setAttribute('aria-pressed',String(fit));window.classroomGruppenZeigen?.(true);
  }
  const randomChoice=document.getElementById('randomStudentButton');
  function build(){
@@ -3788,24 +3787,28 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  classroomOnDomChange(place);
 })();
 
-/* 8.89: Linke Spalte – zwei verbundene Symbol-Knöpfe ganz links: ☰ Einstellungen | ☑ Noten (ersetzt ☰ und „Noten“).
+/* 8.89: Linke Spalte – verbundene Symbol-Knöpfe ganz links: ☰ Einstellungen | ☑ Noten | Gruppen (vier Karten).
    Ein Tipp auf den aktiven Knopf klappt die Spalte zu, ein Tipp auf einen Knopf bei zugeklappter Spalte öffnet sie mit diesem Inhalt. */
 (()=>{const zoom=document.querySelector('.classroom-plan-zoom'),tog=zoom?.querySelector('.classroom-sidebar-toggle');if(!zoom||!tog)return;
  const I={set:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-  notes:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>'};
+  notes:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+  gruppen:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>'},
+  T={set:['Einstellungen','Einstellungen in der Spalte zeigen'],notes:['Noten','Noten der Klasse in der Spalte zeigen'],gruppen:['Gruppenspalte','Gruppen bilden und im Plan zeigen']},GK='classroom-spalte-gruppen-v1';
  const seg=document.createElement('span');seg.className='plan-col-pair';seg.setAttribute('role','group');seg.setAttribute('aria-label','Linke Spalte');
- seg.innerHTML='<button type="button" data-col="set">'+I.set+'</button><button type="button" data-col="notes">'+I.notes+'</button>';
+ seg.innerHTML=Object.keys(I).map(k=>'<button type="button" data-col="'+k+'">'+I[k]+'</button>').join('');
  zoom.prepend(seg);
  const qv=()=>{try{return parent.localStorage.getItem('classroom-quickview-v1')==='1'}catch{return false}},isOpen=()=>tog.getAttribute('aria-expanded')!=='false';
- const cur=()=>!isOpen()?'off':qv()?'notes':'set';
- function sync(){const c=cur();for(const b of seg.querySelectorAll('[data-col]:not([data-col=swap])')){const k=b.dataset.col,on=k===c;if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on));const t=on?(k==='set'?'Einstellungen ausblenden':'Noten ausblenden'):(k==='set'?'Einstellungen in der Spalte zeigen':'Noten der Klasse in der Spalte zeigen');if(b.title!==t)b.title=t;if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
+ const gr=()=>{try{return localStorage.getItem(GK)==='1'&&!document.documentElement.classList.contains('ph-lite')}catch{return false}},cont=document.querySelector('.container');
+ const cur=()=>!isOpen()?'off':qv()?'notes':gr()?'gruppen':'set';
+ function sync(){const c=cur(),g=c==='gruppen';if(cont.classList.contains('gs-on')!==g){cont.classList.toggle('gs-on',g);window.classroomGruppenZeigen?.();window.classroomFitPanels?.()}for(const b of seg.querySelectorAll('[data-col]:not([data-col=swap])')){const k=b.dataset.col,on=k===c;if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on));const t=on?T[k][0]+' ausblenden':T[k][1];if(b.title!==t)b.title=t;if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
   {const sw=seg.querySelector('.plan-col-swap');if(sw){const off=c==='off';if(sw.disabled!==off)sw.disabled=off;if(off){sw.title='Erst die Spalte einblenden';sw.setAttribute('aria-label',sw.title)}else if(sw.title==='Erst die Spalte einblenden'){const r=document.documentElement.classList.contains('cm-side-right');sw.title=r?'Spalte auf die linke Seite':'Spalte auf die rechte Seite';sw.setAttribute('aria-label',sw.title)}}}}
- seg.addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;const k=b.dataset.col,active=cur()===k;
+ const waehle=k=>{const active=cur()===k;
   /* 8.91: zweiter Klick auf ☑ Noten holt die Einstellungen zurück; zweiter Klick auf ☰ klappt die Spalte zu */
   /* 9.07: Klick auf den aktiven Knopf (☰ oder ☑) blendet die Spalte aus; der andere Knopf wechselt den Inhalt */
   if(active){if(isOpen())tog.click()}
-  else{try{parent.localStorage.setItem('classroom-quickview-v1',k==='notes'?'1':'0')}catch{}if(!isOpen())tog.click()}
-  try{parent.classroomQuickLayout?.()}catch{}setTimeout(()=>{try{parent.classroomQuickLayout?.()}catch{}sync()},380);sync()});
+  else{try{parent.localStorage.setItem('classroom-quickview-v1',k==='notes'?'1':'0');localStorage.setItem(GK,k==='gruppen'?'1':'0')}catch{}if(!isOpen())tog.click();if(k==='gruppen')window.classroomGruppenAuf?.()}
+  try{parent.classroomQuickLayout?.()}catch{}setTimeout(()=>{try{parent.classroomQuickLayout?.()}catch{}sync()},380);sync()};
+ seg.addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(b)waehle(b.dataset.col)});window.classroomSpalte=k=>{if(cur()!==k)waehle(k)};
  new MutationObserver(sync).observe(tog,{attributes:true,attributeFilter:['aria-expanded']});/* 12.55: statt jede Sekunde nachzusehen auf Änderungen reagieren – Spalteninhalt (Hauptfenster), Seite links/rechts, Rückkehr in die App */addEventListener('storage',e=>{if(!e.key||e.key==='classroom-quickview-v1')sync()});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setTimeout(sync,0);sync();
  })();
 /* 9.04: Spalte wahlweise rechts (z. B. am iPad für Rechtshänder): drittes Feld ⇄ im Schalter ☰ ☑ ⇄. Der Schalter wandert mit nach außen.
@@ -3852,53 +3855,30 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
 ;
 
 /* ==== sitzplan/gruppen-bilden.js ==== */
-/* Gruppen bilden 1/2 – teilt die Klasse ein, ohne die Sitzordnung zu ändern: Anzahl oder Größe, Geschlecht, Leistung, Tabu, Abwesende.
-   Was beide Dateien brauchen, liegt an window.cmGruppenBilden (hier RG). */
+/* Gruppen im Sitzplan 1/4 – Einstellungen und Einteilung: nach Sitznachbarn, Zufall oder Leistung, dazu das Gruppenpuzzle.
+   Die Sitzordnung bleibt immer unverändert. Was die vier Dateien brauchen, liegt an window.cmGruppen (hier RG). */
 (()=>{
- const RG=window.cmGruppenBilden??={};
- Object.assign(RG,{people,gradeOf,npOf,shuffle,build,render,open});
- RG.key='classroom-random-groups-v1';const colors=['#3b82c4','#e08a1e','#3f9b6b','#9b59b6','#d9534f','#2aa1a8','#c2569b','#6d7f2f','#5b6bd6','#a8642a'];
- RG.opt={mode:'count',count:4,size:4,absent:true,tabu:true,mix:false,perf:'off',col:'',last:true,kind:'groups',lart:'ring',lsex:'off',lperf:'off',nb:true};try{Object.assign(RG.opt,JSON.parse(localStorage.getItem(RG.key)||'{}'))}catch{}
- /* 12.13: Geschlecht als Dreierschalter (zufällig | gemischt | getrennt), Nachnamen ein-/ausblendbar */
- if(!RG.opt.sex)RG.opt.sex=RG.opt.mix?'mix':'off';
- RG.save=()=>{try{localStorage.setItem(RG.key,JSON.stringify(RG.opt))}catch{}};
+ const RG=window.cmGruppen={};
+ Object.assign(RG,{people,gradeOf,npOf,shuffle,gradeCols,ergebnis,mischen});
+ const KEY='classroom-random-groups-v1',LAST='classroom-random-groups-last-v1';let alt={};try{alt=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+ RG.opt={art:'gruppen',an:false,nach:'nachbar',mode:'size',size:4,count:6,mix:0,exp:true,perf:'mix',sex:'off',abc:true,absent:true,tabu:true,avg:false,lart:'ring',lsex:'off',lperf:'off',nb:true,col:'',...(alt.art?alt:{}),last:alt.art?!!alt.last:false};
+ RG.save=()=>{try{localStorage.setItem(KEY,JSON.stringify(RG.opt))}catch{}};
  RG.esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  RG.display=n=>{const m=/^\s*([^,]+),\s*(.+)$/.exec(n||'');return m?m[2].trim()+' '+m[1].trim():String(n||'').trim()};
- RG.button=document.createElement('button');RG.button.type='button';RG.button.id='randomGroupsButton';RG.button.className='btn btn-secondary';RG.button.textContent='Gruppen bilden';
- RG.button.title='Die anwesenden Schüler:innen zufällig in Gruppen einteilen – die Sitzordnung bleibt unverändert.';
- window.classroomRandomGroupsButton=RG.button;
- RG.dlg=document.createElement('dialog');RG.dlg.className='rg-dialog';RG.dlg.setAttribute('aria-label','Gruppen bilden');
- RG.dlg.innerHTML='<div class="rg-head"><div><h2></h2><p class="rg-sub"></p></div><span class="rg-seg rg-kind" role="group"><button type="button" data-kind="groups">Gruppen</button><button type="button" data-kind="lots">Lospartner</button></span><span class="rg-hb"><button type="button" class="rg-small" data-rg-small>Normale Ansicht</button><button type="button" class="rg-x" data-rg-close aria-label="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>'
-  +'<div class="rg-opts"><span>Einteilen nach</span><span class="rg-seg" role="group"><button type="button" data-mode="count">Anzahl Gruppen</button><button type="button" data-mode="size">Gruppengröße</button></span>'
-  +'<span class="rg-num"><button type="button" data-step="-1" aria-label="weniger">−</button><output></output><button type="button" data-step="1" aria-label="mehr">+</button></span>'
-
-  +'<span class="rg-perf"><span>Geschlecht</span><span class="rg-seg" role="group"><button type="button" data-sex="off">zufällig</button><button type="button" data-sex="mix">gemischt</button><button type="button" data-sex="sep">getrennt</button></span></span>'
-  +'<span class="rg-br"></span><span class="rg-perf"><span>Leistung</span><span class="rg-seg" role="group"><button type="button" data-perf="off">zufällig</button><button type="button" data-perf="mix" title="leistungsgemischt">gemischt</button><button type="button" data-perf="same" title="leistungsgleich">gleich</button></span><select data-col aria-label="Notenspalte"></select></span>'
-  +'<label><input type="checkbox" data-opt="absent"> Abwesende auslassen</label><label title="Tabu-Paare trennen"><input type="checkbox" data-opt="tabu"> Tabu trennen</label>'+'</div>'
-  +'<div class="rg-lopts"><span>Art</span><span class="rg-seg" role="group"><button type="button" data-lart="ring" title="Jede:r zieht eine:n andere:n – wie beim Wichteln">reihum</button><button type="button" data-lart="pair" title="Feste Paare, bei ungerader Zahl ein Dreierteam">gegenseitig</button></span>'
-  +'<span class="rg-perf"><span>Geschlecht</span><span class="rg-seg" role="group"><button type="button" data-lsex="off">zufällig</button><button type="button" data-lsex="mix">gemischt</button><button type="button" data-lsex="same">gleich</button></span></span>'
-  +'<span class="rg-br"></span><span class="rg-perf"><span>Leistung</span><span class="rg-seg" role="group"><button type="button" data-lperf="off">zufällig</button><button type="button" data-lperf="mix" title="stärkere und schwächere zusammen">gemischt</button><button type="button" data-lperf="same" title="ähnliche Noten zusammen">gleich</button></span><select data-col data-lcol aria-label="Notenspalte"></select></span>'
-  +'<label><input type="checkbox" data-opt="absent"> Abwesende auslassen</label><label><input type="checkbox" data-opt="tabu"> Tabu beachten</label><label><input type="checkbox" data-opt="nb"> nicht der Sitznachbar</label></div>'
-  +'<p class="rg-note" role="status"></p><p class="rg-gn"></p><div class="rg-grid"></div><div class="rg-lcover"><span>Lospartner sind verdeckt – sicher auch beim Spiegeln aufs Smartboard.</span><button type="button" data-rg-reveal>Liste aufdecken</button></div><div class="rg-lots"></div><div class="rg-desk" hidden></div>'
-  +'<div class="rg-actions"><label class="rg-ln"><input type="checkbox" data-opt="last"> Nachnamen</label><button type="button" data-rg-print>Drucken</button><button type="button" data-rg-big>Groß zeigen</button><button type="button" data-rg-shuffle>Neu mischen</button><button type="button" class="rg-primary" data-rg-close>Schließen</button></div>';
- document.body.append(RG.dlg);
- RG.grid=RG.dlg.querySelector('.rg-grid');const out=RG.dlg.querySelector('output');RG.note=RG.dlg.querySelector('.rg-note');
- let groups=[];
+ RG.kurz=n=>RG.opt.last?RG.display(n):sitzplatzKurzname(n);
  function people(){
   const list=(typeof schuelerEinzel!=='undefined'?schuelerEinzel:[]).filter(s=>String(s.name||'').trim());
   return list.map(s=>({name:s.name.trim(),gender:String(s.geschlecht||'').toLowerCase(),absent:!!s.abwesend}));
  }
- /* 11.68: leistungsbezogen – Noten aus dem Noten-Manager (aktuelles Halbjahr, gewählte Spalte) */
+ /* leistungsbezogen – Noten aus dem Noten-Manager (aktuelles Halbjahr, gewählte Spalte) */
  RG.GC={half:'',cols:[]};
  const norm=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
  function gradeCols(){RG.GC={half:'',cols:[]};try{const nw=parent.document.getElementById('view-noten')?.contentWindow;if(!nw?.classroomGradeColumns)return;
   const g=typeof classroomCurrentGroup==='function'&&classroomCurrentGroup(),src=(typeof classroomLinkedModel!=='undefined'&&classroomLinkedModel?.sourceClasses)||{},refs=g?Object.keys(src).filter(k=>src[k]===g.id):[];
   const sel=nw.classroomCurrentSelection?.()||{},cur=sel.subject+'::'+sel.classId,key=refs.includes(cur)?cur:refs[0]||cur,[su,ci]=key.split('::');if(su&&ci)RG.GC=nw.classroomGradeColumns(su,ci)||RG.GC}catch(e){console.warn(e)}
-  const sels=[...RG.dlg.querySelectorAll('[data-col]')];if(!RG.GC.cols.some(c=>c.id===RG.opt.col)){const q=[...RG.GC.cols].reverse().find(c=>/^Quartalsnote|^Klassenarbeit|^Halbjahresnote/.test(c.label))||RG.GC.cols.at(-1);RG.opt.col=q?q.id:''}
-  for(const sel of sels){sel.innerHTML=RG.GC.cols.length?(()=>{let h='',g=null;for(const c of RG.GC.cols){if(c.grpLabel&&c.grpLabel!==g){if(g!==null)h+='</optgroup>';g=c.grpLabel;h+='<optgroup label="'+RG.esc(g)+'">'}h+='<option value="'+RG.esc(c.id)+'" title="'+RG.esc(c.label)+'"'+(c.id===RG.opt.col?' selected':'')+'>'+RG.esc(c.short||c.label)+'</option>'}if(RG.GC.pend?.length){if(g!==RG.GC.pendGrp){if(g!==null)h+='</optgroup>';g=RG.GC.pendGrp;h+='<optgroup label="'+RG.esc(g)+'">'}for(const l of RG.GC.pend)h+='<option disabled title="noch keine Noten">'+RG.esc(l)+'</option>'}return h+(g!==null?'</optgroup>':'')})():'<option value="">keine Noten gefunden</option>';sel.disabled=!RG.GC.cols.length}}
+  if(!RG.GC.cols.some(c=>c.id===RG.opt.col)){const q=[...RG.GC.cols].reverse().find(c=>/^Quartalsnote|^Klassenarbeit|^Halbjahresnote/.test(c.label))||RG.GC.cols.at(-1);RG.opt.col=q?q.id:''}}
  function gradeOf(name){const c=RG.GC.cols.find(x=>x.id===RG.opt.col);if(!c)return null;const V=c.vals||(c.vals=Object.fromEntries(Object.entries(c.values).flatMap(([n,v])=>[[norm(n),v],[norm(RG.display(n)),v]])));const v=V[norm(name)]??V[norm(RG.display(name))];return typeof v==='number'?v:null}
  /* 13.67: Oberstufe – Anzeige in Notenpunkten (eingeteilt wird weiter auf der Notenskala) */function npOf(name){const c=RG.GC.cols.find(x=>x.id===RG.opt.col);if(!c||!RG.GC.pts||!c.np)return null;const V=c.npv||(c.npv=Object.fromEntries(Object.entries(c.np).flatMap(([n,v])=>[[norm(n),v],[norm(RG.display(n)),v]])));const v=V[norm(name)]??V[norm(RG.display(name))];return typeof v==='number'?v:null}
- const fmt=v=>v==null?'':(Math.round(v*10)/10).toLocaleString('de-DE');
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
  /* Zielwert: Tabu-Konflikte zählen am meisten, dann Abstand der Gruppenschnitte zum Klassenschnitt, dann m/w-Ausgleich (bei „gemischt“) */
  function mixScore(g,conflicts){const v=g.flat().map(p=>p.g).filter(x=>x!=null),M=v.length?v.reduce((a,b)=>a+b,0)/v.length:0;let d=0;
@@ -3909,10 +3889,13 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   for(let it=0;it<3000;it++){const a=Math.floor(Math.random()*k);let b=Math.floor(Math.random()*(k-1));if(b>=a)b++;const A=g[a],B=g[b];if(!A.length||!B.length)continue;
    const i=Math.floor(Math.random()*A.length),j=Math.floor(Math.random()*B.length);[A[i],B[j]]=[B[j],A[i]];const nx=mixScore(g,conflicts);if(nx<=cur+1e-9)cur=nx;else[A[i],B[j]]=[B[j],A[i]]}
   return cur}
- function build(){
-  const all=people(),present=RG.opt.absent?all.filter(p=>!p.absent):all,n=present.length,perf=RG.opt.perf!=='off'&&RG.GC.cols.length?RG.opt.perf:'';
-  for(const p of all){p.g=perf?gradeOf(p.name):null;p.np=perf?npOf(p.name):null}
-  let count=RG.opt.mode==='count'?RG.opt.count:Math.ceil(n/Math.max(1,RG.opt.size));count=Math.max(1,Math.min(count,Math.max(1,n)));
+ /* Zufall und Leistung: neu einteilen; das Ergebnis bleibt je Klasse stehen, bis neu gemischt wird */
+ const fest=new Map();try{const L=JSON.parse(localStorage.getItem(LAST)||'null');if(L?.klasse&&L.nach===RG.opt.nach)fest.set(L.klasse,L.groups)}catch{}
+ function mischen(){
+  RG.opt.mix++;if(RG.opt.nach==='nachbar'||RG.opt.art!=='gruppen')return;
+  const present=people().filter(p=>!(RG.opt.absent&&p.absent)),n=present.length;if(RG.opt.nach==='leistung')gradeCols();
+  const perf=RG.opt.nach==='leistung'&&RG.GC.cols.length?RG.opt.perf:'';for(const p of present)p.g=perf?gradeOf(p.name):null;
+  const count=Math.max(1,Math.min(RG.opt.mode==='count'?RG.opt.count:Math.ceil(n/RG.opt.size),Math.max(1,n)));
   const tabu=(typeof tabuPaare!=='undefined'?tabuPaare:[]).map(t=>[String(t.s1||'').trim(),String(t.s2||'').trim()]).filter(t=>t[0]&&t[1]);
   const conflicts=g=>RG.opt.tabu?g.reduce((c,members)=>c+tabu.filter(([a,b])=>members.some(m=>m.name===a)&&members.some(m=>m.name===b)).length,0):0;
   let best=null,bestScore=Infinity;
@@ -3938,48 +3921,57 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    if(perf==='mix'){const sc=mixImprove(g,conflicts);if(sc<bestScore){best=g;bestScore=sc}if(attempt>=11)break;continue}
    const score=conflicts(g);if(score<bestScore){best=g;bestScore=score}
   }
-  if(perf==='mix')bestScore=conflicts(best||[]);
-  groups=(best||[]).map(g=>g.sort((a,b)=>RG.display(a.name).localeCompare(RG.display(b.name),'de')));
-  const missing=all.filter(p=>RG.opt.absent&&p.absent).length;
-  RG.dlg.querySelector('.rg-sub').textContent=`${n} ${RG.opt.absent?'anwesend':'Schüler:innen'}${missing?` · ${missing} abwesend (nicht eingeteilt)`:''}`;
-  RG.note.textContent=bestScore>0&&bestScore<Infinity?`Hinweis: ${bestScore} Tabu-Paar${bestScore===1?'':'e'} ließ${bestScore===1?'':'en'} sich nicht trennen.`:'';
-  render();
- }
- function render(){
-  /* 13.86: letzte Gruppen merken – der Übersetzungsvergleich (Noten) kann sie übernehmen */try{const c=RG.GC.cols.find(x=>x.id===RG.opt.col);localStorage.setItem('classroom-random-groups-last-v1',JSON.stringify({ts:Date.now(),perf:RG.opt.perf!=='off'&&c?(RG.opt.perf==='mix'?'gemischt nach ':'gleich nach ')+(c.short||c.label):'',groups:groups.map(g=>g.map(p=>p.name))}))}catch{}
-  out.textContent=String(RG.opt.mode==='count'?RG.opt.count:RG.opt.size);
-  for(const b of RG.dlg.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===RG.opt.mode));
-  for(const c of RG.dlg.querySelectorAll('[data-opt]'))c.checked=!!RG.opt[c.dataset.opt];
-  for(const b of RG.dlg.querySelectorAll('[data-perf]'))b.setAttribute('aria-pressed',String(b.dataset.perf===RG.opt.perf));RG.dlg.querySelector('[data-col]:not([data-lcol])').hidden=RG.opt.perf==='off';
-  for(const b of RG.dlg.querySelectorAll('[data-sex]'))b.setAttribute('aria-pressed',String(b.dataset.sex===RG.opt.sex));
-  const allP=people(),unk=allP.filter(p=>p.gender!=='m'&&p.gender!=='w').length;RG.dlg.querySelector('.rg-gn').textContent=RG.opt.sex!=='off'&&unk?'Bei '+unk+' Schüler:innen fehlt das Geschlecht (Klasse bearbeiten).':'';
-  const first=n=>RG.display(n).split(/\s+/)[0]||RG.display(n),lastOf=n=>{const d=RG.display(n).split(/\s+/);return d.length>1?d[d.length-1]:''},fc={};for(const p of allP){const f=first(p.name);fc[f]=(fc[f]||0)+1}
-  const nm=n=>RG.opt.last?RG.display(n):(fc[first(n)]>1&&lastOf(n)?first(n)+' '+lastOf(n)[0]+'.':first(n));
-  const gch=g=>{if(RG.opt.sex==='off')return '';const w=g.filter(p=>p.gender==='w').length,m=g.filter(p=>p.gender==='m').length;return `<span class="rg-v rg-sx">${w} w · ${m} m</span>`};
-  const pf=RG.opt.perf!=='off'&&RG.GC.cols.length,sv=p=>RG.GC.pts?p.np:p.g,avg=g=>{const v=g.map(sv).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
-  RG.grid.innerHTML=groups.length?groups.map((g,i)=>`<div class="rg-card"><h4 style="background:${colors[i%colors.length]}">Gruppe ${i+1}${gch(g)}${pf&&avg(g)!=null?`<span class="rg-v rg-avg">Ø ${fmt(avg(g))}</span>`:''}</h4><ul>${g.map(p=>`<li>${RG.esc(nm(p.name))}${pf?`<span class="rg-v rg-g">${sv(p)==null?'–':fmt(sv(p))}</span>`:''}</li>`).join('')}</ul></div>`).join(''):'<p class="rg-empty">Keine Schüler:innen in dieser Klasse.</p>';
- }
- function open(){
-  let label='';try{const g=typeof classroomCurrentGroup==='function'?classroomCurrentGroup():null;label=g?.name||aktuelleKlasse||''}catch{}
-  RG.LBL=label.replace(/^NM:.*/,'');RG.dlg.classList.remove('rg-big');RG.dlg.querySelector('[data-rg-big]').textContent='Groß zeigen';RG.closeDesk();
-  gradeCols();RG.rebuild();if(!RG.dlg.open)RG.dlg.showModal();
- }
+  fest.set(aktuelleKlasse,(best||[]).map(g=>g.map(p=>p.name).sort((a,b)=>RG.display(a).localeCompare(RG.display(b),'de'))))}
+ /* stehende Gruppen an die Anwesenden anpassen: Abwesende auslassen, wer dazukommt, geht in die kleinste Gruppe */
+ function stehend(){if(!fest.has(aktuelleKlasse))mischen();const da=new Set(people().filter(p=>!(RG.opt.absent&&p.absent)).map(p=>p.name)),G=fest.get(aktuelleKlasse).map(g=>g.filter(n=>da.delete(n))).filter(g=>g.length);
+  for(const n of da){if(!G.length)G.push([]);G.reduce((a,b)=>b.length<a.length?b:a).push(n)}return G}
+ /* Sitzplätze der eingeteilten Personen */
+ const klein=s=>String(s||'').trim().toLowerCase();
+ function plaetze(){if(RG.opt.absent)return ermittleZufaelligeSitzplaetze();return gridData.flatMap((z,r)=>z.map((name,c)=>({r,c,name})).filter(s=>s.name&&s.name!=='X'&&s.name!=='PULT'))}
+ const tabus=()=>RG.opt.tabu?tabuPaare.map(t=>[klein(t.s1),klein(t.s2)]).filter(t=>t[0]&&t[1]):[];
+ const konflikte=G=>{const T=tabus();return T.length?G.reduce((s,g)=>{const S=new Set(g.map(klein));return s+T.filter(([a,b])=>S.has(a)&&S.has(b)).length},0):0};
+ /* Puzzle: in jeder Stammgruppe bekommt jede Person einen Buchstaben; gleiche Buchstaben bilden Expertengruppen zu höchstens vier.
+    Unter vielen Verteilungen die mit den wenigsten Tabu-Paaren; danach Tische suchen, die nah beieinanderstehen – wer kann, bleibt sitzen. */
+ function puzzle(sitze,stamm,n){let best=null,wenig=1e9,z=RG.opt.mix*97+1;const rnd=()=>(z=z*16807%2147483647)/2147483647,misch=a=>a.map(x=>[rnd(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+  for(let v=0;v<40&&wenig;v++){const buch=new Map(),E=[];for(const g of stamm)(v?misch(g):[...g].sort((a,b)=>a-b)).forEach((x,k)=>buch.set(x,k%n));
+   for(let l=0;l<n;l++){const L=[...buch].filter(x=>x[1]===l).map(x=>x[0]),k=Math.ceil(L.length/4);for(let j=0;j<k;j++)E.push({marke:RG.ABC[l]+(k>1?j+1:''),l,wer:L.filter((_,i)=>i%k===j)})}
+   const w=konflikte(E.map(e=>e.wer.map(x=>sitze[x].name)));if(w<wenig){wenig=w;best={buch,E}}}
+  const orte=RG.einteilungen(sitze,best.E.map(e=>e.wer.length),[])[0],ziel=new Map();
+  for(const e of best.E){const i=orte.map((o,i)=>[o.length===e.wer.length?o.filter(x=>e.wer.includes(x)).length:-1,i]).sort((a,b)=>b[0]-a[0])[0][1],[o]=orte.splice(i,1),frei=o.filter(x=>!e.wer.includes(x));for(const x of e.wer)ziel.set(x,o.includes(x)?x:frei.pop())}
+  return {...best,ziel}}
+ /* Was Plan, Spalte, Vollbild und Druck zeigen: Gruppen mit Marke, Farbe und Mitgliedern (Name, Buchstabe, Stammgruppe, Platz) */
+ let stand='',erg=null;
+ function ergebnis(){if(RG.opt.art==='los')return null;const pz=RG.opt.art==='puzzle',sitze=plaetze(),nach=pz||RG.opt.nach==='nachbar';
+  const ziel=!pz&&RG.opt.mode==='count'?Array.from({length:Math.min(RG.opt.count,sitze.length)},(_,i,k=Math.min(RG.opt.count,sitze.length))=>Math.floor(sitze.length/k)+(i<sitze.length%k?1:0)):pz?Math.max(3,RG.opt.size):RG.opt.size;
+  const fertig=nach?null:stehend(),jetzt=JSON.stringify([aktuelleKlasse,pz,pz&&RG.opt.exp,ziel,RG.opt.mix,sitze,tabus(),fertig]);if(jetzt===stand)return erg;stand=jetzt;
+  const ort=new Map(sitze.map((s,i)=>[klein(s.name),i]));let G,verteilt=null;
+  if(nach){const A=sitze.length?RG.einteilungen(sitze,ziel,tabus()):[[]],stamm=A[RG.opt.mix%A.length];if(pz&&sitze.length)verteilt=puzzle(sitze,stamm,ziel);G=stamm.map(g=>[...g].sort((a,b)=>a-b).map(i=>({n:sitze[i].name,i})))}
+  else G=fertig.map(g=>g.map(n=>({n,i:ort.get(klein(n))??-1})));
+  const k=typeof ziel==='number'&&nach?ziel:RG.opt.mode==='size'?RG.opt.size:Math.max(0,...G.map(g=>g.length));
+  let L=G.map((g,i)=>({marke:String(i+1),wer:g.map((p,j)=>({...p,abc:verteilt?verteilt.buch.get(p.i):j%k,stamm:i+1,platz:p.i}))}));
+  if(verteilt&&RG.opt.exp){const alle=new Map(L.flatMap(g=>g.wer).map(p=>[p.i,p]));L=verteilt.E.map(e=>({marke:e.marke,f:e.l,wer:e.wer.map(x=>({...alle.get(x),platz:verteilt.ziel.get(x)}))}))}
+  /* Farben: benachbarte Gruppen nie gleich */
+  const nahe=(g,h)=>g.wer.some(a=>h.wer.some(b=>a.platz>=0&&b.platz>=0&&Math.abs(sitze[a.platz].r-sitze[b.platz].r)<3&&Math.abs(sitze[a.platz].c-sitze[b.platz].c)<3));
+  L.forEach((g,i)=>{if(g.f!==undefined)return;const v=L.slice(0,i),nah=new Set(v.filter(h=>nahe(g,h)).map(h=>h.f));g.f=RG.FARBEN.map((_,q)=>[q,(nah.has(q)?99:0)+v.filter(h=>h.f===q).length]).sort((a,b)=>a[1]-b[1])[0][0]});
+  erg={gruppen:L,sitze,exp:!!verteilt&&RG.opt.exp,verbunden:nach,tabu:konflikte(L.map(g=>g.wer.map(p=>p.n))),ohne:nach?people().filter(p=>!(RG.opt.absent&&p.absent)&&!ort.has(klein(p.name))).length:0};
+  /* letzte Gruppen merken – der Übersetzungsvergleich (Noten) kann sie übernehmen */if(!pz){const c=RG.GC.cols.find(x=>x.id===RG.opt.col);try{localStorage.setItem(LAST,JSON.stringify({ts:Date.now(),klasse:aktuelleKlasse,nach:RG.opt.nach,perf:RG.opt.nach==='leistung'&&c?(RG.opt.perf==='mix'?'gemischt nach ':'gleich nach ')+(c.short||c.label):'',groups:nach?L.map(g=>g.wer.map(p=>p.n)):fest.get(aktuelleKlasse)}))}catch{}}
+  return erg}
+ RG.ABC='ABCDEFGHIJKLMNOP';RG.FARBEN=['#2f6fc4','#2c8a55','#8a4fb5','#c2476f','#0f8b98','#a07a10','#5b6bd6','#6b7f2a'];/* kein Rot/Orange: Hausaufgaben und Material */
 })();
 ;
 
 /* ==== sitzplan/lospartner.js ==== */
-/* Gruppen bilden 2/2 – Lospartner, „Groß zeigen“, Drucken, Bedienung des Fensters */
+/* Gruppen im Sitzplan 2/4 – Lospartner und Ziehen am Pult */
 (()=>{
- const RG=window.cmGruppenBilden??={};
- Object.assign(RG,{rebuild,closeDesk});
+ const RG=window.cmGruppen;Object.assign(RG,{losen,ziehen:openDesk,vollbild:full});
  /* 12.95: Lospartner – reihum (jede:r zieht eine:n andere:n, keine gegenseitigen Paare) oder gegenseitig (Paare, bei ungerader Zahl ein Dreierteam).
-    Vorgaben: Geschlecht, Leistung, Abwesende, Tabu, nicht der Sitznachbar. Die Liste ist verdeckt; „Groß zeigen“ = Ziehen am Pult:
+    Vorgaben: Geschlecht, Leistung, Abwesende, Tabu, nicht der Sitznachbar. Die Liste ist verdeckt; Vollbild = Ziehen am Pult:
     jede:r tippt den eigenen Namen, sieht nur den eigenen Lospartner, „Fertig – verdecken“ graut den Namen aus. */
- RG.LBL='';let lots=null,revealed=false,pick=null;const desk=RG.dlg.querySelector('.rg-desk'),lotsEl=RG.dlg.querySelector('.rg-lots');
+ let lots=null,pick=null;const desk=document.createElement('dialog');desk.className='rg-desk';desk.setAttribute('aria-label','Lospartner ziehen');document.body.append(desk);
  const SEP='\u0001';
  function neighbors(){const S=new Set();try{const G=typeof gridData!=='undefined'?gridData:[];const nm=v=>typeof v==='string'?v.trim():String(v?.name||'').trim();
   for(let r=0;r<G.length;r++)for(let c=0;c<(G[r]||[]).length;c++){const a=nm(G[r][c]);if(!a)continue;for(const [dr,dc] of [[0,1],[1,0]]){const b=nm(G[r+dr]?.[c+dc]);if(b){S.add(a+SEP+b);S.add(b+SEP+a)}}}}catch{}return S}
- function buildLots(){
+ function losen(){RG.opt.lperf!=='off'&&RG.gradeCols();
   const all=RG.people(),present=RG.opt.absent?all.filter(p=>!p.absent):all,n=present.length,perf=RG.opt.lperf!=='off'&&RG.GC.cols.length?RG.opt.lperf:'';
   for(const p of all){p.g=perf?RG.gradeOf(p.name):null;p.np=perf?RG.npOf(p.name):null}
   const tabu=new Set();if(RG.opt.tabu)for(const t of (typeof tabuPaare!=='undefined'?tabuPaare:[])){const a=String(t.s1||'').trim(),b=String(t.s2||'').trim();if(a&&b){tabu.add(a+SEP+b);tabu.add(b+SEP+a)}}
@@ -3987,8 +3979,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   const ec=(a,b)=>{let c=0;const k=a.name+SEP+b.name;if(tabu.has(k))c+=1000;if(NB.has(k))c+=100;
    const ga=a.gender,gb=b.gender,known=(ga==='m'||ga==='w')&&(gb==='m'||gb==='w');if(known&&RG.opt.lsex==='mix'&&ga===gb)c+=10;if(known&&RG.opt.lsex==='same'&&ga!==gb)c+=10;
    if(perf&&a.g!=null&&b.g!=null){const d=Math.abs(a.g-b.g);c+=perf==='same'?d*3:Math.max(0,3-d)*3}return c};
-  const bad={tabu:0,nb:0},missing=all.filter(p=>RG.opt.absent&&p.absent).length;let res=[];
-  if(n<2){lots={list:[],n,bad,missing,done:new Set()};revealed=false;return}
+  const bad={tabu:0,nb:0};let res=[];
+  if(n<2){return RG.lose=lots={list:[],n,bad,klasse:aktuelleKlasse,done:new Set()}}
   const count=k=>{if(tabu.has(k))bad.tabu++;if(NB.has(k))bad.nb++};
   if(RG.opt.lart==='ring'){/* Permutation ohne Fixpunkt; ab 3 Personen zieht niemand die Person, die ihn/sie gezogen hat */
    const P=RG.shuffle([...present]),T=P.map((_,i)=>(i+1)%n),cost=i=>ec(P[i],P[T[i]]);
@@ -4004,72 +3996,25 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    for(let it=0;it<5000&&G.length>1;it++){const x=Math.floor(Math.random()*G.length);let y=Math.floor(Math.random()*(G.length-1));if(y>=x)y++;const A=G[x],B=G[y],i=Math.floor(Math.random()*A.length),j=Math.floor(Math.random()*B.length);const before=gcost(A)+gcost(B);[A[i],B[j]]=[B[j],A[i]];const after=gcost(A)+gcost(B);if(after>before+1e-9||(after===before&&Math.random()<.5))[A[i],B[j]]=[B[j],A[i]]}
    for(const g of G){for(const i of g)res.push({from:P[i],to:g.filter(j=>j!==i).map(j=>P[j])});for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++)count(P[g[a]].name+SEP+P[g[b]].name)}
   }
-  res.sort((a,b)=>RG.display(a.from.name).localeCompare(RG.display(b.from.name),'de'));lots={list:res,n,bad,missing,done:new Set()};revealed=false}
- const nmL=n=>{const allP=RG.people(),first=x=>RG.display(x).split(/\s+/)[0]||RG.display(x),lastOf=x=>{const d=RG.display(x).split(/\s+/);return d.length>1?d[d.length-1]:''},fc={};for(const p of allP){const f=first(p.name);fc[f]=(fc[f]||0)+1}return RG.opt.last?RG.display(n):(fc[first(n)]>1&&lastOf(n)?first(n)+' '+lastOf(n)[0]+'.':first(n))};
- function renderLots(){
-  for(const b of RG.dlg.querySelectorAll('[data-lart]'))b.setAttribute('aria-pressed',String(b.dataset.lart===RG.opt.lart));
-  for(const b of RG.dlg.querySelectorAll('[data-lsex]'))b.setAttribute('aria-pressed',String(b.dataset.lsex===RG.opt.lsex));
-  for(const b of RG.dlg.querySelectorAll('[data-lperf]'))b.setAttribute('aria-pressed',String(b.dataset.lperf===RG.opt.lperf));RG.dlg.querySelector('[data-lcol]').hidden=RG.opt.lperf==='off';
-  for(const c of RG.dlg.querySelectorAll('[data-opt]'))c.checked=!!RG.opt[c.dataset.opt];
-  const L=lots||{list:[],n:0,bad:{}};
-  RG.dlg.querySelector('.rg-sub').textContent=`${L.n} ${RG.opt.absent?'anwesend':'Schüler:innen'}${L.missing?` · ${L.missing} abwesend (nicht gelost)`:''} · ${RG.opt.lart==='ring'?'jede:r zieht eine:n andere:n':'Paare, die sich gegenseitig haben'}`;
-  const parts=[];if(L.bad.tabu)parts.push(`${L.bad.tabu} Tabu-Paar${L.bad.tabu===1?'':'e'}`);if(L.bad.nb)parts.push(`${L.bad.nb}× Sitznachbar`);
-  RG.note.textContent=L.n<2?'Für Lospartner sind mindestens zwei Schüler:innen nötig.':parts.length?'Hinweis: '+parts.join(' und ')+' ließ sich nicht vermeiden.':'';
-  RG.dlg.querySelector('.rg-gn').textContent=RG.opt.lsex!=='off'&&RG.people().some(p=>p.gender!=='m'&&p.gender!=='w')?'Bei einigen Schüler:innen fehlt das Geschlecht (Klasse bearbeiten).':'';
-  RG.dlg.classList.toggle('rg-revealed',revealed);RG.dlg.querySelector('[data-rg-reveal]').textContent=revealed?'Liste verdecken':'Liste aufdecken';
-  const arrow=RG.opt.lart==='ring'?'→':'↔';
-  lotsEl.innerHTML=L.list.map(x=>`<div class="rg-pr"><span class="rg-pa">${RG.esc(nmL(x.from.name))}</span><span class="rg-par">${arrow}</span>${revealed?`<span class="rg-pb">${RG.esc(x.to.map(t=>nmL(t.name)).join(' & '))}</span>`:'<span class="rg-pb rg-hid" aria-label="verdeckt"></span>'}</div>`).join('');
-  if(!desk.hidden)renderDesk()}
- function rebuild(){const lm=RG.opt.kind==='lots';RG.dlg.classList.toggle('rg-lotsmode',lm);for(const b of RG.dlg.querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',String(b.dataset.kind===RG.opt.kind));
-  RG.dlg.querySelector('h2').textContent=(lm?'Lospartner':'Gruppen')+(RG.LBL?' · '+RG.LBL:'');
-  if(lm){RG.note.textContent='';buildLots();renderLots()}else{RG.dlg.querySelector('.rg-gn').textContent='';RG.build()}}
+  res.sort((a,b)=>RG.display(a.from.name).localeCompare(RG.display(b.from.name),'de'));return RG.lose=lots={list:res,n,bad,klasse:aktuelleKlasse,done:new Set()}}
  function renderDesk(){setTimeout(layDesk,0);const L=lots||{list:[],done:new Set()};const left=L.list.filter(x=>!L.done.has(x.from.name)).length;
-  desk.innerHTML=`<div class="rg-dh"><b>Lospartner ziehen${RG.LBL?' · '+RG.esc(RG.LBL):''}</b><span>${L.list.length-left} von ${L.list.length} gezogen</span><button type="button" class="rg-dx" data-desk-close aria-label="Beenden" title="Beenden">×</button></div><p class="rg-dsub">${left?'Tippe auf deinen Namen.':'Alle haben gezogen.'}</p>`
-   +`<div class="rg-dgrid">${L.list.map((x,i)=>`<button type="button" class="rg-dn${L.done.has(x.from.name)?' is-done':''}" data-desk-i="${i}"${L.done.has(x.from.name)?' disabled':''}>${RG.esc(nmL(x.from.name))}</button>`).join('')}</div>`
+  desk.innerHTML=`<div class="rg-dh"><b>Lospartner ziehen${RG.esc(RG.klasse())}</b><span>${L.list.length-left} von ${L.list.length} gezogen</span><button type="button" class="rg-x" data-desk-close aria-label="Beenden" title="Beenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="rg-dsub">${left?'Tippe auf deinen Namen.':'Alle haben gezogen.'}</p>`
+   +`<div class="rg-dgrid">${L.list.map((x,i)=>`<button type="button" class="rg-dn${L.done.has(x.from.name)?' is-done':''}" data-desk-i="${i}"${L.done.has(x.from.name)?' disabled':''}>${RG.esc(RG.kurz(x.from.name))}</button>`).join('')}</div>`
    +`<p class="rg-dfoot">Bereits gezogene Namen sind ausgegraut – ihre Lospartner bleiben verborgen.</p>`
-   +(pick!=null&&L.list[pick]?`<div class="rg-dov"><div class="rg-dcard"><div class="rg-dw">${RG.esc(nmL(L.list[pick].from.name))}</div><div class="rg-dz">${RG.opt.lart==='ring'?'du hast gezogen':'dein Lospartner'+(L.list[pick].to.length>1?' (Dreierteam)':'')}</div><div class="rg-dp">${L.list[pick].to.map(t=>RG.esc(nmL(t.name))).join('<br>')}</div><button type="button" class="rg-dok" data-desk-ok>Fertig – verdecken</button></div></div>`:'')}
+   +(pick!=null&&L.list[pick]?`<div class="rg-dov"><div class="rg-dcard"><div class="rg-dw">${RG.esc(RG.kurz(L.list[pick].from.name))}</div><div class="rg-dz">${RG.opt.lart==='ring'?'du hast gezogen':'dein Lospartner'+(L.list[pick].to.length>1?' (Dreierteam)':'')}</div><div class="rg-dp">${L.list[pick].to.map(t=>RG.esc(RG.kurz(t.name))).join('<br>')}</div><button type="button" class="rg-dok" data-desk-ok>Fertig – verdecken</button></div></div>`:'')}
  /* Pult-Ansicht über den ganzen Bildschirm: Kopfzeile, Navigation und Tab-Leiste der App ausblenden (iPad: kein echtes Vollbild in der Home-Bildschirm-App) */
  const PD=(()=>{try{return parent.document!==document?parent.document:null}catch{return null}})();
  function full(on){if(!PD)return;if(on&&!PD.getElementById('cmDeskFullSt')){const st=PD.createElement('style');st.id='cmDeskFullSt';st.textContent='html.cm-deskfull .app-header,html.cm-deskfull .compact-navigation,html.cm-deskfull .compact-navigation-backdrop,html.cm-deskfull .phone-tabbar{display:none!important}html.cm-deskfull #view-sitzplan{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;z-index:99999!important}';PD.head.append(st)}PD.documentElement.classList.toggle('cm-deskfull',!!on)}
  /* 12.96: Kacheln füllen die freie Fläche – Spaltenzahl mit der größten Schrift */
- function layDesk(){const g=desk.querySelector('.rg-dgrid');if(!g||desk.hidden)return;const n=g.children.length;if(!n)return;const W=g.clientWidth,H=g.clientHeight,gap=10;let best=null;
+ function layDesk(){const g=desk.querySelector('.rg-dgrid');if(!g||!desk.open)return;const n=g.children.length;if(!n)return;const W=g.clientWidth,H=g.clientHeight,gap=10;let best=null;
   for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=(W-gap*(c-1))/c,h=(H-gap*(r-1))/r;if(w<90&&best)break;const fs=Math.max(14,Math.min(h*0.34,w/8.5,64)),sc=fs-(r*c-n)*0.02;if(!best||sc>best.sc)best={c,r,fs,sc}}
   g.style.gridTemplateColumns='repeat('+best.c+',minmax(0,1fr))';g.style.gridTemplateRows='repeat('+best.r+',minmax(0,1fr))';g.style.fontSize=best.fs+'px'}
  addEventListener('resize',()=>requestAnimationFrame(layDesk));
- function openDesk(){if(!lots?.list.length)return;pick=null;desk.hidden=false;RG.dlg.classList.add('rg-deskon');full(true);renderDesk()}
- function closeDesk(){pick=null;desk.hidden=true;desk.innerHTML='';RG.dlg.classList.remove('rg-deskon');full(false)}
- RG.dlg.addEventListener('close',()=>{if(!desk.hidden)closeDesk()});
- function lotsClick(t){
-  if(t.dataset.kind){RG.opt.kind=t.dataset.kind;RG.save();closeDesk();RG.dlg.classList.remove('rg-big');RG.dlg.querySelector('[data-rg-big]').textContent='Groß zeigen';rebuild();return true}
-  if(t.hasAttribute('data-desk-close')){closeDesk();return true}
-  if(t.dataset.deskI!=null){if(!t.disabled){pick=+t.dataset.deskI;renderDesk()}return true}
-  if(t.hasAttribute('data-desk-ok')){if(pick!=null&&lots?.list[pick])lots.done.add(lots.list[pick].from.name);pick=null;renderDesk();return true}
-  if(RG.opt.kind!=='lots')return false;
-  if(t.dataset.lart){RG.opt.lart=t.dataset.lart;RG.save();rebuild();return true}
-  if(t.dataset.lsex){RG.opt.lsex=t.dataset.lsex;RG.save();rebuild();return true}
-  if(t.dataset.lperf){RG.opt.lperf=t.dataset.lperf;RG.save();rebuild();if(RG.opt.lperf!=='off'&&!RG.GC.cols.length)RG.note.textContent='Für diese Lerngruppe sind im aktuellen Halbjahr noch keine Noten eingetragen – die Lospartner werden zufällig gezogen.';return true}
-  if(t.hasAttribute('data-rg-reveal')){revealed=!revealed;renderLots();return true}
-  if(t.hasAttribute('data-rg-shuffle')){rebuild();return true}
-  if(t.hasAttribute('data-rg-big')){openDesk();return true}
-  if(t.hasAttribute('data-rg-print')){const arrow=RG.opt.lart==='ring'?'→':'↔';
-   classroomDruck(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${RG.esc(RG.dlg.querySelector('h2').textContent)}</title><style>body{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:14mm;color:#24334b}h1{font-size:18px;margin:0 0 12px}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px}.r{display:flex;gap:8px;border-bottom:1px solid #e1e7f0;padding:4px 0;break-inside:avoid}.r span:first-child{flex:1}.r b{flex:1;color:#2f5f9b}</style></head><body><h1>${RG.esc(RG.dlg.querySelector('h2').textContent)} · ${new Date().toLocaleDateString('de-DE')}</h1><div class="g">${(lots?.list||[]).map(x=>`<div class="r"><span>${RG.esc(nmL(x.from.name))}</span><span>${arrow}</span><b>${RG.esc(x.to.map(t=>nmL(t.name)).join(' & '))}</b></div>`).join('')}</div></body></html>`);return true}
-  return false}
- RG.button.onclick=RG.open;/* 13.86: Übersetzungsvergleich öffnet das Fenster mit vorgegebener Gruppenzahl */window.classroomRandomGroupsOpen=o=>{Object.assign(RG.opt,o||{});try{localStorage.setItem(RG.key,JSON.stringify(RG.opt))}catch{}RG.open()};
- RG.dlg.addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;
-  if(lotsClick(t))return;
-  if(t.dataset.sex){RG.opt.sex=t.dataset.sex;RG.opt.mix=RG.opt.sex==='mix';RG.save();RG.build()}
-  else if(t.dataset.perf){RG.opt.perf=t.dataset.perf;RG.save();if(RG.opt.perf!=='off'&&!RG.GC.cols.length)RG.note.textContent='';RG.build();if(RG.opt.perf!=='off'&&!RG.GC.cols.length)RG.note.textContent='Für diese Lerngruppe sind im aktuellen Halbjahr noch keine Noten eingetragen – die Gruppen werden zufällig gebildet.'}
-  else if(t.dataset.mode){RG.opt.mode=t.dataset.mode;RG.save();RG.build()}
-  else if(t.dataset.step){const k=RG.opt.mode==='count'?'count':'size';RG.opt[k]=Math.max(RG.opt.mode==='count'?1:2,Math.min(15,RG.opt[k]+Number(t.dataset.step)));RG.save();RG.build()}
-  else if(t.hasAttribute('data-rg-shuffle'))RG.build();
-  else if(t.hasAttribute('data-rg-close'))RG.dlg.close();
-  else if(t.hasAttribute('data-rg-small')){RG.dlg.classList.remove('rg-big');RG.dlg.querySelector('[data-rg-big]').textContent='Groß zeigen'}
-  else if(t.hasAttribute('data-rg-big')){const big=RG.dlg.classList.toggle('rg-big');t.textContent=big?'Normale Ansicht':'Groß zeigen'}
-  else if(t.hasAttribute('data-rg-print')){classroomDruck(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${RG.esc(RG.dlg.querySelector('h2').textContent)}</title><style>body{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:14mm;color:#24334b}h1{font-size:18px;margin:0 0 12px}.rg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.rg-card{border:1px solid #cfd8e6;border-radius:10px;overflow:hidden;break-inside:avoid}.rg-card h4{margin:0;padding:6px 10px;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rg-card ul{margin:0;padding:6px 10px 8px;list-style:none}</style></head><body><h1>${RG.esc(RG.dlg.querySelector('h2').textContent)} · ${new Date().toLocaleDateString('de-DE')}</h1><div class="rg-grid">${RG.grid.innerHTML.replace(/<span class="rg-v[^"]*">[^<]*<\/span>/g,'')}</div></body></html>`)}
- });
- RG.dlg.addEventListener('change',e=>{if(e.target.matches('[data-col]')){RG.opt.col=e.target.value;for(const x of RG.dlg.querySelectorAll('[data-col]'))x.value=RG.opt.col;RG.save();rebuild();return}const c=e.target.closest('[data-opt]');if(c){RG.opt[c.dataset.opt]=c.checked;RG.save();for(const x of RG.dlg.querySelectorAll('[data-opt="'+c.dataset.opt+'"]'))x.checked=c.checked;if(c.dataset.opt==='last'){RG.render();if(RG.opt.kind==='lots')renderLots()}else rebuild()}});
- RG.dlg.addEventListener('cancel',e=>{if(!desk.hidden){e.preventDefault();closeDesk()}});
+ function openDesk(){if(!lots?.list.length)return;pick=null;full(true);renderDesk();desk.showModal()}
+ desk.addEventListener('close',()=>{pick=null;desk.innerHTML='';full(false)});
+ desk.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-desk-close')){desk.close();return}
+  if(t.dataset.deskI!=null)pick=+t.dataset.deskI;else if(t.hasAttribute('data-desk-ok')){lots.done.add(lots.list[pick].from.name);pick=null}renderDesk()});
 })();
 ;
 
@@ -4146,8 +4091,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
 
 /* ==== sitzplan/plan-actions.js ==== */
 /* Buttonreihe unter dem Sitzplan geordnet, immer in einer Zeile:
-   [Schüler zuweisen] │ [Perspektive] [Schüler finden] [Zufallsauswahl] [Zufallsgruppen] │ [Rollen] │ [Drucken] [Mehr ▾] [Verteilen]
-   Reicht der Platz nicht, wandern Drucken, Rollen, Zufallsgruppen, Zufallsauswahl und Perspektive ins Menü „Mehr“.
+   [Schüler zuweisen] │ [Perspektive] [Schüler finden] [Zufallsauswahl] │ [Rollen] │ [Drucken] [Mehr ▾] [Verteilen]
+   Reicht der Platz nicht, wandern Drucken, Rollen, Zufallsauswahl und Perspektive ins Menü „Mehr“.
    „Start“ heißt „Verteilen“ und steht als Hauptaktion direkt rechts neben „Mehr“ (8.99). „Vorlage speichern“ und „Zurücksetzen“ liegen im Menü „Mehr“.
    Der Unterrichts-Manager baut die Reihe bei jedem Neuzeichnen neu auf – danach wird sie wieder geordnet. */
 (()=>{
@@ -4165,11 +4110,11 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   const byText=t=>items.find(el=>el.matches?.('button')&&label(el)===t);
   const assign=bar.querySelector('[data-assign-student]')||byText('Schüler zuweisen'),random=(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),finder=bar.querySelector('.student-finder'),
    roll=bar.querySelector('.classroom-roll-split'),persp=document.getElementById('classroomRotateButton'),print=byText('Drucken'),
-   save=bar.querySelector('.grid-save-button'),reset=document.getElementById('classroomResetButton'),start=document.getElementById('classroomStartButton'),legacy=document.getElementById('studentSearchInput'),groupsBtn=window.classroomRandomGroupsButton||null;
+   save=bar.querySelector('.grid-save-button'),reset=document.getElementById('classroomResetButton'),start=document.getElementById('classroomStartButton'),legacy=document.getElementById('studentSearchInput');
   if(!start)return;
   /* 11.01: Vorlage speichern, Zurücksetzen, Alle Namen vom Plan nehmen stehen als Symbolknöpfe in der Zeile; nur bei Platzmangel wandern sie (zuerst) ins Menü „Mehr“ */
   const clr=clearButton();
-  /* 11.03: ohne Trennstriche; Drucken rechts neben „Vorlage speichern“ */const expected=[/* 1.947: Übersicht, Zuweisen, Suche, Perspektive */window.classroomSoButton||null,assign,finder,persp,random,groupsBtn,window.classroomHomeworkButton||null,roll,save,print,reset,clr,'more','right',document.getElementById('spLegendActions')].filter(Boolean);
+  /* 11.03: ohne Trennstriche; Drucken rechts neben „Vorlage speichern“ */const expected=[/* 1.947: Übersicht, Zuweisen, Suche, Perspektive */window.classroomSoButton||null,assign,finder,persp,random,window.classroomHomeworkButton||null,roll,save,print,reset,clr,'more','right',document.getElementById('spLegendActions')].filter(Boolean);
   const right0=bar.querySelector(':scope > .plan-actions-right'),more0=bar.querySelector(':scope > .plan-actions-more'),current=[...bar.children].filter(c=>c!==legacy&&!c.matches('.plan-actions-sep'));
   const want=expected.map(x=>x==='more'?more0:x==='right'?right0:x).filter(x=>x!=='sep');
   if(right0&&more0&&right0.lastElementChild===start&&start.textContent==='Platzieren'&&current.length===want.length&&current.every((c,i)=>c===want[i]))return;
@@ -4199,7 +4144,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  // Reihenfolge beim Einklappen: zuletzt „Schüler finden“ (nicht während der Suche) und „Schüler zuweisen“ (nicht während des Zuweisens).
  let forceFinder=false;
  function collapsibles(bar){const finder=bar.querySelector(':scope > .student-finder'),assign=bar.querySelector(':scope > [data-assign-student]');
-  return [document.getElementById('classroomClearNamesButton'),document.getElementById('classroomResetButton'),[...bar.querySelectorAll(':scope > .btn')].find(b=>label(b)==='Drucken'),bar.querySelector(':scope > .grid-save-button'),bar.querySelector(':scope > .classroom-roll-split'),window.classroomRandomGroupsButton,window.classroomHomeworkButton,(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),document.getElementById('classroomRotateButton'),window.classroomSoButton||null,
+  return [document.getElementById('classroomClearNamesButton'),document.getElementById('classroomResetButton'),[...bar.querySelectorAll(':scope > .btn')].find(b=>label(b)==='Drucken'),bar.querySelector(':scope > .grid-save-button'),bar.querySelector(':scope > .classroom-roll-split'),window.classroomHomeworkButton,(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),document.getElementById('classroomRotateButton'),window.classroomSoButton||null,
    finder&&finder.dataset.open!=='true'&&!forceFinder?finder:null,assign&&assign.getAttribute('aria-pressed')!=='true'?assign:null].filter(el=>el&&el.parentElement===bar)}
  function proxy(text,target){const b=document.createElement('button');b.type='button';b.className='plan-actions-proxy'+(/^(classroomResetButton|classroomClearNamesButton)$/.test(target.id)?' pa-danger':'');b.setAttribute('role','menuitem');/* 12.07: nur Symbole – der Name steht als Infotext (Finger halten oder „i“) */const t=String(text).replace(/\s*…$/,'');b.setAttribute('aria-label',t);b.title=t;const ic=target.querySelector?.(':scope>.pa-mi-ic')||target.querySelector?.('svg');if(ic){const c=ic.cloneNode(true);c.removeAttribute('style');c.setAttribute('class','pa-mi-ic');b.append(c)}else if(/^Drucken/.test(t))b.innerHTML='<svg class="pa-mi-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><path d="M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></svg>';else b.innerHTML='<span class="pa-ictxt">'+(/↓/.test(t)?'↓':/↑/.test(t)?'↑':t.slice(0,2))+'</span>';b.disabled=!!target.disabled;b.onclick=()=>target.click();b._target=target;return b}
  function fit(){
@@ -4637,59 +4582,126 @@ async function clearNames(){
 ;
 
 /* ==== sitzplan/gruppen.js ==== */
-/* 1.989: „Gruppen zeigen“ – fasst Sitznachbarn zu 2er-, 3er- oder 4er-Gruppen zusammen (niemand wechselt den Platz):
-   Rahmen um die Tische, leichte Farbfläche, Nummer. Abwesende und Tabu-Paare werden beachtet, niemand bleibt allein.
-   Die Rahmen liegen im festen Raster des Plans (Tisch 75 × 45, Abstand 5) und passen so auch bei Zoom, Drehung und im Druck. */
+/* Gruppen im Sitzplan 3/4 – Sitznachbarn zusammenfassen und Gruppen im Plan zeichnen: Rahmen um die Tische, leichte Farbfläche,
+   Nummer, Buchstaben. Die Rahmen liegen im festen Raster des Plans (Tisch 75 × 45, Abstand 5) und passen so auch bei Zoom,
+   Drehung und im Druck. Im Puzzle stehen die Tische der Personen an ihrem Expertenplatz (nur Anzeige, der Sitzplan bleibt). */
 (()=>{
- const KEY='classroom-gruppen-zeigen-v1',FARBEN=['#2f6fc4','#2c8a55','#8a4fb5','#c2476f','#0f8b98','#a07a10','#5b6bd6','#6b7f2a'];/* kein Rot/Orange: Hausaufgaben und Material */
- let opt={n:0,mix:0};try{Object.assign(opt,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
- const klein=s=>String(s||'').trim().toLowerCase();
+ const RG=window.cmGruppen,klein=s=>String(s||'').trim().toLowerCase();RG.einteilungen=einteilungen;
  /* Nachbarn: in jeder Richtung der nächste anwesende Schüler – leere Plätze, Gänge und Plätze von Abwesenden dazwischen zählen als Lücke (teurer) */
  const NEBEN=[1,3.5,8,13],HINTER=[1.2,1.6,6,10];
  function nachbarn(sitze){const an=new Map(sitze.map((s,i)=>[s.r+'/'+s.c,i])),N=sitze.map(()=>[]);
   sitze.forEach((s,i)=>{for(const [dr,dc,W] of [[0,1,NEBEN],[1,0,HINTER]])for(let k=1;k<=W.length;k++){const j=an.get((s.r+dr*k)+'/'+(s.c+dc*k));if(j===undefined)continue;const luecke=[];for(let l=1;l<k;l++)luecke.push((s.r+dr*l)+'/'+(s.c+dc*l));N[i].push([j,W[k-1],luecke]);N[j].push([i,W[k-1],luecke]);break}});return N}
  const paare=G=>G.flatMap(g=>g.flatMap((a,i)=>g.slice(i+1).map(b=>Math.min(a,b)+'-'+Math.max(a,b))));
  /* Viele Einteilungen würfeln, bewerten (richtige Größe, dicht beieinander, Rahmen kreuzen sich nicht) und eine Auswahl guter,
-    deutlich verschiedener zurückgeben: [0] ist die beste, „Neu mischen“ geht zur nächsten. */
- function einteilungen(sitze,N,n){let z=1;const rnd=()=>(z=z*16807%2147483647)/2147483647,alle=new Map();
-  const tabu=new Set(tabuPaare.flatMap(t=>[klein(t.s1)+'|'+klein(t.s2),klein(t.s2)+'|'+klein(t.s1)])),verboten=(g,x)=>g.some(y=>tabu.has(klein(sitze[x].name)+'|'+klein(sitze[y].name)));
+    deutlich verschiedener zurückgeben: [0] ist die beste, noch ein Klick auf dieselbe Größe geht zur nächsten.
+    ziel: Gruppengröße (Reste kommen zu Nachbargruppen) oder Liste genauer Größen. */
+ function einteilungen(sitze,ziel,tabus){let z=1;const rnd=()=>(z=z*16807%2147483647)/2147483647,alle=new Map(),N=nachbarn(sitze),liste=Array.isArray(ziel);
+  const tabu=new Set(tabus.flatMap(([a,b])=>[a+'|'+b,b+'|'+a])),verboten=(g,x)=>g.some(y=>tabu.has(klein(sitze[x].name)+'|'+klein(sitze[y].name)));
   const weit=(a,b)=>Math.abs(sitze[a].r-sitze[b].r)+Math.abs(sitze[a].c-sitze[b].c);
-  for(let k=0;k<900;k++){const offen=new Set(sitze.keys()),G=[],streu=k%3;
+  for(let k=0;k<900;k++){const offen=new Set(sitze.keys()),G=[],streu=k%3,groessen=liste?ziel.map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]):[];
    while(offen.size){let start=-1,min=99;for(const i of offen){const m=N[i].filter(x=>offen.has(x[0])).length+rnd()*(1+streu*2);if(m<min){min=m;start=i}}
-    const g=[start];offen.delete(start);
-    while(g.length<n){let x=-1,w=99;for(const m of g)for(const [j,v] of N[m])if(offen.has(j)&&!verboten(g,j)){const q=v+rnd()*(.4+streu*2.5);if(q<w){w=q;x=j}}if(x<0)break;g.push(x);offen.delete(x)}
+    const g=[start],n=liste?groessen[G.length]||2:ziel;offen.delete(start);
+    while(g.length<n){let x=-1,w=99;for(const m of g)for(const [j,v] of N[m])if(offen.has(j)&&!verboten(g,j)){const q=v+rnd()*(.4+streu*2.5);if(q<w){w=q;x=j}}if(x<0&&liste)for(const j of offen)if(!verboten(g,j)&&weit(g[0],j)<w){w=weit(g[0],j);x=j}if(x<0)break;g.push(x);offen.delete(x)}
     G.push(g)}
    /* Übriggebliebene einzeln zu direkten Nachbarn, sonst zur nächstgelegenen Gruppe */
-   for(let i=G.length-1;i>=0;i--){const g=G[i];if(g.length>1)continue;const x=g[0];let ziel=null,min=1e9;for(const h of G){if(h===g||verboten(h,x))continue;const nah=N[x].filter(y=>h.includes(y[0])).map(y=>y[1]),w=(nah.length?Math.min(...nah):50+weit(x,h[0]))+h.length*3;if(w<min){min=w;ziel=h}}if(ziel){ziel.push(x);G.splice(i,1)}}
+   if(!liste)for(let i=G.length-1;i>=0;i--){const g=G[i];if(g.length>1)continue;const x=g[0];let ziel=null,min=1e9;for(const h of G){if(h===g||verboten(h,x))continue;const nah=N[x].filter(y=>h.includes(y[0])).map(y=>y[1]),w=(nah.length?Math.min(...nah):50+weit(x,h[0]))+h.length*3;if(w<min){min=w;ziel=h}}if(ziel){ziel.push(x);G.splice(i,1)}}
    /* Bewertung: Größe, kürzeste Verbindung in der Gruppe, Überschneidung der Lücken */
-   let groesse=0,kosten=0;const belegt=new Map();G.forEach((g,gi)=>{const d=g.length-n;groesse+=g.length<2?900:d>0?d*d*40:d*d*9;const da=[g[0]],rest=new Set(g.slice(1));while(rest.size){let b=null;for(const a of da)for(const [j,v] of N[a])if(rest.has(j)&&(!b||v<b[1]))b=[j,v];if(!b){const [j]=rest;b=[j,60]}kosten+=b[1];da.push(b[0]);rest.delete(b[0])}
+   let groesse=liste?Math.abs(G.length-ziel.length)*500:0,kosten=0;const belegt=new Map();G.forEach((g,gi)=>{const d=liste?0:g.length-ziel;groesse+=g.length<2?900:d>0?d*d*40:d*d*9;const da=[g[0]],rest=new Set(g.slice(1));while(rest.size){let b=null;for(const a of da)for(const [j,v] of N[a])if(rest.has(j)&&(!b||v<b[1]))b=[j,v];if(!b){const [j]=rest;b=[j,60]}kosten+=b[1];da.push(b[0]);rest.delete(b[0])}
     for(const a of g)for(const [j,,l] of N[a])if(a<j&&g.includes(j))for(const f of l){if(belegt.has(f)&&belegt.get(f)!==gi)kosten+=40;belegt.set(f,gi)}});
    const P=paare(G).sort().join();if(!alle.has(P))alle.set(P,{G,wert:groesse+kosten})}
   const L=[...alle.values()].sort((a,b)=>a.wert-b.wert),gut=L.filter(x=>x.wert<=L[0].wert+8+sitze.length).slice(0,150).map(x=>({...x,P:new Set(paare(x.G))})),R=gut.splice(0,1);
   while(gut.length&&R.length<12){const gleich=x=>R.reduce((s,y,i)=>s+[...x.P].filter(p=>y.P.has(p)).length*(i===R.length-1?3:1),0);let b=0,m=1e9;gut.forEach((x,i)=>{const w=gleich(x)*4+x.wert;if(w<m){m=w;b=i}});R.push(gut.splice(b,1)[0])}
   return R.map(x=>x.G.sort((a,b)=>Math.min(...a)-Math.min(...b)))}
- let stand='',auswahl=[],sitze=[],N=[];
- function zeichne(){const board=document.querySelector('#roomGrid .classroom-zoom-board');if(!board)return;
-  board.querySelector('.gz-plan')?.remove();for(const c of board.querySelectorAll('.gz')){c.classList.remove('gz');c.style.removeProperty('--gz')}
-  /* nicht beim Bearbeiten und nicht am iPhone (dort ohne Kopfzeile und mit anderem Raster) */const aus=!!document.getElementById('classroomEditRoom')?.checked||board.querySelector('.grid-corner')?.style.display==='none';leiste(aus);if(!opt.n||aus)return;
-  const neu=ermittleZufaelligeSitzplaetze(),jetzt=JSON.stringify([opt.n,neu,tabuPaare]);if(!neu.length)return;if(jetzt!==stand){stand=jetzt;sitze=neu;N=nachbarn(sitze);auswahl=einteilungen(sitze,N,opt.n)}wahl.querySelector('.gz-neu').disabled=auswahl.length<2;const gruppen=auswahl[opt.mix%auswahl.length];
-  const zelle=new Map([...board.querySelectorAll('.cell')].map(c=>[c.dataset.row+'/'+c.dataset.col,c])),ort=i=>{const c=zelle.get(sitze[i].r+'/'+sitze[i].c);return [40+(parseInt(c.style.gridColumn,10)-2)*80,50+(parseInt(c.style.gridRow,10)-2)*50,c]};
-  const farbe=[];let rahmen='',nummern='';
-  gruppen.forEach((g,i)=>{/* benachbarte Gruppen nie in derselben Farbe */
-   const nah=new Set(gruppen.slice(0,i).flatMap((h,j)=>h.some(a=>g.some(b=>Math.abs(sitze[a].r-sitze[b].r)<3&&Math.abs(sitze[a].c-sitze[b].c)<3))?[farbe[j]]:[]));
-   const f=farbe[i]=FARBEN.map((_,q)=>[q,(nah.has(q)?99:0)+farbe.filter(x=>x===q).length]).sort((a,b)=>a[1]-b[1])[0][0],F=FARBEN[f],P=new Map(g.map(x=>[x,ort(x)])),in_=x=>N[x].map(y=>y[0]).filter(y=>P.has(y));
+ let versetzt=[];
+ /* neuGesetzt: der Plan hat die Tische gerade selbst angeordnet */
+ function zeichne(neuGesetzt){const board=document.querySelector('#roomGrid .classroom-zoom-board');RG.spalte?.();if(!board)return;
+  if(!neuGesetzt)for(const [c,r,s] of versetzt){c.style.gridRow=r;c.style.gridColumn=s}versetzt=[];
+  board.querySelector('.gz-plan')?.remove();for(const c of board.querySelectorAll('.gz')){c.classList.remove('gz','gz-aus');c.style.removeProperty('--gz')}board.classList.remove('gz-exp');
+  /* nicht beim Bearbeiten und nicht am iPhone (dort ohne Kopfzeile und mit anderem Raster) */if(!RG.opt.an||RG.opt.art==='los'||document.getElementById('classroomEditRoom')?.checked||board.querySelector('.grid-corner')?.style.display==='none')return;
+  const E=RG.ergebnis(),sitze=E.sitze,N=nachbarn(sitze);if(!sitze.length)return;board.classList.toggle('gz-exp',E.exp);
+  const zelle=new Map([...board.querySelectorAll('.cell')].map(c=>[c.dataset.row+'/'+c.dataset.col,c])),heim=i=>zelle.get(sitze[i].r+'/'+sitze[i].c),lage=sitze.map((_,i)=>[heim(i).style.gridRow,heim(i).style.gridColumn]),ort=i=>[40+(parseInt(lage[i][1],10)-2)*80,50+(parseInt(lage[i][0],10)-2)*50];
+  let rahmen='',nummern='',marken='';
+  E.gruppen.forEach((G,i)=>{const F=RG.FARBEN[G.f],da=G.wer.filter(p=>p.i>=0),o=da.map(p=>p.platz),P=new Map(o.map(x=>[x,ort(x)])),in_=x=>E.verbunden?N[x].map(y=>y[0]).filter(y=>P.has(y)):[],aus=RG.fokus!=null&&RG.fokus!==i;
+   for(const p of da){const c=heim(p.i),[x,y]=P.get(p.platz);c.classList.add('gz');c.classList.toggle('gz-aus',aus);c.style.setProperty('--gz',F+'26');
+    if(p.platz!==p.i){versetzt.push([c,...lage[p.i]]);[c.style.gridRow,c.style.gridColumn]=lage[p.platz]}
+    if(E.exp)marken+=`<g class="gz-m"><circle cx="${x+65}" cy="${y+9.5}" r="7"/><text x="${x+65}" y="${y+13}">${p.stamm}</text></g>`;
+    else if(RG.opt.abc||RG.opt.art==='puzzle')marken+=`<g class="gz-m" style="--f:${RG.FARBEN[p.abc%8]}"><rect x="${x+57}" y="${y+3}" width="14.5" height="14.5" rx="4"/><text x="${x+64.3}" y="${y+14}">${RG.ABC[p.abc]}</text></g>`}
    let form='';const feld=(a,b,rx)=>{const [x,y]=P.get(a),[u,v]=P.get(b),l=Math.min(x,u),o=Math.min(y,v);form+=`<rect x="${l+.5}" y="${o+.5}" width="${Math.abs(x-u)+74}" height="${Math.abs(y-v)+44}" rx="${rx}"/>`};
-   for(const a of g){const c=P.get(a)[2];c.classList.add('gz');c.style.setProperty('--gz',F+'26');feld(a,a,8);
+   for(const a of o){feld(a,a,8);
     for(const b of in_(a))if(b>a){feld(a,b,8);/* Viererblock: Mitte füllen */for(const d of in_(b))if(d>b&&sitze[d].r!==sitze[a].r&&sitze[d].c!==sitze[a].c&&in_(a).some(e=>e!==b&&in_(e).includes(d)))feld(a,d,8)}}
-   rahmen+=`<mask id="gz${i}"><path d="M-9-9h900v700h-900z" fill="#fff"/><g>${form}</g></mask><g mask="url(#gz${i})" fill="none" stroke="${F}" stroke-width="5">${form}</g>`;
+   rahmen+=`<mask id="gz${i}"><path d="M-9-9h900v700h-900z" fill="#fff"/><g>${form}</g></mask><g${aus?' opacity=".25"':''}><g mask="url(#gz${i})" fill="none" stroke="${F}" stroke-width="5">${form}</g></g>`;
    /* Nummer oben links, bei getrennt sitzenden Teilen an jedem Teil */
-   const rest=new Set(g);while(rest.size){const teil=[[...rest][0]];for(const x of teil){rest.delete(x);for(const y of in_(x))if(rest.has(y)&&!teil.includes(y))teil.push(y)}const [x,y]=teil.map(t=>P.get(t)).sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0];nummern+=`<circle cx="${x+1}" cy="${y+1}" r="9.5" fill="${F}"/><text x="${x+1}" y="${y+5}">${i+1}</text>`}});
-  board.insertAdjacentHTML('beforeend',`<svg class="gz-plan" aria-hidden="true">${rahmen}${nummern}</svg>`)}
- const wahl=document.createElement('div');wahl.className='gz-wahl';wahl.setAttribute('role','group');wahl.setAttribute('aria-label','Gruppen zeigen');
- wahl.innerHTML='<span>Gruppen</span><span class="rg-seg">'+[0,2,3,4].map(n=>`<button type="button" data-gz="${n}" title="${n?n+'er-Gruppen aus Sitznachbarn zeigen – niemand wechselt den Platz':'Keine Gruppen zeigen'}">${n?n+'er':'Aus'}</button>`).join('')+'</span><button type="button" class="gz-neu" title="Gruppen neu mischen" aria-label="Gruppen neu mischen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></button>';
- wahl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gz){opt.n=+b.dataset.gz;opt.mix=0}else opt.mix++;try{localStorage.setItem(KEY,JSON.stringify(opt))}catch{}zeichne()};
- function leiste(aus){const ort=document.querySelector('.room-head-actions');if(ort&&wahl.parentElement!==ort)ort.prepend(wahl);wahl.hidden=aus;wahl.querySelector('.gz-neu').hidden=!opt.n;for(const b of wahl.querySelectorAll('[data-gz]'))b.setAttribute('aria-pressed',String(+b.dataset.gz===opt.n))}
- window.classroomGruppenZeigen=zeichne;zeichne();
+   const rest=new Set(o);while(rest.size){const teil=[[...rest][0]];for(const x of teil){rest.delete(x);for(const y of in_(x))if(rest.has(y)&&!teil.includes(y))teil.push(y)}const [x,y]=teil.map(t=>P.get(t)).sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0];const b=Math.max(19,G.marke.length*11+8);nummern+=`<rect x="${x-8.5}" y="${y-8.5}" width="${b}" height="19" rx="9.5" fill="${F}"/><text x="${x-8.5+b/2}" y="${y+5}">${G.marke}</text>`}});
+  board.insertAdjacentHTML('beforeend',`<svg class="gz-plan" aria-hidden="true">${rahmen}${nummern}${marken}</svg>`)}
+ window.classroomGruppenZeigen=zeichne;
+})();
+;
+
+/* ==== sitzplan/gruppen-spalte.js ==== */
+/* Gruppen im Sitzplan 4/4 – Spalte neben dem Plan (Symbol vier Karten im Schalter über dem Plan): Einstellungen und Liste,
+   Vollbild für die Klasse, Drucken. Vollbild und Druck zeigen nie Noten. */
+(()=>{
+ const RG=window.cmGruppen,O=RG.opt,panel=document.querySelector('.container>.panel');if(!panel)return;
+ const box=document.createElement('section');box.id='gruppenSpalte';box.setAttribute('aria-label','Gruppen');panel.append(box);
+ const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+ const I={voll:S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),druck:S('<path d="M7 9V4h10v5M7 17H5a1.500 1.500 0 0 1-1.500-1.500V11a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v4.500A1.500 1.500 0 0 1 19 17h-2M7 14h10v6H7z"/>'),
+  neu:S('<path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/>'),auge:S('<path d="M2.700 12C3.700 9.500 7 5.500 12 5.500s8.300 4 9.300 6.500c-1 2.500-4.300 6.500-9.300 6.500S3.700 14.500 2.700 12z"/><circle cx="12" cy="12" r="3"/>'),
+  zu:S('<path d="M4 4l16 16M9.900 5.700A9.500 9.500 0 0 1 12 5.500c5 0 8.300 4 9.300 6.500a12 12 0 0 1-2.700 3.700M6.300 7.500A12.500 12.500 0 0 0 2.700 12c1 2.500 4.300 6.500 9.300 6.500 1.700 0 3.200-.450 4.500-1.150M9.900 9.900a3 3 0 0 0 4.200 4.200"/>'),x:S('<path d="M6 6l12 12M18 6L6 18"/>')};
+ const knopf=(tun,name,icon)=>`<button type="button" class="gs-k" data-tun="${tun}" title="${name}" aria-label="${name}">${icon}</button>`;
+ const seg=(k,L)=>`<div class="rg-seg" role="group">${L.map(([v,t,h])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(O[k])===String(v)}"${h?` title="${h}"`:''}>${t}</button>`).join('')}</div>`;
+ const zeile=(t,h,r='')=>`<div class="gs-z"><span>${t}${r}</span>${h}</div>`,haken=(...L)=>`<div class="gs-o">${L.map(([k,t])=>`<label><input type="checkbox" data-h="${k}"${O[k]?' checked':''}> ${t}</label>`).join('')}</div>`;
+ const spalten=()=>RG.GC.cols.length?`<select data-k="col" aria-label="Notenspalte">${RG.GC.cols.map((c,i,A)=>(c.grpLabel!==A[i-1]?.grpLabel?(i?'</optgroup>':'')+`<optgroup label="${RG.esc(c.grpLabel||'')}">`:'')+`<option value="${RG.esc(c.id)}"${c.id===O.col?' selected':''}>${RG.esc(c.short||c.label)}</option>`).join('')}</optgroup></select>`:'<p class="gs-n">Für diese Lerngruppe sind im aktuellen Halbjahr noch keine Noten eingetragen – es wird gelost.</p>';
+ const MW=[['off','egal'],['mix','gemischt'],['sep','getrennt']],GL=[['off','egal'],['mix','gemischt'],['same','gleich']];
+ const N='Noch einmal klicken: neu mischen',zahl=v=>(Math.round(v*10)/10).toLocaleString('de-DE');
+ const schnitt=g=>{const v=g.wer.map(p=>RG.GC.pts?RG.npOf(p.n):RG.gradeOf(p.n)).filter(x=>x!=null);return v.length?'Ø '+zahl(v.reduce((a,b)=>a+b,0)/v.length):''};
+ const hinweis=L=>{const t=L.filter(Boolean);return t.length?`<p class="gs-n">${t.join('<br>')}</p>`:''},ohneMW=on=>on&&RG.people().some(p=>!['m','w'].includes(p.gender))?'Bei einigen fehlt das Geschlecht (Klasse bearbeiten).':'';
+ const groesse=()=>{const k=O.mode==='count';return zeile('Größe',`<div class="rg-seg" role="group">${[2,3,4].map(n=>`<button type="button" data-k="size" data-v="${n}" aria-pressed="${!k&&O.size===n}" title="${N}">${n}er</button>`).join('')}<button type="button" data-k="mode" data-v="count" aria-pressed="${k}" title="Anzahl der Gruppen festlegen">Anzahl</button></div>`,k?`<span class="gs-s"><button type="button" data-tun="weniger" aria-label="Eine Gruppe weniger">−</button><b>${O.count} Gruppen</b><button type="button" data-tun="mehr" aria-label="Eine Gruppe mehr">+</button></span>`:'')};
+ let offen=false,html='';
+ function inhalt(){
+  const E=RG.ergebnis(),los=O.art==='los';if(los&&RG.lose?.klasse!==aktuelleKlasse){RG.losen();offen=false}
+  if((O.art==='gruppen'&&O.nach==='leistung'||los&&O.lperf!=='off')&&!RG.GC.cols.length)RG.gradeCols();
+  const n=los?RG.lose.n:RG.people().filter(p=>!(O.absent&&p.absent)).length,ab=['absent','Ohne Abwesende'],tab=['tabu',los?'Tabu beachten':'Tabu trennen'],nn=['last','Nachnamen'];
+  const kopf=`<div class="gs-h"><h3>Gruppen</h3><small>${n} ${O.absent?'anwesend':'in der Klasse'}</small>${knopf('voll','Vollbild für die Klasse',I.voll)}</div>`+seg('art',[['gruppen','Gruppen'],['puzzle','Puzzle'],['los','Lospartner']]);
+  let wahl,liste;
+  if(los){wahl=zeile('Art',seg('lart',[['ring','reihum','Jede:r zieht eine:n andere:n – wie beim Wichteln'],['pair','gegenseitig','Feste Paare, bei ungerader Zahl ein Dreierteam']]))+zeile('Geschlecht',seg('lsex',GL))+zeile('Leistung',seg('lperf',GL)+(O.lperf!=='off'?spalten():''))+haken(tab,['nb','Kein Sitznachbar'],ab,nn);
+   const b=RG.lose.bad,pf=O.lart==='ring'?'→':'↔';liste=hinweis([b.tabu&&`${b.tabu} Tabu-Paar${b.tabu===1?'':'e'} ließ${b.tabu===1?'':'en'} sich nicht vermeiden.`,b.nb&&`${b.nb}-mal ist es der Sitznachbar.`,ohneMW(O.lsex!=='off')])
+    +(offen?RG.lose.list.map(x=>`<div class="gs-r"><span>${RG.esc(RG.kurz(x.from.name))}</span><i>${pf}</i><span>${RG.esc(x.to.map(t=>RG.kurz(t.name)).join(' & '))}</span></div>`).join(''):`<div class="gs-v">${n} Lose gezogen<br>Die Partner sind verdeckt, auch beim Spiegeln aufs Smartboard.</div>`)+`<button type="button" class="gs-a" data-tun="auf">${offen?'Liste verdecken':'Liste aufdecken'}</button>`}
+  else{const pz=O.art==='puzzle',le=O.nach==='leistung';
+   wahl=pz?zeile('Stammgruppen',seg('size',[[3,'3er',N],[4,'4er',N]]))+zeile('Im Plan zeigen',seg('exp',[['false','Stammgruppen'],['true','Expertengruppen']]))+haken(tab,ab,nn)
+    :groesse()+zeile('Einteilen nach',seg('nach',[['nachbar','Sitznachbarn','Niemand wechselt den Platz'],['zufall','Zufall',N],['leistung','Leistung',N]]))+(le?zeile('Leistung',seg('perf',[['mix','gemischt'],['same','gleich']])+spalten()):'')+(O.nach!=='nachbar'?zeile('Geschlecht',seg('sex',MW)):'')+haken(['abc','Buchstaben'],tab,ab,nn,...(le&&RG.GC.cols.length?[['avg','Ø zeigen']]:[]));
+   liste=hinweis([E.tabu&&`${E.tabu} Tabu-Paar${E.tabu===1?'':'e'} ließ${E.tabu===1?'':'en'} sich nicht trennen.`,E.ohne&&`${E.ohne} ohne Sitzplatz – nicht eingeteilt.`,!pz&&O.nach!=='nachbar'&&ohneMW(O.sex!=='off')])
+    +E.gruppen.map((g,i)=>`<button type="button" class="gs-r" data-g="${i}" aria-pressed="${RG.fokus===i}" title="Im Plan hervorheben"><b style="background:${RG.FARBEN[g.f]}">${g.marke}</b><span>${RG.esc(g.wer.map(p=>RG.kurz(p.n)).join(', '))}</span>${le&&!pz&&O.avg?`<em>${schnitt(g)}</em>`:''}</button>`).join('')}
+  return `<div class="gs-w">${kopf}${wahl}</div><div class="gs-l">${liste}</div><div class="gs-f">${knopf('druck','Drucken',I.druck)}${los?knopf('neu','Neu losen',I.neu):O.an?knopf('sicht','Im Plan ausblenden',I.zu):knopf('sicht','Im Plan zeigen',I.auge)}</div>`}
+ /* neu schreiben nur bei Änderung; der bediente Knopf behält den Fokus */
+ function spalte(){if(!box.parentElement.parentElement.classList.contains('gs-on'))return;const neu=inhalt();if(neu===html)return;html=neu;
+  const a=box.contains(document.activeElement)?document.activeElement.dataset:null,wo=a&&Object.keys(a).map(k=>`[data-${k}="${a[k]}"]`).join(''),top=box.scrollTop;box.innerHTML=neu;box.scrollTop=top;if(wo)box.querySelector(wo)?.focus()}
+ RG.spalte=spalte;
+ RG.klasse=()=>{let t='';try{t=classroomCurrentGroup()?.name||''}catch{}return t?' · '+t:''};
+ const titel=()=>(O.art==='los'?'Lospartner':RG.ergebnis().exp?'Expertengruppen':O.art==='puzzle'?'Stammgruppen':'Gruppen')+RG.klasse();
+ const karten=()=>RG.ergebnis().gruppen.map(g=>`<div class="rg-card"><h4 style="background:${RG.FARBEN[g.f]}">${g.f!==undefined&&/\D/.test(g.marke)?'Experten ':'Gruppe '}${g.marke}</h4><ul>${g.wer.map(p=>`<li>${RG.esc(RG.kurz(p.n))}${/\D/.test(g.marke)?`<span class="rg-m">${p.stamm}</span>`:O.abc||O.art==='puzzle'?`<span class="rg-m" style="color:${RG.FARBEN[p.abc%8]}">${RG.ABC[p.abc]}</span>`:''}</li>`).join('')}</ul></div>`).join('');
+ /* Vollbild: nur das Ergebnis; Spaltenzahl mit möglichst wenig Lücken */
+ const voll=document.createElement('dialog');voll.className='rg-voll';document.body.append(voll);
+ function zeigeVoll(){if(O.art==='los'){RG.ziehen();return}const n=RG.ergebnis().gruppen.length,max=Math.max(1,Math.floor(screen.width/250));const zeilen=Math.max(2,Math.ceil(n/max));let c=0;for(let k=1;k<=Math.min(n,max);k++)if(k*zeilen>=n&&(!c||Math.ceil(n/k)*k<=Math.ceil(n/c)*c))c=k;
+  voll.setAttribute('aria-label',titel());voll.innerHTML=`<div class="rg-head"><h2>${RG.esc(titel())}</h2><button type="button" class="rg-x" aria-label="Schließen">${I.x}</button></div><div class="rg-grid" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${karten()}</div>`;RG.vollbild(true);voll.showModal()}
+ voll.addEventListener('click',e=>{if(e.target.closest('.rg-x'))voll.close()});voll.addEventListener('close',()=>RG.vollbild(false));
+ function drucke(){const los=O.art==='los',pf=O.lart==='ring'?'→':'↔',T=RG.esc(titel());
+  classroomDruck(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${T}</title><style>body{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:14mm;color:#24334b}h1{font-size:18px;margin:0 0 12px}.g{display:grid;grid-template-columns:repeat(${los?2:3},1fr);gap:${los?'6px 18px':'10px'}}.r{display:flex;gap:8px;border-bottom:1px solid #e1e7f0;padding:4px 0;break-inside:avoid}.r span:first-child{flex:1}.r b{flex:1;color:#2f5f9b}.rg-card{border:1px solid #cfd8e6;border-radius:10px;overflow:hidden;break-inside:avoid}.rg-card h4{margin:0;padding:6px 10px;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rg-card ul{margin:0;padding:6px 10px 8px;list-style:none}.rg-card li{display:flex;justify-content:space-between}.rg-m{font-weight:700}</style></head><body><h1>${T} · ${new Date().toLocaleDateString('de-DE')}</h1><div class="g">${los?RG.lose.list.map(x=>`<div class="r"><span>${RG.esc(RG.kurz(x.from.name))}</span><span>${pf}</span><b>${RG.esc(x.to.map(t=>RG.kurz(t.name)).join(' & '))}</b></div>`).join(''):karten()}</div></body></html>`)}
+ const fertig=()=>{RG.save();window.classroomGruppenZeigen()};
+ const neuLosen=()=>{offen=false;RG.losen()};
+ function setze(k,v){const gleich=String(O[k])===String(v)&&!(k==='size'&&O.mode==='count'&&O.art==='gruppen');O[k]=k==='size'?+v:k==='exp'?v==='true':v;
+  if(k==='size'&&O.art==='gruppen')O.mode='size';if(k==='art'&&O.art==='puzzle')O.size=Math.max(3,O.size);RG.fokus=null;O.an=true;
+  if(/^l(art|sex|perf)$/.test(k)||k==='col'&&O.art==='los')neuLosen();else if(k!=='art'&&k!=='exp'){if(O.nach==='nachbar'||O.art==='puzzle')O.mix=gleich?O.mix+1:0;else RG.mischen()}}
+ box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.k)setze(d.k,d.v);else if(d.g){RG.fokus=RG.fokus===+d.g?null:+d.g;O.an=true}
+  else if(d.tun==='voll')return zeigeVoll();else if(d.tun==='druck')return drucke();
+  else if(d.tun==='neu')neuLosen();else if(d.tun==='auf')offen=!offen;else if(d.tun==='sicht')O.an=!O.an;
+  else{O.count=Math.max(2,Math.min(15,O.count+(d.tun==='mehr'?1:-1)));setze('mode','count')}
+  fertig()});
+ box.addEventListener('change',e=>{const {k,h}=e.target.dataset;if(k)setze(k,e.target.value);else if(h){O[h]=e.target.checked;RG.fokus=null;if(O.art==='los'){if(h!=='last')neuLosen()}else if(h==='tabu'&&O.nach!=='nachbar')RG.mischen()}fertig()});
+ /* Übersetzungsvergleich: Gruppen mit vorgegebener Anzahl bilden; am iPhone gibt es keine Spalte, dort direkt das Vollbild */
+ window.classroomRandomGroupsOpen=count=>{Object.assign(O,{art:'gruppen',nach:'zufall',mode:'count',count,an:true});RG.mischen();fertig();if(document.documentElement.classList.contains('ph-lite'))zeigeVoll();else window.classroomSpalte('gruppen')};
+ window.classroomGruppenAuf=()=>{O.an=true;fertig()};
+ window.classroomGruppenZeigen();
 })();
 ;
 
@@ -4821,7 +4833,7 @@ async function clearNames(){
   find:S('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>'),
   random:S('<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
   print:'<svg class="spi spi-pr" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8V4.5h9V8"/><path d="M6.5 16.5H6A2.5 2.5 0 0 1 3.5 14v-3.5A2.5 2.5 0 0 1 6 8h12a2.5 2.5 0 0 1 2.5 2.5V14a2.5 2.5 0 0 1-2.5 2.5h-.5"/><path d="M7.5 13h9v6.5h-9z"/></svg>',
-  /* 10.67: vier Gruppenkarten (2 × 2) wie in der Gruppenansicht */groups:S('<rect x="2" y="2" width="9" height="9" rx="1.4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M2 3.4a1.4 1.4 0 0 1 1.4 -1.4h6.2a1.4 1.4 0 0 1 1.4 1.4v2.0h-9z" stroke="currentColor" stroke-width="1.5" fill="#3b82c4"/><path d="M3.6 8.4h5.8" stroke="#7d8ea6" stroke-width="1.3"/><rect x="13" y="2" width="9" height="9" rx="1.4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M13 3.4a1.4 1.4 0 0 1 1.4 -1.4h6.2a1.4 1.4 0 0 1 1.4 1.4v2.0h-9z" stroke="currentColor" stroke-width="1.5" fill="#e08a1e"/><path d="M14.6 8.4h5.8" stroke="#7d8ea6" stroke-width="1.3"/><rect x="2" y="13" width="9" height="9" rx="1.4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M2 14.4a1.4 1.4 0 0 1 1.4 -1.4h6.2a1.4 1.4 0 0 1 1.4 1.4v2.0h-9z" stroke="currentColor" stroke-width="1.5" fill="#3f9b6b"/><path d="M3.6 19.4h5.8" stroke="#7d8ea6" stroke-width="1.3"/><rect x="13" y="13" width="9" height="9" rx="1.4" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M13 14.4a1.4 1.4 0 0 1 1.4 -1.4h6.2a1.4 1.4 0 0 1 1.4 1.4v2.0h-9z" stroke="currentColor" stroke-width="1.5" fill="#9b59b6"/><path d="M14.6 19.4h5.8" stroke="#7d8ea6" stroke-width="1.3"/>')};
+ };
  const phone=()=>{const r=document.documentElement;try{if(parent!==window&&parent.document.documentElement.classList.contains('is-phone'))return true}catch{}return r.classList.contains('ph-lite')||r.classList.contains('is-phone')};
  function icon(el,key,label){if(!el)return;const want=label||[...el.childNodes].filter(n=>!(n.nodeType===1&&n.matches('svg'))).map(n=>n.textContent).join('').trim();if(!want)return;const has=el.querySelector(':scope>svg.spi'),lbl=el.querySelector(':scope>.spi-lbl');if(has&&lbl&&lbl.textContent===want)return;
   el.innerHTML=IC[key]+'<span class="spi-lbl">'+want.replace(/[<>&]/g,'')+'</span>';el.classList.add('spi-btn');if(!el.getAttribute('aria-label'))el.setAttribute('aria-label',want);if(!el.title)el.title=want}
@@ -4829,7 +4841,7 @@ async function clearNames(){
  function apply(){if(busy)return;busy=true;try{const on=!phone();document.documentElement.classList.toggle('spi-on',on);if(!on)return;
    icon(document.querySelector('[data-zoom-fit]'),'fit');icon(document.querySelector('[data-zoom-reset]'),'reset');
    icon(document.querySelector('[data-assign-student]'),'assign');icon(document.getElementById('classroomRotateButton'),'rotate');
-   icon(document.getElementById('studentSearchToggle'),'find');icon(document.getElementById('randomStudentButton'),'random');icon(document.getElementById('randomGroupsButton'),'groups');
+   icon(document.getElementById('studentSearchToggle'),'find');icon(document.getElementById('randomStudentButton'),'random');
    {const lab=e=>[...e.childNodes].filter(n=>!(n.nodeType===1&&n.matches('svg'))).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim();const pr=[...document.querySelectorAll('.classroom-plan-actions > .btn')].find(b=>lab(b)==='Drucken');icon(pr,'print')}
    const sw=document.querySelector('.plan-assess-switch');if(sw){sw.classList.add('spi-btn');if(!sw.title)sw.title='Bewertungen im Sitzplan ein- oder ausblenden'}
   }catch(e){console.warn(e)}finally{busy=false}}
@@ -6364,7 +6376,7 @@ async function clearNames(){
  const off=el=>el.classList.contains('plan-actions-collapsed')||el.classList.contains('zoom-collapsed')||!!el.closest('.plan-actions-collapsed,.zoom-collapsed');
  const row=(icon,cls,text,isOff)=>'<div class="r'+(isOff?' off':'')+'"><span class="ic '+(cls||'')+'">'+icon+'</span><span>'+text+'</span></div>';
  function topRows(bar){const out=[],pl=[];for(const c of bar.children){if(!shown(c)||c.matches('.vp-zoom-bg,.zoom-more,.sp-lg-btn,input,output'))continue;
-   if(c.matches('.plan-col-pair')){const T=['Einstellungen ein-/ausblenden','Noten der Klasse ein-/ausblenden','Spalte links/rechts tauschen'];[...c.querySelectorAll('button')].forEach((b,i)=>out.push(row(svg(b),'rd',esc(T[i]||b.getAttribute('aria-label')||''))));out.push('<hr class="lgsep">');continue}
+   if(c.matches('.plan-col-pair')){const T=['Einstellungen ein-/ausblenden','Noten der Klasse ein-/ausblenden','Gruppen bilden und im Plan zeigen','Spalte links/rechts tauschen'];[...c.querySelectorAll('button')].forEach((b,i)=>out.push(row(svg(b),'rd',esc(T[i]||b.getAttribute('aria-label')||''))));out.push('<hr class="lgsep">');continue}
    if(c.matches('[data-zoom-minus]')){out.push(row('−&thinsp;+','rd','Zoom: kleiner / größer'));continue}if(c.matches('[data-zoom-plus]'))continue;
    if(c.matches('[data-zoom-fit]')){out.push(row(svg(c),'rd','Einpassen',off(c)));continue}
    if(c.matches('[data-zoom-reset]')){out.push(row(svg(c),'rd','Originalgröße 100 %',off(c)));continue}
