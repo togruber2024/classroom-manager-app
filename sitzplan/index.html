@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"><script data-keep>/* Fehlt beim Laden eine Gestaltungs- oder Skriptdatei (Netz stockt), die Seite von selbst neu laden – in wachsenden Abständen, höchstens achtmal */(()=>{const k='cm-neu-laden:'+location.pathname;let n=0,fehlt=false;try{n=+sessionStorage.getItem(k)||0}catch{}
+addEventListener('error',e=>{const t=e.target;if(fehlt||document.readyState==='complete'||!(t.tagName==='SCRIPT'||t.rel==='stylesheet'))return;fehlt=true;if(n<8){try{sessionStorage.setItem(k,n+1)}catch{return}setTimeout(()=>location.reload(),Math.min(30,2**n)*1000)}},true);
+addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}})})()</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#f6f8fc">
-    <link rel="icon" type="image/svg+xml" href="../icon.svg?v=1995">
-    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1995">
+    <link rel="icon" type="image/svg+xml" href="../icon.svg?v=1996">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1996">
     <title>Sitzplan-Generator 1.15</title>
-<link rel="stylesheet" data-farben href="../stil/sitzplan-grund.css?v=1995">
-<link rel="stylesheet" data-farben href="../design.css?v=1995"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=1995"><link rel="stylesheet" data-farben data-stil href="../stil/sitzplan.css?v=1995"><link rel="stylesheet" data-farben href="../stil/unterricht.css?v=1995">
+<link rel="stylesheet" data-farben href="../stil/sitzplan-grund.css?v=1996">
+<link rel="stylesheet" data-farben href="../design.css?v=1996"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=1996"><link rel="stylesheet" data-farben data-stil href="../stil/sitzplan.css?v=1996"><link rel="stylesheet" data-farben href="../stil/unterricht.css?v=1996">
 </head>
 <body data-module="sitzplan">
     <h1>Sitzplan-Generator 1.15</h1>
@@ -140,6 +142,6 @@
             </div>
         </div>
     </div>
-<script src="sitzplan.js?v=1995"></script>
+<script src="sitzplan.js?v=1996"></script>
 </body>
 </html>

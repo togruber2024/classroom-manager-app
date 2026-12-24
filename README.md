@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 24.12.2026 · Version 1.995
+Stand: 24.12.2026 · Version 1.996
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2275,3 +2275,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 1.993: Gruppen als eigene Spalte im Sitzplan, mit Buchstaben, Gruppenpuzzle und Vollbild
 1.994: Gruppen je Klasse gespeichert, Schalter Aus, Legende immer ganz im Bild
 1.995: Gruppen ohne Buchstaben, Buchstaben nur im Puzzle
+1.996: Sitzplan und Unterricht bleiben bei schlechtem Netz vollständig, weniger Speicher auf dem Gerät
