@@ -112,7 +112,7 @@ body[data-module=sitzplan] table.data-table th{font-weight:500}
 .module-tabs button{font-weight:400}.module-tabs button[aria-selected=true]{font-weight:600}
 .classroom-grade-buttons button{font-weight:400}
 .classroom-quick{padding-top:0;overflow:hidden}#classroomQuickHomeworkButton{max-width:calc(100% + 32px);border-right:1px solid var(--cm-linie);border-bottom:1px solid var(--cm-linie);font:inherit;font-size:15px;font-weight:400;text-align:left;cursor:pointer}#classroomQuickHomeworkButton:disabled{opacity:.5;cursor:default}
-body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing{border:var(--hw-w,3px) solid #c0392b!important;box-shadow:0 0 0 1px #c52f2f30}
+body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing{border:var(--hw-w,3px) solid #c0392b;box-shadow:0 0 0 1px #c52f2f30}
 body[data-module=sitzplan] #classroomStartButton:disabled{background:var(--cm-reiter);color:#8a97a9;border-color:#dce3ef;cursor:not-allowed;box-shadow:none;opacity:1}
 body[data-module=sitzplan] .classroom-mode-toggle{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:400;margin:0;white-space:nowrap}.classroom-mode-toggle input{position:absolute;left:0;top:0;width:44px;height:26px;opacity:0;margin:0;cursor:pointer}.classroom-mode-track{display:inline-block;position:relative;flex:none;width:44px;height:26px;border-radius:18px;background:#c9d6e8;transition:background .15s}.classroom-mode-track:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px var(--cm-text-30);transition:transform .15s}.classroom-mode-toggle input:checked+.classroom-mode-track{background:var(--cm-akzent)}.classroom-mode-toggle input:checked+.classroom-mode-track:after{transform:translateX(18px)}.classroom-mode-toggle input:focus-visible+.classroom-mode-track{outline:3px solid var(--cm-rand);outline-offset:3px}@media(prefers-reduced-motion:reduce){.classroom-mode-track,.classroom-mode-track:after{transition:none}}
 #classroomQuickHomeworkButton{display:flex;align-items:center;gap:9px;box-sizing:border-box;min-width:190px;margin:8px 0 16px -8px;padding:9px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-akzent);line-height:1.3;transition:background .12s,border-color .12s}#classroomQuickHomeworkButton svg{width:21px;height:21px;flex:none}#classroomQuickHomeworkButton span{white-space:nowrap}#classroomQuickHomeworkButton:hover:not(:disabled){background:var(--cm-zart);border-color:var(--cm-rand)}#classroomQuickHomeworkButton[aria-pressed=true]{background:#fdeceb;border-color:#d8a6a1;color:#a33b32}#classroomQuickHomeworkButton[aria-pressed=true]:hover:not(:disabled){background:#f8d9d5;border-color:#e6877d}#classroomQuickHomeworkButton:focus-visible{outline:2px solid var(--cm-rand);outline-offset:2px}
@@ -125,7 +125,7 @@ button.brand-mark{border:0;cursor:pointer;padding:0;flex-shrink:0}button.brand-m
 body[data-module=sitzplan] #roomGrid{min-width:0;width:100%}.classroom-plan-scroll{width:100%;min-width:0;overflow:auto;overscroll-behavior-x:contain}.classroom-plan-viewport{position:relative;flex:none}.classroom-zoom-board{display:grid;gap:5px;transform-origin:top left;transform:var(--plan-lage,none);position:absolute;top:0;left:0}.classroom-plan-zoom{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px;font-size:14px}.classroom-plan-zoom button{min-width:42px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--green);font:inherit;cursor:pointer}.classroom-plan-zoom button:disabled{opacity:.4;cursor:default}.classroom-plan-zoom button[aria-pressed=true]{background:var(--pale);border-color:var(--green)}.classroom-plan-zoom input[type=range]{width:130px;accent-color:var(--green);padding:0!important;border:0!important}.classroom-plan-zoom output{min-width:45px;text-align:center;font-variant-numeric:tabular-nums}@media print{.classroom-plan-zoom{display:none!important}.classroom-plan-scroll{overflow:visible!important}.classroom-plan-viewport{width:100%!important;height:auto!important}}
 /* Keep all five plan actions together independently of board zoom. */
 body[data-module=sitzplan] #roomGrid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto;}#roomGrid>.classroom-plan-scroll,#roomGrid>.main-group-legend{grid-column:1/-1}body[data-module=sitzplan] #roomGrid>.grid-action-buttons,body[data-module=sitzplan] #roomGrid>.grid-primary-buttons{display:contents}body[data-module=sitzplan] #roomGrid>.grid-save-button{grid-column:auto;width:100%;margin:0}body[data-module=sitzplan] #roomGrid .grid-action-buttons>.btn,body[data-module=sitzplan] #roomGrid .grid-primary-buttons>.btn{width:100%;min-width:0;margin:0;padding-inline:6px;white-space:normal}@media(max-width:600px){body[data-module=sitzplan] #roomGrid .btn{font-size:12px;min-height:42px}}
-body[data-module=sitzplan] #roomGrid{display:flex;flex-direction:column;gap:10px}body[data-module=sitzplan] .classroom-plan-actions{grid-template-columns:repeat(5,minmax(0,1fr));}body[data-module=sitzplan] .classroom-plan-actions>.btn{grid-column:auto!important;grid-row:auto!important;position:static;}@media print{.classroom-plan-actions{display:none!important}}
+body[data-module=sitzplan] #roomGrid{display:flex;flex-direction:column;gap:10px}body[data-module=sitzplan] .classroom-plan-actions{grid-template-columns:repeat(5,minmax(0,1fr));}body[data-module=sitzplan] .classroom-plan-actions>.btn{grid-column:auto;grid-row:auto;position:static;}@media print{.classroom-plan-actions{display:none!important}}
 .shared-quarter-picker{display:flex;align-items:center;gap:8px;margin-block:4px}.half-year-assessments{display:flex;align-items:center;gap:8px;margin-block:4px;padding-left:40px}.half-year-assessments:has(>.hide):not(:has(>:not(.hide))){display:none}.shared-quarter-picker .page-tabs{flex:0 1 auto}body[data-module=noten] .half-year-assessments .page-tabs{flex:0 1 auto}
 .classroom-backup-dialog .classroom-dialog-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.classroom-backup-dialog .classroom-dialog-actions [data-close]{grid-column:auto;justify-self:stretch;margin-top:0;padding-inline:10px}.classroom-backup-dialog .classroom-dialog-actions button{padding-inline:10px;overflow-wrap:anywhere}
 .semester-table-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.semester-table-tools .notenspiegel-button{font-weight:400}
@@ -408,7 +408,7 @@ body[data-module=sitzplan] .panel>.layout-category-actions{border-top:1px solid 
 
 body[data-module=sitzplan] .classroom-plan-history-box{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;min-width:0;border:1px solid var(--line,#dce3ef);border-radius:12px;padding:14px 16px;margin-top:14px;background:var(--paper,#fff)}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete{align-self:flex-start;width:auto;margin:0}body[data-module=sitzplan] .classroom-plan-history-box .classroom-plan-history-status{margin:0}
 
-body[data-module=sitzplan] #roomGrid[hidden],body[data-module=sitzplan] .classroom-plan-zoom[hidden]{display:none!important}
+body[data-module=sitzplan] #roomGrid[hidden],body[data-module=sitzplan] .classroom-plan-zoom[hidden]{display:none}
 
 body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete{background:#fdeceb;border:1px solid #d8a6a1;color:#b42318}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete:hover:not(:disabled){background:#f8d9d5;border-color:#d87065}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete:disabled{opacity:.5;cursor:not-allowed}
 
@@ -599,7 +599,7 @@ body[data-module=noten] .test-create-dialog input[type=radio]{min-height:20px;pa
 body[data-module=noten] .test-create-dialog .dialog-actions{margin-top:12px}
 
 body[data-module=sitzplan] .classroom-plan-actions>#studentSearchInput{flex:0 1 380px;min-width:120px;max-width:100%;width:380px;margin:0;box-sizing:border-box}
-body[data-module=sitzplan] .classroom-plan-actions>#studentSearchInput[hidden]{display:none!important}
+body[data-module=sitzplan] .classroom-plan-actions>#studentSearchInput[hidden]{display:none}
 
 .test-rating-symbol{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1;font-weight:700}
 .test-rating-glyph{display:block;width:.65em;height:1em;overflow:visible;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:butt;flex:none}
@@ -699,14 +699,14 @@ body[data-module=noten] table.compact-entry-table thead tr th.previous-quarter-h
 body[data-module=sitzplan] .classroom-plan-zoom button{align-self:center;}
 
 /* Raumauswahl: Auswahlfeld in Chrome und Safari gleich hoch wie „+ Raum“ und Stift, bündig in einer Linie. */
-body[data-module=sitzplan] .classroom-room-selector{align-items:flex-end!important}
-body[data-module=sitzplan] .classroom-room-selector label{margin:0!important}
-body[data-module=sitzplan] .classroom-room-selector select{-webkit-appearance:none;appearance:none;box-sizing:border-box;height:40px!important;min-height:40px!important;margin:0!important;padding:0 34px 0 12px!important;font:inherit;font-size:15px;line-height:38px;border:1px solid #dce3ef;border-radius:10px;color:var(--cm-text);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23718096' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px}
-body[data-module=sitzplan] .classroom-room-selector>.btn{margin:0!important}
+body[data-module=sitzplan] .classroom-room-selector{align-items:flex-end}
+body[data-module=sitzplan] .classroom-room-selector label{margin:0}
+body[data-module=sitzplan] .classroom-room-selector select{-webkit-appearance:none;appearance:none;box-sizing:border-box;height:40px;min-height:40px;margin:0;padding:0 34px 0 12px;font:inherit;font-size:15px;line-height:38px;border:1px solid #dce3ef;border-radius:10px;color:var(--cm-text);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23718096' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px}
+body[data-module=sitzplan] .classroom-room-selector>.btn{margin:0}
 
 /* Gespeicherte Sitzpläne: „Version löschen“ und „Tag bereinigen“ teilen sich genau die Breite des Auswahlfelds. */
-body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%;box-sizing:border-box}
-body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions .classroom-history-delete{width:100%!important;min-width:0;margin:0;align-self:stretch;box-sizing:border-box;padding-left:8px;padding-right:8px;}
+body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;box-sizing:border-box}
+body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions .classroom-history-delete{width:100%;min-width:0;margin:0;align-self:stretch;box-sizing:border-box;padding-left:8px;padding-right:8px;}
 
 /* Backup: Dateiformat als zwei Auswahlkarten direkt über den Buttons; JSON ist Standard. */
 .classroom-backup-format{border:0;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -775,24 +775,24 @@ body[data-module=sitzplan] .room-rename-button svg{display:block;width:18px;heig
 /* 6.24: Unterrichts-Manager – Abstand unter der Navigationsleiste wie im Noten-Manager */
 body[data-module=sitzplan]{padding-top:0!important}
 /* 6.26: „Bewertungen ausblenden“ (und Präsentieren) blendet auch fehlende Hausaufgaben aus; im Gruppenmodus erscheinen die Gruppenfarben */
-html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing{border:1px solid var(--cm-rand)!important;box-shadow:none!important}
+html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing{border:1px solid var(--cm-rand);box-shadow:none!important}
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.gruppenfarbe.classroom-seat-homework-missing,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.gruppenfarbe.classroom-seat-homework-missing{border-color:var(--group-stroke)!important}
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.gruppenfarbe.classroom-seat-assessed,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.gruppenfarbe.classroom-seat-assessed{background:var(--group-fill)!important;background-image:none!important;color:var(--group-text)!important;border-color:var(--group-stroke)!important}
-html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing::after,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing::after{display:none!important}
+html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing::after,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing::after{display:none}
 /* 6.28: „Perspektive“ – aktive Schülerperspektive sichtbar markieren */
-body[data-module=sitzplan] #classroomRotateButton[aria-pressed="true"]{background:var(--cm-zart)!important;border-color:var(--cm-akzent)!important;color:var(--cm-akzent)!important;box-shadow:inset 0 0 0 1px var(--cm-akzent)}
+body[data-module=sitzplan] #classroomRotateButton[aria-pressed="true"]{background:var(--cm-zart);border-color:var(--cm-akzent);color:var(--cm-akzent);box-shadow:inset 0 0 0 1px var(--cm-akzent)}
 /* 6.31: Buttonreihe unter dem Sitzplan im selben Maß wie die Zoomleiste (36 px, gleiche Schrift) */
-body[data-module=sitzplan] .classroom-plan-actions{gap:8px!important}
+body[data-module=sitzplan] .classroom-plan-actions{gap:8px}
 body[data-module=sitzplan] .classroom-plan-actions .btn,body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more-toggle,body[data-module=sitzplan] .classroom-plan-actions>.student-finder,body[data-module=sitzplan] .classroom-plan-actions>.student-finder>#studentSearchToggle,body[data-module=sitzplan] .classroom-plan-actions>.student-finder .student-finder-input,body[data-module=sitzplan] .classroom-plan-actions>.classroom-roll-split,body[data-module=sitzplan] .classroom-plan-actions>.classroom-roll-split *{font-size:14px!important;line-height:1.2!important}
-body[data-module=sitzplan] .classroom-plan-actions>.btn,body[data-module=sitzplan] .classroom-plan-actions .plan-actions-right>.btn,body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more-toggle,body[data-module=sitzplan] .classroom-plan-actions>.student-finder,body[data-module=sitzplan] .classroom-plan-actions>.classroom-roll-split{height:40px!important;min-height:40px!important;border-radius:8px!important}
+body[data-module=sitzplan] .classroom-plan-actions>.btn,body[data-module=sitzplan] .classroom-plan-actions .plan-actions-right>.btn,body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more-toggle,body[data-module=sitzplan] .classroom-plan-actions>.student-finder,body[data-module=sitzplan] .classroom-plan-actions>.classroom-roll-split{height:40px;min-height:40px!important;border-radius:8px}
 body[data-module=sitzplan] .classroom-plan-actions .btn,body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more-toggle{padding:0 12px!important}
-body[data-module=sitzplan] .classroom-plan-actions>.student-finder>#studentSearchToggle{padding:0 12px!important;border-radius:8px!important}
+body[data-module=sitzplan] .classroom-plan-actions>.student-finder>#studentSearchToggle{padding:0 12px!important;border-radius:8px}
 body[data-module=sitzplan] .classroom-plan-actions .plan-actions-right{gap:8px!important}
-body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more{height:40px!important}
+body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more{height:40px}
 .plan-actions-sep{height:22px!important}
-body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more>.plan-actions-more-toggle{margin:0!important;height:40px!important;min-height:40px!important;box-sizing:border-box;align-self:center}
+body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more>.plan-actions-more-toggle{margin:0;height:40px;min-height:40px!important;box-sizing:border-box;align-self:center}
 /* 6.36: Tischanordnung – „Anwenden“ in normaler Buttongröße, rechtsbündig */
-body[data-module=sitzplan] .layout-view .layout-apply-button{display:flex!important;align-items:center;justify-content:center;width:fit-content!important;min-width:0!important;max-width:none!important;padding:0 18px!important;margin:12px 0 0 auto!important;border-radius:8px!important}
+body[data-module=sitzplan] .layout-view .layout-apply-button{display:flex;align-items:center;justify-content:center;width:fit-content;min-width:0;max-width:none;padding:0 18px;margin:12px 0 0 auto;border-radius:8px}
 /* 6.42: Kompaktansicht – Hausaufgaben-/Materialstatus farbig wie die Symbole */
 .compact-cell-value[data-hw-status]{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:6px;border:1px solid transparent;font-weight:700;line-height:1}
 .compact-cell-value[data-hw-status=done]{color:#1f7a45;background:#e5f5ea;border-color:#a7e3bd}
@@ -814,10 +814,10 @@ body[data-module=noten] .compact-cell-value[data-hw-status=missing]::before{cont
 @media print{body[data-module=noten] .compact-cell-value[data-hw-status=missing]::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 body[data-module=noten] .compact-cell-value[data-hw-status]{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important}
 /* 6.79 Leere Rasterfelder im Sitzplan: helle Fläche mit feiner, echter 1-px-Strichlinie (bleibt beim Zoomen scharf). */
-body[data-module=sitzplan] .room-grid .cell:not(.tisch):not(.pult):not(.besetzt){background-image:none!important;background-color:#f6f8fc!important;border:1px dashed var(--cm-rand)!important;box-sizing:border-box!important;border-radius:8px!important;box-shadow:none!important}
+body[data-module=sitzplan] .room-grid .cell:not(.tisch):not(.pult):not(.besetzt){background-image:none!important;background-color:#f6f8fc!important;border:1px dashed var(--cm-rand);box-sizing:border-box;border-radius:8px;box-shadow:none!important}
 /* 6.52 Linke Leiste im Sitzplan: Buttons so groß wie im Hauptfenster (40 px hoch, 16 px Schrift – seit 6.80). Reiter bleiben unverändert. */
-body[data-module=sitzplan] .container>.panel .btn:not(.tab-btn){font-size:14px!important}
-body[data-module=sitzplan] .container>.panel .btn:not(.tab-btn):not(table .btn){box-sizing:border-box;height:40px!important;min-height:40px!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+body[data-module=sitzplan] .container>.panel .btn:not(.tab-btn){font-size:14px}
+body[data-module=sitzplan] .container>.panel .btn:not(.tab-btn):not(table .btn){box-sizing:border-box;height:40px;min-height:40px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
 /* 6.57 Backup-Dialog: Auswahlpunkt in den Formatkästen unsichtbar – Rahmen und Hintergrund zeigen die Auswahl; Text bleibt an seiner Position. */
 .classroom-backup-dialog .classroom-format-option input{opacity:0!important}
 .classroom-backup-dialog .classroom-format-option:has(input:focus-visible){outline:3px solid var(--cm-rand);outline-offset:2px}
@@ -863,7 +863,7 @@ html body[data-module=sitzplan] .classroom-roll-split>button:not(#_),
 html body[data-module=sitzplan] .layout-view .layout-apply-button:not(#_),
 html body[data-module=sitzplan] .container>.panel .tab-btn:not(#_),
 html body[data-module=sitzplan] .classroom-plan-actions>.student-finder:not(#_){box-sizing:border-box!important;height:40px!important;min-height:40px!important;padding-top:0!important;padding-bottom:0!important;line-height:normal!important;font-size:14px!important;text-box:trim-both cap alphabetic}
-html body[data-module=sitzplan] .classroom-plan-actions>.student-finder>#studentSearchToggle:not(#_){padding-top:0!important;padding-bottom:0!important;line-height:normal!important;font-size:14px!important;text-box:trim-both cap alphabetic}
+html body[data-module=sitzplan] .classroom-plan-actions>.student-finder>#studentSearchToggle:not(#_){padding-top:0!important;padding-bottom:0!important;line-height:normal!important;font-size:14px;text-box:trim-both cap alphabetic}
 /* 6.86 Klassenarbeit: „Thema“ vor „Datum“; das Thema wächst mit dem Text. Aufgabennamen sind änderbar (z. B. Übersetzung). */
 body[data-module=noten] .section-title>.exam-combined-date.exam-combined-topic{margin-left:auto}
 body[data-module=noten] .section-title>.exam-combined-topic+.exam-combined-date{margin-left:16px}
@@ -894,9 +894,9 @@ body[data-module=sitzplan] .room-grid .cell.classroom-seat-mm-low:not(.classroom
 body[data-module=sitzplan] .room-grid .cell.classroom-seat-mm-low::before{content:attr(data-mm-count);position:absolute;top:-8px;right:-8px;z-index:2;padding:1px 6px;border-radius:999px;background:var(--cm-akzent);color:#fff;font-size:11px;font-weight:700;line-height:1.35;box-shadow:0 1px 3px #0003;pointer-events:none;white-space:nowrap}
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-mm-low::before,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.classroom-seat-mm-low::before{display:none!important}
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-mm-low:not(.classroom-seat-assessed):not(.gruppenfarbe):not(.random-selected),html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.classroom-seat-mm-low:not(.classroom-seat-assessed):not(.gruppenfarbe):not(.random-selected){background:#fff!important;border-color:var(--cm-rand)!important}
-body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing{position:relative;overflow:visible!important}
+body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing{position:relative;overflow:visible}
 body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing::after{content:attr(data-material);position:absolute;left:-8px;bottom:-8px;z-index:2;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#e8a23a;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 1px 3px #0003;pointer-events:none}
-html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing::after,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing::after{display:none!important}
+html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing::after,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing::after{display:none}
 /* 7.56: Umschalter Unterrichts-/Noten-Manager exakt mittig – drei Spalten (Titel | Umschalter | Knöpfe); reicht der Platz nicht, weichen die Spalten aus statt sich zu überlappen; schmaler als 1101 px (iPad) bleibt die bisherige Anordnung */
 @media (min-width:1101px){
  .app-header{display:grid!important;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
@@ -981,10 +981,10 @@ body[data-module=sitzplan]:not(#_){padding-left:8px;padding-right:8px}body[data-
 }
 /* 7.68 iPhone-Sitzplan kompakt: kein Hinweistext, Zoom nur mit −/+, Raumtitel klein in einer Zeile mit dem Moduswechsel */
 @media (max-width:540px) and (orientation:portrait),(max-height:500px) and (pointer:coarse) and (orientation:landscape){
-body[data-module=sitzplan] #gridInstructions{display:none!important}
-body[data-module=sitzplan] .classroom-plan-zoom>input[type=range],body[data-module=sitzplan] .classroom-plan-zoom>output{display:none!important}
+body[data-module=sitzplan] #gridInstructions{display:none}
+body[data-module=sitzplan] .classroom-plan-zoom>input[type=range],body[data-module=sitzplan] .classroom-plan-zoom>output{display:none}
 body[data-module=sitzplan] .room-header:not(#_){display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-body[data-module=sitzplan] .room-header h2:not(#_){margin:0!important;min-width:0;font-size:18px!important;line-height:1.3!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-module=sitzplan] .room-header h2:not(#_){margin:0;min-width:0;font-size:18px!important;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body[data-module=sitzplan] .room-header .classroom-mode-toggle:not(#_){flex:none;margin:0;font-size:14px}
 @media (max-width:540px){body[data-module=sitzplan] .classroom-plan-zoom:not(#_){gap:6px}body[data-module=sitzplan] .classroom-plan-zoom>button:not(#_),body[data-module=sitzplan] .classroom-plan-zoom .zoom-more-toggle:not(#_){min-width:40px;min-height:38px;height:38px;padding:0 10px}}
 @media (max-width:540px){body[data-module=sitzplan] .classroom-plan-zoom .zoom-more-toggle:not(#_){font-size:0!important;padding:0 12px!important}body[data-module=sitzplan] .classroom-plan-zoom .zoom-more-toggle>span{display:none}body[data-module=sitzplan] .classroom-plan-zoom .zoom-more-toggle::before{content:"⋯";font-size:20px;line-height:1}}
@@ -1055,7 +1055,7 @@ body[data-module=noten] .panel>.section-title:has(>.oral-display-actions):not(#_
 body[data-module=noten] .is-compact-view .task-actions>.ew-btn:not(#_){display:inline-flex!important}
 html:not(.ph-lite) body[data-module=noten] .panel>.section-title>.task-actions>.page-print-button:not(#_):not(#__){border-color:var(--cm-rand)!important}
 /* 11.96: längere Namen – „Zwischenstände löschen“ darf zweizeilig werden; Reiter teilen sich die Breite nach Textlänge („Feste Plätze“) */
-body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions .classroom-history-delete:not(#_){white-space:normal!important;line-height:1.12!important;text-align:center;overflow-wrap:anywhere}
+body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions .classroom-history-delete:not(#_){white-space:normal;line-height:1.12;text-align:center;overflow-wrap:anywhere}
 body[data-module=sitzplan] .tab-btn:not(#_){flex:1 1 auto;padding-left:6px;padding-right:6px;white-space:nowrap}
 /* 14.99: Symbole einheitlich – Maß wie die Kopfleiste (20 px, Strich 2 ≈ 1,67 px sichtbar) */
 html body :is(.room-rename-button,.mode-edit-btn,.plan-col-pair button,.plan-quick-notes,.fs-btn,.sp-fs-btn,.classroom-history-take)>svg:not(#_):not(#__){width:20px!important;height:20px!important;flex:none!important;stroke-width:2!important}
@@ -1131,7 +1131,7 @@ select:not([multiple]):not([size]):not(#_)::-ms-expand{display:none}
 #renameRowDialog .rename-row-field:not(#_):not(#__):not(#___){padding-left:14px}
 #renameRowDialog .rn-add{display:block;width:100%;text-align:left;padding:9px 12px;border:1px dashed #c9d6e8;border-radius:10px;background:transparent;color:var(--cm-akzent);font:inherit;font-size:15px;margin:0 0 6px;cursor:pointer}#renameRowDialog .rn-add:hover{background:#f6f8fc;border-color:#b8c3d2}
 /* 15.46: „HA“-Schild bei der 3. und 5. fehlenden Hausaufgabe – Klick öffnet den Elternbrief */
-body[data-module=sitzplan] .room-grid .cell:has(.cs-ha){position:relative;overflow:visible!important}
+body[data-module=sitzplan] .room-grid .cell:has(.cs-ha){position:relative;overflow:visible}
 body[data-module=sitzplan] .room-grid .cell .cs-ha{position:absolute;left:-9px;top:calc(-17px - var(--hw-w,3px));z-index:3;display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 7px 0 5px;margin:0;border:0;border-radius:999px;background:#c0392b;color:#fff;font:700 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.02em;box-shadow:0 1px 3px #0003,0 0 0 2px #fff;cursor:pointer;white-space:nowrap;min-width:0;min-height:0}
 body[data-module=sitzplan] .room-grid .cell .cs-ha svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body[data-module=sitzplan] .room-grid .cell .cs-ha:hover{background:#a5281b}
@@ -1139,8 +1139,8 @@ html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell .c
 /* 15.52: bei dickem HA-Rahmen die Noten-Pille unten weiter nach außen, damit der Name frei bleibt */
 body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing .si-tag{bottom:calc(-11px - var(--hw-w,3px))}
 /* 15.60: Vierfachschalter „Verteilung | Paare | Tabu | Feste Plätze“ so hoch wie der Kopf-Schalter (40 px, Knöpfe 34 px) */
-body[data-module=sitzplan] .tabs:not(#_){padding:3px!important;min-height:0!important;box-sizing:border-box}
-html body[data-module=sitzplan] .tabs>.tab-btn:not(#_):not(#__){height:34px!important;min-height:34px!important;padding-top:0!important;padding-bottom:0!important;line-height:1}
+body[data-module=sitzplan] .tabs:not(#_){padding:3px;min-height:0;box-sizing:border-box}
+html body[data-module=sitzplan] .tabs>.tab-btn:not(#_):not(#__){height:34px!important;min-height:34px!important;padding-top:0;padding-bottom:0;line-height:1}
 /* 15.88: am Mac (Maus) einheitlich 34 px – Knöpfe und Felder in Leisten und Seitenköpfen wie in der Kopfzeile; Tabellen, Dialoge, Kacheln und iPad bleiben */
 @media (pointer:fine){
 html body :is(.btn,.mode-edit-btn,.cd-field,.cd-prev,.cd-today,.cd-next,.test-head-overview,.ein-pen,.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.spi-btn,.sp-fs-btn,.sp-lg-btn):not(dialog *):not(td *):not(.cmpv *):not(#_):not(#__):not(#___),html body #einView :is(button,select):not(.mt-si):not(.ein-tile):not(.ein-tile *):not(.ein-row):not(.ein-row *):not(.rh-row):not(.rh-row *):not(dialog *):not(.cmpv *):not(#_):not(#__):not(#___):not(#____),html body #einView .ein-tile .ein-acts :is(button,a):not(#_):not(#__):not(#___):not(#____){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}

@@ -4677,22 +4677,21 @@ async function clearNames(){
  function alte(){const L=RG.liste(),e=RG.jetzige();if(!e)return '';const t='Eingeteilt '+datum(e.ts);if(L.length<2)return `<p class="gs-d">${t}</p>`;
   return `<button type="button" class="gs-d" data-tun="alte" aria-expanded="${frueher}" title="Frühere Einteilungen dieser Klasse">${t}</button>`+(frueher?L.map((x,i)=>x===e?'':`<button type="button" class="gs-r" data-alt="${i}"><span>${datum(x.ts).replace(/^am /,'')}, ${uhr(x.ts)}<small>${x.wahl.art==='puzzle'?'Puzzle, '+x.k+'er':(x.wahl.mode==='count'?x.g.length+' Gruppen':x.wahl.size+'er')+', '+NACH[x.wahl.nach]}</small></span></button>`).join(''):'')}
  function inhalt(){
-  const art=[['aus','Aus','Keine Gruppen im Plan'],['gruppen','Gruppen'],['puzzle','Puzzle'],['los','Lospartner']].map(([v,t,h])=>`<button type="button" data-k="art" data-v="${v}" aria-pressed="${v===(O.an?O.art:'aus')}"${h?` title="${h}"`:''}>${t}</button>`).join(''),schalter=`<div class="rg-seg" role="group">${art}</div>`;
-  if(!O.an)return `<div class="gs-w"><div class="gs-h"><h3>Gruppen</h3></div>${schalter}</div>`;
-  const los=O.art==='los',E=los?null:RG.ergebnis();if(los&&RG.lose?.klasse!==aktuelleKlasse){RG.losen();offen=false}
+  const art=[['aus','Aus','Keine Gruppen im Plan'],['gruppen','Gruppen'],['puzzle','Puzzle'],['los','Lospartner']].map(([v,t,h])=>`<button type="button" data-k="art" data-v="${v}" aria-pressed="${v===(O.an?O.art:'aus')}"${!O.an&&v===O.art?' title="Wieder einschalten"':h?` title="${h}"`:''}>${t}</button>`).join(''),schalter=`<div class="rg-seg" role="group">${art}</div>`;
+  const los=O.art==='los',/* „Aus“: die letzte Wahl bleibt blass stehen, ohne etwas neu einzuteilen */da=O.an||!!(los?RG.lose:RG.jetzige()),aus=O.an?'':' inert',E=los||!da?null:RG.ergebnis();if(los&&da&&RG.lose?.klasse!==aktuelleKlasse){RG.losen();offen=false}
   if((O.art==='gruppen'&&O.nach==='leistung'||los&&O.lperf!=='off')&&!RG.GC.cols.length)RG.gradeCols();
-  const n=los?RG.lose.n:RG.people().filter(p=>!(O.absent&&p.absent)).length,ab=['absent','Ohne Abwesende'],tab=['tabu',los?'Tabu beachten':'Tabu trennen'],nn=['last','Nachnamen'];
-  const kopf=`<div class="gs-h"><h3>Gruppen</h3><small>${n} ${O.absent?'anwesend':'in der Klasse'}</small>${knopf('druck','Drucken',I.druck)}${knopf('voll','Vollbild für die Klasse',I.voll)}</div>`+schalter;
-  let wahl,liste;
+  const n=los&&da?RG.lose.n:RG.people().filter(p=>!(O.absent&&p.absent)).length,ab=['absent','Ohne Abwesende'],tab=['tabu',los?'Tabu beachten':'Tabu trennen'],nn=['last','Nachnamen'];
+  const kopf=`<div class="gs-h"><h3>Gruppen</h3><small>${O.an?n+(O.absent?' anwesend':' in der Klasse'):'ausgeschaltet'}</small>${O.an?knopf('druck','Drucken',I.druck)+knopf('voll','Vollbild für die Klasse',I.voll):''}</div>`+schalter;
+  let wahl,liste='';
   if(los){wahl=zeile('Art',seg('lart',[['ring','reihum','Jede:r zieht eine:n andere:n – wie beim Wichteln'],['pair','gegenseitig','Feste Paare, bei ungerader Zahl ein Dreierteam']]))+zeile('Geschlecht',seg('lsex',GL))+zeile('Leistung',seg('lperf',GL)+(O.lperf!=='off'?spalten():''))+haken(tab,['nb','Kein Sitznachbar'],ab,nn);
-   const b=RG.lose.bad,pf=O.lart==='ring'?'→':'↔';liste=hinweis([b.tabu&&`${b.tabu} Tabu-Paar${b.tabu===1?'':'e'} ließ${b.tabu===1?'':'en'} sich nicht vermeiden.`,b.nb&&`${b.nb}-mal ist es der Sitznachbar.`,ohneMW(O.lsex!=='off')])
-    +(offen?RG.lose.list.map(x=>`<div class="gs-r"><span>${RG.esc(RG.kurz(x.from.name))}</span><i>${pf}</i><span>${RG.esc(x.to.map(t=>RG.kurz(t.name)).join(' & '))}</span></div>`).join(''):`<div class="gs-v">${n} Lose gezogen<br>Die Partner sind verdeckt, auch beim Spiegeln aufs Smartboard.</div>`)+`<div class="gs-a"><button type="button" data-tun="auf">${offen?'Liste verdecken':'Liste aufdecken'}</button>${knopf('neu','Neu losen',I.neu)}</div>`}
+   if(da){const b=RG.lose.bad,pf=O.lart==='ring'?'→':'↔';liste=hinweis([b.tabu&&`${b.tabu} Tabu-Paar${b.tabu===1?'':'e'} ließ${b.tabu===1?'':'en'} sich nicht vermeiden.`,b.nb&&`${b.nb}-mal ist es der Sitznachbar.`,ohneMW(O.lsex!=='off')])
+    +(offen?RG.lose.list.map(x=>`<div class="gs-r"><span>${RG.esc(RG.kurz(x.from.name))}</span><i>${pf}</i><span>${RG.esc(x.to.map(t=>RG.kurz(t.name)).join(' & '))}</span></div>`).join(''):`<div class="gs-v">${n} Lose gezogen<br>Die Partner sind verdeckt, auch beim Spiegeln aufs Smartboard.</div>`)+`<div class="gs-a"><button type="button" data-tun="auf">${offen?'Liste verdecken':'Liste aufdecken'}</button>${knopf('neu','Neu losen',I.neu)}</div>`}}
   else{const pz=O.art==='puzzle',le=O.nach==='leistung';
    wahl=pz?zeile('Stammgruppen',seg('size',[[3,'3er',N],[4,'4er',N]]))+zeile('Im Plan zeigen',seg('exp',[['false','Stammgruppen'],['true','Expertengruppen']]))+haken(tab,ab,nn)
     :groesse()+zeile('Einteilen nach',seg('nach',[['nachbar','Sitznachbarn','Niemand wechselt den Platz'],['zufall','Zufall',N],['leistung','Leistung',N]]))+(le?zeile('Leistung',seg('perf',[['mix','gemischt'],['same','gleich']])+spalten()):'')+(O.nach!=='nachbar'?zeile('Geschlecht',seg('sex',MW)):'')+haken(tab,ab,nn,...(le&&RG.GC.cols.length?[['avg','Ø zeigen']]:[]));
-   liste=alte()+hinweis([E.umgesetzt&&'Der Sitzplan hat sich seitdem geändert. Größe antippen teilt neu ein.',E.tabu&&`${E.tabu} Tabu-Paar${E.tabu===1?'':'e'} ließ${E.tabu===1?'':'en'} sich nicht trennen.`,E.ohne&&`${E.ohne} ohne Sitzplatz – nicht eingeteilt.`,!pz&&O.nach!=='nachbar'&&ohneMW(O.sex!=='off')])
+   if(da)liste=alte()+hinweis([E.umgesetzt&&'Der Sitzplan hat sich seitdem geändert. Größe antippen teilt neu ein.',E.tabu&&`${E.tabu} Tabu-Paar${E.tabu===1?'':'e'} ließ${E.tabu===1?'':'en'} sich nicht trennen.`,E.ohne&&`${E.ohne} ohne Sitzplatz – nicht eingeteilt.`,!pz&&O.nach!=='nachbar'&&ohneMW(O.sex!=='off')])
     +E.gruppen.map((g,i)=>`<button type="button" class="gs-r" data-g="${i}" aria-pressed="${RG.fokus===i}" title="Im Plan hervorheben"><b style="background:${RG.FARBEN[g.f]}">${g.marke}</b><span>${RG.esc(g.wer.map(p=>RG.kurz(p.n)).join(', '))}</span>${le&&!pz&&O.avg?`<em>${schnitt(g)}</em>`:''}</button>`).join('')}
-  return `<div class="gs-w">${kopf}${wahl}</div><div class="gs-l">${liste}</div>`}
+  return `<div class="gs-w">${kopf}<div class="gs-w"${aus}>${wahl}</div></div><div class="gs-l"${aus}>${liste}</div>`}
  /* neu schreiben nur bei Änderung; der bediente Knopf behält den Fokus */
  function spalte(){if(!box.parentElement.parentElement.classList.contains('gs-on'))return;const neu=inhalt();if(neu===html)return;html=neu;
   const a=box.contains(document.activeElement)?document.activeElement.dataset:null,wo=a&&Object.keys(a).map(k=>`[data-${k}="${a[k]}"]`).join(''),top=box.scrollTop;box.innerHTML=neu;box.scrollTop=top;if(wo)box.querySelector(wo)?.focus()}
@@ -4712,7 +4711,7 @@ async function clearNames(){
  function setze(k,v){if(v==='aus'){O.an=false;RG.fokus=null;return}frueher=false;if(k==='art'&&v==='puzzle')O.size=Math.max(3,O.size);const gleich=String(O[k])===String(v)&&!(k==='size'&&O.mode==='count'&&O.art==='gruppen');O[k]=k==='size'?+v:k==='exp'?v==='true':v;
   if(k==='size'&&O.art==='gruppen')O.mode='size';RG.fokus=null;O.an=true;
   if(/^l(art|sex|perf)$/.test(k)||k==='col'&&O.art==='los')neuLosen();else if(k==='art'){if(v!=='los')RG.oeffnen()}else if(k!=='exp'){O.mix=gleich?O.mix+1:0;RG.mischen()}}
- box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ box.addEventListener('click',e=>{let t=e.target.closest('button');/* Tipp in die blasse Spalte schaltet die letzte Wahl wieder ein */if(!t&&[...box.querySelectorAll('[inert]')].some(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}))t=box.querySelector(`[data-k=art][data-v=${O.art}]`);if(!t)return;const d=t.dataset;
   if(d.k)setze(d.k,d.v);else if(d.g){RG.fokus=RG.fokus===+d.g?null:+d.g}
   else if(d.alt){RG.holen(RG.liste()[+d.alt]);RG.fokus=null;frueher=false}else if(d.tun==='alte')frueher=!frueher;
   else if(d.tun==='voll')return zeigeVoll();else if(d.tun==='druck')return drucke();
