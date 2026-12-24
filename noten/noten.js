@@ -1,3 +1,17 @@
+/* ==== demo-schutz.js ==== */
+/* Demo (demo.html): Die App läuft dort in einem Rahmen mit Beispielklassen. Speicher und Datenbank liegen dann nur im Arbeitsspeicher bzw.
+   unter eigenem Namen – echte Daten werden weder gelesen noch verändert. Muss in jedem Rahmen als erstes Skript laden. */
+(()=>{let D;try{D=window.top.cmDemo}catch{}if(!D)return;window.cmDemo=D;
+ /* Das Hauptfenster der App erkennt sich daran, dass es kein übergeordnetes Fenster hat */if(window.parent===window.top)window.parent=window;
+ for(const n of ['localStorage','sessionStorage'])Object.defineProperty(window,n,{configurable:true,get:()=>D[n]});
+ const F=IDBFactory.prototype;for(const n of ['open','deleteDatabase']){const o=F[n];F[n]=function(name,...a){return o.call(this,D.id+name,...a)}}
+ /* fester Schultag, damit Stundenplan und Quartal zu den Beispieldaten passen */
+ const T=Date;window.Date=new Proxy(T,{construct:(t,a)=>a.length?new t(...a):new t(t.now()+D.versatz),apply:t=>new t(t.now()+D.versatz).toString(),get:(t,k)=>k==='now'?()=>t.now()+D.versatz:t[k]});
+ /* Klassennamen der Beispiele deutlich erfunden */
+ let b;Object.defineProperty(window,'NOTENRECHNER_BEISPIEL_BACKUP',{configurable:true,get:()=>b,set:v=>{b=JSON.parse(JSON.stringify(v).replace(/"Klasse (\d+)[a-e]"/g,'"Klasse $1x"'))}});
+})();
+;
+
 /* ==== storage-pack.js ==== */
 /* 1.915: Platz sparen im Browserspeicher – große, selten geänderte Bereiche (Schulbuchmaterial, Lerneinheiten, Vokabular, Grammatik)
    werden beim Schreiben komprimiert (lz-string, etwa 85 % kleiner) und beim Lesen automatisch entpackt. Alle übrigen Schlüssel bleiben unverändert.
@@ -12,7 +26,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
  P.setItem=function(k,v){if(isLS(this)&&PACK.has(k)){v=String(v);if(v.length>=MIN){const raw=MARK+LZ.compressToUTF16(v);set.call(this,k,raw);cache.set(k,{raw,val:v});return}cache.delete(k)}return set.call(this,k,v)};
  /* Rohwert (für die Speicheranzeige) */window.classroomRawGetItem=k=>{try{return get.call(localStorage,k)}catch{return null}};
  /* Umzug: vorhandene, noch unkomprimierte Einträge einmalig packen (nur im Hauptfenster) */
- const migrate=()=>{for(const k of PACK){try{const raw=get.call(localStorage,k);if(raw&&raw.length>=MIN&&!raw.startsWith(MARK)){const packed=MARK+LZ.compressToUTF16(raw);set.call(localStorage,k,packed);cache.delete(k);if(localStorage.getItem(k)!==raw){set.call(localStorage,k,raw);window.classroomLogError?.('Packen nicht bestätigt, unverändert gelassen: '+k,'storage-pack.js')}}}catch(e){window.classroomLogError?.('Packen fehlgeschlagen: '+k+' ('+e.message+')','storage-pack.js')}}};window.classroomPackMigrate=migrate;if(window===window.top)setTimeout(migrate,2500);
+ const migrate=()=>{for(const k of PACK){try{const raw=get.call(localStorage,k);if(raw&&raw.length>=MIN&&!raw.startsWith(MARK)){const packed=MARK+LZ.compressToUTF16(raw);set.call(localStorage,k,packed);cache.delete(k);if(localStorage.getItem(k)!==raw){set.call(localStorage,k,raw);window.classroomLogError?.('Packen nicht bestätigt, unverändert gelassen: '+k,'storage-pack.js')}}}catch(e){window.classroomLogError?.('Packen fehlgeschlagen: '+k+' ('+e.message+')','storage-pack.js')}}};window.classroomPackMigrate=migrate;if(window===window.parent)setTimeout(migrate,2500);
 })();
 ;
 
@@ -62,7 +76,7 @@ window.classroomStilDavor=el=>{const r=document.querySelector('[data-stil]');if(
 /* 1.984: Gestaltung aus einem Guss – ein Stil für alle Fenster: 1 Hintergrund (hell/dunkel gleich), 2 ✕-Knopf, 3 Titel, 4 Fußknöpfe, 5 Erinnerungen/Schülerübersicht, 6 Umschalter „Gruppen“, 7–9 iPhone.
    Der Dunkelmodus kehrt die Bereiche im Rahmen als Ganzes um – dort muss der Schleier hell sein, damit er dunkel ankommt (cm-dark-outer). */
 (()=>{if(window.__cmUnity)return;window.__cmUnity=1;
- const T=window.top===window,N=':not(#_):not(#__):not(#___):not(#____):not(#_____)',D='html body dialog'+N,P='@media(max-width:720px)';
+ const T=window.parent===window,N=':not(#_):not(#__):not(#___):not(#____):not(#_____)',D='html body dialog'+N,P='@media(max-width:720px)';
 const X=':is('+D+' button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x)';/* .cq-x: Bewertungsfenster im Sitzplan (kein dialog) */
 if(!T)try{const pd=parent.document.documentElement,sy=()=>document.documentElement.classList.toggle('cm-dark-outer',pd.classList.contains('classroom-dark')&&!document.documentElement.classList.contains('classroom-dark'));sy();new MutationObserver(sy).observe(pd,{attributes:true,attributeFilter:['class']})}catch{}
 const B={
@@ -265,7 +279,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
 /* ==== ui-dialogs.js ==== */
 /* Druckansicht für alle Module: eigenes Fenster mit ✕ oben rechts (wird nicht gedruckt). In der Web-App am iPad/iPhone gäbe es daraus
    kein Zurück – dort ein unsichtbarer Rahmen, aus dem print-pdf.js die PDF macht. html = ganze Seite (auch als Promise: das Fenster öffnet sofort, sonst blockt Safari es), ms = Wartezeit bis zum Drucken */
-window.classroomDruck=async(html,ms=300)=>{let f=null,w;try{if(window.top.classroomPrintPdfOn){f=document.createElement('iframe');f.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';document.body.append(f);w=f.contentWindow}}catch{}
+window.classroomDruck=async(html,ms=300)=>{let f=null,w;try{if(window.parent.classroomPrintPdfOn){f=document.createElement('iframe');f.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';document.body.append(f);w=f.contentWindow}}catch{}
  w??=window.open('','_blank');if(!w){(window.classroomAlert||alert)('Bitte Pop-ups für den Druck erlauben.');return}
  html=await html;const d=w.document;d.write(html);d.close();
  if(!f){d.head.insertAdjacentHTML('beforeend','<style>@media screen{html{padding:calc(56px + env(safe-area-inset-top)) 24px 24px}#druck-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:16px;width:36px;height:36px;border:0;border-radius:50%;background:#e3e7ee;color:#4a5a70;font:19px/1 system-ui;cursor:pointer}}@media print{#druck-x{display:none}}</style>');d.body.insertAdjacentHTML('beforeend','<button type="button" id="druck-x" aria-label="Schließen" title="Schließen (Esc)">✕</button>');d.getElementById('druck-x').onclick=()=>w.close();d.addEventListener('keydown',e=>{if(e.key==='Escape')w.close()})}
@@ -341,7 +355,7 @@ window.classroomDruck=async(html,ms=300)=>{let f=null,w;try{if(window.top.classr
   if(err||o.sticky){const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Schließen');x.innerHTML=XI;x.onclick=close;t.append(x)}
   box.append(t);while(box.children.length>3)box.firstChild.remove();requestAnimationFrame(()=>t.classList.add('in'));
   if(!(err||o.sticky))setTimeout(close,Math.min(6000,2600+String(text).length*35));return t}
- window.classroomToast=(text,o={})=>{try{if(window.top!==window&&window.top.classroomToast&&window.top.document.body)return window.top.classroomToast(text,o)}catch{}return toastHere(text,o)};
+ window.classroomToast=(text,o={})=>{try{if(window.parent!==window&&window.parent.classroomToast&&window.parent.document.body)return window.parent.classroomToast(text,o)}catch{}return toastHere(text,o)};
  const short=t=>{t=String(t??'');return t.length<=170&&t.split('\n').filter(Boolean).length<=2&&!/\n\s*\n/.test(t)};
  window.classroomAlert=(text,opts={})=>{if(!opts.dialog&&short(text)){window.classroomToast(text,opts);return Promise.resolve()}return open('alert',text,opts)};
  window.classroomConfirm=(text,opts)=>open('confirm',text,opts);
@@ -4001,7 +4015,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
    const ha=(r.q[0].ha||0)+(s>=1?(r.q[1].ha||0):0);if(ha>=c.ha)F.ha.push({r,ha,h0:r.q[0].ha||0,h1:r.q[1].ha||0});
    const hv=r.hj??(s>=1?b:a);if(hv!=null&&(P?hv<=Math.round(15-(c.near-1)*3)+.01:hv>=c.near-1e-9))F.near.push({r,hv});
    const ol=o.get(norm(r.name));const dd=ol?.date?days(ol.date):null;if(dd===null||dd>c.days)F.days.push({r,date:ol?.date||null,dd})}
-  /* 14.95: dieselben zusätzlichen Regeln wie im „Heute“-Blatt – Tests / Mitarbeit dreimal in Folge schlechter, Fehltage mit Muster */const ex=(()=>{try{const key=currentSubject+'::'+currentClassId,D=window.classroomHeuteData?.(key);return D?.found?(window.top.classroomAttentionOf?.(D,key)||[]):[]}catch{return []}})();for(const k of ['tests','mm','abs'])F[k]=ex.filter(x=>x.k===k).map(x=>({r:{name:x.n},txt:x.txt}));
+  /* 14.95: dieselben zusätzlichen Regeln wie im „Heute“-Blatt – Tests / Mitarbeit dreimal in Folge schlechter, Fehltage mit Muster */const ex=(()=>{try{const key=currentSubject+'::'+currentClassId,D=window.classroomHeuteData?.(key);return D?.found?(window.parent.classroomAttentionOf?.(D,key)||[]):[]}catch{return []}})();for(const k of ['tests','mm','abs'])F[k]=ex.filter(x=>x.k===k).map(x=>({r:{name:x.n},txt:x.txt}));
   F.trend.sort((x,y)=>y.d-x.d);F.ha.sort((x,y)=>y.ha-x.ha);F.near.sort((x,y)=>P?x.hv-y.hv:y.hv-x.hv);F.days.sort((x,y)=>(y.dd??9999)-(x.dd??9999));
   const names=new Set();for(const k of Object.keys(F))if(c.show[k])for(const e of F[k])names.add(e.r.name);return {F,count:names.size,total:Object.keys(rows||{}).length,c,P}}
  const gcls=(v,P)=>{try{return taskGradeClass(P?Math.round(v):v,P?'gradePoints':'grades')}catch{return ''}};
@@ -7473,7 +7487,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
    const b=LT.leAll();if(b[LT.leId(u)])b[LT.leId(u)].done=Date.now();LT.leSave(b);LT.dlg.close();if(lone)alert('Hinweis: In diesem Quartal gibt es noch keinen anderen Test. Ein einzelner Test kann nicht mit 0 % zählen – stelle das Gewicht im Noten-Manager um, sobald weitere Tests dazukommen.')};
   if(!LT.dlg.open)LT.dlg.showModal()}
  /* 11.34: Präsentationsmodus fürs Smartboard – ohne Namen: Durchschnitt je Station, häufigste Fehler, Lösungen */
- function lePresent(u){const U=LT.UNITS[u],R=LT.leAll()[LT.leId(u)]||{subs:{}},SV=Object.values(R.subs||{});const D=window.top.document,W=window.top;
+ function lePresent(u){const U=LT.UNITS[u],R=LT.leAll()[LT.leId(u)]||{subs:{}},SV=Object.values(R.subs||{});const D=window.parent.document,W=window.parent;
   const cols=U.cols.filter(([k])=>SV.some(x=>x.s&&x.s[k]!=null)),pct=v=>Array.isArray(v)&&v[1]?v[0]/v[1]:v===1?1:null;
   const avg=cols.map(([k,l])=>{const a=SV.map(x=>pct(x.s?.[k])).filter(v=>v!=null);return {k,l,a:a.length?a.reduce((x,y)=>x+y,0)/a.length:null,n:a.length}});
   const all=SV.map(x=>{let p=0,t=0;for(const [k] of cols){const v=x.s?.[k];if(Array.isArray(v)){p+=v[0];t+=v[1]}}return t?p/t:null}).filter(v=>v!=null),tot=all.length?all.reduce((a,b)=>a+b,0)/all.length:null;
@@ -8039,7 +8053,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
     Lektion: die aktuelle aus „Unterricht“, sonst die zuletzt hier gewählte, sonst die letzte geladene. */
  const LKK='classroom-lk-lesson-v1';
  const lkLessons=()=>{const L=LT.libOf('main')?.lessons||{};return Object.keys(L).sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||a.localeCompare(b))};
- LT.lkCur=()=>{let k=null;try{const st=JSON.parse(localStorage.getItem('classroom-unterricht-stand-v1')||'{}')||{},v=st['latein::'+currentClassId];if(window.top.classroomUnterrichtOn?.()!==false&&/^l:/.test(v||''))k=v.slice(2)}catch{}
+ LT.lkCur=()=>{let k=null;try{const st=JSON.parse(localStorage.getItem('classroom-unterricht-stand-v1')||'{}')||{},v=st['latein::'+currentClassId];if(window.parent.classroomUnterrichtOn?.()!==false&&/^l:/.test(v||''))k=v.slice(2)}catch{}
   if(!k)try{k=(JSON.parse(localStorage.getItem(LKK)||'{}')||{})[currentClassId]||null}catch{}const all=lkLessons();if(!k||(all.length&&!all.includes(k)))k=all.at(-1)||k;return k};
  const lkSet=k=>{try{const o=JSON.parse(localStorage.getItem(LKK)||'{}')||{};o[currentClassId]=k;localStorage.setItem(LKK,JSON.stringify(o))}catch{}};
  window.classroomLkMenu=(anchor,emptyFn)=>{document.getElementById('vtLkMenu')?.remove();const m=document.createElement('div');m.id='vtLkMenu';m.className='vt-lkm';m.setAttribute('role','menu');
@@ -9783,7 +9797,7 @@ function classroomSchoolDayAfter(date,R){R=R||(window.classroomHolidayRanges||pa
 function classroomQuarterPeriodName(year,index){const years=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear');return `${(years.indexOf(year)===1?2:0)+index+1}. Quartal`}
 /* 1.891: Oberstufe 12/13 – das 1. bzw. 3. Semester endet mit den Weihnachtsferien; das 2. Halbjahr beginnt dort am ersten Tag danach (sonst die schulweiten Daten) */
 function classroomUpperGrade(label){const m=/^[A-Za-zÄÖÜäöü]{1,4}\s*\d?\s*[A-Za-z]{0,2}\s*(\d{2})$/.exec(String(label||'').trim());if(!m){const k=/^\s*(1[23])(?!\d)/.exec(String(label||''));return k?+k[1]:0}const d=new Date(),end=d.getMonth()>=7?d.getFullYear()+1:d.getFullYear(),jg=13-(2000+ +m[1]-end);return jg===12||jg===13?jg:0}
-function classroomEffectiveStart(year){const s=classroomPeriodDate(year,'start');try{const years=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear');if(years.indexOf(year)!==1)return s;const item=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId);if(!classroomUpperGrade(item?.label))return s;const d=new Date(),end=/^\d{4}/.test(s||'')?(+s.slice(5,7)>=8?+s.slice(0,4)+1:+s.slice(0,4)):(d.getMonth()>=7?d.getFullYear()+1:d.getFullYear());const to=(window.top.classroomChristmasEnd||window.classroomChristmasEnd)?.(end);if(!/^\d{4}-\d{2}-\d{2}$/.test(to||''))return s;const n=new Date(to+'T12:00:00');n.setDate(n.getDate()+1);const x=n.toLocaleDateString('sv-SE');return s&&s<x?s:x}catch{return s}}
+function classroomEffectiveStart(year){const s=classroomPeriodDate(year,'start');try{const years=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear');if(years.indexOf(year)!==1)return s;const item=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId);if(!classroomUpperGrade(item?.label))return s;const d=new Date(),end=/^\d{4}/.test(s||'')?(+s.slice(5,7)>=8?+s.slice(0,4)+1:+s.slice(0,4)):(d.getMonth()>=7?d.getFullYear()+1:d.getFullYear());const to=(window.parent.classroomChristmasEnd||window.classroomChristmasEnd)?.(end);if(!/^\d{4}-\d{2}-\d{2}$/.test(to||''))return s;const n=new Date(to+'T12:00:00');n.setDate(n.getDate()+1);const x=n.toLocaleDateString('sv-SE');return s&&s<x?s:x}catch{return s}}
 function classroomQuarterBoundary(year){return classroomPeriodDate(year,'second')}
 function classroomQuarterForDate(year,date,fallback=0){const boundary=classroomQuarterBoundary(year);return boundary&&/^\d{4}-\d{2}-\d{2}$/.test(date)?(date>=boundary?1:0):fallback}
 function classroomPeriodField(item,row){
@@ -10041,12 +10055,12 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
 })();
 /* 1.883: Dunkler Modus – die App wird per Filter invertiert; Notenfarben wurden dadurch trüb (3 oliv wie 2, 4 braun wie 3, 5/6 grell).
    Notenfelder heben den Filter auf (hue-rotate + invert + contrast = Umkehrung von invert(.9) hue-rotate(180deg)) und bekommen gleich helle, klar getrennte Töne. */
-(()=>{let top=null;try{top=window.top!==window?window.top.document.documentElement:null}catch{}if(!top)return;
+(()=>{let top=null;try{top=window.parent!==window?window.parent.document.documentElement:null}catch{}if(!top)return;
  const own=document.documentElement,sync=()=>{const d=top.classList.contains('classroom-dark');if(own.classList.contains('cm-dark-grades')!==d)own.classList.toggle('cm-dark-grades',d)};sync();
  /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}})();
 /* 1.939: Safari zeichnet die eigenen Filter der Notenfelder (oben) innerhalb des Dunkel-Filters beim Scrollen nicht – Noten erschienen erst verzögert.
    In Safari darum ohne Filter: dieselbe Farbumrechnung wird einmal ausgerechnet und als feste Farbe gesetzt (sieht gleich aus, kostet beim Scrollen nichts). */
-(()=>{let top=null;try{top=window.top!==window?window.top.document.documentElement:null}catch{}if(!top)return;
+(()=>{let top=null;try{top=window.parent!==window?window.parent.document.documentElement:null}catch{}if(!top)return;
  const ua=navigator.userAgent||'';const wk=(/AppleWebKit/.test(ua)&&!/Chrome|Chromium|CriOS|Android|Edg\//.test(ua))||/iPad|iPhone/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let force=false;try{force=localStorage.getItem('cm-dark-js')==='1'}catch{}if(!wk&&!force)return;
  const own=document.documentElement;own.classList.add('cm-dark-js');
  const SEL=':is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score),.nsc-bar>i,.exam-progress .ep-fill,.classroom-quick .classroom-rating-choice,i.hs-sw';
@@ -10475,7 +10489,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    darunter Name · Punkte (mit Balken) · Note (farbig wie in der App). Die Spaltenzahl richtet sich nach Schülerzahl und Fensterhöhe.
    Schließen mit ✕, Esc oder Klick neben die Liste. Es wird nichts verändert. */
 (()=>{
- const TOP=(()=>{try{return window.top.document}catch{return document}})();
+ const TOP=(()=>{try{return window.parent.document}catch{return document}})();
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const num=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)&&String(v??'').trim()!==''?n:null};
  const fmt=(v,d=1)=>Number(v).toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:0});
@@ -10906,7 +10920,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    out.push({...g,display,subject:state.subjects.has(subject)?subject:'',use:prev?.use??false,system:prev?.system??(upper(g)?'gradePoints':'grades'),epoch:prev?.epoch??'year'})}
   state.groups=out}
  async function readFiles(list){for(const file of list){const entry={name:file.name,busy:true,groups:[]};state.files.push(entry);render();try{entry.groups=await window.classroomReadSchoolPdf(file)}catch(e){entry.error=e.message||'Konnte nicht gelesen werden.'}entry.busy=false;render()}}
- function bind(){const q=s=>dlg.querySelector(s),s=state;dlg.querySelectorAll('[data-mod]').forEach(i=>i.onchange=()=>{try{localStorage.setItem(i.dataset.mod,i.checked?'1':'0')}catch{}i.closest('label').classList.toggle('on',i.checked);try{window.top.classroomApplyModules?.()}catch{}});
+ function bind(){const q=s=>dlg.querySelector(s),s=state;dlg.querySelectorAll('[data-mod]').forEach(i=>i.onchange=()=>{try{localStorage.setItem(i.dataset.mod,i.checked?'1':'0')}catch{}i.closest('label').classList.toggle('on',i.checked);try{window.parent.classroomApplyModules?.()}catch{}});
   q('[data-cancel]').onclick=()=>dlg.close();q('[data-back]')?.addEventListener('click',()=>{s.step--;s.error='';render()});
   dlg.querySelectorAll('[data-subj]').forEach(i=>i.onchange=()=>{i.checked?s.subjects.add(i.dataset.subj):s.subjects.delete(i.dataset.subj);i.closest('label').classList.toggle('on',i.checked)});
   q('[data-addsubj]')?.addEventListener('click',()=>{const v=q('[data-new]').value.trim();if(!v)return;s.extra.push(v);s.subjects.add(v);render()});
@@ -10986,7 +11000,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    Gespeichert unter notenrechner-klassenhinweise-v1 (Objekt je ID – im Backup, wird beim Zusammenführen ergänzt). */
 (()=>{
  const KEY='notenrechner-klassenhinweise-v1';
- const TOP=(()=>{try{return window.top.document}catch{return null}})();if(!TOP)return;const TW=TOP.defaultView;
+ const TOP=(()=>{try{return window.parent.document}catch{return null}})();if(!TOP)return;const TW=TOP.defaultView;
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return {}}};
  const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
@@ -11103,7 +11117,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    Es wird nichts verschickt; gespeichert wird nur lokal, welche Erinnerung erledigt bzw. verschoben ist. */
 (()=>{
  const KEY='notenrechner-erinnerungen-v1',LEVELS=[3,5];try{const old=localStorage.getItem('classroom-reminders-v1');if(old&&!localStorage.getItem(KEY))localStorage.setItem(KEY,old)}catch{}
- const TOP=(()=>{try{return window.top.document}catch{return null}})();if(!TOP)return;
+ const TOP=(()=>{try{return window.parent.document}catch{return null}})();if(!TOP)return;
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const store=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
  const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};

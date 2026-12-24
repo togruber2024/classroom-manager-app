@@ -1760,6 +1760,7 @@ html.cm-only-noten:not(.is-phone) .app-header>.classroom-global-actions{margin-l
 .help-nav button{text-align:left;padding:9px 12px;border:0;border-radius:9px;background:none;color:#3c4b61;font:inherit;font-size:.92rem;cursor:pointer}
 .help-nav button:hover{background:#eef2f8}
 .help-nav button[aria-current=true]{background:#fff;color:var(--primary,var(--cm-akzent));font-weight:650;box-shadow:0 1px 3px #25334914}
+.help-nav button.help-demo{flex:none;margin-bottom:6px;background:var(--cm-akzent);color:#fff;font-weight:650;text-align:center}
 .help-content{flex:1;overflow:auto;padding:18px 26px 26px;outline:none}
 .help-content h3{margin:0 0 12px;font-size:1.1rem}
 .help-content section{padding:10px 0;border-bottom:1px solid #eef2f7}

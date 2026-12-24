@@ -1,3 +1,17 @@
+/* ==== demo-schutz.js ==== */
+/* Demo (demo.html): Die App läuft dort in einem Rahmen mit Beispielklassen. Speicher und Datenbank liegen dann nur im Arbeitsspeicher bzw.
+   unter eigenem Namen – echte Daten werden weder gelesen noch verändert. Muss in jedem Rahmen als erstes Skript laden. */
+(()=>{let D;try{D=window.top.cmDemo}catch{}if(!D)return;window.cmDemo=D;
+ /* Das Hauptfenster der App erkennt sich daran, dass es kein übergeordnetes Fenster hat */if(window.parent===window.top)window.parent=window;
+ for(const n of ['localStorage','sessionStorage'])Object.defineProperty(window,n,{configurable:true,get:()=>D[n]});
+ const F=IDBFactory.prototype;for(const n of ['open','deleteDatabase']){const o=F[n];F[n]=function(name,...a){return o.call(this,D.id+name,...a)}}
+ /* fester Schultag, damit Stundenplan und Quartal zu den Beispieldaten passen */
+ const T=Date;window.Date=new Proxy(T,{construct:(t,a)=>a.length?new t(...a):new t(t.now()+D.versatz),apply:t=>new t(t.now()+D.versatz).toString(),get:(t,k)=>k==='now'?()=>t.now()+D.versatz:t[k]});
+ /* Klassennamen der Beispiele deutlich erfunden */
+ let b;Object.defineProperty(window,'NOTENRECHNER_BEISPIEL_BACKUP',{configurable:true,get:()=>b,set:v=>{b=JSON.parse(JSON.stringify(v).replace(/"Klasse (\d+)[a-e]"/g,'"Klasse $1x"'))}});
+})();
+;
+
 /* ==== storage-pack.js ==== */
 /* 1.915: Platz sparen im Browserspeicher – große, selten geänderte Bereiche (Schulbuchmaterial, Lerneinheiten, Vokabular, Grammatik)
    werden beim Schreiben komprimiert (lz-string, etwa 85 % kleiner) und beim Lesen automatisch entpackt. Alle übrigen Schlüssel bleiben unverändert.
@@ -12,7 +26,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
  P.setItem=function(k,v){if(isLS(this)&&PACK.has(k)){v=String(v);if(v.length>=MIN){const raw=MARK+LZ.compressToUTF16(v);set.call(this,k,raw);cache.set(k,{raw,val:v});return}cache.delete(k)}return set.call(this,k,v)};
  /* Rohwert (für die Speicheranzeige) */window.classroomRawGetItem=k=>{try{return get.call(localStorage,k)}catch{return null}};
  /* Umzug: vorhandene, noch unkomprimierte Einträge einmalig packen (nur im Hauptfenster) */
- const migrate=()=>{for(const k of PACK){try{const raw=get.call(localStorage,k);if(raw&&raw.length>=MIN&&!raw.startsWith(MARK)){const packed=MARK+LZ.compressToUTF16(raw);set.call(localStorage,k,packed);cache.delete(k);if(localStorage.getItem(k)!==raw){set.call(localStorage,k,raw);window.classroomLogError?.('Packen nicht bestätigt, unverändert gelassen: '+k,'storage-pack.js')}}}catch(e){window.classroomLogError?.('Packen fehlgeschlagen: '+k+' ('+e.message+')','storage-pack.js')}}};window.classroomPackMigrate=migrate;if(window===window.top)setTimeout(migrate,2500);
+ const migrate=()=>{for(const k of PACK){try{const raw=get.call(localStorage,k);if(raw&&raw.length>=MIN&&!raw.startsWith(MARK)){const packed=MARK+LZ.compressToUTF16(raw);set.call(localStorage,k,packed);cache.delete(k);if(localStorage.getItem(k)!==raw){set.call(localStorage,k,raw);window.classroomLogError?.('Packen nicht bestätigt, unverändert gelassen: '+k,'storage-pack.js')}}}catch(e){window.classroomLogError?.('Packen fehlgeschlagen: '+k+' ('+e.message+')','storage-pack.js')}}};window.classroomPackMigrate=migrate;if(window===window.parent)setTimeout(migrate,2500);
 })();
 ;
 
@@ -62,7 +76,7 @@ window.classroomStilDavor=el=>{const r=document.querySelector('[data-stil]');if(
 /* 1.984: Gestaltung aus einem Guss – ein Stil für alle Fenster: 1 Hintergrund (hell/dunkel gleich), 2 ✕-Knopf, 3 Titel, 4 Fußknöpfe, 5 Erinnerungen/Schülerübersicht, 6 Umschalter „Gruppen“, 7–9 iPhone.
    Der Dunkelmodus kehrt die Bereiche im Rahmen als Ganzes um – dort muss der Schleier hell sein, damit er dunkel ankommt (cm-dark-outer). */
 (()=>{if(window.__cmUnity)return;window.__cmUnity=1;
- const T=window.top===window,N=':not(#_):not(#__):not(#___):not(#____):not(#_____)',D='html body dialog'+N,P='@media(max-width:720px)';
+ const T=window.parent===window,N=':not(#_):not(#__):not(#___):not(#____):not(#_____)',D='html body dialog'+N,P='@media(max-width:720px)';
 const X=':is('+D+' button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x)';/* .cq-x: Bewertungsfenster im Sitzplan (kein dialog) */
 if(!T)try{const pd=parent.document.documentElement,sy=()=>document.documentElement.classList.toggle('cm-dark-outer',pd.classList.contains('classroom-dark')&&!document.documentElement.classList.contains('classroom-dark'));sy();new MutationObserver(sy).observe(pd,{attributes:true,attributeFilter:['class']})}catch{}
 const B={
@@ -311,7 +325,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
 /* ==== ui-dialogs.js ==== */
 /* Druckansicht für alle Module: eigenes Fenster mit ✕ oben rechts (wird nicht gedruckt). In der Web-App am iPad/iPhone gäbe es daraus
    kein Zurück – dort ein unsichtbarer Rahmen, aus dem print-pdf.js die PDF macht. html = ganze Seite (auch als Promise: das Fenster öffnet sofort, sonst blockt Safari es), ms = Wartezeit bis zum Drucken */
-window.classroomDruck=async(html,ms=300)=>{let f=null,w;try{if(window.top.classroomPrintPdfOn){f=document.createElement('iframe');f.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';document.body.append(f);w=f.contentWindow}}catch{}
+window.classroomDruck=async(html,ms=300)=>{let f=null,w;try{if(window.parent.classroomPrintPdfOn){f=document.createElement('iframe');f.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';document.body.append(f);w=f.contentWindow}}catch{}
  w??=window.open('','_blank');if(!w){(window.classroomAlert||alert)('Bitte Pop-ups für den Druck erlauben.');return}
  html=await html;const d=w.document;d.write(html);d.close();
  if(!f){d.head.insertAdjacentHTML('beforeend','<style>@media screen{html{padding:calc(56px + env(safe-area-inset-top)) 24px 24px}#druck-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:16px;width:36px;height:36px;border:0;border-radius:50%;background:#e3e7ee;color:#4a5a70;font:19px/1 system-ui;cursor:pointer}}@media print{#druck-x{display:none}}</style>');d.body.insertAdjacentHTML('beforeend','<button type="button" id="druck-x" aria-label="Schließen" title="Schließen (Esc)">✕</button>');d.getElementById('druck-x').onclick=()=>w.close();d.addEventListener('keydown',e=>{if(e.key==='Escape')w.close()})}
@@ -387,7 +401,7 @@ window.classroomDruck=async(html,ms=300)=>{let f=null,w;try{if(window.top.classr
   if(err||o.sticky){const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Schließen');x.innerHTML=XI;x.onclick=close;t.append(x)}
   box.append(t);while(box.children.length>3)box.firstChild.remove();requestAnimationFrame(()=>t.classList.add('in'));
   if(!(err||o.sticky))setTimeout(close,Math.min(6000,2600+String(text).length*35));return t}
- window.classroomToast=(text,o={})=>{try{if(window.top!==window&&window.top.classroomToast&&window.top.document.body)return window.top.classroomToast(text,o)}catch{}return toastHere(text,o)};
+ window.classroomToast=(text,o={})=>{try{if(window.parent!==window&&window.parent.classroomToast&&window.parent.document.body)return window.parent.classroomToast(text,o)}catch{}return toastHere(text,o)};
  const short=t=>{t=String(t??'');return t.length<=170&&t.split('\n').filter(Boolean).length<=2&&!/\n\s*\n/.test(t)};
  window.classroomAlert=(text,opts={})=>{if(!opts.dialog&&short(text)){window.classroomToast(text,opts);return Promise.resolve()}return open('alert',text,opts)};
  window.classroomConfirm=(text,opts)=>open('confirm',text,opts);
@@ -3618,12 +3632,12 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
 })();
 /* 1.883: Dunkler Modus – die App wird per Filter invertiert; Notenfarben wurden dadurch trüb (3 oliv wie 2, 4 braun wie 3, 5/6 grell).
    Notenfelder heben den Filter auf (hue-rotate + invert + contrast = Umkehrung von invert(.9) hue-rotate(180deg)) und bekommen gleich helle, klar getrennte Töne. */
-(()=>{let top=null;try{top=window.top!==window?window.top.document.documentElement:null}catch{}if(!top)return;
+(()=>{let top=null;try{top=window.parent!==window?window.parent.document.documentElement:null}catch{}if(!top)return;
  const own=document.documentElement,sync=()=>{const d=top.classList.contains('classroom-dark');if(own.classList.contains('cm-dark-grades')!==d)own.classList.toggle('cm-dark-grades',d)};sync();
  /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}})();
 /* 1.939: Safari zeichnet die eigenen Filter der Notenfelder (oben) innerhalb des Dunkel-Filters beim Scrollen nicht – Noten erschienen erst verzögert.
    In Safari darum ohne Filter: dieselbe Farbumrechnung wird einmal ausgerechnet und als feste Farbe gesetzt (sieht gleich aus, kostet beim Scrollen nichts). */
-(()=>{let top=null;try{top=window.top!==window?window.top.document.documentElement:null}catch{}if(!top)return;
+(()=>{let top=null;try{top=window.parent!==window?window.parent.document.documentElement:null}catch{}if(!top)return;
  const ua=navigator.userAgent||'';const wk=(/AppleWebKit/.test(ua)&&!/Chrome|Chromium|CriOS|Android|Edg\//.test(ua))||/iPad|iPhone/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let force=false;try{force=localStorage.getItem('cm-dark-js')==='1'}catch{}if(!wk&&!force)return;
  const own=document.documentElement;own.classList.add('cm-dark-js');
  const SEL=':is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score),.nsc-bar>i,.exam-progress .ep-fill,.classroom-quick .classroom-rating-choice,i.hs-sw';
