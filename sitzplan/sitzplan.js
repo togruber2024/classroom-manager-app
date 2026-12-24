@@ -3861,7 +3861,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  const RG=window.cmGruppen={};
  Object.assign(RG,{people,gradeOf,npOf,shuffle,gradeCols,ergebnis,mischen,laden,oeffnen,holen});
  const KEY='classroom-random-groups-v1',LAST='classroom-random-groups-last-v1',JE='classroom-gruppen-klassen-v1';let alt={};try{alt=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
- RG.opt={art:'gruppen',an:false,nach:'nachbar',mode:'size',size:4,count:6,mix:0,exp:true,perf:'mix',sex:'off',abc:true,absent:true,tabu:true,avg:false,lart:'ring',lsex:'off',lperf:'off',nb:true,col:'',...(alt.art?alt:{}),last:alt.art?!!alt.last:false};
+ RG.opt={art:'gruppen',an:false,nach:'nachbar',mode:'size',size:4,count:6,mix:0,exp:true,perf:'mix',sex:'off',absent:true,tabu:true,avg:false,lart:'ring',lsex:'off',lperf:'off',nb:true,col:'',...(alt.art?alt:{}),last:alt.art?!!alt.last:false};
  RG.esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  RG.display=n=>{const m=/^\s*([^,]+),\s*(.+)$/.exec(n||'');return m?m[2].trim()+' '+m[1].trim():String(n||'').trim()};
  RG.kurz=n=>RG.opt.last?RG.display(n):sitzplatzKurzname(n);
@@ -3904,7 +3904,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    const A=RG.einteilungen(sitze,!pz&&RG.opt.mode==='count'?Array.from({length:c},(_,i)=>Math.floor(sitze.length/c)+(i<sitze.length%c?1:0)):n,tabus()),stamm=A[RG.opt.mix%A.length].map(g=>g.sort((a,b)=>a-b)),ids=g=>g.map(i=>id.get(klein(sitze[i].name))??sitze[i].name);
    if(pz)x=experten(sitze,stamm,n).map(e=>({...e,wer:ids(e.wer)}));g=stamm.map(ids)}
   else g=losen();
-  const L=klasse().liste;L.unshift({ts:Date.now(),wahl:Object.fromEntries(WAHL.map(k=>[k,RG.opt[k]])),g,x,k:RG.opt.mode==='size'||pz?Math.max(pz?3:2,RG.opt.size):Math.max(...g.map(g=>g.length)),plan:planBild()});
+  const L=klasse().liste;L.unshift({ts:Date.now(),wahl:Object.fromEntries(WAHL.map(k=>[k,RG.opt[k]])),g,x,k:pz&&Math.max(3,RG.opt.size),plan:planBild()});
   /* höchstens fünf: zuerst entfallen ältere Zwischenstände desselben Tages, damit die Einteilungen früherer Stunden bleiben */
   if(L.length>5){const h=L.findLastIndex((e,i)=>L.findIndex(x=>tag(x)===tag(e))<i);L.splice(h>0?h:5,1)}}
  /* Zufall und Leistung */
@@ -3960,11 +3960,11 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  function ergebnis(){const da=people().filter(p=>!(RG.opt.absent&&p.absent)),sitze=plaetze(),pz=RG.opt.art==='puzzle',nach=pz||RG.opt.nach==='nachbar';if(!RG.jetzige()){mischen();sichern()}
   const E=RG.jetzige();if(!E)return {gruppen:[],sitze:[]};
   const ort=new Map(sitze.map((s,i)=>[klein(s.name),i])),P=new Map(da.map(p=>[p.id,{n:p.name,i:ort.get(klein(p.name))??-1}]).filter(p=>!nach||p[1].i>=0));
-  /* wer neu dazukommt, geht dauerhaft in die kleinste Gruppe und bekommt dort den nächsten Buchstaben */
+  /* wer neu dazukommt, geht dauerhaft in die kleinste Gruppe und bekommt im Puzzle dort den nächsten Buchstaben */
   const drin=new Set(E.g.flat()),neue=[...P.keys()].filter(id=>!drin.has(id)),klein_=L=>L.reduce((a,b)=>b.filter(i=>P.has(i)).length<a.filter(i=>P.has(i)).length?b:a);
-  for(const id of neue){const g=klein_(E.g),l=g.length%E.k;g.push(id);if(E.x)klein_(E.x.filter(e=>e.l===l).map(e=>e.wer)).push(id)}if(neue.length)sichern();
+  for(const id of neue){const g=klein_(E.g);if(E.x)klein_(E.x.filter(e=>e.l===g.length%E.k).map(e=>e.wer)).push(id);g.push(id)}if(neue.length)sichern();
   const jetzt=JSON.stringify([aktuelleKlasse,E.ts,RG.opt.exp,[...P],sitze,tabus()]);if(jetzt===stand)return erg;stand=jetzt;
-  let L=E.g.map((g,i)=>({marke:String(i+1),wer:g.map((id,j)=>({id,abc:j%E.k,stamm:i+1})).filter(p=>P.has(p.id)).map(p=>({...p,...P.get(p.id),platz:P.get(p.id).i}))}));const exp=pz&&RG.opt.exp;
+  let L=E.g.map((g,i)=>({marke:String(i+1),wer:g.map((id,j)=>({id,abc:pz&&j%E.k,stamm:i+1})).filter(p=>P.has(p.id)).map(p=>({...p,...P.get(p.id),platz:P.get(p.id).i}))}));const exp=pz&&RG.opt.exp;
   if(exp){const wer=new Map(L.flatMap(g=>g.wer).map(p=>[p.id,p]));L=E.x.map(e=>({marke:e.marke,f:e.l,wer:e.wer.filter(id=>wer.has(id)).map(id=>wer.get(id))}))}
   L=L.filter(g=>g.wer.length);if(exp&&L.length){const ziel=expertenplaetze(sitze,L.map(g=>g.wer.map(p=>p.i)));for(const p of L.flatMap(g=>g.wer))p.platz=ziel.get(p.i)}
   /* Farben: benachbarte Gruppen nie gleich */
@@ -4642,7 +4642,7 @@ async function clearNames(){
    for(const p of da){const c=heim(p.i),[x,y]=P.get(p.platz);c.classList.add('gz');c.classList.toggle('gz-aus',aus);c.style.setProperty('--gz',F+'26');
     if(p.platz!==p.i){versetzt.push([c,...lage[p.i]]);[c.style.gridRow,c.style.gridColumn]=lage[p.platz]}
     if(E.exp)marken+=`<g class="gz-m"><circle cx="${x+65}" cy="${y+9.5}" r="7"/><text x="${x+65}" y="${y+13}">${p.stamm}</text></g>`;
-    else if(RG.opt.abc||RG.opt.art==='puzzle')marken+=`<g class="gz-m" style="--f:${RG.FARBEN[p.abc%8]}"><rect x="${x+57}" y="${y+3}" width="14.5" height="14.5" rx="4"/><text x="${x+64.3}" y="${y+14}">${RG.ABC[p.abc]}</text></g>`}
+    else if(RG.opt.art==='puzzle')marken+=`<g class="gz-m" style="--f:${RG.FARBEN[p.abc%8]}"><rect x="${x+57}" y="${y+3}" width="14.5" height="14.5" rx="4"/><text x="${x+64.3}" y="${y+14}">${RG.ABC[p.abc]}</text></g>`}
    let form='';const feld=(a,b,rx)=>{const [x,y]=P.get(a),[u,v]=P.get(b),l=Math.min(x,u),o=Math.min(y,v);form+=`<rect x="${l+.5}" y="${o+.5}" width="${Math.abs(x-u)+74}" height="${Math.abs(y-v)+44}" rx="${rx}"/>`};
    for(const a of o){feld(a,a,8);
     for(const b of in_(a))if(b>a){feld(a,b,8);/* Viererblock: Mitte füllen */for(const d of in_(b))if(d>b&&sitze[d].r!==sitze[a].r&&sitze[d].c!==sitze[a].c&&in_(a).some(e=>e!==b&&in_(e).includes(d)))feld(a,d,8)}}
@@ -4691,7 +4691,7 @@ async function clearNames(){
     +(offen?RG.lose.list.map(x=>`<div class="gs-r"><span>${RG.esc(RG.kurz(x.from.name))}</span><i>${pf}</i><span>${RG.esc(x.to.map(t=>RG.kurz(t.name)).join(' & '))}</span></div>`).join(''):`<div class="gs-v">${n} Lose gezogen<br>Die Partner sind verdeckt, auch beim Spiegeln aufs Smartboard.</div>`)+`<div class="gs-a"><button type="button" data-tun="auf">${offen?'Liste verdecken':'Liste aufdecken'}</button>${knopf('neu','Neu losen',I.neu)}</div>`}
   else{const pz=O.art==='puzzle',le=O.nach==='leistung';
    wahl=pz?zeile('Stammgruppen',seg('size',[[3,'3er',N],[4,'4er',N]]))+zeile('Im Plan zeigen',seg('exp',[['false','Stammgruppen'],['true','Expertengruppen']]))+haken(tab,ab,nn)
-    :groesse()+zeile('Einteilen nach',seg('nach',[['nachbar','Sitznachbarn','Niemand wechselt den Platz'],['zufall','Zufall',N],['leistung','Leistung',N]]))+(le?zeile('Leistung',seg('perf',[['mix','gemischt'],['same','gleich']])+spalten()):'')+(O.nach!=='nachbar'?zeile('Geschlecht',seg('sex',MW)):'')+haken(['abc','Buchstaben'],tab,ab,nn,...(le&&RG.GC.cols.length?[['avg','Ø zeigen']]:[]));
+    :groesse()+zeile('Einteilen nach',seg('nach',[['nachbar','Sitznachbarn','Niemand wechselt den Platz'],['zufall','Zufall',N],['leistung','Leistung',N]]))+(le?zeile('Leistung',seg('perf',[['mix','gemischt'],['same','gleich']])+spalten()):'')+(O.nach!=='nachbar'?zeile('Geschlecht',seg('sex',MW)):'')+haken(tab,ab,nn,...(le&&RG.GC.cols.length?[['avg','Ø zeigen']]:[]));
    liste=alte()+hinweis([E.umgesetzt&&'Der Sitzplan hat sich seitdem geändert. Größe antippen teilt neu ein.',E.tabu&&`${E.tabu} Tabu-Paar${E.tabu===1?'':'e'} ließ${E.tabu===1?'':'en'} sich nicht trennen.`,E.ohne&&`${E.ohne} ohne Sitzplatz – nicht eingeteilt.`,!pz&&O.nach!=='nachbar'&&ohneMW(O.sex!=='off')])
     +E.gruppen.map((g,i)=>`<button type="button" class="gs-r" data-g="${i}" aria-pressed="${RG.fokus===i}" title="Im Plan hervorheben"><b style="background:${RG.FARBEN[g.f]}">${g.marke}</b><span>${RG.esc(g.wer.map(p=>RG.kurz(p.n)).join(', '))}</span>${le&&!pz&&O.avg?`<em>${schnitt(g)}</em>`:''}</button>`).join('')}
   return `<div class="gs-w">${kopf}${wahl}</div><div class="gs-l">${liste}</div>`}
@@ -4701,7 +4701,7 @@ async function clearNames(){
  RG.spalte=spalte;
  RG.klasse=()=>{let t='';try{t=classroomCurrentGroup()?.name||''}catch{}return t?' · '+t:''};
  const titel=()=>(O.art==='los'?'Lospartner':RG.ergebnis().exp?'Expertengruppen':O.art==='puzzle'?'Stammgruppen':'Gruppen')+RG.klasse();
- const karten=()=>RG.ergebnis().gruppen.map(g=>`<div class="rg-card"><h4 style="background:${RG.FARBEN[g.f]}">${g.f!==undefined&&/\D/.test(g.marke)?'Experten ':'Gruppe '}${g.marke}</h4><ul>${g.wer.map(p=>`<li>${RG.esc(RG.kurz(p.n))}${/\D/.test(g.marke)?`<span class="rg-m">${p.stamm}</span>`:O.abc||O.art==='puzzle'?`<span class="rg-m" style="color:${RG.FARBEN[p.abc%8]}">${RG.ABC[p.abc]}</span>`:''}</li>`).join('')}</ul></div>`).join('');
+ const karten=()=>RG.ergebnis().gruppen.map(g=>`<div class="rg-card"><h4 style="background:${RG.FARBEN[g.f]}">${g.f!==undefined&&/\D/.test(g.marke)?'Experten ':'Gruppe '}${g.marke}</h4><ul>${g.wer.map(p=>`<li>${RG.esc(RG.kurz(p.n))}${/\D/.test(g.marke)?`<span class="rg-m">${p.stamm}</span>`:O.art==='puzzle'?`<span class="rg-m" style="color:${RG.FARBEN[p.abc%8]}">${RG.ABC[p.abc]}</span>`:''}</li>`).join('')}</ul></div>`).join('');
  /* Vollbild: nur das Ergebnis; Spaltenzahl mit möglichst wenig Lücken */
  const voll=document.createElement('dialog');voll.className='rg-voll';document.body.append(voll);
  function zeigeVoll(){if(O.art==='los'){RG.ziehen();return}const n=RG.ergebnis().gruppen.length,max=Math.max(1,Math.floor(screen.width/250));const zeilen=Math.max(2,Math.ceil(n/max));let c=0;for(let k=1;k<=Math.min(n,max);k++)if(k*zeilen>=n&&(!c||Math.ceil(n/k)*k<=Math.ceil(n/c)*c))c=k;
