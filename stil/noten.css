@@ -193,7 +193,7 @@ tfoot.gf-sum-x{cursor:pointer}
 .gf-tgl:not(.on):hover{background:var(--cm-grund)!important}
 .gf-tgl{position:relative;overflow:visible!important}
 .gf-tgl.gf-has::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#e8790c;border:2px solid #fff;box-sizing:content-box;pointer-events:none}
-button.exam-progress-btn.is-on:not(#_):not(#__):not(#___):not(#____),.gf-tgl.on:not(#_):not(#__):not(#___):not(#____){background:var(--cm-aktiv-grund)!important;border-color:var(--cm-aktiv-rand)!important;border-width:1px!important;border-style:solid!important;color:var(--cm-aktiv-text)!important;box-shadow:none!important}
+.nsl-on .notenspiegel-button:not(#_):not(#__):not(#___):not(#____),button.exam-progress-btn.is-on:not(#_):not(#__):not(#___):not(#____),.gf-tgl.on:not(#_):not(#__):not(#___):not(#____){background:var(--cm-aktiv-grund)!important;border-color:var(--cm-aktiv-rand)!important;border-width:1px!important;border-style:solid!important;color:var(--cm-aktiv-text)!important;box-shadow:none!important}
 .gf-foot td{background:var(--cm-grund);color:#33445c;font-weight:600;padding:10px 12px}
 tfoot.gf-foot .gf-sum-l{text-align:right}
 tfoot.gf-foot .gf-sum{text-align:center}

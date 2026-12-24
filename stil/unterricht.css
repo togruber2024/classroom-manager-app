@@ -5,7 +5,7 @@
 html.cm-unterricht .container{grid-template-columns:1fr!important}
 html.cm-unterricht .container>.panel,html.cm-unterricht .sp-side-handle,html.cm-unterricht .classroom-sidebar-toggle{display:none!important}
 html.cm-unterricht .grid-container{display:flex!important;flex-direction:column;padding:0!important;overflow:hidden}
-html.cm-unterricht .grid-container>*:not(#einView){display:none!important}
+html.cm-unterricht .grid-container>*:not(#einView){display:none}
 .ein-ueb{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.9em;color:#46566c;cursor:pointer;width:max-content}
 .ein-ueb input{width:16px;height:16px;margin:0;accent-color:var(--cm-akzent);cursor:pointer}
 #einView{display:none;flex:1;min-height:0;--ein-w:290px}
@@ -29,9 +29,9 @@ html.cm-unterricht #einView{align-self:stretch;width:100%;min-width:0;box-sizing
 .ein-libtb.on .ein-libtx small{color:#8a4a0c}
 .ein-libtx svg{width:18px;height:18px}
 .ein-libta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.ein-libta button{min-height:36px!important;height:36px!important;font-size:14px!important;padding:0 12px!important;display:inline-flex;align-items:center;gap:6px;border:1px solid #b8c3d2;border-radius:10px;background:#fff;color:var(--cm-akzent);font-weight:600;cursor:pointer}
+.ein-libta button{min-height:36px;height:36px!important;font-size:14px!important;padding:0 12px!important;display:inline-flex;align-items:center;gap:6px;border:1px solid #b8c3d2;border-radius:10px;background:#fff;color:var(--cm-akzent);font-weight:600;cursor:pointer}
 .ein-libta button svg{width:16px;height:16px}
-.ein-libta .ein-libdone{background:var(--cm-akzent)!important;color:#fff!important;border-color:var(--cm-akzent)!important}
+.ein-libta .ein-libdone{background:var(--cm-akzent);color:#fff;border-color:var(--cm-akzent)}
 .ein-libta .ein-libup{width:36px;padding:0!important;justify-content:center}
 .ein-libta .ein-libup svg{width:18px;height:18px}
 
@@ -41,8 +41,8 @@ html.cm-unterricht #einView{align-self:stretch;width:100%;min-width:0;box-sizing
 .ein-pen{flex:none;width:44px;height:40px;display:grid;place-items:center;border:1px solid #b8c3d2;border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
 .ein-pen.on{background:#fff4e0;border-color:#e8a23a;color:#e8790c}
 
-.ein-sacts[hidden]{display:none!important}
-html.cm-unterricht #einView.ein-lib{grid-template-columns:1fr!important}
+.ein-sacts[hidden]{display:none}
+html.cm-unterricht #einView.ein-lib{grid-template-columns:1fr}
 /* 13.60: Kopf bei schmalem Hauptfenster – Titel und Symbole oben, Lektionsdatei und Lernkontrolle in der Zeile darunter */
 @container (min-width:520px) and (max-width:1000px){
   .ein-mh:has(.ein-airh){row-gap:12px}
@@ -53,10 +53,10 @@ html.cm-unterricht #einView.ein-lib{grid-template-columns:1fr!important}
   .ein-mh .ein-airh{order:3;margin-right:0}
 }
 .ein-frg>.ein-ur.ein-in:not(#_){margin-left:30px;width:calc(100% - 30px)}
-/* 13.57 Karten wie Sitzplan */html.cm-unterricht .grid-container{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+/* 13.57 Karten wie Sitzplan */html.cm-unterricht .grid-container{background:transparent!important;border:0;box-shadow:none;border-radius:0!important}
 html.cm-unterricht .ein-side,html.cm-unterricht .ein-main,.ein-host>.ein-libside,.ein-host>.ein-libmain{background:var(--card-bg,#fff);border:1px solid var(--border-color,var(--cm-linie));border-radius:18px;box-shadow:0 3px 12px rgba(35,61,96,.02);min-height:0}
 html.cm-unterricht .ein-side{padding:16px 14px 14px}
-.ein-host{background:transparent!important;border:0!important}
+.ein-host{background:transparent;border:0}
 html.cm-unterricht .ein-handle{background:transparent;border:0}
 html.cm-unterricht .grid-container{scrollbar-gutter:auto!important}
 html.cm-unterricht #einView{grid-template-columns:var(--ein-w) 24px 1fr}
@@ -238,8 +238,8 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-all{display:block;width:calc(100% - 16px);margin:12px 8px 4px;min-height:40px;border:1px dashed var(--cm-rand);border-radius:10px;background:#f6f8fc;color:var(--cm-akzent);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .ein-all:hover{background:var(--cm-zart)}
 .ein-tile.t4 i{background:#ece6fb;color:#7c3aed}
-.gl-meta .vt2{background:#fff3cf!important;}
-.gl-meta .vt3{background:#fdeceb!important;}
+.gl-meta .vt2{background:#fff3cf;}
+.gl-meta .vt3{background:#fdeceb;}
 .ein-ch{margin:10px 10px 2px;line-height:1.3}
 .ein-pt{margin:10px 10px 2px}
 .ein-jg{text-transform:uppercase;margin:14px 8px 4px}
@@ -273,9 +273,9 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-tile i{font-style:normal;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--cm-zart);color:var(--cm-akzent);font-weight:800;margin-bottom:4px}
 .ein-tile b{color:var(--cm-akzent);font-size:16px}
 .ein-pon.ein-wes{background:#d92d20!important;color:#fff!important}
-.ein-pon.ein-klett{background:linear-gradient(90deg,#fff 0 20px,#d92d20 20px)!important;color:#fff!important;padding-left:28px!important;box-shadow:inset 0 0 0 1.5px #d92d20;position:relative}
+.ein-pon.ein-klett{background:linear-gradient(90deg,#fff 0 20px,#d92d20 20px);color:#fff;padding-left:28px;box-shadow:inset 0 0 0 1.5px #d92d20;position:relative}
 .ein-pon.ein-klett::before{content:'';position:absolute;left:6px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#2f5f9b}
-.ein-sbb .ein-pon{margin-left:0!important}
+.ein-sbb .ein-pon{margin-left:0}
 .ein-sb{margin:-4px 0 10px}
 .ein-sbb{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:3px 0;font:inherit;font-size:15px;color:#46566c;cursor:pointer;text-align:left}
 .ein-sbb svg{color:var(--cm-akzent);flex:none}
@@ -309,12 +309,12 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-tile.off{background:#f6f8fc}
 .ein-tile.off b,.ein-tile.off small,.ein-tile.off i{opacity:.55}
 .ein-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-/* 16.06: „Für Kollegen“ steckt im Menü „Verteilen“ */.ein-acts:has([data-do].pri) :is([data-do="kolp"],[data-do="kol"],[data-do="uexp"]):not(#_):not(#__):not(#___):not(#____):not(#_____){display:none!important}
+/* 16.06: „Für Kollegen“ steckt im Menü „Verteilen“ */.ein-acts:has([data-do].pri) :is([data-do="kolp"],[data-do="kol"],[data-do="uexp"]):not(#_):not(#__):not(#___):not(#____):not(#_____){display:none}
 .ein-acts button{height:40px;border-radius:10px;border:1px solid #c9d6e8;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;font-weight:650;padding:0 12px;cursor:pointer}
 .ein-acts button.look{background:#fff;border-color:#dce3ef;color:var(--cm-akzent)}
 /* 11.80: Orange nur noch für Aktives */ .ein-acts button.pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
-/* 1.720: Teilen-Knopf weiß wie die anderen Symbolknöpfe */.ein-tile>.ein-acts>button.pri:not(#_):not(#__):not(#___){background:#fff!important;border-color:#dce3ef!important;color:var(--cm-akzent)!important}
-.ein-tile>.ein-acts>button.pri:not(#_):not(#__):not(#___):hover{background:var(--cm-grund)!important}
+/* 1.720: Teilen-Knopf weiß wie die anderen Symbolknöpfe */.ein-tile>.ein-acts>button.pri:not(#_):not(#__):not(#___){background:#fff;border-color:#dce3ef;color:var(--cm-akzent)}
+.ein-tile>.ein-acts>button.pri:not(#_):not(#__):not(#___):hover{background:var(--cm-grund)}
 .ein-acts button.abg{border-color:#dce3ef;background:#fff;color:var(--cm-akzent)}
 /* 16.06: „Abgaben“ mit Text *//* 16.11: „Entfernen“ mit Text, rot nur fürs Löschen */.ein-acts button.abg.ein-zdel{color:#c0392b;border-color:#efb4b4}
 .ein-acts button.abg:is([data-do="ov"],[data-do="alan"],[data-do="zx"]){display:inline-flex;align-items:center;gap:7px;padding:0 14px}
@@ -480,14 +480,14 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 /* 12.42: drei Etikett-Typen – Status (runde Pille), Kategorie (eckig mit Rand), Info (grauer Text) */
 .ein-row .neu,.rh-row .neu,.neu{display:inline-flex;align-items:center;height:20px;padding:0 8px;border:0;border-radius:99px;background:#e5f5ea;color:#1f7a45;font-size:12px;font-weight:650;line-height:1;flex:none}
 .gl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:5px 0}
-.gl-meta span:not(#_){display:inline;padding:0;border:0;border-radius:0;background:none!important;color:var(--cm-text-hell)!important;font-size:13px;font-weight:500}
-.gl-meta span:not(#_):first-child,.gl-meta .vt1+span:not(#_),.gl-meta .vt3+span:not(#_){font-weight:650;color:#33445c!important}
+.gl-meta span:not(#_){display:inline;padding:0;border:0;border-radius:0;background:none;color:var(--cm-text-hell);font-size:13px;font-weight:500}
+.gl-meta span:not(#_):first-child,.gl-meta .vt1+span:not(#_),.gl-meta .vt3+span:not(#_){font-weight:650;color:#33445c}
 .gl-meta span:not(.vt1):not(.vt2):not(.vt3):not(.st-w):not(:first-child):not(.vt1+span):not(.vt3+span)::before{content:'· ';color:#9aa6b6}
 .gl-meta .vt1:not(#_),.gl-meta .vt2:not(#_),.gl-meta .vt3:not(#_){display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid;border-radius:6px;font-size:12px;font-weight:700}
-.gl-meta .vt1:not(#_){color:var(--cm-akzent)!important;border-color:#c9d6e8;background:#f6f8fc!important}
-.gl-meta .vt2:not(#_){color:#9a5a12!important;border-color:#efcf9c;background:#fff4e0!important}
-.gl-meta .vt3:not(#_){color:#b42318!important;border-color:#f0c9c4;background:#fffaf2!important}
-.gl-meta .st-w:not(#_){display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:#fff4e0!important;color:#b3560c!important;font-size:12px;font-weight:650}
+.gl-meta .vt1:not(#_){color:var(--cm-akzent);border-color:#c9d6e8;background:#f6f8fc}
+.gl-meta .vt2:not(#_){color:#9a5a12;border-color:#efcf9c;background:#fff4e0}
+.gl-meta .vt3:not(#_){color:#b42318;border-color:#f0c9c4;background:#fffaf2}
+.gl-meta .st-w:not(#_){display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:#fff4e0;color:#b3560c;font-size:12px;font-weight:650}
 /* 12.42: Seitenleiste – klare Ebenen */.ein-jg:not(#_){font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--cm-text-hell)}
 .ein-ch:not(#_){font-size:13px;font-weight:700;color:#66758a;letter-spacing:.01em}
 .ein-rr:not(#_)>span:not([class]){font-size:16px;font-weight:700;line-height:1.3}
@@ -522,13 +522,13 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
   .ein-mh>button,.ein-mh>span>button{height:40px;min-width:40px}
   .ein-main .ein-sub{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
   .ein-tile{padding:12px 14px}
-  html body .ein-tile>.ein-acts:not(#_){flex-wrap:nowrap!important;gap:5px!important;margin-top:8px!important;justify-content:flex-start!important}
-  html body .ein-tile>.ein-acts>button:not(#_):not(#__){height:44px!important;min-width:44px!important;width:auto;padding:0 10px!important;flex:none!important}
-  html body .ein-tile>.ein-acts>button.look:not(#_):not(#__),html body .ein-tile>.ein-acts>button.ein-icb:not(#_):not(#__),html body .ein-tile>.ein-acts>button.ein-one:not(#_):not(#__),html body .ein-tile>.ein-acts>button.ein-more:not(#_):not(#__){font-size:0!important;width:44px!important;min-width:44px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important}
+  html body .ein-tile>.ein-acts:not(#_){flex-wrap:nowrap;gap:5px;margin-top:8px;justify-content:flex-start}
+  html body .ein-tile>.ein-acts>button:not(#_):not(#__){height:44px!important;min-width:44px!important;width:auto;padding:0 10px!important;flex:none}
+  html body .ein-tile>.ein-acts>button.look:not(#_):not(#__),html body .ein-tile>.ein-acts>button.ein-icb:not(#_):not(#__),html body .ein-tile>.ein-acts>button.ein-one:not(#_):not(#__),html body .ein-tile>.ein-acts>button.ein-more:not(#_):not(#__){font-size:0;width:44px!important;min-width:44px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;gap:0!important}
   html body .ein-tile>.ein-acts>button svg{width:20px;height:20px;margin:0;display:block}
-  html body .ein-tile>.ein-acts:not(:has(>button.pri))>button.look:not(#_):not(#__):not(#___){font-size:15px!important;width:auto!important;padding:0 16px!important;display:inline-flex!important;gap:6px}
+  html body .ein-tile>.ein-acts:not(:has(>button.pri))>button.look:not(#_):not(#__):not(#___){font-size:15px;width:auto!important;padding:0 16px!important;display:inline-flex;gap:6px}
   html body .ein-tile>.ein-acts:not(:has(>button.pri))>button.look svg{width:18px;height:18px}
-  html body .ein-tile>.ein-acts>button.pri:not(#_):not(#__){flex:1 1 auto!important;min-width:80px!important;justify-content:center}
+  html body .ein-tile>.ein-acts>button.pri:not(#_):not(#__){flex:1 1 auto;min-width:80px!important;justify-content:center}
   html body .ein-mh .sp{display:none}
 }
 /* 12.14: Layout A – Abschnitte als Überschrift, Inhalte als kompakte Zeilen; Sequenzen im Seitenmenü einklappbar */
@@ -554,11 +554,11 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-tile>.ein-acts>button.look:not(#_){order:1}
 .ein-tile>.ein-acts>button.pri:not(#_){order:2}
 .ein-acts>button.air.ein-icb:not(#_):not(#__){order:3;width:40px;height:40px;display:inline-grid;place-items:center;padding:0}
-/* 1.614: Lerneinheit – drei Knöpfe nur als Symbol *//* 1.616: in allen Zeilen nur Symbole */html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg):not([hidden]):not(#_):not(#__):not(#___){font-size:0!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;border-radius:10px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important}
-/* 1.620: Symbol-Knöpfe in allen Zeilen rechtsbündig */html body .ein-tile>.ein-acts:has(>button:is(.look,.pri,.abg)>svg):not(#_):not(#__):not(#___){justify-content:flex-end!important;justify-self:end!important;margin-left:auto!important}
-html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20px!important;height:20px!important;margin:0!important}
+/* 1.614: Lerneinheit – drei Knöpfe nur als Symbol *//* 1.616: in allen Zeilen nur Symbole */html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg):not([hidden]):not(#_):not(#__):not(#___){font-size:0;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px;border-radius:10px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;gap:0}
+/* 1.620: Symbol-Knöpfe in allen Zeilen rechtsbündig */html body .ein-tile>.ein-acts:has(>button:is(.look,.pri,.abg)>svg):not(#_):not(#__):not(#___){justify-content:flex-end;justify-self:end;margin-left:auto}
+html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20px!important;height:20px!important;margin:0}
 /* 1.614: AirDrop steckt im Menü „Verteilen“ – der versteckte Knopf bleibt nur als Datenquelle */
-.ein-acts>button.air[hidden]:not(#_):not(#__):not(#___){display:none!important}
+.ein-acts>button.air[hidden]:not(#_):not(#__):not(#___){display:none}
 .ein-acts>button.ein-one:not(#_){display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #c9d6e8;background:#fff;color:var(--cm-akzent);border-style:solid}
 .ein-acts>button.ein-one svg{width:18px;height:18px}
 /* 12.38: ein Mehr-Knopf-Stil */.ein-acts button.ein-more{display:inline-grid;place-items:center;width:38px;height:38px;border-color:#c9d6e8;color:var(--cm-akzent)}
@@ -615,15 +615,15 @@ html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20p
 .ein-row.ein-in{padding-left:36px}
 .lk-shh{display:none}
 @media (max-width:600px){
-  html body .ph-x:not(#_):not(#__):not(#___){display:none!important}
-  .ein-mh>h2,.ein-mh>.sp{display:none!important}
-  .ein-mh{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;align-items:center!important}
+  html body .ph-x:not(#_):not(#__):not(#___){display:none}
+  .ein-mh>h2,.ein-mh>.sp{display:none}
+  .ein-mh{display:flex!important;flex-wrap:nowrap;gap:8px!important;align-items:center}
   .ein-mh .ein-lkh{flex:1 1 auto!important;justify-content:center!important;background:var(--cm-akzent)!important;color:#fff!important;border-color:var(--cm-akzent)!important;min-height:46px!important;font-weight:650!important}
   .ein-mh .ein-lkh svg{color:#fff!important}
-  .ein-mh .ein-togw{display:flex!important;gap:8px!important;margin:0!important;flex:none!important}
-  .ein-mh .ein-togw>.ein-curb{width:46px!important;height:46px!important;margin:0!important}
+  .ein-mh .ein-togw{display:flex;gap:8px;margin:0;flex:none}
+  .ein-mh .ein-togw>.ein-curb{width:46px;height:46px;margin:0}
   .ph-more{font-size:22px!important;font-weight:700;line-height:1;color:var(--cm-akzent)}
-  .ein-pick{display:flex!important;align-items:center;gap:6px}
+  .ein-pick{display:flex;align-items:center;gap:6px}
   .ein-pkcur{margin-left:auto;font-size:13px;color:#fff;background:#e8790c;border-radius:999px;padding:2px 9px;font-weight:700}
   .ein-lphint{display:none!important}
   .ein-toc{display:none!important}
@@ -632,9 +632,9 @@ html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20p
   .ph-ktog small{flex:1;min-width:0;color:var(--cm-text-hell);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
   .ph-ktog span{transition:transform .15s}
   .ph-ktog:has(+.ph-open) span{transform:rotate(90deg)}
-  .ein-tile>.ein-acts{display:flex!important;gap:6px!important;flex-wrap:nowrap!important}
-  .ein-tile>.ein-acts>button:not(.ph-x){flex:1 1 0!important;min-width:0!important}
-  .ein-tile>.ein-acts>.ph-more2{flex:none!important;width:42px!important}
+  .ein-tile>.ein-acts{display:flex;gap:6px;flex-wrap:nowrap!important}
+  .ein-tile>.ein-acts>button:not(.ph-x){flex:1 1 0;min-width:0!important}
+  .ein-tile>.ein-acts>.ph-more2{flex:none;width:42px!important}
   .lk-sheet,.ph-sheet{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;max-height:88dvh!important;border-radius:18px 18px 0 0!important;padding:8px 14px calc(16px + var(--sab,0px))!important;box-shadow:0 0 0 100vmax rgba(28,43,70,.35),0 -10px 30px rgba(0,0,0,.12)!important;border:0!important}
   .lk-sheet{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
   .lk-shh{display:grid;grid-column:1/-1;grid-template-columns:1fr auto;align-items:center;order:0}
@@ -668,7 +668,7 @@ html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20p
 .wb-x{width:32px;height:32px;border:1px solid var(--cm-linie);border-radius:50%;background:#fff;color:var(--cm-text-hell);font-size:14px;cursor:pointer;display:grid;place-items:center;padding:0}
 .wb-in{display:flex;align-items:center;gap:8px;height:44px;border:1.5px solid var(--cm-akzent);border-radius:12px;padding:0 12px;background:#fff}
 .wb-in svg{width:18px;height:18px;color:var(--cm-text-hell);flex:none}
-.wb-in input{flex:1;min-width:0;border:0!important;outline:0;box-shadow:none!important;-webkit-appearance:none;appearance:none;padding:0;height:auto;font:inherit;font-size:16px;background:transparent;color:var(--cm-text)}
+.wb-in input{flex:1;min-width:0;border:0!important;outline:0;box-shadow:none;-webkit-appearance:none;appearance:none;padding:0;height:auto;font:inherit;font-size:16px;background:transparent;color:var(--cm-text)}
 .wb-chips{display:flex;gap:6px;margin:10px 0 2px}
 .wb-c{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:0;background:#f6f8fc;color:var(--cm-text-hell);cursor:pointer}
 .wb-c.on{background:var(--cm-zart);color:var(--cm-akzent);font-weight:600}
@@ -721,7 +721,7 @@ html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20p
 .ein-ppp .pp-pas>span{min-width:70px}
 .ein-ppp .pp-pas>span{font-weight:650}
 .ein-ppp .pp-pas label{display:inline-flex;align-items:center;gap:6px;font-weight:500}
-.ein-ppp input[type=radio],.ein-ppp input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;margin:0!important;flex:none;accent-color:var(--cm-akzent)}
+.ein-ppp input[type=radio],.ein-ppp input[type=checkbox]{width:18px;height:18px;min-height:0!important;margin:0;flex:none;accent-color:var(--cm-akzent)}
 .ein-ppp .pp-l{line-height:1.35;align-self:center}
 
 /* ===== Fenster „Material“ ===== */
