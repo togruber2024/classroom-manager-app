@@ -139,26 +139,26 @@
  const I={pause:'<path d="M8 5v14M16 5v14"/>',spiel:'<path d="M7 4.500l12 7.500-12 7.500z"/>',vor:'<path d="M5 5l9 7-9 7zM18 5v14"/>',neu:'<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 3.500v5h5"/>'},ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
  let thema=null,stelle=0,alles=false;
  const k=(tun,name,inhalt,art='k')=>`<button type="button" class="${art}" data-tun="${tun}" title="${name}" aria-label="${name}">${inhalt}</button>`;
- function leiste(art){const titel=thema[1],P=punkte(thema);$('#leiste').hidden=false;
-  $('#nr').textContent=art==='fertig'?'✓':stelle+1;$('#txt small').textContent=(HANDY()?'Demo · ':'Demo mit erfundenen Daten · ')+(art==='selbst'?'Selbst probieren':art==='fertig'?titel:`${titel}, ${stelle+1} von ${P.length}`);
-  $('#txt p').innerHTML=art==='selbst'?'Tippe, was du möchtest. Gespeichert wird nichts.':art==='fertig'?'Das war’s. Probier es selbst oder sieh dir das nächste Thema an.':P[stelle][0];
+ function leiste(art){const start=art==='start',titel=thema?.[1],P=start?[]:punkte(thema);$('#nr').hidden=start;
+  $('#nr').textContent=art==='fertig'?'✓':stelle+1;$('#txt small').textContent=(HANDY()?'Demo · ':'Demo mit erfundenen Daten · ')+(start?LISTE().length+' Themen':art==='selbst'?'Selbst probieren':art==='fertig'?titel:`${titel}, ${stelle+1} von ${P.length}`);
+  $('#txt p').innerHTML=start?'<b>Was möchtest du sehen?</b>':art==='selbst'?'Tippe, was du möchtest. Gespeichert wird nichts.':art==='fertig'?'Das war’s. Probier es selbst oder sieh dir das nächste Thema an.':P[stelle][0];
   $('#fort').innerHTML=P.map((_,i)=>`<i class="${art==='fertig'||i<=stelle?'an':''}"></i>`).join('');
-  $('#knoepfe').innerHTML=art==='selbst'?k('nochmal','Thema noch einmal',ic('neu'))+k('themen','Zur Übersicht','Themen','t p'):art==='fertig'?k('nochmal','Noch einmal ansehen',ic('neu'))+k('selbst','Selbst probieren',HANDY()?'Selbst':'Selbst probieren','t')+k('naechstes','Nächstes Thema','Nächstes','t p')+k('themen','Zur Übersicht','Themen','t')
+  $('#knoepfe').innerHTML=start?k('ende','Zurück zur App','Demo beenden','t'):art==='selbst'?k('nochmal','Thema noch einmal',ic('neu'))+k('themen','Zur Übersicht','Themen','t p'):art==='fertig'?k('nochmal','Noch einmal ansehen',ic('neu'))+k('selbst','Selbst probieren',HANDY()?'Selbst':'Selbst probieren','t')+k('naechstes','Nächstes Thema','Nächstes','t p')+k('themen','Zur Übersicht','Themen','t')
    :(pause?k('selbst','Selbst probieren','Selbst probieren','t'):'')+k('nochmal','Von vorn',ic('neu'))+k('pause',pause?'Weiter':'Pause',ic(pause?'spiel':'pause'))+k('vor','Zum nächsten Punkt',ic('vor'))+k('themen','Zur Übersicht','Themen','t')}
  async function spiele(t){const l=++lauf,P=punkte(t);thema=t;pause=false;schnell=false;stelle=0;$('#start').hidden=true;schutz.hidden=false;leiste();
   try{await vorbereiten();raeumen();await warte(500);for(stelle=0;stelle<P.length;stelle++){schnell=false;leiste();await warte(900);try{await P[stelle][1]()}catch(e){if(e instanceof Stopp)throw e;console.warn('Demo',t[1],stelle+1,e.message);(D.fehler??=[]).push([t[1],stelle+1,e.message])}schnell=false;await warte(1500)}
    punkt.classList.remove('da');gesehen.add(t[0]);stelle=P.length-1;const L=LISTE(),n=L[L.indexOf(t)+1];if(alles&&n){await warte(700);return spiele(n)}leiste('fertig')}
   catch(e){if(!(e instanceof Stopp)){console.warn('Demo',e.message);themen()}}finally{if(l===lauf)punkt.classList.remove('da','druck')}}
  const gesehen=new Set();
- function themen(){lauf++;pause=false;alles=false;punkt.classList.remove('da','druck');$('#leiste').hidden=true;$('#laden').hidden=true;
-  const L=LISTE();$('#start').hidden=false;$('#start').innerHTML='<div class="kopf"><h1>Demo: Was möchtest du sehen?</h1><button type="button" class="t" data-ende>Demo beenden</button></div><p>Wie in der Broschüre, nur zum Zuschauen: Der orange Punkt zeigt jeden Tipp. Danach kannst du es selbst probieren. Deine eigenen Daten bleiben unberührt.</p><button type="button" class="t p" data-alles>Alles nacheinander ansehen</button>'
+ function themen(){lauf++;pause=false;alles=false;punkt.classList.remove('da','druck');leiste('start');$('#laden').hidden=true;
+  const L=LISTE();$('#start').hidden=false;$('#start').innerHTML='<p>Wie in der Broschüre, nur zum Zuschauen: Der orange Punkt zeigt jeden Tipp. Danach kannst du es selbst probieren. Deine eigenen Daten bleiben unberührt.</p><button type="button" class="t p" data-alles>Alles nacheinander ansehen</button>'
    +Object.entries(THEMEN).map(([g,T])=>{const X=T.filter(t=>L.includes(t));return X.length?`<h2>${g}</h2><div class="karten">${X.map(t=>`<button type="button" class="karte${gesehen.has(t[0])?' fertig':''}" data-nr="${t[0]}"><i>${String(t[0]).padStart(2,'0')}</i><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join('')}</div>`:''}).join('')}
  const halten=an=>{pause=an;leiste()};
- $('#start').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('ende' in b.dataset){rahmen?.remove();D.id='';aufraeumen().then(()=>location.replace('index.html'));return}alles='alles' in b.dataset;spiele(alles?LISTE()[0]:LISTE().find(t=>t[0]===+b.dataset.nr))};
- $('#leiste').onclick=e=>{const tun=e.target.closest('button')?.dataset.tun;if(!tun)return;
+ $('#start').onclick=e=>{const b=e.target.closest('button');if(!b)return;alles='alles' in b.dataset;spiele(alles?LISTE()[0]:LISTE().find(t=>t[0]===+b.dataset.nr))};
+ $('#leiste').onclick=e=>{const tun=e.target.closest('button')?.dataset.tun;if(!tun)return;if(tun==='ende'){rahmen?.remove();D.id='';aufraeumen().then(()=>location.replace('index.html'));return}
   if(tun==='pause')halten(!pause);else if(tun==='vor'){pause=false;schnell=true;leiste()}else if(tun==='themen')themen();
   else if(tun==='selbst'){lauf++;pause=false;bereit=false;schutz.hidden=true;punkt.classList.remove('da','druck');leiste('selbst')}
   else if(tun==='nochmal'){bereit=false;spiele(thema)}else if(tun==='naechstes'){const L=LISTE();spiele(L[(L.indexOf(thema)+1)%L.length])}};
- /* Tipp auf die App während der Vorführung: anhalten */schutz.onclick=()=>{if(!$('#leiste').hidden&&!pause&&bereit)halten(true)};
+ /* Tipp auf die App während der Vorführung: anhalten */schutz.onclick=()=>{if($('#start').hidden&&!pause&&bereit)halten(true)};
  themen();
 })();
