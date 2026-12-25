@@ -54,7 +54,7 @@ body .schoolyear-table th .sy-seg:not(#_){display:flex!important;width:max-conte
 body .ew-dialog .ew-x:not(#_):not(#__):not(#___){width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:grid;place-items:center;border:0;background:#eaf0fa;color:var(--cm-text-hell);box-shadow:none!important}
 body[data-module=noten] [data-custom-panel]:has([data-partial-grade-cell]) label.task-tendency-toggle:not(#_):not(#__):not(#___){display:none!important}
 @media (orientation:landscape) and (min-width:701px){
-  html:not(.ph-lite) body[data-module=noten] .panel>.section-title:has(>.oral-display-actions):not(#_):not(#__){display:flex!important;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:30px;row-gap:10px}
+  html:not(.ph-lite) body[data-module=noten] .panel>.section-title:not(.ng-st-hidden):has(>.oral-display-actions):not(#_):not(#__){display:flex!important;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:30px;row-gap:10px}
   html:not(.ph-lite) body[data-module=noten] .panel>.section-title:has(>.oral-display-actions)>:not(.oral-display-actions):not(.task-actions):not(.semester-table-tools):not(.custom-heading-controls):not(#_){flex:1 1 220px!important;min-width:0;order:0;text-align:left;align-self:center;height:auto!important;margin:0}
   html:not(.ph-lite) body[data-module=noten] .panel>.section-title:has(>.oral-display-actions)>.oral-display-actions:not(#_):not(#__){order:1;flex:none;margin-left:auto!important}
   html:not(.ph-lite) body[data-module=noten] .panel>.section-title:has(>.oral-display-actions)>:is(.task-actions,.semester-table-tools,.custom-heading-controls):not(#_):not(#__){order:2;flex:0 1 auto;width:auto;margin-left:auto}
@@ -79,7 +79,7 @@ html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table :is(td,th):last-child:not(.gf-col):not(#_):not(#__):not(#___){padding-left:6px!important;padding-right:6px!important}
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__):not(#___) td:first-child input:not([type=checkbox]){width:100%!important;max-width:none!important;text-overflow:ellipsis}
 /* 1.798: Überschrift allein in der ersten Zeile, darunter die Leiste – runde Ansichts-Schalter links, eckige Funktionen rechts; passt es nicht, rechts in eine weitere Zeile */
-html:not(.ph-lite):not(.is-phone) body .section-title:has(>.oral-display-actions):not(#_):not(#__):not(#___):not(#____){display:flex!important;flex-wrap:wrap;row-gap:14px!important;column-gap:10px!important;align-items:center}
+html:not(.ph-lite):not(.is-phone) body .section-title:not(.ng-st-hidden):has(>.oral-display-actions):not(#_):not(#__):not(#___):not(#____){display:flex!important;flex-wrap:wrap;row-gap:14px!important;column-gap:10px!important;align-items:center}
 html:not(.ph-lite):not(.is-phone) body .section-title:has(>.oral-display-actions)>:is(h2,.exam-heading-title):not(#_):not(#__):not(#___):not(#____){flex:1 0 100%!important;width:100%;max-width:none;order:0;margin:0}
 html:not(.ph-lite):not(.is-phone) body .section-title>.oral-display-actions:not(#_):not(#__):not(#___):not(#____){order:2;margin:0 auto 0 0!important;justify-content:flex-start}
 html:not(.ph-lite):not(.is-phone) body .section-title:has(>.oral-display-actions)>:is(.task-actions,.semester-table-tools,.custom-heading-controls):not(#_):not(#__):not(#___):not(#____){order:3;margin:0 0 0 auto;justify-content:flex-end;flex:0 1 auto!important;width:auto}
@@ -2146,8 +2146,8 @@ body .ng-mode.ng-mode:not(#_){margin-left:auto;margin-right:0}
 .input-wrap.is-disabled{background:#f6f8fc}
 .input-wrap.is-disabled input{color:#9aa6b6!important}
 .custom-entry.ng-entry-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 24px}
-.ng-entry-row>.field{flex:0 1 340px;margin:0}
-.ng-entry-row>.options-stack{align-self:flex-end;display:flex;flex-direction:row;align-items:center;gap:18px;height:var(--ng-ih,36px);margin:0;padding:0}
+.ng-entry-row>.field{flex:1 1 176px;max-width:340px;margin:0}
+.ng-entry-row>.options-stack{align-self:flex-end;display:flex;flex-direction:row;align-items:center;gap:14px;height:var(--ng-ih,36px);margin:0;padding:0}
 .ng-entry-row>.options-stack>label{margin:0!important}
 body .ng-entry-row>.ng-mode.ng-mode:not(#_){align-self:flex-end;margin-bottom:0}
 .exam-combined-page .section-title input[type=text],.exam-combined-page .section-title input[type=date],.test-detail-date input[type=date]{height:40px!important;box-sizing:border-box}
@@ -2181,20 +2181,12 @@ details.ng-unused{display:none}
 .ng-basis-row{display:flex;align-items:center;gap:12px;margin:4px 0 12px;font-weight:600}
 .ng-basis-row select{box-sizing:border-box;height:38px;padding:0 12px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;font:inherit;font-weight:500}
 .exam-calculation-section .section-title>.oral-display-actions{display:none!important}
-.ng-slider .tsl-track{position:relative;height:16px;margin:86px 16px 62px;border-radius:8px;touch-action:none}
-.ng-slider .tsl-handle{position:absolute;top:50%;width:26px;height:38px;margin:-19px 0 0 -13px;padding:0;border:0;border-radius:14px;background:#fff;box-shadow:0 2px 6px #233d6033;cursor:grab;touch-action:none;min-height:0}
-.ng-slider .tsl-tag{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:8px;line-height:1.2;white-space:nowrap;color:var(--cm-text);pointer-events:none}
-.ng-slider .tsl-tag b{font-size:13px;font-weight:800}
-.ng-slider .tsl-tag small{font-size:11px;font-weight:650;opacity:.75}
-.ng-slider .tsl-lab{position:absolute;top:42px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--cm-text);white-space:nowrap;pointer-events:none}
-.ng-slider .tsl-ends{display:flex;justify-content:space-between;margin:0 4px;font-size:13px;color:var(--cm-text-hell)}
+.ng-slider .tsl-track{margin:78px 16px 44px}
 .ng-slider.is-locked{opacity:.75}
-.ng-slider.is-locked .tsl-handle{width:3px;height:22px;margin:-11px 0 0 -1.5px;border-radius:2px;box-shadow:none}
+.ng-slider.is-locked .tsl-handle{width:3px;margin-left:-1.5px;border-radius:0;box-shadow:none;background:linear-gradient(#fff,#fff) center/3px 22px no-repeat}
 .ng-slider .tsl-handle.is-anchor::after{content:"🔒";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px}
 .ng-slider .tsl-handle.is-active{box-shadow:0 0 0 5px #2f5f9b2e,0 2px 6px #233d6033}
 .ng-slider .tsl-ghost{position:absolute;top:50%;width:20px;height:30px;margin:-15px 0 0 -10px;border:2px dashed #8aa0bd;border-radius:12px;pointer-events:none;background:#ffffff80}
-.ng-entry-row:has(.ng-dyn)>.field{flex:1 1 180px;min-width:150px}
-.ng-entry-row:has(.ng-dyn)>.options-stack{gap:14px}
 .ng-live{display:flex;align-items:center;gap:18px;margin:4px 0 6px;padding:8px 12px;border:1px solid #e7edf6;border-radius:12px;background:#f6f8fc}
 .ng-live-t{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--cm-text-hell);font-weight:700;width:96px}
 .ng-live-bars{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
