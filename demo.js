@@ -91,7 +91,7 @@
    ['Noch ein Klick auf dieselbe Größe <b>mischt neu</b>.',async()=>{await d.tipp(S,'[data-k=size][data-v="4"]');await warte(1000);await d.tipp(S,'[data-k=size][data-v="4"]');await warte(1000)}],
    ['Das <b>Puzzle</b> bildet Expertengruppen. Die kleine Zahl ist die Stammgruppe.',async()=>{await d.tipp(S,'[data-k=art][data-v=puzzle]');await warte(1500);await d.tipp(S,'[data-k=exp][data-v=false]');await warte(1500);await d.tipp(S,'[data-k=exp][data-v=true]');await warte(1000)}],
    ['<b>Vollbild</b> zeigt der Klasse nur das Ergebnis.',async()=>{await d.tipp(S,'[data-tun=voll]');await warte(2200);await d.tipp(S,'.rg-voll .rg-x')}],
-   ['<b>Aus</b> beendet die Gruppen. Gespeichert bleiben sie für die nächste Stunde.',async()=>{await d.tipp(S,'[data-k=art][data-v=aus]');await warte(1200);await d.tipp(S,'[data-col=set]')}]],{handy:false}],
+   ['Der <b>Schalter</b> oben rechts blendet die Gruppen aus. Gespeichert bleiben sie für die nächste Stunde.',async()=>{await d.tipp(S,'.gs-an');await warte(1200);await d.tipp(S,'[data-col=set]')}]],{handy:false}],
   [14,'Datenschutz-Auge','Namen unscharf am Smartboard',[
    ['Vor dem Spiegeln aufs Smartboard tippst du auf das <b>Auge</b>.',async()=>{await d.tipp(A,'.classroom-privacy-button');await warte(800)}],
    ['Namen und Noten sind sofort <b>unkenntlich</b>.',async()=>{await warte(2200)}],

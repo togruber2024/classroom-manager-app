@@ -3876,6 +3876,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   if(!RG.GC.cols.some(c=>c.id===RG.opt.col)){const q=[...RG.GC.cols].reverse().find(c=>/^Quartalsnote|^Klassenarbeit|^Halbjahresnote/.test(c.label))||RG.GC.cols.at(-1);RG.opt.col=q?q.id:''}}
  function gradeOf(name){const c=RG.GC.cols.find(x=>x.id===RG.opt.col);if(!c)return null;const V=c.vals||(c.vals=Object.fromEntries(Object.entries(c.values).flatMap(([n,v])=>[[norm(n),v],[norm(RG.display(n)),v]])));const v=V[norm(name)]??V[norm(RG.display(name))];return typeof v==='number'?v:null}
  /* 13.67: Oberstufe – Anzeige in Notenpunkten (eingeteilt wird weiter auf der Notenskala) */function npOf(name){const c=RG.GC.cols.find(x=>x.id===RG.opt.col);if(!c||!RG.GC.pts||!c.np)return null;const V=c.npv||(c.npv=Object.fromEntries(Object.entries(c.np).flatMap(([n,v])=>[[norm(n),v],[norm(RG.display(n)),v]])));const v=V[norm(name)]??V[norm(RG.display(name))];return typeof v==='number'?v:null}
+ /* Wie viele Gruppen dieser Größe? Bleibt jemand übrig, werden Gruppen um eine Person größer, nie kleiner. Nur wenn das nicht reicht (z. B. 7 Personen in 4er-Gruppen), gibt es kleinere */
+ RG.anzahl=(n,size)=>{const k=Math.floor(n/size);return k&&n-k*size<=k?k:Math.ceil(n/size)};
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
  /* Zielwert: Tabu-Konflikte zählen am meisten, dann Abstand der Gruppenschnitte zum Klassenschnitt, dann m/w-Ausgleich (bei „gemischt“) */
  function mixScore(g,conflicts){const v=g.flat().map(p=>p.g).filter(x=>x!=null),M=v.length?v.reduce((a,b)=>a+b,0)/v.length:0;let d=0;
@@ -3908,7 +3910,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  /* Zufall und Leistung */
  function losen(){const present=people().filter(p=>!(RG.opt.absent&&p.absent)),n=present.length;if(RG.opt.nach==='leistung')gradeCols();
   const perf=RG.opt.nach==='leistung'&&RG.GC.cols.length?RG.opt.perf:'';for(const p of present)p.g=perf?gradeOf(p.name):null;
-  const count=Math.max(1,Math.min(RG.opt.mode==='count'?RG.opt.count:Math.ceil(n/RG.opt.size),n));
+  const fest=RG.opt.mode==='count',count=Math.max(1,Math.min(fest?RG.opt.count:RG.anzahl(n,RG.opt.size),n));
   const tabu=(typeof tabuPaare!=='undefined'?tabuPaare:[]).map(t=>[String(t.s1||'').trim(),String(t.s2||'').trim()]).filter(t=>t[0]&&t[1]);
   const conflicts=g=>RG.opt.tabu?g.reduce((c,members)=>c+tabu.filter(([a,b])=>members.some(m=>m.name===a)&&members.some(m=>m.name===b)).length,0):0;
   let best=null,bestScore=Infinity;
@@ -3923,8 +3925,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    }
    else if(RG.opt.sex==='sep'){/* getrennt: Gruppen nur aus Mädchen bzw. nur aus Jungen; Anzahl der Gruppen anteilig */
     const W=shuffle(present.filter(p=>p.gender==='w')),M=shuffle(present.filter(p=>p.gender==='m')),O=shuffle(present.filter(p=>p.gender!=='m'&&p.gender!=='w'));
-    let gw=W.length&&M.length?Math.max(1,Math.min(count-1,Math.round(count*W.length/(W.length+M.length)))):(W.length?count:0);if(count<2&&W.length&&M.length)gw=count;
-    const g=Array.from({length:count},()=>[]),deal=(L,a,b)=>{L.forEach((p,i)=>g[a+i%Math.max(1,b-a)].push(p))};if(gw>=count||!M.length)deal([...W,...M],0,count);else{deal(W,0,gw);deal(M,gw,count)}
+    let gw,k=count;if(!fest&&W.length&&M.length){gw=RG.anzahl(W.length,RG.opt.size);k=gw+RG.anzahl(M.length,RG.opt.size)}else{gw=W.length&&M.length?Math.max(1,Math.min(count-1,Math.round(count*W.length/(W.length+M.length)))):(W.length?count:0);if(count<2&&W.length&&M.length)gw=count}
+    const g=Array.from({length:k},()=>[]),deal=(L,a,b)=>{L.forEach((p,i)=>g[a+i%Math.max(1,b-a)].push(p))};if(gw>=k||!M.length)deal([...W,...M],0,k);else{deal(W,0,gw);deal(M,gw,k)}
     for(const p of O){const min=Math.min(...g.map(x=>x.length)),c=g.filter(x=>x.length===min);c[Math.floor(Math.random()*c.length)].push(p)}
     const score=conflicts(g);if(score<bestScore){best=g;bestScore=score}continue}
    else if(RG.opt.sex==='mix'){const m=shuffle(present.filter(p=>p.gender==='m')),w=shuffle(present.filter(p=>p.gender==='w')),o=shuffle(present.filter(p=>p.gender!=='m'&&p.gender!=='w'));order=[];while(m.length||w.length){if(w.length)order.push(w.shift());if(m.length)order.push(m.shift())}order.push(...o)}
@@ -3963,6 +3965,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   for(const id of neue){const g=klein_(E.g);if(E.x)klein_(E.x.filter(e=>e.l===g.length%E.k).map(e=>e.wer)).push(id);g.push(id)}if(neue.length)sichern();
   const jetzt=JSON.stringify([aktuelleKlasse,E.ts,RG.opt.exp,[...P],sitze,tabus()]);if(jetzt===stand)return erg;stand=jetzt;
   let L=E.g.map((g,i)=>({marke:String(i+1),wer:g.map((id,j)=>({id,abc:pz&&j%E.k,stamm:i+1})).filter(p=>P.has(p.id)).map(p=>({...p,...P.get(p.id),platz:P.get(p.id).i}))}));const exp=pz&&RG.opt.exp;
+  /* fehlen heute die anderen, kommt die übrige Person für heute in die kleinste Gruppe, bei gleicher Größe in die nächste */
+  if(!pz)L.forEach((g,i)=>{if(g.wer.length!==1||E.g[i].length<2)return;const p=g.wer[0],weit=h=>p.i<0?0:Math.min(...h.wer.map(q=>q.i<0?99:Math.abs(sitze[q.i].r-sitze[p.i].r)+Math.abs(sitze[q.i].c-sitze[p.i].c))),h=L.filter(h=>h!==g&&h.wer.length).sort((a,b)=>a.wer.length-b.wer.length||weit(a)-weit(b))[0];if(h){h.wer.push(p);g.wer=[]}});
   if(exp){const wer=new Map(L.flatMap(g=>g.wer).map(p=>[p.id,p]));L=E.x.map(e=>({marke:e.marke,f:e.l,wer:e.wer.filter(id=>wer.has(id)).map(id=>wer.get(id))}))}
   L=L.filter(g=>g.wer.length);if(exp&&L.length){const ziel=expertenplaetze(sitze,L.map(g=>g.wer.map(p=>p.i)));for(const p of L.flatMap(g=>g.wer))p.platz=ziel.get(p.i)}
   /* Farben: benachbarte Gruppen nie gleich */
@@ -4610,7 +4614,7 @@ async function clearNames(){
  /* Viele Einteilungen würfeln, bewerten (richtige Größe, dicht beieinander, Rahmen kreuzen sich nicht) und eine Auswahl guter,
     deutlich verschiedener zurückgeben: [0] ist die beste, noch ein Klick auf dieselbe Größe geht zur nächsten.
     ziel: Gruppengröße (Reste kommen zu Nachbargruppen) oder Liste genauer Größen. */
- function einteilungen(sitze,ziel,tabus){let z=1;const rnd=()=>(z=z*16807%2147483647)/2147483647,alle=new Map(),N=nachbarn(sitze),liste=Array.isArray(ziel);
+ function einteilungen(sitze,ziel,tabus){let z=1;const rnd=()=>(z=z*16807%2147483647)/2147483647,alle=new Map(),N=nachbarn(sitze),liste=Array.isArray(ziel),mind=liste?0:Math.floor(sitze.length/RG.anzahl(sitze.length,ziel));
   const tabu=new Set(tabus.flatMap(([a,b])=>[a+'|'+b,b+'|'+a])),verboten=(g,x)=>g.some(y=>tabu.has(klein(sitze[x].name)+'|'+klein(sitze[y].name)));
   const weit=(a,b)=>Math.abs(sitze[a].r-sitze[b].r)+Math.abs(sitze[a].c-sitze[b].c);
   for(let k=0;k<900;k++){const offen=new Set(sitze.keys()),G=[],streu=k%3,groessen=liste?ziel.map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]):[];
@@ -4618,10 +4622,10 @@ async function clearNames(){
     const g=[start],n=liste?groessen[G.length]||2:ziel;offen.delete(start);
     while(g.length<n){let x=-1,w=99;for(const m of g)for(const [j,v] of N[m])if(offen.has(j)&&!verboten(g,j)){const q=v+rnd()*(.4+streu*2.5);if(q<w){w=q;x=j}}if(x<0&&liste)for(const j of offen)if(!verboten(g,j)&&weit(g[0],j)<w){w=weit(g[0],j);x=j}if(x<0)break;g.push(x);offen.delete(x)}
     G.push(g)}
-   /* Übriggebliebene einzeln zu direkten Nachbarn, sonst zur nächstgelegenen Gruppe */
-   if(!liste)for(let i=G.length-1;i>=0;i--){const g=G[i];if(g.length>1)continue;const x=g[0];let ziel=null,min=1e9;for(const h of G){if(h===g||verboten(h,x))continue;const nah=N[x].filter(y=>h.includes(y[0])).map(y=>y[1]),w=(nah.length?Math.min(...nah):50+weit(x,h[0]))+h.length*3;if(w<min){min=w;ziel=h}}if(ziel){ziel.push(x);G.splice(i,1)}}
+   /* zu kleine Gruppen auflösen: jede Person zu direkten Nachbarn, sonst zur nächstgelegenen Gruppe */
+   if(!liste)for(let i=G.length-1;i>=0;i--){const g=G[i];if(g.length>=mind)continue;for(const x of [...g]){let ziel=null,min=1e9;for(const h of G){if(h===g||verboten(h,x))continue;const nah=N[x].filter(y=>h.includes(y[0])).map(y=>y[1]),w=(nah.length?Math.min(...nah):50+weit(x,h[0]))+h.length*3;if(w<min){min=w;ziel=h}}if(ziel){ziel.push(x);g.splice(g.indexOf(x),1)}}if(!g.length)G.splice(i,1)}
    /* Bewertung: Größe, kürzeste Verbindung in der Gruppe, Überschneidung der Lücken */
-   let groesse=liste?Math.abs(G.length-ziel.length)*500:0,kosten=0;const belegt=new Map();G.forEach((g,gi)=>{const d=liste?0:g.length-ziel;groesse+=g.length<2?900:d>0?d*d*40:d*d*9;const da=[g[0]],rest=new Set(g.slice(1));while(rest.size){let b=null;for(const a of da)for(const [j,v] of N[a])if(rest.has(j)&&(!b||v<b[1]))b=[j,v];if(!b){const [j]=rest;b=[j,60]}kosten+=b[1];da.push(b[0]);rest.delete(b[0])}
+   let groesse=liste?Math.abs(G.length-ziel.length)*500:0,kosten=0;const belegt=new Map();G.forEach((g,gi)=>{const d=liste?0:g.length-ziel;groesse+=g.length<Math.max(2,mind)?900:d>0?d*d*40:d*d*9;const da=[g[0]],rest=new Set(g.slice(1));while(rest.size){let b=null;for(const a of da)for(const [j,v] of N[a])if(rest.has(j)&&(!b||v<b[1]))b=[j,v];if(!b){const [j]=rest;b=[j,60]}kosten+=b[1];da.push(b[0]);rest.delete(b[0])}
     for(const a of g)for(const [j,,l] of N[a])if(a<j&&g.includes(j))for(const f of l){if(belegt.has(f)&&belegt.get(f)!==gi)kosten+=40;belegt.set(f,gi)}});
    const P=paare(G).sort().join();if(!alle.has(P))alle.set(P,{G,wert:groesse+kosten})}
   const L=[...alle.values()].sort((a,b)=>a.wert-b.wert),gut=L.filter(x=>x.wert<=L[0].wert+8+sitze.length).slice(0,150).map(x=>({...x,P:new Set(paare(x.G))})),R=gut.splice(0,1);

@@ -4172,7 +4172,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
     +(up.length?'<h4 class="pl-h4">Demnächst</h4><div class="pl-kal">'+up.map(row).join('')+'</div>':'')+(past.length?'<h4 class="pl-h4">Bisher</h4><div class="pl-kal">'+past.map(row).join('')+'</div>':'')
     :'<p class="pl-hint">Noch keine Klassenarbeiten in diesem Halbjahr. Mit „＋ Klassenarbeit planen“ legst du die erste an.</p>');
   const d=dlg('Meine Klassenarbeiten','Dieses Halbjahr · alle Fächer und Klassen',body);d.addEventListener('close',()=>setTimeout(()=>{MCNT=null;try{parent.classroomKaMark?.()}catch{}},300));
-  d.addEventListener('click',e=>{const k=e.target.closest('[data-ka]');if(k)return openKa(L[+k.dataset.ka]);const fb=e.target.closest('[data-f]');if(fb){d.close();return termine(fb.dataset.f)}const nb=e.target.closest('[data-pl-new]');if(nb){const [ps,pc]=nb.dataset.plNew.split('|');return planDlg(ps,pc)}const sb=e.target.closest('[data-soll]');if(sb){const q=sb.dataset.soll,cut=q.lastIndexOf('|');const o=sollGet();o[q.slice(0,cut)]=Number(q.slice(cut+1));sollPut(o);d.close();return termine(f)}if(e.target.closest('.pl-edon')){termine.edit=true;d.close();return termine(f)}if(e.target.closest('.pl-edoff')){termine.edit=false;d.close();return termine(f)}if(e.target.closest('.pl-plan'))planDlg();if(e.target.closest('.pl-imp'))importPlan()})}
+  d.addEventListener('click',e=>{const k=e.target.closest('[data-ka]');if(k){openKa(L[+k.dataset.ka]);try{parent.classroomRueckweg('Zurück zu den Klassenarbeiten',()=>termine(f))}catch{}return}const fb=e.target.closest('[data-f]');if(fb){d.close();return termine(fb.dataset.f)}const nb=e.target.closest('[data-pl-new]');if(nb){const [ps,pc]=nb.dataset.plNew.split('|');return planDlg(ps,pc)}const sb=e.target.closest('[data-soll]');if(sb){const q=sb.dataset.soll,cut=q.lastIndexOf('|');const o=sollGet();o[q.slice(0,cut)]=Number(q.slice(cut+1));sollPut(o);d.close();return termine(f)}if(e.target.closest('.pl-edon')){termine.edit=true;d.close();return termine(f)}if(e.target.closest('.pl-edoff')){termine.edit=false;d.close();return termine(f)}if(e.target.closest('.pl-plan'))planDlg();if(e.target.closest('.pl-imp'))importPlan()})}
 
  /* legt eine ganz normale Klassenarbeit an (derselbe Weg wie „＋ Klassenarbeit“) und setzt Datum und Thema */
  function createKa(sub,cid,date,topic){if(sub!==currentSubject)setSubject(sub);if(cid!==currentClassId)selectClass(cid);const before=new Set(subjectExamGroups(currentSubject).map(g=>g.id));
@@ -11456,7 +11456,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   try{const k=(classesBySubject?.[currentSubject]||[]).find(x=>x.id===currentClassId);if(k?.name)cls=k.name}catch{}
   return [String(cls).replace(/^Klasse\s+/i,''),subj]}
  const vis=s=>[...document.querySelectorAll(s)].find(x=>x.offsetParent);
- function exam(){try{const all=subjectExamGroups(currentSubject).filter(g=>!g.type);const g=all.find(g=>(g.pages||[]).includes(activePage));if(!g)return null;
+ function exam(){try{const all=subjectExamGroups(currentSubject).filter(g=>!window.classroomNonExamTypes.includes(g.type));const g=all.find(g=>(g.pages||[]).includes(activePage));if(!g)return null;
    const same=all.filter(x=>/klausur/i.test(x.label||'')===/klausur/i.test(g.label||''));const n=same.indexOf(g)+1;
    const word=/klausur/i.test(g.label||'')||/klausur/i.test(document.querySelector('[data-custom-panel] h2')?.textContent||'')?'Klausur':'KA';
    return [word+' '+n,g.examDate||'']}catch{return null}}
@@ -11566,7 +11566,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  function collect(kind){const out=[];try{saveCurrentSubject()}catch{}
   for(const [subject,classes] of Object.entries(classesBySubject||{}))for(const item of classes||[])inCtx(subject,item.id,()=>{
    const groups=subjectExamGroups(subject)||[],base={subject,subjectLabel:subjects[subject]?.label||subject,classId:item.id,classLabel:item.label};
-   if(kind==='exam'){for(const g of groups.filter(g=>!g.type)){/* Ergebnisseite = Seite mit den meisten Ergebnissen (Berechnungsseiten haben keine) */let key=null,st=null;for(const k of g.pages||[]){let x=null;try{if(customPageValues(subject,k)?.tasks?.length)x=stats(subject,k,null)}catch{}if(x&&x.n&&(!st||x.n>=st.n)){st=x;key=k}}if(!st)continue;
+   if(kind==='exam'){for(const g of groups.filter(g=>!window.classroomNonExamTypes.includes(g.type))){/* Ergebnisseite = Seite mit den meisten Ergebnissen (Berechnungsseiten haben keine) */let key=null,st=null;for(const k of g.pages||[]){let x=null;try{if(customPageValues(subject,k)?.tasks?.length)x=stats(subject,k,null)}catch{}if(x&&x.n&&(!st||x.n>=st.n)){st=x;key=k}}if(!st)continue;
      let topic='';try{topic=String(customPageValues(subject,key)?.examTopic||'').trim()}catch{}
      out.push({...base,...st,topic,id:subject+'|'+item.id+'|'+key,pageKey:key,name:g.label||'Arbeit',date:g.examDate||'',locked:!!g.locked,lockable:true})}}
    else for(const g of groups.filter(g=>g.type==='tests'))for(const key of (g.pages||[]).filter(Boolean)){let data;try{data=customPageValues(subject,key)}catch{continue}
@@ -11745,23 +11745,25 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  function sheet(cls){const d=document.createElement('dialog');d.className='nsv-dialog nsv-sheet '+cls;document.body.append(d);d.addEventListener('close',()=>d.remove());return d}
 
  /* ---------- Alle Notenspiegel der Klasse ---------- */
- function openList(){const n=N();if(!n||document.querySelector('dialog.nsv-sheet[open]'))return;let {exams,tests}=ownItems();const d=sheet('nsv-list-sheet');
-  function render(){const one=it=>{const mx=Math.max(1e-9,...[...it.counts.values()].map(c=>n.getPct()?(it.n?c/it.n:0):c));const h=n.card(it,it,mx).replace('nsv-card ref','nsv-card').replace(' · Bezug','');return onPhone()?h:h.replace('<div class="nsv-card">','<div class="nsv-card nsv-go" role="link" tabindex="0" data-go="'+n.esc(it.id)+'" title="Zur '+(it.taskId?'Test':'Arbeit')+'-Seite"><span class="nsv-goarrow" aria-hidden="true">'+GO+'</span>')};
+ function openList(top){const n=N();if(!n||document.querySelector('dialog.nsv-sheet[open]'))return;let {exams,tests}=ownItems();const d=sheet('nsv-list-sheet');
+  function render(){const one=it=>{const mx=Math.max(1e-9,...[...it.counts.values()].map(c=>n.getPct()?(it.n?c/it.n:0):c));const h=n.card(it,it,mx).replace('nsv-card ref','nsv-card').replace(' · Bezug','');/* die Klasse steht schon im Titel des Fensters */return onPhone()?h:h.replace(' · '+n.esc(it.classLabel)+'</b>','</b><button type="button" class="zur-arbeit" data-go="'+n.esc(it.id)+'">'+(it.taskId?'Zum Test':it.scale==='points'?'Zur Klausur':'Zur Klassenarbeit')+GO+'</button>')};
    const sec=(t,xs)=>xs.length?`<div class="nsv-sec"><span>${t}</span><span>${xs.length}</span></div>${xs.map(one).join('')}`:'';
    d.innerHTML=`<div class="nsv-shead"><h2>Notenspiegel · ${n.esc(className())}</h2><button type="button" class="nsv-sbtn" data-cmp>Vergleichen</button><button type="button" class="nsv-x" data-x aria-label="Schließen">✕</button></div>
    <div class="nsv-sbody"><div class="nsv-center"><div class="mean-seg nsv-seg" role="radiogroup" aria-label="Darstellung"><button type="button" role="radio" data-m="n" aria-checked="${!n.getPct()}">Anzahl</button><button type="button" role="radio" data-m="p" aria-checked="${n.getPct()}">Prozent</button></div></div>
    ${sec(examWord(),exams)}${sec('Tests',tests)}${!exams.length&&!tests.length?`<p class="nsv-empty">Für ${n.esc(className())} gibt es noch keine Ergebnisse von ${examWord()} oder Tests.</p>`:''}</div>`;
    d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{n.setPct(b.dataset.m==='p');const t=d.querySelector('.nsv-sbody').scrollTop;render();d.querySelector('.nsv-sbody').scrollTop=t});
    d.querySelector('[data-x]').onclick=()=>d.close();d.querySelector('[data-cmp]').onclick=()=>{d.close();openPick()};
-   const items=new Map([...exams,...tests].map(x=>[x.id,x]));d.querySelectorAll('[data-go]').forEach(c=>{const go=()=>{const it=items.get(c.dataset.go);if(it){d.close();goTo(it)}};c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
-  render();d.showModal();
+   const items=new Map([...exams,...tests].map(x=>[x.id,x]));d.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const oben=d.querySelector('.nsv-sbody').scrollTop;d.close();goTo(items.get(b.dataset.go),oben)})}
+  render();d.showModal();if(top)d.querySelector('.nsv-sbody').scrollTop=top;
   /* 12.06: Klasse oben gewechselt – die Notenspiegel der neuen Klasse zeigen */let key=currentSubject+'|'+currentClassId;const iv=setInterval(()=>{if(!d.isConnected||!d.open){clearInterval(iv);return}const k2=currentSubject+'|'+currentClassId;if(k2===key)return;key=k2;({exams,tests}=ownItems());render();const b=d.querySelector('.nsv-sbody');if(b)b.scrollTop=0},300)}
 
  /* 10.44: Vom Notenspiegel direkt zur Arbeit bzw. zum Test (auch aus der Noten-Schnellansicht im Unterrichts-Manager) */
  /* 10.46: am iPhone kein Sprung zur Arbeit (dort gibt es nur die Kartenansicht) */
  const onPhone=()=>{try{return parent.document.documentElement.classList.contains('is-phone')}catch{return matchMedia('(max-width:540px)').matches}};
- const GO='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 16 8M9.5 8H16v6.5"/></svg>';
- function goTo(it){try{if(parent!==window&&typeof parent.selectView==='function')parent.selectView('noten')}catch{}
+ const GO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+ /* „Zurück zum Notenspiegel“ öffnet dieselbe Ansicht wieder – im Unterrichts-Manager, sobald die Noten-Schnellansicht steht */
+ function zurueck(von,oben){parent.selectView(von);let n=0;const t=setInterval(()=>{if(von==='sitzplan'&&window.classroomQuickView!==true&&n++<30)return;clearInterval(t);openList(oben)},100)}
+ function goTo(it,oben){try{const von=parent.document.querySelector('[data-view][aria-selected="true"]')?.dataset.view;if(von)parent.classroomRueckweg('Zurück zum Notenspiegel',()=>zurueck(von,oben))}catch{}try{if(parent!==window&&typeof parent.selectView==='function')parent.selectView('noten')}catch{}
   setTimeout(()=>{try{const groups=subjectExamGroups(currentSubject)||[],g=groups.find(x=>(x.pages||[]).includes(it.pageKey));
    if(g){if(g.halfYearId&&g.halfYearId!==currentHalfYearId)currentHalfYearId=g.halfYearId;if(g.type==='tests'){const q=g.pages.indexOf(it.pageKey);const h=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId);if(h&&q>=0){h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=q;try{persistClasses()}catch{}}}
     else if(typeof openExamGroup==='function'){try{openExamGroup(g)}catch{}}}
