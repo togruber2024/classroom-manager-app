@@ -6,12 +6,12 @@ addEventListener('error',e=>{const t=e.target;if(fehlt||document.readyState==='c
 addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}})})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f6f8fc">
-<link rel="icon" type="image/svg+xml" href="../icon.svg?v=2015">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2015">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2015">
+<link rel="icon" type="image/svg+xml" href="../icon.svg?v=2016">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2016">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2016">
 <title>Classroom-Manager · Noten</title>
-<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2015">
-<link rel="stylesheet" data-farben href="../design.css?v=2015"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2015"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2015"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2015"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2015">
+<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2016">
+<link rel="stylesheet" data-farben href="../design.css?v=2016"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2016"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2016"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2016"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2016">
 </head>
 <body data-module="noten">
 <main>
@@ -228,7 +228,7 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
     <form method="dialog" id="pasteNamesForm">
       <h2 id="pasteNamesTitle">Schüler:innen einfügen</h2>
       <p>Füge die Namensliste aus der Zwischenablage ein – am besten ein Name pro Zeile im Format <strong>Nachname, Vorname</strong>. Vorhandene Schüler:innen bleiben erhalten.</p>
-      <label for="pasteNamesFile">Datei importieren (CSV, TXT oder JSON)</label><input id="pasteNamesFile" type="file" accept=".csv,.txt,.json,text/csv,text/plain,application/json"><p class="muted">Alternativ eine Liste aus Excel einfügen. Die erkannten Namen kannst du unten vor dem Hinzufügen bearbeiten.</p>
+      <label for="pasteNamesFile">Datei importieren (Excel, CSV, TXT, JSON oder Klassenlisten-PDF)</label><input id="pasteNamesFile" type="file" accept=".xlsx,.csv,.txt,.json,.pdf,application/pdf"><p class="muted">Alternativ eine Liste aus Excel einfügen. Die erkannten Namen kannst du unten vor dem Hinzufügen bearbeiten.</p>
       <label class="sr-only" for="pasteNamesInput">Namensliste</label>
       <textarea id="pasteNamesInput" placeholder="Schneider, Lena&#10;Fischer, Jonas&#10;Weber, Mia&#10;Hoffmann, Paul&#10;Bauer, Emma&#10;Schulz, Ben&#10;Wagner, Clara&#10;Becker, Felix"></textarea>
       <div class="form-error" id="pasteNamesError" aria-live="polite"></div>
@@ -255,6 +255,6 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
     </form>
   </dialog>
 </main>
-<script src="noten.js?v=2015"></script>
+<script src="noten.js?v=2016"></script>
 </body>
 </html>

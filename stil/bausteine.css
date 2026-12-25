@@ -100,3 +100,47 @@ html body button.task-remove:not(#_):not(#__){box-sizing:border-box;height:30px!
 .zur-arbeit{display:inline-flex;align-items:center;gap:4px;height:34px;margin-left:auto;flex:none;padding:0 8px 0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .zur-arbeit svg{width:16px;height:16px}
 html.is-phone .zur-arbeit{display:none}
+/* Schulprofil: Spalten zuordnen, Ergebnis prüfen, Formate verwalten */
+.sp-dlg{width:min(680px,calc(100vw - 24px));max-height:min(88dvh,780px);padding:0;border:0;border-radius:18px;overflow:hidden;color:var(--cm-text);font-size:15px;line-height:1.4}
+.sp-dlg[open]{display:flex;flex-direction:column}
+.sp-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--cm-rand)}
+.sp-hd h2{margin:0;font-size:19px}
+.sp-hd p,.sp-p{margin:0;color:var(--cm-text-hell);font-size:14px}
+.sp-bd{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px 18px}
+.sp-ft{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--cm-rand);background:var(--cm-grund)}
+.sp-ft button{height:38px;padding:0 15px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-weight:600;cursor:pointer}
+.sp-ft .pri{border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
+.sp-ft button:disabled{opacity:.45;cursor:default}
+.sp-tab{flex:none;overflow-x:auto;border:1px solid var(--cm-rand);border-radius:12px}
+.sp-tab table{width:100%;border-collapse:collapse;table-layout:auto}
+.sp-tab :is(td,th){padding:7px 12px;border-bottom:1px solid var(--cm-zart);text-align:left;white-space:nowrap}
+.sp-tab tbody tr:last-child td{border-bottom:0}
+.sp-tab tbody td:not(#_){font-weight:400}
+.sp-tab .kopf td:not(#_){background:var(--cm-grund);font-weight:600;font-size:14px}
+.sp-tab td.an{background:var(--cm-aktiv-grund)}
+.sp-tab select{min-width:118px;color:var(--cm-akzent);font-weight:600}
+.sp-tab .an select{color:var(--cm-aktiv-text)}
+.sp-z{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sp-seg{display:flex;padding:3px;border-radius:999px;background:var(--cm-zart)}
+.sp-seg button{height:30px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--cm-text);font:inherit;font-size:14px;cursor:pointer}
+.sp-seg [aria-checked=true]{background:var(--cm-akzent);color:#fff}
+.sp-kl{display:flex;flex-wrap:wrap;gap:8px}
+.sp-kl span{padding:4px 11px;border:1px solid var(--cm-rand);border-radius:9px;font-size:14px}
+.sp-kl .ab{border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
+.sp-w{display:grid;gap:8px;padding:12px;border:1px solid var(--cm-aktiv-rand);border-radius:12px;background:var(--cm-aktiv-grund)}
+.sp-w>b{color:var(--cm-aktiv-text)}
+.sp-w>div{display:grid;grid-template-columns:1fr 1fr 110px;gap:8px;align-items:center}
+.sp-dlg input{box-sizing:border-box;width:100%}
+.sp-n{display:grid;gap:5px;font-weight:600;font-size:14px}
+.sp-f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--cm-rand);border-radius:12px;background:#fff;color:inherit;font:inherit;text-align:left}
+button.sp-f{cursor:pointer}
+.sp-f>svg{flex:none;color:var(--cm-akzent)}
+.sp-f small{display:block;color:var(--cm-text-hell);font-size:13px}
+.sp-weg{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #f0b4ad;border-radius:10px;background:#fff;color:#b42318;cursor:pointer}
+.sp-z>input:not([type=checkbox]){width:min(300px,55%)}
+.sp-h{display:flex;align-items:center;gap:9px;margin-right:auto;font-weight:600;cursor:pointer}
+.sp-h input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--cm-akzent)}
+.sp-m{flex:none;margin:0;padding:12px 14px;overflow-x:auto;border:1px solid var(--cm-rand);border-radius:12px;background:#fff;font:13px/1.6 ui-monospace,Menlo,monospace}
+.sp-m span{border-radius:4px;cursor:pointer}
+.sp-m .an{background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text);cursor:default}
+.sp-dlg textarea{box-sizing:border-box;width:100%;resize:vertical;font:13px/1.5 ui-monospace,Menlo,monospace}
