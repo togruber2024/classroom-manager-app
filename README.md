@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 25.12.2026 · Version 2.003
+Stand: 25.12.2026 · Version 2.004
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2283,3 +2283,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.001: Notenspiegel-Knopf orange bei aktivem Live-Notenspiegel, Bereich Unterricht aufgeräumt
 2.002: Hauptseite aufgeräumt
 2.003: Noten aufgeräumt
+2.004: Klassenarbeit im Diagramm antippen: Note, Punkte und Lage in der Klasse
