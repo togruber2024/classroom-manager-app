@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1f2227" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=2013"><title>Classroom-Manager · Demo</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=2014"><title>Classroom-Manager · Demo</title>
 <script>/* Hell oder dunkel wie in der App (Farbgestaltung), bei „Automatisch“ nach dem Gerät */
 (()=>{const mq=matchMedia('(prefers-color-scheme: dark)'),an=()=>{let v='auto';try{v=localStorage.getItem('classroom-manager-appearance-v1')||v}catch{}const d=v==='dark'||v==='auto'&&mq.matches;document.documentElement.classList.toggle('dunkel',d);for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=d?'#1a1a1a':'#ffffff'};mq.addEventListener('change',an);an()})()</script>
 <style>
@@ -34,4 +34,4 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 </style></head><body>
 <header id="leiste"><span id="nr"></span><div id="txt"><small></small><p aria-live="polite"></p><div id="fort"></div></div><div id="knoepfe"></div></header>
 <main id="buehne"><div id="schutz"></div><div id="punkt"></div><div id="laden">Demo wird vorbereitet …</div><section id="start"></section></main>
-<script src="demo.js?v=2013"></script></body></html>
+<script src="demo.js?v=2014"></script></body></html>
