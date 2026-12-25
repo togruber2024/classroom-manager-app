@@ -5,7 +5,7 @@
  function speicher(alt){const m=new Map(alt),A={getItem:k=>m.get(String(k))??null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(String(k))},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null};
   return new Proxy({},{get:(_,k)=>k==='length'?m.size:k===Symbol.iterator?undefined:A[k]??m.get(k),set:(_,k,v)=>{m.set(String(k),String(v));return true},deleteProperty:(_,k)=>{m.delete(k);return true},has:(_,k)=>k in A||m.has(k),ownKeys:()=>[...m.keys()],getOwnPropertyDescriptor:(_,k)=>m.has(k)?{value:m.get(k),writable:true,enumerable:true,configurable:true}:undefined})}
  const TAG=new Date(2026,10,10,10,0).getTime(),D=window.cmDemo={};
- function frisch(){D.id='demo-'+Date.now()+'-';/* „Heute“ öffnet sich zu Stundenbeginn sonst von selbst */D.localStorage=speicher([['classroom-timetable-applied-v1','2026-11-10:2']]);D.sessionStorage=speicher();D.versatz=TAG-Date.now();aufraeumen()}
+ function frisch(){D.id='demo-'+Date.now()+'-';/* „Heute“ öffnet sich zu Stundenbeginn sonst von selbst */D.localStorage=speicher([['classroom-timetable-applied-v1','2026-11-10:2'],/* Hell/Dunkel wie eingestellt */['classroom-manager-appearance-v1',localStorage.getItem('classroom-manager-appearance-v1')||'auto']]);D.sessionStorage=speicher();D.versatz=TAG-Date.now();aufraeumen()}
  async function aufraeumen(){try{for(const {name} of await indexedDB.databases())if(/^demo-\d+-/.test(name)&&!name.startsWith(D.id))indexedDB.deleteDatabase(name)}catch{}}
 
  const $=s=>document.querySelector(s),buehne=$('#buehne'),punkt=$('#punkt'),schutz=$('#schutz');let rahmen=null;
@@ -151,7 +151,7 @@
   catch(e){if(!(e instanceof Stopp)){console.warn('Demo',e.message);themen()}}finally{if(l===lauf)punkt.classList.remove('da','druck')}}
  const gesehen=new Set();
  function themen(){lauf++;pause=false;alles=false;punkt.classList.remove('da','druck');leiste('start');$('#laden').hidden=true;
-  const L=LISTE();$('#start').hidden=false;$('#start').innerHTML='<p>Wie in der Broschüre, nur zum Zuschauen: Der orange Punkt zeigt jeden Tipp. Danach kannst du es selbst probieren. Deine eigenen Daten bleiben unberührt.</p><button type="button" class="t p" data-alles>Alles nacheinander ansehen</button>'
+  const L=LISTE();$('#start').hidden=false;$('#start').innerHTML='<div id="intro"><p>Wie in der Broschüre, nur zum Zuschauen: Der orange Punkt zeigt jeden Tipp. Danach kannst du es selbst probieren. Deine eigenen Daten bleiben unberührt.</p><button type="button" class="t p" data-alles>Alles nacheinander ansehen</button></div>'
    +Object.entries(THEMEN).map(([g,T])=>{const X=T.filter(t=>L.includes(t));return X.length?`<h2>${g}</h2><div class="karten">${X.map(t=>`<button type="button" class="karte${gesehen.has(t[0])?' fertig':''}" data-nr="${t[0]}"><i>${String(t[0]).padStart(2,'0')}</i><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join('')}</div>`:''}).join('')}
  const halten=an=>{pause=an;leiste()};
  $('#start').onclick=e=>{const b=e.target.closest('button');if(!b)return;alles='alles' in b.dataset;spiele(alles?LISTE()[0]:LISTE().find(t=>t[0]===+b.dataset.nr))};

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1f2227" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=2011"><title>Classroom-Manager · Demo</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=2012"><title>Classroom-Manager · Demo</title>
+<script>/* Hell oder dunkel wie in der App (Farbgestaltung), bei „Automatisch“ nach dem Gerät */
+(()=>{const mq=matchMedia('(prefers-color-scheme: dark)'),an=()=>{let v='auto';try{v=localStorage.getItem('classroom-manager-appearance-v1')||v}catch{}const d=v==='dark'||v==='auto'&&mq.matches;document.documentElement.classList.toggle('dunkel',d);for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=d?'#1a1a1a':'#ffffff'};mq.addEventListener('change',an);an()})()</script>
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none}
 body{display:flex;flex-direction:column;background:#f4f6fb;color:#1f2a3c;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
@@ -12,23 +14,24 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .kreis{border:3px solid #f08a24;animation:kreis .6s ease-out forwards}@keyframes kreis{to{scale:2.6;opacity:0}}
 #laden{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#f4f6fb;color:#56637a}
 /* iPadOS färbt die Statusleiste nach der oben klebenden Leiste – ohne sie liegt dort ein unscharfer Streifen über der App */
-#leiste{position:sticky;top:0;z-index:6;flex:none;display:flex;align-items:center;gap:14px;min-height:70px;padding:8px 16px;background:#fff;border-bottom:1px solid #dbe3ef}
+#leiste{position:sticky;top:0;z-index:6;flex:none;display:flex;align-items:center;gap:14px;min-height:70px;padding:8px 12px;background:#fff;border-bottom:1px solid #dbe3ef}
 #nr{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ea8024;color:#fff;font-weight:700}
 #txt{flex:1;min-width:0}#txt small{display:block;color:#56637a;font-size:13px}#txt p{margin:0;font-size:17px}
 #fort{display:flex;gap:5px;margin-top:6px}#fort i{width:20px;height:4px;border-radius:2px;background:#dbe3ef}#fort i.an{background:#ea8024}
 .k{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #a9bfdd;border-radius:12px;background:#fff;color:#2f5f9b}.k svg{width:21px;height:21px}
 .t{flex:none;height:42px;padding:0 16px;border:1px solid #a9bfdd;border-radius:12px;background:#fff;color:#2f5f9b;white-space:nowrap}.p{background:#2f5f9b;border-color:#2f5f9b;color:#fff}
-#start{position:absolute;inset:0;z-index:5;overflow:auto;padding:26px max(24px,calc(50% - 520px));background:#f4f6fb}
-#start>p{margin:0 0 18px;color:#56637a}#start h2{margin:22px 0 10px;font-size:15px;color:#56637a}
-.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+#start{position:absolute;inset:0;z-index:5;overflow:auto;padding:20px 12px 26px;background:#f4f6fb}
+#intro{display:flex;align-items:center;justify-content:space-between;gap:14px 32px}#intro p{margin:0;color:#56637a}#start h2{margin:22px 0 10px;font-size:15px;color:#56637a}
+.karten{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(min-width:1001px){/* zwei Themen füllen die Zeile */.karte:first-child:nth-last-child(2),.karte:first-child:nth-last-child(2)+.karte{grid-column:span 2}}
 .karte{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #dbe3ef;border-radius:14px;background:#fff;text-align:left}
-.karte i{flex:none;font:700 20px/1.2 inherit;font-style:normal;color:#2f5f9b;min-width:27px}.karte b{display:block}.karte small{color:#56637a;font-size:13.5px}.karte.fertig i{color:#2c8a55}
+.karte i{flex:none;font:700 20px/1.2 inherit;font-style:normal;color:#2f5f9b;min-width:27px}.karte b{display:block}.karte small{display:block;margin-top:2px;color:#56637a;font-size:13.5px}.karte.fertig i{color:#2c8a55}
 [hidden]{display:none!important}
-@media(max-width:1000px){/* immer Platz für zwei Zeilen, sonst springt die App darunter */#nr:not([hidden])+#txt p{min-height:2.8em}}
-@media(max-width:600px){#leiste{flex-wrap:wrap;gap:8px 10px}#nr{width:30px;height:30px}#txt{flex-basis:calc(100% - 44px)}#nr[hidden]+#txt{flex-basis:0}#txt p{font-size:15.500px}.k{height:38px}.t{height:38px;padding:0 12px}#knoepfe{margin-left:auto}#start{padding:18px 16px}}
+@media(max-width:1000px){.karten{grid-template-columns:repeat(2,1fr)}/* immer Platz für zwei Zeilen, sonst springt die App darunter */#nr:not([hidden])+#txt p{min-height:2.8em}}
+@media(max-width:600px){#leiste{flex-wrap:wrap;gap:8px 10px}#nr{width:30px;height:30px}#txt{flex-basis:calc(100% - 44px)}#nr[hidden]+#txt{flex-basis:0}#txt p{font-size:15.500px}.k{height:38px}.t{height:38px;padding:0 12px}#knoepfe{margin-left:auto}#intro{flex-wrap:wrap}.karten{grid-template-columns:1fr}}
 #knoepfe{display:flex;gap:8px}
-@media(prefers-color-scheme:dark){body,#start,#laden{background:#16181c;color:#e6eaf0}#leiste,.karte,.k,.t{background:#1f2227;border-color:#3a414c}.k,.t,.karte i{color:#8fb4e6}.p{background:#2f5f9b;color:#fff}#txt small,#start>p,#start h2,.karte small,#laden{color:#a2adbd}#leiste{border-color:#3a414c}#fort i{background:#3a414c}}
+.dunkel :is(body,#start,#laden){background:#1e1f23;color:#e6eaf0}.dunkel #leiste,.dunkel :is(.karte,.k,.t){background:#1a1a1a;border-color:#3a414c}.dunkel :is(.k,.t,.karte i){color:#8fb4e6}.dunkel .t.p{background:#2f5f9b;border-color:#2f5f9b;color:#fff}.dunkel :is(#txt small,#intro p,#start h2,.karte small,#laden){color:#a2adbd}.dunkel #fort i:not(.an){background:#3a414c}
 </style></head><body>
 <header id="leiste"><span id="nr"></span><div id="txt"><small></small><p aria-live="polite"></p><div id="fort"></div></div><div id="knoepfe"></div></header>
 <main id="buehne"><div id="schutz"></div><div id="punkt"></div><div id="laden">Demo wird vorbereitet …</div><section id="start"></section></main>
-<script src="demo.js?v=2011"></script></body></html>
+<script src="demo.js?v=2012"></script></body></html>

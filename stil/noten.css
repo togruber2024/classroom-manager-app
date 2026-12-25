@@ -2010,7 +2010,7 @@ html body .exam-overview-back:not(#_):not(#__):not(#___){width:auto;min-width:0;
 .exam-locked input:disabled:not([type=checkbox]),.exam-locked input.lock-ro,.exam-locked select:disabled{cursor:not-allowed}
 .exam-locked input.task-raw-score:is(:disabled,.lock-ro),.exam-locked input.test-raw-input:is(:disabled,.lock-ro),.exam-locked .exam-head input:is(:disabled,.lock-ro){background:#f6f8fc!important;color:var(--cm-text-hell)!important}
 .exam-locked input.task-grade-input:is(:disabled,.lock-ro){opacity:1;color:var(--cm-text)!important;-webkit-text-fill-color:var(--cm-text)}
-.exam-locked :is(.exam-task-add,.exam-task-add-bar,.task-remove,[data-task-action="remove-task"],[data-task-action="add-student"],[data-task-action="add-task"],[data-task-action="remove-student"],[data-task-action="clear-grades"],[data-assessment-import],[data-tproxy="add-student"],[data-tproxy="import"],[data-tclear],.ng-badge button,.test-defaults-badge button,.ng-mode button,.tsl-mode button,.tsl-handle,.test-ab-toggle,.exam-task-card button,.exam-task-card select,.exam-task-card input){opacity:.45!important;pointer-events:none}
+.exam-locked :is(.exam-task-add,.exam-task-add-bar,.task-remove,[data-task-action="remove-task"],[data-task-action="add-student"],[data-task-action="add-task"],[data-task-action="remove-student"],[data-task-action="clear-grades"],[data-assessment-import],[data-tproxy="add-student"],[data-tproxy="import"],[data-tclear],.test-defaults-badge button,.ng-mode button,.tsl-mode button,.tsl-handle,.test-ab-toggle,.exam-task-card button,.exam-task-card select,.exam-task-card input){opacity:.45!important;pointer-events:none}
 .exam-ov-lock{margin-left:4px;font-size:.9em}
 .exam-sg-cell{display:inline-grid;grid-template-columns:28px auto 28px;column-gap:10px;align-items:center;justify-items:center}
 .exam-sg-ph{width:28px;height:28px}
@@ -2113,7 +2113,10 @@ body .exam-combined-page table.exam-add-in-head th.task-add-column:not(#_){displ
 .ng-badge b{color:var(--cm-akzent)}
 .ng-badge.is-own{background:#fff4e0;border-color:#efcf9c;color:#8a5a12}
 .ng-badge.is-own b{color:#8a5a12}
-.ng-badge button{box-sizing:border-box;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
+/* eine Kapsel: Automatisch | Manuell und „Dynamisch“ */.ng-wahl{display:inline-flex;align-items:center;margin-left:auto;padding-right:14px;border:1px solid var(--cm-linie);border-radius:999px;background:#fff}
+body[data-module=noten] .ng-wahl>.ng-mode{margin:0}
+.ng-wahl>.ng-dyn{margin:0;padding-left:12px}
+.ng-dyn:has(input:disabled){opacity:.45;cursor:default}
 body .section-title.exam-head.exam-head:not(#_){display:grid!important;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:12px 24px!important}
 body .exam-head>.exam-head-left{grid-column:1;grid-row:1;display:flex;align-items:center;gap:12px 28px;min-width:0}
 body .exam-head-left>h2:not(#_){margin:0;white-space:nowrap}
@@ -2141,17 +2144,15 @@ body .exam-head .exam-combined-topic input{max-width:260px;min-width:160px}
 }
 .hatch-seg[hidden]{display:none!important}
 .exam-combined-results .section-title .oral-display-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
-body .ng-mode.ng-mode:not(#_){margin-left:auto;margin-right:0}
 .section-title.ng-st-hidden{display:none!important}
 .input-wrap.is-disabled{background:#f6f8fc}
 .input-wrap.is-disabled input{color:#9aa6b6!important}
 .custom-entry.ng-entry-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 24px}
-.ng-entry-row>.field{flex:1 1 176px;max-width:340px;margin:0}
+.ng-entry-row>.field{flex:1 1 160px;max-width:340px;margin:0}
+.ng-entry-row>.field label{white-space:nowrap}
 .ng-entry-row>.options-stack{align-self:flex-end;display:flex;flex-direction:row;align-items:center;gap:14px;height:var(--ng-ih,36px);margin:0;padding:0}
 .ng-entry-row>.options-stack>label{margin:0!important}
-body .ng-entry-row>.ng-mode.ng-mode:not(#_){align-self:flex-end;margin-bottom:0}
 .exam-combined-page .section-title input[type=text],.exam-combined-page .section-title input[type=date],.test-detail-date input[type=date]{height:40px!important;box-sizing:border-box}
-.custom-heading-controls:has(>.ng-mode){flex:1 1 auto;width:100%;justify-self:stretch;grid-column:1/-1}
 table.ng-grid-students:not(.exam-add-in-head) .task-add-column,table.ng-grid-students .task-space-column{display:none!important}
 table.ng-grid-students .ng-head-clone .task-add-column>*{visibility:hidden}
 .exam-progress-btn{box-sizing:border-box;height:40px;padding:0 15px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}

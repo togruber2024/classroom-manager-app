@@ -69,7 +69,7 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec
 }
 /* eckige Knöpfe: 10 px Ecken, blauer Rand */
 html body :is(.pi-icon,.classroom-plan-zoom>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,.spi-btn:not(.plan-assess-switch),.btn.btn-secondary,.mode-edit-btn,.classroom-beamer-button,.ew-btn,.exam-overview-back,.test-head-overview):not(.classroom-roll-split>*):not(#_):not(#__){border-radius:10px!important}
-html body :is(.pi-icon:not(.pi-danger),.classroom-plan-zoom>button,:is(.ng-badge,.test-defaults-badge,.exam-lock-banner)>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,#classroomBackupButton,.cb-split>button,.spi-btn:not([aria-pressed=true]):not(.plan-assess-switch),.btn.btn-secondary,.mode-edit-btn,.classroom-beamer-button,.cd-seg,.ew-btn:not(.ew-hot)):not(#_):not(#__){border-color:var(--cm-rand)!important}
+html body :is(.pi-icon:not(.pi-danger),.classroom-plan-zoom>button,:is(.test-defaults-badge,.exam-lock-banner)>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,#classroomBackupButton,.cb-split>button,.spi-btn:not([aria-pressed=true]):not(.plan-assess-switch),.btn.btn-secondary,.mode-edit-btn,.classroom-beamer-button,.cd-seg,.ew-btn:not(.ew-hot)):not(#_):not(#__){border-color:var(--cm-rand)!important}
 html body .cb-split>:first-child:not(#_):not(#__){border-radius:10px 0 0 10px!important}
 html body .cb-split>.cb-quick:not(:last-child):not(#_):not(#__){border-right-width:0!important}
 html body .cb-split>.cb-quick+.cb-quick:not(#_):not(#__){border-left:1px solid var(--cm-rand)!important}
@@ -85,7 +85,7 @@ html:not(.ph-lite) body .task-actions>label.task-tendency-toggle input:not(#_):n
 html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:checked):not(#_):not(#__):not(#___){background:#eaf0fa!important;border-color:#a8bdd8!important;font-weight:600!important}
 html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:focus-visible){outline:3px solid var(--cm-akzent-55);outline-offset:2px}
 /* Textknöpfe */
-html body :is(.ng-badge,.test-defaults-badge,.exam-lock-banner)>button:not(#_):not(#__){box-sizing:border-box;height:40px!important;min-height:40px!important;border-radius:10px!important;font-size:14px!important}
+html body :is(.test-defaults-badge,.exam-lock-banner)>button:not(#_):not(#__){box-sizing:border-box;height:40px!important;min-height:40px!important;border-radius:10px!important;font-size:14px!important}
 html body .ew-btn:not(#_):not(#__){font-size:14px!important}
 /* Umschalter (Segmente) */
 html body :is(.mean-seg,.ps-seg,.so-sort,.vt-seg,.so-cseg)>button:not(#_):not(#__){font-size:14px!important;font-weight:400!important}
