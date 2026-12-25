@@ -1,4 +1,4 @@
-const CACHE='classroom-manager-v2001';
+const CACHE='classroom-manager-v2002';
 const ASSETS=["./","./index.html","./Start.html","./demo.html","./demo.js","./demo-schutz.js","./app.js","./design.css","./stil/gemeinsam.css","./stil/haupt.css","./stil/notenkarten.css","./stil/noten-grund.css","./stil/noten.css","./stil/noten-tests.css","./stil/sitzplan-grund.css","./stil/sitzplan.css","./stil/unterricht.css","./stil/bausteine.css","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./noten/index.html","./noten/noten.js","./sitzplan/index.html","./sitzplan/sitzplan.js","./vendor/pdfjs.js","./vendor/pdfjs-worker.js","./vendor/jsqr.js","./vendor/html2canvas.js"];
 const NR=CACHE.split('-v')[1];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(a=>new Request(a+'?v='+NR,{cache:'reload'})))).then(()=>self.skipWaiting()))});
