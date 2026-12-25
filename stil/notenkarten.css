@@ -218,17 +218,26 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .dg-wg small{text-align:left;color:var(--cm-text-hell);font-size:13px}
 .dg-wg i{font-style:normal;font-weight:650;color:#243247;font-size:15px;white-space:nowrap}
 .dg .dg-wg .est-v:not(#_):not(#__){width:100%;min-width:0!important;height:30px;padding:0!important;border-radius:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.tz-g,.tendenz .tz-t{display:contents}
+.tz-t,.tendenz .tz-g{display:none}
+.so-cw [data-tend]{cursor:pointer}
+.tendenz [data-tend] .est-v{outline:2px dashed var(--cm-akzent);outline-offset:1px}
 .dg-ka{max-width:none}
+.dg-ka .dg-wt{align-items:center}
+.dg-zur{display:inline-flex;align-items:center;gap:4px;height:34px;margin-left:auto;padding:0 8px 0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dg-zur svg{width:16px;height:16px}
+html.is-phone .dg-zur{display:none}
 .dg-kz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.dg-kz>div{display:flex;align-items:center;gap:6px 10px;min-height:46px;box-sizing:border-box;padding:5px 7px 5px 11px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff}
-.dg-kz:not(.zwei)>div:nth-child(n+3){grid-column:1/-1}
+.dg-kf{display:flex;align-items:center;gap:6px 10px;min-height:46px;box-sizing:border-box;padding:5px 7px 5px 11px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff}
+.dg-kz:not(.zwei)>.auf{grid-column:1/-1}
+.so-cw .dg-kf[data-tend]{border-color:var(--cm-rand)}
 .dg-kz small{flex:1;font-size:13px;color:var(--cm-text-hell)}
 .dg-kz :is(b,i){display:block;font-size:14px;line-height:1.25;font-weight:600;white-space:nowrap}
 .dg-kz i{font-size:12px;font-style:normal;font-weight:400;color:var(--cm-text-hell)}
-.dg-kz>div>span:not(.est-v){text-align:right}
+.dg-kf>span:not(.est-v){text-align:right}
 @container (max-width:480px){
-  .dg-kz.zwei>div:nth-child(n+3){grid-column:1/-1}
-  .dg-kz>div{gap:4px;padding-inline:8px 5px}
+  .dg-kz.zwei>.auf{grid-column:1/-1}
+  .dg-kf{gap:4px;padding-inline:8px 5px}
 }
 .dg-ks{position:relative;height:126px;margin:12px 14px 0}
 .dg-ks>*{position:absolute;transform:translateX(-50%)}
