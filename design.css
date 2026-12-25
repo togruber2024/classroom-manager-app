@@ -223,7 +223,7 @@ body[data-module=noten] .task-table th.task-add-column {text-align:center; }
 body[data-module=noten] .task-add-column .task-add-button {text-align:center;}
 
 body[data-module=noten] table.task-table.participation-task-table th.task-add-column,
-body[data-module=noten] table.task-table.participation-task-table td.task-add-column { width:44px!important; min-width:44px!important; max-width:44px!important; padding-left:5px!important; padding-right:5px!important; }
+body[data-module=noten] table.task-table.participation-task-table td.task-add-column { width:44px!important; min-width:44px!important; max-width:44px; padding-left:5px!important; padding-right:5px!important; }
 
 body[data-module=noten] .homework-config[hidden] { display:none; }
 body[data-module=noten] .homework-table { width:max-content; min-width:100%; table-layout:auto; }
@@ -231,7 +231,7 @@ body[data-module=noten] .homework-header-editor { display:grid;margin:auto; text
 body[data-module=noten] .homework-header-editor .task-name-input { grid-column:1/-1; font-size:13px; text-align:center; }
 body[data-module=noten] .homework-header-editor .task-remove {min-height:30px; padding:0; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--muted); font:inherit; }
 body[data-module=noten] .homework-table th:first-child,body[data-module=noten] .homework-table td:first-child { min-width:220px; }
-body[data-module=noten] .homework-table .task-add-column { width:44px!important; min-width:44px!important; max-width:44px!important; padding:8px 5px; vertical-align:middle; }
+body[data-module=noten] .homework-table .task-add-column { width:44px!important; min-width:44px!important; max-width:44px; padding:8px 5px; vertical-align:middle; }
 body[data-module=noten] .homework-table th:last-child { min-width:95px; }
 
 body[data-module=noten] .homework-header-editor { grid-template-columns:112px 28px; width:146px; min-width:146px; gap:4px 6px; }
@@ -303,7 +303,7 @@ body[data-module=noten] .task-table th.task-assessment-column{padding-top:11px;p
 #classroomRotateButton{white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual}
 
 /* Scroll the complete assessment row instead of squeezing each tab group. */
-@media(max-width:650px){body[data-module=noten] .exam-picker,body[data-module=noten] .half-year-assessments{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;gap:8px}body[data-module=noten] .exam-picker>*,body[data-module=noten] .half-year-assessments>*{flex:0 0 auto!important}body[data-module=noten] #examTabs,body[data-module=noten] #performanceTabs,body[data-module=noten] #testTabs,body[data-module=noten] #semesterTabs,body[data-module=noten] #homeworkTabs{flex:0 0 auto!important;width:max-content!important;min-width:max-content!important;overflow:visible!important}body[data-module=noten] .exam-picker .page-tab,body[data-module=noten] .half-year-assessments .page-tab{flex:0 0 auto!important;width:auto;white-space:nowrap}body[data-module=noten] .subject-tabs .subject-tab,body[data-module=noten] .page-nav-group .page-tab{flex:0 0 auto;white-space:nowrap}body[data-module=noten] .subject-picker .subject-tabs,body[data-module=noten] .page-nav-group>.page-tabs{overflow-x:auto!important;overflow-y:hidden!important}body[data-module=noten] .shared-quarter-picker .page-tabs{flex:0 1 auto;width:max-content;min-width:0;overflow-x:auto}}
+@media(max-width:650px){body[data-module=noten] .exam-picker,body[data-module=noten] .half-year-assessments{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;gap:8px}body[data-module=noten] .exam-picker>*,body[data-module=noten] .half-year-assessments>*{flex:0 0 auto!important}body[data-module=noten] #examTabs,body[data-module=noten] #performanceTabs,body[data-module=noten] #testTabs,body[data-module=noten] #semesterTabs,body[data-module=noten] #homeworkTabs{flex:0 0 auto;width:max-content;min-width:max-content;overflow:visible}body[data-module=noten] .exam-picker .page-tab,body[data-module=noten] .half-year-assessments .page-tab{flex:0 0 auto!important;width:auto;white-space:nowrap}body[data-module=noten] .subject-tabs .subject-tab,body[data-module=noten] .page-nav-group .page-tab{flex:0 0 auto;white-space:nowrap}body[data-module=noten] .subject-picker .subject-tabs,body[data-module=noten] .page-nav-group>.page-tabs{overflow-x:auto;overflow-y:hidden}body[data-module=noten] .shared-quarter-picker .page-tabs{flex:0 1 auto;width:max-content;min-width:0;overflow-x:auto}}
 
 /* Narrow read-only entry overview. */
 body[data-module=noten] .compact-view-toggle{margin-left:auto;font-size:14px;white-space:nowrap}body[data-module=noten] .is-compact-view>.table-wrap:not(.compact-table-wrap),body[data-module=noten] .is-compact-view .task-config,body[data-module=noten] .is-compact-view .homework-config,body[data-module=noten] .is-compact-view .custom-entry,body[data-module=noten] .is-compact-view .semester-weight-controls,body[data-module=noten] .is-compact-view .semester-weight-heading,body[data-module=noten] .is-compact-view .task-actions,body[data-module=noten] .is-compact-view .semester-table-tools,body[data-module=noten] .is-compact-view .custom-heading-controls{display:none!important}body[data-module=noten] .compact-table-wrap{overflow:auto;}.compact-entry-table{border-collapse:collapse;width:max-content!important;min-width:0!important;table-layout:fixed!important}.compact-entry-table th,.compact-entry-table td{box-sizing:border-box;width:46px!important;min-width:46px!important;max-width:46px!important;padding:5px 3px!important;border:1px solid var(--line,#dce3ef);text-align:center;white-space:nowrap;font-size:13px}.compact-entry-table thead th{height:155px;vertical-align:bottom;position:relative;overflow:visible}.compact-entry-table .compact-heading-label{position:absolute;bottom:8px;left:24px;transform:rotate(-60deg);transform-origin:left center;width:150px;text-align:left;white-space:normal;line-height:1.25;font-size:12px;letter-spacing:0}.compact-entry-table th:first-child,.compact-entry-table td:first-child{width:210px!important;min-width:210px!important;max-width:210px!important;text-align:left;padding-left:10px!important}.compact-entry-table thead th:first-child .compact-heading-label{position:static;display:block;transform:none;width:auto}.compact-entry-table .compact-cell-value,.compact-entry-table td>span{display:block!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:3px 1px!important;font-size:13px!important;border:0!important;border-radius:4px!important;box-shadow:none!important;background-image:none!important}.compact-entry-table tbody tr{height:32px}.compact-entry-table tbody th:first-child{font-weight:500;text-transform:none;letter-spacing:0}@media(max-width:540px){.compact-entry-table th:first-child,.compact-entry-table td:first-child{width:170px!important;min-width:170px!important;max-width:170px!important;white-space:normal}}
@@ -504,7 +504,7 @@ body[data-module=noten] .exam-combined-page>.section-title{display:flex;align-it
 .exam-combined-page>.exam-combined-results{margin-top:24px}
 .exam-combined-page>.section-title>.oral-display-actions{display:none!important}
 
-body[data-module=noten] #addPageQuick{display:none!important}
+body[data-module=noten] #addPageQuick{display:none}
 /* Moderately softened assessment palette; seating keeps its lighter palette. */
 body[data-module=noten] .g1,body[data-module=noten] .notenspiegel-g1{background-color:#5ccc8f!important;color:var(--cm-text)!important}
 body[data-module=noten] .g2,body[data-module=noten] .notenspiegel-g2{background-color:#b9e18f!important;color:var(--cm-text)!important}
@@ -532,7 +532,7 @@ body[data-module=sitzplan] .class-selector-box>.classroom-plan-history-box{displ
 body[data-module=sitzplan] .class-selector-box>.classroom-date-only:has(+.classroom-room-selector){margin-bottom:20px}
 
 /* Center dates in editable column headings, including native Safari controls. */
-body[data-module=noten] .task-date-input{text-align:center!important}
+body[data-module=noten] .task-date-input{text-align:center}
 body[data-module=noten] .task-date-input::-webkit-date-and-time-value{text-align:center}
 body[data-module=noten] .task-date-input::-webkit-datetime-edit{padding:0;text-align:center}
 body[data-module=noten] .task-date-input::-webkit-datetime-edit-fields-wrapper{display:flex;justify-content:center}
@@ -681,12 +681,12 @@ body[data-module=sitzplan] .classroom-plan-zoom>button{flex:0 0 auto;width:auto;
 .compact-navigation-backdrop[hidden]{display:none}
 
 /* Prozentfelder der Notengrenzen: Platz für zwei Nachkommastellen neben den Pfeiltasten. */
-body[data-module=noten] .custom-manual-percent{width:7.2em!important;min-width:7.2em;padding-right:4px!important;text-align:right}
+body[data-module=noten] .custom-manual-percent{width:7.2em;min-width:7.2em;padding-right:4px;text-align:right}
 
 /* Gewichtungsfelder (Quartals-/Halbjahresnote): Feld direkt neben der Bezeichnung, Bezeichnung einzeilig. */
 body[data-module=noten] .quarter-summary-weight-controls{justify-content:flex-start;gap:12px 32px}
 body[data-module=noten] .quarter-summary-weight-controls label{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;margin:0;white-space:nowrap;font-weight:400}
-body[data-module=noten] .quarter-summary-weight-controls input[type=number]{flex:0 0 auto;width:6.2em!important;min-width:6.2em;height:32px;padding:3px 6px 3px 8px!important;border:1px solid var(--line,#dce3ef)!important;border-radius:8px;background:#fff;text-align:right}
+body[data-module=noten] .quarter-summary-weight-controls input[type=number]{flex:0 0 auto;width:6.2em;min-width:6.2em;height:32px;padding:3px 6px 3px 8px!important;border:1px solid var(--line,#dce3ef)!important;border-radius:8px;background:#fff;text-align:right}
 
 /* Eingeblendete Q1-Spalten in der Quartalsübersicht: keine zusätzliche senkrechte Linie im Kopfbereich. */
 body[data-module=noten] table.compact-entry-table thead tr th.previous-quarter-history-cell{border-top:0!important;border-left:0!important;border-right:0!important;background:transparent!important}
@@ -805,14 +805,14 @@ body[data-module=sitzplan] .layout-view .layout-apply-button{display:flex;align-
 /* 6.47 Kompaktansicht: Hausaufgaben-/Material-Symbole in derselben Schrift wie in der normalen Ansicht (nicht die Notenschrift). */
 body[data-module=noten] .compact-cell-value[data-hw-status]{font-family:var(--hw-symbol-font,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif)!important;font-weight:700}
 /* 6.48 Eingeblendetes 1. Quartal: Spaltenkopf ohne Platz für den (entfernten) Löschen-Button, damit Datum und Feld mittig übereinander stehen. */
-body[data-module=noten] th.previous-quarter-history-cell .task-header-editor{grid-template-columns:minmax(0,1fr)!important;justify-items:center;width:auto!important;min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}
+body[data-module=noten] th.previous-quarter-history-cell .task-header-editor{grid-template-columns:minmax(0,1fr);justify-items:center;width:auto;min-width:0;max-width:100%;margin-left:0;margin-right:0}
 body[data-module=noten] th.previous-quarter-history-cell .task-header-editor>*{grid-column:1!important}
 body[data-module=noten] th.previous-quarter-history-cell{padding-left:8px!important;padding-right:8px!important}
 /* 6.49 Kompaktansicht: „fehlt“-Kreuz als gezeichnetes Symbol – unabhängig von der Schrift immer genau mittig. */
 body[data-module=noten] .compact-cell-value[data-hw-status=missing]{font-size:0!important;color:transparent!important}
 body[data-module=noten] .compact-cell-value[data-hw-status=missing]::before{content:"";display:block;width:12px;height:12px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 2l8 8M10 2l-8 8' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 @media print{body[data-module=noten] .compact-cell-value[data-hw-status=missing]::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-body[data-module=noten] .compact-cell-value[data-hw-status]{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important}
+body[data-module=noten] .compact-cell-value[data-hw-status]{display:flex!important;align-items:center;justify-content:center;line-height:1;padding-top:0!important;padding-bottom:0!important}
 /* 6.79 Leere Rasterfelder im Sitzplan: helle Fläche mit feiner, echter 1-px-Strichlinie (bleibt beim Zoomen scharf). */
 body[data-module=sitzplan] .room-grid .cell:not(.tisch):not(.pult):not(.besetzt){background-image:none!important;background-color:#f6f8fc!important;border:1px dashed var(--cm-rand);box-sizing:border-box;border-radius:8px;box-shadow:none!important}
 /* 6.52 Linke Leiste im Sitzplan: Buttons so groß wie im Hauptfenster (40 px hoch, 16 px Schrift – seit 6.80). Reiter bleiben unverändert. */
@@ -871,12 +871,12 @@ body[data-module=noten] .exam-combined-topic input{min-width:240px;max-width:min
 @media(max-width:540px){body[data-module=noten] .section-title>.exam-combined-date.exam-combined-topic,body[data-module=noten] .section-title>.exam-combined-topic+.exam-combined-date{margin-left:0}body[data-module=noten] .exam-combined-topic input{min-width:0;max-width:100%;width:100%!important}}
 body[data-module=noten] .task-header-editor .exam-task-name-input{width:100%;min-width:0;text-align:center;font-weight:400;color:var(--ink,var(--cm-text));background:#fff}
 /* 6.87 Spaltenköpfe einheitlich: Name/Bezeichnung (mit „−“) · Datum · Gewichtung · Skala – in Klassenarbeiten, Tests und Mitarbeit. */
-body[data-module=noten] .task-header-editor>.task-name-input,body[data-module=noten] .task-header-editor>.task-label-input{grid-row:1!important;grid-column:1!important}
-body[data-module=noten] .task-header-editor>.task-remove{grid-row:1!important;grid-column:2!important;align-self:center}
-body[data-module=noten] .task-header-editor>.task-date-input{grid-row:2!important;grid-column:1/-1!important}
-body[data-module=noten] .task-header-editor>.task-weight-control{grid-row:3!important;grid-column:1/-1!important;justify-content:center}
+body[data-module=noten] .task-header-editor>.task-name-input,body[data-module=noten] .task-header-editor>.task-label-input{grid-row:1!important;grid-column:1}
+body[data-module=noten] .task-header-editor>.task-remove{grid-row:1!important;grid-column:2;align-self:center}
+body[data-module=noten] .task-header-editor>.task-date-input{grid-row:2!important;grid-column:1/-1}
+body[data-module=noten] .task-header-editor>.task-weight-control{grid-row:3!important;grid-column:1/-1;justify-content:center}
 body[data-module=noten] .task-header-editor:not(:has(>.task-date-input))>.task-weight-control{grid-row:2!important}
-body[data-module=noten] .task-header-editor>.task-basis-select{grid-row:3!important;grid-column:1/-1!important}
+body[data-module=noten] .task-header-editor>.task-basis-select{grid-row:3;grid-column:1/-1}
 /* 6.92 Ergebnis-Darstellung als Umschalter mit festen Feldern: 2,4 | 2− | 2 (Dezimal · Tendenz · Gerundet), bei Notenpunkten 10,6 | 11. */
 body[data-module=noten] .mean-seg{display:inline-flex;gap:2px;margin:0 auto 9px;padding:3px;border-radius:12px;background:var(--cm-reiter);text-transform:none;letter-spacing:normal;white-space:nowrap}
 body[data-module=noten] .mean-seg>button{box-sizing:border-box;min-width:38px;height:30px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:#66758a;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
@@ -918,7 +918,7 @@ body[data-module=noten] label.previous-quarter-toggle{--pill-icon:url("data:imag
 body[data-module=noten] label.previous-quarter-toggle:has(input:checked){--pill-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 body[data-module=noten] label.compact-view-toggle{--pill-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4v16M14 4v16'/%3E%3Cpath d='m3 9 3 3-3 3M21 9l-3 3 3 3'/%3E%3C/svg%3E")}
 body[data-module=noten] :is(.oral-display-actions,.task-actions,.semester-table-tools,.section-title)>.previous-quarter-toggle:not(#_){order:-3!important}
-body[data-module=noten] :is(.oral-display-actions,.task-actions,.semester-table-tools,.section-title)>.compact-view-toggle:not(#_){order:-2!important;margin-left:0!important}
+body[data-module=noten] :is(.oral-display-actions,.task-actions,.semester-table-tools,.section-title)>.compact-view-toggle:not(#_){order:-2;margin-left:0!important}
 /* 7.58: Platzhalter in leeren Eingabefeldern (z. B. „Punkte“, „Fehler“) heller und nicht fett – damit klar ist, dass dort noch etwas hineingehört */
 body[data-module=noten] :is(.task-table,.test-detail-results,.compact-entry-table) input::placeholder{color:#b8c3d2!important;font-weight:500!important;opacity:1!important}
 /* 7.59: „Als Noten“ im Notenspiegel als Pillen-Knopf (Sitzplan-Schalter: 11.00 eigener Farbfeld-Knopf in plan-zoom.js) */
@@ -945,11 +945,11 @@ body[data-module] label.notenspiegel-mode-toggle[style*="display: none"]:not(#_)
 }
 /* 7.64: iPhone hochkant – Ansichts-Knöpfe (1. Quartal, Kompaktansicht, Tendenzen, Drucken …) als Pillen nebeneinander in einer wischbaren Reihe */
 @media screen and (max-width:540px) and (orientation:portrait){
- body[data-module=noten] .panel>.section-title .oral-display-actions:not(#_){flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ body[data-module=noten] .panel>.section-title .oral-display-actions:not(#_){flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  body[data-module=noten] .panel>.section-title .oral-display-actions::-webkit-scrollbar{display:none}
- body[data-module=noten] .panel>.section-title .oral-display-actions>*:not(#_){flex:none!important;width:auto!important;align-self:center!important;margin:0!important}
- body[data-module=noten] .panel>.section-title .oral-display-actions>button:not(#_),body[data-module=noten] .panel>.section-title .oral-display-actions>.page-print-button:not(#_){width:auto!important;min-height:38px!important;height:38px;padding:0 14px!important;border-radius:999px!important}
- body[data-module=noten] .panel>.section-title .oral-display-actions label.toggle:not(.previous-quarter-toggle):not(.compact-view-toggle):not(#_){width:auto!important}
+ body[data-module=noten] .panel>.section-title .oral-display-actions>*:not(#_){flex:none;width:auto!important;align-self:center;margin:0!important}
+ body[data-module=noten] .panel>.section-title .oral-display-actions>button:not(#_),body[data-module=noten] .panel>.section-title .oral-display-actions>.page-print-button:not(#_){width:auto;min-height:38px!important;height:38px;padding:0 14px!important;border-radius:999px}
+ body[data-module=noten] .panel>.section-title .oral-display-actions label.toggle:not(.previous-quarter-toggle):not(.compact-view-toggle):not(#_){width:auto}
 }
 /* 7.66: iPhone quer – App-Name ausblenden (wurde abgeschnitten); Version steht unter Hilfe bzw. „Mehr“ */
 @media (max-height:500px) and (pointer:coarse) and (max-width:1000px){.app-header .brand>div{display:none!important}.app-header .brand{gap:0!important}}
@@ -1021,7 +1021,7 @@ body[data-module=noten] .compact-slanted-heading:not(#_){overflow:hidden}
 #addExamUpperMode .exam-mode-opt small{display:block;margin-top:1px;color:var(--cm-text-hell);font-size:13px;line-height:1.35;font-weight:400}
 
 /* 9.56: „Geschlecht“ steckt jetzt in der Schülerübersicht (Knopf im Kopf) – nicht mehr in der Knopfzeile der Bewertungsseiten. */
-body[data-module=noten] [data-gender-roster]:not(#_){display:none!important}
+body[data-module=noten] [data-gender-roster]:not(#_){display:none}
 /* 9.58: ohne „Geschlecht“ übernimmt „＋ Schüler:in“ den Abstand – Schülerübersicht und ＋ Schüler:in bleiben links */
 body[data-module=noten] .task-actions>:is([data-task-action="add-student"],[data-homework-action="add-student"]){margin-right:auto}
 /* 9.67: Bewertungsart als runde Auswahlknöpfe */
@@ -1041,7 +1041,7 @@ body[data-module=noten] th.task-student-heading-with-weight .task-weight-menu-op
 @media (min-width:701px){.compact-navigation:not(.cm-x){margin-left:12px;margin-right:12px}body[data-module=noten] main{padding-left:12px;padding-right:12px}body[data-module=sitzplan]{padding-left:12px;padding-right:12px}}
 
 /* 10.44: „Auge 1./2. Quartal“ als Symbolknopf mit Q1/Q2-Plakette (Mac/iPad) */
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__){position:relative;width:42px;min-width:42px;height:40px;min-height:40px;padding:0!important;gap:0!important;justify-content:center!important;border-radius:10px;overflow:visible}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__){position:relative;width:42px;min-width:42px;height:40px;min-height:40px;padding:0!important;gap:0!important;justify-content:center;border-radius:10px;overflow:visible}
 
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span{right:-7px;top:-8px;}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span::after{content:attr(data-q);display:block;padding:0 5px;box-sizing:border-box;background:#9aa6b6;text-align:center;}
@@ -1050,7 +1050,7 @@ html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_)
 /* 10.48: „−“ im Fenster „Fächer umbenennen“ so groß wie das Zahnrad */
 .rename-row-dialog .rename-row-remove:not(#_){width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:10px;justify-self:center}
 /* 10.49: Kopfleiste – oben rund = Ansicht (1. Quartal, Kompakt, Sortierung, Farben, Vollbild), unten eckig = Aktionen (… Drucken · Auffällig · Löschen) */
-html:not(.ph-lite) body[data-module=noten] .panel>.section-title>.oral-display-actions>:is(.fs-btn,label.previous-quarter-toggle,label.compact-view-toggle):not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:999px!important}
+html:not(.ph-lite) body[data-module=noten] .panel>.section-title>.oral-display-actions>:is(.fs-btn,label.previous-quarter-toggle,label.compact-view-toggle):not(#_):not(#__):not(#___){width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:999px}
 body[data-module=noten] .panel>.section-title:has(>.oral-display-actions):not(#_){row-gap:10px}
 body[data-module=noten] .is-compact-view .task-actions>.ew-btn:not(#_){display:inline-flex!important}
 html:not(.ph-lite) body[data-module=noten] .panel>.section-title>.task-actions>.page-print-button:not(#_):not(#__){border-color:var(--cm-rand)!important}
@@ -1167,9 +1167,9 @@ body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-c
 body[data-module=noten] td.pq-qn{font-weight:700}
 /* 1.780: Schalter Vorquartal als Schrift „Q1“ statt Auge mit Abzeichen – orange, wenn eingeblendet */
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;flex:none!important;pointer-events:none}
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span{position:static!important;font-size:0!important;line-height:1}
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span::after{min-width:0;height:auto;padding:0;border-radius:0;background:none!important;color:#46566c;font:600 14px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0}
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:checked){background:#fff4e0!important;border-color:#e8a23a!important}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span{position:static;font-size:0!important;line-height:1}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span::after{min-width:0;height:auto;padding:0;border-radius:0;background:none;color:#46566c;font:600 14px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:checked){background:#fff4e0;border-color:#e8a23a!important}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:checked) span::after{color:#b3560c}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(input:focus-visible){outline:3px solid var(--cm-akzent-55);outline-offset:2px}
 
@@ -1184,12 +1184,12 @@ html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_)
 #renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):hover,#renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):focus-visible{border-color:#efb4b4!important;background:#fdeceb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b42318' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center/16px 16px no-repeat!important}
 #renameRowDialog .rename-row-remove::after{content:none!important}
 /* 1.867: Minus im Spaltenkopf quadratisch (so hoch wie das %-Feld), Notenfelder so breit wie die Zeile „25 % −“ */
-html body[data-module=noten] .task-header-editor button.task-remove:not(#_):not(#__){width:30px!important;min-width:30px!important;padding:0}
-html body[data-module=noten] table.task-table td>input.participation-grade-input:not(#_):not(#__):not(#___){width:100px!important;min-width:100px!important;max-width:100px!important;margin-inline:auto}
-html body[data-module=noten] .task-header-editor input.task-date-input:not(#_):not(#__){width:100px!important;max-width:100px!important;min-width:0!important;flex:0 0 100px!important;padding-inline:3px!important;box-sizing:border-box}
+html body[data-module=noten] .task-header-editor button.task-remove:not(#_):not(#__){width:30px;min-width:30px;padding:0}
+html body[data-module=noten] table.task-table td>input.participation-grade-input:not(#_):not(#__):not(#___){width:100px;min-width:100px;max-width:100px;margin-inline:auto}
+html body[data-module=noten] .task-header-editor input.task-date-input:not(#_):not(#__){width:100px;max-width:100px;min-width:0;flex:0 0 100px;padding-inline:3px!important;box-sizing:border-box}
 html body[data-module=noten] table.task-table.participation-task-table th.task-assessment-column:not(#_):not(#__){width:140px!important;min-width:140px!important;max-width:140px!important}
-html body[data-module=noten] table.participation-task-table th.task-assessment-column .task-header-editor:not(#_):not(#__){width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
-html body[data-module=noten] table.participation-task-table th.task-assessment-column .task-header-editor :is(.task-label-input,.task-name-input):not(#_):not(#__){width:100%!important;min-width:0!important;max-width:100%!important}
+html body[data-module=noten] table.participation-task-table th.task-assessment-column .task-header-editor:not(#_):not(#__){width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+html body[data-module=noten] table.participation-task-table th.task-assessment-column .task-header-editor :is(.task-label-input,.task-name-input):not(#_):not(#__){width:100%;min-width:0;max-width:100%}
 html body[data-module=noten] .task-header-editor input.task-date-input::-webkit-calendar-picker-indicator{display:none}
 /* 1.868: Minus im Verwalten-Dialog quadratisch (war 30 × 34) */
 html body #renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):not(#____){height:30px!important;min-height:30px!important;max-height:30px!important;align-self:center}
@@ -1206,11 +1206,11 @@ html body table.qso tbody th .sn-mark:not(#_):not(#__){width:33px!important;heig
 html body table.qso :is(.qso-gt,.qso-mt,.qso-tg){overflow:visible}
 /* Datumsfeld der Hausaufgaben: Datum nicht abschneiden */
 html body[data-module=noten] .homework-header-editor input.task-date-input::-webkit-calendar-picker-indicator{display:none}
-html body[data-module=noten] .homework-header-editor button.task-remove:not(#_):not(#__){width:30px!important;min-width:30px!important;height:30px!important;padding:0}
+html body[data-module=noten] .homework-header-editor button.task-remove:not(#_):not(#__){width:30px;min-width:30px;height:30px;padding:0}
 /* 1.874: keine große Lücke vor dem Quartalsmittel – der Platz verteilt sich auf die Termin-Spalten statt auf die Leerspalte */
-html body[data-module=noten] table.task-table.participation-task-table.has-task-add-column :is(th,td).task-space-column:not(#_):not(#__){width:16px!important;min-width:16px!important;max-width:16px!important}
-html body[data-module=noten] table.task-table.participation-task-table.has-task-add-column:not(#_){width:auto!important;min-width:0!important}
-html body[data-module=noten] .table-wrap:has(>table.task-table.participation-task-table.has-task-add-column):not(#_){width:fit-content!important;max-width:100%!important}
+html body[data-module=noten] table.task-table.participation-task-table.has-task-add-column :is(th,td).task-space-column:not(#_):not(#__){width:16px!important;min-width:16px;max-width:16px}
+html body[data-module=noten] table.task-table.participation-task-table.has-task-add-column:not(#_){width:auto;min-width:0!important}
+html body[data-module=noten] .table-wrap:has(>table.task-table.participation-task-table.has-task-add-column):not(#_){width:fit-content;max-width:100%}
 /* 1.877: einheitliche Fenster – Gruppen ohne Rahmenkasten, Überschrift als kleine Zeile, Optionen als Kacheln (gewählt = blau) */
 html body dialog fieldset:not(.keep-legacy):not(.hide):not([hidden]):not(#_):not(#__){display:flex!important;flex-wrap:wrap;gap:8px;min-width:0;margin:18px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important}
 html body dialog fieldset:not(.keep-legacy):not(#_):not(#__)>legend{float:left;width:100%;margin:0 0 2px!important;padding:0!important;font-size:12px!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;color:var(--cm-text-hell)!important}

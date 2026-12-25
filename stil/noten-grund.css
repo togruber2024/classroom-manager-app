@@ -146,7 +146,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .add-page-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
   .add-page-dialog h2 { margin:0 0 5px; font-size:20px }
   .add-page-dialog p { margin:0 0 16px; color:var(--muted) }
-  .performance-scale-hint { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px; margin:0 0 18px!important; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--cm-grund); text-align:left }
+  .performance-scale-hint { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px; margin:0 0 18px; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--cm-grund); text-align:left }
   .performance-scale-item { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; padding:6px 9px; border-radius:8px; background:#fff; color:var(--muted); font-size:15px }
   .performance-scale-item strong { color:var(--ink); font-size:16px }
   @media(max-width:520px) { .performance-scale-hint { grid-template-columns:1fr } }

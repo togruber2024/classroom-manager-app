@@ -83,7 +83,7 @@
 .vw-act{display:flex;gap:10px;margin-top:16px;align-items:center}
 /* 14.79: Zurück/Weiter immer sichtbar – Fußleiste bleibt beim Scrollen unten */.vt-dialog form.vw .vw-act:not(#_){position:sticky;bottom:calc(-1*var(--vpb,24px));z-index:4;background:#fff;margin:16px calc(-1*var(--vpr,24px)) calc(-1*var(--vpb,24px)) calc(-1*var(--vpl,24px));padding:12px var(--vpr,24px) max(12px,var(--vpb,24px)) var(--vpl,24px);border-top:1px solid #e7edf6}
 .vw-act .primary{margin-left:auto}
-.vw .primary:not(:disabled):hover{background:#244c80!important;color:#fff}
+.vw .primary:not(:disabled):hover{background:#244c80;color:#fff}
 @media (max-width:600px){.vw-g2{grid-template-columns:1fr}}
 
 /* ===== uv ===== */
