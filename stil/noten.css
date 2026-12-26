@@ -2984,6 +2984,10 @@ body .exam-combined-page .task-table:not(#_) th:not(:first-child),body table.tes
   }
   .qs-qn-soft i{opacity:.72}
   .qs-hjw{display:inline-flex;flex-direction:column;align-items:center;gap:3px;flex:none;margin-left:auto}
+  .so-dia+.qs-hjw{margin-left:0}
+  .qs-card.qs-folded .so-dia{display:none}
+  /* lange Namen neben „Balken | Ring“ zweizeilig */.qs-card:not(.qs-folded) .qs-name:has(~.so-dia){white-space:normal}
+  .qs-top .so-dia button:not(#_):not(#__){width:34px}
   .qs-top .qs-name:not(#_){min-width:0}
   .qs-q1sep{align-self:stretch;margin:2px 0}
   .qs-top:has(.qs-q1chip){gap:8px}

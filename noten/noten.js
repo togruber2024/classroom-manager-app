@@ -141,6 +141,12 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
 })();
 ;
 
+/* ==== dia-knoepfe.js ==== */
+/* Schalter „Balken | Ring“ für das Diagramm der Halbjahresnote – Schülerübersicht und Notenkarten am iPhone.
+   aktiv = gezeigtes Diagramm; aus = noch einmal antippen blendet es aus */
+window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="group" aria-label="Diagramm">'+[['bar','Balken: Anteile an der Halbjahresnote','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="8.6" height="11" rx="2.4" fill="currentColor"/><rect x="11.8" y="6.5" width="5.2" height="11" rx="1" fill="currentColor" opacity="0.6"/><rect x="18.2" y="6.5" width="3.8" height="11" rx="1.7" fill="currentColor" opacity="0.32"/></svg>'],['ring','Ring: Anteile an der Halbjahresnote','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.66 4.43A7.6 7.6 0 0 1 12.66 19.57" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="butt"/><path d="M11.07 19.54A7.6 7.6 0 0 1 4.47 10.94" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="butt" opacity="0.6"/><path d="M4.86 9.40A7.6 7.6 0 0 1 11.07 4.46" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="butt" opacity="0.32"/></svg>']].map(([k,t,i])=>'<button type="button" data-dia="'+k+'" aria-pressed="'+(aktiv===k)+'" title="'+t+(aus&&aktiv===k?' – ausblenden':'')+'" aria-label="'+t+'">'+i+'</button>').join('')+'</span>';
+;
+
 /* ==== outside-close.js ==== */
 /* 1.645: Grundregel – ein Klick (Tipp) irgendwo außerhalb eines offenen Kontextmenüs schließt es. Gilt auch über die Grenze
    zwischen Kopfzeile und Sitzplan/Noten hinweg (eigene Fenster im Fenster): ein Tipp im einen Bereich schließt offene Menüs im anderen.
@@ -12508,7 +12514,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    show(false);body.append(nb)}
   const card=[...PK.detail.panel.querySelectorAll('.qs-cards>.qs-card')].find(c=>c.querySelector('.qs-name')?.textContent.trim()===PK.detail.name);
   if(card){const wrap=document.createElement('div');wrap.className='qs-card q1-open qd-card';
-   const top=card.querySelector('.qs-top')?.cloneNode(true);if(top){top.querySelector('.qs-name')?.remove();top.querySelector('.qs-qtag-name')?.remove();const lab=document.createElement('span');lab.className='qd-qn';const bg=top.querySelector('.qs-big');lab.textContent=top.querySelector('.qs-q1chip')&&bg&&!bg.classList.contains('qs-empty')?'Quartalsnoten':'Quartalsnote';top.prepend(lab);
+   const top=card.querySelector('.qs-top')?.cloneNode(true);if(top){for(const x of top.querySelectorAll('.qs-name,.qs-qtag-name,.so-dia'))x.remove();const lab=document.createElement('span');lab.className='qd-qn';const bg=top.querySelector('.qs-big');lab.textContent=top.querySelector('.qs-q1chip')&&bg&&!bg.classList.contains('qs-empty')?'Quartalsnoten':'Quartalsnote';top.prepend(lab);
     /* 8.07: Halbjahresnote darüber (eingetragen = volle Farbe, nur errechnet = heller) */const hj=halfYearNote(PK.detail.name);if(hj){const row=document.createElement('div');row.className='qs-top qd-hj';const l=document.createElement('span');l.className='qd-qn';l.textContent='Halbjahresnote';const v=document.createElement('span');v.className='qs-big '+(hj.none?'qs-empty':(hj.cls||'qs-empty'))+(hj.soft?' qs-soft':'');v.textContent=hj.text||'—';v.title=hj.hint||(hj.none?'noch kein Vorschlag':hj.soft?'Vorschlag (noch nicht eingetragen)':'eingetragen');row.append(l,v);wrap.append(row)}
     wrap.append(top)}
    for(const part of card.querySelectorAll(':scope>.qs-bars,:scope>.qs-chips'))wrap.append(part.cloneNode(true));
@@ -12610,6 +12616,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
     /* 14.54: würde die genaue Note der Klassenarbeit die glatte Halbjahresnote ändern? Hinweis an der Klassenarbeit */if(card.querySelector('[data-kaz]'))for(const x of card.querySelectorAll('.qs-katog'))x.classList.add('qs-kaz');
     for(const x of [...card.querySelectorAll('.qs-sect')]){const lab=(x.querySelector('.qs-sh-l')?.textContent||'').trim(),empty=!x.querySelector('.qs-sq,.qs-seq .qs-t,.qs-seq i')&&[...x.querySelectorAll('.qs-val i')].every(i=>/^(—|-|)$/.test(i.textContent.trim()));
      if((/^(Klassenarbeit|Klausur|\d+\. (Klassenarbeit|Klausur))/.test(lab)||/^Halbjahr\s*[∑Σ]/.test(lab))&&empty)x.remove();else if(/^(Digitale Lerneinheiten|iPad-Übungen)/.test(lab)&&/(^|\D)0\s*%/.test(x.querySelector('.qs-w')?.textContent||''))x.remove()}}
+   /* „Balken | Ring“ links neben der Gesamtnote */card.querySelector('.qs-hjw')?.insertAdjacentHTML('beforebegin',window.classroomDiaKnoepfe());
    card.dataset.hj='1';changed=true}
   /* 8.80: nur bei Änderungen neu falten – sonst Endlosschleife (Flackern beim Scrollen) */if(changed)window.classroomCardsFold?.apply?.()}
  function run(){const lite=document.documentElement.classList.contains('ph-lite');const built=[];for(const panel of document.querySelectorAll('[data-quarter-summary]'))if(!lite||panel.dataset.customPanel===activePage){build(panel);PK.fracBox=null;built.push(panel);try{halfify(panel)}catch(e){console.warn('Halbjahresansicht',e)}}/* 8.36: nur glatte Werte → Dezimal/Tendenz sperren */const lock=!built.some(pn=>[...pn.querySelectorAll('[data-frac]')].some(b=>b.dataset.frac==='1'));if(window.classroomCardsMeanLocked!==lock){window.classroomCardsMeanLocked=lock;document.dispatchEvent(new Event('classroom-cards-mean-lock'))}}
@@ -12736,8 +12743,8 @@ return}
  const hit=e=>{if(!document.documentElement.classList.contains('cm-quick'))return null;const t=e.target.closest?.(SEL);return t&&nameOf(t)?t:null};
  const stop=e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()};
  for(const ty of ['pointerdown','mousedown','touchstart'])document.addEventListener(ty,e=>{if(hit(e))stop(e)},{capture:true,passive:false});
- /* iPhone: Tipp auf eine einzelne Note öffnet die Schülerübersicht mit ihren Einzelheiten (Diagramm); nr = wievielte Teilnote der Arbeit */
- const einzeln=e=>{const s=amIphone()&&e.target.closest?.('.qs-sq');if(!s)return null;const art=s.matches('.qs-qn-chip')?'qu':s.closest('.qs-seq-ka')?'ka':s.closest('.qs-seq-t')?'te':/^Mündliche/.test(s.closest('.qs-sect')?.querySelector('.qs-sh-l')?.textContent||'')?'st':'';if(!art)return null;
+ /* iPhone: Tipp auf eine einzelne Note öffnet die Schülerübersicht mit ihren Einzelheiten (Diagramm), „Balken | Ring“ das Diagramm der Halbjahresnote; nr = wievielte Teilnote der Arbeit */
+ const einzeln=e=>{const d=e.target.closest?.('.qs-card [data-dia]');if(d)return {dia:d.dataset.dia,key:currentSubject+'::'+currentClassId};const s=amIphone()&&e.target.closest?.('.qs-sq');if(!s)return null;const art=s.matches('.qs-qn-chip')?'qu':s.closest('.qs-seq-ka')?'ka':s.closest('.qs-seq-t')?'te':/^Mündliche/.test(s.closest('.qs-sect')?.querySelector('.qs-sh-l')?.textContent||'')?'st':'';if(!art)return null;
   let nr=0,k=s;while(art==='ka'&&k.matches('.qs-kpart')){nr++;k=k.previousElementSibling}return {art,datum:k.querySelector('small')?.textContent.trim()||'',nr,key:currentSubject+'::'+currentClassId}};
  document.addEventListener('focusin',e=>{if(hit(e)&&e.target.matches('input'))e.target.blur()},true);
  document.addEventListener('click',e=>{const note=einzeln(e),name=note&&nameOf(e.target);if(name){stop(e);parent.postMessage({type:'classroom:open-profile',name,note},'*');return}

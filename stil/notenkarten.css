@@ -203,6 +203,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 @container (max-width:480px){
   .dg-l .dg-lg{display:none}
   .dg-l .dg-sh{display:inline}
+  .dg-l b small:not(#_){display:block;margin:0}
   .dg-lab i{display:block}
 }
 .dg-lab b{color:#243247;font-weight:600}
@@ -217,7 +218,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .dg-wg{display:grid;grid-template-columns:62px repeat(var(--n),minmax(0,1fr));gap:6px 5px;align-items:center;text-align:center}
 .dg-wg small{text-align:left;color:var(--cm-text-hell);font-size:13px}
 .dg-wg i{font-style:normal;font-weight:650;color:#243247;font-size:15px;white-space:nowrap}
-.dg .dg-wg .est-v:not(#_):not(#__){width:100%;min-width:0!important;height:30px;padding:0!important;border-radius:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.dg-wg .est-v:not(#_):not(#__){width:100%;min-width:0!important;height:30px;padding:0!important;border-radius:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
 .tz-g,.tendenz .tz-t{display:contents}
 .tz-t,.tendenz .tz-g{display:none}
 .ec-h .ec-mt{display:none;margin-left:auto;color:var(--cm-aktiv-text);font-size:13px;font-weight:600}

@@ -340,10 +340,7 @@ details.kn-dd.kn-on>summary{font-weight:600;color:var(--cm-text)}
 .ec-hj{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;background:#f6f8fc;border-radius:10px;font-size:13px;color:#33445c;line-height:1.7}
 .ec-hj>div:first-child{flex:1}
 
-.so-dia{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#eaf0fa}
-.so-dia button:not(#_):not(#__){display:grid;place-items:center;width:38px;height:28px;min-height:0;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--cm-text-hell)}
 
-.so-dia svg{width:20px;height:20px}
 @media print{
   .so-dia{display:none!important}
 }
@@ -389,8 +386,12 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-nav button{min-height:34px;padding:5px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer;font-size:14px}
 
 .so-nav h3{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* am iPhone angetippte Note: nur Name, Pfeile und die Einzelheiten */.so-tipp :is(.so-head .so-ic,[data-so-tl],.so-dia,.so-cw:not(:has(.dg-wi))),.so-tipp .so-profile>:not(.so-nav,.so-cards,.so-hint),.so-tipp .so-cw :has(>.dg-wi)>:not(.dg-wi){display:none!important}
-.so-tipp :is(.so-cw,.so-cw :has(>.dg-wi)):not(#_){margin:0;padding:0;border:0;background:none;box-shadow:none}
+/* am iPhone angetippte Note: nur Name, Pfeile und die Einzelheiten */.so-tipp :is(.so-head .so-ic,[data-so-tl]),.so-tipp .so-profile>:not(.so-nav,.so-cards,.so-hint),.so-tipp:not(.so-tdia) :is(.so-dia,.so-cw:not(:has(.dg-wi)),.ec>:not(.dg-wi)){display:none!important}
+.so-tipp:not(.so-tdia) :is(.so-cw,.ec):not(#_){margin:0;padding:0;border:0;background:none;box-shadow:none}
+/* am iPhone aus der Karte geöffnetes Diagramm: Kopf der Karte, Diagramm und angetippte Einzelheiten */.so-tdia .ec>:not(.ec-h,.dg,.dg-wi){display:none!important}
+.so-tdia .ec-h{display:grid;grid-template-columns:1fr auto;gap:0 8px}
+.so-tdia .ec-h>*{grid-column:1;margin:0}
+.so-tdia .ec-h>.ec-big{grid-area:1/2/3/3;align-self:center}
 /* neben der Namensliste zu schmal für „1 von 28 · 0 Fehltage“ */@media(min-width:721px){.so-narrow:not(.so-talk):not(.so-tl-off) .so-nav small{display:none}}
 /* ein einzelnes Fach über die ganze Breite */.student-overview:not(.so-talk) .so-cards:has(>.so-cw:only-child){grid-template-columns:minmax(0,1fr)}
 .so-nav small{color:var(--cm-text-hell)}
@@ -444,7 +445,7 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-e-row .so-e-mg{margin-left:auto;width:30px;height:30px;flex:none;border:1px solid var(--cm-linie);border-radius:8px;background:#fff;color:var(--cm-akzent);display:inline-grid;place-items:center;justify-content:center;align-content:center;cursor:pointer;padding:0;text-align:center}
 .so-e-row .so-e-mg svg{width:18px;height:18px}
 .so-e-row.so-e-from{background:var(--cm-aktiv-grund);outline:1.5px solid var(--cm-aktiv-rand);border-radius:10px}
-.so-dia button[aria-pressed=true]:not(#_):not(#__),.so-e-row.so-e-from .so-e-mg{background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand);color:var(--cm-aktiv-text)}
+.so-e-row.so-e-from .so-e-mg{background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand);color:var(--cm-aktiv-text)}
 .so-e-row.so-e-sug{background:var(--cm-zart);border-radius:10px}
 .so-e-tag{font-size:12px;color:var(--cm-akzent);background:#e7edf6;border-radius:99px;padding:1px 8px;white-space:nowrap}
 .so-e-pick{list-style:none;background:var(--cm-aktiv-grund);border:1px solid #efcf9c;border-radius:10px;padding:9px 11px;font-size:14px;color:#8a4a0c;margin:4px 0 8px}

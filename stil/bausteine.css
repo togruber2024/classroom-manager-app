@@ -52,6 +52,11 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .kn-pair{just
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav small{order:5!important;flex:1 1 40%!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav .so-dia{order:6!important}
 }
+/* Schalter „Balken | Ring“ (dia-knoepfe.js) */
+.so-dia{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#eaf0fa}
+.so-dia button:not(#_):not(#__){display:grid;place-items:center;width:38px;height:28px;min-height:0;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--cm-text-hell)}
+.so-dia button[aria-pressed=true]:not(#_):not(#__){background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand);color:var(--cm-aktiv-text)}
+.so-dia svg{width:20px;height:20px}
 /* Fenster: iPhone: Notenkarten */
 @media(max-width:720px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-sph{display:none!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp.ec-sp2{grid-template-columns:28px minmax(0,1fr) auto!important;row-gap:6px!important;position:relative}
