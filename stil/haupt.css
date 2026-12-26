@@ -389,6 +389,13 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 /* am iPhone angetippte Note: nur Name, Pfeile und die Einzelheiten */.so-tipp :is(.so-head .so-ic,[data-so-tl]),.so-tipp .so-profile>:not(.so-nav,.so-cards,.so-hint),.so-tipp:not(.so-tdia) :is(.so-dia,.so-cw:not(:has(.dg-wi)),.ec>:not(.dg-wi)){display:none!important}
 .so-tipp:not(.so-tdia) :is(.so-cw,.ec):not(#_){margin:0;padding:0;border:0;background:none;box-shadow:none}
 /* am iPhone aus der Karte geöffnetes Diagramm: Kopf der Karte, Diagramm und angetippte Einzelheiten */.so-tdia .ec>:not(.ec-h,.dg,.dg-wi){display:none!important}
+/* dasselbe neben dem Sitzplan: in der Notenspalte statt als Fenster (Lage: quickview.js) */
+.student-overview.so-neben{position:fixed;inset:auto;left:var(--n-left);top:var(--n-top);width:var(--n-width);height:var(--n-height);max-width:none;max-height:none;margin:0;z-index:6;box-shadow:none}
+.so-neben .so-nav{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px}
+.so-neben .so-nav h3{font-size:16px}
+.so-neben .so-nav small{grid-area:2/1/3/3;align-self:center}
+.so-neben .so-nav .so-dia{grid-area:2/2/3/4;justify-self:end}
+.so-neben :is(.so-head,.so-profile){padding:12px 14px}
 .so-tdia .ec-h{display:grid;grid-template-columns:1fr auto;gap:0 8px}
 .so-tdia .ec-h>*{grid-column:1;margin:0}
 .so-tdia .ec-h>.ec-big{grid-area:1/2/3/3;align-self:center}

@@ -334,7 +334,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .dg-l>div{display:flex;align-items:center;gap:10px;font-size:14px}
 .dg-l b{flex:1;font-weight:600;color:#243247}
 .dg-l b small{font-weight:400;color:var(--cm-text-hell);margin-left:4px}
-.dg-l>div>span:last-child{color:var(--cm-text-hell)}
+.dg-l>div>span:last-child{color:var(--cm-text-hell);padding-right:5px}
 .dg .dg-l .est-v:not(#_):not(#__){min-width:44px;height:28px;padding:0 6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 @container (max-width:480px){
   .dg-rw{gap:14px;padding:4px 0}
