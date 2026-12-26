@@ -21,14 +21,26 @@ button.pi-icon.pi-danger:not(#_):hover{background:#fdeceb;border-color:#d8a6a1}
 button.pi-icon .pi-lbl,body[data-module] label.row-compact-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ===== noten/toolbar-rows.js ===== */
-/* feste Reihenfolge rechts, Extras links */ /* 1.847: „Alle Tests“ rechts neben der Schülerübersicht */ /* 15.15: der Elternsprechtag-Knopf trägt dieselbe Klasse – zwei „auto“-Ränder rissen die Schülerübersicht nach links */ /* gleiche Abstände: 10 px */ /* Tests-Übersicht: Zeile 2 nur mit den festen Aktionen */ /* Test-Ergebnisse: Zeile 2 */ /* runde Ansicht-Knöpfe auch in der Ergebnis-Kopfzeile der Tests */ /* „Tendenzen“ (Teilnoten mit Tendenzen eingeben) = Eingabe-Einstellung: Text-Schalter bei den Extras links */ /* Halbjahr/Schuljahr: „Tendenzen“-Schalter ersetzt durch „2 | 2− | 2,3“ im Tabellenkopf */ /* Einstellungsseiten (Notengrenzen): nur Vollbild und Drucken */ /* 10.53: Seiten mit Teilnoten: Teilnoten immer als Tendenz – Schalter entfällt */ /* 10.61: Querformat (Mac, iPad quer): Ansicht (rund) und Aktionen (eckig) in EINER Zeile, 20 px Abstand – reicht der Platz nicht, rutschen die Aktionen rechtsbündig in die nächste Zeile. Hochformat: zwei Zeilen wie bisher. */ /* Notenspiegel-Fenster der berechneten Seiten */ /* 1.836: einheitliche Größen – eckige Aktionen 34 px, runde Ansicht-Knöpfe 36 px (so hoch wie die Umschalter); „Alle iPad-Tests“ ganz links in der Aktionsgruppe */ :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.student-overview-button:not(#_){order:20;margin-left:auto}
-:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.student-overview-button.tr-est:not(#_){order:22;margin-left:0}
-:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.exam-progress-btn:not(#_){order:23}
-:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.cm-ro-open:not(#_){order:24}
-:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.notenspiegel-button:not(#_){order:25}
-:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>:is(.page-print-button,.test-results-print):not(#_){order:28!important}
-:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.ew-btn:not(#_){order:29!important}
-:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.clear-students-button:not(#_){order:30!important}
+/* ===== Reihenfolge der Aktionsknöpfe – EINE Regel für alle Seiten =====
+   Personen (10–19) · Auswertung (20–29) · Besonderes der Seite (40) · Anheften, Auffällig (60) · Löschen (70) · Drucken (80) · Legende (90).
+   Ein neuer Knopf bekommt nur seinen --platz; ohne Angabe steht er bei „Besonderes“. Gleicher Platz: Reihenfolge im Dokument. */
+:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>*{order:var(--platz,40)!important}
+.task-tendency-toggle{--platz:5}
+.student-overview-button{--platz:10}
+.vl-open{--platz:11}
+.student-overview-button.tr-est{--platz:12}
+.vt-allbtn{--platz:13}
+.exs-btn{--platz:20}
+:is(.exam-progress-btn,.sr-toggle,.gf-tgl){--platz:21}
+.cm-ro-open{--platz:22}
+:is(.qw-btn,.notenspiegel-button){--platz:23}
+.cm-pin-pg{--platz:60}
+.ew-btn{--platz:61}
+.clear-students-button{--platz:70}
+:is(.page-print-button,.test-results-print){--platz:80}
+.nl-info{--platz:90}
+/* Ansicht links (rund): Vollbild immer zuletzt */.oral-display-actions>.fs-btn{order:98}
+/* feste Reihenfolge rechts, Extras links */ /* 1.847: „Alle Tests“ rechts neben der Schülerübersicht */ /* 15.15: der Elternsprechtag-Knopf trägt dieselbe Klasse – zwei „auto“-Ränder rissen die Schülerübersicht nach links */ /* gleiche Abstände: 10 px */ /* Tests-Übersicht: Zeile 2 nur mit den festen Aktionen */ /* Test-Ergebnisse: Zeile 2 */ /* runde Ansicht-Knöpfe auch in der Ergebnis-Kopfzeile der Tests */ /* „Tendenzen“ (Teilnoten mit Tendenzen eingeben) = Eingabe-Einstellung: Text-Schalter bei den Extras links */ /* Halbjahr/Schuljahr: „Tendenzen“-Schalter ersetzt durch „2 | 2− | 2,3“ im Tabellenkopf */ /* Einstellungsseiten (Notengrenzen): nur Vollbild und Drucken */ /* 10.53: Seiten mit Teilnoten: Teilnoten immer als Tendenz – Schalter entfällt */ /* 10.61: Querformat (Mac, iPad quer): Ansicht (rund) und Aktionen (eckig) in EINER Zeile, 20 px Abstand – reicht der Platz nicht, rutschen die Aktionen rechtsbündig in die nächste Zeile. Hochformat: zwei Zeilen wie bisher. */ /* Notenspiegel-Fenster der berechneten Seiten */ /* 1.836: einheitliche Größen – eckige Aktionen 34 px, runde Ansicht-Knöpfe 36 px (so hoch wie die Umschalter); „Alle iPad-Tests“ ganz links in der Aktionsgruppe */ :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.student-overview-button:not(#_){margin-left:auto}
 html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right):not(#_){display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-end}
 html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>*:not(#_):not(#__),html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>.oral-display-actions,.test-results-head)>:is(button,label,.mean-seg,span.mean-seg):not(h3):not(.test-entry-seg):not(#_):not(#__):not(#___){margin-top:0!important;margin-bottom:0!important;margin-right:0!important}
 html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>:not(.student-overview-button):not(#_):not(#__){margin-left:0!important}
@@ -43,7 +55,7 @@ body .tests-ov-reduced .task-results-heading>.task-actions>:not(.page-print-butt
 .test-toolbar>.tt-right{margin-left:auto;flex:1 1 auto}
 .test-toolbar>.tt-left:empty{display:none}
 html:not(.ph-lite) body[data-module=noten] .test-results-head>:is(.fs-btn,label.compact-view-toggle):not(#_):not(#__):not(#___){width:40px;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:999px}
-html:not(.ph-lite) body[data-module=noten] .task-actions>label.task-tendency-toggle:not(#_):not(#__){order:5;display:inline-flex!important;align-items:center;gap:8px;box-sizing:border-box;height:40px;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font-weight:600;font-size:15px;line-height:1;cursor:pointer}
+html:not(.ph-lite) body[data-module=noten] .task-actions>label.task-tendency-toggle:not(#_):not(#__){display:inline-flex!important;align-items:center;gap:8px;box-sizing:border-box;height:40px;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font-weight:600;font-size:15px;line-height:1;cursor:pointer}
 html:not(.ph-lite) body[data-module=noten] .task-actions>label.task-tendency-toggle input:not(#_){top:0!important;margin:0}
 label.schoolyear-tendency-toggle,label.semester-tendency-toggle{display:none!important}
 body[data-module=noten] .panel>.section-title:has(>.custom-heading-controls)>.oral-display-actions>:is(.compact-view-toggle,.hatch-seg,.ps-seg,.ew-btn):not(#_),body[data-module=noten] .panel>.section-title:has(>.custom-heading-controls) .ew-btn:not(#_){display:none!important}
@@ -95,7 +107,7 @@ body[data-module] .tr-ns-tools label.tr-ns-mode:not(#_):not(#__){margin:0!import
 .tr-ns-empty{margin:18px 0 6px!important}
 html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>:is(.student-overview-button,.exam-progress-btn,.cm-ro-open,.notenspiegel-button,.page-print-button,.test-results-print,.ew-btn,.clear-students-button,.vt-allbtn):not(#_):not(#__):not(#___){width:34px;min-width:34px;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center}
 html:not(.ph-lite) body[data-module=noten] .panel :is(.fs-btn,label.compact-view-toggle,label.row-compact-toggle):not(#_):not(#__):not(#___):not(#____):not(#_____){width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:999px;box-sizing:border-box}
-:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.vt-allbtn:not(#_){order:21!important;margin-left:0!important;border:1px solid var(--cm-rand);background:#fff;color:var(--cm-akzent);cursor:pointer}
+:is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.vt-allbtn:not(#_){margin-left:0!important;border:1px solid var(--cm-rand);background:#fff;color:var(--cm-akzent);cursor:pointer}
 :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right):has(>.vt-allbtn)>.student-overview-button:not(.tr-est):not(#_):not(#__):not(#___):not(#____){margin-left:auto}
 /* 1.929: große Bildschirme (ab 1600 px) – Mündliche Mitarbeit und Tests über die volle Breite, Klassenarbeit ohne leere Füllspalte (Platz geht an die Spalten, Aufgabennamen nicht mehr abgekürzt), Namensspalte 260 px, der Rest teilt sich auf die Notenspalten */
 @media (min-width:1600px){
@@ -675,7 +687,6 @@ html body .exam-combined-results .task-table thead th .task-head-label:not(#_){d
 html body .exam-combined-results .task-table thead .exam-th-weight:not(#_):not(#__){display:block;line-height:15px;margin:8px 0 0}
 html body .exam-combined-results .task-table thead .mh-stack:not(#_):not(#__):not(#___){min-height:0;height:auto;gap:4px;row-gap:4px;padding:0;justify-content:center}
 html body .exam-combined-results .task-table thead .mean-seg:not(#_) button{height:24px;min-height:24px;line-height:22px}
-.exam-task-card-list>.exam-task-add.tp-sm:not(#_):not(#__){font-size:26px;font-weight:400}
 /* 1.773: lange Aufgabenstellungen – Karten wie früher, aber gleichmäßig über die ganze Breite */
 html body .exam-task-card-list.tp-long>.exam-task-card:not(#_):not(#__){flex:1 1 0!important;width:auto!important;min-width:220px!important;max-width:none!important}
 /* 1.779: Platzhalter „Rohpunkte“/„Fehler“ ganz sichtbar – normal statt fett, etwas kleiner */
@@ -685,8 +696,6 @@ html body .exam-combined-results .task-results-heading:not(#_):not(#__){margin-t
 /* 1.776: zugeklappte Notengrenzen so flach wie die Aufgabenkarten */
 html body details.ng-box:not([open]):not(#_):not(#__){padding:7px 10px;margin-bottom:12px}
 html body details.ng-box:not([open]):not(#_):not(#__)>summary{padding:10.5px 14px}
-/* „+ Aufgabe“ quadratisch: so breit wie die Karten hoch sind */
-.exam-task-card-list>.exam-task-add.tp-sq:not(#_){padding:0;justify-content:center;text-align:center}
 .exam-task-card>.tp-btn:not(#_){grid-column:1;grid-row:1;margin:0;min-height:40px;min-width:0;align-items:center;border-style:solid;background:#fff;overflow:hidden}
 .tp-btn .tp-n{font-weight:650;color:var(--cm-text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tp-btn .tp-plus{flex:none;display:inline-flex;color:#8aa0bd}
@@ -1811,7 +1820,7 @@ html body .vtq-adapt[data-m$=top] .vtq-s:not(#_){width:var(--q);height:46px;flex
 :is(.le-qr,.vt-relqr,.vt-exqr)>svg,:is(.le-qr,.vt-relqr,.vt-exqr) svg{cursor:zoom-in}
 
 /* ===== noten/profile-rpc.js ===== */
-body[data-module=noten] .student-overview-button{order:-3;padding:7px 12px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-weight:400;cursor:pointer;white-space:nowrap}
+body[data-module=noten] :is(.student-overview-button,.vl-open){order:-3;padding:7px 12px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-weight:400;cursor:pointer;white-space:nowrap}
 body[data-module=noten] .student-overview-button:hover{background:var(--cm-grund)}
 @media print{
   .student-overview-button{display:none!important}
@@ -1856,11 +1865,6 @@ body .test-detail-results button.test-ab-toggle:not(#_){font-weight:700!importan
 .tsl-card .test-scale-head .test-detail-settings{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0}
 .tsl-card{margin-bottom:14px}
 .tests-ov-reduced .task-results-heading .task-actions,.tests-ov-reduced .task-participation-display,.tests-ov-reduced .task-results-heading .oral-display-actions>.seg-toggle,.tests-ov-reduced [data-hatching-toggle],.tests-ov-reduced .hatch-seg{display:none!important}
-body .tests-ov-reduced table thead th.task-add-column:not(#_){padding:8px!important;vertical-align:middle;width:160px!important;min-width:160px!important;max-width:none!important}
-body .tests-ov-reduced table td.task-add-column:not(#_){width:160px!important;min-width:160px!important}
-body .tests-ov-reduced thead th.task-add-column .task-add-button:not(#_){box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;/* 12.50: quadratisch wie bei Mitarbeit/Klassenarbeit */width:var(--addh,120px);min-width:var(--addh,120px);max-width:var(--addh,120px);height:var(--addh,120px);min-height:var(--addh,120px);margin:0 auto;padding:0 8px;border:1.5px dashed var(--cm-rand);border-radius:12px;background:#fff;color:var(--cm-akzent);font:inherit!important;font-size:15px!important;font-weight:600!important;letter-spacing:0;text-transform:none}
-.tests-ov-add{display:flex;margin:4px 0 12px}
-.tests-ov-add button{box-sizing:border-box;width:auto!important;flex:0 0 auto;height:44px;padding:0 18px;border:1px dashed var(--cm-rand)!important;border-radius:10px!important;background:#fff!important;color:var(--cm-akzent)!important;font:inherit;font-size:15px;cursor:pointer}
 .test-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 12px}
 .test-toolbar>div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tov-hidden{display:none!important}
@@ -1985,10 +1989,6 @@ html body .exam-overview-back:not(#_):not(#__):not(#___){width:auto;min-width:0;
 .exam-overview-note{margin:2px 0 12px;color:var(--cm-text-hell);font-size:14px}
 .exam-overview-table th{vertical-align:top}
 .exam-ov-name{display:block}
-.exam-overview-table th.exam-ov-addcol{padding:8px!important;vertical-align:middle}
-.exam-overview-table td.exam-ov-addcol{padding:0}
-.exam-ov-addbox{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:150px;min-height:var(--addh,120px);margin:0 auto;padding:0 12px;border:1.5px dashed var(--cm-rand);border-radius:12px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;cursor:pointer}
-.exam-ov-addbox:hover{border-color:var(--cm-rand);background:#f6f8fc}
 .ns-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ns-sub{margin:2px 0 6px;color:var(--cm-text-hell);font-size:14px;font-weight:600}
 @media print{
@@ -2010,7 +2010,7 @@ html body .exam-overview-back:not(#_):not(#__):not(#___){width:auto;min-width:0;
 .exam-locked input:disabled:not([type=checkbox]),.exam-locked input.lock-ro,.exam-locked select:disabled{cursor:not-allowed}
 .exam-locked input.task-raw-score:is(:disabled,.lock-ro),.exam-locked input.test-raw-input:is(:disabled,.lock-ro),.exam-locked .exam-head input:is(:disabled,.lock-ro){background:#f6f8fc!important;color:var(--cm-text-hell)!important}
 .exam-locked input.task-grade-input:is(:disabled,.lock-ro){opacity:1;color:var(--cm-text)!important;-webkit-text-fill-color:var(--cm-text)}
-.exam-locked :is(.exam-task-add,.exam-task-add-bar,.task-remove,[data-task-action="remove-task"],[data-task-action="add-student"],[data-task-action="add-task"],[data-task-action="remove-student"],[data-task-action="clear-grades"],[data-assessment-import],[data-tproxy="add-student"],[data-tproxy="import"],[data-tclear],.test-defaults-badge button,.ng-mode button,.tsl-mode button,.tsl-handle,.test-ab-toggle,.exam-task-card button,.exam-task-card select,.exam-task-card input){opacity:.45!important;pointer-events:none}
+.exam-locked :is(.task-remove,[data-task-action="remove-task"],[data-task-action="add-student"],[data-task-action="add-task"],[data-task-action="remove-student"],[data-task-action="clear-grades"],[data-assessment-import],[data-tproxy="add-student"],[data-tproxy="import"],[data-tclear],.test-defaults-badge button,.ng-mode button,.tsl-mode button,.tsl-handle,.test-ab-toggle,.exam-task-card button,.exam-task-card select,.exam-task-card input){opacity:.45!important;pointer-events:none}
 .exam-ov-lock{margin-left:4px;font-size:.9em}
 .exam-sg-cell{display:inline-grid;grid-template-columns:28px auto 28px;column-gap:10px;align-items:center;justify-items:center}
 .exam-sg-ph{width:28px;height:28px}
@@ -2026,8 +2026,6 @@ html body .exam-overview-back:not(#_):not(#__):not(#___){width:auto;min-width:0;
 .exam-ov-meta{min-height:1.3em}
 .exam-ov-top{display:flex;align-items:center;justify-content:center;gap:8px}
 .exam-ov-wrow{gap:8px!important}
-/* 1.619: „＋ Klassenarbeit“ immer quadratisch */.exam-overview-table .exam-ov-addbox:not(#_){width:var(--addh,120px);height:var(--addh,120px);min-height:0;flex-direction:column;gap:4px;padding:0 6px;font-size:14px}
-.exam-overview-table .exam-ov-addbox b{font-size:26px;font-weight:400;line-height:1}
 .exam-ov-date:has(.exam-ov-remove){display:flex;align-items:center;justify-content:center;gap:10px}
 .exam-ov-date .exam-ov-remove{width:30px;height:30px;border-radius:8px}
 .exam-ov-wrow input{text-align:center;padding:0 2px!important;width:56px!important;height:34px!important;font-size:15px!important;border-radius:10px!important}
@@ -2048,7 +2046,6 @@ th .exam-ov-open,.exam-overview-table .exam-ov-open{height:28px;padding:0 10px;m
 .exam-task-cards-head .task-weight-toggle,.exam-task-cards-head .task-weight-menu{position:static;transform:none!important;display:block!important}
 .exam-task-card-list{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;justify-content:flex-start}
 body .exam-task-card-list .exam-task-card.task-header-editor:not(#_){margin:0;flex:1 1 220px;width:auto;/* 1.729: Karten teilen sich die ganze Breite */justify-items:stretch;text-align:left;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;min-width:220px;max-width:none;padding:12px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-grund);position:relative}
-.exam-task-card-list>.exam-task-add:not(#_):not(#__){flex:0 0 auto}
 .exam-task-card-list .exam-task-card>*{margin:0;position:static;justify-self:stretch}
 .exam-task-card-list .exam-task-card .task-weight-control{display:flex!important;align-items:center;gap:6px;justify-content:flex-start!important}
 .exam-task-card-list .exam-task-card .task-weight-control input{width:70px}
@@ -2056,7 +2053,6 @@ body .exam-task-card-list .exam-task-card.task-header-editor:not(#_){margin:0;fl
 .exam-task-card-list .exam-task-card .task-name-input{grid-column:1;width:100%;font-weight:650}
 .exam-task-card-list .exam-task-card .task-remove{grid-column:2;grid-row:1}
 .exam-task-card-list .exam-task-card select,.exam-task-card-list .exam-task-card .task-weight-control{grid-column:1/-1;width:100%!important}
-.exam-task-card-list .exam-task-add{flex:0 0 auto;min-width:84px;min-height:84px;padding:0 10px;border:1px dashed var(--cm-rand);border-radius:12px;background:#fff;color:var(--cm-akzent);font:inherit;cursor:pointer;width:auto!important;height:auto!important}
 .ng-slider{margin:6px 6px 4px}
 .ng-head-clone{display:none}
 @media (min-width:900px){
@@ -2090,10 +2086,6 @@ body .exam-task-card-list .exam-task-card.task-header-editor:not(#_){margin:0;fl
 select.task-basis-select[hidden]{display:none}
 .ng-hide{display:none!important}
 .exam-task-cards-single{display:none}
-.exam-task-add-sq{box-sizing:border-box;justify-content:center;padding:0;margin:0 auto;border:1.5px dashed var(--cm-rand)!important;background:#fff!important;color:var(--cm-akzent)!important;font:inherit;cursor:pointer}
-.exam-task-add-sq b{font-size:26px;font-weight:400;line-height:1}
-.exam-task-add-sq span{font-size:13px}
-.exam-task-add-sq:hover{background:var(--cm-grund)!important;border-color:#8aa0bd!important}
 body .exam-combined-page table.exam-add-in-head th.task-add-column:not(#_){display:table-cell;padding:8px!important;vertical-align:middle;text-align:center}
 @media (min-width:99999px){
   table.ng-grid-students tbody tr{align-items:stretch}
@@ -2104,11 +2096,9 @@ body .exam-combined-page table.exam-add-in-head th.task-add-column:not(#_){displ
 
   table.ng-grid-students.exam-add-in-head td.task-add-column:not(#_){border-bottom:1px solid var(--cm-linie)}
 }
-.exam-locked .exam-task-add-sq{visibility:hidden}
 @media (min-width:99999px){
   table.ng-grid-students.exam-add-in-head td.task-add-column:not(#_){width:auto!important;max-width:none!important;justify-self:stretch;align-self:stretch}
 }
-.exam-task-add-bar{box-sizing:border-box;height:40px;padding:0 15px;border:1px dashed var(--cm-rand)!important;border-radius:10px!important;background:#fff!important;color:var(--cm-akzent)!important;font:inherit;font-size:14px;cursor:pointer;width:auto!important}
 .ng-badge{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:10px 0 12px;padding:8px 8px 8px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-zart);font-size:14px;color:var(--cm-akzent-dunkel)}
 .ng-badge b{color:var(--cm-akzent)}
 .ng-badge.is-own{background:#fff4e0;border-color:#efcf9c;color:#8a5a12}
@@ -2217,10 +2207,6 @@ details.exam-calculation-section .ng-info{margin-left:auto;font-weight:500;font-
   body .section-title.exam-head>.exam-head-actions,body .test-detail-head>.oral-display-actions:not(#_):not(#__){justify-self:end}
 }
 /* 1.895: ＋ Aufgabe im Tabellenkopf als kleiner runder Knopf, die Spalte schmal */
-html body .exam-task-add-sq:not(#_):not(#__){width:58px;height:auto;min-width:58px;padding:2px 0;border:0!important;border-radius:8px;background:transparent!important;gap:4px;display:inline-flex!important;flex-direction:column;align-items:center}
-html body .exam-task-add-sq .ea-c{box-sizing:border-box;width:30px;height:30px;border:1px solid var(--cm-linie);border-radius:50%;background:#fff;display:grid;place-items:center}
-html body .exam-task-add-sq .ea-l{font-size:12px;font-weight:500;line-height:1;color:var(--cm-akzent);white-space:nowrap}
-html body .exam-task-add-sq:not(#_):not(#__):hover .ea-c{background:var(--cm-grund);border-color:#8aa0bd}
 body .exam-combined-page table.exam-add-in-head th.task-add-column:not(#_):not(#__),body table.exam-add-in-head td.task-add-column:not(#_):not(#__){width:68px!important;min-width:68px!important;max-width:68px!important;padding:4px!important}
 
 /* ===== noten/previous-quarter.js ===== */
@@ -2427,9 +2413,6 @@ th.mh-host>.mh-stack{box-sizing:border-box;height:100%;min-height:96px;display:f
 th.mh-host .exam-ov-meta{display:none}
 th.mh-host .exam-ov-segrow{display:flex;justify-content:center;margin:0}
 .mm-add-big .seg-toggle:has(+label.task-participation-display),.mm-add-big label.task-participation-display{display:none!important}
-body .mm-add-big table thead th.task-add-column:not(#_){padding:8px!important;vertical-align:middle;width:160px!important;min-width:160px!important;max-width:none!important}
-body .mm-add-big table td.task-add-column:not(#_){width:160px!important;min-width:160px!important}
-body .mm-add-big thead th.task-add-column .task-add-button:not(#_){box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;width:var(--addh,120px);min-width:var(--addh,120px);max-width:var(--addh,120px);height:var(--addh,120px);min-height:var(--addh,120px);margin:0 auto;padding:0 8px;border:1.5px dashed var(--cm-rand);border-radius:12px;background:#fff;color:var(--cm-akzent);font:inherit!important;font-size:15px!important;font-weight:600!important;line-height:1.2}
 th.mh-pq .mh-top{gap:1px}
 th.mh-pq .mh-top>.previous-quarter-label{font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--cm-text-hell);margin:0}
 th.mh-pq>.mh-stack{justify-content:flex-start;gap:21px;padding:6px 0 10px}
@@ -2438,13 +2421,15 @@ th.mh-pq>.mh-stack{justify-content:flex-start;gap:21px;padding:6px 0 10px}
 body .exam-combined-page table.task-table thead th.task-assessment-column:not(#_){width:170px;min-width:170px;max-width:170px;box-sizing:border-box}
 body .exam-combined-page table.task-table td:has(>:is(input.task-raw-score,input.task-grade-input,select)):not(#_){width:170px;max-width:170px}
 body .exam-combined-page table.task-table td>:is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__){width:110px;min-width:110px;max-width:110px;margin-inline:auto;display:block}
-body :is(.mm-add-big,.tests-ov-reduced) thead th.task-add-column .task-add-button:not(#_):not(#__){box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:58px;min-width:58px;max-width:58px;height:auto;min-height:0;margin:0 auto;padding:2px 0;border:0;border-radius:8px;background:transparent;font-size:0!important;line-height:1;cursor:pointer}
-body :is(.mm-add-big,.tests-ov-reduced) thead th.task-add-column .task-add-button:not(#_):not(#__)::before{content:"";box-sizing:border-box;width:30px;height:30px;border:1px solid var(--cm-linie);border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f5f9b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center/16px no-repeat}
-body :is(.mm-add-big,.tests-ov-reduced) thead th.task-add-column .task-add-button:not(#_):not(#__)::after{font-size:12px;font-weight:500;color:var(--cm-akzent);white-space:nowrap}
-body .mm-add-big thead th.task-add-column .task-add-button:not(#_):not(#__)::after{content:"Datum"}
-body .tests-ov-reduced thead th.task-add-column .task-add-button:not(#_):not(#__)::after{content:"Test"}
-body :is(.mm-add-big,.tests-ov-reduced) thead th.task-add-column .task-add-button:not(#_):not(#__):hover::before{background-color:var(--cm-grund);border-color:#8aa0bd}
-body :is(.mm-add-big,.tests-ov-reduced) table :is(th,td).task-add-column:not(#_):not(#__){width:68px!important;min-width:68px!important;max-width:68px!important;padding:6px 4px!important}
+/* „Neue Spalte“: ein runder ＋-Knopf für alle Seiten (Datum, Test, Klassenarbeit, Aufgabe) */
+html body .plus-knopf:not(#_):not(#__){box-sizing:border-box;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:auto;min-width:58px;height:auto;min-height:0;margin:0 auto;padding:2px 0;border:0!important;border-radius:8px;background:transparent!important;color:var(--cm-akzent)!important;font:500 12px/1 inherit;cursor:pointer}
+.plus-knopf svg{box-sizing:border-box;width:30px;height:30px;padding:6px;border:1px solid var(--cm-linie);border-radius:50%;background:#fff}
+.plus-knopf span{font-size:12px;font-weight:500;line-height:1;letter-spacing:0;text-transform:none;white-space:nowrap}
+.plus-knopf:hover svg{background:var(--cm-grund);border-color:#8aa0bd}
+.exam-task-card-list>.plus-knopf:not(#_):not(#__){flex:none;margin:0;align-self:center}
+.exam-locked [data-task-action="add-task"]{visibility:hidden}
+.exam-overview-table .exam-ov-addcol:not(#_){width:92px;min-width:92px;padding:6px 4px;vertical-align:middle}
+body :is(.mm-add-big,.tests-ov-reduced) table :is(th,td).task-add-column:not(#_):not(#__){width:68px!important;vertical-align:middle!important;min-width:68px!important;max-width:68px!important;padding:6px 4px!important}
 
 /* ===== noten/language-deduct.js ===== */
 th.sr-th{color:#8a5a12;text-align:center}
@@ -3151,9 +3136,8 @@ html.cm-quick .qs-card:not(.qd-card)>.qs-top .qs-big:not(#_):not(#__):not(#___){
 
 /* ===== noten/toolbar-legend.js ===== */
 html.ph-lite .nl-info{display:none!important}
-.test-toolbar .tt-right>.nl-info:not(#_):not(#__){order:99;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+.test-toolbar .tt-right>.nl-info:not(#_):not(#__){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
 .test-toolbar .tt-right>.nl-info[aria-expanded=true]{background:#eaf0fa}
-.section-title .oral-display-actions>.nl-info:not(#_):not(#__){order:999}
 .section-title .nl-info:not(#_){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer;outline:none}
 .section-title .nl-info:not(#_):hover{background:#f6f8fc}
 .section-title .nl-info[aria-expanded=true]:not(#_){background:#eaf0fa;border-color:#a8bdd8}
@@ -3187,9 +3171,6 @@ html.ph-lite .nl-info{display:none!important}
 .nl-pop .nl-seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--cm-reiter)}
 .nl-pop .nl-sg{min-width:26px;height:24px;padding:0 5px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;color:var(--cm-akzent);font-size:12px;font-weight:700}
 .nl-pop .nl-sg .hs-sw{display:block;width:18px;height:12px;border-radius:4px}
-.section-title>.task-actions>.nl-info:not(#_){order:20000}
-/* 1.851: In der Übersicht (runde Knöpfe daneben) ist auch ⓘ rund */
-html body .oral-display-actions>.nl-info:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______){width:36px!important;height:36px!important;min-height:36px!important;max-height:none!important;min-width:36px!important;border-radius:999px;border-color:#dce3ef!important}
 
 /* ===== noten/mean-guard.js ===== */
 .mean-seg button:disabled{opacity:.38;cursor:not-allowed}

@@ -146,3 +146,7 @@ button.sp-f{cursor:pointer}
 .sp-dlg textarea{box-sizing:border-box;width:100%;resize:vertical;font:13px/1.5 ui-monospace,Menlo,monospace}
 .sp-f>i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--cm-zart);color:var(--cm-akzent)}
 .sp-f>i+span{flex:1}
+/* Schalter ein/aus: aus = blauer Rand mit blauem Punkt, ein = blau */
+.gs-an{--k:var(--cm-akzent);appearance:none;flex:none;box-sizing:border-box;width:42px;height:25px;margin:0;border:1.5px solid var(--cm-akzent);border-radius:999px;background:radial-gradient(circle at 11px,var(--k) 7.5px,#0000 8px) #fff no-repeat;cursor:pointer;transition:background-position .15s}
+.gs-an:checked{--k:#fff;background-color:var(--cm-akzent);background-position:17px}
+.gs-an:focus-visible{outline:3px solid var(--cm-rand);outline-offset:2px}

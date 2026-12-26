@@ -547,7 +547,7 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-mw button[aria-pressed=true]{background:var(--cm-akzent);color:#fff;font-weight:600}
 .so-sort[hidden]{display:none!important}
 .so-list{display:flex;flex-direction:column;gap:8px;min-height:0;padding:12px;border-right:1px solid var(--cm-linie);background:#fff}
-.so-list input{box-sizing:border-box;width:100%;min-height:36px;padding:6px 10px;border:1px solid var(--cm-linie);border-radius:10px;font:inherit}
+.so-list input:not([type=checkbox]){box-sizing:border-box;width:100%;min-height:36px;padding:6px 10px;border:1px solid var(--cm-linie);border-radius:10px;font:inherit}
 .so-sort{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--cm-reiter);align-self:flex-start}
 .so-sort button{border:0;background:none;padding:3px 12px;border-radius:8px;color:var(--cm-text-hell);font-size:13px;cursor:pointer}
 .so-sort button[aria-pressed=true]{background:#fff;font-weight:650;}

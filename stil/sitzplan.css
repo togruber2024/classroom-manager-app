@@ -213,10 +213,6 @@ html.cm-side-right .plan-col-pair>.plan-col-swap:not(#_){order:-1;border-left:0!
 #gruppenSpalte :is(h3,p,ul){margin:0}
 .gs-w{display:flex;flex-direction:column;gap:12px}
 .gs-on [inert]{opacity:.42;filter:grayscale(1)}
-/* aus: weiß mit blauem Rand und Knopf, an: ganz blau – so ist er immer als Schalter zu erkennen */
-.gs-an{--k:var(--cm-akzent);appearance:none;flex:none;box-sizing:border-box;width:42px;height:25px;margin:0;border:1.5px solid var(--cm-akzent);border-radius:999px;background:radial-gradient(circle at 11px,var(--k) 7.5px,#0000 8px) #fff no-repeat;cursor:pointer;transition:background-position .15s}
-.gs-an:checked{--k:#fff;background-color:var(--cm-akzent);background-position:17px}
-.gs-an:focus-visible{outline:3px solid var(--cm-rand);outline-offset:2px}
 .gs-h{display:flex;align-items:center;gap:8px;min-height:36px}
 .gs-h h3{font-size:18px}
 .gs-h small{color:var(--cm-text-hell);font-size:13px;margin-right:auto}
