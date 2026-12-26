@@ -402,8 +402,6 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}
 .so-cw{display:flex;flex-direction:column;gap:0}
 .so-cw .ec{margin:0}
-.student-overview:not(.so-talk) .so-cw .ec{cursor:pointer;transition:box-shadow .15s}
-.student-overview:not(.so-talk) .so-cw .ec:hover{box-shadow:0 0 0 2px #c9d6e8}
 .so-talk .so-cw .ec{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .so-rv{border:1px solid #dce3ef;border-top:0;border-radius:0 0 18px 18px;background:#f6f8fc;padding:10px 16px 12px}
 .so-rv-h{font-size:13px;font-weight:700;color:var(--cm-akzent);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
