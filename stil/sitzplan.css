@@ -66,7 +66,7 @@ html.sp-fs-view,html.sp-fs-view body{background:var(--cm-grund)}
 .cd-seg{display:flex;flex:none;border:1px solid var(--cm-linie);border-radius:12px;overflow:hidden;background:#fff}
 .cd-seg button{width:40px;height:40px;border:0;background:#fff;color:var(--cm-akzent);font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0}
 .cd-seg button+button{border-left:1px solid var(--cm-linie)}
-.cd-seg button:disabled{color:#b8c3d2;cursor:default}
+.cd-seg button:disabled{color:var(--cm-text-hauch);cursor:default}
 .cd-seg button:not(:disabled):hover{background:var(--cm-grund)}
 .cd-seg .cd-today{width:36px;display:flex;align-items:center;justify-content:center}
 .cd-today i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;position:relative;box-sizing:border-box}
@@ -81,14 +81,14 @@ html.sp-fs-view,html.sp-fs-view body{background:var(--cm-grund)}
 .cd-day{height:34px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;cursor:pointer;font:inherit;font-size:13px;color:var(--cm-text)}
 .cd-day span{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;box-sizing:border-box}
 .cd-day:hover span{background:var(--cm-grund)}
-.cd-day.held span{background:var(--cm-linie);color:#24508a;font-weight:700}
+.cd-day.held span{background:var(--cm-flaeche);color:var(--cm-akzent-dunkel);font-weight:700}
 .cd-day.plan span{border:1.5px dashed #b9cbe3}
 .cd-day.today span{box-shadow:inset 0 0 0 1.5px #e8a23a}
 .cd-day.sel span{background:#2f6fd6;color:#fff;font-weight:700}
-.cd-day.other{color:#b8c3d2}
+.cd-day.other{color:var(--cm-text-hauch)}
 .cd-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--cm-text-hell);margin-top:8px}
 .cd-legend i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:4px;vertical-align:-1px}
-.cd-legend .l-held{background:var(--cm-linie)}
+.cd-legend .l-held{background:var(--cm-flaeche)}
 .cd-legend .l-plan{border:1.5px dashed #b9cbe3;box-sizing:border-box}
 
 
@@ -142,7 +142,7 @@ html:not(.ph-lite) body[data-module=sitzplan] .classroom-date-only .cd-field:not
 html:not(.ph-lite) body[data-module=sitzplan] .classroom-date-only .cd-seg:not(#_){border-radius:10px}
 html:not(.ph-lite) body[data-module=sitzplan] .classroom-date-only .cd-seg button:not(#_){height:38px}
 /* 9.07: ⇄ ausgegraut, solange die Spalte ausgeblendet ist */
-.plan-col-pair>.plan-col-swap:disabled{color:#b8c3d2;cursor:default}
+.plan-col-pair>.plan-col-swap:disabled{color:var(--cm-text-hauch);cursor:default}
 /* 9.08: Spalte rechts – ⇄ sitzt auf der Seite des Klassenraums (⇄ ☰ ☑), ☰ und ☑ behalten ihre Reihenfolge */
 
 
@@ -217,7 +217,7 @@ button.gs-d::after{content:"";display:inline-block;width:6px;height:6px;margin:0
 .rg-dsub{margin:2px 0 10px;color:var(--cm-text-hell);font-size:18px}
 .rg-dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;flex:1;min-height:0}
 .rg-dn{min-height:0;line-height:1.15;overflow:hidden;border:1.5px solid var(--cm-rand);background:#fff;color:var(--cm-akzent);font:inherit;font-size:1em;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:18px}
-.rg-dn.is-done{background:var(--cm-grund);border-color:var(--cm-linie);color:#9aa6b6;font-weight:500;cursor:default}
+.rg-dn.is-done{background:var(--cm-grund);border-color:var(--cm-linie);color:var(--cm-text-zart);font-weight:500;cursor:default}
 .rg-dn.is-done::before{content:"✓ ";color:#2c7a4b}
 .rg-dfoot{margin:8px 0 0;color:var(--cm-text-hell);font-size:14px}
 .rg-dov{position:fixed;inset:0;background:rgba(28,43,70,.5);display:grid;place-items:center;padding:16px}
@@ -394,7 +394,7 @@ html.ph-lite .pl-seatbar>.pl-date:not(#_):not(#__){white-space:nowrap;cursor:poi
 html.ph-lite .pl-seatbar>.pl-dnav{flex:none;display:inline-flex;box-sizing:border-box;height:36px;border:1px solid var(--cm-linie);border-radius:18px;overflow:hidden;background:#fff}
 html.ph-lite .pl-dnav>button{width:38px;height:34px;padding:0;border:0;background:#fff;color:var(--cm-akzent);font:inherit;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 html.ph-lite .pl-dnav>button+button{border-left:1px solid var(--cm-linie)}
-html.ph-lite .pl-dnav>button:disabled{color:#b8c3d2}
+html.ph-lite .pl-dnav>button:disabled{color:var(--cm-text-hauch)}
 html.ph-lite .pl-dnav .pl-dtoday i{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;position:relative;box-sizing:border-box}
 
 html.ph-lite .pl-seatbar>.pl-cal:not(#_){top:calc(100% + 6px);left:0;z-index:80}
@@ -433,7 +433,7 @@ html.ph-lite .classroom-quick .cq-seg>button:disabled:not(#_):not(#__){opacity:.
 
 .classroom-quick .cq-abs.cq-is-late{background:#fffaf2;border-color:#e8790c;color:#b3560c;font-weight:650}
 
-.classroom-quick .cq-late{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 10px;border:1px solid var(--cm-linie);border-radius:12px;font-size:14px;color:#33445c}
+.classroom-quick .cq-late{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 10px;border:1px solid var(--cm-linie);border-radius:12px;font-size:14px;color:var(--cm-text-satt)}
 .classroom-quick .cq-late[hidden]{display:none}
 .classroom-quick .cq-late-st{display:flex;align-items:center;gap:8px}
 .classroom-quick .cq-late-st button{width:34px;height:34px;padding:0;border-radius:10px;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-akzent);font-family:inherit;font-size:20px;font-weight:700;line-height:1;cursor:pointer}
@@ -520,7 +520,7 @@ html.sp-side-sized.cm-side-right body[data-module=sitzplan] .container:not(.side
 html.sp-side-dragging,html.sp-side-dragging *{cursor:col-resize!important;user-select:none!important;-webkit-user-select:none!important}
 .sp-side-handle{position:absolute;z-index:30;width:24px;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center;outline:none}
 .sp-side-handle[hidden]{display:none}
-.sp-side-pill{width:10px;height:56px;border-radius:6px;background:#fff;border:1px solid var(--cm-rand-hell);box-shadow:0 1px 3px #233d6022;display:flex;align-items:center;justify-content:center;color:#8aa0bd;font-size:14px;line-height:1;transition:background .15s,border-color .15s,color .15s}
+.sp-side-pill{width:10px;height:56px;border-radius:6px;background:#fff;border:1px solid var(--cm-rand-hell);box-shadow:0 1px 3px #233d6022;display:flex;align-items:center;justify-content:center;color:var(--cm-akzent-hell);font-size:14px;line-height:1;transition:background .15s,border-color .15s,color .15s}
 .sp-side-handle:hover .sp-side-pill,.sp-side-handle:focus-visible .sp-side-pill{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .sp-side-line{position:absolute;left:10px;top:8px;bottom:8px;width:4px;border-radius:4px;background:var(--cm-akzent);display:none}
 .sp-side-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--cm-akzent);color:#fff;font:700 12px/1 system-ui,-apple-system,sans-serif;padding:6px 9px;border-radius:8px;white-space:nowrap;display:none}
@@ -600,7 +600,7 @@ html body :is(.si-rsplit,.classroom-roll-split)>.btn:last-child:not(#_):not(#__)
 html body[data-module=sitzplan] .classroom-plan-actions:not(#_):not(#__){justify-content:center}
 html body[data-module=sitzplan] .random-student-action:not(#_){justify-content:center;justify-self:stretch;grid-column:1/-1}
 .room-grid .cell.si-lpc:not(#_){background:var(--lpf)!important;border-color:var(--lpb);box-shadow:inset 0 0 0 1px var(--lpb)}
-.si-lp{position:absolute;right:-6px;top:-8px;z-index:3;min-width:22px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.45;text-align:center;background:#fff;color:var(--cm-text);border:1.5px solid var(--lpb,#9caec8);box-shadow:0 1px 3px #0002;pointer-events:none}
+.si-lp{position:absolute;right:-6px;top:-8px;z-index:3;min-width:22px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.45;text-align:center;background:#fff;color:var(--cm-text);border:1.5px solid var(--lpb,var(--cm-rand-stark));box-shadow:0 1px 3px #0002;pointer-events:none}
 .si-lpb{margin-left:8px;height:30px;padding:0 12px;border-radius:10px;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-akzent);font:inherit;font-weight:650;cursor:pointer}
 .si-lpb.on{background:#fff4e0;border-color:#e8a23a;color:#b3560c}
 .si-lpn{margin-left:8px;color:var(--cm-text-hell);font-size:.9em}
@@ -651,13 +651,13 @@ html.ph-lite .sp-lg-btn{display:none}
 html.tb-picking .room-grid .cell{cursor:crosshair}
 .room-grid .cell.tb-src{outline:3px solid var(--cm-akzent);outline-offset:2px}
 .cx-menu{position:fixed;z-index:9000;min-width:240px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 12px 32px #1d2b4030;padding:6px;font:15px/1.3 system-ui,-apple-system,sans-serif;color:var(--cm-text)}
-.cx-menu .cx-h{padding:8px 12px 6px;font-weight:700;font-size:14px;color:#55657a;border-bottom:1px solid var(--cm-zart);margin-bottom:4px}
+.cx-menu .cx-h{padding:8px 12px 6px;font-weight:700;font-size:14px;color:var(--cm-text-matt);border-bottom:1px solid var(--cm-zart);margin-bottom:4px}
 .cx-menu button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;text-align:left}
 .cx-menu button:hover,.cx-menu button:focus-visible{background:var(--cm-grund)}
 .cx-menu button.on{background:var(--cm-zart)}
 .cx-menu button svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--cm-akzent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cx-menu .ck{margin-left:auto;color:var(--cm-akzent);font-weight:700}
-.cx-menu .cx-sub{font-size:13px;color:#55657a}
+.cx-menu .cx-sub{font-size:13px;color:var(--cm-text-matt)}
 .cx-menu .cx-sep{height:1px;background:var(--cm-zart);margin:4px 6px}
 
 /* ===== Zuweisen-Fenster (seat-drag.js) ===== */

@@ -120,7 +120,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .est-days button{border:0;background:transparent;color:var(--cm-text-hell);font-weight:600}
 .est-days button.on{background:#fff;}
 .est-card{border:1px solid var(--cm-reiter);border-radius:14px;padding:12px 14px;margin:0 0 12px;break-inside:avoid}
-.est-dlg .est-ck{order:10;margin-left:auto;align-self:center;flex:none;width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;border-radius:50%!important;border:2px solid var(--cm-rand-hell)!important;background:#fff!important;color:#b8c3d2!important;display:inline-flex;align-items:center;justify-content:center;padding:0!important;cursor:pointer;box-shadow:none!important}
+.est-dlg .est-ck{order:10;margin-left:auto;align-self:center;flex:none;width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;border-radius:50%!important;border:2px solid var(--cm-rand-hell)!important;background:#fff!important;color:var(--cm-text-hauch)!important;display:inline-flex;align-items:center;justify-content:center;padding:0!important;cursor:pointer;box-shadow:none!important}
 .est-dlg .est-ck svg{width:22px!important;height:22px!important}
 .est-dlg .est-ok .est-ck{background:#2e9e5b!important;border-color:#2e9e5b!important;color:#fff!important}
 .est-dlg .est-no .est-ck{background:#d92d20!important;border-color:#d92d20!important;color:#fff!important}
@@ -162,8 +162,8 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .ec-r.ec-sub{grid-template-columns:125px 1fr auto}
 .ec-r>.ec-b:empty{display:none}
 .ec-r:has(>.ec-b:empty)>.ec-l{grid-column:1/3}
-.ec-sub .ec-l{color:#55657a}
-.ec-l{font-size:15px;color:#33445c;line-height:1.3;padding-top:max(0px,calc((var(--ech,31px) - 1.3em)/2))}
+.ec-sub .ec-l{color:var(--cm-text-matt)}
+.ec-l{font-size:15px;color:var(--cm-text-satt);line-height:1.3;padding-top:max(0px,calc((var(--ech,31px) - 1.3em)/2))}
 .ec-b{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:flex-start}
 .ec-t{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
 
@@ -178,7 +178,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 }
 .ec-kasep{width:1px;align-self:stretch;background:var(--cm-linie);margin:0 8px}
 .ec-t .est-v{min-width:36px;border-radius:10px;padding:3px 7px;line-height:1.45;box-sizing:border-box;height:var(--ech,31px);display:inline-flex;align-items:center;justify-content:center}
-.ec-dot{width:6px;height:6px;border-radius:50%;background:#b8c3d2;align-self:flex-start;margin:calc((var(--ech,31px) - 6px)/2) 2px 0}
+.ec-dot{width:6px;height:6px;border-radius:50%;background:var(--cm-text-hauch);align-self:flex-start;margin:calc((var(--ech,31px) - 6px)/2) 2px 0}
 .ec-ø{display:flex;align-items:center;gap:6px;justify-content:flex-end;min-height:var(--ech,31px)}
 .ec-ø .est-v{min-width:44px;padding:4px 9px;border-radius:10px;font-size:16px;box-sizing:border-box;height:calc(var(--ech,31px) + 2px);margin:-1px 0;display:inline-flex;align-items:center;justify-content:center}
 .ec-k{color:var(--cm-text-hell);font-size:14px}
@@ -253,7 +253,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
   .dg-kp:hover u{background:var(--cm-akzent)}
   .dg-kp:hover>.dg-info{visibility:visible}
 }
-.dg-ks u,.dg-kl u{width:8px;height:8px;border-radius:50%;background:var(--cm-rand)}
+.dg-ks u,.dg-kl u{width:8px;height:8px;border-radius:50%;background:var(--cm-punkt)}
 .dg-ks small{bottom:0;white-space:nowrap;font-size:13px;color:var(--cm-text-hell)}
 .dg-ks .dg-kb{left:0;right:0;bottom:22px;height:8px;border-radius:4px;transform:none}
 .dg-kø{top:28px;bottom:20px;border-left:2px dashed var(--cm-text-hell)}
@@ -321,7 +321,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
   .dg-kz:not(.teile) .dg-kf>span:not(.est-v){text-align:left}
   .dg-sp{--platz:46px;overflow-x:auto;padding:3px}
 }
-.dg .est-v.dg-x:not(#_):not(#__){background:repeating-linear-gradient(135deg,var(--cm-grund) 0 6px,var(--cm-linie) 6px 12px)!important;color:var(--cm-text-blasser)}
+.dg .est-v.dg-x:not(#_):not(#__){background:repeating-linear-gradient(135deg,var(--cm-grund) 0 6px,var(--cm-flaeche) 6px 12px)!important;color:var(--cm-text-blasser)}
 .dg-rw{display:flex;align-items:center;gap:28px;padding:4px 6px}
 .dg-o{position:relative;width:136px;height:136px;flex:none}
 .dg-a{position:absolute;inset:0;border-radius:50%;-webkit-mask:conic-gradient(from var(--f),#000 0 var(--w),transparent 0);mask:conic-gradient(from var(--f),#000 0 var(--w),transparent 0)}

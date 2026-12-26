@@ -85,7 +85,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .options-stack { display:flex; flex-direction:column; align-self:start; margin-top:0; transform:translateY(32px); gap:0 }
   .options-stack .toggle + .toggle { margin-top:-3px }
   .toggle { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:14px; line-height:1.2; font-weight:600; cursor:pointer; white-space:nowrap }
-  .toggle input { appearance:none; position:relative; flex:0 0 42px; width:42px; height:25px; padding:0; margin:0; border:0; border-radius:999px; background:var(--cm-rand-hell); cursor:pointer; transition:background .18s ease }
+  .toggle input { appearance:none; position:relative; flex:0 0 42px; width:42px; height:25px; padding:0; margin:0; border:0; border-radius:999px; background:var(--cm-flaeche-stark); cursor:pointer; transition:background .18s ease }
   .toggle input::before { content:""; position:absolute; width:19px; height:19px; top:3px; left:3px; border-radius:50%; background:white; box-shadow:0 1px 3px #1c2b4635; transition:transform .18s ease }
   .toggle input:checked { background:var(--green) }
   .toggle input:checked::before { transform:translateX(17px) }
@@ -151,7 +151,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .performance-scale-item strong { color:var(--ink); font-size:16px }
   @media(max-width:520px) { .performance-scale-hint { grid-template-columns:1fr } }
   .add-page-dialog input[type="text"]{margin:4px 0 18px;padding:10px 12px;background:#fff}
-  .add-page-dialog input[type="text"]::placeholder { color:#9aa6b6 }
+  .add-page-dialog input[type="text"]::placeholder { color:var(--cm-text-zart) }
   .settings-data-tools { margin:0 }
   .settings-backup-note,.settings-data-tools p { margin:0 0 12px; color:var(--muted); font-size:14px }
   .settings-data-tools h3 { margin:0 0 5px; font-size:16px }

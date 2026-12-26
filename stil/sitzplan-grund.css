@@ -51,7 +51,7 @@ h1 {
  border-top: 2px solid var(--border-color);
  padding-top: 8px;
  padding-bottom: 0;
- color: #33445c;
+ color: var(--cm-text-satt);
 }
 
 .panel h2:first-child {
@@ -291,7 +291,7 @@ h1 {
 
 .student-search label {
  font-weight: 600;
- color: #33445c;
+ color: var(--cm-text-satt);
 }
 
 .student-search input {
@@ -526,7 +526,7 @@ table.data-table input {
  flex-wrap: wrap;
  margin: 8px 0 14px;
 }
-.layout-view-header h3 { margin: 0; color: #33445c; }
+.layout-view-header h3 { margin: 0; color: var(--cm-text-satt); }
 .layout-view-header .btn { width: auto; margin: 0; }
 .layout-view .layout-preset { min-height: 170px; padding: 14px 10px; font-size: 15px; }
 .layout-view .layout-preset svg { max-width: 230px; height: auto; }
@@ -559,7 +559,7 @@ table.data-table input {
 }
 
 .layout-manager > summary {
- color: #33445c;
+ color: var(--cm-text-satt);
  font-weight: 600;
  cursor: pointer;
 }
