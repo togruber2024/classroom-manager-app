@@ -51,7 +51,7 @@ html:not(.ph-lite) body[data-module=noten] .test-results-head:not(#_){gap:10px}
 html:not(.ph-lite) body[data-module=noten] .test-results-head>label.compact-view-toggle.cv-in-results:not(#_):not(#__):not(#___){margin-left:auto!important}
 html:not(.ph-lite) body[data-module=noten] .test-results-head>:is(.ps-seg,.hatch-seg,.fs-btn):not(#_):not(#__):not(#___){margin-left:0!important}
 body .tests-ov-reduced .task-results-heading>.task-actions:has(>:is(.page-print-button,.ew-btn,.student-overview-button,.notenspiegel-button)):not(#_){display:flex!important}
-body .tests-ov-reduced .task-results-heading>.task-actions>:not(.page-print-button):not(.ew-btn):not(.student-overview-button):not(.notenspiegel-button):not(.nl-info):not(.vt-allbtn):not(#_){display:none!important}
+body .tests-ov-reduced .task-results-heading>.task-actions>:not(.page-print-button):not(.ew-btn):not(.student-overview-button):not(.vl-open):not(.notenspiegel-button):not(.nl-info):not(.vt-allbtn):not(#_){display:none!important}
 .test-toolbar>.tt-right{margin-left:auto;flex:1 1 auto}
 .test-toolbar>.tt-left:empty{display:none}
 html:not(.ph-lite) body[data-module=noten] .test-results-head>:is(.fs-btn,label.compact-view-toggle):not(#_):not(#__):not(#___){width:40px;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:999px}
