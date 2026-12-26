@@ -233,8 +233,8 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .dg-kf[data-tend]{font:inherit;color:inherit;text-align:left}
 .so-cw:not(.tendenz) [data-tend="0"],.tendenz [data-tend="1"]{border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);box-shadow:0 0 0 1px var(--cm-aktiv-rand)}
 .dg-kz small{flex:1;font-size:13px;color:var(--cm-text-hell)}
-.dg-kz :is(b,i){display:block;font-size:14px;line-height:1.25;font-weight:600;white-space:nowrap}
-.dg-kz i{font-size:12px;font-style:normal;font-weight:400;color:var(--cm-text-hell)}
+.dg-kf>span:not(.est-v) :is(b,i){display:block;font-size:14px;line-height:1.25;font-weight:600;white-space:nowrap}
+.dg-kf>span:not(.est-v) i{font-size:12px;font-style:normal;font-weight:400;color:var(--cm-text-hell)}
 .dg-kf>span:not(.est-v){text-align:right}
 .dg-ks{position:relative;height:126px;margin:12px 14px 0}
 .dg-ks>*{position:absolute;transform:translateX(-50%)}
@@ -300,7 +300,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 /* iPhone: Beschriftung über dem Wert, Sitzplan seitlich verschiebbar */
 @container (max-width:330px){
   .dg-kz:not(.teile) .dg-kf{flex-direction:column;align-items:flex-start;gap:2px;padding:5px 6px}
-  .dg-kz:not(.teile) b{font-size:13px;letter-spacing:-.02em}
+  .dg-kz:not(.teile) .dg-kf>span:not(.est-v) b{font-size:13px;letter-spacing:-.02em}
   .dg-kz:not(.teile) .dg-kf>span:not(.est-v){text-align:left}
   .dg-sp{--platz:46px;overflow-x:auto;padding:3px}
 }
