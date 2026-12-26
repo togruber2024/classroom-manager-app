@@ -68,14 +68,12 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec
 }
 }
 /* eckige Knöpfe: 10 px Ecken, blauer Rand */
-html body :is(.pi-icon,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,.spi-btn,.btn.btn-secondary,.ew-btn,.exam-overview-back,.test-head-overview):not(.classroom-roll-split>*):not(#_):not(#__){border-radius:10px!important}
+html body :is(.pi-icon,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,.spi-btn,.btn.btn-secondary,.ew-btn,.exam-overview-back,.test-head-overview):not(#_):not(#__){border-radius:10px!important}
 html body :is(.pi-icon:not(.pi-danger),:is(.test-defaults-badge,.exam-lock-banner)>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,#classroomBackupButton,.cb-split>button,.spi-btn:not([aria-pressed=true]),.btn.btn-secondary,.cd-seg,.ew-btn:not(.ew-hot)):not(#_):not(#__){border-color:var(--cm-rand)!important}
 html body .cb-split>:first-child:not(#_):not(#__){border-radius:10px 0 0 10px!important}
 html body .cb-split>.cb-quick:not(:last-child):not(#_):not(#__){border-right-width:0!important}
 html body .cb-split>.cb-quick+.cb-quick:not(#_):not(#__){border-left:1px solid var(--cm-rand)!important}
 html body .cb-split>:last-child:not(#_):not(#__){border-radius:0 10px 10px 0!important}
-html body .classroom-roll-split>:first-child:not(#_):not(#__){border-radius:10px 0 0 10px!important}
-html body .classroom-roll-split>:last-child:not(#_):not(#__){border-radius:0 10px 10px 0!important}
 /* Löschen: weiß, roter Rand, rote Schrift */
 html body .classroom-history-delete:not(#_):not(#__){background:#fff!important;border-color:#efb4b4!important;color:#b42318!important}
 html body .classroom-history-delete:hover:not(#_):not(#__){background:#fdeceb!important}

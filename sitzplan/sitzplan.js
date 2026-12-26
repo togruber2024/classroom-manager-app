@@ -327,7 +327,9 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  else w=window.open('','_blank');if(!w){(window.classroomAlert||alert)('Bitte Pop-ups für den Druck erlauben.');return}
  blatt=await blatt;const d=w.document;d.open();d.write(typeof blatt==='string'?blatt:classroomBlatt.seite(blatt));d.close();
  if(!f){d.head.insertAdjacentHTML('beforeend','<style>@media screen{html{padding:calc(56px + env(safe-area-inset-top)) 24px 24px}#druck-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:16px;width:36px;height:36px;border:0;border-radius:50%;background:#e3e7ee;color:#4a5a70;font:19px/1 system-ui;cursor:pointer}}@media print{#druck-x{display:none}}</style>');d.body.insertAdjacentHTML('beforeend','<button type="button" id="druck-x" aria-label="Schließen" title="Schließen (Esc)">✕</button>');d.getElementById('druck-x').onclick=()=>w.close();d.addEventListener('keydown',e=>{if(e.key==='Escape')w.close()})}
- setTimeout(()=>{try{w.focus();w.print()}catch(e){console.warn(e)}if(f)setTimeout(()=>f.remove(),60000)},ms)};
+ /* Safari nimmt als Dateinamen der PDF den Titel des Hauptfensters – solange gedruckt wird, den des Blattes */
+ let zurueck=()=>{};if(f)try{const h=window.top.document,alt=h.title;h.title=d.title.replace(/ · /g,' - ');zurueck=()=>{h.title=alt;zurueck=()=>{}};w.addEventListener('afterprint',()=>setTimeout(()=>zurueck(),500))}catch{}
+ setTimeout(()=>{try{w.focus();w.print()}catch(e){console.warn(e)}if(f)setTimeout(()=>{zurueck();f.remove()},60000)},ms)};
 /* 1.705: ohne viewport-fit=cover liefert iOS für den Home-Balken kein Rand-Maß mehr (0). Als App vom Home-Bildschirm auf iPhone/iPad halten Knopfleisten unten deshalb mindestens 28 px Abstand. --sab ersetzt env(safe-area-inset-bottom). */(()=>{const r=document.documentElement;let sa=false;try{sa=(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||top.navigator.standalone===true)&&matchMedia('(pointer:coarse)').matches}catch{}if(sa)r.classList.add('cm-standalone');})();
 /* 8.29: Kein Hineinzoomen per Zwei-Finger-Geste oder Doppeltippen (iPad/iPhone) – die App ist für den Bildschirm fertig gelayoutet.
    Scrollen bleibt erlaubt; der Sitzplan-Zoom läuft weiter über seine Tasten. */
@@ -1680,7 +1682,7 @@ function initGrid() {
  const primaryActions = document.createElement('div');
  primaryActions.className = 'grid-primary-buttons';
 
- const pagePrintButton=document.createElement('button');pagePrintButton.type='button';pagePrintButton.className='btn btn-secondary';pagePrintButton.textContent='Drucken';pagePrintButton.onclick=()=>{window.focus();window.print()};primaryActions.appendChild(pagePrintButton);
+ const pagePrintButton=document.createElement('button');pagePrintButton.type='button';pagePrintButton.className='btn btn-secondary';pagePrintButton.textContent='Drucken';pagePrintButton.onclick=()=>classroomSitzplanDrucken();primaryActions.appendChild(pagePrintButton);
 
  const startButton = document.createElement('button');
  startButton.type = 'button';
@@ -1699,6 +1701,28 @@ function initGrid() {
 document.addEventListener('pointermove', bewegeTischZiehen, {passive: false});
 window.addEventListener('pointerup', () => { tischZiehenAktiv = false; tischZiehWert = null; });
 window.addEventListener('pointercancel', () => { tischZiehenAktiv = false; tischZiehWert = null; });
+;
+
+/* ==== sitzplan/drucken.js ==== */
+/* Sitzplan drucken: im gemeinsamen Blattlayout (classroomBlatt in ui-dialogs.js) als eigene Zeichnung – so gedreht wie auf dem Bildschirm,
+   nur Tische, Namen, Pult, Klassenarbeits-Gruppen A/B und eingeblendete Gruppen. Bewertungen stehen nie darauf. */
+window.classroomSitzplanDrucken=()=>{
+ const board=document.querySelector('#roomGrid .classroom-zoom-board'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ /* Raster des Plans: Tisch 75 × 45, Abstand 5; die Kopfzeile und -spalte entfallen */
+ const Z=[...board.querySelectorAll('.cell')].map(c=>({c,x:(parseInt(c.style.gridColumn,10)-2)*80,y:(parseInt(c.style.gridRow,10)-2)*50,v:gridData[c.dataset.row][c.dataset.col]})).filter(z=>z.v&&z.c.style.display!=='none').sort((a,b)=>a.y-b.y||a.x-b.x);
+ if(!Z.length)return classroomAlert('Auf dem Plan stehen noch keine Tische.');
+ const links=Math.min(...Z.map(z=>z.x)),oben=Math.min(...Z.map(z=>z.y)),breite=Math.max(...Z.map(z=>z.x))-links+75,hoehe=Math.max(...Z.map(z=>z.y))-oben+45;
+ /* Namen mit Leerzeichen oder Bindestrich auf zwei Zeilen, lange kleiner */
+ const text=(t,x,y,art='')=>{const m=t.length>9&&/^(.+?(?:-|(?= )))\s*(.+)$/.exec(t),L=m?[m[1],m[2]]:[t],g=Math.min(L.length>1?13:14,122/Math.max(...L.map(l=>l.length)));return L.map((l,i)=>'<text x="'+(x+37.5)+'" y="'+(y+22.5+g*.35+(i-(L.length-1)/2)*(g+1.5)).toFixed(1)+'" font-size="'+g.toFixed(1)+'"'+art+'>'+esc(l)+'</text>').join('')};
+ const tisch=({c,x,y,v},i)=>{if(v==='PULT'){if(Z[i-1]?.v===v&&Z[i-1].y===y&&Z[i-1].x===x-80)return '';let n=1;while(Z[i+n]?.v===v&&Z[i+n].y===y&&Z[i+n].x===x+n*80)n++;
+   return '<rect x="'+x+'" y="'+y+'" width="'+(n*80-5)+'" height="45" rx="8" fill="#eaf1fa" stroke="#2f5f9b"/>'+text('Pult',x+(n-1)*40,y,' font-weight="700" fill="#2f5f9b"')}
+  const gruppe=c.style.getPropertyValue('--gz'),ab=c.querySelector(':scope>.si-ab')?.dataset.ab;
+  return '<rect x="'+x+'" y="'+y+'" width="75" height="45" rx="8" fill="'+(gruppe||'#fff')+'" stroke="#9db4d0"/>'+(v==='X'?'':text(sitzplatzKurzname(v),x,y,' font-weight="600"'))
+   +(ab?'<circle cx="'+(x+4)+'" cy="'+(y+4)+'" r="8.5" fill="'+(ab==='A'?'#2f5f9b':'#e8790c')+'"/><text x="'+(x+4)+'" y="'+(y+8)+'" font-size="11" font-weight="700" fill="#fff">'+ab+'</text>':'')};
+ const gruppen=board.querySelector('.gz-plan'),raum=document.getElementById('classroomRoomSelect').selectedOptions[0]?.textContent.trim()||'',tag=classroomDate.value,heute=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ classroomDruck({rahmen:true,titel:'Sitzplan',zeile:[classroomCurrentGroup()?.name||aktuelleKlasse,raum&&(/^Raum\b/i.test(raum)?raum:'Raum '+raum),tag&&tag!==heute&&'Plan vom '+tag.split('-').reverse().join('.')],css:'.plan{display:block;width:100%;max-height:235mm;margin:0 auto}',
+  inhalt:'<svg class="plan" xmlns="http://www.w3.org/2000/svg" viewBox="'+[links-10,oben-10,breite+20,hoehe+20].join(' ')+'" font-family="system-ui,-apple-system,Segoe UI,sans-serif" text-anchor="middle" fill="#243247">'+Z.map(tisch).join('')
+   +(gruppen?'<style>.gz-gr mask g{fill:#000}.gz-gr text{font-size:11px;font-weight:700;fill:#fff}.gz-gr .gz-m circle{fill:#fff;stroke:#8a97a9}.gz-gr .gz-m rect{fill:#fff;stroke:var(--f);stroke-width:1.3}.gz-gr .gz-m text{fill:var(--f,#3b4656);font-size:10px}</style><g class="gz-gr" transform="translate(-40 -50)">'+gruppen.innerHTML+'</g>':'')+'</svg>'})};
 ;
 
 /* ==== sitzplan/suche-zufall.js ==== */
@@ -2323,28 +2347,6 @@ function classroomMigrateSeatNames(model){
 
 
 
-
-window.addEventListener('message',event=>{if(event.source===parent&&event.data?.type==='classroom:print'){window.focus();window.print()}});
-
-// Use the selected class and lesson date for the browser's PDF filename.
-(()=>{
- function printTitle(){
-  const name=String(classroomCurrentGroup()?.name||aktuelleKlasse||'Klasse').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,'-');
-  const date=classroomDate.value||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-  document.title='Sitzplan_'+name+'_'+date;
-  const label=String(classroomCurrentGroup()?.name||aktuelleKlasse||'Klasse').trim().replace(/^Klasse\s*/i,'');const header=document.querySelector('.room-header');const roomName=document.getElementById('classroomRoomSelect')?.selectedOptions[0]?.textContent?.trim();const roomLabel=roomName?(/^Raum\b/i.test(roomName)?roomName:'Raum '+roomName):'';if(header)header.dataset.printTitle='Sitzplan – '+label+(roomLabel?' ('+roomLabel+')':'');
-  /* 11.82: Dateiname der PDF wie gewünscht „Sitzplan - 8d (Raum 106)“ – Safari nimmt den Titel des Hauptfensters, deshalb auch dort kurz setzen */
-  const T=('Sitzplan - '+label+(roomLabel?' ('+roomLabel+')':'')).replace(/[\\/:*?"<>|]/g,'-');document.title=T;
-  try{const pd=parent.document;if(pd&&pd!==document){if(window.__cmTopTitle==null)window.__cmTopTitle=pd.title;pd.title=T}}catch{}
-  clearTimeout(window.__cmTitleT);window.__cmTitleT=setTimeout(restoreTitle,60000);
- }
- const OWN=document.title;function restoreTitle(){clearTimeout(window.__cmTitleT);document.title=OWN;try{if(window.__cmTopTitle!=null){parent.document.title=window.__cmTopTitle;window.__cmTopTitle=null}}catch{}}
- window.addEventListener('afterprint',()=>setTimeout(restoreTitle,500));
- const originalPrint=window.print.bind(window);window.print=function(){printTitle();return originalPrint()};
- /* 1.678: Druckt das Hauptfenster etwas anderes (Konto, Woche, Abrechnungen …), feuert beforeprint auch hier – dann den Titel nicht auf „Sitzplan …“ setzen */
- const foreign=()=>{try{const fe=window.frameElement;if(fe&&(!fe.getClientRects().length||fe.closest('[hidden]')))return true;const pc=parent.document.documentElement.className||'';return /printing/.test(pc)}catch{return false}};
- window.addEventListener('beforeprint',()=>{if(!foreign())printTitle()});
-})();
 
 function classroomUpdateDistributionLabels(){
  const same=document.querySelector('input[name="belegung"]:checked')?.value==='gleichgeschlechtlichePaare';
@@ -3010,11 +3012,6 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   const headers=[...board.querySelectorAll('.grid-header')];headers.forEach((header,index)=>{if(index<COLS){header.style.display=index<minCol||index>maxCol?'none':'';header.style.gridRow='1';header.style.gridColumn=String((rotated?maxCol-index:index-minCol)+2)}else{const row=index-COLS;header.style.display=row<minRow||row>maxRow?'none':'';header.style.gridColumn='1';header.style.gridRow=String((rotated?maxRow-row:row-minRow)+2)}if(PH.matches)header.style.display='none'});
   const corner=board.querySelector('.grid-corner');if(corner){corner.style.gridRow='1';corner.style.gridColumn='1';corner.style.display=PH.matches?'none':''}
   rotate.setAttribute('aria-pressed',String(rotated));rotate.title=rotated?'Schülerperspektive aktiv – zur Lehrerperspektive wechseln':'Lehrerperspektive aktiv – zur Schülerperspektive wechseln';
-  const occupied=[...board.querySelectorAll('.cell')].filter(cell=>!!gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)]);
-  if(occupied.length){
-   /* 9 px Rand für Nummern und Rahmen */const cols=occupied.map(cell=>parseInt(cell.style.gridColumn,10)),rows=occupied.map(cell=>parseInt(cell.style.gridRow,10)),left=Math.min(...cols),top=Math.min(...rows),width=(Math.max(...cols)-left)*80+75+18,height=(Math.max(...rows)-top)*50+45+18,printScale=Math.min((178*96/25.4)/width,(215*96/25.4)/height);
-   board.style.setProperty('--print-seat-left',-(31+(left-2)*80)+'px');board.style.setProperty('--print-seat-top',-(41+(top-2)*50)+'px');board.style.setProperty('--print-seat-scale',printScale);viewport.style.setProperty('--print-seat-height',height*printScale+'px');
-  }
   const d={width:hw()+colCount*80,height:hh()+rowCount*50};board.style.width=d.width+'px';board.style.height=d.height+'px';board.style.gridTemplateColumns=`${hw()}px repeat(${colCount},75px)`;board.style.gridTemplateRows=`${hh()}px repeat(${rowCount},45px)`;
   for(const cell of cells){cell.style.removeProperty('height');cell.style.removeProperty('width');cell.style.removeProperty('min-height');cell.style.removeProperty('box-sizing')}
   /* iPhone (schlanke Bewertungsansicht): passt der Plan nicht aufs Display, werden leere Reihen/Spalten zu schmalen Gängen
@@ -3051,7 +3048,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
      d.height=hh()+[...cur.values()].reduce((a,h)=>a+h+5,0);board.style.height=d.height+'px'}}
   }else{const b=grid.previousElementSibling;if(b?.classList.contains('pl-compact'))b.classList.remove('pl-compact')}
   /* 9.57: Einpassen – rechts bündig mit dem Ende der Schalterzeile, links 20 px in den Kartenrand; die Pillen ragen in den rechten Innenabstand */{const wide=liteScale===null&&(auto||fit);if(scroll.classList.contains('pz-wide')!==wide)scroll.classList.toggle('pz-wide',wide)}
-  if(liteScale!==null){scale=liteScale}else if(auto&&!mobileDevice&&innerWidth<1700&&!document.documentElement.classList.contains('classroom-beamer')){/* 9.89: Mac – 100 % (ist der Plan breiter, scrollt er in seinem Rahmen); 10.40: auf sehr breiten Bildschirmen (Fernseher) und im Beamer-Modus wird eingepasst */scale=1}else if(auto){/* 9.89: iPad – einpassen (Breite und Höhe, auch größer als 100 %); 10.40: am Mac/Fernseher bleibt die Knopfzeile darunter sichtbar */const fitW=Math.max(0,scroll.clientWidth-PZR)/d.width,top=scroll.getBoundingClientRect().top+window.scrollY,availH=window.innerHeight-top-70-(mobileDevice?0:((document.querySelector('.classroom-plan-actions')?.offsetHeight||40)+34)),fitH=availH>160?availH/d.height:1;scale=Math.max(min,Math.min(max,fitW,Math.max(.55,fitH)))}else if(fit)scale=Math.max(min,Math.min(max,Math.max(0,scroll.clientWidth-PZR)/d.width));
+  if(liteScale!==null){scale=liteScale}else if(auto&&!mobileDevice&&innerWidth<1700){/* 9.89: Mac – 100 % (ist der Plan breiter, scrollt er in seinem Rahmen); 10.40: auf sehr breiten Bildschirmen (Fernseher) wird eingepasst */scale=1}else if(auto){/* 9.89: iPad – einpassen (Breite und Höhe, auch größer als 100 %); 10.40: am Mac/Fernseher bleibt die Knopfzeile darunter sichtbar */const fitW=Math.max(0,scroll.clientWidth-PZR)/d.width,top=scroll.getBoundingClientRect().top+window.scrollY,availH=window.innerHeight-top-70-(mobileDevice?0:((document.querySelector('.classroom-plan-actions')?.offsetHeight||40)+34)),fitH=availH>160?availH/d.height:1;scale=Math.max(min,Math.min(max,fitW,Math.max(.55,fitH)))}else if(fit)scale=Math.max(min,Math.min(max,Math.max(0,scroll.clientWidth-PZR)/d.width));
   board.style.setProperty('--plan-lage',liteScale!==null&&!hw()?`scale(${scale}) translateX(-5px)`:`scale(${scale})`);/* 8.64: iPhone – linke Tischkante bündig (leere Kopfspalte hat 5 px Abstand) */viewport.style.width=d.width*scale+'px';viewport.style.height=d.height*scale+'px';
   /* 9.89: Plan waagerecht mittig (nicht in der schlanken iPhone-Ansicht); ist er breiter als die Fläche, beginnt er links und scrollt */const centered=liteScale===null;viewport.style.marginLeft=centered?'auto':'';viewport.style.marginRight=centered?'auto':'';scroll.style.paddingLeft=centered&&scroll.classList.contains('pz-wide')&&d.width*scale<=scroll.clientWidth-PZL-PZR?PZL+'px':'';
   // Gruppenlegende endet bündig mit dem rechten Rand des Sitzplans.
@@ -3075,7 +3072,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  document.getElementById('classroomEditRoom')?.addEventListener('change',update);
  new ResizeObserver(()=>update()).observe(grid);document.addEventListener('fullscreenchange',update);
  // Beim Drehen des iPads wieder automatisch (quer 100 %, hochkant ggf. eingepasst).
- matchMedia('(orientation: portrait)').addEventListener('change',()=>{auto=true;fit=false;update()});PH.addEventListener?.('change',()=>update());{let was=null;new MutationObserver(()=>{const c=document.documentElement.classList,now=c.contains('ph-lite')+'|'+c.contains('classroom-beamer');if(now!==was){was=now;update()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
+ matchMedia('(orientation: portrait)').addEventListener('change',()=>{auto=true;fit=false;update()});PH.addEventListener?.('change',()=>update());{let was=null;new MutationObserver(()=>{const c=document.documentElement.classList,now=c.contains('ph-lite');if(now!==was){was=now;update()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
 })();
 /* 13.10: Vollbild-Knopf auch im Sitzplan – rechts neben der Perspektive, wie im Noten-Manager.
    Echtes Vollbild für den Sitzplan-Bereich; wo der Browser das nicht erlaubt (iPad-App), legt sich der Bereich über die ganze App. */
@@ -3406,15 +3403,16 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
  }
  // Geteilter Button: links nach vorn (zur Tafel/zum Pult), rechts nach hinten. Die Pfeile zeigen auf dem Bildschirm in die passende Richtung.
  const split=document.createElement('div');split.className='classroom-roll-split';split.setAttribute('role','group');split.setAttribute('aria-label','Sitzreihen rollen');
- const button=document.createElement('button');button.type='button';button.id='classroomRollButton';button.className='btn btn-secondary';button.onclick=()=>roll(!frontOnTopNow());
- const back=document.createElement('button');back.type='button';back.id='classroomRollBackButton';back.className='btn btn-secondary';back.onclick=()=>roll(frontOnTopNow());
- const caption=document.createElement('span');caption.className='classroom-roll-caption';caption.textContent='Reihen rollen';caption.setAttribute('aria-hidden','true');split.append(button,back,caption);
+ /* zwei Sitzreihen, dazwischen der Pfeil */const bild=p=>'<svg class="spi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16M4 19.5h16"/>'+p+'</svg>';
+ const button=document.createElement('button');button.type='button';button.id='classroomRollButton';button.className='btn btn-secondary spi-btn';button.innerHTML=bild('<path d="M12 8v8M9 13l3 3 3-3"/>');button.onclick=()=>roll(!frontOnTopNow());
+ const back=document.createElement('button');back.type='button';back.id='classroomRollBackButton';back.className='btn btn-secondary spi-btn';back.innerHTML=bild('<path d="M12 16V8M9 11l3-3 3 3"/>');back.onclick=()=>roll(frontOnTopNow());
+ split.append(button,back);
  function rotated(){return document.getElementById('classroomRotateButton')?.getAttribute('aria-pressed')==='true'}
  function frontOnTopNow(){return frontIsLow()!==rotated()}
  // Links: nach unten rollen, rechts: nach oben – bezogen auf die Bildschirmdarstellung.
  /* 9.75: nur schreiben, was sich ändert – sonst stoßen sich die Beobachter gegenseitig endlos an */
- const put=(el,k,v)=>{if(k==='text'){if(el.textContent!==v)el.textContent=v}else if(k==='title'){if(el.title!==v)el.title=v}else if(el.getAttribute(k)!==v)el.setAttribute(k,v)};
- function labels(){const top=frontOnTopNow(),downIs=top?'hinten':'vorn',upIs=top?'vorn':'hinten';put(button,'text','↓');put(back,'text','↑');
+ const put=(el,k,v)=>{if(k==='title'){if(el.title!==v)el.title=v}else if(el.getAttribute(k)!==v)el.setAttribute(k,v)};
+ function labels(){const top=frontOnTopNow(),downIs=top?'hinten':'vorn',upIs=top?'vorn':'hinten';
   put(button,'title','Alle Sitzreihen samt Tischen eine Reihe nach unten verschieben (nach '+downIs+'); die unterste Reihe kommt nach oben. Ankerplätze und Pult bleiben fest.');put(button,'aria-label','Sitzreihen nach unten rollen');
   put(back,'title','Alle Sitzreihen samt Tischen eine Reihe nach oben verschieben (nach '+upIs+'); die oberste Reihe kommt nach unten. Ankerplätze und Pult bleiben fest.');put(back,'aria-label','Sitzreihen nach oben rollen')}
  function refresh(){const toolbar=document.querySelector('.classroom-plan-actions'),random0=toolbar?.querySelector('#randomStudentButton'),random=random0?.parentElement?.matches('.si-rsplit')?random0.parentElement:random0;if(split.parentElement!==toolbar||!split.isConnected){if(random)random.after(split);else toolbar?.prepend(split)}const gm=groupMode(),off=gm||rows().length<2;button.disabled=off;back.disabled=off;if(off)split.title=gm?'Rollen ist im Gruppenmodus nicht verfügbar – die Gruppen würden auseinandergerissen.':'Rollen braucht mindestens zwei besetzte Reihen.';else split.removeAttribute('title');labels()}
@@ -3669,7 +3667,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   if(!/^[\p{L}]$/u.test(e.key))return;
   const t=e.target,tag=(t?.tagName||'').toLowerCase();
   if(t?.isContentEditable||tag==='input'||tag==='textarea'||tag==='select')return;
-  if(document.querySelector('dialog[open]')||document.documentElement.classList.contains('classroom-beamer'))return;
+  if(document.querySelector('dialog[open]'))return;
   if(!button.isConnected||!button.getClientRects().length)return;
   e.preventDefault();place();if(!open)setOpen(true);input.focus();input.value=(open&&input.value&&document.activeElement===input?input.value:'')+e.key;chosen=null;matches=[];active=-1;renderList();mark(true);grow();
   try{input.setSelectionRange(input.value.length,input.value.length)}catch{}
@@ -3748,37 +3746,6 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   seg.setAttribute('aria-label',r?'Rechte Spalte':'Linke Spalte');const t=r?'Spalte auf die linke Seite':'Spalte auf die rechte Seite';b.title=t;b.setAttribute('aria-label',t)}
  b.addEventListener('click',e=>{e.stopImmediatePropagation();try{localStorage.setItem(KEY,right()?'0':'1')}catch{}apply();setTimeout(()=>{window.dispatchEvent(new Event('resize'));try{parent.classroomQuickLayout?.()}catch{}},30);setTimeout(()=>{try{parent.classroomQuickLayout?.()}catch{}},400)},true);
  apply();
-})();
-;
-
-/* ==== sitzplan/beamer-mode.js ==== */
-/* Klassenansicht (früher „Präsentieren“/„Beamer-Modus“): Ein Klick verbirgt alles Sensible, damit beim Projizieren des Sitzplans nichts aufblitzt –
-   Bewertungsfarben, Hausaufgabenhinweise, Schnelleingabe (Klick auf Sitzplätze), Einstellungsleiste,
-   Bewertungs-/Sitzplanmodus sowie in der Kopfzeile den Noten-Manager, Rückgängig, Backup und das Auswahlmenü.
-   Bleibt beim Neuladen im selben Tab aktiv. */
-(()=>{
- const key='classroom-manager-beamer-v1';
- /* 11.27: Knopf „Klassenansicht“ entfernt (wird nicht gebraucht) – Modus bleibt aus */let on=false;try{sessionStorage.removeItem(key)}catch{}
- const button=document.createElement('button');button.type='button';button.className='classroom-beamer-button';button.dataset.buttonHelp='';
- function apply(){
-  document.documentElement.classList.toggle('classroom-beamer',on);
-  button.textContent=on?'Klassenansicht beenden':'Klassenansicht';button.setAttribute('aria-pressed',String(on));
-  button.title=on?'Klassenansicht beenden und alle Bereiche wieder einblenden.':'Sitzplan fürs Smartboard/AirPlay: ohne Bedienelemente und ohne Bewertungen.';
-  try{on?sessionStorage.setItem(key,'on'):sessionStorage.removeItem(key)}catch{}
-  try{parent.postMessage({type:'classroom:beamer',on},'*')}catch{}
-  if(on){const edit=document.getElementById('classroomEditRoom');if(edit?.checked)edit.click();document.activeElement?.blur?.()}
-  setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
- }
- button.onclick=()=>{on=!on;apply()};
- const hideLabels=['Schüler zuweisen','Vorlage speichern','Tischanordnung speichern','Einträge des Tages löschen …','Drucken','Start','Verteilen','Platzieren','Zurücksetzen','Zurücksetzen …','Zuweisen abbrechen'];
- function place(){button.remove();
-  // Bearbeitende Aktionen unter dem Plan ausblenden; Zufallsauswahl, Rollen, Perspektive und Schüler finden bleiben.
-  for(const b of document.querySelectorAll('.classroom-plan-actions button'))if(hideLabels.includes(b.textContent.trim())&&!b.dataset.beamerHide)b.dataset.beamerHide='1'}
- // Klicks und Ziehen auf Sitzplätze sind in der Klassenansicht gesperrt (keine Bewertungsfenster).
- for(const type of ['pointerdown','mousedown','click','dblclick','contextmenu','touchstart','dragstart'])
-  document.addEventListener(type,e=>{if(on&&e.target.closest?.('#roomGrid .cell, .classroom-quick')){e.preventDefault();e.stopImmediatePropagation()}},true);
- window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='classroom:beamer-exit'&&on){on=false;apply()}});
- place();apply();classroomOnDomChange(place);
 })();
 ;
 
@@ -3995,7 +3962,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
  function due(today){const m=all()[hkey()]||{};/* 1.626: nur was in der Stunde direkt davor aufgegeben wurde (wie in „Heute“) */{const d=parse(today);for(let i=1;i<=28;i++){d.setDate(d.getDate()-1);const k=iso(d);if(hasLesson(k))return String(m[k]||'').trim()?{date:k,text:m[k]}:null}}const ks=Object.keys(m).filter(x=>x<today&&String(m[x]||'').trim()),own=ks.filter(hasLesson)/* 15.93: nur Stunden dieses Fachs */;const k=(own.length||refs().length?own:ks).sort().at(-1);return k?{date:k,text:m[k]}:null}
 
  const IC='<svg class="spi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg>';
- const btn=document.createElement('button');btn.type='button';btn.id='classroomHomeworkButton';btn.className='btn btn-secondary spi-btn hwp-btn';btn.dataset.beamerHide='1';
+ const btn=document.createElement('button');btn.type='button';btn.id='classroomHomeworkButton';btn.className='btn btn-secondary spi-btn hwp-btn';
  btn.title='Stunde: Thema und Hausaufgaben';btn.setAttribute('aria-label','Stunde: Thema und Hausaufgaben');btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');
  btn.innerHTML=IC+'<span class="spi-lbl">Hausaufgaben</span><span class="hwp-dot" hidden></span>';
  window.classroomHomeworkButton=btn;
@@ -4040,8 +4007,8 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
 
 /* ==== sitzplan/plan-actions.js ==== */
 /* Buttonreihe unter dem Sitzplan geordnet, immer in einer Zeile:
-   [Schüler zuweisen] │ [Schüler finden] [Zufallsauswahl] │ [Rollen] │ [Drucken] [Mehr ▾] [Verteilen]
-   Reicht der Platz nicht, wandern Drucken, Rollen und Zufallsauswahl ins Menü „Mehr“.
+   [Schüler zuweisen] │ [Schüler finden] [Zufallsauswahl] │ [Rollen] │ [Mehr ▾] [Verteilen] [Drucken] [Legende]
+   Reicht der Platz nicht, wandern zuerst Löschen, Vorlage, Rollen und Zufallsauswahl ins Menü „Mehr“.
    „Start“ heißt „Verteilen“ und steht als Hauptaktion direkt rechts neben „Mehr“ (8.99). „Vorlage speichern“ und „Zurücksetzen“ liegen im Menü „Mehr“.
    Der Unterrichts-Manager baut die Reihe bei jedem Neuzeichnen neu auf – danach wird sie wieder geordnet. */
 (()=>{
@@ -4051,7 +4018,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
  function separator(){const s=document.createElement('span');s.className='plan-actions-sep';s.setAttribute('aria-hidden','true');return s}
  function closeMenu(){menuOpen=false;document.querySelectorAll('.plan-actions-more').forEach(m=>{m.classList.remove('open');m.querySelector('.plan-actions-more-toggle')?.setAttribute('aria-expanded','false')})}
  /* 10.78: „Alle Namen vom Plan nehmen …“ – Tische bleiben, Klassenliste und Bewertungen bleiben, rückgängig möglich */
- function clearButton(){let clr=document.getElementById('classroomClearNamesButton');if(clr)return clr;clr=document.createElement('button');clr.type='button';clr.id='classroomClearNamesButton';clr.className='btn';clr.dataset.beamerHide='1';clr.title='Alle Namen vom Sitzplan nehmen. Tische, Pult, Klassenliste und Bewertungen bleiben erhalten; „Rückgängig“ holt die Namen zurück.';
+ function clearButton(){let clr=document.getElementById('classroomClearNamesButton');if(clr)return clr;clr=document.createElement('button');clr.type='button';clr.id='classroomClearNamesButton';clr.className='btn';clr.title='Alle Namen vom Sitzplan nehmen. Tische, Pult, Klassenliste und Bewertungen bleiben erhalten; „Rückgängig“ holt die Namen zurück.';
   clr.innerHTML='<svg class="pa-mi-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="9.5" r="2.7"/><path d="M2.5 19.5c.5-2.9 2.2-4.6 4.5-4.6s4 1.7 4.5 4.6"/><path d="M11.4 7.6a2.5 2.5 0 1 1 1.4 4.4"/><path d="M13.3 14.6c1.9.4 3.2 1.9 3.6 4.4"/><path d="M17.5 6h5"/></svg>Alle Namen vom Plan nehmen …';clr.onclick=()=>clearNames();return clr}
  function arrange(){
   const bar=grid.querySelector('.classroom-plan-actions');if(!bar||busy)return;
@@ -4093,9 +4060,9 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
  // Reihenfolge beim Einklappen: zuletzt „Schüler finden“ (nicht während der Suche) und „Schüler zuweisen“ (nicht während des Zuweisens).
  let forceFinder=false;
  function collapsibles(bar){const finder=bar.querySelector(':scope > .student-finder'),assign=bar.querySelector(':scope > [data-assign-student]');
-  return [document.getElementById('classroomClearNamesButton'),document.getElementById('classroomResetButton'),[...bar.querySelectorAll(':scope > .btn')].find(b=>label(b)==='Drucken'),bar.querySelector(':scope > .grid-save-button'),bar.querySelector(':scope > .classroom-roll-split'),window.classroomHomeworkButton,(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),window.classroomSoButton||null,
+  return [document.getElementById('classroomClearNamesButton'),document.getElementById('classroomResetButton'),bar.querySelector(':scope > .grid-save-button'),bar.querySelector(':scope > .classroom-roll-split'),window.classroomHomeworkButton,(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),window.classroomSoButton||null,[...bar.querySelectorAll(':scope > .btn')].find(b=>label(b)==='Drucken'),
    finder&&finder.dataset.open!=='true'&&!forceFinder?finder:null,assign&&assign.getAttribute('aria-pressed')!=='true'?assign:null].filter(el=>el&&el.parentElement===bar)}
- function proxy(text,target){const b=document.createElement('button');b.type='button';b.className='plan-actions-proxy'+(/^(classroomResetButton|classroomClearNamesButton)$/.test(target.id)?' pa-danger':'');b.setAttribute('role','menuitem');/* 12.07: nur Symbole – der Name steht als Infotext (Finger halten oder „i“) */const t=String(text).replace(/\s*…$/,'');b.setAttribute('aria-label',t);b.title=t;const ic=target.querySelector?.(':scope>.pa-mi-ic')||target.querySelector?.('svg');if(ic){const c=ic.cloneNode(true);c.removeAttribute('style');c.setAttribute('class','pa-mi-ic');b.append(c)}else if(/^Drucken/.test(t))b.innerHTML='<svg class="pa-mi-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><path d="M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></svg>';else b.innerHTML='<span class="pa-ictxt">'+(/↓/.test(t)?'↓':/↑/.test(t)?'↑':t.slice(0,2))+'</span>';b.disabled=!!target.disabled;b.onclick=()=>target.click();b._target=target;return b}
+ function proxy(text,target){const b=document.createElement('button');b.type='button';b.className='plan-actions-proxy'+(/^(classroomResetButton|classroomClearNamesButton)$/.test(target.id)?' pa-danger':'');b.setAttribute('role','menuitem');/* 12.07: nur Symbole – der Name steht als Infotext (Finger halten oder „i“) */const t=String(text).replace(/\s*…$/,'');b.setAttribute('aria-label',t);b.title=t;const ic=target.querySelector?.(':scope>.pa-mi-ic')||target.querySelector?.('svg');if(ic){const c=ic.cloneNode(true);c.removeAttribute('style');c.setAttribute('class','pa-mi-ic');b.append(c)}else if(/^Drucken/.test(t))b.innerHTML='<svg class="pa-mi-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><path d="M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></svg>';else b.innerHTML='<span class="pa-ictxt">'+t.slice(0,2)+'</span>';b.disabled=!!target.disabled;b.onclick=()=>target.click();b._target=target;return b}
  function fit(){
   fitPlanned=false;const bar=grid.querySelector('.classroom-plan-actions');if(!bar||!bar.dataset.arranged)return;
   const menu=bar.querySelector(':scope > .plan-actions-more .plan-actions-menu');if(!menu)return;
@@ -4103,7 +4070,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   // Suche geschlossen bzw. Zuweisen beendet: neu einpassen.
   if(finderEl&&!finderEl.__planWatch){finderEl.__planWatch=true;new MutationObserver(()=>{if(finderEl.dataset.open!=='true')forceFinder=false;scheduleFit()}).observe(finderEl,{attributes:true,attributeFilter:['data-open']})}
   if(assignEl&&!assignEl.__planWatch){assignEl.__planWatch=true;new MutationObserver(scheduleFit).observe(assignEl,{attributes:true,attributeFilter:['aria-pressed']})}
-  const list=collapsibles(bar),beamer=document.documentElement.classList.contains('classroom-beamer');
+  const list=collapsibles(bar);
   /* 9.75: Hat sich nichts geändert, was die Aufteilung beeinflusst, nichts anfassen (Probe-Umschalten löste sonst Beobachter-Schleifen aus) */
   /* 10.32: Zustand inkl. tatsächlich eingeklappter Knöpfe und Überlauf – baut der Sitzplan die Leiste neu auf, fällt das sonst nicht auf */
   const base=()=>[bar.clientWidth,innerWidth,document.documentElement.className,forceFinder,finderEl?.dataset.open,assignEl?.getAttribute('aria-pressed'),...[...bar.children].map(c=>c.matches('.plan-actions-more')?'more':(c.id||String(c.className).replace(/\s*plan-actions-collapsed/g,''))+':'+c.textContent.length+':'+(c.disabled?1:0)+(c.hidden?1:0))].join('#'),bits=()=>[...bar.children].map(c=>c.classList.contains('plan-actions-collapsed')?1:0).join(''),post=()=>base()+'#'+bits()+'#'+(bar.scrollWidth>bar.clientWidth+1),sig=post(),same=bits()===lastBits;
@@ -4113,12 +4080,12 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   if(same&&rest===lastRest&&lastKey&&bw>=lastW&&bw-lastW<=40&&Date.now()-lastFlip<4000&&!(bar.scrollWidth>bw+1)){lastSig=sig;return}
   /* 10.32: Nach erkanntem Hin-und-Her eingefroren: nur noch weiter einklappen, nie wieder aufklappen – bis sich wirklich etwas ändert */
   if(freeze&&same){if(rest!==freeze.rest||Math.abs(bw-freeze.w)>40)freeze=null;else if(!(bar.scrollWidth>bw+1)){lastSig=sig;return}}
-  for(const el of [...list,finderEl,assignEl].filter(Boolean))el.classList.remove('plan-actions-collapsed');bar.classList.remove('plan-actions-wrap');
+  for(const el of bar.querySelectorAll('.plan-actions-collapsed'))el.classList.remove('plan-actions-collapsed');bar.classList.remove('plan-actions-wrap');
   // Trennstriche nur zwischen sichtbaren Gruppen – 10.32: schon beim Messen, sonst kommt ein Trennstrich (+20 px) erst danach dazu und die Leiste läuft über
   const kids=[...bar.children],visible=el=>getComputedStyle(el).display!=='none';
   const seps=()=>{for(const [i,sep] of kids.entries()){if(!sep.matches('.plan-actions-sep'))continue;let before=false,after=false;for(let j=i-1;j>=0&&!kids.at(j).matches('.plan-actions-sep');j--)if(visible(kids.at(j)))before=true;for(let j=i+1;j<kids.length&&!kids.at(j).matches('.plan-actions-sep');j++)if(visible(kids.at(j)))after=true;const off=!(before&&after);if(sep.classList.contains('plan-actions-collapsed')!==off)sep.classList.toggle('plan-actions-collapsed',off)}};
   const over=()=>{seps();return bar.scrollWidth>bar.clientWidth+1},hidden=[],moreBox=menu.closest('.plan-actions-more');moreBox.classList.add('plan-actions-collapsed');
-  if(!beamer&&bar.clientWidth>0)for(const el of list){if(!over())break;moreBox.classList.remove('plan-actions-collapsed');el.classList.add('plan-actions-collapsed');hidden.push(el)}
+  if(bar.clientWidth>0)for(const el of list){if(!over())break;moreBox.classList.remove('plan-actions-collapsed');el.classList.add('plan-actions-collapsed');hidden.push(el)}
   if(bar.clientWidth>0&&over())bar.classList.add('plan-actions-wrap');
   seps();
   hidden.sort((a,b)=>kids.indexOf(a)-kids.indexOf(b));
@@ -4127,7 +4094,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   if(key!==lastKey||!box){
    lastKey=key;box?.remove();menu.querySelector(':scope > .plan-actions-menu-sep')?.remove();
    if(hidden.length){box=document.createElement('div');box.className='plan-actions-overflow';
-    for(const el of hidden){if(el.matches('.student-finder')){const b=proxy('Schüler finden',el);b.onclick=()=>{forceFinder=true;el.classList.remove('plan-actions-collapsed');el.querySelector('#studentSearchToggle')?.click();scheduleFit()};box.append(b);continue}if(el.matches('.classroom-roll-split')){for(const b of el.querySelectorAll(':scope > .btn')){const arrow=label(b);box.append(proxy('Reihen rollen '+arrow+(arrow.includes('↓')?' (nach unten)':arrow.includes('↑')?' (nach oben)':''),b))}}else if(el.matches('.si-rsplit')){for(const b of el.querySelectorAll(':scope > .btn'))box.append(proxy(b.getAttribute('aria-label')||label(b),b))}else box.append(proxy(label(el),el))}
+    for(const el of hidden){if(el.matches('.student-finder')){const b=proxy('Schüler finden',el);b.onclick=()=>{forceFinder=true;el.classList.remove('plan-actions-collapsed');el.querySelector('#studentSearchToggle')?.click();scheduleFit()};box.append(b);continue}if(el.matches('.si-rsplit,.classroom-roll-split')){for(const b of el.querySelectorAll(':scope > .btn'))box.append(proxy(b.getAttribute('aria-label')||label(b),b))}else box.append(proxy(label(el),el))}
     const line=document.createElement('div');line.className='plan-actions-menu-sep';line.setAttribute('role','separator');menu.prepend(box,line)}
   }else for(const b of box.querySelectorAll('.plan-actions-proxy'))if(b.disabled!==!!b._target.disabled)b.disabled=!!b._target.disabled;
   if(key!==prevKey){prevKey=key;lastFlip=Date.now()}
@@ -4176,12 +4143,12 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
  function fit(){
   planned=false;const bar=document.querySelector('.sp-leiste');if(!bar)return;
   if(observed!==bar){observed=bar;new MutationObserver(list=>{if(list.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>!n.closest?.('.zoom-more')&&!(n.matches?.('.zoom-more')))))schedule()}).observe(bar,{childList:true});new ResizeObserver(schedule).observe(bar);bar.addEventListener('change',()=>sync(document.querySelector('.zoom-more-menu')||document.createElement('div')))}
-  const more=ensureMore(bar),menu=more._menu||more.querySelector('.zoom-more-menu'),beamer=document.documentElement.classList.contains('classroom-beamer');
+  const more=ensureMore(bar),menu=more._menu||more.querySelector('.zoom-more-menu');
   const sig=[bar.clientWidth,innerWidth,document.documentElement.className,...[...bar.children].map(c=>String(c.className).replace(/\s*zoom-collapsed/g,'')+':'+c.textContent.length+':'+(c.disabled?1:0))].join('#');
   if(sig===zoomSig){sync(menu);return}
   for(const el of bar.querySelectorAll('.zoom-collapsed'))el.classList.remove('zoom-collapsed');more.hidden=true;bar.style.removeProperty('min-width');
   const over=()=>bar.scrollWidth>bar.clientWidth+1,hidden=[],segs=[...bar.querySelectorAll('.sp-zoom,.si-pill')];
-  if(!beamer&&bar.clientWidth>0)for(const u of units(bar)){if(!over())break;more.hidden=false;for(const el of u)el.classList.add('zoom-collapsed');if(!u[0].matches('input'))hidden.push(...u);
+  if(bar.clientWidth>0)for(const u of units(bar)){if(!over())break;more.hidden=false;for(const el of u)el.classList.add('zoom-collapsed');if(!u[0].matches('input'))hidden.push(...u);
    for(const g of segs)if([...g.children].every(b=>b.classList.contains('zoom-collapsed')))g.classList.add('zoom-collapsed')}
   if(!hidden.length)close();
   if(bar.clientWidth>0&&over())bar.style.setProperty('min-width','max-content');
@@ -4651,7 +4618,7 @@ async function clearNames(){
  const panel=()=>cont()?.querySelector(':scope>.panel');
  const right=()=>root.classList.contains('cm-side-right');
  function usable(){const c=cont(),p=panel();if(!c||!p||!p.getClientRects().length)return false;
-  if(root.classList.contains('classroom-beamer')||root.classList.contains('ph-lite'))return false;
+  if(root.classList.contains('ph-lite'))return false;
   if(c.classList.contains('sidebar-collapsed')||c.classList.contains('sidebar-hidden'))return false;
   return getComputedStyle(c).gridTemplateColumns.trim().split(/\s+/).length>=2}
  const maxW=()=>{const c=cont();return Math.max(BASE,Math.round((c?c.clientWidth:1200)*0.5))};
@@ -4705,7 +4672,7 @@ async function clearNames(){
  const root=document.documentElement,GAP=12;
  let boxes=[];
  const phone=()=>{try{return parent.document.documentElement.classList.contains('is-phone')}catch{return innerWidth<600}};
- const usable=()=>!phone()&&innerWidth>=700&&innerHeight>=420&&!root.classList.contains('classroom-beamer')&&!(document.fullscreenElement||document.webkitFullscreenElement);
+ const usable=()=>!phone()&&innerWidth>=700&&innerHeight>=420&&!(document.fullscreenElement||document.webkitFullscreenElement);
  /* nur ändern, was wirklich anders ist – sonst löst jedes remove() einen Beobachter aus (Endlosschleife) */
  /* 10.31: 12 px über dem Bildschirmrand – wie im Noten-Manager (Platz unter dem Rahmen abziehen) */
  function gap(){let below=0;try{const fr=frameElement,pd=parent.document;if(fr&&pd)below=Math.max(0,pd.documentElement.clientHeight-fr.getBoundingClientRect().bottom)}catch{}return Math.max(4,Math.round(GAP-below))}
@@ -6197,7 +6164,7 @@ async function clearNames(){
  /* 13.68: Lernpartner – Paare farbig, Noten-Pillen nur auf Knopfdruck (nie im Datenschutz- oder Smartboard-Modus) */
  PI.LPPEND=[];PI.LPPG='';PI.LPCK='';PI.LPC=[];PI.LPCOL='';PI.LPPTS=false;PI.LPNP=null;PI.lpShow=false;PI.LPK=()=>'classroom-lp-col:'+(lessonSubject?.value||'');const LPP=()=>'classroom-lp-pairs:'+(lessonSubject?.value||'');
  const LPCOLS=['#dbeafe','#fde2c8','#d9f2e3','#efe0fb','#fff1b8','#fbd5dc','#d4f1f4','#e7e5e4','#e0e7ff','#fce7f3','#ecfccb'],LPBOR=['#7aa7e6','#e6a76c','#76c49a','#b48ad8','#d9b83b','#e48a9d','#5fbfca','#a8a29e','#8b9cf0','#e08cbf','#9ccc4a'];
- PI.priv=()=>{const h=e=>e?.documentElement?.classList;try{return h(document).contains('classroom-privacy')||h(document).contains('classroom-beamer')||!!h(parent.document)?.contains('classroom-privacy')}catch{return h(document).contains('classroom-privacy')}};
+ PI.priv=()=>{const h=e=>e?.documentElement?.classList;try{return h(document).contains('classroom-privacy')||!!h(parent.document)?.contains('classroom-privacy')}catch{return h(document).contains('classroom-privacy')}};
  function lpData(){try{return JSON.parse(PI.rd(LPP(),'')||'null')}catch{return null}}
  function paintLP(cells){const on=belegung()==='lernpartner',d=on?lpData():null,idx=new Map();
   if(d)d.pairs.forEach(([a,b,ga,gb],i)=>{if(a)idx.set(PI.norm(a),[i,ga]);if(b)idx.set(PI.norm(b),[i,gb])});
@@ -6301,7 +6268,7 @@ async function clearNames(){
   for(const c of bar.children){if(!shown(c)||c.matches('.plan-actions-more,.sp-lg-btn,#studentSearchInput,.plan-actions-sep'))continue;const o=off(c);
    if(c.matches('.plan-actions-right')){const v=c.querySelector('#classroomStartButton');if(v)out.push(row('Platzieren','pri','Schüler auf die Tische setzen'));continue}
    if(c.matches('.si-rsplit')){const [a,b]=c.querySelectorAll(':scope>.btn');if(a)out.push(row(svg(a),'','Zufallsauswahl – zufällig',o));if(b)out.push(row(svg(b),'','Fair losen – selten Bewertete häufiger',o));continue}
-   if(c.matches('.classroom-roll-split')){out.push(row('↓↑','','Reihen rollen – nach unten / oben',o));continue}
+   if(c.matches('.classroom-roll-split')){const [a,b]=c.querySelectorAll(':scope>.btn');out.push(row(svg(a),'','Reihen rollen – nach unten',o),row(svg(b),'','Reihen rollen – nach oben',o));continue}
    const b=c.matches('button')?c:c.querySelector('button.btn,button');if(!b)continue;const t=lab(b);
    out.push(row(svg(b)||esc(t.slice(0,3)),/Reset|Clear/.test(b.id)?'dg':'',esc(t),o))}
   return out}

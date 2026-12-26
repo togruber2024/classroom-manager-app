@@ -37,8 +37,6 @@
 .ln-add button{min-height:34px;padding:0 12px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--primary,var(--cm-akzent));font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 
 /* ===== classroom-link.js ===== */
-.classroom-beamer-active .module-tabs,.classroom-beamer-active .classroom-global-actions,.classroom-beamer-active .compact-navigation,.classroom-beamer-active .compact-navigation-backdrop,.classroom-beamer-active .classroom-safari-hint{display:none!important}
-.classroom-beamer-active .app-header{justify-content:flex-start}
 .classroom-data-check{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:12px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-grund)}
 .classroom-data-check span,.classroom-reset-all span,.classroom-error-log span{font-size:13px;color:var(--cm-text-hell);line-height:1.4}
 .classroom-data-check button{flex:none;white-space:nowrap}
@@ -124,13 +122,11 @@
 .cu-done .cu-msg{white-space:nowrap}
 .is-phone .cu-done{bottom:calc(84px + var(--sab,0px))}
 .is-phone .cu-done .cu-long{display:none}
-.classroom-beamer-active .cu-done{display:none!important}
 .classroom-update-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 16px 0;padding:10px 14px;border:1px solid var(--cm-rand);border-radius:12px;background:var(--cm-zart);color:var(--cm-text);font-size:15px}
 
 .classroom-update-banner button{box-sizing:border-box;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
 .merge-dialog .classroom-dialog-actions button.primary,.classroom-update-banner .cu-now{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff;font-weight:600}
 .classroom-update-banner button:disabled{opacity:.6;cursor:default}
-.classroom-beamer-active .classroom-update-banner{display:none!important}
 @media(max-width:640px){
   .classroom-update-banner{flex-direction:column;align-items:stretch}
   .classroom-update-banner .cu-actions{justify-content:flex-end}
@@ -393,6 +389,8 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-nav button{min-height:34px;padding:5px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer;font-size:14px}
 
 .so-nav h3{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* am iPhone angetippte Note: nur Name, Pfeile und die Einzelheiten */.so-tipp :is(.so-head .so-ic,[data-so-tl],.so-dia,.so-cw:not(:has(.dg-wi))),.so-tipp .so-profile>:not(.so-nav,.so-cards,.so-hint),.so-tipp .so-cw :has(>.dg-wi)>:not(.dg-wi){display:none!important}
+.so-tipp :is(.so-cw,.so-cw :has(>.dg-wi)):not(#_){margin:0;padding:0;border:0;background:none;box-shadow:none}
 /* neben der Namensliste zu schmal für „1 von 28 · 0 Fehltage“ */@media(min-width:721px){.so-narrow:not(.so-talk):not(.so-tl-off) .so-nav small{display:none}}
 /* ein einzelnes Fach über die ganze Breite */.student-overview:not(.so-talk) .so-cards:has(>.so-cw:only-child){grid-template-columns:minmax(0,1fr)}
 .so-nav small{color:var(--cm-text-hell)}
@@ -1705,7 +1703,6 @@ html.classroom-privacy dialog.hb-dialog .hb-nm,html.classroom-privacy dialog.hb-
 .cm-ta-a .cm-ta-pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff;font-weight:600}
 .cm-ta-x{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-text);display:grid;place-items:center;cursor:pointer}
 .cm-ta-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-html.classroom-beamer .cm-talert{display:none!important}
 
 /* ===== mein-stand.js ===== */
 
@@ -1741,7 +1738,6 @@ html.cm-only-noten:not(.is-phone) .app-header>.classroom-global-actions{margin-l
 .help-sw input:checked+i::after{left:21px}
 .help-sw input:focus-visible+i{outline:3px solid var(--cm-rand);outline-offset:2px}
 .classroom-global-actions>.classroom-help-button{align-self:stretch;flex:none;min-width:0;padding:0!important;font-weight:700!important;font-size:16px}
-.classroom-beamer-active .classroom-help-button{display:none!important}
 .classroom-help{width:min(860px,calc(100vw - 24px));height:min(640px,calc(100dvh - 32px));padding:0;border:1px solid var(--cm-linie);border-radius:18px;color:var(--cm-text);background:#fff;box-shadow:0 18px 60px #1c2b4630;overflow:hidden}
 .classroom-help[open]{display:flex;flex-direction:column}
 .classroom-help::backdrop{background:#1c2b4638}
@@ -1894,7 +1890,6 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab,0px) 
   .phone-tabbar button.on{color:var(--cm-akzent);font-weight:750}
   .app-header>.compact-navigation .school-year{display:none}
   .classroom-update-banner,.classroom-restore-banner,.classroom-storage-warning{margin:8px 10px 0}
-  .classroom-beamer-active .phone-tabbar{display:none}
 }
 /* Schlanker Noten-Manager (iPhone hochkant und quer): im Auswahl-Blatt nur Fach und Klasse */
 @media (max-width:540px) and (orientation:portrait),(max-height:500px) and (pointer:coarse) and (orientation:landscape){

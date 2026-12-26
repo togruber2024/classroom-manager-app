@@ -105,7 +105,7 @@ body[data-module] .tr-ns-tools label.tr-ns-mode:not(#_):not(#__){margin:0!import
 .tr-ns-hs[hidden]{display:none!important}
 .tr-ns-hs button{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:0 8px!important}
 .tr-ns-empty{margin:18px 0 6px!important}
-html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>:is(.student-overview-button,.exam-progress-btn,.cm-ro-open,.notenspiegel-button,.page-print-button,.test-results-print,.ew-btn,.clear-students-button,.vt-allbtn):not(#_):not(#__):not(#___){width:34px;min-width:34px;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center}
+html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>:is(.student-overview-button,.vl-open,.exam-progress-btn,.cm-ro-open,.notenspiegel-button,.page-print-button,.test-results-print,.ew-btn,.clear-students-button,.vt-allbtn):not(#_):not(#__):not(#___){width:34px;min-width:34px;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center}
 html:not(.ph-lite) body[data-module=noten] .panel :is(.fs-btn,label.compact-view-toggle,label.row-compact-toggle):not(#_):not(#__):not(#___):not(#____):not(#_____){width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:999px;box-sizing:border-box}
 :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.vt-allbtn:not(#_){margin-left:0!important;border:1px solid var(--cm-rand);background:#fff;color:var(--cm-akzent);cursor:pointer}
 :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right):has(>.vt-allbtn)>.student-overview-button:not(.tr-est):not(#_):not(#__):not(#___):not(#____){margin-left:auto}
@@ -3293,3 +3293,26 @@ html.classroom-privacy .sn-item :is(b,p){color:transparent!important;text-shadow
 .hy-next .hy-date span{display:flex;flex-direction:column;font-size:15px}
 .hy-next .hy-date small{color:#66758a;font-size:13px;margin-top:2px}
 .hy-next .hy-date input{height:32px;border:1px solid #c9d6e8;border-radius:8px;padding:0 8px;font:inherit}
+
+/* ===== noten/teilaufgaben.js ===== */
+.ta-v{margin:22px 0 0}
+.ta-v>summary{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+.ta-v>summary::-webkit-details-marker{display:none}
+.ta-v>summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ta-v[open]>summary{margin-bottom:6px}
+.ta-v[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+.ta-z{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 56px;gap:18px;align-items:center;padding:8px 0;break-inside:avoid}
+.ta-z:not(.ta-m)+.ta-z:not(.ta-m){border-top:1px solid #e7edf6}
+.ta-z small{display:block;font-size:13px;color:var(--cm-text-hell)}
+.ta-z>.task-end-grade{justify-self:end}
+.ta-s{position:relative;height:56px;margin:0 6px}
+.ta-s>*{position:absolute}
+.ta-s>span{bottom:12px;width:0;height:44px;z-index:1}
+.ta-s u{position:absolute;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#a8bdd8}
+.ta-s>i{left:0;right:0;bottom:3px;height:7px;border-radius:4px}
+.ta-s>em{bottom:0;height:50px;border-left:2px dashed var(--cm-text-hell)}
+.ta-m{padding:0}
+.ta-m>div{position:relative;height:18px;margin:0 6px}
+.ta-m small{position:absolute;transform:translateX(-50%)}
+@media(max-width:600px){.ta-z{grid-template-columns:minmax(0,1fr) auto}.ta-z>:is(.ta-s,.ta-m>div){grid-column:1/-1;grid-row:2}.ta-m>span{display:none}.ta-m>div{grid-column:1/-1}}
+@media print{.ta-v:not([open]){display:none}.ta-v>summary{padding:0;border:0;color:inherit}.ta-v>summary::after{display:none}.ta-s>i,.ta-s u{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
