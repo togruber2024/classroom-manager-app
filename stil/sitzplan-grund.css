@@ -17,7 +17,7 @@ h1 {
  box-sizing: border-box;
  text-align: right;
  font-style: italic;
- color: #66758a;
+ color: var(--cm-text-hell);
  font-size: 12px;
  margin: 0 auto 12px;
  padding-right: 2px;
@@ -108,7 +108,7 @@ h1 {
 }
 
 .btn-secondary {
- background-color: #66758a;
+ background-color: var(--cm-text-hell);
 }
 
 .class-action-button {
@@ -146,7 +146,7 @@ h1 {
  background-color: var(--danger);
 }
 .btn-secondary:hover {
- background-color: #46566c;
+ background-color: var(--cm-text-mittel);
 }
 
 .btn-delete {
@@ -200,7 +200,7 @@ h1 {
 }
 
 .random-student-status {
- color: #66758a;
+ color: var(--cm-text-hell);
  font-size: 14px;
 }
 
@@ -305,7 +305,7 @@ h1 {
 
 .student-search-status {
  min-height: 1em;
- color: #66758a;
+ color: var(--cm-text-hell);
  font-size: 12px;
 }
 
@@ -343,7 +343,7 @@ h1 {
  align-items: center;
  justify-content: center;
  font-weight: bold;
- color: #66758a;
+ color: var(--cm-text-hell);
  font-size: 13px;
 }
 
@@ -377,7 +377,7 @@ h1 {
  align-self: end;
  min-height: 22px;
  margin: 0 0 2px;
- color: #46566c;
+ color: var(--cm-text-mittel);
  font-size: 13px;
 }
 
@@ -405,9 +405,9 @@ h1 {
 }
 
 .cell.tisch {
- background: #eaf0fa;
+ background: var(--cm-zart);
  border: 2px solid #38bdf8;
- color: #2f5f9b;
+ color: var(--cm-akzent);
 }
 
 .cell.pult {
@@ -445,7 +445,7 @@ h1 {
 }
 
 .tab-btn {
- background: #e7edf6;
+ background: var(--cm-reiter);
  border: none;
  padding: 6px 10px;
  border-radius: 6px;
@@ -482,7 +482,7 @@ table.data-table th, table.data-table td {
 }
 
 table.data-table th {
- background: #f6f8fc;
+ background: var(--cm-grund);
 }
 
 table.data-table .student-centered-cell {
@@ -498,13 +498,13 @@ table.data-table input {
  padding: 3px;
  font-size: 13px;
  box-sizing: border-box;
- border: 1px solid #c9d6e8;
+ border: 1px solid var(--cm-rand-hell);
  border-radius: 4px;
 }
 
 .info-text {
  font-size: 12px;
- color: #66758a;
+ color: var(--cm-text-hell);
  margin-top: 5px;
  margin-bottom: 5px;
  line-height: 1.2;
@@ -549,7 +549,7 @@ table.data-table input {
 .layout-section-heading {
  grid-column: 1 / -1;
  margin: 4px 0 0;
- color: #66758a;
+ color: var(--cm-text-hell);
  font-size: 13px;
 }
 
@@ -618,7 +618,7 @@ table.data-table input {
 
 .layout-preset:hover, .layout-preset[aria-pressed="true"] {
  border-color: var(--primary);
- background: #eaf0fa;
+ background: var(--cm-zart);
 }
 
 .layout-preset:focus-visible {
@@ -634,7 +634,7 @@ table.data-table input {
 }
 
 .layout-preset-count {
- color: #66758a;
+ color: var(--cm-text-hell);
  font-size: 10px;
  font-weight: 400;
  line-height: 1.1;

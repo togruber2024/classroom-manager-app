@@ -21,7 +21,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .exam-picker > .page-tabs { max-width:none; overflow:visible }
   .class-picker { justify-content:flex-start }
   .half-year-picker { display:flex; align-items:center; gap:9px; margin-bottom:3px; min-width:0 }
-  .navigation-frame.has-period-navigation { padding:8px 12px 10px; margin:0 0 10px; border:1px solid #dce3ef; border-radius:14px }
+  .navigation-frame.has-period-navigation { padding:8px 12px 10px; margin:0 0 10px; border:1px solid var(--cm-linie); border-radius:14px }
   .navigation-frame.has-period-navigation .toolbar { margin:0 }
   #halfYearTabs { width:max-content; flex:0 1 auto; min-width:0 }
   .subject-tabs { margin-bottom:0 }
@@ -34,7 +34,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   #classTabs .subject-tab.is-dragging,#examTabs .page-tab.is-dragging,#performanceTabs .page-tab.is-dragging,#homeworkTabs .page-tab.is-dragging,#examPageTabs .page-tab.is-dragging,#normalTabs .page-tab.is-dragging,#latinTabs .page-tab.is-dragging { opacity:.55; cursor:grabbing }
   .subject-tab,.page-tab { display:inline-flex; align-items:center; justify-content:center; height:32px; min-height:32px; border:0; border-radius:10px; padding:2px 15px; color:var(--muted); background:transparent; font:inherit; font-weight:650; line-height:1.25; cursor:pointer; white-space:nowrap }
   .subject-tab[aria-selected="true"],.page-tab[aria-selected="true"] { background:var(--paper); color:var(--ink); box-shadow:0 1px 4px #1c2b4618 }
-  .add-subject-button { display:inline-flex; align-items:center; justify-content:center; height:32px; min-height:32px; border:1px dashed #a8bdd8; border-radius:12px; padding:2px 15px; background:transparent; color:var(--green); font:inherit; font-weight:650; line-height:1.25; white-space:nowrap }
+  .add-subject-button { display:inline-flex; align-items:center; justify-content:center; height:32px; min-height:32px; border:1px dashed var(--cm-rand); border-radius:12px; padding:2px 15px; background:transparent; color:var(--green); font:inherit; font-weight:650; line-height:1.25; white-space:nowrap }
   .add-subject-button:hover { background:var(--pale); border-style:solid }
   .toolbar { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:4px; margin:4px 0 18px }
   .toolbar.is-empty { justify-content:flex-end }
@@ -46,7 +46,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   #examTabs .page-tab[aria-selected="true"],#performanceTabs .page-tab[aria-selected="true"],#testTabs .page-tab[aria-selected="true"],#semesterTabs .page-tab[aria-selected="true"],#homeworkTabs .page-tab[aria-selected="true"] { background:var(--paper) }
   #examPageTabs { flex-basis:auto }
   .rename-row-button { display:inline-grid; place-items:center; flex:none; width:32px; height:32px; padding:0; border:1px solid var(--line); border-radius:12px; color:var(--muted); background:#fff; font-size:18px; line-height:1; cursor:pointer; transform:scaleX(-1) }
-  .rename-row-button:hover,.rename-row-button:focus-visible { color:var(--green); border-color:#a8bdd8; background:var(--pale); outline:none }
+  .rename-row-button:hover,.rename-row-button:focus-visible { color:var(--green); border-color:var(--cm-rand); background:var(--pale); outline:none }
   .rename-row-dialog { width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
   .rename-row-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
   .rename-row-dialog h2 { margin:0 0 6px; font-size:20px }
@@ -80,12 +80,12 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .unit { padding:0 14px; color:var(--muted); white-space:nowrap }
   .approval-field { position:relative }
   .approval-field .input-wrap { background:#fff; border-color:var(--cm-linie) }
-  .field-hint { position:absolute; top:calc(100% + 7px); left:0; z-index:10; width:min(330px,calc(100vw - 48px)); padding:10px 12px; border:1px solid #c9d6e8; border-radius:10px; background:#eaf0fa; color:#46566c; box-shadow:0 4px 12px #1c2b4618; font-size:13px; line-height:1.4; opacity:0; visibility:hidden; transform:translateY(-3px); transition:opacity .15s ease,transform .15s ease,visibility .15s ease; pointer-events:none }
+  .field-hint { position:absolute; top:calc(100% + 7px); left:0; z-index:10; width:min(330px,calc(100vw - 48px)); padding:10px 12px; border:1px solid var(--cm-rand-hell); border-radius:10px; background:var(--cm-zart); color:var(--cm-text-mittel); box-shadow:0 4px 12px #1c2b4618; font-size:13px; line-height:1.4; opacity:0; visibility:hidden; transform:translateY(-3px); transition:opacity .15s ease,transform .15s ease,visibility .15s ease; pointer-events:none }
   .approval-field:hover .field-hint,.approval-field:focus-within .field-hint { opacity:1; visibility:visible; transform:translateY(0) }
   .options-stack { display:flex; flex-direction:column; align-self:start; margin-top:0; transform:translateY(32px); gap:0 }
   .options-stack .toggle + .toggle { margin-top:-3px }
   .toggle { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:14px; line-height:1.2; font-weight:600; cursor:pointer; white-space:nowrap }
-  .toggle input { appearance:none; position:relative; flex:0 0 42px; width:42px; height:25px; padding:0; margin:0; border:0; border-radius:999px; background:#c9d6e8; cursor:pointer; transition:background .18s ease }
+  .toggle input { appearance:none; position:relative; flex:0 0 42px; width:42px; height:25px; padding:0; margin:0; border:0; border-radius:999px; background:var(--cm-rand-hell); cursor:pointer; transition:background .18s ease }
   .toggle input::before { content:""; position:absolute; width:19px; height:19px; top:3px; left:3px; border-radius:50%; background:white; box-shadow:0 1px 3px #1c2b4635; transition:transform .18s ease }
   .toggle input:checked { background:var(--green) }
   .toggle input:checked::before { transform:translateX(17px) }
@@ -113,7 +113,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .g3 { background:#fff200; color:#493712 } .g4 { background:#ffc000; color:#493712 }
   .g5 { background:#f04438; color:#fff } .g6 { background:#c00000; color:#fff }
   .grade-four-fail { background:repeating-linear-gradient(135deg,#f04438 0 3px,#ffc000 3px 8px); color:#493712 }
-  .rule,.decision { margin:18px 0 0; padding:16px 18px; border-radius:0 12px 12px 0; border-left:3px solid var(--green); background:var(--cm-grund); color:#46566c; font-size:14px }
+  .rule,.decision { margin:18px 0 0; padding:16px 18px; border-radius:0 12px 12px 0; border-left:3px solid var(--green); background:var(--cm-grund); color:var(--cm-text-mittel); font-size:14px }
   .rule p,.decision p { margin:0 }
   .rule cite { display:block; margin-top:8px; color:var(--muted); font-size:13px; font-style:normal }
   .decision { border:0; border-radius:14px; background:var(--pale); color:var(--cm-akzent-dunkel); font-size:14px }
@@ -220,7 +220,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .homework-table .homework-missing-count.is-warning { color:#9b1c13; background:#fdeceb }
   .homework-table select.homework-missing { border-color:#efb4b4; background:#fdeceb; color:#a33b32; font-weight:650 }
   .homework-table select.homework-warning { border-color:#9b1c13; background:#b42318; color:#fff; font-weight:750; box-shadow:0 0 0 2px #f0c9c4 }
-  .task-config-row > .task-add-button { flex:0 0 38px; width:38px; min-height:38px; align-self:center; justify-content:center; padding:0; border:1px dashed #a8bdd8; border-radius:12px; background:transparent; color:var(--green); font-size:1.3em }
+  .task-config-row > .task-add-button { flex:0 0 38px; width:38px; min-height:38px; align-self:center; justify-content:center; padding:0; border:1px dashed var(--cm-rand); border-radius:12px; background:transparent; color:var(--green); font-size:1.3em }
   .task-weight-summary { color:var(--muted); font-size:14px }
   .task-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
   .homework-actions { justify-content:flex-end; margin:0 0 12px }
@@ -253,7 +253,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .notenspiegel-boundary-list { position:relative; margin:62px 12px 0; padding:0 0 8px }
   .notenspiegel-boundary-footer { display:flex; justify-content:flex-end; margin-top:0 }
   .notenspiegel-boundary-axis { position:relative; height:24px; touch-action:none; user-select:none }
-  .notenspiegel-boundary-track { position:absolute; inset:5px 0; display:flex; overflow:hidden; border:1px solid #dce3ef; border-radius:99px; background:#eaf0fa; box-shadow:inset 0 1px 2px #00000010 }
+  .notenspiegel-boundary-track { position:absolute; inset:5px 0; display:flex; overflow:hidden; border:1px solid var(--cm-linie); border-radius:99px; background:var(--cm-zart); box-shadow:inset 0 1px 2px #00000010 }
   .notenspiegel-boundary-segment { height:100%; flex:0 0 auto }
   .notenspiegel-boundary-segment.g1,.notenspiegel-boundary-point.g1 { background:#00b050 }
   .notenspiegel-boundary-segment.g2,.notenspiegel-boundary-point.g2 { background:#92d050 }
@@ -265,7 +265,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .notenspiegel-boundary-handle.is-anchor { transition:left 160ms cubic-bezier(.2,.75,.3,1) }
   .notenspiegel-boundary-handle:focus-visible { outline:3px solid #83aaff; outline-offset:2px }
   .notenspiegel-boundary-handle[aria-disabled="true"] { cursor:not-allowed; opacity:.75 }
-  .notenspiegel-boundary-point { position:absolute; top:-30px; left:50%; padding:2px 6px; border-radius:6px; color:#243247; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; transform:translateX(-50%) }
+  .notenspiegel-boundary-point { position:absolute; top:-30px; left:50%; padding:2px 6px; border-radius:6px; color:var(--cm-text); font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; transform:translateX(-50%) }
   .notenspiegel-boundary-label { position:absolute; top:calc(100% + 4px); left:50%; color:var(--ink); font-size:11px; font-weight:700; white-space:nowrap; transform:translateX(-50%) }
   .notenspiegel-boundary-caption { display:flex; justify-content:space-between; margin-top:8px; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums }
   .notenspiegel-boundary-legend { display:flex; flex-wrap:wrap; gap:5px 12px; margin-top:6px; color:var(--muted); font-size:12px }
@@ -273,7 +273,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .notenspiegel-boundary-swatch { width:10px; height:10px; border-radius:4px }
   .notenspiegel-cell { min-width:105px }
   .notenspiegel-count { display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums }
-  .notenspiegel-bar { height:7px; margin-top:4px; overflow:hidden; border-radius:99px; background:#eaf0fa }
+  .notenspiegel-bar { height:7px; margin-top:4px; overflow:hidden; border-radius:99px; background:var(--cm-zart) }
   .notenspiegel-bar span { display:block; height:100%; border-radius:inherit }
   .notenspiegel-g1 { background:#00b050 } .notenspiegel-g2 { background:#92d050 } .notenspiegel-g3 { background:#fff200 }
   .notenspiegel-g4 { background:#ffc000 } .notenspiegel-g5 { background:#f04438 } .notenspiegel-g6 { background:#c00000 }

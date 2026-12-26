@@ -20,10 +20,10 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .cm-sh-ok{hei
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).ew-dialog button:not(.ew-x):not(.ew-chip){height:32px!important;border-radius:10px!important}
 /* Fenster: Erinnerungen und Schülerübersicht */
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).cr-dialog,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview:not(.so-neben){border:0!important;border-radius:18px!important;box-shadow:0 24px 64px rgba(15,25,40,.32)!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).cr-dialog{background:#f6f8fc!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).cr-dialog{background:var(--cm-grund)!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).cr-dialog .cr-it{background:#fff!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview{background:#f6f8fc!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-profile{background:#f6f8fc!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview{background:var(--cm-grund)!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-profile{background:var(--cm-grund)!important}
 /* Fenster: iPhone: Kopfzeile der Schülerübersicht */
 @media(max-width:540px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head{display:flex!important;flex-wrap:wrap!important;position:relative!important;padding-right:60px!important;min-height:36px}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head .so-x{position:absolute!important;right:14px!important;top:12px!important}
@@ -53,7 +53,7 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overv
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav .so-dia{order:6!important}
 }
 /* Schalter „Balken | Ring“ (dia-knoepfe.js) */
-.so-dia{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#eaf0fa}
+.so-dia{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--cm-zart)}
 .so-dia button:not(#_):not(#__){display:grid;place-items:center;width:38px;height:28px;min-height:0;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--cm-text-hell)}
 .so-dia button[aria-pressed=true]:not(#_):not(#__){background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand);color:var(--cm-aktiv-text)}
 .so-dia svg{width:20px;height:20px}
@@ -67,7 +67,7 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>:nth-child(3){grid-column:3!important;grid-row:2!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>:nth-child(5){grid-column:1/3!important;grid-row:3!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>:nth-child(6){grid-column:3!important;grid-row:3!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-b::before{font-size:11px;font-weight:600;color:#66758a;width:22px;flex:none;align-self:flex-start;line-height:31px}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-b::before{font-size:11px;font-weight:600;color:var(--cm-text-hell);width:22px;flex:none;align-self:flex-start;line-height:31px}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-b:nth-child(2)::before{content:var(--qa,"Q1")}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-b:nth-child(5)::before{content:var(--qb,"Q2")}
 }
@@ -85,7 +85,7 @@ html body .classroom-history-delete:hover:not(#_):not(#__){background:#fdeceb!im
 /* Schalter in Leisten als Knopf mit „gedrückt“-Zustand (wie im Sitzplan) */
 html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:not(#_):not(#__):not(#___){position:relative;gap:0!important;padding:0 14px!important;border-radius:10px!important;font-size:14px!important;font-weight:400!important;color:var(--cm-akzent)}
 html:not(.ph-lite) body .task-actions>label.task-tendency-toggle input:not(#_):not(#__){position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;margin:0!important;cursor:pointer}
-html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:checked):not(#_):not(#__):not(#___){background:#eaf0fa!important;border-color:#a8bdd8!important;font-weight:600!important}
+html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:checked):not(#_):not(#__):not(#___){background:var(--cm-zart)!important;border-color:var(--cm-rand)!important;font-weight:600!important}
 html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:focus-visible){outline:3px solid var(--cm-akzent-55);outline-offset:2px}
 /* Textknöpfe */
 html body :is(.test-defaults-badge,.exam-lock-banner)>button:not(#_):not(#__){box-sizing:border-box;height:40px!important;min-height:40px!important;border-radius:10px!important;font-size:14px!important}
