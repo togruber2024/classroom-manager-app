@@ -100,7 +100,7 @@ html body button.task-remove:not(#_):not(#__){box-sizing:border-box;height:30px!
 .zur-arbeit{display:inline-flex;align-items:center;gap:4px;height:34px;margin-left:auto;flex:none;padding:0 8px 0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .zur-arbeit svg{width:16px;height:16px}
 html.is-phone .zur-arbeit{display:none}
-/* Schulprofil: Spalten zuordnen, Ergebnis prüfen, Formate verwalten */
+/* Schulformate: Spalten zuordnen, Ergebnis prüfen, Formate verwalten */
 .sp-dlg{width:min(680px,calc(100vw - 24px));max-height:min(88dvh,780px);padding:0;border:0;border-radius:18px;overflow:hidden;color:var(--cm-text);font-size:15px;line-height:1.4}
 .sp-dlg[open]{display:flex;flex-direction:column}
 .sp-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--cm-rand)}

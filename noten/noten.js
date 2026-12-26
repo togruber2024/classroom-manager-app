@@ -3087,7 +3087,7 @@ document.addEventListener('input',event=>{
     classes.push({...page,label:page.label||'Seite '+n});
    }
   }finally{doc.destroy?.()}
-  if(!classes.some(c=>c.students.length))/* mit „seiten“ kann schulprofil-ki.js das Format einrichten */throw Object.assign(new Error('Im PDF wurde kein Text gefunden. Ist es ein eingescanntes Bild?'),{seiten});
+  if(!classes.some(c=>c.students.length))/* mit „seiten“ kann schulformate-ki.js das Format einrichten */throw Object.assign(new Error('Im PDF wurde kein Text gefunden. Ist es ein eingescanntes Bild?'),{seiten});
   for(const c of classes){c.counts={w:0,m:0,d:0};for(const s of c.students)if(s.gender)c.counts[s.gender]++;
    // Kontrolle: Klassenliste über die Fußzeile, Kursliste über die lückenlose Nummerierung 1, 2, 3 …
    c.matches=c.kind==='course'?c.numbers.every((v,i)=>v===i+1):!c.foot||(c.foot.w===c.counts.w&&c.foot.m===c.counts.m&&c.foot.d===c.counts.d);
@@ -3126,12 +3126,12 @@ document.addEventListener('input',event=>{
 })();
 ;
 
-/* ==== noten/schulprofil.js ==== */
-/* 2.016: Schulprofil – was an jeder Schule anders ist: Klassenlisten, Klausurplan, Spalten und Schreibweise der Noten.
+/* ==== noten/schulformate.js ==== */
+/* 2.016: Schulformate – was an jeder Schule anders ist: Klassenlisten, Klausurplan, Spalten und Schreibweise der Noten.
    Unbekannte Tabellen (Excel, CSV, TXT) zeigt die App einmal: Spalten zuordnen, Ergebnis prüfen – das Format merkt sie sich (nur Überschriften und Spalten, keine Schülerdaten).
-   Klassenlisten haben danach denselben Aufbau wie bei den bekannten PDFs (pdf-roster.js); unbekannte PDFs richtet schulprofil-ki.js ein. */
+   Klassenlisten haben danach denselben Aufbau wie bei den bekannten PDFs (pdf-roster.js); unbekannte PDFs richtet schulformate-ki.js ein. */
 (()=>{
- const KEY='classroom-schulprofil-v1',ROLLEN={listen:[['','nicht nötig'],['nach','Nachname'],['vor','Vorname'],['name','Name'],['klasse','Klasse'],['mwd','Geschlecht']],plan:[['','nicht nötig'],['datum','Datum'],['titel','Fach oder Titel'],['gruppe','Klasse'],['start','Beginn']]};
+ /* bis 2.016 „Schulprofil“ – Speicher und Dateien heißen weiter so */const KEY='classroom-schulprofil-v1',ROLLEN={listen:[['','nicht nötig'],['nach','Nachname'],['vor','Vorname'],['name','Name'],['klasse','Klasse'],['mwd','Geschlecht']],plan:[['','nicht nötig'],['datum','Datum'],['titel','Fach oder Titel'],['gruppe','Klasse'],['start','Beginn']]};
  const UEBERPLAN={datum:/^(datum|termin|tag|date)$/,titel:/^(titel|fach|betreff|bezeichnung|veranstaltung)$/,gruppe:/^(gruppen?|klassen?|kurse?|lerngruppen?)$/,start:/^(start|beginn|von|uhrzeit|zeit)$/};
  const UEBER={nach:/^(nachname|familienname|zuname|lastname|surname)$/,vor:/^(vorname|rufname|vornamen|firstname|givenname)$/,name:/^(name|namen|schueler|schuelerin|schuelername|schuelerinnen|vollername|fullname)$/,klasse:/^(klasse|klassen|kurs|kursname|lerngruppe|gruppe)$/,mwd:/^(geschlecht|mw|mwd|wmd|gender|sex)$/},NEBENSACHE=/^(|nr|lfd|lfdnr|nummer|id|geburtsdatum|geb|gebdatum|telefon|email|konfession|religion|ort|plz|strasse)$/;
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3139,11 +3139,11 @@ document.addEventListener('input',event=>{
  const mwd=v=>({m:'m',maennlich:'m',male:'m',w:'w',weiblich:'w',f:'w',female:'w',d:'d',divers:'d'})[wort(v)]||'';
  const istKlasse=v=>/^(klasse\s*)?0?\d{1,2}\s*[a-z]$/i.test(String(v).trim()),VOR=/^(von|vom|van|der|den|de|da|di|du|del|della|dos|das|la|le|zu|zur|ten|ter|al|el|bin|ibn)$/i;
 
- /* ---------- Schulprofil speichern, weitergeben, laden ---------- */
+ /* ---------- Schulformate speichern, weitergeben, laden ---------- */
  const text=(v,n)=>String(v||'').slice(0,n),aus=(v,L)=>L.includes(v)?v:L[0],SCHREIB={ka:['ganz','tendency','decimal'],zeugnis:['ganz','wort'],kopf:['A','1','text']};
  const tabellen=(L,art)=>(Array.isArray(L)?L:[]).filter(f=>Array.isArray(f?.spalten)&&f.spalten.every(r=>ROLLEN[art].some(([k])=>k===r))&&(f.kopf===null||Array.isArray(f.kopf)&&f.kopf.length===f.spalten.length)).map(f=>({kopf:f.kopf?.map(k=>text(k,60))??null,spalten:f.spalten,vornameZuerst:!!f.vornameZuerst}));
  const muster=m=>({name:text(m.name,60),klasse:text(m.klasse,400),person:text(m.person,400),summe:text(m.summe,400),vornameZuerst:!!m.vornameZuerst});
- const pruefen=o=>{if(o?.typ!=='classroom-schulprofil')throw Error('Das ist kein Schulprofil.');const N=o.noten||{};
+ const pruefen=o=>{if(o?.typ!=='classroom-schulprofil')throw Error('Das ist keine Datei mit Schulformaten.');const N=o.noten||{};
   return {typ:o.typ,v:1,name:text(o.name,80),listen:tabellen(o.listen,'listen'),plan:tabellen(o.plan,'plan'),pdf:(Array.isArray(o.pdf)?o.pdf:[]).filter(m=>m?.person).map(muster),
    noten:{spalten:Object.fromEntries(['ka','zeugnis','av','sv'].map(k=>[k,text(N.spalten?.[k],60)])),...Object.fromEntries(Object.entries(SCHREIB).map(([k,L])=>[k,aus(N[k],L)]))}}};
  const profil=()=>{try{return pruefen(JSON.parse(localStorage.getItem(KEY)))}catch{return pruefen({typ:'classroom-schulprofil'})}};
@@ -3251,18 +3251,18 @@ document.addEventListener('input',event=>{
   const k=f.spalten.indexOf('name');
   return zuordnen(B,{kopf:f.kopf,spalten:[...f.spalten],vornameZuerst:bekannt?f.vornameZuerst:k>=0&&vorneVorname(rows.map(r=>r[k]||'').filter(v=>v&&!v.includes(',')))},file.name,doc,'listen')};
 
- /* Schuljahr › Schulprofil */
+ /* Schuljahr › Schulformate */
  const WEITER='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
  const WEG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 11v5M13.5 11v5"/></svg>';
- window.classroomSchulprofil=(doc=document)=>{const F=fenster(doc,()=>{}),{d}=F,q=s=>d.querySelector(s),aendern=tu=>{const p=profil();tu(p);sichern(p)},ZURUECK='<button type="button" data-zu>Zurück</button>';
+ window.classroomSchulformate=(doc=document)=>{const F=fenster(doc,()=>{}),{d}=F,q=s=>d.querySelector(s),aendern=tu=>{const p=profil();tu(p);sichern(p)},ZURUECK='<button type="button" data-zu>Zurück</button>';
   const gelernt=n=>n?' · '+anzahl(n,'eigenes Format','eigene Formate'):'';
   function start(hinweis=''){const p=profil(),S=p.noten.spalten,zeile=(ziel,titel,unter)=>'<button type="button" class="sp-f" data-ziel="'+ziel+'"><span><b>'+titel+'</b><small>'+esc(unter)+'</small></span>'+WEITER+'</button>',eigene=Object.values(S).filter(Boolean);
-   F.zeigen('Schulprofil','Was an jeder Schule anders ist. Schülerdaten stehen nicht darin.','<label class="sp-n">Name der Schule<input data-name maxlength="80" autocomplete="off" placeholder="z. B. Gesamtschule Musterstadt" value="'+esc(p.name)+'"></label>'
+   F.zeigen('Schulformate','Was an jeder Schule anders ist. Schülerdaten stehen nicht darin.','<label class="sp-n">Name der Schule<input data-name maxlength="80" autocomplete="off" placeholder="z. B. Gesamtschule Musterstadt" value="'+esc(p.name)+'"></label>'
     +zeile('listen','Klassenlisten','PDF, Excel, CSV'+gelernt(p.listen.length+p.pdf.length))+zeile('plan','Klausurplan','IServ'+gelernt(p.plan.length))+zeile('noten','Noten und Kopfnoten eintragen',eigene.length?'Spalten: '+eigene.join(', '):'ILE plus, WebUntis, iServ')+(hinweis?'<p class="sp-p" role="status">'+esc(hinweis)+'</p>':''),
-    '<button type="button" data-laden>Profil laden</button><button type="button" class="pri" data-geben>Profil weitergeben</button>');
+    '<button type="button" data-laden>Formate laden</button><button type="button" class="pri" data-geben>Formate weitergeben</button>');
    q('[data-name]').onchange=e=>aendern(p=>p.name=e.target.value.trim());d.querySelectorAll('[data-ziel]').forEach(b=>b.onclick=()=>b.dataset.ziel==='noten'?noten():formate(b.dataset.ziel));
-   q('[data-geben]').onclick=()=>{const p=profil(),a=doc.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{type:'application/json'}));a.download='Schulprofil'+(p.name?' '+p.name.replace(/[^\p{L}\d ._-]/gu,''):'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-   q('[data-laden]').onclick=()=>{const i=doc.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const datei=i.files[0];if(!datei)return;try{const neu=pruefen(JSON.parse(await datei.text()));aendern(p=>{for(const art of ['listen','plan'])neu[art].forEach(f=>merken(p,art,f));p.pdf=[...p.pdf.filter(m=>!neu.pdf.some(n=>n.person===m.person)),...neu.pdf];p.noten=neu.noten;p.name=neu.name||p.name});start('Schulprofil'+(neu.name?' „'+neu.name+'“':'')+' geladen.')}catch{start('Die Datei ist kein Schulprofil.')}};i.click()}}
+   q('[data-geben]').onclick=()=>{const p=profil(),a=doc.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{type:'application/json'}));a.download='Schulformate'+(p.name?' '+p.name.replace(/[^\p{L}\d ._-]/gu,''):'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+   q('[data-laden]').onclick=()=>{const i=doc.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const datei=i.files[0];if(!datei)return;try{const neu=pruefen(JSON.parse(await datei.text()));aendern(p=>{for(const art of ['listen','plan'])neu[art].forEach(f=>merken(p,art,f));p.pdf=[...p.pdf.filter(m=>!neu.pdf.some(n=>n.person===m.person)),...neu.pdf];p.noten=neu.noten;p.name=neu.name||p.name});start('Schulformate'+(neu.name?' „'+neu.name+'“':'')+' geladen.')}catch{start('Diese Datei enthält keine Schulformate.')}};i.click()}}
   function formate(art){const p=profil(),inhalt=f=>f.spalten.filter(Boolean).map(r=>ROLLEN[art].find(([k])=>k===r)[1]).join(', '),
     zeile=(titel,unter,weg)=>'<div class="sp-f"><span><b>'+esc(titel)+'</b><small>'+esc(unter)+'</small></span>'+(weg?'<button type="button" class="sp-weg" data-weg="'+weg+'" title="Format löschen" aria-label="Format löschen">'+WEG+'</button>':'')+'</div>';
    F.zeigen(art==='plan'?'Klausurplan':'Klassenlisten','Diese Formate kann die App lesen.',(art==='plan'?zeile('IServ-Klausurplan','eingebaut'):zeile('PDF: Klassenlisten und Kurslisten','eingebaut')+p.pdf.map((m,i)=>zeile('PDF: '+m.name,'mit KI eingerichtet','pdf '+i)).join(''))
@@ -3280,7 +3280,7 @@ document.addEventListener('input',event=>{
 })();
 ;
 
-/* ==== noten/schulprofil-ki.js ==== */
+/* ==== noten/schulformate-ki.js ==== */
 /* 2.016: Klassenlisten-PDFs anderer Schulen mithilfe einer KI einrichten.
    Die KI bekommt nur ein Muster ohne echte Namen und antwortet mit einer Lesevorschrift: Suchmustern für Klasse, Person und Summe – kein Programm.
    Die App prüft sie an der Datei und liest das Format danach ohne KI. Die Datei verlässt das Gerät nicht. */
@@ -4406,7 +4406,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  function createKa(sub,cid,date,topic){if(sub!==currentSubject)setSubject(sub);if(cid!==currentClassId)selectClass(cid);const before=new Set(subjectExamGroups(currentSubject).map(g=>g.id));
   showAddExamDialog();confirmAddExam();const g=subjectExamGroups(currentSubject).find(g=>!before.has(g.id));if(!g){try{document.getElementById('addExamDialog')?.close()}catch{}throw new Error('Die Klassenarbeit konnte nicht angelegt werden.')}
   g.examDate=date;persistExamGroups(currentSubject);if(topic){const v=customPageValues(currentSubject,g.pages.find(p=>/^tasks(-\d+)?$/.test(p))||g.pages.at(-1));v.examTopic=topic}saveCurrentSubject();return g}
- /* ---------- Klausurplan importieren (IServ oder ein Format aus dem Schulprofil) ---------- */
+ /* ---------- Klausurplan importieren (IServ oder ein Format aus den Schulformaten) ---------- */
  const nrm=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\bklasse\b/g,'').replace(/[^a-z0-9]/g,'');
  /* Halbjahr: aus den Halbjahresdaten, sonst 1. Halbjahr Aug–Jan, 2. Halbjahr Feb–Jul */
  function halfRange(D){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7);const a=D?.halfStart||(m>=8?y+'-08-01':m===1?(y-1)+'-08-01':y+'-02-01');let b=D?.nextStart;if(!b){const ay=+a.slice(0,4),am=+a.slice(5,7);b=am>=8?(ay+1)+'-02-01':am===1?ay+'-02-01':ay+'-08-01'}return [a,b]}

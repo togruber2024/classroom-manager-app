@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 26.12.2026 · Version 2.016
+Stand: 26.12.2026 · Version 2.017
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2296,3 +2296,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.014: Gruppen: Schalter, Spalten und klarere Bezeichnung
 2.015: Zur Klassenarbeit mit Rückweg, Klasse in der Notenbesprechung, Gruppengrößen
 2.016: Schulprofil für andere Schulen, Schalter bei den Gruppen
+2.017: Schulprofil heißt jetzt Schulformate
