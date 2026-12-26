@@ -3,7 +3,7 @@
 .gl-meta span{padding:2px 8px;background:#eaf0fa;}
 
 html.cm-unterricht .container{grid-template-columns:1fr!important}
-html.cm-unterricht .container>.panel,html.cm-unterricht .sp-side-handle,html.cm-unterricht .classroom-sidebar-toggle{display:none!important}
+html.cm-unterricht .container>.panel,html.cm-unterricht .sp-side-handle{display:none!important}
 html.cm-unterricht .grid-container{display:flex!important;flex-direction:column;padding:0!important;overflow:hidden}
 html.cm-unterricht .grid-container>*:not(#einView){display:none}
 .ein-ueb{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.9em;color:#46566c;cursor:pointer;width:max-content}

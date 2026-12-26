@@ -122,7 +122,7 @@ body[data-module=noten] header{display:none}body[data-module=sitzplan] .grid-con
 button.brand-mark{border:0;cursor:pointer;padding:0;flex-shrink:0}button.brand-mark:hover{filter:brightness(.97)}.classroom-theme-choices{display:grid;gap:12px;margin-top:20px}.classroom-theme-choices button{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}.classroom-theme-choices button[aria-pressed=true]{outline:2px solid var(--green);outline-offset:2px;background:var(--pale)}.classroom-theme-dialog .classroom-dialog-actions button{font-weight:400}
 .classroom-theme-dialog{max-height:calc(100dvh - 32px);overflow:auto}.classroom-theme-choices{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:380px){.classroom-theme-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .classroom-theme-choices button{padding:10px 10px 12px;gap:9px}.classroom-theme-preview{display:block;width:100%;height:86px;overflow:hidden;border:1px solid var(--preview-line);border-radius:8px;background:var(--preview-bg)}.theme-preview-header{display:flex;align-items:center;gap:5px;height:20px;padding:0 7px;background:#fff;border-bottom:1px solid var(--preview-line)}.theme-preview-logo{width:9px;height:9px;border-radius:4px;background:var(--preview-accent)}.theme-preview-title{width:30%;height:3px;border-radius:2px;background:var(--preview-muted);opacity:.65}.theme-preview-action{width:17px;height:7px;margin-left:auto;border-radius:4px;background:var(--preview-accent)}.theme-preview-content{display:block;padding:7px}.theme-preview-tabs{display:flex;gap:3px;align-items:center;width:68%;height:12px;padding:2px;border-radius:4px;background:var(--preview-tabs)}.theme-preview-tabs i{flex:1;height:7px;border-radius:2px;background:var(--preview-pale)}.theme-preview-tabs i:first-child{background:var(--preview-accent)}.theme-preview-card{display:block;margin-top:5px;border:1px solid var(--preview-line);border-radius:4px;background:#fff;overflow:hidden}.theme-preview-table-head{display:block;height:6px;background:var(--preview-pale)}.theme-preview-row{display:flex;align-items:center;gap:6px;height:9px;padding:0 5px;border-top:1px solid var(--preview-line)}.theme-preview-row i{display:block;height:2px;width:40%;border-radius:2px;background:var(--preview-line)}.theme-preview-row i:last-child{width:22%;background:var(--preview-accent);opacity:.65}@media(max-width:380px){.classroom-theme-preview{height:80px}}
-body[data-module=sitzplan] #roomGrid{min-width:0;width:100%}.classroom-plan-scroll{width:100%;min-width:0;overflow:auto;overscroll-behavior-x:contain}.classroom-plan-viewport{position:relative;flex:none}.classroom-zoom-board{display:grid;gap:5px;transform-origin:top left;transform:var(--plan-lage,none);position:absolute;top:0;left:0}.classroom-plan-zoom{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px;font-size:14px}.classroom-plan-zoom button{min-width:42px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--green);font:inherit;cursor:pointer}.classroom-plan-zoom button:disabled{opacity:.4;cursor:default}.classroom-plan-zoom button[aria-pressed=true]{background:var(--pale);border-color:var(--green)}.classroom-plan-zoom input[type=range]{width:130px;accent-color:var(--green);padding:0!important;border:0!important}.classroom-plan-zoom output{min-width:45px;text-align:center;font-variant-numeric:tabular-nums}@media print{.classroom-plan-zoom{display:none!important}.classroom-plan-scroll{overflow:visible!important}.classroom-plan-viewport{width:100%!important;height:auto!important}}
+body[data-module=sitzplan] #roomGrid{min-width:0;width:100%}.classroom-plan-scroll{width:100%;min-width:0;overflow:auto;overscroll-behavior-x:contain}.classroom-plan-viewport{position:relative;flex:none}.classroom-zoom-board{display:grid;gap:5px;transform-origin:top left;transform:var(--plan-lage,none);position:absolute;top:0;left:0}@media print{.classroom-plan-scroll{overflow:visible!important}.classroom-plan-viewport{width:100%!important;height:auto!important}}
 /* Keep all five plan actions together independently of board zoom. */
 body[data-module=sitzplan] #roomGrid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto;}#roomGrid>.classroom-plan-scroll,#roomGrid>.main-group-legend{grid-column:1/-1}body[data-module=sitzplan] #roomGrid>.grid-action-buttons,body[data-module=sitzplan] #roomGrid>.grid-primary-buttons{display:contents}body[data-module=sitzplan] #roomGrid>.grid-save-button{grid-column:auto;width:100%;margin:0}body[data-module=sitzplan] #roomGrid .grid-action-buttons>.btn,body[data-module=sitzplan] #roomGrid .grid-primary-buttons>.btn{width:100%;min-width:0;margin:0;padding-inline:6px;white-space:normal}@media(max-width:600px){body[data-module=sitzplan] #roomGrid .btn{font-size:12px;min-height:42px}}
 body[data-module=sitzplan] #roomGrid{display:flex;flex-direction:column;gap:10px}body[data-module=sitzplan] .classroom-plan-actions{grid-template-columns:repeat(5,minmax(0,1fr));}body[data-module=sitzplan] .classroom-plan-actions>.btn{grid-column:auto;grid-row:auto;position:static;}@media print{.classroom-plan-actions{display:none!important}}
@@ -300,7 +300,6 @@ body[data-module=noten] table.task-table.participation-task-table.has-task-add-c
 
 body[data-module=noten] .task-table th.task-assessment-column{padding-top:11px;padding-bottom:11px}body[data-module=noten] .task-table th.task-add-column{vertical-align:bottom;padding-top:11px;padding-bottom:11px}body[data-module=noten] .task-add-column .task-add-button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:28px;min-width:28px;height:30px;min-height:30px;padding:0;margin:0 auto;font-size:14px;line-height:1;border-radius:8px}body[data-module=noten] .task-header-editor .task-remove{box-sizing:border-box;height:30px;min-height:30px;font-size:14px;line-height:1}
 
-#classroomRotateButton{white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual}
 
 /* Scroll the complete assessment row instead of squeezing each tab group. */
 @media(max-width:650px){body[data-module=noten] .exam-picker,body[data-module=noten] .half-year-assessments{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;gap:8px}body[data-module=noten] .exam-picker>*,body[data-module=noten] .half-year-assessments>*{flex:0 0 auto!important}body[data-module=noten] #examTabs,body[data-module=noten] #performanceTabs,body[data-module=noten] #testTabs,body[data-module=noten] #semesterTabs,body[data-module=noten] #homeworkTabs{flex:0 0 auto;width:max-content;min-width:max-content;overflow:visible}body[data-module=noten] .exam-picker .page-tab,body[data-module=noten] .half-year-assessments .page-tab{flex:0 0 auto!important;width:auto;white-space:nowrap}body[data-module=noten] .subject-tabs .subject-tab,body[data-module=noten] .page-nav-group .page-tab{flex:0 0 auto;white-space:nowrap}body[data-module=noten] .subject-picker .subject-tabs,body[data-module=noten] .page-nav-group>.page-tabs{overflow-x:auto;overflow-y:hidden}body[data-module=noten] .shared-quarter-picker .page-tabs{flex:0 1 auto;width:max-content;min-width:0;overflow-x:auto}}
@@ -396,19 +395,16 @@ body[data-module=noten] .participation-between-3-4{background-image:repeating-li
 body[data-module=noten] .participation-between-4-5{background-image:repeating-linear-gradient(135deg,#ffd65c 0 var(--participation-first-band,9px),#f68880 var(--participation-first-band,9px) 18px)!important;color:#102b1b!important}
 body[data-module=noten] .participation-between-5-6{background-image:repeating-linear-gradient(135deg,#f68880 0 var(--participation-first-band,9px),#d65c5c var(--participation-first-band,9px) 18px)!important;color:var(--cm-text)!important}
 
-body[data-module=sitzplan] .layout-category-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}body[data-module=sitzplan] .layout-category-actions>.btn{box-sizing:border-box;width:100%;min-width:0;margin:0;padding-inline:8px;}
-
-body[data-module=sitzplan] .seat-option-group{box-sizing:border-box;border:1px solid var(--line,#dce3ef);border-radius:12px;padding:14px 16px;margin:0 0 12px;background:var(--paper,#fff)}body[data-module=sitzplan] .seat-option-group>h2{margin:0 0 10px;border:0;padding:0}body[data-module=sitzplan] .panel>.layout-category-actions{margin:0 0 16px}
+body[data-module=sitzplan] .seat-option-group{box-sizing:border-box;border:1px solid var(--line,#dce3ef);border-radius:12px;padding:14px 16px;margin:0 0 12px;background:var(--paper,#fff)}body[data-module=sitzplan] .seat-option-group>h2{margin:0 0 10px;border:0;padding:0}
 
 body[data-module=sitzplan] .classroom-quick-absence{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line,#dce3ef);cursor:pointer}body[data-module=sitzplan] .classroom-quick-absence input{width:18px;height:18px;margin:0;accent-color:#315f99}
 
 body[data-module=sitzplan] #tablePaare{width:100%;table-layout:fixed}body[data-module=sitzplan] #tablePaare th:first-child,body[data-module=sitzplan] #tablePaare td:first-child{width:30px}body[data-module=sitzplan] #tablePaare input{box-sizing:border-box;width:100%;min-width:0}body[data-module=sitzplan] #tablePaare th:not(:first-child){white-space:nowrap}
 
-body[data-module=sitzplan] .panel>.layout-category-actions{border-top:1px solid var(--line,#dce3ef);border-bottom:1px solid var(--line,#dce3ef);padding-block:16px;margin-block:16px}
 
 body[data-module=sitzplan] .classroom-plan-history-box{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;min-width:0;border:1px solid var(--line,#dce3ef);border-radius:12px;padding:14px 16px;margin-top:14px;background:var(--paper,#fff)}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete{align-self:flex-start;width:auto;margin:0}body[data-module=sitzplan] .classroom-plan-history-box .classroom-plan-history-status{margin:0}
 
-body[data-module=sitzplan] #roomGrid[hidden],body[data-module=sitzplan] .classroom-plan-zoom[hidden]{display:none}
+body[data-module=sitzplan] #roomGrid[hidden]{display:none}
 
 body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete{background:#fdeceb;border:1px solid #d8a6a1;color:#b42318}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete:hover:not(:disabled){background:#f8d9d5;border-color:#d87065}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete:disabled{opacity:.5;cursor:not-allowed}
 
@@ -437,9 +433,8 @@ body[data-module=sitzplan] .room-grid .cell.classroom-seat-assessed{color:var(--
  body[data-module=sitzplan] .classroom-plan-viewport{width:100%!important;height:var(--print-seat-height,400px)!important;overflow:hidden!important}
  body[data-module=sitzplan] .classroom-zoom-board{display:grid!important;position:relative!important;top:0!important;left:0!important;width:calc(186mm/var(--print-seat-scale,1) - var(--print-seat-left,0px))!important;height:545px!important;grid-template-columns:35px repeat(10,75px)!important;grid-template-rows:repeat(11,45px)!important;gap:5px!important;transform:scale(var(--print-seat-scale,1)) translate(var(--print-seat-left,0px),var(--print-seat-top,0px))}
  body[data-module=sitzplan] .classroom-zoom-board .cell{width:75px!important;height:45px!important;min-height:0!important;font-size:12px!important;box-sizing:border-box;box-shadow:none!important;white-space:normal;overflow-wrap:anywhere}
- body[data-module=sitzplan] #gridInstructions{display:none!important}
  /* 11.73: Knopfleiste unter dem Plan und „Sitzplan bearbeiten“ nicht drucken; der breite Rahmen (pz-wide) darf den Plan nicht nach links schieben */
- html body[data-module=sitzplan] .classroom-plan-actions:not(#_):not(#__),html body[data-module=sitzplan] .room-head-actions:not(#_):not(#__),html body[data-module=sitzplan] .mode-edit-btn:not(#_):not(#__),html body[data-module=sitzplan] .classroom-plan-zoom:not(#_):not(#__){display:none!important}
+ html body[data-module=sitzplan] .classroom-plan-actions:not(#_):not(#__),.sp-leiste{display:none!important}
  html body[data-module=sitzplan] .classroom-plan-scroll:not(#_):not(#__){width:100%!important;margin:0!important;padding:0!important}
  html body[data-module=sitzplan] .classroom-plan-viewport:not(#_):not(#__){margin:0!important;left:0!important}
 }
@@ -627,7 +622,6 @@ body[data-module=noten] .task-header-editor:has(.task-basis-select) .task-remove
 .classroom-auto-backup{border:1px solid #dce3ef;border-radius:18px;margin:20px 0;padding:16px;min-width:0}.classroom-auto-backup legend{font-weight:600;color:#66758a}.classroom-auto-backup p{font-size:15px;line-height:1.45}.classroom-auto-actions{display:flex;gap:10px;flex-wrap:wrap}.classroom-auto-actions [hidden]{display:none}
 
 /* Zoom actions keep their natural button width, including relocated fullscreen. */
-body[data-module=sitzplan] .classroom-plan-zoom>button{flex:0 0 auto;width:auto;max-width:100%;margin:0;align-self:center;white-space:nowrap}
 
 /* A single shared navigation row; only the manager content scrolls. */
 .compact-navigation{position:relative;flex:none;z-index:30;border-bottom:1px solid #dce3ef;color:#243247;font:inherit}
@@ -696,7 +690,6 @@ body[data-module=noten] table.compact-entry-table thead tr th.previous-quarter-h
 .classroom-quick-top #classroomQuickHomeworkButton svg{display:none}
 
 /* Zoomleiste im Unterrichts-Manager: alle Buttons in der Höhe von „Vollbild“ (36 px), auch „Bewertungen ausblenden“. */
-body[data-module=sitzplan] .classroom-plan-zoom button{align-self:center;}
 
 /* Raumauswahl: Auswahlfeld in Chrome und Safari gleich hoch wie „+ Raum“ und Stift, bündig in einer Linie. */
 body[data-module=sitzplan] .classroom-room-selector{align-items:flex-end}
@@ -726,8 +719,6 @@ body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete
 @media print{@page{size:A4 portrait}}
 
 /* Safari berechnet bei overflow-wrap:anywhere in Grid-Zellen zu hohe Zeilen: Tischanordnung/Gruppen einzeilig mit fester Höhe. */
-body[data-module=sitzplan] .layout-category-actions{grid-auto-rows:auto;align-items:start}
-body[data-module=sitzplan] .layout-category-actions>.btn{height:40px!important;min-height:40px!important;max-height:40px;align-self:start;white-space:nowrap!important;overflow-wrap:normal!important;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;justify-content:center}
 
 /* Neues App-Symbol bringt eigene Form und Farbe mit. */
 .app-header .brand-mark{background:transparent!important;border-radius:0!important}
@@ -780,7 +771,6 @@ html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.gr
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.gruppenfarbe.classroom-seat-assessed,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.gruppenfarbe.classroom-seat-assessed{background:var(--group-fill)!important;background-image:none!important;color:var(--group-text)!important;border-color:var(--group-stroke)!important}
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing::after,html.classroom-beamer body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing::after{display:none}
 /* 6.28: „Perspektive“ – aktive Schülerperspektive sichtbar markieren */
-body[data-module=sitzplan] #classroomRotateButton[aria-pressed="true"]{background:var(--cm-zart);border-color:var(--cm-akzent);color:var(--cm-akzent);box-shadow:inset 0 0 0 1px var(--cm-akzent)}
 /* 6.31: Buttonreihe unter dem Sitzplan im selben Maß wie die Zoomleiste (36 px, gleiche Schrift) */
 body[data-module=sitzplan] .classroom-plan-actions{gap:8px}
 body[data-module=sitzplan] .classroom-plan-actions .btn,body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more-toggle,body[data-module=sitzplan] .classroom-plan-actions>.student-finder,body[data-module=sitzplan] .classroom-plan-actions>.student-finder>#studentSearchToggle,body[data-module=sitzplan] .classroom-plan-actions>.student-finder .student-finder-input,body[data-module=sitzplan] .classroom-plan-actions>.classroom-roll-split,body[data-module=sitzplan] .classroom-plan-actions>.classroom-roll-split *{font-size:14px!important;line-height:1.2!important}
@@ -841,7 +831,6 @@ body[data-module=noten] .student-add-button.is-plain{border-style:solid;border-c
 body[data-module=noten] .section-title .previous-quarter-toggle,body[data-module=noten] .section-title .task-participation-display,body[data-module=noten] .section-title .task-tendency-toggle{display:inline-flex;align-items:center;gap:8px;line-height:1.2;font-size:14px;font-weight:400;color:var(--muted,var(--cm-text-hell));white-space:nowrap;margin:0}
 body[data-module=noten] .section-title .oral-display-actions .task-tendency-toggle input,body[data-module=noten] .section-title .oral-display-actions .task-participation-display input{top:0!important}body[data-module=noten] .section-title .oral-display-actions>.toggle{align-self:center}
 body[data-module=noten] .task-header-editor .task-basis-select{width:155px;max-width:100%;justify-self:center}
-body[data-module=sitzplan] .classroom-room-selector>.room-layout-button{flex:1 0 100%;width:100%!important;box-sizing:border-box;height:40px;min-height:40px;margin:2px 0 0!important}
 /* 6.80/6.81 Einheitliche Buttons überall: 40 px hoch, 14,4 px Schrift, Beschriftung exakt mittig (Großbuchstabenhöhe bis Grundlinie). */
 
 html body[data-module=sitzplan] .container>.panel select{box-sizing:border-box;height:40px;min-height:40px;font-size:14px}
@@ -855,7 +844,6 @@ html body[data-module=noten] .page-print-button:not(#_),
 html .oral-display-actions button[data-test-overview]:not(#_),
 html body[data-module=sitzplan] .container>.panel .btn:not(table .btn):not(#_),
 html body[data-module=sitzplan] .classroom-room-selector>.btn:not(#_),
-html body[data-module=sitzplan] .classroom-plan-zoom button:not(#_),
 html body[data-module=sitzplan] .classroom-plan-actions>.btn:not(#_),
 html body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more-toggle:not(#_),
 html body[data-module=sitzplan] .plan-actions-right>.btn:not(#_),
@@ -982,13 +970,8 @@ body[data-module=sitzplan]:not(#_){padding-left:8px;padding-right:8px}body[data-
 }
 /* 7.68 iPhone-Sitzplan kompakt: kein Hinweistext, Zoom nur mit −/+, Raumtitel klein in einer Zeile mit dem Moduswechsel */
 @media (max-width:540px) and (orientation:portrait),(max-height:500px) and (pointer:coarse) and (orientation:landscape){
-body[data-module=sitzplan] #gridInstructions{display:none}
-body[data-module=sitzplan] .classroom-plan-zoom>input[type=range],body[data-module=sitzplan] .classroom-plan-zoom>output{display:none}
 body[data-module=sitzplan] .room-header:not(#_){display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 body[data-module=sitzplan] .room-header h2:not(#_){margin:0;min-width:0;font-size:18px!important;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body[data-module=sitzplan] .room-header .classroom-mode-toggle:not(#_){flex:none;margin:0;font-size:14px}
-@media (max-width:540px){body[data-module=sitzplan] .classroom-plan-zoom:not(#_){gap:6px}body[data-module=sitzplan] .classroom-plan-zoom>button:not(#_),body[data-module=sitzplan] .classroom-plan-zoom .zoom-more-toggle:not(#_){min-width:40px;min-height:38px;height:38px;padding:0 10px}}
-@media (max-width:540px){body[data-module=sitzplan] .classroom-plan-zoom .zoom-more-toggle:not(#_){font-size:0!important;padding:0 12px!important}body[data-module=sitzplan] .classroom-plan-zoom .zoom-more-toggle>span{display:none}body[data-module=sitzplan] .classroom-plan-zoom .zoom-more-toggle::before{content:"⋯";font-size:20px;line-height:1}}
 }
 
 /* 8.37: iPhone – Wischfenster ohne ✕ (seit 9.01 ist die Noteneingabe eine Seite mit „‹ Übersicht“) */
@@ -1059,7 +1042,7 @@ html:not(.ph-lite) body[data-module=noten] .panel>.section-title>.task-actions>.
 body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions .classroom-history-delete:not(#_){white-space:normal;line-height:1.12;text-align:center;overflow-wrap:anywhere}
 body[data-module=sitzplan] .tab-btn:not(#_){flex:1 1 auto;padding-left:6px;padding-right:6px;white-space:nowrap}
 /* 14.99: Symbole einheitlich – Maß wie die Kopfleiste (20 px, Strich 2 ≈ 1,67 px sichtbar) */
-html body :is(.room-rename-button,.mode-edit-btn,.plan-col-pair button,.plan-quick-notes,.fs-btn,.sp-fs-btn,.classroom-history-take)>svg:not(#_):not(#__){width:20px!important;height:20px!important;flex:none!important;stroke-width:2!important}
+html body :is(.room-rename-button,.fs-btn,.classroom-history-take)>svg:not(#_):not(#__){width:20px!important;height:20px!important;flex:none!important;stroke-width:2!important}
 html body .page-print-button>svg:not(#_):not(#__),html body .spi-btn>svg.spi-pr:not(#_):not(#__){width:22px!important;height:22px!important;stroke-width:1.8!important}
 html body .room-rename-button>svg *:not(#_){stroke-width:2!important}
 
@@ -1144,14 +1127,14 @@ body[data-module=sitzplan] .tabs:not(#_){padding:3px;min-height:0;box-sizing:bor
 html body[data-module=sitzplan] .tabs>.tab-btn:not(#_):not(#__){height:34px!important;min-height:34px!important;padding-top:0;padding-bottom:0;line-height:1}
 /* 15.88: am Mac (Maus) einheitlich 34 px – Knöpfe und Felder in Leisten und Seitenköpfen wie in der Kopfzeile; Tabellen, Dialoge, Kacheln und iPad bleiben */
 @media (pointer:fine){
-html body :is(.btn,.mode-edit-btn,.cd-field,.cd-prev,.cd-today,.cd-next,.test-head-overview,.ein-pen,.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.spi-btn,.sp-fs-btn,.sp-lg-btn):not(dialog *):not(td *):not(.cmpv *):not(#_):not(#__):not(#___),html body #einView :is(button,select):not(.mt-si):not(.ein-tile):not(.ein-tile *):not(.ein-row):not(.ein-row *):not(.rh-row):not(.rh-row *):not(dialog *):not(.cmpv *):not(#_):not(#__):not(#___):not(#____),html body #einView .ein-tile .ein-acts :is(button,a):not(#_):not(#__):not(#___):not(#____){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+html body :is(.btn,.cd-field,.cd-prev,.cd-today,.cd-next,.test-head-overview,.ein-pen,.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.spi-btn,.classroom-plan-actions>.sp-lg-btn):not(dialog *):not(td *):not(.cmpv *):not(#_):not(#__):not(#___),html body #einView :is(button,select):not(.mt-si):not(.ein-tile):not(.ein-tile *):not(.ein-row):not(.ein-row *):not(.rh-row):not(.rh-row *):not(dialog *):not(.cmpv *):not(#_):not(#__):not(#___):not(#____),html body #einView .ein-tile .ein-acts :is(button,a):not(#_):not(#__):not(#___):not(#____){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
 html body :is(select,input[type=text],input[type=date],input[type=number],input[type=search],input[type=time]):not(dialog *):not(td *):not(th *):not(.cmpv *):not(.tsl *):not(#_):not(#__):not(#___){height:34px!important;min-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
-html body :is(.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.ein-pen,.spi-btn,.sp-fs-btn,.sp-lg-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___){min-width:34px!important}
+html body :is(.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.ein-pen,.spi-btn,.classroom-plan-actions>.sp-lg-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___){min-width:34px!important}
 }
 /* 15.88: Kalender-Knopf neben „Für heute übernehmen“ quadratisch */
 @media (pointer:fine){html body .classroom-history-take-cal:not(#_):not(#__):not(#___){width:34px!important;min-width:34px!important;max-width:34px!important;padding:0!important;flex:0 0 34px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}}
 /* 15.88: Symbol-Knöpfe am Mac quadratisch 34 × 34 */
-@media (pointer:fine){html body :is(.cd-prev,.cd-next,.cd-today,.room-rename-button,.sp-fs-btn,.sp-lg-btn,.ein-pen,.pi-icon,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.plan-col-pair button,.si-pill>button,.classroom-global-actions>button.classroom-privacy-button,.classroom-global-actions>button.cm-hpin,.classroom-global-actions>button.cr-bell,.classroom-global-actions>button.hb-open,.cn-now,.cn-last,.classroom-plan-actions>.spi-btn,.si-rsplit>.spi-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important;box-sizing:border-box!important}}
+@media (pointer:fine){html body :is(.cd-prev,.cd-next,.cd-today,.room-rename-button,.classroom-plan-actions>.sp-lg-btn,.ein-pen,.pi-icon,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.classroom-global-actions>button.classroom-privacy-button,.classroom-global-actions>button.cm-hpin,.classroom-global-actions>button.cr-bell,.classroom-global-actions>button.hb-open,.cn-now,.cn-last,.classroom-plan-actions>.spi-btn,.si-rsplit>.spi-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important;box-sizing:border-box!important}}
 @media (pointer:fine){html body .classroom-plan-actions :is(.spi-btn,.pa-tool):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important;margin-top:0!important;margin-bottom:0!important;align-self:center!important;box-sizing:border-box!important}html body .classroom-plan-actions:not(#_):not(#__){align-items:center!important}html body .classroom-plan-actions>*:not(#_):not(#__){align-self:center!important}}
 @media (pointer:fine){html body .classroom-roll-split:not(#_):not(#__):not(#___){height:34px!important;min-height:34px!important;align-items:stretch!important;box-sizing:border-box!important}html body .classroom-roll-split>button:not(#_):not(#__):not(#___){height:100%!important;min-height:0!important;max-height:none!important}}
 /* 15.90: Unterricht – Knöpfe ebenfalls 34 px (Öffnen, Ansehen, Üben, Start, Datei laden, Bearbeiten, Nachhilfe-Paket); Symbol-Knöpfe 34 × 34 */

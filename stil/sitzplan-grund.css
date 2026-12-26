@@ -252,11 +252,6 @@ h1 {
  background-color: var(--danger-hover);
 }
 
-.btn-grid-undo:disabled {
- opacity: 0.5;
- cursor: not-allowed;
-}
-
 .room-grid {
  display: grid;
  grid-template-columns: 35px repeat(10, 75px);

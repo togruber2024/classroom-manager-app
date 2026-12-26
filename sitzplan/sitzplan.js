@@ -624,9 +624,6 @@ let schuelerPaare = [];
 let tabuPaare = [];
 let tischZiehenAktiv = false;
 let tischZiehWert = null;
-const MAX_UNDO_STEPS = 50;
-let undoGridHistory = [];
-let undoGroupHistory = [];
 let ausgewaehlteAnordnung = null;
 let layoutViewMode = 'layouts';
 let zufallsAuswahl = null;
@@ -701,28 +698,6 @@ function anzahlSchuelerFuerBelegung() {
  }
  return schuelerEinzel.filter(s => istAnwesend(s) && s.name && s.name.trim()).length;
 }
-function merkeSitzplanFuerUndo() {
- undoGridHistory.push(gridData.map(zeile => [...zeile]));
- undoGroupHistory.push(normalisiereGruppenRaster(gridGroupData).map(zeile => [...zeile]));
- if (undoGridHistory.length > MAX_UNDO_STEPS) undoGridHistory.shift();
- if (undoGroupHistory.length > MAX_UNDO_STEPS) undoGroupHistory.shift();
- aktualisiereUndoButton();
-}
-
-function aktualisiereUndoButton() {
- const button = document.getElementById('undoGridButton');
- if (button) button.disabled = undoGridHistory.length === 0;
-}
-
-function sitzplanRueckgaengig() {
- if (undoGridHistory.length === 0) return;
- gridData = undoGridHistory.pop();
- gridGroupData = undoGroupHistory.pop() || leeresGruppenRaster();
- initGrid();
- datenSpeichern();
- aktualisiereUndoButton();
-}
-
 function ladeDaten() {
  try {
   const layoutsRaw = JSON.parse(localStorage.getItem(EIGENE_TISCHANORDNUNGEN_KEY) || '[]');
@@ -822,8 +797,6 @@ function aktualisiereKlassenDropdown() {
 
 function klasseWechseln(neueKlasse) {
  if (!neueKlasse) return;
- undoGridHistory = [];
- undoGroupHistory = [];
  aktuelleKlasse = neueKlasse;
  localStorage.setItem('sitzplan_aktuelle_klasse', aktuelleKlasse);
  ladeDaten();
@@ -841,8 +814,6 @@ async function klasseLoeschen() {
   return;
  }
  if (await classroomConfirm("Möchtest du '" + aktuelleKlasse + "' samt aller Sitzpläne und Schülerlisten wirklich löschen?")) {
-  undoGridHistory = [];
-  undoGroupHistory = [];
   let prefix = 'sitzplan_' + aktuelleKlasse.replace(/\s+/g, '_') + '_';
   localStorage.removeItem(prefix + 'grid');
   localStorage.removeItem(prefix + 'groupGrid');
@@ -874,9 +845,6 @@ function parseCoord(coordStr) {
  if (c >= 0 && c < COLS && r >= 0 && r < ROWS) return {r, c};
  return null;
 }
-
-let classroomFullscreenController;
-function classroomFullscreenSignal(){classroomFullscreenController?.abort();classroomFullscreenController=new AbortController();return classroomFullscreenController.signal}
 
 window.onload = function() {
  ladeDaten();
@@ -1394,7 +1362,6 @@ function zeigeTischanordnungen(modus = 'layouts') {
  document.getElementById('roomGrid').hidden = true;
  document.getElementById('mainGroupLegend').hidden = true;
  document.getElementById('titelKlasse').hidden = true;
- document.getElementById('gridInstructions').hidden = true;
  document.getElementById('placementStatus').hidden = true;
  document.querySelector('.student-search').hidden = true;
  document.getElementById('layoutViewTitle').textContent = modus === 'groups' ? 'Gruppen auswählen' : 'Tischanordnung auswählen';
@@ -1420,7 +1387,6 @@ function zeigeSitzplan() {
  document.getElementById('roomGrid').hidden = false;
  aktualisiereGruppenLegende();
  document.getElementById('titelKlasse').hidden = false;
- document.getElementById('gridInstructions').hidden = false;
  document.querySelector('.student-search').hidden = false;
  document.getElementById('layoutViewTitle').textContent = 'Tischanordnung auswählen';
  [
@@ -1457,7 +1423,6 @@ async function wendeTischanordnungAn() {
  const hatInhalt = gridData.some(zeile => zeile.some(wert => wert !== ''));
  if (hatInhalt && !await classroomConfirm('Die aktuelle Tischanordnung, das Pult und platzierte Namen werden ersetzt. Du kannst den Wechsel anschließend mit „Rückgängig“ aufheben. Fortfahren?')) return;
 
- merkeSitzplanFuerUndo();
  gridData = Array.from({length: ROWS}, () => Array(COLS).fill(''));
  gridGroupData = leeresGruppenRaster();
  sitze.forEach(([r, c]) => { gridData[r][c] = 'X'; });
@@ -1475,7 +1440,6 @@ async function wendeTischanordnungAn() {
 }
 async function tischanordnungZuruecksetzen() {
  if (!await classroomConfirm('Tische, Pult und platzierte Namen im Raumraster wirklich entfernen? Die Klassen und Schülerlisten bleiben erhalten.')) return;
- merkeSitzplanFuerUndo();
  gridData = Array.from({length: ROWS}, () => Array(COLS).fill(''));
  gridGroupData = leeresGruppenRaster();
  initGrid();
@@ -1602,7 +1566,6 @@ function beginneTischZiehen(e, r, c) {
  tischZiehenAktiv = true;
  // Von einem Tisch aus wird gelöscht, sonst werden Tische gesetzt.
  tischZiehWert = gridData[r][c] === 'X' ? '' : 'X';
- merkeSitzplanFuerUndo();
  bearbeiteTischZelle(r, c);
 }
 
@@ -1675,7 +1638,6 @@ function initGrid() {
    // Rechtsklick (bzw. langer Druck am iPad) für Pult
    cell.oncontextmenu = (e) => {
     e.preventDefault();
-    merkeSitzplanFuerUndo();
     gridData[r][c] = gridData[r][c] === 'PULT' ? '' : 'PULT';
     gridGroupData[r][c] = null;
     datenSpeichern();
@@ -1696,16 +1658,6 @@ function initGrid() {
 
  const actions = document.createElement('div');
  actions.className = 'grid-action-buttons';
-
- const undoButton = document.createElement('button');
- undoButton.type = 'button';
- undoButton.id = 'undoGridButton';
- undoButton.className = 'btn btn-grid-undo';
- undoButton.textContent = 'Rückgängig';
- undoButton.title = 'Nimmt die letzte Änderung am Sitzplan zurück. Mehrfaches Klicken nimmt weitere Änderungen zurück.';
- undoButton.onclick = sitzplanRueckgaengig;
- undoButton.disabled = undoGridHistory.length === 0;
- actions.appendChild(undoButton);
 
  const resetButton = document.createElement('button');
  resetButton.type = 'button';
@@ -1728,14 +1680,6 @@ function initGrid() {
  const primaryActions = document.createElement('div');
  primaryActions.className = 'grid-primary-buttons';
 
- const printButton = document.createElement('button');
- printButton.type = 'button';
- printButton.className = 'btn btn-secondary';
- printButton.textContent = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild';
- printButton.title = 'Zeigt den Sitzplan im Vollbild. Mit Escape beenden.';
- printButton.onclick = async () => { try { if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.grid-container').requestFullscreen(); } catch(error) { alert('Vollbild ist in diesem Browser nicht verfügbar.'); } };
- document.addEventListener('fullscreenchange',()=>{printButton.textContent=document.fullscreenElement?'Vollbild beenden':'Vollbild'},{signal:classroomFullscreenSignal()});
- primaryActions.appendChild(printButton);
  const pagePrintButton=document.createElement('button');pagePrintButton.type='button';pagePrintButton.className='btn btn-secondary';pagePrintButton.textContent='Drucken';pagePrintButton.onclick=()=>{window.focus();window.print()};primaryActions.appendChild(pagePrintButton);
 
  const startButton = document.createElement('button');
@@ -2357,9 +2301,6 @@ let classroomLastSource=null;
 // Sitzplatz-Klicks und Ziehen werden in seat-drag.js gemeinsam behandelt.
 document.addEventListener('keydown',event=>{const cell=event.target.closest('.room-grid .cell');if(cell&&['Enter',' '].includes(event.key)&&!document.getElementById('classroomEditRoom').checked){event.preventDefault();classroomOpenStudent(gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)])}});
 window.addEventListener('load',()=>{parent.postMessage({type:'classroom:seat-ready'},'*')});
-// Explain the two modes where the room is shown.
-const classroomRoomHelp=document.querySelector('.room-header')?.nextElementSibling;
-if(classroomRoomHelp?.classList.contains('info-text'))classroomRoomHelp.textContent='Bewertungsmodus: Namen zum Verschieben oder Tauschen ziehen; kurzer Klick öffnet die Bewertung. Sitzplanmodus: Tische setzen oder entfernen; Rechtsklick für das Pult.';
 document.addEventListener('contextmenu',event=>{const cell=event.target.closest('.room-grid .cell');if(cell&&classroomCurrentGroup()&&!document.getElementById('classroomEditRoom').checked){event.preventDefault();event.stopImmediatePropagation();/* 15.49: Schüler-Menü (Brille, fester Platz, Profil) */window.classroomSeatMenu?.(cell,event.clientX,event.clientY)}},true);
 
 function classroomMigrateSeatNames(model){
@@ -2459,7 +2400,7 @@ generiereSitzplan=function(){
   result=ClassroomCore.solveSeating({seats,students:[...people.values()],tabuPairs:tabuPaare,fixedPairs:pairs,alternate,alternatePairs:sameGender,pairSlots:sameGender,relaxGender:true,maxNodes:randomPairs?8000:70000,maxMillis:randomPairs?120:1500});if(result.ok)break;
  }
  if(!result?.ok){setzeBelegungsstatus(result?.message||'Es wurde kein passender Plan gefunden.',false);return}
- merkeSitzplanFuerUndo();for(const seat of seats)gridData[seat.r][seat.c]='X';for(const p of result.placements)gridData[p.r][p.c]=p.name;zufallsAuswahl=null;initGrid();datenSpeichern();
+ for(const seat of seats)gridData[seat.r][seat.c]='X';for(const p of result.placements)gridData[p.r][p.c]=p.name;zufallsAuswahl=null;initGrid();datenSpeichern();
  const ruleExceptions=sameGender&&result.exceptionNames?.length?' Die Paarregel konnte bei '+result.exceptionNames.map(name=>String(name).includes(',')?String(name).split(',').slice(1).join(',').trim():String(name).trim()).join(' und ')+' nicht angewendet werden.':'';
  setzeBelegungsstatus(`${result.placements.length} Personen platziert${sameGender?' · gleichgeschlechtliche Zufallspaare':''} · Tabu-Paare berücksichtigt${alternate?(result.genderConflicts?(sameGender?' · Paarwechsel mit ':' · Geschlechterwechsel mit ')+result.genderConflicts+(result.genderConflicts===1?' Ausnahme':' Ausnahmen'):(sameGender?' · Paare im Geschlechterwechsel':' · Geschlechterwechsel aktiv (bekannte m/w-Angaben)')):''}.${ruleExceptions}`,true);
 };
@@ -2682,24 +2623,20 @@ classroomDate.addEventListener('change',classroomPaintAssessments);
 /* ==== sitzplan/bewertung-ablauf.js ==== */
 /* Bewertungsfenster 3/3 – Rückgängig, Halbjahr und Quartal nach Datum, Wischen, ✕, nächster Schüler, Schülerübersicht */
 // In lesson mode these controls operate on records, in room mode on the layout.
-const classroomLessonUndoState=new Map();
-function classroomLessonHistoryKey(){return JSON.stringify([lessonSubject.value,classroomDate.value,lessonGrade.value,lessonHomework.value])}
 function classroomUpdateRecordButtons(){
  const start=document.getElementById('classroomStartButton');if(start){start.disabled=false;start.title='Verteilt die Schüler auf die gesetzten Tische – auch im Bewertungsmodus.'}
- const editing=document.getElementById('classroomEditRoom')?.checked,undo=document.getElementById('undoGridButton'),reset=document.getElementById('classroomResetButton');
- if(undo){undo.disabled=editing?undoGridHistory.length===0:!!quickPending||!classroomLessonUndoState.get(classroomLessonHistoryKey());undo.title=editing?'Letzte Sitzplanänderung rückgängig machen':'Letzten Bewertungs- oder Hausaufgabeneintrag dieser Unterrichtsstunde rückgängig machen'}
+ const editing=document.getElementById('classroomEditRoom')?.checked,reset=document.getElementById('classroomResetButton');
  if(reset){reset.disabled=!editing&&(!!quickPending||!lessonSubject.value);reset.title=editing?'Raum zurücksetzen':'Bewertungen und Hausaufgabeneinträge für das ausgewählte Datum zurücksetzen';/* 11.96: Name sagt, was gelöscht wird */const nm=editing?'Raum zurücksetzen …':'Einträge des Tages löschen …';if(reset.getAttribute('aria-label')!==nm)reset.setAttribute('aria-label',nm);for(const n of reset.childNodes)if(n.nodeType===3&&n.textContent.trim()&&n.textContent!==nm)n.textContent=nm}
 }
-const classroomRecordUndoUpdate=aktualisiereUndoButton;aktualisiereUndoButton=function(){classroomRecordUndoUpdate();classroomUpdateRecordButtons()};
-async function classroomLessonHistoryAction(action){
+async function classroomResetLesson(){
  if(quickPending)return;
- if(action==='reset'&&!await classroomConfirm('Alle mündlichen Bewertungen und Hausaufgabeneinträge für '+classroomDate.value.split('-').reverse().join('.')+' im ausgewählten Fach und den ausgewählten Bewertungsseiten zurücksetzen? Namen und Sitzplan bleiben erhalten.'))return;
+ if(!await classroomConfirm('Alle mündlichen Bewertungen und Hausaufgabeneinträge für '+classroomDate.value.split('-').reverse().join('.')+' im ausgewählten Fach und den ausgewählten Bewertungsseiten zurücksetzen? Namen und Sitzplan bleiben erhalten.'))return;
  const group=classroomCurrentGroup(),person=group?.students.find(s=>!s.deleted);if(!person)return;
  quickClose();quickPending=crypto.randomUUID();window.__qT0=performance.now();quickCloseAfterSave=false;
- parent.postMessage({type:'classroom:save-record',requestId:quickPending,payload:{action,classId:group.id,studentId:person.id,sourceClass:lessonSubject.value,date:classroomDate.value,gradePage:lessonGrade.value,homeworkPage:lessonHomework.value,attendanceChanged:false}},'*');classroomUpdateRecordButtons();
+ parent.postMessage({type:'classroom:save-record',requestId:quickPending,payload:{action:'reset',classId:group.id,studentId:person.id,sourceClass:lessonSubject.value,date:classroomDate.value,gradePage:lessonGrade.value,homeworkPage:lessonHomework.value,attendanceChanged:false}},'*');classroomUpdateRecordButtons();
 }
-document.addEventListener('click',event=>{const button=event.target.closest('#undoGridButton,#classroomResetButton');if(!button||document.getElementById('classroomEditRoom')?.checked)return;event.preventDefault();event.stopImmediatePropagation();classroomLessonHistoryAction(button.id==='undoGridButton'?'undo':'reset')},true);
-window.addEventListener('message',event=>{if(event.source!==parent||event.data?.type!=='classroom:save-result')return;if(event.data.ok){classroomLessonUndoState.set(event.data.historyContext?JSON.stringify([event.data.historyContext.sourceClass,event.data.historyContext.date,event.data.historyContext.gradePage||'',event.data.historyContext.homeworkPage||'']):classroomLessonHistoryKey(),!!event.data.canUndo);document.getElementById('classroomSyncStatus').textContent='Unterrichtseinträge gespeichert.'}else document.getElementById('classroomSyncStatus').textContent=event.data.message||'Eintrag konnte nicht geändert werden.';classroomUpdateRecordButtons()});
+document.addEventListener('click',event=>{const button=event.target.closest('#classroomResetButton');if(!button||document.getElementById('classroomEditRoom')?.checked)return;event.preventDefault();event.stopImmediatePropagation();classroomResetLesson()},true);
+window.addEventListener('message',event=>{if(event.source!==parent||event.data?.type!=='classroom:save-result')return;document.getElementById('classroomSyncStatus').textContent=event.data.ok?'Unterrichtseinträge gespeichert.':event.data.message||'Eintrag konnte nicht geändert werden.';classroomUpdateRecordButtons()});
 classroomHooks.add('initGrid','bewertung-ablauf: Erfassungsknöpfe',{after(){classroomUpdateRecordButtons()}});
 classroomHooks.add('classroomRefreshLesson','bewertung-ablauf: Erfassungsknöpfe',{after(){classroomUpdateRecordButtons()}});
 document.getElementById('classroomEditRoom')?.addEventListener('change',classroomUpdateRecordButtons);classroomDate.addEventListener('change',classroomUpdateRecordButtons);lessonHomework.addEventListener('change',classroomUpdateRecordButtons);
@@ -2833,7 +2770,7 @@ function classroomAssignEmptySeat(r,c){
  const dialog=document.createElement('dialog');dialog.id='assignSeatDialog';dialog.style.cssText='width:min(440px,90vw);max-height:80vh;overflow:auto;padding:24px;border:1px solid #d6dfed;border-radius:20px;color:#24334b;background:white;box-sizing:border-box';
  const title=document.createElement('h2');title.textContent='Tisch zuweisen';title.style.margin='0 0 16px';dialog.append(title);
  const description=document.createElement('p');description.textContent=names.length?'Schüler:in ohne Platz im aktuellen Raum auswählen:':'Alle Schüler:innen der Klasse haben bereits einen Platz.';dialog.append(description);
- const context=aktuelleKlasse;for(const name of names){const button=document.createElement('button');button.type='button';button.className='btn btn-secondary';button.textContent=sitzplatzKurzname(name);button.title=name;button.dataset.asdN='';button.style.cssText='display:block;width:100%;margin:8px 0';button.onclick=()=>{if(context!==aktuelleKlasse||gridData[r]?.[c]!=='X'||gridData.flat().includes(name)){dialog.close();return}merkeSitzplanFuerUndo();gridData[r][c]=name;dialog.close();initGrid();datenSpeichern();setzeBelegungsstatus(sitzplatzKurzname(name)+' wurde dem Tisch zugewiesen.',true)};dialog.append(button)}
+ const context=aktuelleKlasse;for(const name of names){const button=document.createElement('button');button.type='button';button.className='btn btn-secondary';button.textContent=sitzplatzKurzname(name);button.title=name;button.dataset.asdN='';button.style.cssText='display:block;width:100%;margin:8px 0';button.onclick=()=>{if(context!==aktuelleKlasse||gridData[r]?.[c]!=='X'||gridData.flat().includes(name)){dialog.close();return}gridData[r][c]=name;dialog.close();initGrid();datenSpeichern();setzeBelegungsstatus(sitzplatzKurzname(name)+' wurde dem Tisch zugewiesen.',true)};dialog.append(button)}
  const cancel=document.createElement('button');cancel.type='button';cancel.className='btn btn-secondary';cancel.textContent='Abbrechen';cancel.style.marginTop='16px';cancel.onclick=()=>dialog.close();dialog.append(cancel);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
  /* 16.02: Anfangsbuchstaben tippen („ma“) markiert sofort den passenden Namen (z. B. Mats) – Eingabetaste weist zu */
  if(names.length>1){const hint=document.createElement('p');hint.className='asd-hint';hint.textContent='Tipp: Anfangsbuchstaben tippen – Eingabetaste weist zu.';description.after(hint);
@@ -2880,7 +2817,7 @@ document.addEventListener('pointerup',event=>{
  if(!state.moved){if(target===state.source){if(zufallsAuswahl?.r===state.r&&zufallsAuswahl?.c===state.c){zufallsAuswahl=null;const status=document.getElementById('randomStudentStatus');if(status)status.textContent='';if(typeof quickClose==='function')quickClose();initGrid()}else classroomOpenStudent(state.name,{x:event.clientX,y:event.clientY})}return}
  if(!valid){if(target&&target!==state.source)setzeBelegungsstatus('Bitte einen vorhandenen Sitzplatz als Ziel wählen. Freie Plätze kannst du unter „Sitzplanmodus“ ergänzen.',false);return}
  const r=Number(target.dataset.row),c=Number(target.dataset.col),other=gridData[r][c];
- merkeSitzplanFuerUndo();gridData[r][c]=state.name;gridData[state.r][state.c]=other;
+ gridData[r][c]=state.name;gridData[state.r][state.c]=other;
  zufallsAuswahl=null;const randomStatus=document.getElementById('randomStudentStatus');if(randomStatus)randomStatus.textContent='';
  initGrid();datenSpeichern();
  setzeBelegungsstatus(other==='X'?`${sitzplatzKurzname(state.name)} wurde verschoben.`:`${sitzplatzKurzname(state.name)} und ${sitzplatzKurzname(other)} haben die Plätze getauscht.`,true);
@@ -3041,11 +2978,13 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  const PZL=20,PZR=20;
  let scale=1,fit=false,auto=true,rotated=false,fullBarW=0;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');// auto: Desktop und iPad quer 100 %, iPad/iPhone hochkant einpassen, falls 100 % zu groß
  const min=.1,max=1.5;
- const controls=document.createElement('div');controls.className='classroom-plan-zoom';controls.setAttribute('role','group');controls.setAttribute('aria-label','Sitzplan vergrößern oder verkleinern');
- controls.innerHTML='<button type="button" data-zoom-minus aria-label="Sitzplan verkleinern">−</button><input type="range" min="10" max="150" step="5" value="100" aria-label="Zoom des Sitzplans"><output aria-live="polite">100 %</output><button type="button" data-zoom-plus aria-label="Sitzplan vergrößern">+</button><button type="button" data-zoom-fit>Einpassen</button><button type="button" data-zoom-reset>100 %</button>';
+ /* Leiste über dem Plan: links die Ansicht (runde Knöpfe und Umschalter), rechts Spalte, Bearbeiten und Legende (Aufteilung: stil/sitzplan.css) */
+ const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+ const controls=document.createElement('div');controls.className='sp-leiste';controls.setAttribute('role','group');controls.setAttribute('aria-label','Ansicht des Sitzplans');
+ controls.innerHTML='<span class="sp-seg sp-zoom" role="group" aria-label="Größe des Sitzplans"><input type="range" min="10" max="150" step="5" value="100" aria-label="Zoom des Sitzplans"><output aria-live="polite">100 %</output><button type="button" data-zoom-fit aria-label="Einpassen" title="Einpassen">'+S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8" y="8" width="8" height="8" rx="1.5"/>')+'</button><button type="button" data-zoom-reset aria-label="Originalgröße 100 %" title="Originalgröße 100 %">'+S('<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.2 10.2l1.6-1.2v6.2M15.2 10.2l1.6-1.2v6.2"/><circle cx="12" cy="10.6" r=".75" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r=".75" fill="currentColor" stroke="none"/>')+'</button></span><button type="button" id="classroomRotateButton" class="sp-rund" aria-label="Lehrer-/Schülersicht">'+S('<path d="M8 4v16M5 7l3-3 3 3M16 20V4M13 17l3 3 3-3"/>')+'</button>';
  // Bewertungen (im Sitzplan): Schalter (an = Noten und Hausaufgaben-Status an den Plätzen sichtbar).
- const assessmentSwitch=document.createElement('label');assessmentSwitch.className='plan-assess-switch';
- assessmentSwitch.innerHTML='<input type="checkbox" role="switch" aria-label="Bewertungen im Sitzplan"><span>Bewertungen</span>';
+ const assessmentSwitch=document.createElement('label');assessmentSwitch.className='sp-rund plan-assess-switch';
+ assessmentSwitch.innerHTML='<input type="checkbox" role="switch" aria-label="Bewertungen am Platz">';
  assessmentSwitch.title='Noten und Hausaufgaben-Status an den Plätzen ein- oder ausblenden. Gespeicherte Einträge bleiben erhalten.';
  const assessmentInput=assessmentSwitch.querySelector('input');
  let assessmentsVisible=localStorage.getItem('classroom-seat-assessments-visible')!=='false';
@@ -3058,11 +2997,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  }
  assessmentInput.onchange=()=>{assessmentsVisible=assessmentInput.checked;localStorage.setItem('classroom-seat-assessments-visible',String(assessmentsVisible));updateAssessmentVisibility()};
  controls.append(assessmentSwitch);updateAssessmentVisibility();
- /* 8.81: Noten-Schnellansicht (Mac/iPad) – Notenkarten der Klasse in der linken Spalte */
- {const qv=document.createElement('button');qv.type='button';qv.dataset.quickview='';qv.className='plan-quick-notes';qv.setAttribute('aria-pressed','false');qv.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><span>Noten</span>';qv.title='Noten der Klasse neben dem Sitzplan zeigen';qv.onclick=()=>{try{parent.classroomQuickToggle?.()}catch{}};controls.append(qv);
-  }
  /* 11.00: Farbfeld-Knopf wie das linke Feld des Vierfach-Schalters – grün mit rotem Rahmen = Farben sichtbar, weiß mit orangem Rand = ausgeblendet */
- grid.before(controls);const slider=controls.querySelector('input'),output=controls.querySelector('output');
+ grid.before(controls);const slider=controls.querySelector('input'),output=controls.querySelector('output'),fitButton=controls.querySelector('[data-zoom-fit]'),resetButton=controls.querySelector('[data-zoom-reset]'),rotate=controls.querySelector('#classroomRotateButton');
 
  function dimensions(){return {width:35+COLS*75+COLS*5,height:(ROWS+1)*45+ROWS*5}}
  function update(){
@@ -3073,7 +3009,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   for(const cell of cells){const row=Number(cell.dataset.row),col=Number(cell.dataset.col);cell.style.display=row<minRow||row>maxRow||col<minCol||col>maxCol?'none':'';cell.style.gridRow=String((rotated?maxRow-row:row-minRow)+2);cell.style.gridColumn=String((rotated?maxCol-col:col-minCol)+2)}
   const headers=[...board.querySelectorAll('.grid-header')];headers.forEach((header,index)=>{if(index<COLS){header.style.display=index<minCol||index>maxCol?'none':'';header.style.gridRow='1';header.style.gridColumn=String((rotated?maxCol-index:index-minCol)+2)}else{const row=index-COLS;header.style.display=row<minRow||row>maxRow?'none':'';header.style.gridColumn='1';header.style.gridRow=String((rotated?maxRow-row:row-minRow)+2)}if(PH.matches)header.style.display='none'});
   const corner=board.querySelector('.grid-corner');if(corner){corner.style.gridRow='1';corner.style.gridColumn='1';corner.style.display=PH.matches?'none':''}
-  const rotate=grid.querySelector('#classroomRotateButton');if(rotate){rotate.setAttribute('aria-pressed',String(rotated));rotate.title=rotated?'Schülerperspektive aktiv – zur Lehrerperspektive wechseln':'Lehrerperspektive aktiv – zur Schülerperspektive wechseln'}
+  rotate.setAttribute('aria-pressed',String(rotated));rotate.title=rotated?'Schülerperspektive aktiv – zur Lehrerperspektive wechseln':'Lehrerperspektive aktiv – zur Schülerperspektive wechseln';
   const occupied=[...board.querySelectorAll('.cell')].filter(cell=>!!gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)]);
   if(occupied.length){
    /* 9 px Rand für Nummern und Rahmen */const cols=occupied.map(cell=>parseInt(cell.style.gridColumn,10)),rows=occupied.map(cell=>parseInt(cell.style.gridRow,10)),left=Math.min(...cols),top=Math.min(...rows),width=(Math.max(...cols)-left)*80+75+18,height=(Math.max(...rows)-top)*50+45+18,printScale=Math.min((178*96/25.4)/width,(215*96/25.4)/height);
@@ -3120,7 +3056,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   /* 9.89: Plan waagerecht mittig (nicht in der schlanken iPhone-Ansicht); ist er breiter als die Fläche, beginnt er links und scrollt */const centered=liteScale===null;viewport.style.marginLeft=centered?'auto':'';viewport.style.marginRight=centered?'auto':'';scroll.style.paddingLeft=centered&&scroll.classList.contains('pz-wide')&&d.width*scale<=scroll.clientWidth-PZL-PZR?PZL+'px':'';
   // Gruppenlegende endet bündig mit dem rechten Rand des Sitzplans.
   const legend=grid.querySelector(':scope > .main-group-legend');if(legend){const w=Math.round(d.width*scale);for(const [k,v] of [['width',w+'px'],['max-width','100%'],['justify-self','start'],['align-self',liteScale===null?'center':'flex-start'],['justify-content','flex-end'],['box-sizing','border-box'],['margin-left',liteScale===null?'auto':'0'],['margin-right',liteScale===null?'auto':'0'],['padding-right','0']])legend.style.setProperty(k,v,'important')}
-  slider.value=String(Math.round(scale*100));output.textContent=Math.round(scale*100)+' %';controls.querySelector('[data-zoom-minus]').disabled=scale<=min;controls.querySelector('[data-zoom-plus]').disabled=scale>=max;controls.querySelector('[data-zoom-fit]').setAttribute('aria-pressed',String(fit));window.classroomGruppenZeigen?.(true);
+  slider.value=String(Math.round(scale*100));output.textContent=Math.round(scale*100)+' %';fitButton.setAttribute('aria-pressed',String(fit));resetButton.setAttribute('aria-pressed',String(!fit&&Math.round(scale*100)===100));window.classroomGruppenZeigen?.(true);
  }
  const randomChoice=document.getElementById('randomStudentButton');
  function build(){
@@ -3129,11 +3065,11 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   const d=dimensions();board.style.width=d.width+'px';board.style.height=d.height+'px';board.style.gridTemplateColumns=`35px repeat(${COLS},75px)`;board.style.gridTemplateRows=`repeat(${ROWS+1},45px)`;board.append(...items);viewport.append(board);scroll.append(viewport);grid.prepend(scroll);
   const actions=grid.querySelector(':scope > .grid-action-buttons'),save=grid.querySelector(':scope > .grid-save-button'),primary=grid.querySelector(':scope > .grid-primary-buttons');
   const toolbar=document.createElement('div');toolbar.className='classroom-plan-actions';toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label','Sitzplanaktionen');
-  const rotate=grid.querySelector('#undoGridButton');if(rotate){rotate.id='classroomRotateButton';rotate.className='btn btn-secondary';rotate.textContent='Lehrer-/Schülersicht';rotate.title='Lehrerperspektive aktiv – zur Schülerperspektive wechseln';rotate.disabled=false;rotate.onclick=()=>{rotated=!rotated;if(typeof quickClose==='function')quickClose();update()};}
-  if(actions)toolbar.append(...actions.children);if(save)toolbar.append(save);if(primary)toolbar.append(...primary.children);actions?.remove();primary?.remove();const reset=toolbar.querySelector('.btn-grid-reset'),start=toolbar.querySelector('#classroomStartButton'),fullscreen=[...toolbar.children].find(button=>button.textContent.includes('Vollbild')),print=[...toolbar.children].find(button=>button.textContent.trim()==='Drucken');if(save)save.classList.add('btn-secondary');if(fullscreen){controls.querySelector('[data-top-fullscreen]')?.remove();fullscreen.dataset.topFullscreen='';controls.insertBefore(fullscreen,assessmentSwitch)}for(const button of [randomChoice,rotate,save,print,start,reset])if(button)toolbar.append(button);grid.append(toolbar);aktualisiereZufallButton();update();
+  if(actions)toolbar.append(...actions.children);if(save)toolbar.append(save);if(primary)toolbar.append(...primary.children);actions?.remove();primary?.remove();const reset=toolbar.querySelector('.btn-grid-reset'),start=toolbar.querySelector('#classroomStartButton'),print=[...toolbar.children].find(button=>button.textContent.trim()==='Drucken');if(save)save.classList.add('btn-secondary');for(const button of [randomChoice,save,print,start,reset])if(button)toolbar.append(button);grid.append(toolbar);aktualisiereZufallButton();update();
  }
  function set(value){fit=false;auto=false;scale=Math.max(min,Math.min(max,value));if(typeof quickClose==='function')quickClose();update()}
- controls.querySelector('[data-zoom-minus]').onclick=()=>set(scale-.1);controls.querySelector('[data-zoom-plus]').onclick=()=>set(scale+.1);slider.oninput=()=>set(Number(slider.value)/100);controls.querySelector('[data-zoom-reset]').onclick=()=>set(1);controls.querySelector('[data-zoom-fit]').onclick=()=>{fit=true;auto=false;if(typeof quickClose==='function')quickClose();update()};
+ slider.oninput=()=>set(Number(slider.value)/100);resetButton.onclick=()=>set(1);fitButton.onclick=()=>{fit=true;auto=false;if(typeof quickClose==='function')quickClose();update()};
+ rotate.onclick=()=>{rotated=!rotated;if(typeof quickClose==='function')quickClose();update()};
  classroomHooks.add('initGrid','plan-zoom: Zoom aufbauen',{after(){build()}});build();
  new MutationObserver(()=>update()).observe(grid,{attributes:true,attributeFilter:['hidden']});
  document.getElementById('classroomEditRoom')?.addEventListener('change',update);
@@ -3141,7 +3077,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  // Beim Drehen des iPads wieder automatisch (quer 100 %, hochkant ggf. eingepasst).
  matchMedia('(orientation: portrait)').addEventListener('change',()=>{auto=true;fit=false;update()});PH.addEventListener?.('change',()=>update());{let was=null;new MutationObserver(()=>{const c=document.documentElement.classList,now=c.contains('ph-lite')+'|'+c.contains('classroom-beamer');if(now!==was){was=now;update()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
 })();
-/* 13.10: Vollbild-Knopf auch im Sitzplan – rechts neben „1:1“, wie im Noten-Manager.
+/* 13.10: Vollbild-Knopf auch im Sitzplan – rechts neben der Perspektive, wie im Noten-Manager.
    Echtes Vollbild für den Sitzplan-Bereich; wo der Browser das nicht erlaubt (iPad-App), legt sich der Bereich über die ganze App. */
 (()=>{
  const root=document.documentElement;
@@ -3164,11 +3100,11 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  function paint(b){const on=isOn(),k=on?'on':'off';if(b.dataset.fs===k)return;b.dataset.fs=k;
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(on?OUT:IN)+'</svg>';
   b.title=on?'Vollbild beenden (Esc)':'Vollbild: Sitzplan über den ganzen Bildschirm';b.setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');b.setAttribute('aria-pressed',on?'true':'false')}
- function place(){const bar=document.querySelector('.classroom-plan-zoom');if(!bar)return;
-  const show=(canReal()||!!pdoc())&&!root.classList.contains('ph-lite');let b=bar.querySelector(':scope>.sp-fs-btn');
+ function place(){const bar=document.querySelector('.sp-leiste');if(!bar)return;
+  const show=(canReal()||!!pdoc())&&!root.classList.contains('ph-lite');let b=bar.querySelector('.sp-fs-btn');
   if(!show){b?.remove();return}
-  if(!b){b=document.createElement('button');b.type='button';b.className='sp-fs-btn';b.addEventListener('click',e=>{e.stopPropagation();toggle()})}
-  const ref=bar.querySelector(':scope>[data-zoom-reset]');if(ref&&b.previousElementSibling!==ref)ref.after(b);else if(!ref&&!b.parentElement)bar.append(b);
+  if(!b){b=document.createElement('button');b.type='button';b.className='sp-rund sp-fs-btn';b.addEventListener('click',e=>{e.stopPropagation();toggle()})}
+  if(!b.parentElement)document.getElementById('classroomRotateButton').after(b);
   paint(b)}
  /* 13.11: im Vollbild die Seitenleiste (Einstellungen) einklappen und danach den vorigen Zustand wiederherstellen */
  let sideWas=null;
@@ -3213,8 +3149,6 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  const add=document.createElement('button');add.type='button';add.className='btn btn-secondary';add.textContent='+ Raum';add.title='Einen weiteren Raum mit eigenem Sitzplan für diese Klasse anlegen';
  const rename=document.createElement('button');rename.type='button';rename.className='btn btn-secondary';rename.classList.add('room-rename-button');rename.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';rename.title='Ausgewählten Raum umbenennen';rename.setAttribute('aria-label',rename.title);
  box.append(label,add,rename);classroomDateLabel.after(box);/* 9.12: erst Datum, dann Raum */
- // „Tischanordnung …“ gehört zum Raum: volle Breite unter Raum, „+ Raum“ und Stift. Der frühere Halter in der Seitenleiste entfällt.
- {const layoutButton=document.getElementById('layoutToggleButton');if(layoutButton){layoutButton.classList.add('room-layout-button');box.append(layoutButton);document.querySelector('.layout-category-actions')?.remove()}}
  function refresh(){select.replaceChildren();for(const r of entry().rooms){const o=document.createElement('option');o.value=r.id;o.textContent=r.name;select.append(o)}select.value=room().id}
  function load(){const r=room(),people=new Map(schuelerEinzel.map(s=>[s.classroomId||s.name,s.name])),old=new Map((r.people||[]).map(s=>[s.name,s.id]));gridData=normalisiereSitzRaster(valid(r.grid)?r.grid:blank()).map(row=>row.map(value=>old.has(value)?people.get(old.get(value))||'X':value));gridGroupData=normalisiereGruppenRaster(r.groups);for(const s of schuelerEinzel)s.anker=r.anchors?.[s.classroomId||s.name]||'';
   // Legacy storage is the active-room mirror used by the existing history/print code.
@@ -3222,30 +3156,22 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  }
  classroomHooks.add('datenSpeichern','rooms: Raum mitspeichern',{after(){const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);if(classroomDate.value>=today){const r=room();r.grid=structuredClone(gridData);r.groups=structuredClone(gridGroupData);r.anchors=Object.fromEntries(schuelerEinzel.map(s=>[s.classroomId||s.name,s.anker||'']));r.people=schuelerEinzel.map(s=>({id:s.classroomId||s.name,name:s.name}));persist()}}});
  const originalLoad=ladeDaten;ladeDaten=function(...args){const result=originalLoad(...args);selectForDate();load();return result};
- function change(id){if(id===room().id)return;datenSpeichern();entry().active=id;entry().usedByDate??={};entry().usedByDate[classroomDate.value]=id;persist();load();undoGridHistory=[];undoGroupHistory=[];initGrid();renderTables();aktualisiereUndoButton();window.dispatchEvent(new Event('classroom:room-change'))}
+ function change(id){if(id===room().id)return;datenSpeichern();entry().active=id;entry().usedByDate??={};entry().usedByDate[classroomDate.value]=id;persist();load();initGrid();renderTables();window.dispatchEvent(new Event('classroom:room-change'))}
  select.onchange=()=>{change(select.value);/* 1.702: Raumwechsel an den Stundenplan melden */try{parent.classroomRoomChanged?.(classroomDate.value,room().name)}catch{}};
  /* 1.702: Räume der Klasse für den Stundenplan – mit Anzahl der Tage, an denen sie benutzt wurden; Raum umbenennen und wählen */window.classroomRoomList=()=>{const e=entry(),n={};for(const id of Object.values(e.usedByDate||{}))n[id]=(n[id]||0)+1;return e.rooms.map(r=>({id:r.id,name:r.name,uses:n[r.id]||0}))};/* 1.703: neuen Raum als Kopie des gezeigten anlegen (Tische, Gruppen, Sitzordnung) – für Räume aus dem Stundenplan */window.classroomAddRoomCopy=name=>{name=String(name||'').trim();if(!name)return null;const e=entry(),ex=e.rooms.find(r=>r.name.toLowerCase()===name.toLowerCase());if(ex){change(ex.id);return ex.id}const src=room(),id=crypto.randomUUID();e.rooms.push({id,name,grid:structuredClone(gridData),groups:structuredClone(gridGroupData),anchors:structuredClone(src.anchors||{}),people:structuredClone(src.people||[])});persist();change(id);return id};window.classroomRenameRoom=(id,name)=>{name=String(name||'').trim();const e=entry(),r=e.rooms.find(x=>x.id===id);if(!r||!name||e.rooms.some(o=>o!==r&&o.name.toLowerCase()===name.toLowerCase()))return false;r.name=name;persist();refresh();change(id);return true};
  /* 12.26: Raum ohne Rückfrage anlegen – für den Stundenplan (neuer Raum beim ersten Öffnen der Stunde) */window.classroomAddRoom=name=>{name=String(name||'').trim();if(!name)return null;const e=entry();const ex=e.rooms.find(r=>r.name.toLowerCase()===name.toLowerCase());if(ex){change(ex.id);return ex.id}const id=crypto.randomUUID();e.rooms.push({id,name,grid:blank(),groups:leeresGruppenRaster(),anchors:{},people:[]});persist();change(id);return id};
  add.onclick=async ()=>{const name=await classroomPrompt('Name des Raums (zum Beispiel Raum 102):','');if(!name?.trim())return;const e=entry();if(e.rooms.some(r=>r.name.toLowerCase()===name.trim().toLowerCase())){alert('Dieser Raum ist bereits vorhanden.');return}const id=crypto.randomUUID();e.rooms.push({id,name:name.trim(),grid:blank(),groups:leeresGruppenRaster(),anchors:{},people:[]});persist();change(id);try{parent.classroomRoomChanged?.(classroomDate.value,name.trim())}catch{}};
  rename.onclick=async ()=>{const r=room(),name=await classroomPrompt('Raum umbenennen:',r.name);if(!name?.trim())return;if(entry().rooms.some(other=>other!==r&&other.name.toLowerCase()===name.trim().toLowerCase())){alert('Dieser Raum ist bereits vorhanden.');return}r.name=name.trim();persist();refresh()};
- classroomDate.addEventListener('change',()=>{const before=room().id;selectForDate();if(room().id!==before){load();undoGridHistory=[];undoGroupHistory=[];initGrid();renderTables();aktualisiereUndoButton();window.dispatchEvent(new Event('classroom:room-change'))}},true);
- /* 1.716: Raumwechsel im Stundenplan eingetragen, während der Sitzplan offen ist – sofort übernehmen */window.classroomRoomRefresh=()=>{const before=room().id;try{const e=entry();if(e.usedByDate)delete e.usedByDate[classroomDate.value]}catch{}selectForDate();if(room().id!==before){load();undoGridHistory=[];undoGroupHistory=[];initGrid();renderTables();aktualisiereUndoButton();window.dispatchEvent(new Event('classroom:room-change'))}};
+ classroomDate.addEventListener('change',()=>{const before=room().id;selectForDate();if(room().id!==before){load();initGrid();renderTables();window.dispatchEvent(new Event('classroom:room-change'))}},true);
+ /* 1.716: Raumwechsel im Stundenplan eingetragen, während der Sitzplan offen ist – sofort übernehmen */window.classroomRoomRefresh=()=>{const before=room().id;try{const e=entry();if(e.usedByDate)delete e.usedByDate[classroomDate.value]}catch{}selectForDate();if(room().id!==before){load();initGrid();renderTables();window.dispatchEvent(new Event('classroom:room-change'))}};
  selectForDate();load();
 })();
 /* Gruppenmodus (Button „Gruppen“) entfällt: Ein noch gespeicherter Gruppen-Sitzplan wird beim Anzeigen auf den normalen
    Sitzplan zurückgestellt; Tische und Namen bleiben, nur die Gruppenzuordnung der Tische wird entfernt. */
 (()=>{const hasGroups=()=>Array.isArray(gridGroupData)&&gridGroupData.some(r=>Array.isArray(r)&&r.some(Number.isInteger));
  classroomHooks.add('initGrid','rooms: Gruppenraster zurücksetzen',{before(){if(hasGroups()){gridGroupData=leeresGruppenRaster();try{datenSpeichern()}catch{}}}});})();
-/* 9.04: „Tischanordnung …“ steht im Klassenraum neben dem Schalter und erscheint nur im Sitzplanmodus (Tische stellt man nur dort um). */
-(()=>{const edit=()=>document.getElementById('classroomEditRoom');
- function place(){const b=document.getElementById('layoutToggleButton'),head=document.querySelector('.room-header'),mode=head?.querySelector('.classroom-mode-toggle');if(!b||!head||!mode)return;
-  let box=head.querySelector('.room-head-actions');if(!box){box=document.createElement('div');box.className='room-head-actions';mode.before(box);box.append(mode)}
-  if(b.parentElement!==box){b.classList.remove('room-layout-button');b.classList.add('room-head-layout');box.prepend(b)}
-  const on=!!edit()?.checked;if(b.hidden===on)b.hidden=!on;
-  if(!on&&document.getElementById('layoutView')&&!document.getElementById('layoutView').hidden&&typeof zeigeSitzplan==='function')zeigeSitzplan()}
- document.addEventListener('change',e=>{if(e.target?.id==='classroomEditRoom')setTimeout(place,0)});
- classroomOnDomChange(place);place();setTimeout(place,500);
-})();
+/* Beim Verlassen von „Sitzplan bearbeiten“ schließt die Auswahl der Tischanordnungen (Tische stellt man nur dort um). */
+document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e.target.checked&&!document.getElementById('layoutView').hidden)zeigeSitzplan()});
 ;
 
 /* ==== sitzplan/plan-history.js ==== */
@@ -3476,7 +3402,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    // An anchored pupil keeps the seat; incoming pupils use the nearest free place in that same row.
    for(const {c,value} of waiting){const free=Array.from({length:COLS},(_,col)=>col).filter(col=>!next[targetRow][col]&&!fixed.has(coordinate(targetRow,col))).sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)||a-b)[0];if(free===undefined){setzeBelegungsstatus('Rollen ist hier nicht möglich: In Reihe '+(targetRow+1)+' fehlen wegen der festen Ankerplätze freie Plätze.',false);return}next[targetRow][free]=value}
   }
-  merkeSitzplanFuerUndo();gridData=next;if(typeof quickClose==='function')quickClose();zufallsAuswahl=null;initGrid();datenSpeichern();setzeBelegungsstatus('Alle Sitzreihen eine Reihe nach '+(forward?'vorn':'hinten')+' gerollt ('+((forward!==frontOnTopNow())?'nach unten':'nach oben')+'). Ankerplätze und Pult bleiben fest. „Rückgängig“ stellt den vorherigen Sitzplan wieder her.',true);
+  gridData=next;if(typeof quickClose==='function')quickClose();zufallsAuswahl=null;initGrid();datenSpeichern();setzeBelegungsstatus('Alle Sitzreihen eine Reihe nach '+(forward?'vorn':'hinten')+' gerollt ('+((forward!==frontOnTopNow())?'nach unten':'nach oben')+'). Ankerplätze und Pult bleiben fest. „Rückgängig“ stellt den vorherigen Sitzplan wieder her.',true);
  }
  // Geteilter Button: links nach vorn (zur Tafel/zum Pult), rechts nach hinten. Die Pfeile zeigen auf dem Bildschirm in die passende Richtung.
  const split=document.createElement('div');split.className='classroom-roll-split';split.setAttribute('role','group');split.setAttribute('aria-label','Sitzreihen rollen');
@@ -3521,8 +3447,6 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   if(button.title&&!button.dataset.buttonHelp)return button.title;
   if(button.matches('[role=tab],.subject-tab,.page-tab'))return '„'+text+'“ öffnen.';
   if(button.matches('.classroom-rating-choice')){/* 10.82: Zeichen sind Grafiken – Text aus data-rating-symbol */const sym=(button.dataset.ratingSymbol||text||'').trim();return !sym||sym==='∅'?'Die mündliche Bewertung für diese Person und dieses Datum leeren.':'Die mündliche Mitarbeit mit „'+sym+'“ bewerten.'}
-  if(button.matches('[data-zoom-minus]'))return 'Den Sitzplan verkleinern.';
-  if(button.matches('[data-zoom-plus]'))return 'Den Sitzplan vergrößern.';
   if(button.matches('[data-zoom-fit]'))return 'Den Sitzplan an die verfügbare Breite anpassen.';
   if(button.matches('[data-zoom-reset]'))return 'Den Sitzplan in Originalgröße (100 %) anzeigen.';
   const exact={
@@ -3788,24 +3712,17 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  button.onclick=()=>{open=!open;try{localStorage.setItem(storeKey(),open?'open':'closed')}catch{}apply(true)};
  // Auf- oder Zuklappen während der Nutzung: passenden Zustand übernehmen.
  addEventListener('resize',()=>{const next=currentMode();if(next===mode)return;mode=next;const want=initial();if(want!==open){open=want;apply(true)}else label()});
- function place(){
-  const bar=document.querySelector('.classroom-plan-zoom');if(!bar)return;
-  if(button.parentElement!==bar||bar.firstElementChild!==button)bar.prepend(button);
-  // Vollbild entfällt – die eingeklappte Leiste schafft den Platz.
-  for(const b of bar.querySelectorAll('button'))if(b.textContent.trim()==='Vollbild'&&!b.hidden){b.hidden=true;b.setAttribute('aria-hidden','true')}
- }
- place();apply(false);
- classroomOnDomChange(place);
+ /* Der Knopf selbst ist unsichtbar; er trägt den Zustand und wird vom Umschalter der Leiste ausgelöst */button.hidden=true;document.querySelector('.sp-leiste').prepend(button);apply(false);
 })();
 
 /* 8.89: Linke Spalte – verbundene Symbol-Knöpfe ganz links: ☰ Einstellungen | ☑ Noten | Gruppen (vier Karten).
    Ein Tipp auf den aktiven Knopf klappt die Spalte zu, ein Tipp auf einen Knopf bei zugeklappter Spalte öffnet sie mit diesem Inhalt. */
-(()=>{const zoom=document.querySelector('.classroom-plan-zoom'),tog=zoom?.querySelector('.classroom-sidebar-toggle');if(!zoom||!tog)return;
- const I={set:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-  notes:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
-  gruppen:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>'},
+(()=>{const zoom=document.querySelector('.sp-leiste'),tog=zoom?.querySelector('.classroom-sidebar-toggle');if(!zoom||!tog)return;
+ const I={set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  notes:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+  gruppen:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>'},
   T={set:['Einstellungen','Einstellungen in der Spalte zeigen'],notes:['Noten','Noten der Klasse in der Spalte zeigen'],gruppen:['Gruppenspalte','Gruppen bilden und im Plan zeigen']},GK='classroom-spalte-gruppen-v1';
- const seg=document.createElement('span');seg.className='plan-col-pair';seg.setAttribute('role','group');seg.setAttribute('aria-label','Linke Spalte');
+ const seg=document.createElement('span');seg.className='sp-seg plan-col-pair';seg.setAttribute('role','group');seg.setAttribute('aria-label','Linke Spalte');
  seg.innerHTML=Object.keys(I).map(k=>'<button type="button" data-col="'+k+'">'+I[k]+'</button>').join('');
  zoom.prepend(seg);
  const qv=()=>{try{return parent.localStorage.getItem('classroom-quickview-v1')==='1'}catch{return false}},isOpen=()=>tog.getAttribute('aria-expanded')!=='false';
@@ -3824,8 +3741,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  })();
 /* 9.04: Spalte wahlweise rechts (z. B. am iPad für Rechtshänder): drittes Feld ⇄ im Schalter ☰ ☑ ⇄. Der Schalter wandert mit nach außen.
    Die Seite gilt nur für dieses Gerät (nicht im Backup). */
-(()=>{const zoom=document.querySelector('.classroom-plan-zoom'),seg=zoom?.querySelector('.plan-col-pair');if(!zoom||!seg)return;const KEY='classroom-side-right-v1';
- const b=document.createElement('button');b.type='button';b.dataset.col='swap';b.className='plan-col-swap';b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';seg.append(b);
+(()=>{const zoom=document.querySelector('.sp-leiste'),seg=zoom?.querySelector('.plan-col-pair');if(!zoom||!seg)return;const KEY='classroom-side-right-v1';
+ const b=document.createElement('button');b.type='button';b.dataset.col='swap';b.className='plan-col-swap';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';seg.append(b);
  const right=()=>{try{return localStorage.getItem(KEY)!=='0'}catch{return true}};/* 1.815: Standard rechts */
  function apply(){const r=right();document.documentElement.classList.toggle('cm-side-right',r);/* 9.06: Position nur per CSS (order) – kein Umhängen im DOM, sonst Endlosschleife mit „Mehr“ (Klicks gingen am Mac verloren) */
   seg.setAttribute('aria-label',r?'Rechte Spalte':'Linke Spalte');const t=r?'Spalte auf die linke Seite':'Spalte auf die rechte Seite';b.title=t;b.setAttribute('aria-label',t)}
@@ -4123,8 +4040,8 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
 
 /* ==== sitzplan/plan-actions.js ==== */
 /* Buttonreihe unter dem Sitzplan geordnet, immer in einer Zeile:
-   [Schüler zuweisen] │ [Perspektive] [Schüler finden] [Zufallsauswahl] │ [Rollen] │ [Drucken] [Mehr ▾] [Verteilen]
-   Reicht der Platz nicht, wandern Drucken, Rollen, Zufallsauswahl und Perspektive ins Menü „Mehr“.
+   [Schüler zuweisen] │ [Schüler finden] [Zufallsauswahl] │ [Rollen] │ [Drucken] [Mehr ▾] [Verteilen]
+   Reicht der Platz nicht, wandern Drucken, Rollen und Zufallsauswahl ins Menü „Mehr“.
    „Start“ heißt „Verteilen“ und steht als Hauptaktion direkt rechts neben „Mehr“ (8.99). „Vorlage speichern“ und „Zurücksetzen“ liegen im Menü „Mehr“.
    Der Unterrichts-Manager baut die Reihe bei jedem Neuzeichnen neu auf – danach wird sie wieder geordnet. */
 (()=>{
@@ -4141,12 +4058,12 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   const items=[...bar.querySelectorAll('button')];
   const byText=t=>items.find(el=>el.matches?.('button')&&label(el)===t);
   const assign=bar.querySelector('[data-assign-student]')||byText('Schüler zuweisen'),random=(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),finder=bar.querySelector('.student-finder'),
-   roll=bar.querySelector('.classroom-roll-split'),persp=document.getElementById('classroomRotateButton'),print=byText('Drucken'),
+   roll=bar.querySelector('.classroom-roll-split'),print=byText('Drucken'),
    save=bar.querySelector('.grid-save-button'),reset=document.getElementById('classroomResetButton'),start=document.getElementById('classroomStartButton'),legacy=document.getElementById('studentSearchInput');
   if(!start)return;
   /* 11.01: Vorlage speichern, Zurücksetzen, Alle Namen vom Plan nehmen stehen als Symbolknöpfe in der Zeile; nur bei Platzmangel wandern sie (zuerst) ins Menü „Mehr“ */
   const clr=clearButton();
-  /* 11.03: ohne Trennstriche; Drucken rechts neben „Vorlage speichern“ */const expected=[/* 1.947: Übersicht, Zuweisen, Suche, Perspektive */window.classroomSoButton||null,assign,finder,persp,random,window.classroomHomeworkButton||null,roll,save,print,reset,clr,'more','right',document.getElementById('spLegendActions')].filter(Boolean);
+  /* 11.03: ohne Trennstriche; Drucken direkt vor der Legende */const expected=[window.classroomSoButton||null,assign,finder,random,window.classroomHomeworkButton||null,roll,save,reset,clr,'more','right',print,document.getElementById('spLegendActions')].filter(Boolean);
   const right0=bar.querySelector(':scope > .plan-actions-right'),more0=bar.querySelector(':scope > .plan-actions-more'),current=[...bar.children].filter(c=>c!==legacy&&!c.matches('.plan-actions-sep'));
   const want=expected.map(x=>x==='more'?more0:x==='right'?right0:x).filter(x=>x!=='sep');
   if(right0&&more0&&right0.lastElementChild===start&&start.textContent==='Platzieren'&&current.length===want.length&&current.every((c,i)=>c===want[i]))return;
@@ -4176,7 +4093,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  // Reihenfolge beim Einklappen: zuletzt „Schüler finden“ (nicht während der Suche) und „Schüler zuweisen“ (nicht während des Zuweisens).
  let forceFinder=false;
  function collapsibles(bar){const finder=bar.querySelector(':scope > .student-finder'),assign=bar.querySelector(':scope > [data-assign-student]');
-  return [document.getElementById('classroomClearNamesButton'),document.getElementById('classroomResetButton'),[...bar.querySelectorAll(':scope > .btn')].find(b=>label(b)==='Drucken'),bar.querySelector(':scope > .grid-save-button'),bar.querySelector(':scope > .classroom-roll-split'),window.classroomHomeworkButton,(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),document.getElementById('classroomRotateButton'),window.classroomSoButton||null,
+  return [document.getElementById('classroomClearNamesButton'),document.getElementById('classroomResetButton'),[...bar.querySelectorAll(':scope > .btn')].find(b=>label(b)==='Drucken'),bar.querySelector(':scope > .grid-save-button'),bar.querySelector(':scope > .classroom-roll-split'),window.classroomHomeworkButton,(()=>{const r=document.getElementById('randomStudentButton');return r?.parentElement?.matches('.si-rsplit')?r.parentElement:r})(),window.classroomSoButton||null,
    finder&&finder.dataset.open!=='true'&&!forceFinder?finder:null,assign&&assign.getAttribute('aria-pressed')!=='true'?assign:null].filter(el=>el&&el.parentElement===bar)}
  function proxy(text,target){const b=document.createElement('button');b.type='button';b.className='plan-actions-proxy'+(/^(classroomResetButton|classroomClearNamesButton)$/.test(target.id)?' pa-danger':'');b.setAttribute('role','menuitem');/* 12.07: nur Symbole – der Name steht als Infotext (Finger halten oder „i“) */const t=String(text).replace(/\s*…$/,'');b.setAttribute('aria-label',t);b.title=t;const ic=target.querySelector?.(':scope>.pa-mi-ic')||target.querySelector?.('svg');if(ic){const c=ic.cloneNode(true);c.removeAttribute('style');c.setAttribute('class','pa-mi-ic');b.append(c)}else if(/^Drucken/.test(t))b.innerHTML='<svg class="pa-mi-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><path d="M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></svg>';else b.innerHTML='<span class="pa-ictxt">'+(/↓/.test(t)?'↓':/↑/.test(t)?'↑':t.slice(0,2))+'</span>';b.disabled=!!target.disabled;b.onclick=()=>target.click();b._target=target;return b}
  function fit(){
@@ -4231,12 +4148,11 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  scheduleFit();
 })();
 
-/* Zoomleiste über dem Sitzplan, immer einzeilig: Was nicht passt, wandert von rechts nach links in „Mehr ▾“ (ganz rechts,
-   nur sichtbar, wenn etwas darin steht): Klassenansicht, „100 %“, „Einpassen“, zuletzt der Schalter „Bewertungen“ (9.09).
-   ☰, −, Regler, Prozentanzeige und + bleiben immer sichtbar. In der Klassenansicht wird nichts verschoben. */
+/* Leiste über dem Sitzplan, immer einzeilig: Was nicht passt, wandert der Reihe nach ins Menü „…“ (nur sichtbar, wenn etwas darin steht).
+   Spalte, Bearbeiten und Legende bleiben immer sichtbar. */
 (()=>{
  let planned=false,lastKey='',open=false,observed=null;
- const label=el=>(el?.textContent||'').replace(/\s+/g,' ').trim();
+ const name=el=>(el.querySelector('input')||el).getAttribute('aria-label');
  function close(){open=false;document.querySelectorAll('.zoom-more.open').forEach(m=>{m.classList.remove('open');m.querySelector('.zoom-more-toggle')?.setAttribute('aria-expanded','false');const mm=m._menu;if(mm){mm.classList.remove('zm-float');if(mm.parentElement!==m)m.append(mm)}})}
  function ensureMore(bar){
   let more=bar.querySelector(':scope > .zoom-more');
@@ -4249,51 +4165,39 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   if(bar.lastElementChild!==more)bar.append(more);
   return more;
  }
- /* 13.13: Die obere Leiste bleibt immer eine Zeile. Was links von „…“ nicht passt, wandert der Reihe nach ins Menü „…“:
-    1:1 · Einpassen · Vollbild · Trend · Lerneinheit · Anzahl · Bewertungen · Zoom-Regler · −/+. Rechts von „…“ (ⓘ) und der Schalter ⇄ ☰ ☑ bleiben immer sichtbar;
-    reicht es trotzdem nicht, wird die Seite nicht schmaler. */
- function units(bar){const q=s=>bar.querySelector(':scope > '+s),vis=e=>!!e&&e.getClientRects().length>0,pill=q('.si-pill'),U=[];
-  const add=(els,px)=>{els=els.filter(vis);if(els.length)U.push({els,px:px||els})};
-  add([q('.classroom-beamer-button')]);add([q('[data-zoom-reset]')]);add([q('[data-zoom-fit]')]);add([q('.sp-fs-btn')]);
-  if(pill)for(const b of [...pill.querySelectorAll(':scope>button')].reverse())add([b]);
-  add([q('.plan-assess-switch')]);add([q('input[type=range]'),q('output')],[]);add([q('[data-zoom-minus]'),q('[data-zoom-plus]')]);
-  return U}
- /* 9.09: „Bewertungen“ wandert als Letztes ins Menü – es ist der wichtigste Schalter */function items(bar){return [bar.querySelector(':scope > .classroom-beamer-button'),bar.querySelector(':scope > [data-zoom-reset]'),bar.querySelector(':scope > [data-zoom-fit]'),bar.querySelector(':scope > .plan-assess-switch')].filter(Boolean)}
+ /* Reihenfolge: 1:1 · Einpassen · Vollbild · Trend · Ø · Anzahl · Perspektive · Bewertungen · zuletzt der Regler (ohne Menüeintrag). */
+ function units(bar){const q=s=>bar.querySelector(s),U=[],add=(...els)=>{els=els.filter(e=>e&&e.getClientRects().length);if(els.length)U.push(els)};
+  add(q('[data-zoom-reset]'));add(q('[data-zoom-fit]'));add(q('.sp-fs-btn'));for(const b of [...bar.querySelectorAll('.si-pill>button')].reverse())add(b);
+  add(q('#classroomRotateButton'));add(q('.plan-assess-switch'));add(q('input[type=range]'),q('output'));return U}
  function proxyFor(el){
-  const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b._target=el;
-  const nm=el.matches('.plan-assess-switch')?'Bewertungen am Platz':el.matches('[data-zoom-fit]')?'Einpassen':el.matches('[data-zoom-reset]')?'Originalgröße 100 %':(el.getAttribute('aria-label')||label(el));b.setAttribute('aria-label',nm);b.title=nm;
-  const ic=()=>{const s=el.querySelector('svg');if(s){const c=s.cloneNode(true);c.removeAttribute('class');c.removeAttribute('style');return c.outerHTML}return '<span class="zm-txt">'+label(el).replace(/\s+/g,'')+'</span>'};
-  if(el.matches('.plan-assess-switch')){const input=el.querySelector('input');b.setAttribute('role','menuitemcheckbox');b.innerHTML='<span class="zm-as" aria-hidden="true"></span>';b.setAttribute('aria-checked',String(!!input?.checked));b.onclick=()=>input?.click()}
-  else if(el.matches('[data-zoom-fit]')){b.innerHTML=ic();b.setAttribute('aria-pressed',el.getAttribute('aria-pressed')||'false');b.onclick=()=>el.click()}
-  else{b.innerHTML=ic();b.onclick=()=>el.click()}
-  return b;
- }
- function sync(menu){const put=(b,k,v)=>{if(b.getAttribute(k)!==v)b.setAttribute(k,v)};for(const b of menu.querySelectorAll('button')){const el=b._target;if(!el)continue;if(el.matches('.plan-assess-switch'))put(b,'aria-checked',String(!!el.querySelector('input')?.checked));else if(el.matches('[data-zoom-fit]'))put(b,'aria-pressed',el.getAttribute('aria-pressed')||'false');if(b.disabled!==!!el.disabled)b.disabled=!!el.disabled}}
+  const b=document.createElement('button'),box=el.querySelector('input'),svg=el.querySelector('svg');b.type='button';b._target=el;b.setAttribute('role',box?'menuitemcheckbox':'menuitem');b.setAttribute('aria-label',name(el));b.title=name(el);
+  b.innerHTML=box?'<span class="zm-as" aria-hidden="true"></span>':svg.outerHTML;b.onclick=()=>(box||el).click();return b}
+ function sync(menu){for(const b of menu.querySelectorAll('button')){const el=b._target,box=el.querySelector('input'),k=box?'aria-checked':'aria-pressed',v=box?String(box.checked):el.getAttribute(k);if(v!==null&&b.getAttribute(k)!==v)b.setAttribute(k,v)}}
  function fit(){
-  planned=false;const bar=document.querySelector('.classroom-plan-zoom');if(!bar)return;
+  planned=false;const bar=document.querySelector('.sp-leiste');if(!bar)return;
   if(observed!==bar){observed=bar;new MutationObserver(list=>{if(list.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>!n.closest?.('.zoom-more')&&!(n.matches?.('.zoom-more')))))schedule()}).observe(bar,{childList:true});new ResizeObserver(schedule).observe(bar);bar.addEventListener('change',()=>sync(document.querySelector('.zoom-more-menu')||document.createElement('div')))}
-  const more=ensureMore(bar),menu=more._menu||more.querySelector('.zoom-more-menu'),list=items(bar),beamer=document.documentElement.classList.contains('classroom-beamer');
+  const more=ensureMore(bar),menu=more._menu||more.querySelector('.zoom-more-menu'),beamer=document.documentElement.classList.contains('classroom-beamer');
   const sig=[bar.clientWidth,innerWidth,document.documentElement.className,...[...bar.children].map(c=>String(c.className).replace(/\s*zoom-collapsed/g,'')+':'+c.textContent.length+':'+(c.disabled?1:0))].join('#');
   if(sig===zoomSig){sync(menu);return}
-  for(const el of bar.querySelectorAll('.zoom-collapsed'))el.classList.remove('zoom-collapsed');more.hidden=false;bar.classList.add('zoom-fit-row');bar.classList.remove('zoom-fit-wrap');bar.style.removeProperty('min-width');
-  const over=()=>bar.scrollWidth>bar.clientWidth+1,hidden=[],pill=bar.querySelector(':scope>.si-pill');
-  if(!beamer&&bar.clientWidth>0)for(const u of units(bar)){if(!over())break;for(const el of u.els)el.classList.add('zoom-collapsed');hidden.push(...u.px);
-   if(pill&&[...pill.querySelectorAll(':scope>button')].every(b=>b.classList.contains('zoom-collapsed')||!b.getClientRects().length))pill.classList.add('zoom-collapsed')}
-  more.hidden=!hidden.length;if(!hidden.length)close();
+  for(const el of bar.querySelectorAll('.zoom-collapsed'))el.classList.remove('zoom-collapsed');more.hidden=true;bar.style.removeProperty('min-width');
+  const over=()=>bar.scrollWidth>bar.clientWidth+1,hidden=[],segs=[...bar.querySelectorAll('.sp-zoom,.si-pill')];
+  if(!beamer&&bar.clientWidth>0)for(const u of units(bar)){if(!over())break;more.hidden=false;for(const el of u)el.classList.add('zoom-collapsed');if(!u[0].matches('input'))hidden.push(...u);
+   for(const g of segs)if([...g.children].every(b=>b.classList.contains('zoom-collapsed')))g.classList.add('zoom-collapsed')}
+  if(!hidden.length)close();
   if(bar.clientWidth>0&&over())bar.style.setProperty('min-width','max-content');
   hidden.sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
-  const key=hidden.map(label).join('|');
+  const key=hidden.map(name).join('|');
   if(key!==lastKey){lastKey=key;menu.replaceChildren(...hidden.map(proxyFor))}
   sync(menu);zoomSig=sig;
  }
  let zoomSig='';
  function schedule(){if(planned)return;planned=true;requestAnimationFrame(fit)}
- document.addEventListener('pointerdown',e=>{if(open&&!e.target.closest?.('.zoom-more'))close()},true);
+ document.addEventListener('pointerdown',e=>{if(open&&!e.target.closest?.('.zoom-more,.zoom-more-menu'))close()},true);
  document.addEventListener('keydown',e=>{if(open&&e.key==='Escape')close()});
  addEventListener('scroll',()=>{if(open)close()},true);addEventListener('resize',()=>{close();schedule()});
  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  // Zustand der Originale (Einpassen gedrückt, Schalter) im Menü aktuell halten.
- document.addEventListener('click',e=>{if(e.target.closest?.('.classroom-plan-zoom'))setTimeout(()=>{const m=document.querySelector('.zoom-more-menu');if(m)sync(m)},0)},true);
+ document.addEventListener('click',e=>{if(e.target.closest?.('.sp-leiste'))setTimeout(()=>{const m=document.querySelector('.zoom-more-menu');if(m)sync(m)},0)},true);
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',schedule);else schedule();
  setTimeout(schedule,500);
  window.classroomFitZoomBar=fit;
@@ -4307,7 +4211,6 @@ async function clearNames(){
  if(!n){(window.classroomAlert||alert)('Auf dem Plan stehen keine Namen.');return}
  const ok=window.classroomConfirm?await classroomConfirm(n+' Name'+(n===1?'':'n')+' vom Plan nehmen? Die Tische bleiben stehen; Klassenliste und Bewertungen bleiben erhalten. Mit „Rückgängig“ kommen die Namen zurück.'):confirm('Alle Namen vom Plan nehmen?');
  if(!ok)return;
- merkeSitzplanFuerUndo();
  gridData=gridData.map(z=>z.map(v=>named(v)?'X':v));
  initGrid();datenSpeichern();
 }
@@ -4398,14 +4301,6 @@ async function clearNames(){
  },true);
  window.addEventListener('pointercancel',e=>{if(pending&&e.pointerId===pending.id)clear()},true);
  // Keine Textmarkierung und kein iOS-Menü beim langen Drücken im Raster
- // Hinweistexte für Touch-Geräte
- if(matchMedia('(pointer:coarse)').matches){
-  const fix=()=>{
-   const g=document.getElementById('gridInstructions');if(g&&/Rechtsklick/.test(g.textContent))g.textContent='Tippen oder ziehen: Tische setzen oder entfernen. Lange drücken: Pult setzen oder entfernen.';
-   document.querySelectorAll('.info-text').forEach(el=>{if(/Rechtsklick für das Pult/.test(el.textContent))el.textContent=el.textContent.replace('Rechtsklick für das Pult','lange drücken für das Pult').replace('kurzer Klick','kurzes Tippen')});
-  };
-  fix();classroomOnDomChange(fix);
- }
 })();
 ;
 
@@ -4593,7 +4488,7 @@ async function clearNames(){
 (()=>{
  const edit=()=>document.getElementById('classroomEditRoom');if(!edit())return;
  const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- const btn=document.createElement('button');btn.type='button';btn.className='mode-edit-btn';btn.innerHTML=PEN+'<span>Sitzplan bearbeiten</span>';btn.title='Tische setzen oder entfernen, Pult festlegen, Tischanordnung wählen';
+ const btn=document.createElement('button');btn.type='button';btn.className='sp-eckig mode-edit-btn';btn.innerHTML=PEN;btn.setAttribute('aria-label','Sitzplan bearbeiten');btn.title='Sitzplan bearbeiten: Tische setzen oder entfernen, Pult festlegen, Tischanordnung wählen';
  /* 1.947: Schülerübersicht direkt aus dem Sitzplan */const so=document.createElement('button');so.type='button';so.className='btn btn-secondary spi-btn mode-so-btn';so.title='Schülerübersicht: Bewertungen, Fehltage, Klassenliste bearbeiten';so.setAttribute('aria-label','Schülerübersicht');so.innerHTML='<svg class="spi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.6 13.7a4.6 4.6 0 0 1 4.9 4.6"/></svg>';window.classroomSoButton=so;so.onclick=()=>{try{const g=classroomCurrentGroup();parent.classroomOpenStudentOverview?.({classId:g?.id||null})}catch(err){console.warn(err)}};
  const bar=document.createElement('div');bar.className='mode-edit-bar';bar.hidden=true;bar.setAttribute('role','status');
  bar.innerHTML='<span class="meb-text">'+PEN+' <b>Sitzplan bearbeiten</b> · Feld antippen setzt oder entfernt einen Tisch · '+(matchMedia('(pointer:coarse)').matches?'lange drücken = Pult':'Rechtsklick = Pult')+'</span><span class="meb-actions"><button type="button" class="meb-layout">Tischanordnung …</button><button type="button" class="meb-cancel" hidden>Abbrechen</button><button type="button" class="meb-done">Fertig</button></span>';
@@ -4604,10 +4499,10 @@ async function clearNames(){
  bar.querySelector('.meb-done').onclick=async()=>{if(layoutOpen()){const ap=document.getElementById('applyLayoutButton');if(ap&&!ap.disabled){await wendeTischanordnungAn();if(layoutOpen())return}else{try{zeigeSitzplan()}catch{}}}set(false)};
  bar.querySelector('.meb-cancel').onclick=()=>{try{zeigeSitzplan()}catch{}sync()};
  bar.querySelector('.meb-layout').onclick=()=>{document.getElementById('layoutToggleButton')?.click();setTimeout(sync,30)};
- function place(){const head=document.querySelector('.room-header'),box=head?.querySelector('.room-head-actions')||head;if(box&&btn.parentElement!==box)box.append(btn);{/* in der Leiste unter dem Plan, nach der Suche (Reihenfolge: plan-actions.js) */const fi=document.querySelector('.classroom-plan-actions>.student-finder');if(fi&&!so.parentElement)fi.after(so)}
-  const help=head?.nextElementSibling?.classList.contains('info-text')?head.nextElementSibling:head;if(help&&help.nextElementSibling!==bar)help.after(bar);sync()}
- function sync(){const on=!!edit()?.checked;{const lo=on&&layoutOpen(),c=bar.querySelector('.meb-cancel');if(c.hidden===lo)c.hidden=!lo;document.documentElement.classList.toggle('meb-layout-open',lo)}if(bar.hidden===on)bar.hidden=!on;if(btn.hidden!==on)btn.hidden=on;document.documentElement.classList.toggle('mode-editing',on);
-  const help=document.querySelector('.room-header+.info-text');const t='Namen antippen öffnet die Bewertung · Namen ziehen verschiebt oder tauscht Plätze. Tische setzt du über „Sitzplan bearbeiten“.';if(help&&!on&&help.textContent!==t&&/Bewertungsmodus|Sitzplanmodus|Tische setzen oder entfernen/.test(help.textContent))help.textContent=t}
+ document.querySelector('.sp-leiste').append(btn);document.querySelector('.room-header').after(bar);
+ function place(){/* in der Leiste unter dem Plan, nach der Suche (Reihenfolge: plan-actions.js) */const fi=document.querySelector('.classroom-plan-actions>.student-finder');if(fi&&!so.parentElement)fi.after(so);
+  sync()}
+ function sync(){const on=!!edit()?.checked;{const lo=on&&layoutOpen(),c=bar.querySelector('.meb-cancel');if(c.hidden===lo)c.hidden=!lo;document.documentElement.classList.toggle('meb-layout-open',lo)}if(bar.hidden===on)bar.hidden=!on;if(btn.hidden!==on)btn.hidden=on;document.documentElement.classList.toggle('mode-editing',on)}
  document.addEventListener('change',e=>{if(e.target?.id==='classroomEditRoom')sync()});
  if(typeof classroomOnDomChange==='function')classroomOnDomChange(place);place();setTimeout(place,600);
 })();
@@ -4859,16 +4754,13 @@ async function clearNames(){
 ;
 
 /* ==== sitzplan/sp-icons.js ==== */
-/* 10.56: Knöpfe über und unter dem Sitzplan als Symbole (Text bleibt als Hinweis und für Vorlesen erhalten).
-   Oben: Einpassen · 100 % · Bewertungen (Auge). Unten: Schüler zuweisen · Perspektive · Schüler finden · Zufallsauswahl · Zufallsgruppen.
+/* 10.56: Knöpfe unter dem Sitzplan als Symbole (Text bleibt als Hinweis und für Vorlesen erhalten):
+   Schüler zuweisen · Schüler finden · Zufallsauswahl · Zufallsgruppen.
    „Verteilen“ (Hauptaktion) und der Seitenwechsel bleiben unverändert. Nicht am iPhone. */
 (function(){
  const S=p=>'<svg class="spi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
  const IC={
-  fit:S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8" y="8" width="8" height="8" rx="1.5"/>'),
-  reset:S('<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.2 10.2l1.6-1.2v6.2M15.2 10.2l1.6-1.2v6.2"/><circle cx="12" cy="10.6" r=".75" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r=".75" fill="currentColor" stroke="none"/>'),
   /* 1.702: Person mit Plus (Gegenstück zu „Alle Namen vom Plan nehmen“) */assign:S('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 2.8-5.3 5.5-5.3s4.9 1.9 5.5 5.3"/><path d="M18.5 7v5M16 9.5h5"/>'),
-  rotate:S('<path d="M8 4v16M5 7l3-3 3 3M16 20V4M13 17l3 3 3-3"/>'),
   find:S('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>'),
   random:S('<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
   print:'<svg class="spi spi-pr" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8V4.5h9V8"/><path d="M6.5 16.5H6A2.5 2.5 0 0 1 3.5 14v-3.5A2.5 2.5 0 0 1 6 8h12a2.5 2.5 0 0 1 2.5 2.5V14a2.5 2.5 0 0 1-2.5 2.5h-.5"/><path d="M7.5 13h9v6.5h-9z"/></svg>',
@@ -4878,11 +4770,9 @@ async function clearNames(){
   el.innerHTML=IC[key]+'<span class="spi-lbl">'+want.replace(/[<>&]/g,'')+'</span>';el.classList.add('spi-btn');if(!el.getAttribute('aria-label'))el.setAttribute('aria-label',want);if(!el.title)el.title=want}
  let busy=false;
  function apply(){if(busy)return;busy=true;try{const on=!phone();document.documentElement.classList.toggle('spi-on',on);if(!on)return;
-   icon(document.querySelector('[data-zoom-fit]'),'fit');icon(document.querySelector('[data-zoom-reset]'),'reset');
-   icon(document.querySelector('[data-assign-student]'),'assign');icon(document.getElementById('classroomRotateButton'),'rotate');
+   icon(document.querySelector('[data-assign-student]'),'assign');
    icon(document.getElementById('studentSearchToggle'),'find');icon(document.getElementById('randomStudentButton'),'random');
    {const lab=e=>[...e.childNodes].filter(n=>!(n.nodeType===1&&n.matches('svg'))).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim();const pr=[...document.querySelectorAll('.classroom-plan-actions > .btn')].find(b=>lab(b)==='Drucken');icon(pr,'print')}
-   const sw=document.querySelector('.plan-assess-switch');if(sw){sw.classList.add('spi-btn');if(!sw.title)sw.title='Bewertungen im Sitzplan ein- oder ausblenden'}
   }catch(e){console.warn(e)}finally{busy=false}}
  let planned=false;const run=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;apply()})};
  /* 10.95: gemeinsamer Beobachter */if(typeof classroomOnDomChange==='function')classroomOnDomChange(run);else new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,characterData:true});addEventListener('load',run);apply();setTimeout(apply,600);
@@ -6183,25 +6073,6 @@ async function clearNames(){
 })();
 ;
 
-/* ==== sitzplan/view-pills.js ==== */
-/* 11.28: Sitzplan-Leiste wie im Noten-Manager – runde Knöpfe ändern nur die Ansicht, eckige tun etwas.
-   ① Einstellungen | Noten-Spalte | Seite tauschen: Umschalter-Pille (36 hoch, Felder 38 × 30)
-   ② Zoom als eine Pille: − Regler 100 % +   ③ Einpassen | 100 %: Umschalter   ④ Bewertungen: runder Einzelknopf 40 × 40
-   Die Knöpfe bleiben direkte Kinder der Leiste (das Menü „Mehr“ verschiebt sie bei Platzmangel) – die Pillen entstehen nur per CSS. */
-(()=>{
- /* „100 %“ gilt als aktiv, wenn nicht eingepasst und der Zoom genau 100 % ist */
- function pill(bar){const m=bar.querySelector(':scope>[data-zoom-minus]'),pl=bar.querySelector(':scope>[data-zoom-plus]');let bg=bar.querySelector(':scope>.vp-zoom-bg');
-  if(!m||!pl||!m.offsetParent){if(bg)bg.hidden=true;return}if(!bg){bg=document.createElement('span');bg.className='vp-zoom-bg';bg.setAttribute('aria-hidden','true');bar.prepend(bg)}bg.hidden=false;
-  const L=m.offsetLeft,R=pl.offsetLeft+pl.offsetWidth,T=m.offsetTop+(m.offsetHeight-36)/2,s=bg.style,l=L+'px',w=(R-L)+'px',t=T+'px';if(s.left!==l)s.left=l;if(s.width!==w)s.width=w;if(s.top!==t)s.top=t}
- /* 11.99: Hintergrund der Zoom-Pille gesammelt einmal pro Bild setzen (das Messen erzwingt sonst jedes Mal ein Layout) */let pq=0;const pillLater=bar=>{if(!pq)pq=requestAnimationFrame(()=>{pq=0;if(bar.isConnected)pill(bar)})};
- function sync(){const bar=document.querySelector('.classroom-plan-zoom');if(!bar)return;pillLater(bar);const fit=bar.querySelector(':scope>[data-zoom-fit]'),reset=bar.querySelector(':scope>[data-zoom-reset]'),out=bar.querySelector(':scope>output');if(!reset)return;
-  const on=fit?.getAttribute('aria-pressed')!=='true'&&/^\s*100\s*%/.test(out?.textContent||'');if(reset.hasAttribute('data-vp-on')!==on)reset.toggleAttribute('data-vp-on',on)}
- let obs=null;const watch=()=>{const bar=document.querySelector('.classroom-plan-zoom');if(!bar||bar===obs)return;obs=bar;/* 11.96: Leiste mittig – bei Breitenänderung rutscht der Regler, der Hintergrund muss mit */const later=()=>pillLater(bar);const ro=new ResizeObserver(later);const obsAll=()=>{ro.observe(bar);for(const c of bar.children)ro.observe(c)};obsAll();new MutationObserver(()=>{obsAll();later()}).observe(bar,{childList:true});document.fonts?.ready?.then(()=>pill(bar));new MutationObserver(sync).observe(bar,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-pressed']});sync()};
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(watch);else new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
- watch();setTimeout(watch,800);addEventListener('resize',()=>{const b=document.querySelector('.classroom-plan-zoom');if(b)pillLater(b)});
-})();
-;
-
 /* ==== sitzplan/platz-info.js ==== */
 /* Am Platz anzeigen 1/3 – Anzahl, Ø Mitarbeit und Trend der mündlichen Noten als kleine Marke am Tisch (rund = nur Ansicht).
    Was mehrere Dateien brauchen, liegt an window.cmPlatzinfo (hier PI). */
@@ -6248,11 +6119,11 @@ async function clearNames(){
  const TITLE={count:'Am Platz: Anzahl der mündlichen Noten im gewählten Quartal – orange = noch keine bzw. weniger als die anderen.',avg:'Am Platz: Durchschnittsnote der mündlichen Mitarbeit im gewählten Quartal.',trend:'Am Platz: Trend der mündlichen Mitarbeit – letzte 4 Noten gegenüber den früheren im Halbjahr (ab 0,5 Unterschied).'};
  let pill=null,legend=null;
  function ensureUi(){
-  const bar=document.querySelector('.classroom-plan-zoom');if(!bar)return;
-  if(!pill||!pill.isConnected){pill=document.createElement('span');pill.className='si-pill';pill.setAttribute('role','group');pill.setAttribute('aria-label','Am Platz anzeigen');
+  const bar=document.querySelector('.sp-leiste');if(!bar)return;
+  if(!pill||!pill.isConnected){pill=document.createElement('span');pill.className='sp-seg si-pill';pill.setAttribute('role','group');pill.setAttribute('aria-label','Am Platz anzeigen');
    pill.innerHTML=Object.entries(LABEL).map(([k,l])=>'<button type="button" data-si="'+k+'" aria-pressed="false" aria-label="'+l+'" title="'+PI.esc(l+': '+TITLE[k])+'">'+SIC[k]+'</button>').join('');
    pill.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;PI.mode=PI.mode===b.dataset.si?'':b.dataset.si;PI.wr(MODE_KEY,PI.mode);paint()});}
-  if(pill.parentElement!==bar){const more=bar.querySelector(':scope>.zoom-more'),sw=bar.querySelector(':scope>.plan-assess-switch');if(sw)sw.after(pill);else if(more)more.before(pill);else bar.append(pill)}
+  if(pill.parentElement!==bar)bar.querySelector('.plan-assess-switch').after(pill)
   if(!legend||!legend.isConnected){legend=document.createElement('div');legend.className='si-legend';legend.hidden=true;legend.setAttribute('role','status')}
   if(legend.previousElementSibling!==bar)bar.after(legend);
   for(const b of pill.querySelectorAll('[data-si]')){const on=String(b.dataset.si===PI.mode);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on)}
@@ -6414,17 +6285,17 @@ async function clearNames(){
  const shown=el=>!!el&&(el.offsetParent!==null||el.classList.contains('plan-actions-collapsed')||el.classList.contains('zoom-collapsed'));
  const off=el=>el.classList.contains('plan-actions-collapsed')||el.classList.contains('zoom-collapsed')||!!el.closest('.plan-actions-collapsed,.zoom-collapsed');
  const row=(icon,cls,text,isOff)=>'<div class="r'+(isOff?' off':'')+'"><span class="ic '+(cls||'')+'">'+icon+'</span><span>'+text+'</span></div>';
- function topRows(bar){const out=[],pl=[];for(const c of bar.children){if(!shown(c)||c.matches('.vp-zoom-bg,.zoom-more,.sp-lg-btn,input,output'))continue;
-   if(c.matches('.plan-col-pair')){const T=['Einstellungen ein-/ausblenden','Noten der Klasse ein-/ausblenden','Gruppen bilden und im Plan zeigen','Spalte links/rechts tauschen'];[...c.querySelectorAll('button')].forEach((b,i)=>out.push(row(svg(b),'rd',esc(T[i]||b.getAttribute('aria-label')||''))));out.push('<hr class="lgsep">');continue}
-   if(c.matches('[data-zoom-minus]')){out.push(row('−&thinsp;+','rd','Zoom: kleiner / größer'));continue}if(c.matches('[data-zoom-plus]'))continue;
-   if(c.matches('[data-zoom-fit]')){out.push(row(svg(c),'rd','Einpassen',off(c)));continue}
-   if(c.matches('[data-zoom-reset]')){out.push(row(svg(c),'rd','Originalgröße 100 %',off(c)));continue}
-   if(c.matches('.plan-assess-switch')){out.push(row('','rd as','Bewertungen am Platz ein-/ausblenden',off(c)));continue}
-   if(c.matches('.si-pill')){{const I=window.classroomSiIcons||{};pl.push(row(I.count||'123','rd','Anzahl der mündlichen Noten'),row(I.le||'LE','rd','Stand der Lerneinheit (Abgabe-QR)'),row(I.trend||'↗','rd','Trend der mündlichen Mitarbeit'))};continue}
-   const t=c.getAttribute('aria-label')||c.textContent.trim();if(t)out.push(row(svg(c)||esc(t.slice(0,3)),'rd',esc(t),off(c)))}
-  /* 13.08: Markierungen an den Plätzen erklären */
-  out.push('<h5>Am Platz</h5>',...pl,row('<i class="tl"></i><i class="pl">2/3</i>','seat','Erst 2 von 3 mündlichen Noten'),
-   row('<i class="tl"></i><i class="pl or">M</i>','seat wh','Material fehlt'),row('<i class="tl"></i>','seat hw','Hausaufgabe fehlt'));
+ const TIPP='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l5 1.2a2 2 0 0 1 1.5 2.3l-.7 3.5a3 3 0 0 1-3 2.5h-2.5a4 4 0 0 1-3.2-1.6L6 15.2a1.4 1.4 0 0 1 2.1-1.8L9 14z"/></svg>',ZIEH='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
+ function topRows(bar){const out=[],q=s=>bar.querySelector(s),add=(s,text,icon,cls)=>{const el=q(s);if(shown(el))out.push(row(icon??svg(el),cls||'rd',text,off(el)))};
+  add('input[type=range]','Größe des Plans stufenlos','%');add('[data-zoom-fit]','Einpassen');add('[data-zoom-reset]','Originalgröße 100 %');
+  add('#classroomRotateButton','Lehrer-/Schülersicht: Plan drehen');add('.sp-fs-btn','Vollbild');add('.plan-assess-switch','Bewertungen am Platz ein-/ausblenden','','rd as');
+  const I=window.classroomSiIcons;if(shown(q('.si-pill')))out.push(row(I.count,'rd','Anzahl der mündlichen Noten'),row(I.avg,'rd','Ø der mündlichen Mitarbeit'),row(I.trend,'rd','Trend der mündlichen Mitarbeit'));
+  out.push('<hr class="lgsep">');
+  add('[data-col=set]','Einstellungen ein-/ausblenden');add('[data-col=notes]','Noten der Klasse ein-/ausblenden');add('[data-col=gruppen]','Gruppen bilden und im Plan zeigen');add('[data-col=swap]','Spalte links/rechts tauschen');
+  add('.mode-edit-btn','Sitzplan bearbeiten: Tische und Pult setzen',null,'eck');
+  /* 13.08: Bedienung und Markierungen an den Plätzen erklären */
+  out.push('<h5>Am Platz</h5>',row(TIPP,'rd','Namen antippen: Bewertung öffnen'),row(ZIEH,'rd','Namen ziehen: Platz wechseln oder tauschen'),
+   row('<i class="tl"></i><i class="pl">2/3</i>','seat','Erst 2 von 3 mündlichen Noten'),row('<i class="tl"></i><i class="pl or">M</i>','seat wh','Material fehlt'),row('<i class="tl"></i>','seat hw','Hausaufgabe fehlt'));
   return out}
  function botRows(bar){const out=[];const lab=b=>b.getAttribute('aria-label')||b.textContent.trim();
   for(const c of bar.children){if(!shown(c)||c.matches('.plan-actions-more,.sp-lg-btn,#studentSearchInput,.plan-actions-sep'))continue;const o=off(c);
@@ -6436,17 +6307,17 @@ async function clearNames(){
   return out}
  let pop=null,owner=null;
  function close(){pop?.remove();pop=null;owner?.setAttribute('aria-expanded','false');owner=null}
- function open(btn,top){close();const bar=btn.closest('.classroom-plan-zoom,.classroom-plan-actions');if(!bar)return;
+ function open(btn,top){close();const bar=btn.closest('.sp-leiste,.classroom-plan-actions');if(!bar)return;
   pop=document.createElement('div');pop.className='sp-lg';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Legende');
   pop.innerHTML='<h4>'+(top?'Ansicht (oben)':'Aktionen (unten)')+'<button type="button" aria-label="Legende schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h4>'+(top?topRows(bar):botRows(bar)).join('');
   pop.querySelector('h4 button').onclick=close;document.body.append(pop);owner=btn;btn.setAttribute('aria-expanded','true');
   const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;/* 12.19: im Sitzplan-Kasten bleiben – Safari malte die Notenspalte daneben über die Legende */const cb=btn.closest('.grid-container')?.getBoundingClientRect(),L=cb&&cb.width>=w+16?Math.max(8,cb.left):8,R=cb&&cb.width>=w+16?Math.min(innerWidth,cb.right):innerWidth;let left=Math.min(R-w-8,Math.max(L+8,r.left+r.width/2-w/2));
   /* immer ganz im Bild: unter bzw. über dem Knopf, bei wenig Platz so weit verschoben wie nötig */const y=Math.max(8,Math.min(top?r.bottom+8:r.top-h-8,innerHeight-h-8));
   pop.style.left=left+'px';pop.style.top=y+'px';pop.style.setProperty('--lg-dy',(y<r.top?'4px':'-4px'))}
- function mk(id,top){const b=document.createElement('button');b.type='button';b.id=id;b.className='sp-lg-btn';b.innerHTML=INFO;b.setAttribute('aria-label','Legende');b.title='Legende: was die Symbole dieser Leiste bedeuten';b.setAttribute('aria-expanded','false');
+ function mk(id,top){const b=document.createElement('button');b.type='button';b.id=id;b.className=top?'sp-eckig sp-lg-btn':'sp-lg-btn';b.innerHTML=INFO;b.setAttribute('aria-label','Legende');b.title='Legende: was die Symbole dieser Leiste bedeuten';b.setAttribute('aria-expanded','false');
   b.addEventListener('click',e=>{e.stopPropagation();if(owner===b)close();else open(b,top)});return b}
  const btnTop=mk('spLegendView',true),btnBot=mk('spLegendActions',false);
- function ensure(){const z=document.querySelector('.classroom-plan-zoom'),a=document.querySelector('.classroom-plan-actions');
+ function ensure(){const z=document.querySelector('.sp-leiste'),a=document.querySelector('.classroom-plan-actions');
   if(z&&btnTop.parentElement!==z)z.append(btnTop);if(a&&btnBot.parentElement!==a)a.append(btnBot)}
  document.addEventListener('pointerdown',e=>{if(pop&&!pop.contains(e.target)&&!e.target.closest?.('.sp-lg-btn'))close()},true);
  document.addEventListener('keydown',e=>{if(pop&&e.key==='Escape')close()});

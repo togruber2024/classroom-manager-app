@@ -44,7 +44,7 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ln-add selec
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomImportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup~button{padding-inline:8px!important;font-size:14px!important;flex:1 1 auto!important;width:auto!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav{flex-wrap:wrap!important;row-gap:8px!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav h3{flex:1 1 calc(100% - 110px)!important;min-width:0;font-size:16px}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-zmode .so-nav h3{flex-basis:calc(100% - 170px)!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____):is(.so-zmode,.student-overview:not(.so-talk)) .so-nav h3{flex-basis:calc(100% - 170px)!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab){grid-template-columns:minmax(0,1fr)!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab)>*{grid-column:1!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab)>.hj-p{display:none!important}
@@ -68,8 +68,8 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec
 }
 }
 /* eckige Knöpfe: 10 px Ecken, blauer Rand */
-html body :is(.pi-icon,.classroom-plan-zoom>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,.spi-btn:not(.plan-assess-switch),.btn.btn-secondary,.mode-edit-btn,.classroom-beamer-button,.ew-btn,.exam-overview-back,.test-head-overview):not(.classroom-roll-split>*):not(#_):not(#__){border-radius:10px!important}
-html body :is(.pi-icon:not(.pi-danger),.classroom-plan-zoom>button,:is(.test-defaults-badge,.exam-lock-banner)>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,#classroomBackupButton,.cb-split>button,.spi-btn:not([aria-pressed=true]):not(.plan-assess-switch),.btn.btn-secondary,.mode-edit-btn,.classroom-beamer-button,.cd-seg,.ew-btn:not(.ew-hot)):not(#_):not(#__){border-color:var(--cm-rand)!important}
+html body :is(.pi-icon,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,.spi-btn,.btn.btn-secondary,.ew-btn,.exam-overview-back,.test-head-overview):not(.classroom-roll-split>*):not(#_):not(#__){border-radius:10px!important}
+html body :is(.pi-icon:not(.pi-danger),:is(.test-defaults-badge,.exam-lock-banner)>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,#classroomBackupButton,.cb-split>button,.spi-btn:not([aria-pressed=true]),.btn.btn-secondary,.cd-seg,.ew-btn:not(.ew-hot)):not(#_):not(#__){border-color:var(--cm-rand)!important}
 html body .cb-split>:first-child:not(#_):not(#__){border-radius:10px 0 0 10px!important}
 html body .cb-split>.cb-quick:not(:last-child):not(#_):not(#__){border-right-width:0!important}
 html body .cb-split>.cb-quick+.cb-quick:not(#_):not(#__){border-left:1px solid var(--cm-rand)!important}

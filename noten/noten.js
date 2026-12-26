@@ -9556,8 +9556,6 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   if(button.title&&!button.dataset.buttonHelp)return button.title;
   if(button.matches('[role=tab],.subject-tab,.page-tab'))return '„'+text+'“ öffnen.';
   if(button.matches('.classroom-rating-choice')){/* 10.82: Zeichen sind Grafiken – Text aus data-rating-symbol */const sym=(button.dataset.ratingSymbol||text||'').trim();return !sym||sym==='∅'?'Die mündliche Bewertung für diese Person und dieses Datum leeren.':'Die mündliche Mitarbeit mit „'+sym+'“ bewerten.'}
-  if(button.matches('[data-zoom-minus]'))return 'Den Sitzplan verkleinern.';
-  if(button.matches('[data-zoom-plus]'))return 'Den Sitzplan vergrößern.';
   if(button.matches('[data-zoom-fit]'))return 'Den Sitzplan an die verfügbare Breite anpassen.';
   if(button.matches('[data-zoom-reset]'))return 'Den Sitzplan in Originalgröße (100 %) anzeigen.';
   const exact={

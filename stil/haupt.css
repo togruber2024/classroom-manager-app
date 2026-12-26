@@ -389,11 +389,12 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .student-overview.so-talk{width:min(1500px,calc(100vw - 24px))}
 .so-talk .so-body{grid-template-columns:minmax(0,1fr)}
 .so-talk .so-list{display:none}
-.so-nh,.so-nav{display:flex;align-items:center;gap:12px;margin:0 0 12px}
-.so-nh h3{margin:0}
-.so-nh button,.so-nav button{min-height:34px;padding:5px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer;font-size:14px}
+.so-nav{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.so-nav button{min-height:34px;padding:5px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer;font-size:14px}
 
-.so-nav h3{margin:0}
+.so-nav h3{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* neben der Namensliste zu schmal für „1 von 28 · 0 Fehltage“ */@media(min-width:721px){.so-narrow:not(.so-talk):not(.so-tl-off) .so-nav small{display:none}}
+/* ein einzelnes Fach über die ganze Breite */.student-overview:not(.so-talk) .so-cards:has(>.so-cw:only-child){grid-template-columns:minmax(0,1fr)}
 .so-nav small{color:var(--cm-text-hell)}
 .so-nav button{width:40px;padding:0;display:inline-grid;place-items:center}
 .so-nav button svg{width:20px;height:20px}
@@ -623,9 +624,6 @@ details summary{cursor:pointer;margin-top:10px;font-size:13px;color:#315f99}
 .so-late{margin-top:10px;padding-top:10px;border-top:1px solid #e7edf6}
 .so-late p{margin:0 0 6px}
 .so-late-chips span{display:inline-flex;align-items:center;gap:5px}
-.so-fill{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border:1px dashed #c9d6e8;border-radius:12px;color:var(--cm-text-hell);font-size:14px}
-.so-fill button{border:1px solid var(--cm-akzent);background:#fff;color:var(--cm-akzent);border-radius:10px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
-.so-fill button:hover{background:#eaf0fa}
 h3{margin:0 0 12px}
 .so-none-v{color:#9aa6b6;background:none!important}
 dialog.so-talk:not(.so-tl-off) .so-body{grid-template-columns:280px minmax(0,1fr)}
@@ -640,6 +638,8 @@ dialog.so-talk:not(.so-tl-off) .so-list{display:flex}
 .so-talk .ec-qg{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:flex-start}
 .so-list b.so-gr.so-calc{box-shadow:inset 0 0 0 99px rgba(255,255,255,.55);color:var(--cm-text-hell)}
 html.classroom-dark .so-list b.so-gr.so-calc{box-shadow:inset 0 0 0 99px rgba(255,255,255,.3)!important;color:#33445c}
+.student-overview.so-tl-off .so-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.student-overview.so-tl-off .so-list{display:none}
 .so-nav button[data-so-tl]{order:-2}
 .so-profile:focus{outline:none}
 .so-nav button[data-so-tl][aria-pressed=true]{background:#eaf0fa}
@@ -658,7 +658,7 @@ html.classroom-dark .so-list b.so-gr.so-calc{box-shadow:inset 0 0 0 99px rgba(25
   dialog.student-overview .so-rv-col+.so-rv-col:not(#_){border-left:0;padding-left:0;margin-left:0}
   dialog.so-talk .so-body{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr)}
   dialog.so-talk .so-list{display:none!important}
-  .so-nav button[data-so-tl]{display:none}
+  .so-talk .so-nav button[data-so-tl]{display:none}
   .so-body{grid-template-columns:1fr;grid-template-rows:42% 58%}
   .so-list{border-right:0;border-bottom:1px solid var(--cm-linie)}
 }
