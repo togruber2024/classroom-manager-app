@@ -144,3 +144,5 @@ button.sp-f{cursor:pointer}
 .sp-m span{border-radius:4px;cursor:pointer}
 .sp-m .an{background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text);cursor:default}
 .sp-dlg textarea{box-sizing:border-box;width:100%;resize:vertical;font:13px/1.5 ui-monospace,Menlo,monospace}
+.sp-f>i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--cm-zart);color:var(--cm-akzent)}
+.sp-f>i+span{flex:1}

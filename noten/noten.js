@@ -3178,7 +3178,7 @@ document.addEventListener('input',event=>{
   if(!spalten.includes('name')){if(text.length>1){spalten[text[0]]='nach';spalten[text[1]]='vor'}else if(text.length)spalten[text[0]]='name'}
   return {kopf:null,spalten,vornameZuerst:false}}
  /* „Tilda Ahrens“ oder „Ahrens Tilda“? – an welcher Stelle stehen mehr bekannte Vornamen */
- const vorneVorname=namen=>{const kennt=w=>/^[mw]$/.test(parent.classroomGenderGuess?.('X, '+w)||'')?1:0;return namen.reduce((n,x)=>{const w=x.split(/\s+/);return n+kennt(w[0])-kennt(w.at(-1))},0)>0};
+ const vorneVorname=async namen=>{const kennt=async n=>(await window.classroomVornamenGeschlecht(namen.map(x=>'X, '+x.split(/\s+/).at(n)))).filter(g=>/^[mw]$/.test(g)).length;return await kennt(0)>await kennt(-1)};
  const vollstaendig=f=>f.spalten.includes('name')||f.spalten.includes('nach')&&f.spalten.includes('vor');
 
  /* ---------- Tabelle mit einem Format lesen → Klassen; „unklar“ = Namen, die man ansehen sollte ---------- */
@@ -3249,12 +3249,15 @@ document.addEventListener('input',event=>{
   /* eindeutig: Überschriften bekannt, alle Namen vollständig – dann ohne Rückfrage */
   if((f.kopf||f.spalten.length===1)&&vollstaendig(f)){const L=lesen(B,f,file.name);if(L.length&&!offen(L).length&&(bekannt||(f.kopf||[]).every((k,i)=>f.spalten[i]||NEBENSACHE.test(wort(k)))&&(f.spalten.includes('vor')||rows.slice(f.kopf?kopfzeile(rows,f.kopf)+1:0).every(r=>(r[f.spalten.indexOf('name')]||',').includes(',')))))return fertig(L)}
   const k=f.spalten.indexOf('name');
-  return zuordnen(B,{kopf:f.kopf,spalten:[...f.spalten],vornameZuerst:bekannt?f.vornameZuerst:k>=0&&vorneVorname(rows.map(r=>r[k]||'').filter(v=>v&&!v.includes(',')))},file.name,doc,'listen')};
+  return zuordnen(B,{kopf:f.kopf,spalten:[...f.spalten],vornameZuerst:bekannt?f.vornameZuerst:k>=0&&await vorneVorname(rows.map(r=>r[k]||'').filter(v=>v&&!v.includes(',')))},file.name,doc,'listen')};
 
  /* Schuljahr › Schulformate */
  const WEITER='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
  const WEG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 11v5M13.5 11v5"/></svg>';
- window.classroomSchulformate=(doc=document)=>{const F=fenster(doc,()=>{}),{d}=F,q=s=>d.querySelector(s),aendern=tu=>{const p=profil();tu(p);sichern(p)},ZURUECK='<button type="button" data-zu>Zurück</button>';
+ /* Datei aus dem Kollegium wählen und übernehmen → Meldung */
+ const laden=doc=>new Promise(res=>{const i=doc.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const datei=i.files[0];if(!datei)return;
+  try{const neu=pruefen(JSON.parse(await datei.text())),p=profil();for(const art of ['listen','plan'])neu[art].forEach(f=>merken(p,art,f));p.pdf=[...p.pdf.filter(m=>!neu.pdf.some(n=>n.person===m.person)),...neu.pdf];p.noten=neu.noten;p.name=neu.name||p.name;sichern(p);res('Schulformate'+(neu.name?' „'+neu.name+'“':'')+' geladen.')}catch{res('Diese Datei enthält keine Schulformate.')}};i.click()});
+ window.classroomSchulformate=(doc=document,ende=()=>{})=>{const F=fenster(doc,ende),{d}=F,q=s=>d.querySelector(s),aendern=tu=>{const p=profil();tu(p);sichern(p)},ZURUECK='<button type="button" data-zu>Zurück</button>';
   const gelernt=n=>n?' · '+anzahl(n,'eigenes Format','eigene Formate'):'';
   function start(hinweis=''){const p=profil(),S=p.noten.spalten,zeile=(ziel,titel,unter)=>'<button type="button" class="sp-f" data-ziel="'+ziel+'"><span><b>'+titel+'</b><small>'+esc(unter)+'</small></span>'+WEITER+'</button>',eigene=Object.values(S).filter(Boolean);
    F.zeigen('Schulformate','Was an jeder Schule anders ist. Schülerdaten stehen nicht darin.','<label class="sp-n">Name der Schule<input data-name maxlength="80" autocomplete="off" placeholder="z. B. Gesamtschule Musterstadt" value="'+esc(p.name)+'"></label>'
@@ -3262,7 +3265,7 @@ document.addEventListener('input',event=>{
     '<button type="button" data-laden>Formate laden</button><button type="button" class="pri" data-geben>Formate weitergeben</button>');
    q('[data-name]').onchange=e=>aendern(p=>p.name=e.target.value.trim());d.querySelectorAll('[data-ziel]').forEach(b=>b.onclick=()=>b.dataset.ziel==='noten'?noten():formate(b.dataset.ziel));
    q('[data-geben]').onclick=()=>{const p=profil(),a=doc.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{type:'application/json'}));a.download='Schulformate'+(p.name?' '+p.name.replace(/[^\p{L}\d ._-]/gu,''):'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-   q('[data-laden]').onclick=()=>{const i=doc.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const datei=i.files[0];if(!datei)return;try{const neu=pruefen(JSON.parse(await datei.text()));aendern(p=>{for(const art of ['listen','plan'])neu[art].forEach(f=>merken(p,art,f));p.pdf=[...p.pdf.filter(m=>!neu.pdf.some(n=>n.person===m.person)),...neu.pdf];p.noten=neu.noten;p.name=neu.name||p.name});start('Schulformate'+(neu.name?' „'+neu.name+'“':'')+' geladen.')}catch{start('Diese Datei enthält keine Schulformate.')}};i.click()}}
+   q('[data-laden]').onclick=()=>laden(doc).then(start)}
   function formate(art){const p=profil(),inhalt=f=>f.spalten.filter(Boolean).map(r=>ROLLEN[art].find(([k])=>k===r)[1]).join(', '),
     zeile=(titel,unter,weg)=>'<div class="sp-f"><span><b>'+esc(titel)+'</b><small>'+esc(unter)+'</small></span>'+(weg?'<button type="button" class="sp-weg" data-weg="'+weg+'" title="Format löschen" aria-label="Format löschen">'+WEG+'</button>':'')+'</div>';
    F.zeigen(art==='plan'?'Klausurplan':'Klassenlisten','Diese Formate kann die App lesen.',(art==='plan'?zeile('IServ-Klausurplan','eingebaut'):zeile('PDF: Klassenlisten und Kurslisten','eingebaut')+p.pdf.map((m,i)=>zeile('PDF: '+m.name,'mit KI eingerichtet','pdf '+i)).join(''))
@@ -3276,7 +3279,7 @@ document.addEventListener('input',event=>{
     +'<div class="sp-tab"><table>'+beispiel()+'</table></div>',ZURUECK);
    d.querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>{aendern(p=>p.noten.spalten[i.dataset.f]=i.value.trim());q('table').innerHTML=beispiel()});d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{aendern(p=>p.noten[b.dataset.s]=b.dataset.w);noten()});q('[data-zu]').onclick=()=>start()}
   start()};
- const S=window.cmSchule={esc,wort,mwd,VOR,profil,sichern,muster,fenster,kontrolle,sammeln,person,ausDatei,fertig,offen};
+ const S=window.cmSchule={laden,esc,wort,mwd,VOR,profil,sichern,muster,fenster,kontrolle,sammeln,person,ausDatei,fertig,offen};
 })();
 ;
 
@@ -3289,8 +3292,8 @@ document.addEventListener('input',event=>{
  /* ---------- Muster ohne echte Daten: jedes unbekannte Wort wird ersetzt, nur Wörter aus dem Aufbau der Liste bleiben ---------- */
  const BLEIBT=/^(klassen?|klassenliste|klassenleitung|klassenlehrer|klassenlehrerin|kurse?|kursliste|kursleiter|kursleiterin|kursart|jahrgang|stufe|gruppe|lerngruppe|leitung|lehrer|lehrerin|lehrkraft|lehrkraefte|tutor|tutorin|raum|liste|namensliste|schuelerliste|teilnehmer|teilnehmerliste|name|namen|nachname|familienname|vorname|rufname|schueler|schuelerin|schuelerinnen|innen|geschlecht|geschl|maennlich|weiblich|divers|jungen|maedchen|[mwdfqns]|nr|lfd|nummer|summe|anzahl|gesamt|insgesamt|seite|naechste|von|bis|und|der|die|das|fuer|im|am|stand|datum|schuljahr|halbjahr|geboren|geb|geburtsdatum|alter|konfession|religion|bemerkung|bemerkungen|telefon|email|adresse|strasse|plz|ort|wohnort|sek|ef|gk|lk|ea|ga|abitur|abiturjahrgang|einfuehrungsphase|qualifikationsphase|deutsch|englisch|mathematik|latein|franzoesisch|spanisch|erdkunde|geografie|geschichte|politik|biologie|chemie|physik|musik|kunst|sport|informatik|philosophie|ethik)$/;
  const NACH=['Muster','Beispiel','Probe','Vorlage','Entwurf','Modell','Skizze','Schablone'],VOR={m:['Bernd','David','Felix','Hannes'],w:['Anna','Carla','Emma','Greta']};
- function verfremden(zeilen){const ersatz=new Map(),n={nach:0,m:0,w:0};
-  const neu=w=>{const k=w.toLowerCase();if(!ersatz.has(k)){const g=parent.classroomGenderGuess?.('X, '+w),L=VOR[g]||NACH,z=VOR[g]?g:'nach';ersatz.set(k,L[n[z]++%L.length])}const e=ersatz.get(k);return w.length>1&&w===w.toUpperCase()?e.toUpperCase():w===k?e.toLowerCase():e};
+ async function verfremden(zeilen){const ersatz=new Map(),n={nach:0,m:0,w:0},W=[...new Set(zeilen.join('\n').toLowerCase().match(/\p{L}[\p{L}\p{M}'’]*/gu)||[])],G=await window.classroomVornamenGeschlecht(W.map(w=>'X, '+w[0].toUpperCase()+w.slice(1))),geschlecht=new Map(W.map((w,i)=>[w,G[i]]));
+  const neu=w=>{const k=w.toLowerCase();if(!ersatz.has(k)){const g=geschlecht.get(k),L=VOR[g]||NACH,z=VOR[g]?g:'nach';ersatz.set(k,L[n[z]++%L.length])}const e=ersatz.get(k);return w.length>1&&w===w.toUpperCase()?e.toUpperCase():w===k?e.toLowerCase():e};
   return zeilen.map(z=>(z.match(/\d{1,2}\.\d{1,2}\.\d{2,4}|\p{L}[\p{L}\p{M}'’]*(?:\d+\w*)?|\d+\p{L}+\d*|\d+|[^\p{L}\d]+/gu)||[]).map(t=>{
    if(/^\d+\.\d+\./.test(t))return {t:t.replace(/\d{4}$/,'2010').replace(/^\d+\.\d+/,x=>x.replace(/\d/g,(c,i)=>'01'[i%2]||'1')),alt:t,ersetzt:true};
    if(/^\d{4,}$/.test(t)&&!/^20\d\d$/.test(t))return {t:t.replace(/\d/g,(c,i)=>(i+1)%10),alt:t,ersetzt:true};
@@ -3325,7 +3328,7 @@ ${muster}`;
   return K.liste()}
  const stimmt=L=>L.length&&!S.offen(L).length&&L.every(c=>c.summe==null||c.summe===c.students.length);
 
- function einrichten(seiten,datei,doc,vorhanden){return new Promise(res=>{let erg=null;const F=S.fenster(doc,()=>res(erg)),{d}=F,q=s=>d.querySelector(s),M=verfremden(ausschnitt(seiten));let geprueft=false,antwort='';
+ async function einrichten(seiten,datei,doc,vorhanden){const M=await verfremden(ausschnitt(seiten));return new Promise(res=>{let erg=null;const F=S.fenster(doc,()=>res(erg)),{d}=F,q=s=>d.querySelector(s);let geprueft=false,antwort='';
   const melden=t=>{q('[role=status]').textContent=t};
   function muster(){F.zeigen('Mit KI einrichten','Schritt 1 von 2 · '+datei,'<p class="sp-p">Dieses PDF kennt die App noch nicht. Eine KI deiner Wahl kann ihr zeigen, wie es zu lesen ist. Sie bekommt nur das Muster hier: Namen und Daten sind ersetzt (orange).</p>'
     +'<pre class="sp-m">'+M.map((z,i)=>z.map((t,k)=>t.ersetzt||t.neu?'<span data-t="'+i+' '+k+'"'+(t.ersetzt?' class="an"':'')+'>'+esc(t.t)+'</span>':esc(t.t)).join('')).join('\n')+'</pre>'
@@ -3366,6 +3369,7 @@ ${muster}`;
  // Klassenlisten-PDF: passende Seite (Klasse) wählen und Namen samt Geschlecht übernehmen.
  function sheetLabel(text){const box=q('[data-sheet-box]');if(box.firstChild?.nodeType===3)box.firstChild.nodeValue=text}
  // Geschlechtsvorschläge aus dem Vornamen (Namensliste und gelernte Namen im Hauptfenster).
+ window.classroomVornamenGeschlecht=genderGuesses;
  function genderGuesses(names){return new Promise(resolve=>{if(window.parent===window){resolve(names.map(()=>''));return}const id='g'+Math.random().toString(36).slice(2);const done=v=>{removeEventListener('message',on);clearTimeout(timer);resolve(v)};const on=e=>{if(e.source===parent&&e.data?.type==='classroom:gender-guess-result'&&e.data.id===id)done(e.data.guesses||[])};addEventListener('message',on);const timer=setTimeout(()=>done(names.map(()=>'')),2000);parent.postMessage({type:'classroom:gender-guess',id,names},'*')})}
  const optionText=c=>c.kind==='course'?`${c.label} – ${c.description} (${c.students.length})`:`${c.label||'ohne Klasse'} (${c.students.length})`;
  let autoName='',pickToken=0;async function pickPdf(){const v=q('[data-sheet]').value,c=v===''?null:pdfClasses?.[Number(v)],token=++pickToken;const status=q('[data-status]');status.classList.remove('class-import-warning');
@@ -11081,9 +11085,9 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
 ;
 
 /* ==== noten/year-setup.js ==== */
-/* 9.42: Assistent „Schuljahr einrichten“ – bei leerer App die einzige Startkarte, sonst über „Lerngruppen importieren“ erreichbar.
-   1 Fächer wählen · 2 Klassen-/Kurslisten (PDF der Schule, mehrere auf einmal) · 3 Lerngruppen anhaken, Fach, Notensystem und
-   ganzjährig/Epochal festlegen · Anlegen. Oberstufe: nur Kurse, deren Fach (Name oder Kürzel wie „EK1e28“) zu den gewählten Fächern passt.
+/* 9.42: Assistent „Schuljahr einrichten“ – beim ersten Start (start.js), auf der leeren Seite, unter Schuljahr und über „＋ Aus Listen“.
+   1 Schule: Name, Schulformate aus dem Kollegium, benutzte Bereiche · 2 Fächer · 3 Klassenlisten als Datei oder eingefügt ·
+   4 Klassen anhaken, Fach, Notensystem und ganzjährig/Epochal festlegen, anlegen · 5 nächste Schritte. Oberstufe: nur Kurse, deren Fach (Name oder Kürzel wie „EK1e28“) zu den gewählten Fächern passt.
    Alles bleibt auf dem Gerät. */
 (()=>{
  const CATALOG=[['Biologie','BI'],['Chemie','CH'],['Deutsch','D'],['Englisch','E'],['Erdkunde','EK'],['Französisch','F'],['Geschichte','GE'],['Informatik','IF'],['Kunst','KU'],['Latein','L'],['Mathematik','M'],['Musik','MU'],['Pädagogik','PA'],['Philosophie','PL'],['Physik','PH'],['Politik','PK'],['Religion','RE'],['Sozialwissenschaften','SW'],['Spanisch','S'],['Sport','SP'],['Wirtschaft','WI']];
@@ -11091,7 +11095,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const norm=s=>String(s||'').trim().toLowerCase();
  let state=null;
- const dlg=document.createElement('dialog');dlg.className='ys-dialog';document.body.append(dlg);
+ const dlg=document.createElement('dialog');/* Felder wie in den anderen Fenstern, aber ohne deren obere Leiste (der Inhalt wechselt je Schritt) */dlg.className='ys-dialog cm-sheet';dlg.setAttribute('data-no-sheet','');document.body.append(dlg);
  /* 1.720: wieder da (versehentlich entfernt) */const existingLabels=()=>Object.values(subjects).map(s=>s.label);
  // Fach einer Lerngruppe: Kursbeschreibung („Erdkunde Kurs 1 …“) oder Kürzel („EK1e28“)
  function subjectOf(g){if(g.kind==='course'){const d=norm(g.description);const hit=[...state.subjects].find(s=>d.startsWith(norm(s))||d.includes(norm(s)));if(hit)return hit;const code=(g.label.match(/^[A-Za-zÄÖÜ]+/)||[''])[0].toUpperCase();return ALIAS[code]||ALIAS[code.slice(0,2)]||''}return ''}
@@ -11101,21 +11105,30 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const level=g=>{if(jg(g))return jg(g);const m=String(g.kind==='course'?(g.description+' '+g.label):g.label).match(/(?:^|\D)(1[0-3]|[5-9])(?:\D|$)/);return m?+m[1]:0};
  const upper=g=>g.kind==='course'||g.upperSchool||level(g)>=11;
  function groupInfo(g){if(g.kind!=='course')return '';const m=g.label.match(/^[A-Za-zÄÖÜ]+(\d+)([efg])(\d+)?/i);if(!m)return '';const j=jg(g);return (m[2].toLowerCase()==='e'?'Leistungskurs':'Grundkurs')+(j?' · Jg. '+j+' (Abitur '+abi(g)+')':'')}
+ /* Fenster der Hauptseite öffnen (start.js); über Nachrichten, damit es auch als Datei ohne Server geht */
+ const oeffnen=(was,info)=>parent.postMessage({type:'classroom:start-oeffnen',was,...info},'*');
+ addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='classroom:start-zeigen')return;if(e.data.was==='bereit?')oeffnen('bereit',{klassen:Object.values(classesBySubject).flat().map(c=>c.id)});else if(e.data.was==='assistent')window.classroomYearSetup();else window.classroomSchulformate()});
+ /* Schritt „Fertig“ */
+ const PFEIL='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+ const WEITER=[['Stundenplan einlesen','aus WebUntis, dann wählt die App die Klasse von selbst',()=>oeffnen('stundenplan')],['Klassenarbeiten planen','einzeln oder aus dem Klausurplan der Schule',()=>window.classroomTermine()],['Lesezeichen „Noten eintragen“','für ILE plus, WebUntis und iServ',()=>window.open(new URL('../noten-eintragen.html',location.href).href,'_blank')],['Backup speichern','damit nichts verloren geht',()=>oeffnen('backup')]];
  function render(){const keep=dlg.querySelector('.ys-body')?.scrollTop||0;const s=state;let body='';
-  const steps=['Fächer','Listen','Lerngruppen'];
-  const nav=`<ol class="ys-steps">${steps.map((t,i)=>`<li class="${i===s.step?'on':i<s.step?'done':''}">${i+1} · ${t}</li>`).join('')}</ol>`;
-  if(s.step===0){const all=[...new Set([...existingLabels(),...CATALOG.map(c=>c[0]),...s.extra])].sort((a,b)=>a.localeCompare(b,'de'));
-   body=`<p>Welche Fächer unterrichtest du in diesem Schuljahr?</p><div class="ys-chips">${all.map(l=>`<label class="ys-chip${s.subjects.has(l)?' on':''}"><input type="checkbox" data-subj="${esc(l)}"${s.subjects.has(l)?' checked':''}>${esc(l)}</label>`).join('')}</div><div class="ys-add"><input type="text" data-new placeholder="Weiteres Fach …" maxlength="40"><button type="button" data-addsubj>Hinzufügen</button></div>`
-   /* 12.85: Was möchtest du nutzen? – „Noten“ immer; „Sitzplan“ und „Unterricht“ abwählbar (später: Hilfe › App einrichten) */+(()=>{const on=k=>{try{return localStorage.getItem(k)!=='0'}catch{return true}};return `<p style="margin-top:18px">Was möchtest du nutzen? <span style="color:#66758a;font-size:.88rem">Später änderbar unter Hilfe › App einrichten.</span></p><div class="ys-chips"><label class="ys-chip on" style="opacity:.7"><input type="checkbox" checked disabled>Noten</label>${[['classroom-sitzplan-on-v1','Sitzplan'],['classroom-unterricht-on-v1','Unterricht']].map(([k,l])=>`<label class="ys-chip${on(k)?' on':''}"><input type="checkbox" data-mod="${k}"${on(k)?' checked':''}>${l}</label>`).join('')}</div>`})()}
-  if(s.step===1){body=`<p>Lade die Klassen- und Kurslisten der Schule als PDF, Excel- oder CSV-Datei – gern mehrere auf einmal (z. B. Sek. I, Jahrgang 11, Jahrgang 12/13). Die Listen werden nur auf diesem Gerät gelesen.</p><label class="ys-drop"><input type="file" accept=".pdf,application/pdf,.xlsx,.csv,.txt" multiple data-files><b>Dateien auswählen</b><span>oder hierher ziehen</span></label><div class="ys-files">${s.files.map(f=>`<div class="ys-file ${f.error?'err':''}"><b>${esc(f.name)}</b> · ${f.error?esc(f.error):f.busy?'wird gelesen …':`${f.groups.filter(g=>g.kind!=='course').length} Klassen, ${f.groups.filter(g=>g.kind==='course').length} Kurse, ${f.groups.reduce((a,g)=>a+g.students.length,0)} Schüler:innen`}</div>`).join('')}</div>`}
-  if(s.step===2){const groups=s.groups;
-   if(!groups.length)body='<p>Es wurden noch keine Lerngruppen gefunden. Bitte im Schritt „Listen“ Dateien laden.</p>';
+  const steps=['Schule','Fächer','Listen','Klassen','Fertig'];
+  const nav=`<ol class="ys-steps">${steps.map((t,i)=>`<li class="${i===s.step?'on':i<s.step?'done':''}">${t}</li>`).join('')}</ol>`;
+  if(s.step===0){const on=k=>{try{return localStorage.getItem(k)!=='0'}catch{return true}};
+   body=`<label class="ys-schule">Name der Schule<input type="text" data-schule maxlength="80" autocomplete="off" placeholder="z. B. Gesamtschule Musterstadt" value="${esc(cmSchule.profil().name)}"></label><div class="ys-formate"><span><b>Schulformate</b><small>${esc(s.formate||'Aus dem Kollegium laden oder selbst festlegen, wie Noten und Kopfnoten im Programm der Schule heißen. Klassenlisten lernt die App im Schritt „Listen“ von selbst.')}</small></span><button type="button" data-formate>Laden</button><button type="button" data-festlegen>Festlegen</button></div>`
+   /* 12.85: „Noten“ immer; „Sitzplan“ und „Unterricht“ abwählbar (später: Hilfe › App einrichten) */+`<p>Was möchtest du nutzen? <small>Später änderbar unter Hilfe › App einrichten.</small></p><div class="ys-chips"><label class="ys-chip on"><input type="checkbox" checked disabled>Noten</label>${[['classroom-sitzplan-on-v1','Sitzplan'],['classroom-unterricht-on-v1','Unterricht']].map(([k,l])=>`<label class="ys-chip${on(k)?' on':''}"><input type="checkbox" data-mod="${k}"${on(k)?' checked':''}>${l}</label>`).join('')}</div>`}
+  if(s.step===1){const all=[...new Set([...existingLabels(),...CATALOG.map(c=>c[0]),...s.extra])].sort((a,b)=>a.localeCompare(b,'de'));
+   body=`<p>Welche Fächer unterrichtest du in diesem Schuljahr?</p><div class="ys-chips">${all.map(l=>`<label class="ys-chip${s.subjects.has(l)?' on':''}"><input type="checkbox" data-subj="${esc(l)}"${s.subjects.has(l)?' checked':''}>${esc(l)}</label>`).join('')}</div><div class="ys-add"><input type="text" data-new placeholder="Weiteres Fach …" maxlength="40"><button type="button" data-addsubj>Hinzufügen</button></div>`}
+  if(s.step===2){body=`<p>Lade die Klassen- und Kurslisten der Schule – gern mehrere auf einmal. Sie werden nur auf diesem Gerät gelesen.</p><label class="ys-drop"><input type="file" accept=".pdf,application/pdf,.xlsx,.csv,.txt" multiple data-files><b>Dateien auswählen</b><span>PDF, Excel oder CSV, auch hierher ziehen</span></label><div class="ys-files">${s.files.map(f=>`<div class="ys-file ${f.error?'err':''}"><b>${esc(f.name)}</b> · ${f.error?esc(f.error):f.busy?'wird gelesen …':[[f.groups.filter(g=>g.kind!=='course').length,'Klasse','Klassen'],[f.groups.filter(g=>g.kind==='course').length,'Kurs','Kurse'],[f.groups.reduce((a,g)=>a+g.students.length,0),'Person','Personen']].filter(([n])=>n).map(([n,e,m])=>n+' '+(n===1?e:m)).join(', ')||'keine Klassen übernommen'}</div>`).join('')}</div><details class="ys-ein"${s.einfuegen?' open':''}><summary>Keine Datei zur Hand? Namen einfügen</summary><input type="text" data-ein-klasse aria-label="Klasse" placeholder="Klasse, z. B. 7x" autocomplete="off"><textarea data-ein-namen rows="5" aria-label="Namen" placeholder="Schneider, Lena&#10;Fischer, Jonas"></textarea><button type="button" data-ein>Klasse hinzufügen</button></details>`}
+  if(s.step===3){const groups=s.groups;
+   if(!groups.length)body='<p>Es gibt noch keine Klassen. Bitte im Schritt „Listen“ Dateien laden oder Namen einfügen.</p>';
    else{const opts=v=>['',...[...s.subjects].sort((a,b)=>a.localeCompare(b,'de'))].map(l=>`<option value="${esc(l)}"${l===v?' selected':''}>${l?esc(l):'– Fach –'}</option>`).join('');
     const row=(g,i)=>`<tr class="${g.use?'on':''}"><td><input type="checkbox" data-use="${i}"${g.use?' checked':''}></td><td><b>${esc(g.display)}</b><button type="button" class="ys-dup" data-dup="${i}" title="Diese Lerngruppe zusätzlich in einem weiteren Fach anlegen">＋ Fach</button><small>${esc(g.kind==='course'?g.description:'Klasse')}${groupInfo(g)?' · '+groupInfo(g):''} · ${g.students.length} SuS${g.matches===false?' · <em>Anzahl prüfen</em>':''}</small></td><td><select data-sub="${i}">${opts(g.subject)}</select></td><td><select data-sys="${i}"><option value="grades"${g.system==='grades'?' selected':''}>Noten</option><option value="gradePoints"${g.system==='gradePoints'?' selected':''}>Notenpunkte</option></select></td><td><select data-ep="${i}"><option value="year"${g.epoch==='year'?' selected':''}>ganzjährig</option><option value="h1"${g.epoch==='h1'?' selected':''}>Epochal (1. Hj.)</option><option value="h2"${g.epoch==='h2'?' selected':''}>Epochal (2. Hj.)</option></select></td></tr>`;
     const sek=groups.map((g,i)=>[g,i]).filter(([g])=>!upper(g)),ob=groups.map((g,i)=>[g,i]).filter(([g])=>upper(g)).sort(([a],[b])=>(level(a)-level(b))||a.display.localeCompare(b.display,'de',{numeric:true}));
     const n=groups.filter(g=>g.use).length;
     body=`<p>Hake deine Lerngruppen an und ordne sie einem Fach zu. In der Oberstufe sind nur Kurse deiner Fächer aufgeführt.</p><div class="ys-tablewrap"><table class="ys-table"><thead><tr><th></th><th>Lerngruppe</th><th>Fach</th><th>Notensystem</th><th>Unterricht</th></tr></thead><tbody>${sek.length?`<tr class="ys-sec"><td colspan="5">Sekundarstufe I</td></tr>`+sek.map(([g,i])=>row(g,i)).join(''):''}${ob.length?`<tr class="ys-sec"><td colspan="5">Oberstufe</td></tr>`+ob.map(([g,i])=>row(g,i)).join(''):''}</tbody></table></div><p class="ys-sum">${n?`Es werden <b>${n}</b> Lerngruppen angelegt.`:'Noch keine Lerngruppe ausgewählt.'}</p>`}}
-  dlg.innerHTML=`<form method="dialog"><div class="ys-head"><h2>Schuljahr einrichten</h2>${nav}</div><div class="ys-body">${body}</div><p class="ys-err" role="status">${esc(s.error||'')}</p><div class="dialog-actions"><button type="button" data-cancel>Abbrechen</button>${s.step?'<button type="button" data-back>Zurück</button>':''}<button type="button" class="primary" data-next>${s.step===2?'Lerngruppen anlegen':'Weiter'}</button></div></form>`;
+  if(s.step===4)body=`<p>${esc(s.ergebnis)} So kann es weitergehen, alles geht auch später:</p>${WEITER.map(([t,u],i)=>`<button type="button" class="sp-f" data-weiter="${i}"><span><b>${t}</b><small>${u}</small></span>${PFEIL}</button>`).join('')}`;
+  dlg.innerHTML=`<form method="dialog"><div class="ys-head"><h2>Schuljahr einrichten</h2>${nav}</div><div class="ys-body">${body}</div><p class="ys-err" role="status">${esc(s.error||'')}</p><div class="dialog-actions">${s.step===4?'<button type="button" class="primary" data-cancel>Loslegen</button>':`<button type="button" data-cancel>Abbrechen</button>${s.step?'<button type="button" data-back>Zurück</button>':''}<button type="button" class="primary" data-next>${s.step===3?'Klassen anlegen':'Weiter'}</button>`}</div></form>`;
   const nb=dlg.querySelector('.ys-body');if(nb)nb.scrollTop=keep;bind()}
  function buildGroups(){const all=[];for(const f of state.files)for(const g of f.groups||[])all.push(g);
   const seen=new Set(),out=[];for(const g of all){const display=g.kind==='course'?g.label:'Klasse '+classroomClassKey(g.label);const k=norm(display);if(seen.has(k))continue;seen.add(k);
@@ -11126,22 +11139,30 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  async function readFiles(list){for(const file of list){const entry={name:file.name,busy:true,groups:[]};state.files.push(entry);render();try{entry.groups=await window.classroomReadSchoolList(file)||[]}catch(e){entry.error=e.message||'Konnte nicht gelesen werden.'}entry.busy=false;render()}}
  function bind(){const q=s=>dlg.querySelector(s),s=state;dlg.querySelectorAll('[data-mod]').forEach(i=>i.onchange=()=>{try{localStorage.setItem(i.dataset.mod,i.checked?'1':'0')}catch{}i.closest('label').classList.toggle('on',i.checked);try{window.parent.classroomApplyModules?.()}catch{}});
   q('[data-cancel]').onclick=()=>dlg.close();q('[data-back]')?.addEventListener('click',()=>{s.step--;s.error='';render()});
-  dlg.querySelectorAll('[data-subj]').forEach(i=>i.onchange=()=>{i.checked?s.subjects.add(i.dataset.subj):s.subjects.delete(i.dataset.subj);i.closest('label').classList.toggle('on',i.checked)});
+  dlg.querySelectorAll('[data-subj]').forEach(i=>i.onchange=()=>{i.checked?s.subjects.add(i.dataset.subj):s.subjects.delete(i.dataset.subj);i.closest('label').classList.toggle('on',i.checked);q('.ys-err').textContent=''});
   q('[data-addsubj]')?.addEventListener('click',()=>{const v=q('[data-new]').value.trim();if(!v)return;s.extra.push(v);s.subjects.add(v);render()});
   q('[data-new]')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q('[data-addsubj]').click()}});
+  q('[data-schule]')?.addEventListener('change',e=>{const p=cmSchule.profil();p.name=e.target.value.trim();cmSchule.sichern(p)});
+  q('[data-formate]')?.addEventListener('click',()=>cmSchule.laden(document).then(t=>{s.formate=t;render()}));
+  q('[data-festlegen]')?.addEventListener('click',()=>window.classroomSchulformate(document,render));
+  q('[data-ein]')?.addEventListener('click',()=>{const label=q('[data-ein-klasse]').value.trim();s.error='';s.einfuegen=true;let namen=[];try{namen=classroomImportNames(q('[data-ein-namen]').value)}catch(e){s.error=e.message}
+   if(!label||!namen.length)s.error||='Bitte Klasse und Namen eintragen.';else{s.files.push({name:label,groups:[{kind:'class',label,description:'',students:namen.map(name=>({name,gender:''}))}]});s.einfuegen=false}
+   if(s.error)q('.ys-err').textContent=s.error;else render()});
+  dlg.querySelectorAll('[data-weiter]').forEach(b=>b.onclick=()=>{dlg.close();WEITER[+b.dataset.weiter][2]()});
   const fi=q('[data-files]');if(fi){fi.onchange=()=>readFiles([...fi.files]);const drop=q('.ys-drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');readFiles([...e.dataTransfer.files].filter(f=>/\.(pdf|xlsx|csv|txt)$/i.test(f.name)))}}
   dlg.querySelectorAll('[data-use]').forEach(i=>i.onchange=()=>{s.groups[+i.dataset.use].use=i.checked;render()});
   dlg.querySelectorAll('[data-sub]').forEach(i=>i.onchange=()=>{const g=s.groups[+i.dataset.sub];g.subject=i.value;if(i.value)g.use=true;render()});
   dlg.querySelectorAll('[data-dup]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dup,g=s.groups[i];s.groups.splice(i+1,0,{...g,subject:'',use:true});render()});
   dlg.querySelectorAll('[data-sys]').forEach(i=>i.onchange=()=>{s.groups[+i.dataset.sys].system=i.value});
   dlg.querySelectorAll('[data-ep]').forEach(i=>i.onchange=()=>{s.groups[+i.dataset.ep].epoch=i.value});
-  q('[data-next]').onclick=async()=>{s.error='';
-   if(s.step===0){if(!s.subjects.size){s.error='Bitte mindestens ein Fach wählen.';render();return}s.step=1;render();return}
-   if(s.step===1){if(s.files.some(f=>f.busy)){s.error='Die Listen werden noch gelesen …';render();return}buildGroups();s.step=2;render();return}
+  if(q('[data-next]'))q('[data-next]').onclick=async()=>{s.error='';
+   if(s.step===0){s.step=1;render();return}
+   if(s.step===1){if(!s.subjects.size){s.error='Bitte mindestens ein Fach wählen.';render();return}s.step=2;render();return}
+   if(s.step===2){if(s.files.some(f=>f.busy)){s.error='Die Listen werden noch gelesen …';render();return}buildGroups();s.step=3;render();return}
    const chosen=s.groups.filter(g=>g.use);if(!chosen.length){s.error='Bitte mindestens eine Lerngruppe anhaken.';render();return}
    if(chosen.some(g=>!g.subject)){s.error='Bitte jeder angehakten Lerngruppe ein Fach zuordnen.';render();return}
    q('[data-next]').disabled=true;q('[data-next]').textContent='Wird angelegt …';
-   try{const r=await create(chosen);dlg.close();window.classroomAlert?.(r)||alert(r)}catch(e){console.error(e);s.error='Beim Anlegen ist ein Fehler aufgetreten: '+e.message;render()}}}
+   try{s.ergebnis=await create(chosen);s.step=4;render()}catch(e){console.error(e);s.error='Beim Anlegen ist ein Fehler aufgetreten: '+e.message;render()}}}
  // Fach (vorhanden oder neu) → Id
  function ensureSubject(label){const hit=Object.entries(subjects).find(([,v])=>norm(v.label)===norm(label));if(hit)return hit[0];
   $('newSubjectName').value=label;saveNewSubject();return Object.entries(subjects).find(([,v])=>norm(v.label)===norm(label))?.[0]}
@@ -11154,16 +11175,16 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    /* Fächer ohne Lerngruppe ausblenden */for(const [sid,v] of Object.entries(subjects))if(!(classesBySubject[sid]||[]).length){try{v.custom?await removeCustomSubject(sid,document.querySelector(`[data-settings-subject="${sid}"]`),true):await removeBuiltInSubject(sid,true)}catch(e){console.error(e)}}
   }finally{window.classroomCreateClassDialog=orig;persistClasses();/* 1.933: Epochal (2. Hj.) gleich mit 2. Halbjahr */try{window.classroomHalfYearNext?.epochFix?.()}catch{}renderClassNavigation();renderAll?.()}
   try{window.classroomEmptyStart?.()}catch{}
-  return `${made} Lerngruppe${made===1?'':'n'} angelegt.`+(skipped.length?' Übersprungen: '+skipped.join(', ')+'.':'')}
+  return `${made} Klasse${made===1?'':'n'} angelegt.`+(skipped.length?' Übersprungen: '+skipped.join(', ')+'.':'')}
  window.classroomYearSetup=()=>{const have=new Set(Object.entries(classesBySubject).filter(([,v])=>v?.length).map(([k])=>subjects[k]?.label).filter(Boolean));state={step:0,subjects:have,extra:[],files:[],groups:[],error:''};render();dlg.showModal()};
  // Leere App: eine einzige Startkarte statt des alten Notenrechners
- const card=document.createElement('section');card.className='ys-empty';card.hidden=true;card.innerHTML='<div class="ys-card"><h2>Willkommen!</h2><p>Lege dein Schuljahr an: Fächer wählen, Klassen- und Kurslisten der Schule (PDF) laden und deine Lerngruppen auswählen.</p><button type="button" class="ys-start">Schuljahr einrichten</button><button type="button" class="ys-restore">Stattdessen ein Backup laden</button></div>';
+ const card=document.createElement('section');card.className='ys-empty';card.hidden=true;card.innerHTML='<div class="ys-card"><h2>Willkommen!</h2><p>Lege dein Schuljahr an: Fächer wählen, Klassenlisten der Schule laden und deine Klassen auswählen.</p><button type="button" class="ys-start">Schuljahr einrichten</button><button type="button" class="ys-restore">Stattdessen ein Backup laden</button></div>';
  document.querySelector('main')?.prepend(card);
  card.querySelector('.ys-start').onclick=()=>window.classroomYearSetup();
- card.querySelector('.ys-restore').onclick=()=>{try{if(window.parent!==window)parent.document.querySelector('[data-backup-restore],#backupRestore,.backup-restore-button')?.click()}catch{}window.parent?.postMessage?.({type:'classroom:open-restore'},'*');(document.getElementById('settingsButton'))?.click()};
+ card.querySelector('.ys-restore').onclick=()=>oeffnen('backup-laden');
  window.classroomEmptyStart=()=>{const empty=!Object.values(classesBySubject||{}).some(v=>v?.length);if(card.hidden!==!empty)card.hidden=!empty;document.documentElement.classList.toggle('ys-is-empty',empty)};
  // Später im Jahr: Knopf neben „＋ Klasse“
- {const add=document.getElementById('addClassQuick');if(add){const b=document.createElement('button');b.type='button';b.className='add-subject-button quick-add ys-quick';b.textContent='＋ Aus Listen';b.title='Weitere Lerngruppen aus den Klassen-/Kurslisten (PDF) anlegen';b.onclick=()=>window.classroomYearSetup();add.after(b)}}
+ {const add=document.getElementById('addClassQuick');if(add){const b=document.createElement('button');b.type='button';b.className='add-subject-button quick-add ys-quick';b.textContent='＋ Aus Listen';b.title='Weitere Lerngruppen aus den Klassen-/Kurslisten anlegen';b.onclick=()=>window.classroomYearSetup();add.after(b)}}
  if(typeof classroomOnDomChange==='function')classroomOnDomChange(()=>window.classroomEmptyStart());window.classroomEmptyStart();
 })();
 ;

@@ -2518,6 +2518,17 @@ html.ys-is-empty .ys-quick{display:none}
 .ys-drop.over{background:var(--cm-zart)}
 .ys-drop input{display:none}
 .ys-drop b{color:var(--cm-akzent)}
+.ys-schule{display:grid;gap:5px;font-weight:600}
+.ys-schule input,.ys-ein :is(input,textarea){box-sizing:border-box;width:100%}
+.ys-formate{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px 14px;border:1px solid var(--cm-rand);border-radius:12px;background:#fff}
+.ys-formate>span{flex:1}
+.ys-formate small{display:block;color:var(--cm-text-hell)}
+.ys-body p small{color:var(--cm-text-hell)}
+.ys-body>.sp-f{width:100%;margin-bottom:8px}
+.ys-ein{margin-top:12px}
+.ys-ein summary{color:var(--cm-akzent);cursor:pointer}
+.ys-ein>:not(summary){margin-top:8px}
+.ys-ein button,.ys-formate button{flex:none;height:38px;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-weight:600;cursor:pointer}
 .ys-files{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .ys-file{padding:8px 12px;border:1px solid #e7edf6;border-radius:10px;font-size:14px;color:#46566c}
 .ys-file.err{border-color:#f0c9c4;color:#c0392b}
@@ -2525,6 +2536,7 @@ html.ys-is-empty .ys-quick{display:none}
 .ys-table{width:100%;border-collapse:collapse;font-size:14px}
 .ys-table th{background:var(--cm-grund);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#7d8aa0;padding:8px}
 .ys-table td,.ys-table th{text-align:left!important}
+.ys-table th:first-child{width:36px}
 .ys-dup{margin-left:8px;height:22px;padding:0 7px;border:1px dashed var(--cm-rand);border-radius:6px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:12px;cursor:pointer}
 .ys-table td{padding:6px 8px;border-top:1px solid #eaf0fa;vertical-align:middle}
 .ys-table td small{display:block;color:#7d8aa0;font-size:13px}
