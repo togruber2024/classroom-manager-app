@@ -288,7 +288,7 @@ html body .task-actions.kn-grp>.kn-act:hover:not(#_):not(#__):not(#___),html bod
 .kn-seg button.a{background:var(--cm-akzent);color:#fff;font-weight:600}
 .kn-df{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;color:#8a97a9;font-size:12px}
 .kn-lk{border:0;background:none;color:var(--cm-akzent);font:inherit;font-size:13px;cursor:pointer;padding:0}
-.kn-mode>.table-wrap,.kn-mode>.legend,.kn-mode .quarter-legend{display:none!important}
+.kn-mode>.table-wrap,.kn-mode>.legend{display:none!important}
 .kn-box{margin-top:6px}
 .kn-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .kn-info{color:var(--cm-text-hell);font-size:13px}
@@ -536,8 +536,8 @@ body[data-module] .is-row-compact:not(#_):not(#__) .table-wrap:not(.ng-box *)>ta
 .is-row-compact .table-wrap:not(.ng-box *)>table tbody input:is([type=text],[type=number],[inputmode],:not([type])):not([readonly]):not(#_){transition:height .06s ease-out,margin .06s ease-out,font-size .06s ease-out}
 .is-row-compact .table-wrap:not(.ng-box *)>table tbody input:is([type=text],[type=number],[inputmode],:not([type])):not([readonly]):focus:not(#_){height:34px!important;margin-top:-6px!important;margin-bottom:-6px!important;font-size:16px!important;position:relative;z-index:3;box-shadow:0 0 0 3px var(--cm-rand-55),0 6px 18px rgba(20,35,60,.24)!important}
 body .panel .table-wrap:not(.ng-box *):not(.compact-table-wrap)>table>tbody>tr:nth-child(even):not(#_)>td{background-color:#f6f8fc}
-.is-row-compact .table-wrap:not(.ng-box *)>table tbody :is(input,select):not([type=checkbox]):not(:focus):not(#_):not(#__),.is-row-compact .table-wrap:not(.ng-box *)>table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip],.final-grade):not(#_):not(#__){border-radius:6px!important}
-.is-row-compact .table-wrap:not(.ng-box *)>table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip],.final-grade){height:calc(var(--rc-h,26px) - 4px)!important;margin-top:0!important;margin-bottom:0!important;vertical-align:middle!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}
+.is-row-compact .table-wrap:not(.ng-box *)>table tbody :is(input,select):not([type=checkbox]):not(:focus):not(#_):not(#__),.is-row-compact .table-wrap:not(.ng-box *)>table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip]):not(#_):not(#__){border-radius:6px!important}
+.is-row-compact .table-wrap:not(.ng-box *)>table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip]){height:calc(var(--rc-h,26px) - 4px)!important;margin-top:0!important;margin-bottom:0!important;vertical-align:middle!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}
 .is-row-compact .table-wrap:not(.ng-box *)>table tbody .task-student-cell{min-height:0!important;height:auto!important}
 .is-row-compact .table-wrap:not(.ng-box *)>table tbody .task-student-cell input{border-color:transparent!important;background:none!important}
 .is-row-compact .table-wrap:not(.ng-box *)>table tbody .student-remove-button{display:none!important}
@@ -2054,51 +2054,11 @@ body .exam-task-card-list .exam-task-card.task-header-editor:not(#_){margin:0;fl
 .exam-task-card-list .exam-task-card .task-remove{grid-column:2;grid-row:1}
 .exam-task-card-list .exam-task-card select,.exam-task-card-list .exam-task-card .task-weight-control{grid-column:1/-1;width:100%!important}
 .ng-slider{margin:6px 6px 4px}
-.ng-head-clone{display:none}
-@media (min-width:900px){
-  table.ng-grid{display:block;border:0!important}
-  table.ng-grid>thead,table.ng-grid>tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
-  table.ng-grid>tbody{grid-auto-flow:column;grid-template-rows:repeat(var(--ng-rows),auto)}
-  table.ng-grid tr{display:grid;grid-template-columns:repeat(var(--ng-cols),minmax(0,1fr));align-items:center;justify-items:center;border-bottom:1px solid var(--cm-linie);min-height:52px}
-  table.ng-grid .ng-head-clone{display:grid}
-  table.ng-grid td,table.ng-grid th{display:flex!important;justify-content:center;align-items:center;width:100%;box-sizing:border-box;border:0!important;text-align:center!important;padding:6px 8px!important}
-  table.ng-grid td>*{margin-inline:auto}
-  table.ng-grid td .manual-percent-label,table.ng-grid td .custom-manual-percent-label{display:inline-flex;justify-content:center;align-items:center;gap:4px}
-  table.ng-grid>thead tr{background:var(--cm-grund);min-height:44px}
-  table.ng-grid>tbody>tr:nth-last-child(1),table.ng-grid>tbody>tr:nth-child(var(--ng-rows)){border-bottom:0}
-}
-@media (min-width:99999px){
-  table.ng-grid-students{display:block;width:auto!important}
-  table.ng-grid-students>thead,table.ng-grid-students>tbody{display:grid;grid-template-columns:auto auto;justify-content:start}
-  table.ng-grid-students>tbody{grid-auto-flow:column;grid-template-rows:repeat(var(--ng-rows),auto)}
-  table.ng-grid-students tr{display:grid;grid-template-columns:var(--ng-tpl,300px repeat(var(--ng-cols1),minmax(96px,auto)));align-items:center}
-  table.ng-grid-students thead tr{align-items:stretch}
-  table.ng-grid-students th.mh-host{height:auto}
-  table.ng-grid-students :is(th,td){min-width:0!important}
-  body table.ng-grid-students tr>:is(th,td):first-child:not(#_):not(#__){width:auto!important;max-width:none!important;min-width:0!important;box-sizing:border-box}
-  body .exam-combined-page table.ng-grid-students.task-table thead th.task-assessment-column:not(#_):not(#__),body .exam-combined-page table.ng-grid-students.task-table td:has(>:is(input.task-raw-score,input.task-grade-input,select)):not(#_):not(#__){width:auto;min-width:0;max-width:none}
-  table.ng-grid-students>thead,table.ng-grid-students>tbody{column-gap:48px}
-  table.ng-grid-students .ng-head-clone{display:grid}
-  table.ng-grid-students td,table.ng-grid-students th{display:block}
-  table.ng-grid-students>tfoot{display:none}
-}
 .ng-hidden-title{visibility:hidden}
 select.task-basis-select[hidden]{display:none}
 .ng-hide{display:none!important}
 .exam-task-cards-single{display:none}
 body .exam-combined-page table.exam-add-in-head th.task-add-column:not(#_){display:table-cell;padding:8px!important;vertical-align:middle;text-align:center}
-@media (min-width:99999px){
-  table.ng-grid-students tbody tr{align-items:stretch}
-  table.ng-grid-students tbody td:not(.task-space-column),table.ng-grid-students.exam-add-in-head th.task-add-column:not(#_){display:flex!important;align-items:center;justify-content:center}
-  table.ng-grid-students tbody td:first-child:not(#_){justify-content:flex-start}
-}
-@media (min-width:99999px){
-
-  table.ng-grid-students.exam-add-in-head td.task-add-column:not(#_){border-bottom:1px solid var(--cm-linie)}
-}
-@media (min-width:99999px){
-  table.ng-grid-students.exam-add-in-head td.task-add-column:not(#_){width:auto!important;max-width:none!important;justify-self:stretch;align-self:stretch}
-}
 .ng-badge{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:10px 0 12px;padding:8px 8px 8px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-zart);font-size:14px;color:var(--cm-akzent-dunkel)}
 .ng-badge b{color:var(--cm-akzent)}
 .ng-badge.is-own{background:#fff4e0;border-color:#efcf9c;color:#8a5a12}
@@ -2143,8 +2103,7 @@ body .exam-head .exam-combined-topic input{max-width:260px;min-width:160px}
 .ng-entry-row>.options-stack{align-self:flex-end;display:flex;flex-direction:row;align-items:center;gap:14px;height:var(--ng-ih,36px);margin:0;padding:0}
 .ng-entry-row>.options-stack>label{margin:0!important}
 .exam-combined-page .section-title input[type=text],.exam-combined-page .section-title input[type=date],.test-detail-date input[type=date]{height:40px!important;box-sizing:border-box}
-table.ng-grid-students:not(.exam-add-in-head) .task-add-column,table.ng-grid-students .task-space-column{display:none!important}
-table.ng-grid-students .ng-head-clone .task-add-column>*{visibility:hidden}
+table.viele-zeilen:not(.exam-add-in-head) .task-add-column,table.viele-zeilen .task-space-column{display:none!important}
 .exam-progress-btn{box-sizing:border-box;height:40px;padding:0 15px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
 .exam-progress-btn.is-on{background:var(--cm-zart)!important;border-color:var(--cm-rand)!important}
 /* 1.708/1.709: Rand über dem Fortschritt unscharf – nur solange er oben klebt (sonst bleiben Knöpfe darüber scharf) */

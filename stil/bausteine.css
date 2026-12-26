@@ -13,9 +13,9 @@ html:is(.classroom-dark,.cm-dark-outer) body dialog:not(#_):not(#__):not(#___):n
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is(.ew-x,.rg-x){margin:-6px -8px 0 0!important}
 :is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x):hover{background:#d5dbe5!important}
 /* Fenster: Titel */
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____):not(.cm-sh-has-bar) h2:is(dialog>h2,dialog>form>h2,dialog>:first-child h2,dialog>form>:first-child h2,.so-head h2,.cr-head h2,.classroom-help header h2,.help-head h2,.help-top h2){font-size:20px!important;font-weight:650!important;line-height:1.3!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____):not(.cm-sh-has-bar) h2:is(dialog>h2,dialog>form>h2,dialog>:first-child h2,dialog>form>:first-child h2,.so-head h2,.cr-head h2,.classroom-help header h2,.help-head h2){font-size:20px!important;font-weight:650!important;line-height:1.3!important}
 /* Fenster: Fußknöpfe */
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :is(.ui-dialog-actions,.classroom-backup-actions,.dialog-actions,.settings-actions) button,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).est-dlg button.pri,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomImportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).classroom-backup-dialog #classroomExportBackup~button{height:38px!important;min-height:38px!important;padding-top:0!important;padding-bottom:0!important;border-radius:10px!important;font-size:15px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :is(.ui-dialog-actions,.dialog-actions) button,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).est-dlg button.pri,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomImportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).classroom-backup-dialog #classroomExportBackup~button{height:38px!important;min-height:38px!important;padding-top:0!important;padding-bottom:0!important;border-radius:10px!important;font-size:15px!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .cm-sh-ok{height:36px!important;border-radius:10px!important;font-size:15px!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).ew-dialog button:not(.ew-x):not(.ew-chip){height:32px!important;border-radius:10px!important}
 /* Fenster: Erinnerungen und Schülerübersicht */
@@ -88,7 +88,7 @@ html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:focus
 html body :is(.test-defaults-badge,.exam-lock-banner)>button:not(#_):not(#__){box-sizing:border-box;height:40px!important;min-height:40px!important;border-radius:10px!important;font-size:14px!important}
 html body .ew-btn:not(#_):not(#__){font-size:14px!important}
 /* Umschalter (Segmente) */
-html body :is(.mean-seg,.ps-seg,.so-sort,.vt-seg,.so-cseg)>button:not(#_):not(#__){font-size:14px!important;font-weight:400!important}
+html body :is(.mean-seg,.ps-seg,.so-sort,.vt-seg)>button:not(#_):not(#__){font-size:14px!important;font-weight:400!important}
 html body :is(.mean-seg,.ps-seg)>button:is([aria-checked=true],[aria-pressed=true],.on,.active):not(#_):not(#__){font-weight:600!important}
 html body th .mean-seg>button:not(#_):not(#__){color:var(--cm-text)}
 /* Auswahllisten in Leisten 40 px / 10 px */

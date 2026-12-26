@@ -100,7 +100,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .est-cd.late{color:#d96d00}
 .est-cd small{font-weight:600;color:var(--cm-text-hell);font-size:13px}
 .est-dlg.est-priv .est-card:not(.open)>:not(.est-ct){display:none}
-.est-dlg.est-priv .ec:not(.show) :is(.est-v,.ec-w),.est-dlg.est-priv .est-card:not(.show-tr) .est-tr{filter:blur(8px);user-select:none}
+.est-dlg.est-priv .ec:not(.show) :is(.est-v,.ec-w),.est-dlg.est-priv .est-card .est-tr{filter:blur(8px);user-select:none}
 .est-dlg.est-priv .ec{cursor:pointer;position:relative}
 .est-dlg.est-priv .est-card:not(.shown) :is(.est-name,.est-cls,.est-fz,.est-bt,.est-miss b){filter:blur(7px);user-select:none}
 .est-dlg.est-priv .est-card:not(.open){cursor:pointer;padding:9px 14px;background:var(--cm-grund)}

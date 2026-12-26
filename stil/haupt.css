@@ -376,7 +376,7 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 /* 14.56 */.so-head .so-ic{width:40px;height:40px;padding:0;display:inline-grid;place-items:center;position:relative;color:var(--cm-akzent)}
 .so-head .so-ic>svg:first-child{width:20px;height:20px}
 
-.so-head .so-ic.so-on,.so-head .so-ic[aria-expanded=true]{border-color:var(--cm-akzent);box-shadow:0 0 0 3px #dce3ef}
+.so-head .so-ic[aria-expanded=true]{border-color:var(--cm-akzent);box-shadow:0 0 0 3px #dce3ef}
 .so-prm{position:absolute;z-index:40;width:300px;background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 12px 32px rgba(35,61,96,.18);padding:6px}
 .so-prm button{gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:10px;background:none}
 .so-prm button:hover,.so-prm button:focus-visible{background:var(--cm-zart);outline:none}
@@ -473,7 +473,7 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-mg-act button{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--cm-linie);background:#fff;color:var(--cm-akzent);font:inherit;font-size:15px;cursor:pointer}
 .so-mg-act .pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .so-mg-act button:disabled{opacity:.6}
-.so-zmode .so-list>input,.so-zmode .so-sort,.so-zmode .so-list-foot{display:none!important}
+.so-zmode .so-list>input,.so-zmode .so-sort{display:none!important}
 .so-zmode .so-nav button[data-so-tl]{display:inline-grid!important}
 .so-zmode h2 .so-zsum{margin-left:10px;color:var(--cm-text-hell);font-size:13px;font-weight:500}
 .so-zmode .so-list ol li{list-style:none}
@@ -1055,8 +1055,6 @@ html body .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__)
 .wk-xk svg{width:13px;height:13px}
 .wk-hol{display:grid;place-items:center;border-radius:10px;background:repeating-linear-gradient(135deg,#f6f8fc 0 10px,#e7edf6 10px 20px);color:var(--cm-text-hell);font-weight:600;font-size:14px;text-align:center;padding:8px}
 .wk-hol span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.06em}
-.wk-off{display:grid;place-items:center;gap:4px;min-height:260px;border-radius:14px;background:repeating-linear-gradient(135deg,#f6f8fc 0 12px,#e7edf6 12px 24px);font-size:20px;font-weight:700;color:#46566c;text-align:center}
-.wk-off small{font-size:14px;font-weight:500;color:var(--cm-text-hell)}
 .wk-legend{margin:10px 0 0;font-size:12px;color:var(--cm-text-hell);display:flex;align-items:center;gap:6px}
 .wk-lk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--cm-akzent);color:#fff}
 .wk-lk svg{width:13px;height:13px}
@@ -1270,7 +1268,6 @@ button.vk-cb:hover{background:#f6f8fc}
   .wk-print .wk-b small{font-size:8pt}
   .wk-print .wk-ka,.wk-print .wk-xk{font-size:8pt}
   .wk-print .wk-e{border-color:#ccd}
-  .wk-print .wk-off{min-height:120mm}
 }
 /* 1.889: Info-Knopf im Konto so groß wie Kurve, ＋ und Drucken (36×36) */
 html body .vk-btns .vk-info:not(#_){width:36px;min-width:36px;height:36px;padding:0;justify-content:center;box-sizing:border-box}
