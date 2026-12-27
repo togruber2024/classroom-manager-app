@@ -36,6 +36,7 @@ button.pi-icon .pi-lbl,body[data-module] label.row-compact-toggle span{position:
 :is(.qw-btn,.notenspiegel-button){--platz:23}
 .cm-pin-pg{--platz:60}
 .ew-btn{--platz:61}
+.exam-brief{--platz:62;position:relative}
 .clear-students-button{--platz:70}
 :is(.page-print-button,.test-results-print){--platz:80}
 .nl-info{--platz:90}
@@ -360,13 +361,14 @@ html:not(.ph-lite) body table.task-table.nf-on:not(#_):not(#__):not(#___) tbody 
 html body .task-actions>.qw-btn:not(#_):not(#__),html body .qw-btn:not(#_):not(#__){box-sizing:border-box;height:34px;min-width:34px;padding:0 9px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:700 13px/1 -apple-system,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;white-space:nowrap;letter-spacing:0}
 html body .task-actions>:is(.kn-toggle,.kf-knopf).on:not(#_):not(#__),html body .task-actions>.qw-btn.on:not(#_):not(#__),html body .qw-btn.on:not(#_):not(#__),.ew-chip.ew-set[aria-pressed=true]{background:#fff4e0;border-color:#e8790c;color:#b3560c}
 .qw-menu{position:fixed;z-index:9990;width:280px;box-sizing:border-box;background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 12px 32px rgba(35,61,96,.2);padding:6px;font:14px/1.35 -apple-system,system-ui,sans-serif;color:var(--cm-text)}
-.qw-mh{padding:8px 10px 6px;font-weight:700;font-size:13px}
+.qw-mh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px 6px;font-weight:700;font-size:13px}
 .qw-mh small{display:block;font-weight:400;color:var(--cm-text-hell);font-size:12px}
 .qw-menu>button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;border-radius:10px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .qw-menu>button:hover{background:var(--cm-grund)}
 .qw-menu>button b{min-width:34px;white-space:nowrap}
 .qw-menu>button small{color:var(--cm-text-hell);font-size:13px}
 .qw-ck{width:16px;height:16px;color:var(--cm-akzent);flex:none;display:inline-flex}
+.qw-menu>.qw-alle{justify-content:center;margin-top:4px;border-top:1px solid var(--cm-reiter);border-radius:0 0 10px 10px;color:var(--cm-akzent);font-weight:600;font-size:13px}
 .qw-own{border-top:1px solid var(--cm-reiter);margin-top:4px;padding:10px 8px 4px}
 .qw-own.qw-bad{animation:qwShake .3s}
 @keyframes qwShake{
@@ -441,6 +443,9 @@ body[data-module=noten] .compact-table-wrap.qso-wrap{padding-right:0!important}
 body[data-module=noten] table.qso{margin-right:72px}
 table.qso .compact-heading-label[data-short]{font-size:0}
 table.qso .qa-pen{display:none}
+/* Pfeil bei der Ganzjahresnote: im 2. Halbjahr verbessert, bessere Note knapp verfehlt */
+table.qso td:has(>.jahr-auf){position:relative}
+.jahr-auf{position:absolute;top:1px;right:1px;width:17px;height:17px;border-radius:50%;background:#e8790c;color:#fff;font:normal 700 11px/17px system-ui,sans-serif;text-align:center}
 /* 1.781: vorläufiger Wert (Σ) – Markierung als Punkt oben rechts, Zeilen bleiben gleich hoch */
 html body table.qso td:has(>sup.semester-partial){position:relative}
 /* 1.783: kein Punkt mehr – vorläufig = blass wie die übrigen berechneten Werte, Erklärung im Tooltip der Zelle */
@@ -578,8 +583,8 @@ html:not(.ph-lite) body[data-module=noten] table.compact-entry-table>tfoot{posit
 html:not(.ph-lite) body[data-module=noten] table.compact-entry-table>tfoot>tr>*{background:var(--cm-grund);box-shadow:inset 0 1px 0 var(--cm-linie)}
 
 /* ===== noten/early-warning.js ===== */
-.ew-btn.ew-hot,.pl-flags .ew-pill:not(#_){border-color:#efcf9c;background:#fff4e0;color:#8a4a0c}
-.ew-btn .ew-n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border:2px solid #fff;border-radius:999px;background:#e8790c;color:#fff;font:700 10px/14px system-ui,-apple-system,sans-serif;letter-spacing:-.2px;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;box-shadow:none;z-index:1}
+:is(.ew-btn,.exam-brief).ew-hot,.pl-flags .ew-pill:not(#_){border-color:#efcf9c;background:#fff4e0;color:#8a4a0c}
+:is(.ew-btn,.exam-brief) .ew-n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border:2px solid #fff;border-radius:999px;background:#e8790c;color:#fff;font:700 10px/14px system-ui,-apple-system,sans-serif;letter-spacing:-.2px;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;box-shadow:none;z-index:1}
 .ew-btn .ew-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ew-btn>span[aria-hidden]{font-size:18px;line-height:1}
 
@@ -2168,8 +2173,8 @@ body[data-module=noten] table.next-quarter-inline .previous-quarter-history-cell
 body[data-module=noten] table.compact-entry-table.next-quarter-inline th.previous-quarter-history-cell{background:transparent!important;border:0!important;border-bottom:1px solid var(--line,var(--cm-linie))!important;padding:0!important;overflow:visible}
 
 /* ===== noten/q-offset.js ===== */
-html.cm-hy2 .compact-heading-label[data-qp="Q1 · "]::before{content:"Q3 · "}
-html.cm-hy2 .compact-heading-label[data-qp="Q2 · "]::before{content:"Q4 · "}
+html.cm-hy2 .compact-heading-label:not([data-short])[data-qp="Q1 · "]::before{content:"Q3 · "}
+html.cm-hy2 .compact-heading-label:not([data-short])[data-qp="Q2 · "]::before{content:"Q4 · "}
 html.cm-hy2:not(.ph-lite) body[data-module=noten] table:not(.compact-entry-table) th[data-qtag="Q1"]::before{content:"Q3"}
 html.cm-hy2:not(.ph-lite) body[data-module=noten] table:not(.compact-entry-table) th[data-qtag="Q2"]::before{content:"Q4"}
 html.cm-hy2:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span[data-q="Q1"]::after,html.cm-hy2:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span[data-q="Q1"]::before{content:"Q3"!important}

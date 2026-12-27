@@ -133,3 +133,16 @@ html.colors-off body .room-grid .cell.classroom-seat-assessed.classroom-colorles
 @media screen{
   html.cm-dark-grades :is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6) *):not(input.task-raw-score),html.cm-dark-grades .nsc-bar>i,html.cm-dark-grades .exam-progress .ep-fill,html.cm-dark-grades .classroom-quick .classroom-rating-choice,html.cm-dark-grades i.hs-sw{filter:brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25)}
 }
+/* Rechtsgrundlagen (rechtsgrundlagen.js) */
+.recht-i:not(#_):not(#__):not(#___){display:inline-grid;place-items:center;flex:none;width:28px;min-width:0;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--cm-akzent);cursor:pointer;vertical-align:middle}
+.recht-i:not(#_):not(#__):not(#___):hover{background:var(--cm-zart)}
+.recht-dlg{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;padding:18px 20px;border:1px solid var(--cm-linie);border-radius:18px;background:#fff;color:var(--cm-text);font:16px/1.45 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+.recht-dlg::backdrop{background:var(--cm-schleier,rgba(28,43,70,.36))}
+.recht-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.recht-kopf h2{margin:0;font-size:21px}
+.recht-kopf p{margin:2px 0 0;color:var(--cm-text-hell);font-size:15px}
+.recht-x{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid var(--cm-linie);border-radius:50%;background:#fff;color:var(--cm-text);cursor:pointer}
+.recht-dlg ul{display:grid;gap:14px;margin:16px 0;padding:0;list-style:none}
+.recht-dlg li a{display:block;margin-top:2px;color:var(--cm-akzent);font-size:14px}
+.recht-app{margin:0;padding:10px 12px;border-radius:12px;background:var(--cm-zart);font-size:15px}
+.recht-fuss{margin:12px 0 0;color:var(--cm-text-hell);font-size:13px}
