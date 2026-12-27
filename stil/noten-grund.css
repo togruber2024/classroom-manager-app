@@ -48,7 +48,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .rename-row-button { display:inline-grid; place-items:center; flex:none; width:32px; height:32px; padding:0; border:1px solid var(--line); border-radius:12px; color:var(--muted); background:#fff; font-size:18px; line-height:1; cursor:pointer; transform:scaleX(-1) }
   .rename-row-button:hover,.rename-row-button:focus-visible { color:var(--green); border-color:var(--cm-rand); background:var(--pale); outline:none }
   .rename-row-dialog { width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
-  .rename-row-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
+  .rename-row-dialog::backdrop { background:var(--cm-schleier,rgba(28,43,70,.36)); backdrop-filter:blur(2px) }
   .rename-row-dialog h2 { margin:0 0 6px; font-size:20px }
   .rename-row-dialog p { margin:0 0 14px; color:var(--muted) }
   .rename-row-fields { display:grid; gap:10px; margin:0 0 16px }
@@ -122,10 +122,10 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .settings-dialog { width:min(560px,calc(100vw - 32px)); max-height:calc(100vh - 32px); max-height:calc(100dvh - env(safe-area-inset-top) - var(--sab,0px) - 24px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:clamp(22px,3vw,34px); border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
   .new-subject-dialog { width:min(440px,calc(100vw - 32px)); padding:24px; border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
   .paste-names-dialog { width:min(520px,calc(100vw - 32px)); padding:24px; border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
-  .export-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
-  .settings-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
-  .new-subject-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
-  .paste-names-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
+  .export-dialog::backdrop { background:var(--cm-schleier,rgba(28,43,70,.36)); backdrop-filter:blur(2px) }
+  .settings-dialog::backdrop { background:var(--cm-schleier,rgba(28,43,70,.36)); backdrop-filter:blur(2px) }
+  .new-subject-dialog::backdrop { background:var(--cm-schleier,rgba(28,43,70,.36)); backdrop-filter:blur(2px) }
+  .paste-names-dialog::backdrop { background:var(--cm-schleier,rgba(28,43,70,.36)); backdrop-filter:blur(2px) }
   .paste-names-dialog h2 { margin:0 0 5px; font-size:20px }
   .paste-names-dialog p { margin:0 0 14px; color:var(--muted) }
   .paste-names-dialog textarea{display:block;min-height:190px;margin:0 0 18px;padding:11px 12px;resize:vertical}
@@ -143,7 +143,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .settings-dialog .dialog-actions { position:sticky; bottom:-2px; z-index:2; flex-wrap:wrap; padding:12px 0 2px; background:var(--paper) }
   .quick-add { flex:none }
   .add-page-dialog { width:min(440px,calc(100vw - 32px)); padding:24px; border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
-  .add-page-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
+  .add-page-dialog::backdrop { background:var(--cm-schleier,rgba(28,43,70,.36)); backdrop-filter:blur(2px) }
   .add-page-dialog h2 { margin:0 0 5px; font-size:20px }
   .add-page-dialog p { margin:0 0 16px; color:var(--muted) }
   .performance-scale-hint { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px; margin:0 0 18px; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--cm-grund); text-align:left }
@@ -166,7 +166,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .new-subject-options { display:grid; gap:6px; margin:0 0 14px; padding:10px 12px; border:1px solid var(--line); border-radius:10px }
 
   .new-subject-options label { display:flex; align-items:center; gap:8px; margin:0; font-weight:550; cursor:pointer }
-  .new-subject-options input { appearance:none; display:grid; place-content:center; flex:0 0 18px; width:18px; height:18px; margin:0; border:2px solid #aab4c5; border-radius:6px; background:#fff; cursor:pointer }
+  .new-subject-options input { appearance:none; display:grid; place-content:center; flex:0 0 18px; width:18px; height:18px; margin:0; border:2px solid var(--cm-rand-stark); border-radius:6px; background:#fff; cursor:pointer }
   .new-subject-options input::before { content:""; width:9px; height:5px; border:solid #fff; border-width:0 0 2px 2px; transform:rotate(-45deg) scale(0); transition:transform .12s ease }
   .new-subject-options input:checked { border-color:var(--green); background:var(--green) }
   .new-subject-options input:checked::before { transform:rotate(-45deg) scale(1) }
@@ -233,7 +233,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .notenspiegel-button { display:inline-flex; align-items:center; min-height:38px; padding:7px 12px; border:1px solid var(--cm-rand); border-radius:10px; background:#fff; color:var(--green); font:inherit; font-weight:650 }
   .notenspiegel-button:hover { background:var(--pale) }
   .notenspiegel-dialog { width:min(820px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:clamp(20px,3vw,30px); border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
-  .notenspiegel-dialog::backdrop { background:#1c2b4666; backdrop-filter:blur(2px) }
+  .notenspiegel-dialog::backdrop { background:var(--cm-schleier,rgba(28,43,70,.36)); backdrop-filter:blur(2px) }
   .notenspiegel-dialog h2 { margin:0 0 4px; font-size:22px }
   .notenspiegel-dialog p { margin:0 0 16px; color:var(--muted) }
   .notenspiegel-table { width:100%; min-width:620px; table-layout:fixed; border:1px solid var(--line); border-radius:12px; overflow:hidden }
@@ -281,7 +281,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .notenspiegel-chip.notenspiegel-g1 { color:#102b1b } .notenspiegel-chip.notenspiegel-g2 { color:#26371a }
   .notenspiegel-chip.notenspiegel-g3 { color:#493712 } .notenspiegel-chip.notenspiegel-g4 { color:#493712 }
   .notenspiegel-chip.notenspiegel-g5,.notenspiegel-chip.notenspiegel-g6 { color:#fff }
-  .notenspiegel-empty { color:#aab4c5 }
+  .notenspiegel-empty { color:var(--cm-text-hauch) }
   @media print { body > main { max-width:none; margin:0; padding:0 } main > * { display:none!important } main > #notenspiegelDialog { position:static!important; inset:auto!important; display:block!important; width:100%!important; max-width:none; max-height:none; overflow:visible; margin:0; padding:0; border:0; box-shadow:none } #notenspiegelDialog,#notenspiegelDialog * { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important } #notenspiegelDialog::backdrop { display:none }  #notenspiegelDialog .table-wrap { overflow:visible; border:0 } .notenspiegel-table { min-width:0 } }
   .task-table { min-width:720px }
   .semester-weight-heading { margin:16px 0 0; color:var(--muted); font-size:16px }
@@ -297,7 +297,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .semester-table { min-width:680px }
   .semester-table th:first-child { text-align:left }
   .semester-table td span:not(.semester-missing) { display:inline-flex; min-width:8em; justify-content:center; padding:3px 8px; border-radius:8px; font-weight:750 }
-  .semester-missing { color:#aab4c5 }
+  .semester-missing { color:var(--cm-text-hauch) }
   .task-table.participation-task-table { width:max-content; min-width:100%; table-layout:auto }
   .task-table.participation-task-table th:first-child,.task-table.participation-task-table td:first-child { width:220px; min-width:220px }
   .task-table.participation-task-table th:not(:first-child):not(:last-child),.task-table.participation-task-table td:not(:first-child):not(:last-child) { min-width:132px }

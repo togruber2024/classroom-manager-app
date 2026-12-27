@@ -2,16 +2,16 @@
    Neue Knöpfe und Fenster hier einordnen statt eigene Regeln anzulegen. */
 @media screen{
 /* Fenster: Schleier hinter Fenstern */
-html:not(.classroom-dark):not(.cm-dark-outer) dialog:not(.cm-pm-silent)::backdrop{background:rgba(28,43,70,.36)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:not(.classroom-dark):not(.cm-dark-outer) dialog:not(.cm-pm-silent)::backdrop{background:var(--cm-schleier,rgba(28,43,70,.36))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.classroom-dark dialog:not(.cm-pm-silent)::backdrop{background:rgba(0,0,0,.6)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.cm-dark-outer dialog:not(.cm-pm-silent)::backdrop{background:rgba(255,255,255,.62)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html:is(.classroom-dark,.cm-dark-outer) body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#_){box-shadow:0 0 0 1px rgba(60,72,92,.22),0 24px 64px rgba(255,255,255,.55)!important}
 /* Fenster: ✕-Knopf */
-:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x){width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#e3e7ee!important;color:#4a5a70!important;box-shadow:none!important;display:inline-grid!important;place-items:center!important}
+:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x){width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--cm-flaeche)!important;color:var(--cm-text-mittel)!important;box-shadow:none!important;display:inline-grid!important;place-items:center!important}
 :is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x) svg{width:18px!important;height:18px!important}
 :is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x){font-size:18px!important;line-height:1!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is(.ew-x,.rg-x){margin:-6px -8px 0 0!important}
-:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x):hover{background:#d5dbe5!important}
+:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x):hover{background:var(--cm-flaeche-stark)!important}
 /* Fenster: Titel */
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____):not(.cm-sh-has-bar) h2:is(dialog>h2,dialog>form>h2,dialog>:first-child h2,dialog>form>:first-child h2,.so-head h2,.cr-head h2,.classroom-help header h2,.help-head h2){font-size:20px!important;font-weight:650!important;line-height:1.3!important}
 /* Fenster: Fußknöpfe */

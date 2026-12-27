@@ -24,7 +24,10 @@
   --cm-flaeche: #dce3ef;
   --cm-flaeche-stark: #c9d6e8;
   --cm-punkt: #a8bdd8;
-  /* Pfeil in Auswahlfeldern */
+  --cm-schleier: rgba(28,43,70,.36);
+  --cm-pfeil-grau: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23718096' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --cm-haken: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f5f9b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  /* Pfeile in Auswahlfeldern und Haken als Bild */
   --cm-pfeil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f5f9b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   /* Orange: aktive Zustände und Markierungen (in jeder Farbgestaltung gleich) */
   --cm-aktiv-grund: #fff4e0;
@@ -80,7 +83,7 @@ body[data-module=sitzplan] .cell.search-match {outline-color:var(--green);}
 .classroom-global-actions button,.classroom-dialog button {border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--green);padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
 .classroom-global-actions button:hover,.classroom-dialog button:hover {background:var(--pale)}
 .classroom-dialog {width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:18px;color:var(--ink);background:#fff;box-shadow:0 18px 60px #1c2b4630}
-.classroom-dialog::backdrop {background:#1c2b4666}
+.classroom-dialog::backdrop {background:var(--cm-schleier,rgba(28,43,70,.36))}
 .classroom-dialog h2 {font-size:20px;margin:0 0 12px}
 .classroom-dialog p {font-size:14px;color:var(--muted);line-height:1.5}
 .classroom-dialog label {display:block;margin:14px 0 6px}
@@ -336,7 +339,7 @@ body[data-module=noten] #quarterSummaryTabs{display:flex;align-items:center;flex
 body[data-module=noten] .quarter-summary-table th.quarter-summary-edit-heading{position:relative;padding:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--line,var(--cm-linie))!important;overflow:visible}body[data-module=noten] .quarter-summary-table th.quarter-summary-edit-heading .compact-heading-label{left:50%;bottom:10px}
 
 /* Keep names visible and help follow a pupil across the compact table. */
-body[data-module=noten] .compact-entry-table tbody tr>:first-child{position:sticky;left:0;z-index:3;background:var(--paper,#fff);box-shadow:2px 0 0 var(--line,var(--cm-linie))}body[data-module=noten] .compact-entry-table thead th:first-child{position:sticky;left:0;z-index:4;background:var(--paper,#fff)}body[data-module=noten] .compact-entry-table tbody tr.compact-row-selected>td{box-shadow:inset 0 2px 0 #6f8fb0,inset 0 -2px 0 #6f8fb0;background-color:var(--cm-zart)}body[data-module=noten] .compact-entry-table tbody tr.compact-row-selected>:first-child{background:var(--cm-flaeche);box-shadow:inset 0 2px 0 #6f8fb0,inset 0 -2px 0 #6f8fb0,2px 0 0 #6f8fb0}body[data-module=noten] .compact-view-legend{font-size:12px;line-height:1.6;color:var(--muted,var(--cm-text-hell));margin:12px 0 0}.panel:not(.is-compact-view):not([data-quarter-summary])>.compact-view-legend{display:none}@media print{.compact-entry-table tbody tr>:first-child,.compact-entry-table thead th:first-child{position:static!important}}
+body[data-module=noten] .compact-entry-table tbody tr>:first-child{position:sticky;left:0;z-index:3;background:var(--paper,#fff);box-shadow:2px 0 0 var(--line,var(--cm-linie))}body[data-module=noten] .compact-entry-table thead th:first-child{position:sticky;left:0;z-index:4;background:var(--paper,#fff)}body[data-module=noten] .compact-entry-table tbody tr.compact-row-selected>td{box-shadow:inset 0 2px 0 var(--cm-text-blasser),inset 0 -2px 0 var(--cm-text-blasser);background-color:var(--cm-zart)}body[data-module=noten] .compact-entry-table tbody tr.compact-row-selected>:first-child{background:var(--cm-flaeche);box-shadow:inset 0 2px 0 var(--cm-text-blasser),inset 0 -2px 0 var(--cm-text-blasser),2px 0 0 var(--cm-text-blasser)}body[data-module=noten] .compact-view-legend{font-size:12px;line-height:1.6;color:var(--muted,var(--cm-text-hell));margin:12px 0 0}.panel:not(.is-compact-view):not([data-quarter-summary])>.compact-view-legend{display:none}@media print{.compact-entry-table tbody tr>:first-child,.compact-entry-table thead th:first-child{position:static!important}}
 
 .page-print-button{flex:none;border:1px solid var(--line,var(--cm-linie));border-radius:10px;padding:8px 12px;background:var(--paper,#fff);color:var(--green,var(--cm-akzent));font:inherit;font-size:16px;cursor:pointer}body[data-module=noten] #exportButton{display:none!important}@media print{@page{size:A4 portrait;margin:12mm}}
 
@@ -437,7 +440,7 @@ body[data-module=sitzplan] .classroom-grade-buttons button.classroom-rating-choi
 /* Soft colour hints in the rating picker; keep the empty choice neutral. */
 body[data-module=sitzplan] .classroom-grade-buttons button.classroom-rating-choice{background:var(--rating-fill);color:var(--cm-text);border-color:var(--cm-rand-hell)}
 body[data-module=sitzplan] .classroom-grade-buttons button:not(.classroom-rating-choice),body[data-module=sitzplan] .classroom-grade-buttons button:not(.classroom-rating-choice)[aria-pressed=true]{background:#fff;color:var(--cm-text);border-color:var(--cm-rand-hell)}
-body[data-module=sitzplan] .classroom-grade-buttons button:not(.classroom-rating-choice)[aria-pressed=true]{box-shadow:inset 0 0 0 2px #aab4c5}
+body[data-module=sitzplan] .classroom-grade-buttons button:not(.classroom-rating-choice)[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--cm-rand-stark)}
 
 body[data-module=sitzplan] .room-grid .cell.classroom-seat-assessed{color:var(--cm-text)!important}
 
@@ -695,7 +698,7 @@ body[data-module=noten] table.compact-entry-table thead tr th.previous-quarter-h
 /* Raumauswahl: Auswahlfeld in Chrome und Safari gleich hoch wie „+ Raum“ und Stift, bündig in einer Linie. */
 body[data-module=sitzplan] .classroom-room-selector{align-items:flex-end}
 body[data-module=sitzplan] .classroom-room-selector label{margin:0}
-body[data-module=sitzplan] .classroom-room-selector select{-webkit-appearance:none;appearance:none;box-sizing:border-box;height:40px;min-height:40px;margin:0;padding:0 34px 0 12px;font:inherit;font-size:15px;line-height:38px;border:1px solid var(--cm-linie);border-radius:10px;color:var(--cm-text);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23718096' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px}
+body[data-module=sitzplan] .classroom-room-selector select{-webkit-appearance:none;appearance:none;box-sizing:border-box;height:40px;min-height:40px;margin:0;padding:0 34px 0 12px;font:inherit;font-size:15px;line-height:38px;border:1px solid var(--cm-linie);border-radius:10px;color:var(--cm-text);background:#fff var(--cm-pfeil-grau) no-repeat right 12px center/12px 8px}
 body[data-module=sitzplan] .classroom-room-selector>.btn{margin:0}
 
 /* Gespeicherte Sitzpläne: „Version löschen“ und „Tag bereinigen“ teilen sich genau die Breite des Auswahlfelds. */
@@ -1079,7 +1082,7 @@ html body .room-rename-button>svg *:not(#_){stroke-width:2!important}
 .tabs>.tab-btn.active:not(#_):not(#__),.mean-seg>button[aria-checked=true]:not(#_):not(#__),.qs-seg button[aria-pressed=true]:not(#_):not(#__),.pl-seg button:is([aria-pressed=true],[aria-checked=true]):not(#_):not(#__),.rg-seg button[aria-pressed=true]:not(#_):not(#__),.appearance-seg>button[aria-checked=true]:not(#_):not(#__),.so-sort button[aria-pressed=true]:not(#_):not(#__),.est-days button.on:not(#_):not(#__),.ein-seg button.on:not(#_):not(#__),.le-seg button.on:not(#_):not(#__),.lu2-seg button.on:not(#_):not(#__),.tt-seg2 button.on:not(#_):not(#__),.tw-seg button.on:not(#_):not(#__),.vt-seg button.on:not(#_):not(#__),.vt-tabs button[aria-selected=true]:not(#_):not(#__),.cr-tabs button[aria-selected=true]:not(#_):not(#__),.subject-kind-tabs .page-tab[aria-selected=true]:not(#_):not(#__),.tc-seg button[aria-selected=true]:not(#_):not(#__){background:var(--cm-akzent)!important;color:#fff!important;box-shadow:0 1px 2px var(--cm-akzent-55)!important}
 .tabs>.tab-btn.active span:not(#_):not(#__),.est-days button.on span:not(#_):not(#__),.so-sort button[aria-pressed=true] span:not(#_):not(#__),.qs-seg button[aria-pressed=true] span:not(#_):not(#__),.pl-seg button:is([aria-pressed=true],[aria-checked=true]) span:not(#_):not(#__),.rg-seg button[aria-pressed=true] span:not(#_):not(#__){color:#ffffffd0!important}
 /* 15.38: alle Auswahlfelder mit eigenem Pfeil, 12 px vom rechten Rand – wie bei der Raumauswahl (gleich in Chrome und Safari) */
-select:not([multiple]):not([size]):not(#_){-webkit-appearance:none;appearance:none;padding-right:32px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23718096' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px}
+select:not([multiple]):not([size]):not(#_){-webkit-appearance:none;appearance:none;padding-right:32px!important;background-image:var(--cm-pfeil-grau);background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px}
 select:not([multiple]):not([size]):not(#_)::-ms-expand{display:none}
 /* 15.39: „⋯“ statt Zahnrad in den Zeilen des Navigationsmenüs (Umbenennen, Sortieren, Entfernen) */
 .compact-navigation-flyout .compact-navigation-row>.rename-row-button>svg{display:none!important}

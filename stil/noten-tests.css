@@ -129,7 +129,7 @@
 
 /* ===== ki ===== */
 .ki-dlg{border:0;border-radius:18px;padding:0;width:min(860px,calc(100vw - 28px));max-height:calc(100vh - 40px);box-shadow:0 24px 60px #1c2b4640;color:var(--cm-text)}
-.ki-dlg::backdrop{background:#1c2b4655}
+.ki-dlg::backdrop{background:var(--cm-schleier,rgba(28,43,70,.36))}
 .ki-in{padding:20px 22px 18px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 40px);box-sizing:border-box}
 .ki-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .ki-h h2{margin:0;font-size:20px}

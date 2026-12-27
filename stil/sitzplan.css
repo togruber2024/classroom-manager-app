@@ -82,14 +82,14 @@ html.sp-fs-view,html.sp-fs-view body{background:var(--cm-grund)}
 .cd-day span{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;box-sizing:border-box}
 .cd-day:hover span{background:var(--cm-grund)}
 .cd-day.held span{background:var(--cm-flaeche);color:var(--cm-akzent-dunkel);font-weight:700}
-.cd-day.plan span{border:1.5px dashed #b9cbe3}
+.cd-day.plan span{border:1.5px dashed var(--cm-rand-hell)}
 .cd-day.today span{box-shadow:inset 0 0 0 1.5px #e8a23a}
 .cd-day.sel span{background:#2f6fd6;color:#fff;font-weight:700}
 .cd-day.other{color:var(--cm-text-hauch)}
 .cd-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--cm-text-hell);margin-top:8px}
 .cd-legend i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:4px;vertical-align:-1px}
 .cd-legend .l-held{background:var(--cm-flaeche)}
-.cd-legend .l-plan{border:1.5px dashed #b9cbe3;box-sizing:border-box}
+.cd-legend .l-plan{border:1.5px dashed var(--cm-rand-hell);box-sizing:border-box}
 
 
 /* ===== sitzplan/student-finder.js ===== */
@@ -509,7 +509,7 @@ html.ph-lite .mode-edit-bar{display:none}
 .gz-plan text{font:700 11px system-ui,sans-serif;fill:#fff;text-anchor:middle}
 .gz-m circle{fill:#fff;stroke:var(--cm-text-blasser)}
 .gz-m rect{fill:#fff;stroke:var(--f);stroke-width:1.3}
-.gz-m text{fill:var(--f,#3b4656);font-size:10px}
+.gz-m text{fill:var(--f,var(--cm-text-satt));font-size:10px}
 .gz-aus{opacity:.35}
 
 /* ===== sitzplan/side-resize.js ===== */
@@ -564,7 +564,7 @@ body[data-module=sitzplan] .sp-seg>button[aria-pressed=true]{background:var(--cm
 body[data-module=sitzplan] .sp-zoom>input{flex:1 1 0;width:0;min-width:56px;height:auto;margin:0 0 0 10px;padding:0;border:0;background:none;accent-color:var(--cm-akzent)}
 .sp-zoom>output{flex:none;width:48px;text-align:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 /* Bewertungen am Platz: Farbfeld grün mit rotem Rahmen = sichtbar, weiß auf Orange = ausgeblendet */
-body[data-module=sitzplan] .plan-assess-switch>input{appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:none;width:24px;height:17px;margin:0;padding:0;border:2px solid #aab4c5;border-radius:6px;background:#fff;cursor:pointer}
+body[data-module=sitzplan] .plan-assess-switch>input{appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:none;width:24px;height:17px;margin:0;padding:0;border:2px solid var(--cm-rand-stark);border-radius:6px;background:#fff;cursor:pointer}
 body[data-module=sitzplan] .plan-assess-switch>input:checked{border-color:#d92d20;background:#b9e18f}
 /* Reihenfolge: Ansicht · „…“ │ Spalte · Bearbeiten · Legende; der Umschalter der Spalte steht auf ihrer Seite */
 .zoom-more{order:1}
