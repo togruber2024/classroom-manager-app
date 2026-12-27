@@ -36,10 +36,6 @@
 .ui-dialog .ln-add input{flex:1;margin:0;min-height:34px}
 .ln-add button{min-height:34px;padding:0 12px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--primary,var(--cm-akzent));font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 
-/* ===== classroom-link.js ===== */
-.classroom-data-check{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:12px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-grund)}
-.classroom-data-check span,.classroom-reset-all span,.classroom-error-log span{font-size:13px;color:var(--cm-text-hell);line-height:1.4}
-.classroom-data-check button{flex:none;white-space:nowrap}
 
 /* ===== backup-merge.js ===== */
 .merge-dialog{max-width:540px;width:min(540px,calc(100vw - 24px));box-sizing:border-box;max-height:calc(100dvh - 24px);overflow:auto}
@@ -168,24 +164,11 @@
 .classroom-backup-dialog .bk-body>.classroom-sync,.classroom-backup-dialog .bk-body>.classroom-auto-backup{margin:0!important;padding:0!important;border:0!important;min-width:0}
 .classroom-backup-dialog .bk-body legend{display:none!important}
 .classroom-backup-dialog .bk-body>.classroom-auto-backup>p:first-of-type{margin-top:0}
-.classroom-backup-dialog .bk-body>.classroom-data-check{margin:0;padding:0;border:0;background:none}
 @media(max-width:480px){
   .classroom-backup-dialog .bk-body{padding-left:16px}
-  .classroom-backup-dialog .bk-body>.classroom-data-check{flex-direction:column;align-items:flex-start}
-}
-.classroom-reset-all{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--cm-linie)}
-@media(max-width:480px){
-  .classroom-reset-all{flex-direction:column;align-items:flex-start}
 }
 
-.classroom-backup-dialog .classroom-reset-all-button{flex:none;white-space:nowrap;color:#b42318;border-color:#d8a6a1;background:#fff!important}
-.classroom-backup-dialog .classroom-reset-all-button:hover{background:#fdeceb!important}
-.classroom-error-log{display:flex;align-items:center;gap:12px;margin:12px 0 0}
 
-.classroom-backup-dialog .classroom-error-log-button{flex:none;white-space:nowrap}
-@media(max-width:480px){
-  .classroom-error-log{flex-direction:column;align-items:flex-start}
-}
 .cb-split{display:inline-flex;align-items:stretch}
 .cb-split>#classroomBackupButton{border-top-right-radius:0;border-bottom-right-radius:0}
 .cb-split>.cb-quick{display:inline-flex;align-items:center;justify-content:center;width:40px;padding:0;margin:0;border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;color:var(--cm-akzent)}
@@ -2052,7 +2035,7 @@ html:not(.is-phone) .app-header .classroom-global-actions>.cb-split:not(#_):not(
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>.cb-quick:not(#_):not(#__){display:none}
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>#classroomBackupButton:not(#_):not(#__){height:34px!important;min-height:34px!important;padding:0 8px 0 9px!important;margin:0;border:0!important;border-radius:8px!important;background:transparent;box-shadow:none!important;color:var(--cm-akzent);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:5px}
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>#classroomBackupButton:not(#_):not(#__):hover{background:var(--cm-grund)}
-html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>#classroomBackupButton:not(#_):not(#__):not(#___){padding-right:26px!important;background:var(--cm-pfeil) right 7px center/14px no-repeat}
+html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>#classroomBackupButton:not(#_):not(#__):not(#___){padding:0 20px 0 6px!important;background:var(--cm-pfeil) right 4px center/14px no-repeat}
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>#classroomBackupButton:not(#_):not(#__):not(#___):hover{background-color:var(--cm-grund)}
 html:not(.is-phone) .app-header .classroom-global-actions>.classroom-help-button:not(#_):not(#__){font-size:13px!important;font-weight:800;width:32px!important}
 html:not(.is-phone) .app-header .classroom-global-actions>.classroom-help-button::before{content:"";position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-10.3px 0 0 -10.3px;border:1.8px solid currentColor;border-radius:50%}
@@ -2197,6 +2180,9 @@ html:not(.is-phone) body .compact-navigation-flyout>.compact-navigation-row:not(
 .es-karte:empty{display:none}
 .es-z{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;box-sizing:border-box;width:100%;min-height:52px;padding:8px 15px;border:0;background:none;color:inherit;text-align:left}
 .es-z+.es-z{border-top:1px solid var(--cm-reiter)}
+/* Rot nur zum Löschen */
+.es-rot .es-lab,.es-rot .es-mehr{color:#b42318}
+.es-rot .es-lab small{color:var(--cm-text-hell)}
 button.es-z:hover{background:var(--cm-grund)}
 .es-z[data-t=an]{cursor:pointer}
 .es-lab{flex:1 1 auto;min-width:0}
@@ -2213,6 +2199,8 @@ button.es-z:hover{background:var(--cm-grund)}
 .es-farben button{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--f)}
 .es-farben button[aria-checked=true]{outline:2.5px solid #e8790c;outline-offset:2px}
 .es-z>input:is([type=text],[type=date]){box-sizing:border-box;flex:0 1 300px;min-width:0;height:36px;padding:0 11px;border:1px solid var(--cm-rand-hell);border-radius:10px;background:#fff;color:var(--cm-text);font:inherit}
+.es-z>input[data-davor]:not(#_){flex:none;width:84px}
+.es-z:has([data-davor])>input:not([data-davor]){flex-basis:200px}
 .es-z>input[type=date]{flex-basis:170px;appearance:none;text-align:center}
 .es-menue{display:none}
 html.is-phone .es-menue{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;height:46px;margin-top:8px;padding:0 10px;border:0;border-top:1px solid var(--cm-linie);background:none;color:var(--cm-akzent);font:inherit;font-weight:600}
@@ -2233,4 +2221,5 @@ html.is-phone .es-inhalt header{padding:0 46px;text-align:center}
 html.is-phone .es-inhalt h3{font-size:19px}
 html.is-phone .es-dlg:not(.es-sucht) header p{display:none}
 html.is-phone .es-z:is([data-t=seg],[data-t=farbe],[data-t=text]){flex-wrap:wrap}
-html.is-phone .es-z>input[type=text]{flex:1 1 100%}
+html.is-phone .es-z[data-t=text]>.es-lab{flex-basis:100%}
+html.is-phone .es-z>input[type=text]{flex:1 1 0}

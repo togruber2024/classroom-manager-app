@@ -43,16 +43,47 @@
   platz:n=>w=>[...w.document.querySelectorAll('.cell.besetzt')].find(c=>(c.title||'').endsWith(', '+n))
  };
 
- /* Themen: Nummer, Titel und Untertitel wie in der Broschüre; Punkte: [Text, Ablauf] */
+ /* Themen: Nummer, Titel und Untertitel wie in der Broschüre; Punkte: [Text, Ablauf]; handy = auch am iPhone, neu = ändert Klasse oder Raum, danach startet die App frisch */
  const S=d.sitz,A=d.app,NOTE=v=>`.classroom-quick button[data-rating-symbol="${v}"]`;
+ const NAV=t=>MIT('.compact-navigation-row button',t);
  const TAB=n=>w=>[...w.document.querySelectorAll('.page-tab')].find(b=>b.getClientRects().length&&b.textContent.trim()===n),MIT=(s,t)=>w=>[...w.document.querySelectorAll(s)].find(e=>e.getClientRects().length&&t.test(e.textContent));
- const THEMEN=window.cmDemoThemen={'Planen':[
+ const THEMEN=window.cmDemoThemen={'Einrichten und planen':[
+  [1,'Fach und Klasse','Wählen und neu anlegen',[
+   ['Die <b>Leiste</b> zeigt, wo du bist. Ein Tipp klappt das Auswahlmenü auf.',async()=>{await d.tipp(A,'.compact-navigation-bar');await warte(1200)}],
+   ['<b>Fach</b> und <b>Klasse</b> antippen: Sitzplan, Unterricht und Noten wechseln mit.',async()=>{await d.tipp(A,NAV(/^Erdkunde$/));await warte(500);await d.tipp(A,NAV(/^Klasse 8x$/));await warte(1500)}],
+   ['Das <b>Plus</b> legt eine neue Klasse an, mit eigener Liste oder aus den Kurslisten der Schule.',async()=>{if(!NAV(/^Klasse 8x$/)(A()))await d.tipp(A,'.compact-navigation-bar');await d.tipp(A,'[data-plus-label=Klasse]');await warte(700);await d.tipp(A,MIT('.nav-add-menu button',/^Neue Klasse/));await warte(700)}],
+   ['Name eintippen, <b>Noten</b> oder Notenpunkte wählen, fertig.',async()=>{await d.schreib(N,'dialog[open] [data-class-name]','Klasse 6b');await warte(1500)}]],{handy:false,neu:true}],
+  [2,'Schülerliste','Einmal eintragen, gilt überall',[
+   ['Die Liste einer Klasse steht in der <b>Schülerübersicht</b>.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(1200)}],
+   ['<b>Bearbeiten</b> öffnet die Namensliste.',async()=>{await d.tipp(A,'[data-so-edit]');await warte(1200)}],
+   ['Neuen Namen eintippen und hinzufügen. Auch eine <b>kopierte Liste</b> aus Excel geht in einem Zug.',async()=>{await d.schreib(A,'[data-so-add]','Arndt, Selma');await d.tipp(A,'[data-so-addbtn]');await warte(1500)}],
+   ['Der neue Name steht sofort im <b>Sitzplan</b> und in allen Notenlisten.',async()=>{await d.tipp(A,'[data-so-edit]');await warte(1500)}]],{handy:false,neu:true}],
+  [3,'Fach-Einstellungen','Alles hinter dem Zahnrad',[
+   ['Das <b>Zahnrad</b> sammelt alle Einstellungen in einem Fenster.',async()=>{await d.tipp(A,'.es-open');await warte(1200)}],
+   ['Links die Bereiche, rechts die Einstellungen. Hier die <b>Farbe</b> der App.',async()=>{await d.tipp(A,'[data-bereich=darstellung]');await warte(500);await d.tipp(A,'.es-farben button:nth-child(5)');await warte(1400);await d.tipp(A,'.es-farben button:nth-child(1)');await warte(700)}],
+   ['Unter <b>Noten</b> hinterlegst du je Fach, was die Fachkonferenz beschlossen hat.',async()=>{await d.tipp(A,'[data-bereich=noten]');await warte(800);await d.tipp(A,MIT('button.es-z',/^Latein/));await warte(1800)}],
+   ['Gewichtung und <b>Notengrenzen</b> gelten dann für jede neue Arbeit in diesem Fach.',async()=>{await d.tipp(N,'[data-kind=tests]');await warte(1600);await d.tipp(N,'dialog[open] .cm-sh-cancel');await warte(900)}],
+   ['Die <b>Suche</b> findet jede Einstellung.',async()=>{await d.schreib(A,'.es-suche input','ferien');await warte(1800)}]],{handy:false}],
   [4,'Stundenplan','Die richtige Klasse auf Knopfdruck',[
    ['Ein Tipp auf das <b>Schuljahr</b> oben rechts öffnet das Menü mit dem Stundenplan.',async()=>{await d.tipp(A,'[data-school-year]');await d.tipp(A,'[data-sy=timetable]');await warte(1200)}],
    ['Die <b>Woche</b> zeigt Unterricht, Klassenarbeiten und Vertretungen. Mit den Pfeilen blätterst du.',async()=>{await d.tipp(A,'.wk-next');await warte(1100);await d.tipp(A,'.wk-prev');await warte(700)}],
    ['Unter <b>Einrichten</b> trägst du eine Stunde ein: freies Feld antippen, Klasse und Raum wählen.',async()=>{await d.tipp(A,'.wk-edit');await d.tipp(A,'.tw-e[data-new="1:4"]');await d.waehle(A,'[data-pref]','latein-2::demo-class-6');await d.waehle(A,'[data-proom]','Raum 112');await d.tipp(A,MIT('dialog[open] button',/^Fertig$/));await warte(900)}],
    ['Danach legst du fest, <b>ab wann</b> die Stunde gilt, und speicherst.',async()=>{await d.tipp(A,MIT('dialog[open] button',/^Übernehmen$/));await warte(700);await d.tipp(A,'dialog[open] [data-s]');await warte(900)}],
    ['Zu Stundenbeginn öffnet die App damit von selbst die <b>passende Klasse</b> mit Raum und Sitzplan.',async()=>{await warte(1700)}]],{handy:false}],
+  [6,'Raum und Tische','So wie im Klassenraum',[
+   ['Der <b>Stift</b> über dem Plan schaltet das Bearbeiten ein.',async()=>{await d.tipp(S,'.mode-edit-btn');await warte(1000)}],
+   ['Ein Tipp auf ein Feld setzt einen <b>Tisch</b> oder nimmt ihn weg.',async()=>{const c=()=>[...S().document.querySelectorAll('.cell:not(.besetzt):not(.tisch)')];for(const i of [6,7]){await d.tipp(S,()=>c()[i]);await warte(500)}}],
+   ['Schneller geht es mit einer <b>Vorlage</b>, von Reihen bis zur U-Form.',async()=>{await d.tipp(S,'.meb-layout');await warte(1500);await d.tipp(S,'.layout-preset');await warte(1700)}],
+   ['<b>Fertig</b> speichert die Anordnung, <b>Platzieren</b> setzt die Klasse an die neuen Tische.',async()=>{await d.tipp(S,'.meb-done');await d.tipp(S,MIT('dialog[open] button',/^Ersetzen$/));await warte(1300);await d.tipp(S,'#classroomStartButton');await warte(1800)}]],{handy:false,neu:true}],
+  [27,'Backup','Sicher ohne Cloud',[
+   ['Alle Daten bleiben auf deinem Gerät. Gesichert wird über das <b>Symbol</b> oben rechts.',async()=>{await d.tipp(A,'#classroomBackupButton');await warte(1200)}],
+   ['Hier legst du den <b>Speicherort</b> fest.',async()=>{await d.tipp(A,'#bk-head-loc');await warte(1900)}],
+   ['Die <b>automatische Sicherung</b> schreibt in einen Ordner deiner Wahl.',async()=>{await d.tipp(A,'#bk-head-auto');await warte(1900)}],
+   ['Auf Wunsch mit <b>Verschlüsselung</b> und eigenem Passwort.',async()=>{await d.tipp(A,'[data-section=crypt]>.bk-head');await warte(1900)}]],{handy:false}],
+  [30,'Schuljahr abschließen','Archiv und neuer Start',[
+   ['Am Ende des Schuljahres öffnet ein Tipp aufs <b>Schuljahr</b> den Abschluss.',async()=>{await d.tipp(A,'[data-school-year]');await warte(600);await d.tipp(A,'[data-sy=close]');await warte(1400)}],
+   ['Angehakte Klassen gehen ins <b>neue Jahr</b> und heißen dann zum Beispiel 8x statt 7x.',async()=>{await d.rolle(A,'dialog[open]')}],
+   ['Alles Bisherige wird als <b>Archiv</b> gespeichert, auf Wunsch mit Passwort, und bleibt lesbar.',async()=>{await d.zeige(A,'dialog[open] [data-pw]');await warte(1800)}]],{handy:false}],
   [31,'Unterricht und Reihen','Material je Klasse',[
    ['Unter <b>Unterricht</b> stehen die Reihen der gewählten Klasse.',async()=>{await d.tipp(A,'[data-view=unterricht]');await reihe();await warte(1700)}],
    ['Eine <b>Einheit</b> antippen: Rechts erscheint ihr Material.',async()=>{await d.tipp(S,'[data-u=demo-thermen]');await warte(900);await d.tipp(S,'[data-u=demo-forum]');await warte(900)}],
@@ -97,6 +128,20 @@
    ['Namen und Noten sind sofort <b>unkenntlich</b>.',async()=>{await warte(2200)}],
    ['Noch ein Tipp, und alles ist wieder da.',async()=>{await d.tipp(A,'.classroom-privacy-button');await warte(1200)}]]]],
  'Noten':[
+  [15,'Ansicht der Noten','Sortieren, Farben, Legende',[
+   ['Jede Notenseite hat dieselbe <b>Leiste</b>. „1–6“ sortiert nach Note, „A–Z“ nach Namen.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'[data-psort=grade]');await warte(1500);await d.tipp(N,'[data-psort=name]');await warte(700)}],
+   ['Farben: <b>aus</b>, nur Farbe oder Schraffur für Tendenzen.',async()=>{for(const h of ['white','off','hatch']){await d.tipp(N,`[data-hatch=${h}]`);await warte(1100)}}],
+   ['<b>Kompakt</b> zeigt viele Termine auf einmal.',async()=>{await d.tipp(N,'.compact-view-toggle');await warte(2000);await d.tipp(N,'.compact-view-toggle');await warte(500)}],
+   ['Das <b>i</b> erklärt jeden Knopf der Leiste.',async()=>{await d.tipp(N,'.nl-info');await warte(2400);await d.tipp(N,'.nl-pop h4 button')}]],{handy:false}],
+  [16,'Mündliche Mitarbeit','Verlauf über das ganze Halbjahr',[
+   ['Was du im Sitzplan bewertest, steht hier von selbst mit <b>Datum</b>.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await warte(1500)}],
+   ['Rechts rechnet der <b>Durchschnitt</b> mit. Leere Termine zählen nicht.',async()=>{await warte(2000)}],
+   ['<b>Verlauf</b> zeichnet daraus eine Kurve je Person.',async()=>{await d.tipp(N,'.vl-open');await warte(900);await d.tipp(A,'.vl-dlg [data-wer]');await warte(1500)}],
+   ['Bis zu vier Personen lassen sich <b>vergleichen</b>, auch über das Halbjahr.',async()=>{await d.tipp(A,w=>w.document.querySelectorAll('.vl-dlg [data-wer]')[4]);await warte(900);await d.tipp(A,'.vl-dlg [data-zeit=hj]');await warte(2000);await d.tipp(A,'.vl-dlg [data-zu]')}]],{handy:false}],
+  [17,'Hausaufgaben-Übersicht','Wer hat wie oft gefehlt',[
+   ['Die Seite <b>Hausaufgaben</b> zeigt das ganze Quartal: erledigt, fehlt, entschuldigt, abwesend.',async()=>{await noten('2. Quartal','Hausaufgaben');await warte(1800)}],
+   ['Ein Tipp auf das Symbol <b>ändert den Eintrag</b>.',async()=>{await d.waehle(N,'[data-homework-status]','missing');await warte(1300)}],
+   ['Sortiert nach Anzahl stehen die mit den <b>meisten Lücken</b> oben.',async()=>{await d.tipp(N,'[data-psort=grade]');await warte(2000);await d.tipp(N,'[data-psort=name]')}]],{handy:false}],
   [18,'Tests','Anlegen, eintragen, auswerten',[
    ['Im Bereich <b>Tests</b> legt das Plus einen neuen Test an.',async()=>{await noten('2. Quartal','Tests');await d.tipp(N,'.task-add-button');await warte(500)}],
    ['Name eintippen und wählen, ob du <b>Punkte, Fehler</b> oder die Note direkt eingibst.',async()=>{await d.schreib(N,'[data-test-name]','Vokabeltest 2');await d.tipp(N,MIT('dialog[open] label',/^Note direkt/));await d.tipp(N,'dialog[open] .cm-sh-ok');await warte(900)}],
@@ -107,16 +152,38 @@
    ['Die <b>Notengrenzen</b> berechnet die App aus Wortzahl oder Höchstpunktzahl.',async()=>{await d.tipp(N,MIT('summary',/^Notengrenzen/));await d.schreib(N,'#custom-total-text-grades','90');await warte(1300)}],
    ['Auf <b>Manuell</b> verschiebst du jede Grenze mit dem Regler, die anderen rücken mit.',async()=>{await d.tipp(N,MIT('.ng-mode button,.tsl-mode button',/^Manuell$/));await warte(600);await d.schieb(N,'.tsl-handle[data-i="3"]',45);await warte(1500)}],
    ['Alle Noten darunter rechnen <b>sofort neu</b>.',async()=>{await d.zeige(N,'.task-raw-score');await warte(2000)}]],{handy:false}],
+  [20,'Live-Notenspiegel','Beim Korrigieren mitschauen',[
+   ['In der Klassenarbeit zeigt <b>Fortschritt</b>, wie weit du mit dem Korrigieren bist.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(900);await d.tipp(N,'.exam-progress-btn');await warte(1600)}],
+   ['Punkte oder Fehler eintragen: Teilnote und <b>Ergebnis</b> rechnen sofort mit.',async()=>{for(const [i,v] of [[0,'3'],[2,'6']]){const f=w=>[...w.document.querySelectorAll('.task-raw-score')].filter(e=>e.getClientRects().length)[i];await d.tipp(N,f);await d.schreib(N,f,v);f(N()).dispatchEvent(new (N().Event)('change',{bubbles:true}));await warte(900)}}],
+   ['Der <b>Notenspiegel</b> zeigt Verteilung und Schnitt.',async()=>{await d.tipp(N,'.exam-combined-results .notenspiegel-button');await warte(2400)}]],{handy:false}],
+  [21,'Rückgabe und Elternbrief','Früh informieren, fertig formuliert',[
+   ['Nach der Rückgabe sperrt der Schalter <b>Zurückgegeben</b> die Arbeit.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(900);await d.tipp(N,'.exam-lock');await warte(1300)}],
+   ['Der <b>Briefumschlag</b> zeigt, wer durch die Arbeit gefährdet ist.',async()=>{await d.tipp(N,'.exam-brief');await warte(1900)}],
+   ['Den <b>Elternbrief</b> schreibt die App mit Note, Teilnoten und Stand der Mitarbeit vor.',async()=>{await d.tipp(A,'#crDialog [data-cr-letter]');await warte(2600)}],
+   ['Ein Tipp kopiert ihn für <b>IServ</b>. Ändern kannst du alles.',async()=>{await warte(1800)}]],{handy:false}],
   [22,'Quartal und Halbjahr','Alle Noten in einer Tabelle',[
    ['<b>Quartalsnoten</b> zeigt Mitarbeit, Hausaufgaben, Tests und Klassenarbeiten in einer Tabelle.',async()=>{await noten('2. Quartal','Quartalsnoten');await warte(1700)}],
    ['Die kleinen Zahlen im Kopf <b>klappen Einzelnoten ein</b>. Dann stehen nur noch die Ergebnisse da.',async()=>{await d.tipp(N,'.qso-mt');await warte(1700)}],
    ['Hier trägst du <b>Selbsteinschätzung</b> und Quartalsnote ein.',async()=>{for(const [f,n] of [['self','2'],['teacher','2-']]){const s=`[data-quarter-review-field=${f}]`;await d.tipp(N,s);await d.schreib(N,s,n)}await warte(1200)}],
    ['Rechts steht der <b>Vorschlag fürs Halbjahr</b>. Enter übernimmt ihn, oder du schreibst deine Note hinein.',async()=>{const e=await d.tipp(N,'.qso-sugg');await warte(500);e.dispatchEvent(new (N().KeyboardEvent)('keydown',{key:'Enter',bubbles:true,cancelable:true}));await warte(1700)}]],{handy:false}],
+  [23,'Auffällig','Die Frühwarnliste',[
+   ['Das <b>Warndreieck</b> zählt, wer gerade Aufmerksamkeit braucht.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'.ew-btn');await warte(1700)}],
+   ['Abwärtstrend, fehlende Hausaufgaben, knapp vor 5: Jede Gruppe steht mit <b>Begründung</b> da.',async()=>{await d.rolle(N,'.ew-dialog')}],
+   ['Die Filter oben blenden Gruppen aus. Der <b>Regler</b> stellt die Schwellen ein.',async()=>{await d.tipp(N,'[data-ew-f=days]');await warte(900);await d.tipp(N,'[data-ew-set]');await warte(1900)}],
+   ['Notiz und <b>Elternbrief</b> gehen direkt von hier.',async()=>{await d.tipp(N,'[data-ew-mail]');await warte(2200)}]],{handy:false}],
   [24,'Schülerübersicht','Alle Fächer und Fehltage',[
    ['Die beiden Köpfe unter dem Plan öffnen die <b>Schülerübersicht</b>.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(1300)}],
    ['Links eine Person wählen: Rechts stehen <b>alle Noten</b>, Fehltage und Notizen.',async()=>{await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(1900)}],
    ['Das <b>Diagramm</b> zeigt, woraus sich die Note zusammensetzt.',async()=>{await d.tipp(A,'[data-dia=bar]');await warte(1800);await d.tipp(A,'[data-dia=ring]');await warte(1900)}],
-   ['Praktisch für Elternsprechtag und Notenbesprechung.',async()=>{await warte(900);await d.tipp(A,'.student-overview .so-x');await warte(600)}]],{handy:false}]]};
+   ['Praktisch für Elternsprechtag und Notenbesprechung.',async()=>{await warte(900);await d.tipp(A,'.student-overview .so-x');await warte(600)}]],{handy:false}],
+  [25,'Erinnerungen','Die Glocke vergisst nichts',[
+   ['Die <b>Glocke</b> meldet, wenn jemand zum 3. oder 5. Mal Hausaufgaben oder Material vergessen hat.',async()=>{await d.tipp(A,'.cr-bell');await warte(1900)}],
+   ['<b>Elternbrief verfassen</b> füllt Namen, Fach und Daten ein.',async()=>{await d.tipp(A,'#crDialog [data-cr-letter]');await warte(2500)}],
+   ['Erledigt, später oder nicht nötig: Danach ist die <b>Erinnerung</b> weg.',async()=>{A().document.getElementById('crDialog').close();await d.tipp(A,'.cr-bell');await warte(600);await d.tipp(A,'#crDialog [data-cr-done]');await warte(1700)}]]],
+  [26,'Drucken und Export','PDF, Word, Excel',[
+   ['Der <b>Drucker</b> in der Leiste öffnet ein kleines Menü.',async()=>{await noten('2. Quartal','Quartalsnoten');await d.tipp(N,'.page-print-button');await warte(1800)}],
+   ['Farbig oder <b>schwarz-weiß</b>, drucken oder als PDF, Word und Excel speichern.',async()=>{await d.tipp(N,'.cm-pm [data-bw="1"]');await warte(1300);await d.tipp(N,'.cm-pm [data-bw="0"]');await warte(900)}],
+   ['Praktisch: die <b>leere Klassenliste</b> für Ausflüge und Elternabende.',async()=>{await warte(2000)}]],{handy:false}]]};
  /* am iPhone fehlen Themen und Punkte, die es dort nicht gibt */const LISTE=()=>Object.values(THEMEN).flat().filter(t=>!(t[4]?.handy===false&&HANDY())),punkte=t=>t[3].filter(p=>!(p[2]&&HANDY()));
  /* offene Fenster schließen, zurück zum Sitzplan */function raeumen(){for(const w of [A(),S(),N()])w?.document.querySelectorAll('dialog[open]').forEach(x=>x.close());A().document.querySelector('.cmpv [data-close]')?.click();A().document.querySelector('[data-view=sitzplan]').click()}
  const N=d.noten;async function noten(...tabs){await d.tipp(A,'[data-view=noten]');await warte(500);for(const t of tabs){if(!TAB(t)(await finde(N,w=>w?.document?.querySelector('.page-tab')&&w))){const k=N().document.querySelector('.path-toggle');if(k)await d.tipp(N,()=>k)}await d.tipp(N,TAB(t));await warte(350)}}
@@ -147,8 +214,8 @@
    :(pause?k('selbst','Selbst probieren','Selbst probieren','t'):'')+k('nochmal','Von vorn',ic('neu'))+k('pause',pause?'Weiter':'Pause',ic(pause?'spiel':'pause'))+k('vor','Zum nächsten Punkt',ic('vor'))+k('themen','Zur Übersicht','Themen','t')}
  async function spiele(t){const l=++lauf,P=punkte(t);thema=t;pause=false;schnell=false;stelle=0;$('#start').hidden=true;schutz.hidden=false;leiste();
   try{await vorbereiten();raeumen();await warte(500);for(stelle=0;stelle<P.length;stelle++){schnell=false;leiste();await warte(900);try{await P[stelle][1]()}catch(e){if(e instanceof Stopp)throw e;console.warn('Demo',t[1],stelle+1,e.message);(D.fehler??=[]).push([t[1],stelle+1,e.message])}schnell=false;await warte(1500)}
-   punkt.classList.remove('da');gesehen.add(t[0]);stelle=P.length-1;const L=LISTE(),n=L[L.indexOf(t)+1];if(alles&&n){await warte(700);return spiele(n)}leiste('fertig')}
-  catch(e){if(!(e instanceof Stopp)){console.warn('Demo',e.message);themen()}}finally{if(l===lauf)punkt.classList.remove('da','druck')}}
+   punkt.classList.remove('da');if(t[4]?.neu)bereit=false;gesehen.add(t[0]);stelle=P.length-1;const L=LISTE(),n=L[L.indexOf(t)+1];if(alles&&n){await warte(700);return spiele(n)}leiste('fertig')}
+  catch(e){if(t[4]?.neu)bereit=false;if(!(e instanceof Stopp)){console.warn('Demo',e.message);themen()}}finally{if(l===lauf)punkt.classList.remove('da','druck')}}
  const gesehen=new Set();
  function themen(){lauf++;pause=false;alles=false;punkt.classList.remove('da','druck');leiste('start');$('#laden').hidden=true;
   const L=LISTE();$('#start').hidden=false;$('#start').innerHTML='<div id="intro"><p>Wie in der Broschüre, nur zum Zuschauen: Der orange Punkt zeigt jeden Tipp. Danach kannst du es selbst probieren. Deine eigenen Daten bleiben unberührt.</p><button type="button" class="t p" data-alles>Alles nacheinander ansehen</button></div>'

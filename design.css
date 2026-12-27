@@ -610,6 +610,8 @@ body[data-module=sitzplan] .classroom-plan-actions>#studentSearchInput[hidden]{d
 .test-detail-date{display:inline-flex;align-items:center;margin:0;white-space:nowrap}
 
 .workspace{display:flex;flex-direction:column}.workspace>iframe{flex:1;min-height:0;height:0}
+/* Fenster 1px innerhalb des Rahmens (außen ausgeglichen): liegt ihr oberer Rand genau auf der Kante, schneidet Safari am iPad die Linie ab */
+html:not(.is-phone) .workspace>iframe{margin-top:-1px}html:not(.ph-lite) body[data-module=noten]{padding-top:1px}
 /* Keep the pattern switch aligned with the adjacent compact-view switch. */
 body[data-module=noten] [data-hatching-toggle]{font-size:14px;line-height:1.2;white-space:nowrap;margin:0;align-self:center;align-items:center;gap:9px}
 body[data-module=noten] [data-hatching-toggle] input,body[data-module=noten] [data-hatching-toggle] span{top:auto;transform:none}
@@ -768,7 +770,7 @@ body[data-module=sitzplan] .room-rename-button svg{display:block;width:18px;heig
 }
 @media (min-width:651px) and (max-width:720px){.app-header .brand h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 /* 6.24: Unterrichts-Manager – Abstand unter der Navigationsleiste wie im Noten-Manager */
-body[data-module=sitzplan]{padding-top:0!important}
+body[data-module=sitzplan]{padding-top:0!important}html:not(.ph-lite) body[data-module=sitzplan]{padding-top:1px!important}
 /* 6.26: „Bewertungen ausblenden“ (und Präsentieren) blendet auch fehlende Hausaufgaben aus; im Gruppenmodus erscheinen die Gruppenfarben */
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing{border:1px solid var(--cm-rand);box-shadow:none!important}
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.gruppenfarbe.classroom-seat-homework-missing{border-color:var(--group-stroke)!important}

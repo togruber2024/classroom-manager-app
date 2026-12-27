@@ -345,7 +345,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  P.getItem=function(k){if(this===window.localStorage&&mem.has(String(k)))return mem.get(String(k));return get.call(this,k)};
  P.removeItem=function(k){if(this===window.localStorage)mem.delete(String(k));return rem.call(this,k)}}catch{}})();
 /* Fehlerprotokoll auf dem Gerät (App, Noten-Manager, Unterrichts-Manager): nur Fehlermeldung, Datei/Zeile und Zeitpunkt,
-   keine Schülerdaten. Höchstens 30 Einträge; sichtbar unter Backup → Daten prüfen. */
+   keine Schülerdaten. Höchstens 30 Einträge; sichtbar unter Einstellungen › Backup und Datenschutz. */
 (()=>{
  if(window.classroomLogError)return;
  const key='classroom-error-log-v1';
@@ -3746,7 +3746,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   else{try{parent.localStorage.setItem('classroom-quickview-v1',k==='notes'?'1':'0');localStorage.setItem(GK,k==='gruppen'?'1':'0')}catch{}if(!isOpen())tog.click();}
   try{parent.classroomQuickLayout?.()}catch{}setTimeout(()=>{try{parent.classroomQuickLayout?.()}catch{}sync()},380);sync()};
  seg.addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(b)waehle(b.dataset.col)});window.classroomSpalte=k=>{if(cur()!==k)waehle(k)};
- new MutationObserver(sync).observe(tog,{attributes:true,attributeFilter:['aria-expanded']});/* 12.55: statt jede Sekunde nachzusehen auf Änderungen reagieren – Spalteninhalt (Hauptfenster), Seite links/rechts, Rückkehr in die App */addEventListener('storage',e=>{if(!e.key||e.key==='classroom-quickview-v1')sync()});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setTimeout(sync,0);sync();
+ new MutationObserver(sync).observe(tog,{attributes:true,attributeFilter:['aria-expanded']});/* 12.55: statt jede Sekunde nachzusehen auf Änderungen reagieren – Spalteninhalt (Hauptfenster), Seite links/rechts, Rückkehr in die App */addEventListener('storage',e=>{if(!e.key||e.key==='classroom-quickview-v1'||e.key===GK)sync()});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setTimeout(sync,0);sync();
  })();
 /* 9.04: Spalte wahlweise rechts (z. B. am iPad für Rechtshänder): drittes Feld ⇄ im Schalter ☰ ☑ ⇄. Der Schalter wandert mit nach außen.
    Die Seite gilt nur für dieses Gerät (nicht im Backup). */

@@ -271,7 +271,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
 /* Zentrale Einstellungen (Zahnrad in der Kopfleiste, am iPhone im Menü hinter dem App-Symbol).
    Hier wird nichts gespeichert: Jedes Modul meldet seine Einstellungen mit classroomEinstellungen(bereich, platz, gruppen) an und bleibt für Lesen und Schreiben zuständig.
    platz ordnet die Gruppen im Bereich, gruppen(klasse) liefert [{t: Überschrift, zeilen: [...], recht?: Thema, klassen?: [[ref, Name]], klasse?: ref}], eine Zeile ist
-   {lab, hint?, t, wert, setzen(wert)} mit t = seg|step|an|text|datum|farbe oder {lab, wert?, oeffnen(ende)} für ein vorhandenes Fenster.
+   {lab, hint?, t, wert, setzen(wert)} mit t = seg|step|an|text|datum|farbe (text auch mit einem schmalen Feld davor: davor = Zeile) oder {lab, wert?, rot?, oeffnen(ende)} für ein vorhandenes Fenster. Gruppen mit gleicher Überschrift werden zusammengelegt.
    Die Datei läuft auch im Noten-Manager; dessen Einstellungen kommen über Nachrichten, damit es auch als Datei ohne Server geht. */
 (()=>{
  /* Kennung einer Zeile: h = Hauptfenster, n = Noten-Manager, dann Anmeldung, Gruppe und Zeile */
@@ -304,7 +304,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
  const handy=()=>document.documentElement.classList.contains('is-phone');
  /* offen = Bereich rechts; am iPhone null = nur die Liste der Bereiche */
  let d=null,offen=BEREICHE[0][0],suche='',noten=[];
- const alle=()=>[...lesen(),...noten].sort((a,b)=>a.platz-b.platz);
+ const alle=()=>[...lesen(),...noten].sort((a,b)=>a.platz-b.platz).reduce((L,g)=>{const v=L.find(x=>x.bereich===g.bereich&&x.t===g.t);v?v.zeilen.push(...g.zeilen):L.push({...g,zeilen:[...g.zeilen]});return L},[]);
  const anNoten=m=>classroomSend(classroomNotes,{type:TYP,klasse,...m});
 
  const zahl=(v,st)=>st<1?v.toFixed(1).replace('.',','):String(v);
@@ -313,10 +313,10 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   farbe:z=>'<span class="es-farben" role="radiogroup" aria-label="'+esc(z.lab)+'">'+z.opts.map(([v,l,f],i)=>'<button type="button" role="radio" data-i="'+i+'" aria-checked="'+(v===z.wert)+'" title="'+esc(l)+'" aria-label="'+esc(l)+'" style="--f:'+f+'"></button>').join('')+'</span>',
   step:z=>'<span class="es-step"><button type="button" data-schritt="-1" aria-label="weniger"'+(z.wert<=z.mn+1e-9?' disabled':'')+'>−</button><em>'+zahl(z.wert,z.st)+(z.einheit?' '+z.einheit:'')+'</em><button type="button" data-schritt="1" aria-label="mehr"'+(z.wert>=z.mx-1e-9?' disabled':'')+'>+</button></span>',
   an:z=>'<input type="checkbox" role="switch" aria-label="'+esc(z.lab)+'"'+(z.wert?' checked':'')+'><i aria-hidden="true"></i>',
-  text:z=>'<input type="text" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'" placeholder="'+esc(z.ph||'')+'">',
+  text:z=>(z.davor?FELD.text(z.davor).replace('<input','<input data-davor'):'')+'<input type="text" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'" placeholder="'+esc(z.ph||'')+'">',
   datum:z=>'<input type="date" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'">'};
  const zeile=z=>{const tag=z.t==='an'?'label':z.t?'div':'button type="button"';
-  return '<'+tag+' class="es-z" data-id="'+z.id+'"'+(z.t?' data-t="'+z.t+'"':'')+'><span class="es-lab">'+esc(z.lab)+(z.hint?'<small>'+esc(z.hint)+'</small>':'')+'</span>'+(z.t?FELD[z.t](z):'<span class="es-mehr">'+esc(z.wert??'')+svg(WEITER,16)+'</span>')+'</'+tag.split(' ')[0]+'>'};
+  return '<'+tag+' class="es-z'+(z.rot?' es-rot':'')+'" data-id="'+z.id+'"'+(z.t?' data-t="'+z.t+'"':'')+'><span class="es-lab">'+esc(z.lab)+(z.hint?'<small>'+esc(z.hint)+'</small>':'')+'</span>'+(z.t?FELD[z.t](z):'<span class="es-mehr">'+esc(z.wert??'')+svg(WEITER,16)+'</span>')+'</'+tag.split(' ')[0]+'>'};
  const gruppe=(g,titel)=>'<section><h4>'+esc(titel)+(g.recht?classroomRechtKnopf(g.recht):'')+(g.klassen?'<select class="es-klasse" aria-label="Klasse wählen">'+g.klassen.map(([r,l])=>'<option value="'+esc(r)+'"'+(r===g.klasse?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>':'')+'</h4><div class="es-karte">'+g.zeilen.map(zeile).join('')+'</div></section>';
  /* alle Suchwörter müssen in Bereich, Überschrift oder Zeile vorkommen */
  const treffer=()=>{const W=suche.toLowerCase().split(/\s+/);return BEREICHE.flatMap(([id,name])=>alle().filter(g=>g.bereich===id).map(g=>({g,titel:name+' · '+g.t,zeilen:g.zeilen.filter(z=>{const text=[name,g.t,z.lab,z.hint,...(z.opts||[]).map(o=>o[1])].join(' ').toLowerCase();return W.every(w=>text.includes(w))})})).filter(x=>x.zeilen.length))};
@@ -334,7 +334,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
 
  /* Wert ändern: im Hauptfenster direkt, sonst im Noten-Manager */
  const suchen=el=>alle().flatMap(g=>g.zeilen).find(z=>z.id===el.dataset.id),imNoten=el=>el.dataset.id[0]==='n';
- function setzen(el,wert){if(imNoten(el)){anNoten({id:el.dataset.id,wert});return}suchen(el).setzen(wert);/* Textfelder behalten ihren Fokus */if(!/text|datum/.test(el.dataset.t))malen()}
+ function setzen(el,wert,z=suchen(el)){if(imNoten(el)){anNoten({id:el.dataset.id,wert});return}z.setzen(wert);/* Textfelder behalten ihren Fokus */if(!/text|datum/.test(el.dataset.t))malen()}
 
  /* vorhandenes Fenster öffnen; ist es wieder zu (auch über Folgefenster), erscheinen die Einstellungen an derselben Stelle */
  function oeffnen(el){const z=suchen(el),vorher=new Set(document.querySelectorAll('dialog[open]')),ansicht=classroomCurrentView();
@@ -342,7 +342,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   const folgen=x=>x.addEventListener('close',()=>setTimeout(()=>{const n=neues();n?folgen(n):zeigen()},80),{once:true});
   d.close();
   if(imNoten(el)){window.selectView('noten');zurueck=()=>{window.selectView(ansicht);zeigen()};anNoten({id:z.id,oeffnen:true});return}
-  z.oeffnen();const n=neues();if(n)folgen(n)}
+  const lauf=z.oeffnen();/* mehrere Fenster nacheinander: erst danach zurück */if(lauf)lauf.then(zeigen);else{const n=neues();if(n)folgen(n)}}
  let zurueck=null;
  addEventListener('message',e=>{if(e.source!==classroomNotes.contentWindow||e.data?.type!==TYP)return;if(e.data.ende){zurueck?.();zurueck=null;return}noten=e.data.gruppen;
   /* nicht neu zeichnen, solange in einem Textfeld geschrieben wird */if(!document.activeElement?.matches?.('.es-z input:is([type=text],[type=date])'))malen()});
@@ -358,7 +358,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
    else if(i)setzen(z,suchen(z).opts[i.dataset.i][0]);
    else if(s){const x=suchen(z);setzen(z,Math.max(x.mn,Math.min(x.mx,Math.round((x.wert+s.dataset.schritt*x.st)*10)/10)))}
    else if(z&&!z.dataset.t)oeffnen(z)};
-  d.onchange=e=>{const z=e.target.closest('.es-z');if(e.target.matches('.es-klasse')){klasse=e.target.value;anNoten({})}else if(z)setzen(z,z.dataset.t==='an'?e.target.checked:e.target.value.trim())};
+  d.onchange=e=>{const z=e.target.closest('.es-z');if(e.target.matches('.es-klasse')){klasse=e.target.value;anNoten({})}else if(z)setzen(z,z.dataset.t==='an'?e.target.checked:e.target.value.trim(),e.target.matches('[data-davor]')?suchen(z).davor:undefined)};
   document.body.append(d);malen();d.showModal();d.focus();anNoten({})}
  const start=()=>{suche='';klasse=null;if(handy())offen=null;else offen??=BEREICHE[0][0];zeigen()};
 
@@ -407,7 +407,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  P.getItem=function(k){if(this===window.localStorage&&mem.has(String(k)))return mem.get(String(k));return get.call(this,k)};
  P.removeItem=function(k){if(this===window.localStorage)mem.delete(String(k));return rem.call(this,k)}}catch{}})();
 /* Fehlerprotokoll auf dem Gerät (App, Noten-Manager, Unterrichts-Manager): nur Fehlermeldung, Datei/Zeile und Zeitpunkt,
-   keine Schülerdaten. Höchstens 30 Einträge; sichtbar unter Backup → Daten prüfen. */
+   keine Schülerdaten. Höchstens 30 Einträge; sichtbar unter Einstellungen › Backup und Datenschutz. */
 (()=>{
  if(window.classroomLogError)return;
  const key='classroom-error-log-v1';
@@ -10388,7 +10388,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
 ;
 
 /* ==== noten/data-check.js ==== */
-/* „Daten prüfen“ (aus dem Backup-Dialog): findet Unstimmigkeiten in den Bewertungsdaten.
+/* „Daten prüfen“ (aus den Einstellungen): findet Unstimmigkeiten in den Bewertungsdaten.
    Automatisch behoben werden doppelte Bereiche, verwaiste Quartalsseiten und ausgeblendete Quartale mit Eintragungen
    (siehe structure-repair.js). Nur gemeldet werden Dinge, die eine Entscheidung brauchen:
    Seiten mit Eintragungen ohne Zuordnung, Zeilen ohne Namen mit Eintragungen und doppelte Namen. */
