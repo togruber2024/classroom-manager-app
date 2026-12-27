@@ -66,7 +66,6 @@ button.exam-progress-btn.pi-icon>svg:not(#_){width:30px;height:30px}
 button.exam-progress-btn.pi-icon.is-on:not(#_){background:var(--cm-zart);border-color:var(--cm-rand)}
 body .schoolyear-table th .sy-seg:not(#_){display:flex!important;width:max-content;margin:6px auto 0!important}
 body .ew-dialog .ew-x:not(#_):not(#__):not(#___){width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:grid;place-items:center;border:0;background:var(--cm-zart);color:var(--cm-text-hell);box-shadow:none!important}
-body[data-module=noten] [data-custom-panel]:has([data-partial-grade-cell]) label.task-tendency-toggle:not(#_):not(#__):not(#___){display:none!important}
 @media (orientation:landscape) and (min-width:701px){
   html:not(.ph-lite) body[data-module=noten] .panel>.section-title:not(.ng-st-hidden):has(>.oral-display-actions):not(#_):not(#__){display:flex!important;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:30px;row-gap:10px}
   html:not(.ph-lite) body[data-module=noten] .panel>.section-title:has(>.oral-display-actions)>:not(.oral-display-actions):not(.task-actions):not(.semester-table-tools):not(.custom-heading-controls):not(#_){flex:1 1 220px!important;min-width:0;order:0;text-align:left;align-self:center;height:auto!important;margin:0}
@@ -78,7 +77,7 @@ body[data-module=noten] [data-custom-panel]:has([data-partial-grade-cell]) label
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .table-wrap:has(>.task-table):not(#_):not(#__){width:auto;max-width:100%}
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table:not(#_):not(#__){width:100%!important}
 
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table thead th.task-assessment-column:not(#_):not(#__),html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table td:has(> :is(input.task-raw-score,input.task-grade-input,select)):not(#_):not(#__){width:auto!important;min-width:70px!important;max-width:none!important}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table thead th.task-assessment-column:not(#_):not(#__),html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table td.task-feld:not(#_):not(#__){width:auto!important;min-width:70px!important;max-width:none!important}
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table td > :is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__):not(#___){width:100%!important;min-width:54px!important;max-width:120px!important}
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__) th:not(:first-child){min-width:70px!important}
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table thead th:not(:first-child):not(#_):not(#__)>span:is(.task-head-label,.exam-th-weight){display:block;width:0;min-width:100%;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -89,7 +88,7 @@ html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table :is(td,th).task-partial-grade-cell:not(#_):not(#__):not(#___){padding-left:6px!important;padding-right:6px}
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table td.task-partial-grade-cell>.task-partial-grade:not(#_):not(#__){white-space:normal;max-width:100%}
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__):not(#___) :is(td,th):first-child,html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__):not(#___) :is(td,th):first-child *{white-space:normal!important}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table :is(th.task-assessment-column,td:has(> :is(input.task-raw-score,input.task-grade-input,select))):not(#_):not(#__):not(#___){padding-left:6px!important;padding-right:6px!important}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table :is(th.task-assessment-column,td.task-feld):not(#_):not(#__):not(#___){padding-left:6px!important;padding-right:6px!important}
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table :is(td,th):last-child:not(.gf-col):not(#_):not(#__):not(#___){padding-left:6px!important;padding-right:6px!important}
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__):not(#___) td:first-child input:not([type=checkbox]){width:100%!important;max-width:none!important;text-overflow:ellipsis}
 /* 1.798: Überschrift allein in der ersten Zeile, darunter die Leiste – runde Ansichts-Schalter links, eckige Funktionen rechts; passt es nicht, rechts in eine weitere Zeile */
@@ -126,13 +125,13 @@ html body table.semester-table>tfoot th:not(#_),html body .semester-averages th:
 html body .task-student-cell>input[data-student-name]:not(:focus){text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 /* 1.931: iPhone – „Klassen verwalten“: Name stand außerhalb des Fensters (zwei Auswahlfelder nahmen die Zeile ein). Name oben über die ganze Breite, darunter Notensystem und ganzjährig/epochal. */
 @media (max-width:540px){
-  html body #renameRowDialog .rename-row-field:has(>select):not(#_):not(#__){display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 34px!important;gap:6px 8px!important;align-items:center}
-  html body #renameRowDialog .rename-row-field:has(>select)>input:not(#_):not(#__){grid-column:1/3!important;grid-row:1!important;width:100%!important;min-width:0!important}
-  html body #renameRowDialog .rename-row-field:has(>select)>select:not(#_):not(#__){grid-row:2;width:100%!important;min-width:0}
-  html body #renameRowDialog .rename-row-field:has(>select)>select:nth-of-type(1):not(#_):not(#__){grid-column:1}
-  html body #renameRowDialog .rename-row-field:has(>select)>select:nth-of-type(2):not(#_):not(#__){grid-column:2/4}
-  html body #renameRowDialog .rename-row-field:has(>select)>.rename-row-remove:not(#_):not(#__){grid-column:3;grid-row:1;justify-self:end}
-  html body #renameRowDialog .rename-row-field:has(>select)>.subject-settings-gear:not(#_):not(#__){grid-column:3;grid-row:2}
+  html body #renameRowDialog .rename-row-field.mit-wahl:not(#_):not(#__){display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 34px!important;gap:6px 8px!important;align-items:center}
+  html body #renameRowDialog .rename-row-field.mit-wahl>input:not(#_):not(#__){grid-column:1/3!important;grid-row:1!important;width:100%!important;min-width:0!important}
+  html body #renameRowDialog .rename-row-field.mit-wahl>select:not(#_):not(#__){grid-row:2;width:100%!important;min-width:0}
+  html body #renameRowDialog .rename-row-field.mit-wahl>select:nth-of-type(1):not(#_):not(#__){grid-column:1}
+  html body #renameRowDialog .rename-row-field.mit-wahl>select:nth-of-type(2):not(#_):not(#__){grid-column:2/4}
+  html body #renameRowDialog .rename-row-field.mit-wahl>.rename-row-remove:not(#_):not(#__){grid-column:3;grid-row:1;justify-self:end}
+  html body #renameRowDialog .rename-row-field.mit-wahl>.subject-settings-gear:not(#_):not(#__){grid-column:3;grid-row:2}
 }
 /* 1.933: „Klassen verwalten“ – „Epochal (2. Hj.)“ wurde abgeschnitten: Auswahlfelder fest und breit genug, Spalten in allen Zeilen bündig */
 @media (min-width:541px){
@@ -140,7 +139,7 @@ html body .task-student-cell>input[data-student-name]:not(:focus){text-overflow:
   html body #renameRowDialog#renameRowDialog .rename-row-field>select:nth-of-type(1):not(#_):not(#__){width:17.5ch!important;max-width:none}
   html body #renameRowDialog#renameRowDialog .rename-row-field>select:nth-of-type(2):not(#_):not(#__){width:19ch!important;max-width:none}
   html body #renameRowDialog .rename-row-field>input:not(#_):not(#__){flex:1 1 auto;min-width:8ch!important}
-  html body #renameRowDialog .rename-row-field:has(>select):not(:has(>.rename-row-remove)):not(#_):not(#__){padding-right:48px}
+  html body #renameRowDialog .rename-row-field.mit-wahl:not(:has(>.rename-row-remove)):not(#_):not(#__){padding-right:48px}
 }
 /* 1.956: Fortschritt-Knopf aktiv = orange (wie Anheften, R/Z, aktive Schalter) statt hellblau */
 
@@ -524,10 +523,10 @@ html:not(.ph-lite) .quarter-summary-weight-controls.qs-wc-q{display:none}
 /* 1.724: „Kompaktansicht“ (Spalten schmal) wie „Zeilen schmal“: aktiv orange, Pfeile zeigen, was ein Tipp bewirkt */
 /* schmale Zeilen */ /* 1.725: Kopfzeile flach (Aufgabe und Gewicht in einer Zeile, „Ergebnis“ neben dem Umschalter) und Fußzeile (Durchschnitt) so schmal wie die Zeilen */ /* 1.898: schmale Zeilen – Ecken mitverkleinert (vorher volle Pille) */ /* 1.894: Zebrastreifen wie in der Ergebnis-Übersicht */ /* 1.892: schmale Zeilen – das Feld, in das du tippst, wird beim Antippen normal groß, ohne die Zeile zu verschieben */ /* 1.728: kein Kleben – alles steht fest an seinem Platz */ /* 1.727: Fortschritt in einer Zeile */ body[data-module] label.row-compact-toggle:not(#_){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;min-width:40px;height:40px;margin:0;padding:0;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-text-hell);cursor:pointer;order:-2;flex:none;position:relative}
 body[data-module] label.row-compact-toggle:not(#_):hover{border-color:var(--cm-rand)}
-body[data-module] label.row-compact-toggle:not(#_):has(input:checked){background:#fff4e0;border-color:#e8790c;color:#b3560c}
+body[data-module] label.row-compact-toggle:not(#_):has(>:checked){background:#fff4e0;border-color:#e8790c;color:#b3560c}
 body[data-module] label.row-compact-toggle input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border:0;color:inherit!important;background:currentColor!important;cursor:pointer;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%2010h16M4%2014h16'%2F%3E%3Cpath%20d%3D'm9%203%203%203%203-3M9%2021l3-3%203%203'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%2010h16M4%2014h16'%2F%3E%3Cpath%20d%3D'm9%203%203%203%203-3M9%2021l3-3%203%203'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
 body[data-module] label.row-compact-toggle input:checked{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%2010h16M4%2014h16'%2F%3E%3Cpath%20d%3D'M9%206l3-3%203%203M9%2018l3%203%203-3'%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%2010h16M4%2014h16'%2F%3E%3Cpath%20d%3D'M9%206l3-3%203%203M9%2018l3%203%203-3'%2F%3E%3C%2Fsvg%3E")}
-body[data-module] label.compact-view-toggle:not(#_):not(#__):has(input:checked){background:#fff4e0;border-color:#e8790c!important;color:#b3560c}
+body[data-module] label.compact-view-toggle:not(#_):not(#__):has(>:checked){background:#fff4e0;border-color:#e8790c!important;color:#b3560c}
 body[data-module] label.compact-view-toggle:not(#_):not(#__) input:checked{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M10%204v16M14%204v16'%2F%3E%3Cpath%20d%3D'M6%209l-3%203%203%203M18%209l3%203-3%203'%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M10%204v16M14%204v16'%2F%3E%3Cpath%20d%3D'M6%209l-3%203%203%203M18%209l3%203-3%203'%2F%3E%3C%2Fsvg%3E")}
 
 .is-row-compact .table-wrap:not(.ng-box *)>table tbody tr{height:var(--rc-h,26px)!important}
@@ -646,14 +645,14 @@ html:not(.ph-lite) body[data-module=noten] table.compact-entry-table>tfoot>tr>*{
 .sd-bar[hidden]{display:none}
 .sd-bar span{position:absolute;top:5px;height:20px;padding:0 8px;border-radius:999px;background:var(--cm-zart);color:var(--cm-akzent);font:600 13px/20px ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;white-space:nowrap;transform:translateX(-50%)}
 /* 15.15: Mündliche Mitarbeit – Kopf je Termin: Datum oben, darunter Anteil (schmal) und rechts daneben das Minus; „Bezeichnung“ in eigener Zeile oben; 15.16: alle Zeilen mittig (Anteil + Minus als Paar zentriert); Test-Spalten (Name statt Bezeichnung) genauso */
-html body th.task-assessment-column .task-header-editor:is(:has(>.task-label-input),:has(>.task-name-input)):not(#_):not(#__){grid-template-columns:1fr auto auto 1fr;grid-template-rows:auto auto auto;justify-content:stretch;column-gap:8px}
-html body th.task-assessment-column .task-header-editor:is(:has(>.task-label-input),:has(>.task-name-input)):not(#_):not(#__) .task-date-input{grid-column:1/-1!important;grid-row:2;justify-self:center}
-html body th.task-assessment-column .task-header-editor:is(:has(>.task-label-input),:has(>.task-name-input)):not(#_):not(#__) .task-weight-control{grid-column:2!important;grid-row:3!important}
-html body th.task-assessment-column .task-header-editor:is(:has(>.task-label-input),:has(>.task-name-input)):not(#_):not(#__) .task-remove{grid-column:3;grid-row:3!important}
-html body th.task-assessment-column .task-header-editor:is(:has(>.task-label-input),:has(>.task-name-input)):not(#_):not(#__) .task-label-input{grid-column:1/-1!important;grid-row:1}
-html body th.task-assessment-column .task-header-editor:is(:has(>.task-label-input),:has(>.task-name-input)):not(#_):not(#__) .task-name-input{grid-column:1/-1;grid-row:1;justify-self:center}
-html body th.task-assessment-column .task-header-editor:is(:has(>.task-label-input),:has(>.task-name-input)):not(#_):not(#__) .task-weight-control input{width:44px;max-width:44px;text-align:center;padding:4px 2px!important;-moz-appearance:textfield}
-html body th.task-assessment-column .task-header-editor:is(:has(>.task-label-input),:has(>.task-name-input)) .task-weight-control input::-webkit-inner-spin-button,html body th.task-assessment-column .task-header-editor:is(:has(>.task-label-input),:has(>.task-name-input)) .task-weight-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+html body th.task-assessment-column .task-header-editor:is(.mit-kurzname,.mit-name):not(#_):not(#__){grid-template-columns:1fr auto auto 1fr;grid-template-rows:auto auto auto;justify-content:stretch;column-gap:8px}
+html body th.task-assessment-column .task-header-editor:is(.mit-kurzname,.mit-name):not(#_):not(#__) .task-date-input{grid-column:1/-1!important;grid-row:2;justify-self:center}
+html body th.task-assessment-column .task-header-editor:is(.mit-kurzname,.mit-name):not(#_):not(#__) .task-weight-control{grid-column:2!important;grid-row:3!important}
+html body th.task-assessment-column .task-header-editor:is(.mit-kurzname,.mit-name):not(#_):not(#__) .task-remove{grid-column:3;grid-row:3!important}
+html body th.task-assessment-column .task-header-editor:is(.mit-kurzname,.mit-name):not(#_):not(#__) .task-label-input{grid-column:1/-1!important;grid-row:1}
+html body th.task-assessment-column .task-header-editor:is(.mit-kurzname,.mit-name):not(#_):not(#__) .task-name-input{grid-column:1/-1;grid-row:1;justify-self:center}
+html body th.task-assessment-column .task-header-editor:is(.mit-kurzname,.mit-name):not(#_):not(#__) .task-weight-control input{width:44px;max-width:44px;text-align:center;padding:4px 2px!important;-moz-appearance:textfield}
+html body th.task-assessment-column .task-header-editor:is(.mit-kurzname,.mit-name) .task-weight-control input::-webkit-inner-spin-button,html body th.task-assessment-column .task-header-editor:is(.mit-kurzname,.mit-name) .task-weight-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 /* 15.19: leere Felder – Platzhalter („Notenpunkte“, „Rohpunkte“) immer hellgrau, auch wo die Schriftfarbe per text-fill gesetzt ist */
 .task-table input::placeholder{-webkit-text-fill-color:var(--cm-text-hauch);color:var(--cm-text-hauch)}
 @media print{
@@ -1622,7 +1621,7 @@ html body .le-del:not(#_):hover,html body .le-delall:not(#_):hover{background:#f
 .vt-dbbtns .vt-btn{width:auto}
 dialog:has(.vt-dbform){width:min(560px,94vw)!important;max-width:560px!important}
 dialog label.vt-dbchk:not(#_),dialog label.vt-dbopt:not(#_){display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;margin:0 0 8px!important;padding:12px 14px!important;border:1.5px solid var(--cm-linie)!important;border-radius:14px!important;background:#fff;cursor:pointer;text-align:left}
-.vt-dbchk:has(input:checked),.vt-dbopt:has(input:checked){border-color:var(--cm-rand)!important;background:var(--cm-grund)!important}
+.vt-dbchk:has(>:checked),.vt-dbopt:has(>:checked){border-color:var(--cm-rand)!important;background:var(--cm-grund)!important}
 .vt-dbchk.dis{background:var(--cm-grund)!important;opacity:.6;cursor:default!important}
 .vt-dbform .dbi{width:38px;height:38px;border-radius:10px;background:var(--cm-zart);color:var(--cm-akzent);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .vt-dbform .dis .dbi{background:var(--cm-grund);color:var(--cm-text-zart)}
@@ -1795,7 +1794,7 @@ html body .vt-minebtn .vt-mine-b{margin-left:4px}
   .vx-gt{display:block;overflow-x:auto}
   .vt-chk:not(#_){padding:7px 12px}
   .vt-chk input:not(#_){position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-  .vt-chk:has(input:checked):not(#_){border-color:var(--cm-akzent);background:var(--cm-zart);color:var(--cm-akzent);font-weight:600}
+  .vt-chk:has(>:checked):not(#_){border-color:var(--cm-akzent);background:var(--cm-zart);color:var(--cm-akzent);font-weight:600}
   .vt-chk{position:relative}
   .vt-rev thead{display:none}
   .vt-rev,.vt-rev tbody{display:block}
@@ -1970,7 +1969,7 @@ body .test-results-head>.cv-in-results+.hatch-seg.hs-results:not(#_):not(#__){ma
 .test-create-dialog form.tc-self .nav-import-btn:not(.vt-open-btn):not(.le-open-btn) span::after{content:"Navigium-Ergebnisse importieren …";font-size:14px}
 .test-create-dialog form.tc-dig>label,.test-create-dialog form.tc-dig>fieldset,.test-create-dialog form.tc-dig .dialog-actions .primary{display:none!important}
 .test-create-dialog .tc-tiles label{display:flex;align-items:center;gap:10px;margin:6px 0;padding:9px 12px;border:1px solid var(--cm-linie);border-radius:12px;background:#fff;cursor:pointer}
-.test-create-dialog .tc-tiles label:has(input:checked){border-color:var(--cm-aktiv-rand);background:#fff4e0;box-shadow:0 0 0 2px #f6c27a55}
+.test-create-dialog .tc-tiles label:has(>:checked){border-color:var(--cm-aktiv-rand);background:#fff4e0;box-shadow:0 0 0 2px #f6c27a55}
 .test-create-dialog .tc-tiles label span{display:flex;flex-direction:column}
 .test-create-dialog .tc-tiles label b{font-weight:700;color:var(--cm-text)}
 .test-create-dialog .tc-tiles label small{color:var(--cm-text-hell);font-size:13px}
@@ -1996,7 +1995,7 @@ html body .exam-overview-back:not(#_):not(#__):not(#___){width:auto;min-width:0;
   #notenspiegelDialog .notenspiegel-mode-toggle,#notenspiegelDialog .toggle{display:none!important}
 }
 .exam-lock{display:flex;align-items:center;gap:8px;white-space:nowrap;margin:0}
-.exam-lock:has(input:checked) .lk-o,.exam-lock:not(:has(input:checked)) .lk-c{display:none}
+.exam-lock:has(>:checked) .lk-o,.exam-lock:not(:has(>:checked)) .lk-c{display:none}
 .exam-lock-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;padding:10px 14px;border:1px solid #efcf9c;border-radius:12px;background:#fff4e0;color:#8a5a12;font-size:15px}
 .exam-lock-banner button{box-sizing:border-box;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
 .exam-locked input:disabled:not([type=checkbox]),.exam-locked input.lock-ro,.exam-locked select:disabled{cursor:not-allowed}
@@ -2054,7 +2053,7 @@ body .exam-combined-page table.exam-add-in-head th.task-add-column:not(#_){displ
 /* eine Kapsel: Automatisch | Manuell und „Dynamisch“ */.ng-wahl{display:inline-flex;align-items:center;margin-left:auto;padding-right:14px;border:1px solid var(--cm-linie);border-radius:999px;background:#fff}
 body[data-module=noten] .ng-wahl>.ng-mode{margin:0}
 .ng-wahl>.ng-dyn{margin:0;padding-left:12px}
-.ng-dyn:has(input:disabled){opacity:.45;cursor:default}
+.ng-dyn:has(>:disabled){opacity:.45;cursor:default}
 body .section-title.exam-head.exam-head:not(#_){display:grid!important;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:12px 24px!important}
 body .exam-head>.exam-head-left{grid-column:1;grid-row:1;display:flex;align-items:center;gap:12px 28px;min-width:0}
 body .exam-head-left>h2:not(#_){margin:0;white-space:nowrap}
@@ -2211,7 +2210,7 @@ body[data-module=noten] .homework-table select[data-homework-status]:not(.hw-sym
 
 /* ===== noten/subject-settings.js ===== */
 .rename-row-field:has(>.subject-settings-gear){grid-template-columns:38px minmax(0,1fr) 34px}
-.rename-row-field:has(>select):has(>.subject-settings-gear){grid-template-columns:38px minmax(0,1fr) 14ch 34px}
+.rename-row-field.mit-wahl:has(>.subject-settings-gear){grid-template-columns:38px minmax(0,1fr) 14ch 34px}
 .rename-row-field>.subject-settings-gear{grid-row:1;grid-column:-2}
 .subject-settings-gear{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:1px solid var(--cm-rand-hell);border-radius:10px;background:#fff;color:var(--cm-text-hell);box-shadow:none;cursor:pointer}
 .subject-settings-gear:hover{color:var(--cm-text);border-color:var(--cm-rand)}
@@ -2298,7 +2297,7 @@ body .subject-grade-dialog input.sg-num:disabled{background:var(--cm-zart);color
 }
 .subject-grade-dialog .sg-pills{display:flex;flex-wrap:wrap;gap:8px}
 .subject-grade-dialog .sg-pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
-.subject-grade-dialog .sg-pill:has(input:checked){background:var(--cm-zart);border-color:var(--cm-rand);color:var(--cm-akzent-dunkel)}
+.subject-grade-dialog .sg-pill:has(>:checked){background:var(--cm-zart);border-color:var(--cm-rand);color:var(--cm-akzent-dunkel)}
 .subject-grade-dialog .sg-pill input{width:16px;height:16px;margin:0;accent-color:var(--cm-akzent)}
 .subject-grade-dialog .sg-pill.is-disabled{opacity:.45}
 .subject-grade-dialog .sg-direct{margin:12px 0 0;padding:10px 14px;border:1px dashed var(--cm-rand-hell);border-radius:10px;background:#fff;color:var(--cm-text-matt);font-size:14px}
@@ -2362,7 +2361,7 @@ th.mh-pq>.mh-stack{justify-content:flex-start;gap:21px;padding:6px 0 10px}
 .task-head-label{display:block;max-width:150px;margin:0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 9.41: alle Aufgabenspalten gleich breit, Eingabefelder fest */
 body .exam-combined-page table.task-table thead th.task-assessment-column:not(#_){width:170px;min-width:170px;max-width:170px;box-sizing:border-box}
-body .exam-combined-page table.task-table td:has(>:is(input.task-raw-score,input.task-grade-input,select)):not(#_){width:170px;max-width:170px}
+body .exam-combined-page table.task-table td.task-feld:not(#_){width:170px;max-width:170px}
 body .exam-combined-page table.task-table td>:is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__){width:110px;min-width:110px;max-width:110px;margin-inline:auto;display:block}
 /* „Neue Spalte“: ein runder ＋-Knopf für alle Seiten (Datum, Test, Klassenarbeit, Aufgabe) */
 html body .plus-knopf:not(#_):not(#__){box-sizing:border-box;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:auto;min-width:58px;height:auto;min-height:0;margin:0 auto;padding:2px 0;border:0!important;border-radius:8px;background:transparent!important;color:var(--cm-akzent)!important;font:500 12px/1 inherit;cursor:pointer}
@@ -2626,9 +2625,9 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
 /* ===== noten/notenspiegel-live.js ===== */
 /* 1.773: schmalere Spalten bei eingeschaltetem Live-Notenspiegel */
 html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) :is(th,td):first-child:not(#_):not(#__){width:auto!important;min-width:170px!important;max-width:none!important;overflow:hidden;text-overflow:ellipsis}
-html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) th.task-assessment-column:not(#_):not(#__),html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) td:has(>:is(input.task-raw-score,input.task-grade-input,select)):not(#_):not(#__){width:118px!important;min-width:118px!important;max-width:118px!important;padding-left:6px!important;padding-right:6px!important}
+html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) th.task-assessment-column:not(#_):not(#__),html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) td.task-feld:not(#_):not(#__){width:118px!important;min-width:118px!important;max-width:118px!important;padding-left:6px!important;padding-right:6px!important}
 html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) td>:is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__):not(#___){width:100px!important;min-width:100px!important;max-width:100px!important;padding-left:4px!important;padding-right:4px}
-html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) th.task-assessment-column:not(#_):not(#__):not(#___),html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) td:has(>:is(input.task-raw-score,input.task-grade-input,select)):not(#_):not(#__):not(#___){width:96px!important;min-width:96px!important;max-width:96px!important;padding-left:4px!important;padding-right:4px!important}
+html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) th.task-assessment-column:not(#_):not(#__):not(#___),html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) td.task-feld:not(#_):not(#__):not(#___){width:96px!important;min-width:96px!important;max-width:96px!important;padding-left:4px!important;padding-right:4px!important}
 html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) td>:is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__):not(#___):not(#____){width:84px!important;min-width:84px!important;max-width:84px!important}
 html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) .task-partial-grade-cell:not(#_):not(#__):not(#___){width:64px!important;min-width:64px!important;max-width:64px!important}
 html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) :is(th,td).task-add-column:not(#_):not(#__):not(#___){width:72px!important;min-width:72px!important;max-width:72px!important;padding-left:4px!important;padding-right:4px!important}

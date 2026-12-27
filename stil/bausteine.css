@@ -85,8 +85,8 @@ html body .classroom-history-delete:hover:not(#_):not(#__){background:#fdeceb!im
 /* Schalter in Leisten als Knopf mit „gedrückt“-Zustand (wie im Sitzplan) */
 html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:not(#_):not(#__):not(#___){position:relative;gap:0!important;padding:0 14px!important;border-radius:10px!important;font-size:14px!important;font-weight:400!important;color:var(--cm-akzent)}
 html:not(.ph-lite) body .task-actions>label.task-tendency-toggle input:not(#_):not(#__){position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;margin:0!important;cursor:pointer}
-html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:checked):not(#_):not(#__):not(#___){background:var(--cm-zart)!important;border-color:var(--cm-rand)!important;font-weight:600!important}
-html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(input:focus-visible){outline:3px solid var(--cm-akzent-55);outline-offset:2px}
+html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(>:checked):not(#_):not(#__):not(#___){background:var(--cm-zart)!important;border-color:var(--cm-rand)!important;font-weight:600!important}
+html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(>:focus-visible){outline:3px solid var(--cm-akzent-55);outline-offset:2px}
 /* Textknöpfe */
 html body :is(.test-defaults-badge,.exam-lock-banner)>button:not(#_):not(#__){box-sizing:border-box;height:40px!important;min-height:40px!important;border-radius:10px!important;font-size:14px!important}
 html body .ew-btn:not(#_):not(#__){font-size:14px!important}
