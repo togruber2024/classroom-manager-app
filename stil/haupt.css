@@ -1605,12 +1605,6 @@ dialog.hb-dialog{width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24
 /* 14.96: höchstens 4 sichtbar, Rest scrollen */.hb-attl{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .hb-attl.hb-cut{mask-image:linear-gradient(#000 calc(100% - 18px),transparent);-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
 .hb-more{margin-top:4px;font-size:13px}
-.hb-sig{border-color:#efcf9c;background:#fff4e0}
-.hb-sig h3 svg{color:#8a5a12}
-.hb-sig .hb-n{background:#fff4e0;color:#8a5a12}
-.hb-sig.hb-sig-ok{border-color:#bfe8d2;background:#fffaf2}
-.hb-sig.hb-sig-ok h3 svg{color:#2c7a4b}
-.hb-sig.hb-sig-ok .hb-n{background:#e5f5ea;color:#1d6b3a}
 .hb-g{min-width:44px;height:26px;padding:0 8px;border-radius:8px;display:inline-grid;place-items:center;font-weight:700;font-size:13px;color:#102b1b}
 .hb-g3{background:#fff36b}
 .hb-g4{background:#f6d36b}
@@ -1635,16 +1629,9 @@ dialog.hb-dialog{width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24
 .hb-hc.ok{background:#e5f5ea;color:#1d6b3a}
 .hb-hc.ok i{background:#1f8a4c;border-color:#1f8a4c}
 .hb-hc.ok i::after{content:'';width:7px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
-.hb-chk{cursor:pointer}
-.hb-chk input{width:22px;height:22px;margin:0;accent-color:var(--cm-akzent)}
-.hb-nm2{flex:1}
-.hb-chk.ok{color:var(--cm-text-hell)}
-.hb-chk.ok .hb-nm2{text-decoration:line-through}
-.hb-chk.ok .hb-g{opacity:.5}
 .hb-r{display:block}
 .hb-r i{font-style:normal;font-weight:700}
 .hb-ok{color:#1f7a45;font-size:13px;padding:4px 0}
-.hb-foot{margin-top:6px;font-size:13px}
 .hb-ldf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px}
 .hb-ldf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--cm-text-hell)}
 .hb-ldf input:not([type=checkbox]),.hb-ldf textarea{font:inherit;font-size:14px;color:var(--cm-text);border:1px solid var(--cm-linie);border-radius:10px;padding:8px 10px}
@@ -1661,7 +1648,7 @@ dialog.hb-ld{width:min(680px,calc(100vw - 24px))}
   .hb-btn{margin-left:0}
   .hb-why{flex-basis:100%}
 }
-html.classroom-privacy dialog.hb-dialog .hb-nm,html.classroom-privacy dialog.hb-dialog .hb-chip,html.classroom-privacy dialog.hb-dialog .hb-nm2{color:transparent;text-shadow:0 0 7px rgba(36,51,71,.75)}
+html.classroom-privacy dialog.hb-dialog .hb-nm,html.classroom-privacy dialog.hb-dialog .hb-chip{color:transparent;text-shadow:0 0 7px rgba(36,51,71,.75)}
 /* 1.874: Fehlende bei der Klassenarbeit heute */ .hb-kamiss{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--cm-linie)}
 .hb-kamiss span{width:100%;font-size:13px;font-weight:700;color:#b3560c;text-transform:none}
 .hb-kamiss button.hb-nach{font:inherit;cursor:pointer;padding:4px 10px;border-radius:999px;background:#fff4e0;border:1px solid #efcf9c;color:var(--cm-text);font-size:14px}
