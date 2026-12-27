@@ -515,8 +515,21 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-zbox>b{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--cm-akzent);margin-bottom:4px}
 .so-zrow{display:grid;grid-template-columns:minmax(160px,1fr) 2fr;gap:12px;padding:6px 0;border-top:1px solid var(--cm-grund);font-size:14px}
 .so-zrow:first-of-type{border-top:0}
-.so-zrp{cursor:pointer}
-.so-zrp:hover span:first-child{color:var(--cm-akzent);text-decoration:underline}
+.so-zpl{width:100%;border-collapse:collapse;font-size:14px}
+.so-zpl :is(th,td){padding:7px 8px;text-align:center}
+.so-zpl :is(th,td):first-child{text-align:left;padding-left:0}
+.so-zpl :is(th,td):last-child{text-align:right;padding-right:0}
+.so-zpl th{font-size:12.5px;font-weight:600;color:var(--cm-text-hell)}
+.so-zpl td{border-top:1px solid var(--cm-linie);font-variant-numeric:tabular-nums}
+.so-zpl tbody tr{cursor:pointer}
+.so-zpl tbody tr:hover td:first-child{color:var(--cm-akzent);text-decoration:underline}
+.so-zpl :is(i,em,b){display:inline-block;padding:1px 8px;border-radius:99px;font-style:normal;font-weight:600;font-size:13px;white-space:nowrap}
+.so-zpl i{background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
+.so-zpl em{border:1px solid var(--cm-aktiv-rand);color:var(--cm-aktiv-text)}
+.so-zpl b{color:#1f7a45}
+.so-narrow .so-zpl :is(th,td){padding:7px 3px}
+.so-narrow .so-zpl :is(i,em,b){padding:1px 6px;font-size:12px}
+.so-narrow .so-zpl em{white-space:normal;text-align:center;border-radius:10px}
 .so-zgo{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--cm-linie);background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
 /* 1.900: iPhone – Kopfsymbole in eigener Zeile, Karte so breit wie das Fenster */
 .so-avrow:not(#_):not(#__){display:flex!important;align-items:center;gap:10px;grid-template-columns:none!important}
@@ -1931,6 +1944,7 @@ html.is-phone.help-close):not(#_){display:none!important}
 html.is-phone body:not(#_):not(#__){background:#fff}
 html.classroom-dark.is-phone body:not(#_):not(#__):not(#___){background:#1a1a1a!important}
 .ph-cover{position:fixed;right:0;z-index:8800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;box-sizing:border-box;background:rgba(244,246,250,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--cm-text);text-align:center;cursor:pointer;-webkit-user-select:none;user-select:none}
+/* die umgekehrten Farben mischen sich sonst mit dem dunklen Hintergrund zu Grau */.classroom-dark .ph-cover{background:rgba(244,246,250,.95)}
 .ph-cover[hidden]{display:none}
 .ph-cover b{font-size:20px}
 .ph-cover>span{color:var(--cm-text-hell);max-width:260px}
