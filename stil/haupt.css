@@ -1999,6 +1999,10 @@ html.classroom-dark body{background:#1a1a1a}
 html.classroom-dark body>*:not(.app-header):not(script):not(style):not(dialog){filter:invert(.9) hue-rotate(180deg)}
 html.classroom-dark body>.app-header{background:#1a1a1a!important;border-bottom-color:var(--cm-text)}
 html.classroom-dark body>.app-header>*{filter:invert(.9) hue-rotate(180deg)}
+/* am iPhone klappt das Auswahlmenü unten auf (position:fixed) – ein Filter auf der Leiste würde es darin einsperren */
+html.is-phone.classroom-dark body>.app-header>.compact-navigation{filter:none}
+html.is-phone.classroom-dark body>.app-header>.compact-navigation>*{filter:invert(.9) hue-rotate(180deg)}
+html.is-phone.classroom-dark .compact-navigation-backdrop:not([hidden]){background:rgba(255,255,255,.6)}
 html.classroom-dark body>dialog.cm-nonmodal{filter:invert(.9) hue-rotate(180deg)!important}
 html.classroom-dark img,html.classroom-dark video{filter:invert(1) hue-rotate(180deg)}
 html.classroom-dark dialog{filter:invert(.9) hue-rotate(180deg)}
@@ -2007,7 +2011,7 @@ html.classroom-dark dialog img{filter:none}
 html.classroom-dark dialog.cm-nonmodal{filter:none}
 html.classroom-dark dialog.cm-nonmodal img{filter:invert(1) hue-rotate(180deg)}
 @media print{
-  html.classroom-dark,html.classroom-dark dialog,html.classroom-dark body>*,html.classroom-dark body>.app-header>*{filter:none!important}
+  html.classroom-dark,html.classroom-dark dialog,html.classroom-dark body>*,html.classroom-dark body>.app-header>*,html.classroom-dark body>.app-header>.compact-navigation>*{filter:none!important}
   html.classroom-dark body,html.classroom-dark body>.app-header{background:#fff!important}
 }
 .appearance-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
