@@ -165,7 +165,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
   const sk=s=>compact(s).replace(/(.)\1+/g,'$1').replace(/ie/g,'i').replace(/th/g,'t').replace(/dt\b|d\b/g,'t'),allow=n=>n<=2?0:n<=5?1:n<=10?2:3;
   const OTH=(others||[]).flatMap(o=>(o.meanings||[]).flatMap(m=>String(m).split(/[;,]/).map(normDe).filter(Boolean)).map(compact)).filter(o=>![...exp].map(compact).includes(o));
   const oneOff=p=>{const c=compact(p);if(c.length<3||OTH.includes(c))return '';let best='',bd=99;for(const e of exp){const ce=compact(e);if(!ce)continue;if(sk(c)===sk(ce))return orig0(e);if(c[0]!==ce[0])continue;const d=lev(c,ce);if(d<=allow(ce.length)&&d<bd){bd=d;best=e}}
-   if(!best)return '';const ce=compact(best);for(const o of OTH)if(o===c||lev(c,o)<bd)return '';return orig0(best)};
+   if(!best)return '';for(const o of OTH)if(o===c||lev(c,o)<bd)return '';return orig0(best)};
   for(const p of pieces){if(exp.has(p)||exp.has(compact(p))||bags.has(bag(p))){hits++;continue}if(expC.has(synCanon(p,SG))){hits++;continue}
    {const ok=oneOff(p);if(ok){typos.push((orig[p]||p)+' → '+ok);continue}}
    let f='';for(const e of exp)if(e.length>=4&&p.length>=4&&(p.includes(e)||e.includes(p))){f=p.includes(e)?'mehr':'weniger';break}
@@ -197,7 +197,6 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
    if(it.kind==='n'){const ge=a.ge||geTok,okG=(it.genus||[]).includes(ge),gs=(it.genus||[]).join('/')+'.';out.push(ge?(okG?E(ge)+'.'+ck:acc?E(ge)+'.':'<del class="rx">'+E(ge)+'.</del>'+FX+' <span class="rc">'+E(gs)+'</span>'):(acc?'':'<i class="rom"></i><span class="rc">'+E(gs)+'</span>'))} 
    if(!out.length)out.push(acc?'–':'<del class="rx">–</del>'+FX);return out.join(' ')}
   const rows=items.map((it,i)=>{const a=d.a[i]||{},L=gradeLemma(it,a),M=gradeMeaning(it,a,items.filter(x=>x!==it&&x&&!x.k)),lp=L.q?L.s:L.p,mp=M.q?M.s:M.p;pts+=(lp||0)+(mp||0);tot+=(L.max||0)+(M.max||0);
-   const sol=it.kind==='x'?'':it.kind==='n'?(it.need[0]||'')+' '+(it.genus||[]).join('/')+'.':it.need.join(', ');
    return '<tr><td><b>'+esc(it.form)+'</b></td><td>'+(L.max?'<span class="rs rs-'+mark(L)+'">'+sym[mark(L)]+'</span> '+lemHtml(it,a,mark(L)==='ok'):'<span class="muted">–</span>')+'</td><td><span class="rs rs-'+mark(M)+'">'+sym[mark(M)]+'</span> '+(mark(M)==='ok'||M.q?esc(a.m||'–')+(mark(M)==='ok'?'<i class="rck">✓</i>':'')+(mark(M)!=='ok'?'<small>Lösung: '+esc((it.meanings||[]).join('; '))+'</small>':''):ans(mark(M),a.m,(it.meanings||[]).join('; ')))+(M.tol?'<small>Schreibweise: '+esc(M.tol.map(t=>t.split(' → ')[1]).join(', '))+'</small>':'')+(M.q?'<small>deine Lehrkraft prüft das noch</small>':'')+'</td><td class="rp">'+String((lp||0)+(mp||0)).replace('.',',')+'/'+((L.max||0)+(M.max||0))+'</td></tr>'});
   /* 12.28: Grammatik-Aufgaben (Kombitest Teil B / Grammatiktest) – Lösungen aus dem Test-Link, Schlüssel aus dem Ergebnis-Code */
   let gQ=[],gNote='';const nV=items.length;

@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 27.12.2026 · Version 2.043
+Stand: 27.12.2026 · Version 2.044
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2323,3 +2323,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.041: Ganzjahresnote, Elternbriefe auf der Seite der Klassenarbeit, Rechtsgrundlagen
 2.042: Alle Einstellungen hinter dem Zahnrad, richtige Ziele beim Kopieren, kürzere Spaltenköpfe im Druck
 2.043: Backup als Symbol, Gerätedaten in den Einstellungen, Demo mit 28 Themen
+2.044: Rechtsgrundlagen mit §, Druck immer in Farbe, Demo mit mehr Inhalt, Regenbogen

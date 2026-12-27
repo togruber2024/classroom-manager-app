@@ -6,12 +6,12 @@ addEventListener('error',e=>{const t=e.target;if(fehlt||document.readyState==='c
 addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}})})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f6f8fc">
-<link rel="icon" type="image/svg+xml" href="../icon.svg?v=2043">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2043">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2043">
+<link rel="icon" type="image/svg+xml" href="../icon.svg?v=2044">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2044">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2044">
 <title>Classroom-Manager · Noten</title>
-<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2043">
-<link rel="stylesheet" data-farben href="../design.css?v=2043"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2043"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2043"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2043"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2043">
+<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2044">
+<link rel="stylesheet" data-farben href="../design.css?v=2044"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2044"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2044"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2044"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2044">
 </head>
 <body data-module="noten">
 <main>
@@ -111,7 +111,6 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
       </div>
       <div class="export-options hide" id="customExportOptions"></div>
       <fieldset class="export-style hide" id="taskExportOptions"><legend>Ergebnisse exportieren</legend>
-        <label class="export-option hide" id="exportTaskBoundariesOption"><input type="radio" name="taskExportMode" id="exportTaskBoundaries" value="boundaries"><span>Notengrenzen</span></label>
         <label class="export-option"><input type="radio" name="taskExportMode" id="exportTaskRaw" value="raw" checked><span>Rohpunkte / Fehler</span></label>
         <label class="export-option"><input type="radio" name="taskExportMode" id="exportTaskGrades" value="grades"><span>Noten</span></label>
         <label class="export-option hide" id="exportTaskTendenciesOption"><input type="checkbox" id="exportTaskTendencies" checked><span>Mit Tendenzen</span></label>
@@ -121,11 +120,7 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
         <label class="export-option"><input id="exportLatinPoints" type="checkbox"><span>Weitere Aufgaben</span></label>
         <label class="export-option"><input id="exportLatinFormat" type="checkbox"><span>Neues Klausurformat</span></label>
       </div>
-      <fieldset class="export-style"><legend>Dateiformat</legend><label class="export-option"><input type="radio" name="exportFormat" id="exportPdf" value="pdf" checked><span>PDF</span></label><label class="export-option"><input type="radio" name="exportFormat" id="exportDocx" value="docx"><span>DOCX</span></label><label class="export-option"><input type="radio" name="exportFormat" id="exportExcel" value="xlsx"><span>XLSX</span></label></fieldset><p id="exportPdfHint" class="hide">Die App-Ansicht wird im Druckdialog geöffnet. Wähle dort „Als PDF sichern“.</p><fieldset class="export-style" id="exportDocxStyle"><legend>Darstellung</legend>
-        <label class="export-option"><input name="exportStyle" id="exportMinimal" type="radio" value="minimal"><span>Minimalistisch</span></label>
-        <label class="export-option"><input name="exportStyle" id="exportBlackWhite" type="radio" value="black-white"><span>Schwarz/weiß</span></label>
-        <label class="export-option"><input name="exportStyle" id="exportColored" type="radio" value="colored" checked><span>Farbig</span></label>
-      </fieldset>
+      <fieldset class="export-style"><legend>Dateiformat</legend><label class="export-option"><input type="radio" name="exportFormat" id="exportPdf" value="pdf" checked><span>PDF</span></label><label class="export-option"><input type="radio" name="exportFormat" id="exportDocx" value="docx"><span>DOCX</span></label><label class="export-option"><input type="radio" name="exportFormat" id="exportExcel" value="xlsx"><span>XLSX</span></label></fieldset><p id="exportPdfHint" class="hide">Die App-Ansicht wird im Druckdialog geöffnet. Wähle dort „Als PDF sichern“.</p>
       <div class="dialog-actions"><button id="cancelExport" type="button">Abbrechen</button><button id="confirmExport" class="primary" type="button">Auswahl exportieren</button></div>
     </form>
   </dialog>
@@ -255,6 +250,6 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
     </form>
   </dialog>
 </main>
-<script src="noten.js?v=2043"></script>
+<script src="noten.js?v=2044"></script>
 </body>
 </html>

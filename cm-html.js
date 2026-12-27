@@ -14,7 +14,7 @@
  window.cmHtmlParse=text=>{const u=grab(text,'CM_EMBED_BOOK');/* 12.31: auch Buchdateien mit Lernpaketen (lps), z. B. „L16A … für Kollegen“ */if(!u||u.type!=='classroom-lerneinheit'||!(u.def||(u.lps&&typeof u.lps==='object')))return null;return {unit:u,reihe:grab(text,'CM_EMBED_REIHE')}};
  /* 12.32: jede exportierte Datei (Reihe, Paket, Einheit) kann als HTML reisen: window.CM_EMBED_FILE={name,data} trägt die Originaldatei */
  const embFile=t=>{const e=grab(t,'CM_EMBED_FILE');return e&&typeof e.name==='string'&&typeof e.data==='string'?e:null};
- window.cmEmbeddedFile=embFile;
+ 
  window.cmHtmlToFiles=async files=>{const out=[],R={};
   for(const f of files||[]){if(!f||!isHtml(f)){out.push(f);continue}let p=null,t='';try{t=await f.text()}catch{}const ef=embFile(t);if(ef){out.push(new File([ef.data],ef.name,{type:'application/json'}));continue}try{p=cmHtmlParse(t)}catch{}
    if(!p){out.push(f);continue}
@@ -51,7 +51,7 @@
  const sha=t=>crypto.subtle.digest('SHA-256',te.encode(t));
  const strip=u=>{const x=JSON.parse(JSON.stringify(u));if(x.def){delete x.def.vt;delete x.def.vtRec}delete x.stand;return x};
  const day=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
- window.cmStuStrip=strip;
+ 
  window.cmStuHash=async u=>hex(await sha('cm-stand|'+JSON.stringify(strip(u).def))).slice(0,12);
  window.cmStuKey=async u=>{const x=strip(u);return b64u((await sha('cm-key|'+x.id+'|'+JSON.stringify(x.def))).slice(0,16))};
  window.cmStuPlain=(u,stand)=>{const x=strip(u);x.stand={d:stand?.d||day(),h:stand.h};return x};

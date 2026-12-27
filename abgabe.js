@@ -65,7 +65,7 @@ window.cmAbgabeHash=async d=>{const {h,...r}=d||{};const txt='cm-abgabe-v1|'+JSO
    ov.querySelector('[data-c]').onclick=()=>{ov.remove();cb?.()};ov.querySelector('[data-ch]')?.addEventListener('click',()=>{if(confirm('Deinen Namen wirklich ändern? Deine Lehrkraft sieht den neuen Namen.')){ov.remove();who()}});
    const fileGo=async e=>{if(await saveFile(e.currentTarget)){setTimeout(()=>{ov.remove();cb?.()},900)}};ov.querySelector('[data-f]').onclick=fileGo;ov.querySelector('[data-a]')&&(ov.querySelector('[data-a]').onclick=fileGo);
    ov.querySelector('[data-q]').onclick=()=>{ov.remove();showQr(cb)}}
-  window.cmAbgabeCodes=codes;
+  
   btn.onclick=()=>choose();update();if(roster&&!S.me)setTimeout(()=>who(null,1),400);
   return {update,show:choose,qr:showQr,save:saveFile}};
 })();

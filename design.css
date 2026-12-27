@@ -1183,7 +1183,7 @@ html body[data-module=noten] .task-header-editor input.task-date-input::-webkit-
 html body #renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):not(#____){height:30px!important;min-height:30px!important;max-height:30px!important;align-self:center}
 /* 1.872: Design-Prüfung Runde 1 */
 /* ⓘ in der Symbolleiste so groß wie die anderen Symbolknöpfe (34 × 34) */
-html body .section-title .nl-info:not(#_):not(#__){width:34px!important;height:34px!important;min-height:34px!important}
+html body .section-title :is(.nl-info,.nl-recht):not(#_):not(#__){width:34px!important;height:34px!important;min-height:34px!important}
 /* Zahl am Warn-Symbol lesbarer */
 html body .ew-btn>span.ew-n[aria-hidden]:not(#_),html body .ew-btn .ew-n:not(#_){font-size:11px!important;line-height:14px!important}
 /* Notiz-Symbol: größere Tippfläche, gleiches Aussehen */

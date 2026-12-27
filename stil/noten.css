@@ -39,6 +39,7 @@ button.pi-icon .pi-lbl,body[data-module] label.row-compact-toggle span{position:
 .exam-brief{--platz:62;position:relative}
 .clear-students-button{--platz:70}
 :is(.page-print-button,.test-results-print){--platz:80}
+.nl-recht{--platz:85}
 .nl-info{--platz:90}
 /* Ansicht links (rund): Vollbild immer zuletzt */.oral-display-actions>.fs-btn{order:98}
 /* feste Reihenfolge rechts, Extras links */ /* 1.847: „Alle Tests“ rechts neben der Schülerübersicht */ /* 15.15: der Elternsprechtag-Knopf trägt dieselbe Klasse – zwei „auto“-Ränder rissen die Schülerübersicht nach links */ /* gleiche Abstände: 10 px */ /* Tests-Übersicht: Zeile 2 nur mit den festen Aktionen */ /* Test-Ergebnisse: Zeile 2 */ /* runde Ansicht-Knöpfe auch in der Ergebnis-Kopfzeile der Tests */ /* „Tendenzen“ (Teilnoten mit Tendenzen eingeben) = Eingabe-Einstellung: Text-Schalter bei den Extras links */ /* Halbjahr/Schuljahr: „Tendenzen“-Schalter ersetzt durch „2 | 2− | 2,3“ im Tabellenkopf */ /* Einstellungsseiten (Notengrenzen): nur Vollbild und Drucken */ /* 10.53: Seiten mit Teilnoten: Teilnoten immer als Tendenz – Schalter entfällt */ /* 10.61: Querformat (Mac, iPad quer): Ansicht (rund) und Aktionen (eckig) in EINER Zeile, 20 px Abstand – reicht der Platz nicht, rutschen die Aktionen rechtsbündig in die nächste Zeile. Hochformat: zwei Zeilen wie bisher. */ /* Notenspiegel-Fenster der berechneten Seiten */ /* 1.836: einheitliche Größen – eckige Aktionen 34 px, runde Ansicht-Knöpfe 36 px (so hoch wie die Umschalter); „Alle iPad-Tests“ ganz links in der Aktionsgruppe */ :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.student-overview-button:not(#_){margin-left:auto}
@@ -337,6 +338,7 @@ html body .task-actions.kn-grp>.kn-act:hover:not(#_):not(#__):not(#___),html bod
 .kni-st>div{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
 .kni-st strong{display:block;font-weight:650}
 .kni-st small{display:block;color:var(--cm-text-hell);font-size:13px}
+.kni-q{margin:0 0 10px;color:var(--cm-text-hell);font-size:14px;line-height:1.45}
 .kni-g{border:1px solid var(--cm-linie);border-radius:12px;margin:0 0 8px;background:#fff}
 .kni-g>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-weight:650;cursor:pointer;color:var(--cm-text)}
 .kni-g>summary::-webkit-details-marker{display:none}
@@ -2338,11 +2340,7 @@ body[data-module=noten] .task-actions .seg-toggle,body[data-module=noten] .secti
 .cm-pm small{font-weight:500;color:var(--cm-text-hell);font-size:13px}
 .cm-pm svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .cm-pm .sep{margin:6px 10px 2px;padding-top:8px;border-top:1px solid var(--cm-reiter);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--cm-text-blass)}
-.cm-pm .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 8px 10px;border-bottom:1px solid var(--cm-reiter);margin-bottom:4px}
-.cm-pm .hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--cm-text-mittel);font-weight:600}
-.cm-pm .seg{display:inline-flex;flex:none;background:var(--cm-zart);border-radius:10px;padding:2px}
-.cm-pm .seg button{border:0;background:none;font:inherit;font-size:13px;padding:4px 9px;border-radius:8px;color:var(--cm-text-mittel);font-weight:600;cursor:pointer;min-height:0;height:auto}
-.cm-pm .seg button[aria-pressed=true]{background:var(--cm-akzent);color:#fff}
+.cm-pm .hd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--cm-text-mittel);font-weight:600;padding:6px 8px 8px 10px;border-bottom:1px solid var(--cm-reiter);margin-bottom:4px}
 dialog#exportDialog.cm-pm-silent{opacity:0!important;pointer-events:none}
 dialog#exportDialog.cm-pm-silent::backdrop{background:transparent!important}
 #exportDialog .export-option[hidden]{display:none}
@@ -3080,11 +3078,11 @@ html.cm-quick .qs-card:not(.qd-card)>.qs-top .qs-big:not(#_):not(#__):not(#___){
 .fit-box.tc-moving{overflow:hidden!important}
 
 /* ===== noten/toolbar-legend.js ===== */
-html.ph-lite .nl-info{display:none!important}
-.test-toolbar .tt-right>.nl-info:not(#_):not(#__){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+html.ph-lite :is(.nl-info,.nl-recht){display:none!important}
+.test-toolbar .tt-right>:is(.nl-info,.nl-recht):not(#_):not(#__){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
 .test-toolbar .tt-right>.nl-info[aria-expanded=true]{background:var(--cm-zart)}
-.section-title .nl-info:not(#_){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer;outline:none}
-.section-title .nl-info:not(#_):hover{background:var(--cm-grund)}
+.section-title :is(.nl-info,.nl-recht):not(#_){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer;outline:none}
+.section-title :is(.nl-info,.nl-recht):not(#_):hover{background:var(--cm-grund)}
 .section-title .nl-info[aria-expanded=true]:not(#_){background:var(--cm-zart);border-color:var(--cm-rand)}
 .nl-info svg{width:20px;height:20px}
 .nl-pop{position:fixed;z-index:20000;background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 12px 32px rgba(35,61,96,.18);padding:9px 12px 8px;font:13px/1.3 -apple-system,Inter,system-ui,sans-serif;color:var(--cm-text);min-width:0;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;animation:nlIn .12s ease-out}

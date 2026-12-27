@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><script>/* in der Demo (demo.html) eigener Speicher */try{if(window.top.cmDemo)document.write('<script src="demo-schutz.js?v=2043"><\/script>')}catch{}</script><script>/* 11.22: Vorschau am Mac (?vorschau=1): Speicher nur im Arbeitsspeicher – nichts wird gespeichert, keine Abgabe */if(/[?&]vorschau=1/.test(location.search)){try{const m=new Map(),s={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};Object.defineProperty(window,"localStorage",{configurable:true,get:()=>s})}catch(e){}document.documentElement.classList.add("cm-vorschau");document.write("<style>.cm-vorschau #who{display:none!important}</style>")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><script>/* 1.705: ohne viewport-fit=cover liefert iOS für den Home-Balken kein Rand-Maß mehr (0). Als App vom Home-Bildschirm auf iPhone/iPad halten Knopfleisten unten deshalb mindestens 28 px Abstand. --sab ersetzt env(safe-area-inset-bottom). */(()=>{const r=document.documentElement;let sa=false;try{sa=(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||top.navigator.standalone===true)&&matchMedia('(pointer:coarse)').matches}catch{}if(sa)r.classList.add('cm-standalone');const s=document.createElement('style');s.textContent=':root{--sab:env(safe-area-inset-bottom,0px)}html.cm-standalone{--sab:max(env(safe-area-inset-bottom,0px),28px)}';(document.head||r).append(s)})();
+<html lang="de"><head><meta charset="utf-8"><script>/* in der Demo (demo.html) eigener Speicher */try{if(window.top.cmDemo)document.write('<script src="demo-schutz.js?v=2044"><\/script>')}catch{}</script><script>/* 11.22: Vorschau am Mac (?vorschau=1): Speicher nur im Arbeitsspeicher – nichts wird gespeichert, keine Abgabe */if(/[?&]vorschau=1/.test(location.search)){try{const m=new Map(),s={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};Object.defineProperty(window,"localStorage",{configurable:true,get:()=>s})}catch(e){}document.documentElement.classList.add("cm-vorschau");document.write("<style>.cm-vorschau #who{display:none!important}</style>")}</script><meta name="viewport" content="width=device-width,initial-scale=1"><script>/* 1.705: ohne viewport-fit=cover liefert iOS für den Home-Balken kein Rand-Maß mehr (0). Als App vom Home-Bildschirm auf iPhone/iPad halten Knopfleisten unten deshalb mindestens 28 px Abstand. --sab ersetzt env(safe-area-inset-bottom). */(()=>{const r=document.documentElement;let sa=false;try{sa=(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||top.navigator.standalone===true)&&matchMedia('(pointer:coarse)').matches}catch{}if(sa)r.classList.add('cm-standalone');const s=document.createElement('style');s.textContent=':root{--sab:env(safe-area-inset-bottom,0px)}html.cm-standalone{--sab:max(env(safe-area-inset-bottom,0px),28px)}';(document.head||r).append(s)})();
 </script><meta name="theme-color" content="#f6f8fc"><meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="lernordner-180.png"><link rel="icon" href="lernordner-192.png"><title>Lerneinheit</title><script>/* 11.99: Fach (?fach=erdkunde … oder vom letzten Öffnen gemerkt) schon beim ersten Laden setzen – iPad übernimmt Name und Symbol für den Home-Bildschirm aus diesem ersten Stand */
 (()=>{try{const F={latein:'Latein',erdkunde:'Erdkunde',geschichte:'Geschichte',deutsch:'Deutsch',mathematik:'Mathematik',englisch:'Englisch',franzoesisch:'Französisch',musik:'Musik',kunst:'Kunst',religion:'Religion',biologie:'Biologie',physik:'Physik',politik:'Politik'},P=new URLSearchParams(location.search);let f=(P.get('fach')||'').toLowerCase();
@@ -226,14 +226,14 @@ function imgFull(src,cap,leg){const o=document.createElement('div');o.className=
  o.innerHTML='<div class="fsv-top"><b>'+esc(cap||'')+'</b><span class="fsv-sp"></span><button type="button" data-z="-1" aria-label="Verkleinern">−</button><button type="button" data-z="0" aria-label="Einpassen">'+FSI+'</button><button type="button" data-z="1" aria-label="Vergrößern">+</button><button type="button" class="fsv-x" aria-label="Schließen">✕</button></div><div class="fsv-sc"><div class="fsv-in"><img src="'+src+'" alt="" draggable="false">'+(leg?'<img class="fsv-leg" src="'+leg+'" alt="Legende" draggable="false">':'')+'</div></div>';
  document.body.append(o);document.documentElement.classList.add('fsv-on');const sc=o.querySelector('.fsv-sc'),inn=o.querySelector('.fsv-in'),im=inn.querySelector('img');let z=1;
  const fitW=()=>{const r=im.naturalWidth/im.naturalHeight||1,W=sc.clientWidth-24,H=sc.clientHeight-24-(leg?Math.min(140,W/7):0);return Math.max(80,Math.min(W,H*r))};
- const set=(nz,cx,cy)=>{const old=z;z=Math.max(1,Math.min(6,nz));const w0=inn.offsetWidth,fx=cx==null?.5:(sc.scrollLeft+cx)/Math.max(1,w0),fy=cy==null?.5:(sc.scrollTop+cy)/Math.max(1,inn.offsetHeight);inn.style.width=Math.round(fitW()*z)+'px';
+ const set=(nz,cx,cy)=>{z=Math.max(1,Math.min(6,nz));const w0=inn.offsetWidth,fx=cx==null?.5:(sc.scrollLeft+cx)/Math.max(1,w0),fy=cy==null?.5:(sc.scrollTop+cy)/Math.max(1,inn.offsetHeight);inn.style.width=Math.round(fitW()*z)+'px';
   if(cx==null){cx=sc.clientWidth/2;cy=sc.clientHeight/2}sc.scrollLeft=fx*inn.offsetWidth-cx;sc.scrollTop=fy*inn.offsetHeight-cy;o.classList.toggle('zoomed',z>1.01)};
  const close=()=>{o.remove();document.documentElement.classList.remove('fsv-on');removeEventListener('keydown',key,true);removeEventListener('resize',rs)},key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='+'||e.key==='=')set(z*1.4);else if(e.key==='-')set(z/1.4)},rs=()=>set(z);
  addEventListener('keydown',key,true);addEventListener('resize',rs);im.complete?set(1):im.onload=()=>set(1);
  o.querySelector('.fsv-x').onclick=close;o.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const d=+b.dataset.z;set(d?z*(d>0?1.5:1/1.5):1)});
  let lt=0;sc.addEventListener('click',e=>{const n=Date.now();if(n-lt<320){const r=sc.getBoundingClientRect();set(z>1.01?1:2.5,e.clientX-r.left,e.clientY-r.top);lt=0}else lt=n});
  sc.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=sc.getBoundingClientRect();set(z*Math.exp(-e.deltaY/200),e.clientX-r.left,e.clientY-r.top)},{passive:false});
- /* zwei Finger: zoomen */const P=new Map();let d0=0,z0=1;const dist=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ /* zwei Finger: zoomen */let d0=0,z0=1;
  sc.addEventListener('touchstart',e=>{if(e.touches.length===2){const [a,b]=e.touches;d0=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);z0=z}},{passive:true});
  sc.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const [a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),r=sc.getBoundingClientRect();set(z0*d/d0,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)}},{passive:false});
  sc.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true});
@@ -297,7 +297,7 @@ function swiper(k,o){if(SOLV&&!ST[k])solveW('swiper',k,o);const A=ST[k+'A']??=[]
   else deck=fb(ST[k].p===N,(ST[k].p===N?'⭐ ':'')+ST[k].p+' von '+N+' richtig.'+(o.done?' '+o.done:''))+'<ul class="sumli">'+ord.map((i,j)=>{const c=o.cards[i],ok=A[j]===c[1];return '<li class="'+(ok?'ok':'no')+'"><i>'+(ok?'✓':'✗')+'</i><span><b>'+esc(c[1]?o.r:o.l)+':</b> '+esc(c[0])+'</span></li>'}).join('')+'</ul>';
   const bf=typeof o.before==='function'?o.before():o.before||'',main='<div class="card"><h2>'+o.h+'</h2><div class="prog"><span>'+o.task+'</span><span class="sp" style="flex:1"></span><span>'+Math.min(n+(show==null&&n<N?1:0),N)+' von '+N+'</span></div>'+deck+'</div>';
   frame(o.title,(o.top?o.top()+main:bf?'<div class="two sw2"><div>'+bf+'</div><div>'+main+'</div></div>':main)+(o.after||''));
-  const ans=v=>{const c=o.cards[cur];A.push(!!v);show=cur;if(A.length===N)fin(k,ord.filter((i,j)=>A[j]===o.cards[i][1]).length,N,ord.filter((i,j)=>A[j]!==o.cards[i][1]));else save();draw()};
+  const ans=v=>{A.push(!!v);show=cur;if(A.length===N)fin(k,ord.filter((i,j)=>A[j]===o.cards[i][1]).length,N,ord.filter((i,j)=>A[j]!==o.cards[i][1]));else save();draw()};
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ans(b.dataset.a==='1'));
   const nx=app.querySelector('[data-nx]');if(nx)nx.onclick=()=>{show=null;draw()};
   const sc=$('#sc');if(sc){let x0=null,dx=0;const tl=sc.querySelector('.tag.l'),tr=sc.querySelector('.tag.r');
@@ -519,7 +519,7 @@ function lk(k,o){const A=ST[k+'A']??={},pts=q=>+(q[3]||1),T=o.qs.reduce((a,q)=>a
       qs:[[Frage,[Antworten],richtig,Hinweis,[Beleg-Abschnitte]]],done} */
 const mkSplit=a=>{a=String(a||'');return a.includes('|')?a.split('|').filter(x=>x!==''):sents(a)};
 function mkSegs(T){const out=[];T.forEach(p=>{if(!p.q)mkSplit(p.a).forEach(x=>out.push(x))});return out}
-function wMark(k,o){const T=o.text||[],SG=mkSegs(T),P=o.pens||[],SOL={},FREE=new Set(o.free||[]),QS=o.qs||[];(o.marks||[]).forEach(([s,p])=>SOL[s]=p);
+function wMark(k,o){const T=o.text||[],P=o.pens||[],SOL={},FREE=new Set(o.free||[]),QS=o.qs||[];(o.marks||[]).forEach(([s,p])=>SOL[s]=p);
  const SK=Object.keys(SOL).map(Number).sort((a,b)=>a-b),NA=SK.length,NB=QS.length;
  if(SOLV&&!ST[k])SOLVW.mark(k,o);
  const M=ST[k+'M']??={},A=ST[k+'A']??=[],B=ST[k+'B']??=[];if(ST[k+'R']==null)ST[k+'R']=NA?0:2;
@@ -847,7 +847,7 @@ const ABBR=new Set(['ca','z','B','bzw','usw','v','Chr','Nr','St','Jh','u','a','M
 const sents=a=>{a=String(a);const o=[];let c='';for(let i=0;i<a.length;i++){c+=a[i];if('.!?'.includes(a[i])&&(i===a.length-1||(/\s/.test(a[i+1])&&/^\s+[A-ZÄÖÜ„"(*\[0-9]/.test(a.slice(i+1,i+4))&&!(a[i]==='.'&&ABBR.has((c.match(/([A-Za-zÄÖÜäöüß]+)\.$/)||[])[1]))))){o.push(c.trim());c=''}}if(c.trim())o.push(c.trim());return o};
 /* 14.47: Markier-Text mit festen Zeilen und Zeilennummern (T.ln) – Sätze bleiben antippbar, auch wenn sie über Zeilen laufen; Zeilen wie im Material (Blocksatz, Trennung am Zeilenende) */
 function txtLnHtml(T,cls){const src=[],pend=new Set();let k=0;for(const p of T.p){if(p.q)continue;for(const x of sents(p.a)){for(const ch of String(x))if(!/\s/.test(ch))src.push([ch,k]);k++}pend.add(src.length)}
- let q=0;const col=c=>(/\bm[cr]\b/.exec(c||'')||[''])[0],C={};const cl=j=>C[j]??=(cls(j)||'');
+ let q=0;const C={};const cl=j=>C[j]??=(cls(j)||'');
  return '<div class="lnt">'+T.ln.map((l,li)=>{const L=String(l),pc=[];for(let x=0;x<L.length;x++){const ch=L[x];if(/\s/.test(ch)){pc.push([ch,null]);continue}
    if(q<src.length&&src[q][0]===ch){pc.push([ch,src[q][1]]);q++}else pc.push([ch,q<src.length?src[q][1]:(src.at(-1)||[0,0])[1]])}
   /* Leerzeichen zwischen zwei Teilen desselben Satzes gehören zum Satz */for(let x=0;x<pc.length;x++)if(pc[x][1]==null){let a=x-1,b=x+1;while(b<pc.length&&pc[b][1]==null)b++;if(a>=0&&b<pc.length&&pc[a][1]===pc[b][1])for(let y=x;y<b;y++)pc[y][1]=pc[a][1];x=b-1}
@@ -948,7 +948,7 @@ function setEra(root,n){root.querySelectorAll('.era').forEach(g=>{const f=+g.dat
 function bmap(eras,id){return '<div class="bm" id="'+id+'"><div class="bmin">'+eras.map(e=>'<div class="bml" data-l="'+e+'"><img src="'+BOOK.maps[e].img+'" alt="'+esc(BOOK.maps[e].title)+'" draggable="false"></div>').join('')+'</div></div>'}
 const bshow=(root,e)=>root.querySelectorAll('.bml').forEach(l=>l.classList.toggle('on',+l.dataset.l===e));
 const bphoto=k=>BOOK&&BOOK.photos&&BOOK.photos[k]?'<img class="photo" src="'+BOOK.photos[k].img+'" alt=""><div class="cap"><b>'+esc(BOOK.photos[k].m)+'</b> '+esc(BOOK.photos[k].title)+'</div>':'';
-function wTxtMap(k,o){const X={PH:o.ph,S:o.S,ans:o.ans,src:o.src},TQ=o.tq,A=ST.txtA??={},R=()=>ST.txtR||0,B=ST.txtB??=[];let qi=0;while(!SOLV&&qi<TQ.length-1&&B[qi]&&B[qi].e)qi++;let pick=null;
+function wTxtMap(k,o){const X={PH:o.ph,S:o.S,ans:o.ans,src:o.src},TQ=o.tq,A=ST.txtA??={},R=()=>ST.txtR||0,B=ST.txtB??=[];let qi=0;while(!SOLV&&qi<TQ.length-1&&B[qi]&&B[qi].e)qi++;
  const partB=()=>R()>=2,NA=4,NB=TQ.length;
  const finish=()=>{if(ST.txt||!partB()||B.filter(x=>x&&x.e).length<NB)return;const xa=ST.txtXA||[],pb=B.filter((b,i)=>b.r===X.ans[i]&&!b.w.length).length;
   fin('txt',(NA-xa.length)+pb,NA+NB,[...xa,...B.map((b,i)=>b.r===X.ans[i]&&!b.w.length?-1:NA+i).filter(i=>i>=0)])};
@@ -1013,10 +1013,10 @@ function wFeat(k,o){const FT=o.feat,S=ST.feS??={},R=ST.feR??={},PT=ST.feP??={},X
 
 /* 11.54: Material zuerst – alle Schulbuch-Materialien der Doppelseite auf einer Seite */
 function bookReader(){if(!BOOK)return;const o=document.createElement('div');o.className='rdr';let h='<div class="in"><div class="row" style="margin:0 0 6px"><b style="font-size:1.2rem">📘 Material aus dem Schulbuch</b><div class="sp"></div><button class="pri" data-x>Zu den Stationen</button></div><div class="muted" style="font-size:.85rem">'+esc(BOOK.source||'')+'</div>';
- const T=[];for(const [k,v] of Object.entries(BOOK))if(v&&typeof v==='object'&&v.t&&Array.isArray(v.p))T.push(v);
- const ord=(BOOK.order||[]);const imgs=Object.entries(BOOK.img||{});
+ const T=[];for(const v of Object.values(BOOK))if(v&&typeof v==='object'&&v.t&&Array.isArray(v.p))T.push(v);
+ const imgs=Object.values(BOOK.img||{});
  for(const x of T)h+='<div class="card"><h3>'+esc(x.t)+'</h3>'+(Array.isArray(x.ln)?lnHtml(x):x.p.map(p=>typeof p==='string'?'<p>'+md(p)+'</p>':p.q?'<p class="tq">'+esc(p.q)+'</p>':'<p>'+md(p.a)+'</p>').join(''))+(x.src?'<div class="cap">'+esc(x.src)+'</div>':'')+'</div>';
- for(const [k,v] of imgs)h+='<div class="card"><h3>'+esc(v.m)+' '+esc(v.t)+'</h3>'+(v.html?'<div class="btxt">'+v.html+'</div>':'<img src="'+v.src+'" alt="">')+'</div>';
+ for(const v of imgs)h+='<div class="card"><h3>'+esc(v.m)+' '+esc(v.t)+'</h3>'+(v.html?'<div class="btxt">'+v.html+'</div>':'<img src="'+v.src+'" alt="">')+'</div>';
  o.innerHTML=h+'<div class="row"><div class="sp"></div><button class="pri" data-x>Zu den Stationen</button></div></div>';/* 13.19: Bilder im Material in handlicher Größe – antippen zeigt sie im Vollbild */o.querySelectorAll('img').forEach(im=>im.addEventListener('click',()=>{const c=im.closest('.card');imgFull(im.src,(c&&c.querySelector('h3')?.textContent)||'',null)}));o.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>o.remove());document.body.append(o);o.scrollTop=0}
 
 const TOTMIN=Math.round(STEPS.reduce((a,s)=>a+s[3],0));

@@ -5,19 +5,26 @@
  function speicher(alt){const m=new Map(alt),A={getItem:k=>m.get(String(k))??null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(String(k))},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null};
   return new Proxy({},{get:(_,k)=>k==='length'?m.size:k===Symbol.iterator?undefined:A[k]??m.get(k),set:(_,k,v)=>{m.set(String(k),String(v));return true},deleteProperty:(_,k)=>{m.delete(k);return true},has:(_,k)=>k in A||m.has(k),ownKeys:()=>[...m.keys()],getOwnPropertyDescriptor:(_,k)=>m.has(k)?{value:m.get(k),writable:true,enumerable:true,configurable:true}:undefined})}
  const TAG=new Date(2026,10,10,10,0).getTime(),D=window.cmDemo={};
- function frisch(){D.id='demo-'+Date.now()+'-';/* „Heute“ öffnet sich zu Stundenbeginn sonst von selbst */D.localStorage=speicher([['classroom-timetable-applied-v1','2026-11-10:2'],/* Hell/Dunkel wie eingestellt */['classroom-manager-appearance-v1',localStorage.getItem('classroom-manager-appearance-v1')||'auto']]);D.sessionStorage=speicher();D.versatz=TAG-Date.now();aufraeumen()}
+ function frisch(){D.id='demo-'+Date.now()+'-';/* „Heute“ öffnet sich zu Stundenbeginn sonst von selbst */D.localStorage=speicher([['classroom-timetable-applied-v1','2026-11-10:2'],/* Hell/Dunkel wie eingestellt */['classroom-manager-appearance-v1',localStorage.getItem('classroom-manager-appearance-v1')||'auto'],['classroom-lehrkraft-v1','T. Muster'],/* ohne Hinweis auf Safari und fehlendes Backup */['classroom-manager-safari-hint-v1','1'],['classroom-manager-last-backup-v1',String(TAG)],['notenrechner-elternbrief-vorlagen-v1',JSON.stringify({iserv:'https://musterschule.example/iserv/parentletter/create/new'})]]);D.sessionStorage=speicher();D.versatz=TAG-Date.now();aufraeumen()}
  async function aufraeumen(){try{for(const {name} of await indexedDB.databases())if(/^demo-\d+-/.test(name)&&!name.startsWith(D.id))indexedDB.deleteDatabase(name)}catch{}}
 
  const $=s=>document.querySelector(s),buehne=$('#buehne'),punkt=$('#punkt'),schutz=$('#schutz');let rahmen=null;
  const app=()=>rahmen?.contentWindow,ansicht=n=>app()?.document.getElementById('view-'+n)?.contentWindow;
  const HANDY=()=>innerWidth<600;
+ /* kleine Fenster und iPad hochkant: Die App bekommt mindestens 1180 × 860 px und wird passend verkleinert, sonst wechselt sie in die Ansicht fürs quere iPhone und vieles liegt außerhalb des Bildes */
+ let Z=1;function groesse(){Z=HANDY()?1:Math.max(.6,Math.min(1,buehne.clientHeight/860,buehne.clientWidth/1180));if(rahmen)rahmen.style.cssText=Z<1?`width:${100/Z}%;height:${100/Z}%;transform:scale(${Z});transform-origin:0 0`:''}
+ addEventListener('resize',groesse);
 
  /* Ablauf: jeder Schritt wartet hier – für Pause, Vorspulen und Abbruch */
- let lauf=0,pause=false,schnell=false,weiter=null;class Stopp extends Error{}
- async function warte(ms){const l=lauf,ende=performance.now()+(schnell?Math.min(ms,30):ms);for(;;){if(l!==lauf)throw new Stopp;if(!pause&&(performance.now()>=ende||schnell&&ms>30))return;await new Promise(r=>setTimeout(r,30))}}
+ let lauf=0,abbruch=false,laeuft=Promise.resolve(),pause=false,schnell=false;class Stopp extends Error{}
+ async function warte(ms){const ende=performance.now()+(schnell?Math.min(ms,30):ms);for(;;){if(abbruch)throw new Stopp;if(!pause&&(performance.now()>=ende||schnell&&ms>30))return;await new Promise(r=>setTimeout(r,30))}}
  async function finde(w,s){for(let i=0;i<120;i++){const e=typeof s==='function'?s(w()):[...(w()?.document?.querySelectorAll(s)||[])].find(e=>e.getClientRects().length);if(e)return e;await new Promise(r=>setTimeout(r,40));await warte(0)}throw new Error('Nicht gefunden: '+s)}
  const mitte=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
- function ort(e){let [x,y]=mitte(e),w=e.ownerDocument.defaultView;while(w!==window&&w.frameElement){const r=w.frameElement.getBoundingClientRect();x+=r.left;y+=r.top;w=w===app()?window:w.parent}const b=buehne.getBoundingClientRect();return [x-b.left,y-b.top]}
+ function ort(e){let [x,y]=mitte(e),w=e.ownerDocument.defaultView;while(w!==window&&w.frameElement){const r=w.frameElement.getBoundingClientRect(),z=w===app()?Z:1;x=x*z+r.left;y=y*z+r.top;w=w===app()?window:w.parent}const b=buehne.getBoundingClientRect();return [x-b.left,y-b.top]}
+ /* Element ins Bild holen, nur im eigenen Dokument (scrollIntoView verschiebt sonst auch die App im Rahmen); art = nah | start | mitte */
+ function bild(e,art,weich){const D=e.ownerDocument,W=D.defaultView;for(let t=e.parentElement;t;t=t.parentElement){const wurzel=t===D.documentElement||t===D.body,cs=W.getComputedStyle(t),kann=(a,b,o)=>a>b+4&&(wurzel||/auto|scroll/.test(o)),y=kann(t.scrollHeight,t.clientHeight,cs.overflowY),x=kann(t.scrollWidth,t.clientWidth,cs.overflowX);if(!y&&!x)continue;
+  const r=e.getBoundingClientRect(),R=wurzel?{top:0,left:0,bottom:W.innerHeight,right:W.innerWidth}:t.getBoundingClientRect(),nah=(a,b,A,B)=>a<A?a-A-10:b>B?Math.min(b-B+10,a-A-10):0;
+  t.scrollBy({top:!y?0:art==='start'?r.top-R.top-10:art==='mitte'?(r.top+r.bottom-R.top-R.bottom)/2:nah(r.top,r.bottom,R.top,R.bottom),left:x?nah(r.left,r.right,R.left,R.right):0,behavior:weich?'smooth':'instant'});/* außen genügt es, wenn der gerollte Bereich zu sehen ist */if(y&&art!=='nah'){e=t;art='nah'}}}
  let px=0,py=0;
  async function hin(x,y,ms){const x0=px,y0=py,weg=Math.hypot(x-x0,y-y0);ms??=Math.min(950,350+weg*.9);if(schnell)ms=0;const t0=performance.now();let hielt=0;
   for(;;){if(pause){hielt=hielt||performance.now()}await warte(0);const t=ms?Math.min(1,(performance.now()-t0-0)/ms):1,k=t<.5?2*t*t:1-(2-2*t)**2/2;px=x0+(x-x0)*k;py=y0+(y-y0)*k;punkt.style.transform=`translate(${px}px,${py}px)`;if(t>=1)return;await new Promise(requestAnimationFrame)}}
@@ -29,25 +36,29 @@
  /* Bausteine für die Themen */
  const d={
   warte,app,sitz:()=>ansicht('sitzplan'),noten:()=>ansicht('noten'),finde,
-  async tipp(w,s){const e=await finde(w,s);e.scrollIntoView({block:'nearest',inline:'nearest'});frei(e);await warte(60);punkt.classList.add('da');await hin(...ort(e));await warte(140);punkt.classList.add('druck');kreis();const [x,y]=mitte(e);ereignis(e,'pointerdown',x,y);ereignis(e,'mousedown',x,y);await warte(130);ereignis(e,'pointerup',x,y);ereignis(e,'mouseup',x,y);if(e.isConnected)e.click();punkt.classList.remove('druck');await warte(420);return e},
+  async tipp(w,s){const e=await finde(w,s);bild(e,'nah');frei(e);await warte(60);punkt.classList.add('da');await hin(...ort(e));await warte(140);punkt.classList.add('druck');kreis();const [x,y]=mitte(e);ereignis(e,'pointerdown',x,y);ereignis(e,'mousedown',x,y);await warte(130);ereignis(e,'pointerup',x,y);ereignis(e,'mouseup',x,y);if(e.isConnected)e.click();punkt.classList.remove('druck');await warte(420);return e},
   async zieh(w,a,b){const e=await finde(w,a),z=await finde(w,b);punkt.classList.add('da');await hin(...ort(e));await warte(150);punkt.classList.add('druck');kreis();const [x,y]=mitte(e),[u,v]=mitte(z);ereignis(e,'pointerdown',x,y);
-   for(let i=1;i<=24;i++){const X=x+(u-x)*i/24,Y=y+(v-y)*i/24;ereignis(e,'pointermove',X,Y);const o=ort(e),m=mitte(e);await hin(o[0]+X-m[0],o[1]+Y-m[1],26)}
+   for(let i=1;i<=24;i++){const X=x+(u-x)*i/24,Y=y+(v-y)*i/24;ereignis(e,'pointermove',X,Y);const o=ort(e),m=mitte(e);await hin(o[0]+(X-m[0])*Z,o[1]+(Y-m[1])*Z,26)}
    ereignis(e,'pointerup',u,v);punkt.classList.remove('druck');await warte(500)},
   async schreib(w,s,t){const e=await finde(w,s);e.focus();const f=Object.getOwnPropertyDescriptor(e.ownerDocument.defaultView[e.tagName==='TEXTAREA'?'HTMLTextAreaElement':'HTMLInputElement'].prototype,'value').set;for(let i=1;i<=t.length;i++){f.call(e,t.slice(0,i));e.dispatchEvent(new (e.ownerDocument.defaultView.Event)('input',{bubbles:true}));await warte(75)}await warte(300)},
   async waehle(w,s,v){const e=await d.tipp(w,s);e.value=v;e.dispatchEvent(new (e.ownerDocument.defaultView.Event)('change',{bubbles:true}));await warte(600)},
-  async zeige(w,s){(await finde(w,s)).scrollIntoView({block:'center',behavior:'smooth'});await warte(700)},
+  /* nur hinzeigen */async auf(w,s,ms=700){const e=await finde(w,s);bild(e,'nah');frei(e);await warte(60);punkt.classList.add('da');await hin(...ort(e));await warte(ms)},
+  /* Abschnitt ganz ins Bild holen */async oben(w,s){bild(await finde(w,s),'start',true);await warte(800)},
+  async zeige(w,s){bild(await finde(w,s),'mitte',true);await warte(700)},
   async rolle(w,s){const k=await finde(w,s),e=[k,...k.querySelectorAll('*')].find(x=>x.scrollHeight>x.clientHeight+20&&/auto|scroll/.test(x.ownerDocument.defaultView.getComputedStyle(x).overflowY));await warte(900);if(!e)return;for(const y of [1,2,0]){e.scrollTo({top:y*e.clientHeight*.6,behavior:'smooth'});await warte(1300)}},
-  async schieb(w,s,dx){const e=await finde(w,s);e.scrollIntoView({block:'center'});await warte(200);punkt.classList.add('da');await hin(...ort(e));await warte(150);punkt.classList.add('druck');kreis();/* den erfundenen Zeiger kennt der Browser nicht */e.setPointerCapture=()=>{};const [x,y]=mitte(e),o=ort(e);ereignis(e,'pointerdown',x,y);
-   for(let i=1;i<=20;i++){const X=x+dx*i/20;ereignis(e,'pointermove',X,y);await hin(o[0]+dx*i/20,o[1],35)}
+  async schieb(w,s,dx){const e=await finde(w,s);bild(e,'mitte');await warte(200);punkt.classList.add('da');await hin(...ort(e));await warte(150);punkt.classList.add('druck');kreis();/* den erfundenen Zeiger kennt der Browser nicht */e.setPointerCapture=()=>{};const [x,y]=mitte(e),o=ort(e);ereignis(e,'pointerdown',x,y);
+   for(let i=1;i<=20;i++){const X=x+dx*i/20;ereignis(e,'pointermove',X,y);await hin(o[0]+dx*i/20*Z,o[1],35)}
    ereignis(e,'pointerup',x+dx,y);punkt.classList.remove('druck');await warte(400)},
   platz:n=>w=>[...w.document.querySelectorAll('.cell.besetzt')].find(c=>(c.title||'').endsWith(', '+n))
  };
 
- /* Themen: Nummer, Titel und Untertitel wie in der Broschüre; Punkte: [Text, Ablauf]; handy = auch am iPhone, neu = ändert Klasse oder Raum, danach startet die App frisch */
+ /* Themen: Nummer, Titel und Untertitel wie in der Broschüre; Punkte: [Text, Ablauf]; handy = auch am iPhone, neu = ändert Klasse, Raum oder Ansicht, danach startet die App frisch */
  const S=d.sitz,A=d.app,NOTE=v=>`.classroom-quick button[data-rating-symbol="${v}"]`;
+ const B=v=>`[name=belegung][value=${v}]`;/* Sitzordnung wählen, platzieren und den Plan zeigen */async function setzen(v){await d.oben(S,'.tabs');await d.tipp(S,B(v));await d.tipp(S,'#classroomStartButton');await d.zeige(S,'.cell.besetzt');await warte(1500)}
+ /* Menü am Platz (Rechtsklick, langes Drücken) */async function platzmenue(n,k){await d.zeige(S,d.platz(n));await d.auf(S,d.platz(n),200);punkt.classList.add('druck');kreis();const c=d.platz(n)(S());S().classroomSeatMenu(c,...mitte(c));await warte(700);punkt.classList.remove('druck');await d.tipp(S,`.cx-menu [data-cx=${k}]`);await warte(1200)}
  const NAV=t=>MIT('.compact-navigation-row button',t);
  const TAB=n=>w=>[...w.document.querySelectorAll('.page-tab')].find(b=>b.getClientRects().length&&b.textContent.trim()===n),MIT=(s,t)=>w=>[...w.document.querySelectorAll(s)].find(e=>e.getClientRects().length&&t.test(e.textContent));
- const THEMEN=window.cmDemoThemen={'Einrichten und planen':[
+ const THEMEN={'Einrichten und planen':[
   [1,'Fach und Klasse','Wählen und neu anlegen',[
    ['Die <b>Leiste</b> zeigt, wo du bist. Ein Tipp klappt das Auswahlmenü auf.',async()=>{await d.tipp(A,'.compact-navigation-bar');await warte(1200)}],
    ['<b>Fach</b> und <b>Klasse</b> antippen: Sitzplan, Unterricht und Noten wechseln mit.',async()=>{await d.tipp(A,NAV(/^Erdkunde$/));await warte(500);await d.tipp(A,NAV(/^Klasse 8x$/));await warte(1500)}],
@@ -73,7 +84,7 @@
   [6,'Raum und Tische','So wie im Klassenraum',[
    ['Der <b>Stift</b> über dem Plan schaltet das Bearbeiten ein.',async()=>{await d.tipp(S,'.mode-edit-btn');await warte(1000)}],
    ['Ein Tipp auf ein Feld setzt einen <b>Tisch</b> oder nimmt ihn weg.',async()=>{const c=()=>[...S().document.querySelectorAll('.cell:not(.besetzt):not(.tisch)')];for(const i of [6,7]){await d.tipp(S,()=>c()[i]);await warte(500)}}],
-   ['Schneller geht es mit einer <b>Vorlage</b>, von Reihen bis zur U-Form.',async()=>{await d.tipp(S,'.meb-layout');await warte(1500);await d.tipp(S,'.layout-preset');await warte(1700)}],
+   ['Schneller geht es mit einer <b>Vorlage</b>, von Reihen bis zur U-Form.',async()=>{await d.tipp(S,'.meb-layout');await warte(700);for(const l of ['vier-reihen','u-mitte','fuenf-reihen'])await d.auf(S,`[data-layout=${l}]`,900);await d.tipp(S,'[data-layout=drei-reihen]');await warte(1500)}],
    ['<b>Fertig</b> speichert die Anordnung, <b>Platzieren</b> setzt die Klasse an die neuen Tische.',async()=>{await d.tipp(S,'.meb-done');await d.tipp(S,MIT('dialog[open] button',/^Ersetzen$/));await warte(1300);await d.tipp(S,'#classroomStartButton');await warte(1800)}]],{handy:false,neu:true}],
   [27,'Backup','Sicher ohne Cloud',[
    ['Alle Daten bleiben auf deinem Gerät. Gesichert wird über das <b>Symbol</b> oben rechts.',async()=>{await d.tipp(A,'#classroomBackupButton');await warte(1200)}],
@@ -88,26 +99,38 @@
    ['Unter <b>Unterricht</b> stehen die Reihen der gewählten Klasse.',async()=>{await d.tipp(A,'[data-view=unterricht]');await reihe();await warte(1700)}],
    ['Eine <b>Einheit</b> antippen: Rechts erscheint ihr Material.',async()=>{await d.tipp(S,'[data-u=demo-thermen]');await warte(900);await d.tipp(S,'[data-u=demo-forum]');await warte(900)}],
    ['Das <b>Auge</b> zeigt sie so, wie die Klasse sie auf dem iPad sieht.',async()=>{await d.tipp(S,'[data-do=pl]');await warte(2600)}],
-   ['<b>Verteilen</b> geht per QR-Code, Link oder Datei.',async()=>{await d.tipp(A,'.cmpv [data-close]');await d.tipp(S,'[data-do=qr]');await warte(2600)}]],{handy:false}]],
+   ['<b>Verteilen</b> geht per QR-Code, Link oder Datei.',async()=>{await d.tipp(A,'.cmpv [data-close]');await d.tipp(S,'[data-do=qr]');await warte(2600)}]],{handy:false,neu:true}]],
  'Im Unterricht':[
   [5,'Heute','Was in dieser Stunde ansteht',[
    ['Das <b>Kalendersymbol</b> oben sammelt alles für die laufende Stunde.',async()=>{await d.tipp(A,'.hb-open');await warte(1900)}],
    ['Wer ist <b>auffällig</b>, wer muss nachschreiben, wem fehlen Hausaufgaben? Alles steht auf einer Seite.',async()=>{await d.rolle(A,'.hb-dialog')}],
    ['Oben wechselst du zu den <b>anderen Stunden</b> des Tages.',async()=>{await d.tipp(A,'[data-hb-tab]:not(.on):not([aria-selected=true])');await warte(1700)}],
    ['Mit den Pfeilen siehst du schon den <b>nächsten Tag</b>.',async()=>{await d.tipp(A,'[data-hb-day="1"]');await warte(1700);await d.tipp(A,'.hb-dialog .cmd-x')}]],{handy:false}],
-  [7,'Schüler platzieren','Einzeln, Paare, Tabu, A/B',[
-   ['In der Spalte neben dem Plan wählst du die <b>Sitzordnung</b>, hier Zufallspaare.',async()=>{await d.tipp(S,'[data-col=set][aria-pressed=false],[name=belegung][value=zufallsPaare]');await d.tipp(S,'[name=belegung][value=zufallsPaare]')}],
-   ['<b>Platzieren</b> setzt die ganze Klasse neu.',async()=>{await d.tipp(S,'#classroomStartButton');await warte(1500)}],
-   ['Einen Namen auf einen anderen <b>ziehen</b> tauscht die Plätze.',async()=>{const c=()=>[...S().document.querySelectorAll('.cell.besetzt')];await d.zieh(S,()=>c()[1],()=>c()[9]);await warte(900)}]],{handy:false}],
+  [7,'Schüler platzieren','Paare, Tabu, feste Plätze, Brille, A/B',[
+   ['Die Spalte neben dem Plan zeigt alle <b>Sitzordnungen</b>, von Einzelplätzen bis Lernpartnern.',async()=>{if(!S().document.querySelector('[name=belegung]').getClientRects().length)await d.tipp(S,'[data-col=set]');await d.oben(S,'.tabs');for(const v of ['zufallsPaare','gleichgeschlechtlichePaare','festePaare','klassenarbeit','lernpartner'])await d.auf(S,B(v),650)}],
+   ['<b>Zufallspaare</b> wählen und auf Platzieren tippen: Die ganze Klasse sitzt neu.',async()=>{await setzen('zufallsPaare')}],
+   ['Darunter die <b>Reihenfolge</b>, abwechselnd Junge und Mädchen oder zufällig, und die Richtung.',async()=>{await d.zeige(S,'#dirLeft');await d.tipp(S,'[name=geschlecht][value=shuffle]');await d.auf(S,'#dirUp');await d.tipp(S,'[name=geschlecht][value=wechsel]')}],
+   ['Oder <b>gleichgeschlechtliche Paare</b>: Mädchen neben Mädchen, Jungen neben Jungen.',async()=>{await setzen('gleichgeschlechtlichePaare')}],
+   ['<b>Klassenarbeit A/B</b> verteilt die Gruppen wie auf einem Schachbrett.',async()=>{await setzen('klassenarbeit')}],
+   ['<b>Lernpartner</b> bildet Paare nach Leistung, jedes in eigener Farbe.',async()=>{await setzen('lernpartner')}],
+   ['Unter <b>Paare</b> und <b>Tabu</b> steht, wer zusammen und wer nicht nebeneinander sitzen soll.',async()=>{await d.oben(S,'.tabs');await d.tipp(S,MIT('.tab-btn',/^Paare$/));await warte(900);await d.tipp(S,MIT('.tab-btn',/^Tabu$/));await d.tipp(S,'#tab-tabu .list-action-button');for(const [i,n] of ['Emil','Finn'].entries()){const f=w=>w.document.querySelectorAll('#tableTabu input')[i];await d.schreib(S,f,n);f(S()).dispatchEvent(new (S().Event)('change',{bubbles:true}));await warte(500)}await warte(900)}],
+   ['Rechtsklick oder langes Drücken auf einen Namen: Wer eine <b>Brille</b> trägt, sitzt vorn.',async()=>{await platzmenue('Lena','gl')}],
+   ['Ebenso gibst du jemandem einen <b>festen Platz</b>.',async()=>{await platzmenue('Mia','pin')}],
+   ['Beim nächsten Platzieren hält sich die App an <b>alles</b>: Tabu, Brille und feste Plätze.',async()=>{await d.oben(S,'.tabs');await d.tipp(S,MIT('.tab-btn',/^Platzierung$/));await setzen('einzeln')}],
+   ['Von Hand geht es auch: Einen Namen auf einen anderen <b>ziehen</b> tauscht die Plätze.',async()=>{const c=()=>[...S().document.querySelectorAll('.cell.besetzt')];await d.zieh(S,()=>c()[1],()=>c()[9]);await warte(900)}]],{handy:false,neu:true}],
   [8,'Mitarbeit bewerten','Mit einem Fingertipp',[
    ['Einen <b>Namen</b> im Sitzplan antippen. Das Bewertungsfenster öffnet sich direkt am Platz.',async()=>{await d.tipp(S,d.platz('Emil'))}],
    ['Ein Tipp auf <b>++</b> genügt, die Note ist gespeichert.',async()=>{await d.tipp(S,NOTE('++'));await warte(900)}],
    ['So geht es Schlag auf Schlag durch die Klasse.',async()=>{for(const [n,v] of [['Mia','+'],['Jonas','o'],['Leonie','++/+']]){await d.tipp(S,d.platz(n));await d.tipp(S,NOTE(v));await warte(350)}}],
    ['Die <b>Farbe am Tisch</b> zeigt sofort, wer schon bewertet ist.',async()=>{await zu();await warte(2200)}]]],
-  [9,'Hausaufgaben','Eintragen und Fehlende vermerken',[
+  [9,'Hausaufgaben und Elternbrief','Eintragen, zählen, Eltern informieren',[
    ['Fehlt eine Hausaufgabe, tippst du den Namen an und dann auf <b>HA</b>.',async()=>{await d.tipp(S,d.platz('Finn'));await d.tipp(S,'#classroomQuickHomeworkButton');await warte(700)}],
    ['<b>MA</b> vermerkt fehlendes Material.',async()=>{await zu();await d.tipp(S,d.platz('Sofia'));await d.tipp(S,'#classroomQuickMaterialButton');await warte(700)}],
-   ['Beides steht danach sichtbar <b>am Tisch</b> und automatisch im Noten-Manager.',async()=>{await zu();await warte(2400)}]]],
+   ['Beides steht danach sichtbar <b>am Tisch</b> und automatisch im Noten-Manager.',async()=>{await zu();await warte(2400)}],
+   ['Dort zählt die Seite <b>Hausaufgaben</b> mit. Ab dreimal wird die Zahl rot.',async()=>{await noten('2. Quartal','Hausaufgaben');await warte(900);await d.auf(N,'[data-parent-mail-student]',1500)},'gross'],
+   ['Ein Tipp auf die rote Zahl öffnet den <b>Elternbrief</b>. Name, Fach, Anzahl und Daten stehen schon drin.',async()=>{await d.tipp(N,'[data-parent-mail-student]');await warte(2600)},'gross'],
+   ['Den Text kannst du ändern. Dann Name, Titel und Text nach <b>IServ</b> kopieren, fertig.',async()=>{for(const t of [/^① /,/Titel kopieren/,/Text kopieren/])await d.auf(A,MIT('#crDialog button',t),900)},'gross'],
+   ['Unter <b>Vorlagen</b> steht, was in den Briefen zum 3. und 5. Mal und zu Klassenarbeiten stehen soll.',async()=>{A().document.getElementById('crDialog').close();await d.tipp(A,'.cr-bell');await warte(500);await d.tipp(A,'[data-cr-tpl]');await warte(900);for(const t of [/^HA · 5/,/^Klassenarbeit/]){await d.tipp(A,MIT('dialog[open] button',t));await warte(1100)}},'gross']]],
   [10,'Abwesenheit und Notizen','Direkt am Platz',[
    ['Fehlt jemand, genügt ein Tipp auf <b>Abwesend</b>.',async()=>{await d.tipp(S,d.platz('Theo'));await d.tipp(S,'.classroom-quick .cq-abs');await warte(900);await zu();await warte(900)}],
    ['Über die Sprechblase hältst du eine <b>Notiz</b> zur Stunde fest.',async()=>{await d.tipp(S,d.platz('Lena'));await d.tipp(S,'.classroom-quick .cq-note');await d.schreib(S,'.classroom-quick textarea','Sehr gutes Referat');await warte(900)},'gross'],
@@ -115,12 +138,15 @@
   [12,'Werkzeuge','Zufallsauswahl, Suchen, Reihen rollen',[
    ['Der <b>Würfel</b> wählt jemanden zufällig aus, nur unter den Anwesenden.',async()=>{await d.tipp(S,'#randomStudentButton');await warte(1300);await d.tipp(S,'#randomStudentButton');await warte(1300)}],
    ['Die <b>Lupe</b> findet einen Namen schon beim Tippen.',async()=>{await d.tipp(S,'#studentSearchToggle');await d.schreib(S,'.student-finder-input','Hann');await warte(1600)}],
-   ['<b>Reihen rollen</b> lässt die Reihen wandern: Jeder sitzt einmal vorn.',async()=>{await d.tipp(S,'#studentSearchToggle');const r=S().document.getElementById('classroomRollButton');if(!r.getClientRects().length||r.closest('.plan-actions-collapsed'))await d.tipp(S,'.plan-actions-more-toggle');await d.tipp(S,()=>r.closest('.plan-actions-collapsed')||!r.getClientRects().length?[...S().document.querySelectorAll('.plan-actions-proxy')].find(b=>/unten/.test(b.title+b.ariaLabel)):r);await warte(1600)}]],{handy:false}],
+   ['<b>Reihen rollen</b> lässt die Reihen wandern: Jeder sitzt einmal vorn.',async()=>{await d.tipp(S,'#studentSearchToggle');const r=S().document.getElementById('classroomRollButton');if(!r.getClientRects().length||r.closest('.plan-actions-collapsed'))await d.tipp(S,'.plan-actions-more-toggle');await d.tipp(S,()=>r.closest('.plan-actions-collapsed')||!r.getClientRects().length?[...S().document.querySelectorAll('.plan-actions-proxy')].find(b=>/unten/.test(b.title+b.ariaLabel)):r);await warte(1600)}],
+   ['Dazu Schülerübersicht, faires Losen, Thema und Hausaufgaben, Drucken. Das <b>i</b> erklärt jeden Knopf.',async()=>{await d.tipp(S,'#spLegendActions');await warte(2800)}]],{handy:false}],
   [13,'Gruppen bilden','Zufällig, gemischt, nach Leistung',[
    ['Das Symbol mit den <b>vier Karten</b> öffnet die Gruppenspalte.',async()=>{await d.tipp(S,'[data-col=gruppen]');await d.tipp(S,'[data-k=art][data-v=gruppen]')}],
    ['<b>Größe</b> antippen: Sitznachbarn werden zu Gruppen, niemand wechselt den Platz.',async()=>{await d.tipp(S,'[data-k=size][data-v="2"]');await warte(900);await d.tipp(S,'[data-k=size][data-v="4"]');await warte(1300)}],
    ['Noch ein Klick auf dieselbe Größe <b>mischt neu</b>.',async()=>{await d.tipp(S,'[data-k=size][data-v="4"]');await warte(1000);await d.tipp(S,'[data-k=size][data-v="4"]');await warte(1000)}],
+   ['Statt nach Sitznachbarn auch ganz zufällig oder nach <b>Leistung</b> gemischt.',async()=>{await d.tipp(S,'[data-k=nach][data-v=zufall]');await warte(1300);await d.tipp(S,'[data-k=nach][data-v=leistung]');await warte(1500)}],
    ['Das <b>Puzzle</b> bildet Expertengruppen. Die kleine Zahl ist die Stammgruppe.',async()=>{await d.tipp(S,'[data-k=art][data-v=puzzle]');await warte(1500);await d.tipp(S,'[data-k=exp][data-v=false]');await warte(1500);await d.tipp(S,'[data-k=exp][data-v=true]');await warte(1000)}],
+   ['<b>Lospartner</b> zieht Paare per Los, mit oder ohne Platzwechsel.',async()=>{await d.tipp(S,'[data-k=art][data-v=los]');await warte(2200);await d.tipp(S,'[data-k=art][data-v=gruppen]')}],
    ['<b>Vollbild</b> zeigt der Klasse nur das Ergebnis.',async()=>{await d.tipp(S,'[data-tun=voll]');await warte(2200);await d.tipp(S,'.rg-voll .rg-x')}],
    ['Der <b>Schalter</b> oben rechts blendet die Gruppen aus. Gespeichert bleiben sie für die nächste Stunde.',async()=>{await d.tipp(S,'.gs-an');await warte(1200);await d.tipp(S,'[data-col=set]')}]],{handy:false}],
   [14,'Datenschutz-Auge','Namen unscharf am Smartboard',[
@@ -129,10 +155,11 @@
    ['Noch ein Tipp, und alles ist wieder da.',async()=>{await d.tipp(A,'.classroom-privacy-button');await warte(1200)}]]]],
  'Noten':[
   [15,'Ansicht der Noten','Sortieren, Farben, Legende',[
-   ['Jede Notenseite hat dieselbe <b>Leiste</b>. „1–6“ sortiert nach Note, „A–Z“ nach Namen.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'[data-psort=grade]');await warte(1500);await d.tipp(N,'[data-psort=name]');await warte(700)}],
+   ['Jede Notenseite hat dieselbe <b>Leiste</b>. „1–6“ sortiert nach Note.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'[data-psort=grade]');await warte(1700)}],
    ['Farben: <b>aus</b>, nur Farbe oder Schraffur für Tendenzen.',async()=>{for(const h of ['white','off','hatch']){await d.tipp(N,`[data-hatch=${h}]`);await warte(1100)}}],
    ['<b>Kompakt</b> zeigt viele Termine auf einmal.',async()=>{await d.tipp(N,'.compact-view-toggle');await warte(2000);await d.tipp(N,'.compact-view-toggle');await warte(500)}],
-   ['Das <b>i</b> erklärt jeden Knopf der Leiste.',async()=>{await d.tipp(N,'.nl-info');await warte(2400);await d.tipp(N,'.nl-pop h4 button')}]],{handy:false}],
+   ['Das <b>Vollbild</b> gibt der Tabelle den ganzen Platz.',async()=>{await d.tipp(N,'.fs-btn');await warte(2000);await d.tipp(N,'.fs-btn');await warte(500)}],
+   ['Das <b>i</b> erklärt jeden Knopf der Leiste.',async()=>{await d.tipp(N,'.nl-info');await warte(2400);await d.tipp(N,'.nl-pop h4 button')}]],{handy:false,neu:true}],
   [16,'Mündliche Mitarbeit','Verlauf über das ganze Halbjahr',[
    ['Was du im Sitzplan bewertest, steht hier von selbst mit <b>Datum</b>.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await warte(1500)}],
    ['Rechts rechnet der <b>Durchschnitt</b> mit. Leere Termine zählen nicht.',async()=>{await warte(2000)}],
@@ -141,7 +168,7 @@
   [17,'Hausaufgaben-Übersicht','Wer hat wie oft gefehlt',[
    ['Die Seite <b>Hausaufgaben</b> zeigt das ganze Quartal: erledigt, fehlt, entschuldigt, abwesend.',async()=>{await noten('2. Quartal','Hausaufgaben');await warte(1800)}],
    ['Ein Tipp auf das Symbol <b>ändert den Eintrag</b>.',async()=>{await d.waehle(N,'[data-homework-status]','missing');await warte(1300)}],
-   ['Sortiert nach Anzahl stehen die mit den <b>meisten Lücken</b> oben.',async()=>{await d.tipp(N,'[data-psort=grade]');await warte(2000);await d.tipp(N,'[data-psort=name]')}]],{handy:false}],
+   ['Sortiert nach Anzahl stehen die mit den <b>meisten Lücken</b> oben.',async()=>{await d.tipp(N,'[data-psort=grade]');await warte(2000)}]],{handy:false,neu:true}],
   [18,'Tests','Anlegen, eintragen, auswerten',[
    ['Im Bereich <b>Tests</b> legt das Plus einen neuen Test an.',async()=>{await noten('2. Quartal','Tests');await d.tipp(N,'.task-add-button');await warte(500)}],
    ['Name eintippen und wählen, ob du <b>Punkte, Fehler</b> oder die Note direkt eingibst.',async()=>{await d.schreib(N,'[data-test-name]','Vokabeltest 2');await d.tipp(N,MIT('dialog[open] label',/^Note direkt/));await d.tipp(N,'dialog[open] .cm-sh-ok');await warte(900)}],
@@ -160,30 +187,32 @@
    ['Nach der Rückgabe sperrt der Schalter <b>Zurückgegeben</b> die Arbeit.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(900);await d.tipp(N,'.exam-lock');await warte(1300)}],
    ['Der <b>Briefumschlag</b> zeigt, wer durch die Arbeit gefährdet ist.',async()=>{await d.tipp(N,'.exam-brief');await warte(1900)}],
    ['Den <b>Elternbrief</b> schreibt die App mit Note, Teilnoten und Stand der Mitarbeit vor.',async()=>{await d.tipp(A,'#crDialog [data-cr-letter]');await warte(2600)}],
-   ['Ein Tipp kopiert ihn für <b>IServ</b>. Ändern kannst du alles.',async()=>{await warte(1800)}]],{handy:false}],
+   ['Ein Tipp kopiert ihn für <b>IServ</b>. Ändern kannst du alles.',async()=>{for(const t of [/^① /,/Titel kopieren/,/Text kopieren/])await d.auf(A,MIT('#crDialog button',t),900)}]],{handy:false}],
   [22,'Quartal und Halbjahr','Alle Noten in einer Tabelle',[
    ['<b>Quartalsnoten</b> zeigt Mitarbeit, Hausaufgaben, Tests und Klassenarbeiten in einer Tabelle.',async()=>{await noten('2. Quartal','Quartalsnoten');await warte(1700)}],
    ['Die kleinen Zahlen im Kopf <b>klappen Einzelnoten ein</b>. Dann stehen nur noch die Ergebnisse da.',async()=>{await d.tipp(N,'.qso-mt');await warte(1700)}],
    ['Hier trägst du <b>Selbsteinschätzung</b> und Quartalsnote ein.',async()=>{for(const [f,n] of [['self','2'],['teacher','2-']]){const s=`[data-quarter-review-field=${f}]`;await d.tipp(N,s);await d.schreib(N,s,n)}await warte(1200)}],
-   ['Rechts steht der <b>Vorschlag fürs Halbjahr</b>. Enter übernimmt ihn, oder du schreibst deine Note hinein.',async()=>{const e=await d.tipp(N,'.qso-sugg');await warte(500);e.dispatchEvent(new (N().KeyboardEvent)('keydown',{key:'Enter',bubbles:true,cancelable:true}));await warte(1700)}]],{handy:false}],
+   ['Rechts steht der <b>Vorschlag fürs Halbjahr</b>. Enter übernimmt ihn, oder du schreibst deine Note hinein.',async()=>{const e=await d.tipp(N,'.qso-sugg');await warte(500);e.dispatchEvent(new (N().KeyboardEvent)('keydown',{key:'Enter',bubbles:true,cancelable:true}));await warte(1700)}],
+   ['<b>A–E</b> schlägt das Arbeitsverhalten vor, mit Begründung aus Hausaufgaben, Material, Tests und Mitarbeit.',async()=>{await d.tipp(N,'.kn-toggle');await warte(2600)}],
+   ['Der Knopf mit den zwei Blättern <b>kopiert</b> Noten und Kopfnoten für ILE.',async()=>{await d.auf(N,'.qs-hj-copy',2000)}]],{handy:false,neu:true}],
   [23,'Auffällig','Die Frühwarnliste',[
    ['Das <b>Warndreieck</b> zählt, wer gerade Aufmerksamkeit braucht.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'.ew-btn');await warte(1700)}],
    ['Abwärtstrend, fehlende Hausaufgaben, knapp vor 5: Jede Gruppe steht mit <b>Begründung</b> da.',async()=>{await d.rolle(N,'.ew-dialog')}],
    ['Die Filter oben blenden Gruppen aus. Der <b>Regler</b> stellt die Schwellen ein.',async()=>{await d.tipp(N,'[data-ew-f=days]');await warte(900);await d.tipp(N,'[data-ew-set]');await warte(1900)}],
    ['Notiz und <b>Elternbrief</b> gehen direkt von hier.',async()=>{await d.tipp(N,'[data-ew-mail]');await warte(2200)}]],{handy:false}],
-  [24,'Schülerübersicht','Alle Fächer und Fehltage',[
+  [24,'Schülerübersicht','Noten, Fehltage, Besprechung',[
    ['Die beiden Köpfe unter dem Plan öffnen die <b>Schülerübersicht</b>.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(1300)}],
    ['Links eine Person wählen: Rechts stehen <b>alle Noten</b>, Fehltage und Notizen.',async()=>{await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(1900)}],
    ['Das <b>Diagramm</b> zeigt, woraus sich die Note zusammensetzt.',async()=>{await d.tipp(A,'[data-dia=bar]');await warte(1800);await d.tipp(A,'[data-dia=ring]');await warte(1900)}],
-   ['Praktisch für Elternsprechtag und Notenbesprechung.',async()=>{await warte(900);await d.tipp(A,'.student-overview .so-x');await warte(600)}]],{handy:false}],
+   ['Die Sprechblasen öffnen die <b>Notenbesprechung</b>: alles auf einer Seite, auch zum Drucken.',async()=>{await d.tipp(A,'[data-so-talkh]');await warte(1200);await d.rolle(A,'.student-overview')}]],{handy:false}],
   [25,'Erinnerungen','Die Glocke vergisst nichts',[
    ['Die <b>Glocke</b> meldet, wenn jemand zum 3. oder 5. Mal Hausaufgaben oder Material vergessen hat.',async()=>{await d.tipp(A,'.cr-bell');await warte(1900)}],
    ['<b>Elternbrief verfassen</b> füllt Namen, Fach und Daten ein.',async()=>{await d.tipp(A,'#crDialog [data-cr-letter]');await warte(2500)}],
    ['Erledigt, später oder nicht nötig: Danach ist die <b>Erinnerung</b> weg.',async()=>{A().document.getElementById('crDialog').close();await d.tipp(A,'.cr-bell');await warte(600);await d.tipp(A,'#crDialog [data-cr-done]');await warte(1700)}]]],
   [26,'Drucken und Export','PDF, Word, Excel',[
    ['Der <b>Drucker</b> in der Leiste öffnet ein kleines Menü.',async()=>{await noten('2. Quartal','Quartalsnoten');await d.tipp(N,'.page-print-button');await warte(1800)}],
-   ['Farbig oder <b>schwarz-weiß</b>, drucken oder als PDF, Word und Excel speichern.',async()=>{await d.tipp(N,'.cm-pm [data-bw="1"]');await warte(1300);await d.tipp(N,'.cm-pm [data-bw="0"]');await warte(900)}],
-   ['Praktisch: die <b>leere Klassenliste</b> für Ausflüge und Elternabende.',async()=>{await warte(2000)}]],{handy:false}]]};
+   ['Drucken oder als <b>PDF, Word und Excel</b> speichern, genau so wie auf der Seite.',async()=>{for(const k of ['pr','w','x'])await d.auf(N,`.cm-pm [data-k=${k}]`,900)}],
+   ['Praktisch: die <b>leere Klassenliste</b> für Ausflüge und Elternabende.',async()=>{await d.auf(N,'.cm-pm [data-k=l]',1900)}]],{handy:false}]]};
  /* am iPhone fehlen Themen und Punkte, die es dort nicht gibt */const LISTE=()=>Object.values(THEMEN).flat().filter(t=>!(t[4]?.handy===false&&HANDY())),punkte=t=>t[3].filter(p=>!(p[2]&&HANDY()));
  /* offene Fenster schließen, zurück zum Sitzplan */function raeumen(){for(const w of [A(),S(),N()])w?.document.querySelectorAll('dialog[open]').forEach(x=>x.close());A().document.querySelector('.cmpv [data-close]')?.click();A().document.querySelector('[data-view=sitzplan]').click()}
  const N=d.noten;async function noten(...tabs){await d.tipp(A,'[data-view=noten]');await warte(500);for(const t of tabs){if(!TAB(t)(await finde(N,w=>w?.document?.querySelector('.page-tab')&&w))){const k=N().document.querySelector('.path-toggle');if(k)await d.tipp(N,()=>k)}await d.tipp(N,TAB(t));await warte(350)}}
@@ -197,10 +226,10 @@
 
  /* App im Rahmen frisch starten: Beispielklasse im Sitzplan, Fenster zu */
  let bereit=false;
- async function vorbereiten(){if(bereit)return;$('#laden').hidden=false;rahmen?.remove();frisch();rahmen=document.createElement('iframe');rahmen.id='app';rahmen.title='Classroom-Manager mit Beispieldaten';rahmen.src='index.html';buehne.prepend(rahmen);
+ async function vorbereiten(){if(bereit)return;$('#laden').hidden=false;rahmen?.remove();frisch();rahmen=document.createElement('iframe');rahmen.id='app';rahmen.title='Classroom-Manager mit Beispieldaten';rahmen.src='index.html';groesse();buehne.prepend(rahmen);
   await finde(A,w=>w?.document?.querySelector('[data-view=sitzplan]'));
   for(let i=0;i<80;i++){A().document.querySelector('[data-view=sitzplan]').click();if(S()?.document.querySelectorAll('.cell.besetzt').length>9)break;await new Promise(r=>setTimeout(r,150));await warte(0)}
-  /* Klasse der laufenden Stunde wählen, danach kein selbsttätiger Wechsel mehr */const F=await finde(N,w=>w?.classroomVtActive&&w);F.classroomVtActive=()=>true;await A().classroomApplyTimetable(false,true);await new Promise(r=>setTimeout(r,900));raeumen();await new Promise(r=>setTimeout(r,250));await warte(0);/* Startmeldungen stören hier nur */const st=A().document.createElement('style');st.textContent='.cm-toast,.cm-toasts{display:none!important}';A().document.head.append(st);setTimeout(()=>st.remove(),5000);$('#laden').hidden=true;bereit=true}
+  /* Klasse der laufenden Stunde wählen, sobald der Noten-Manager bereit ist */await finde(N,w=>w?.classroomVtActive&&w);await A().classroomApplyTimetable(false,true);await new Promise(r=>setTimeout(r,900));raeumen();await new Promise(r=>setTimeout(r,250));await warte(0);/* Startmeldungen stören hier nur */const st=A().document.createElement('style');st.textContent='.cm-toast,.cm-toasts{display:none!important}';A().document.head.append(st);setTimeout(()=>st.remove(),5000);for(const w of [A(),S(),N()])w.addEventListener('keydown',esc,true);$('#laden').hidden=true;bereit=true}
 
  /* Leiste */
  const I={pause:'<path d="M8 5v14M16 5v14"/>',spiel:'<path d="M7 4.500l12 7.500-12 7.500z"/>',vor:'<path d="M5 5l9 7-9 7zM18 5v14"/>',neu:'<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 3.500v5h5"/>'},ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
@@ -212,20 +241,26 @@
   $('#fort').innerHTML=P.map((_,i)=>`<i class="${art==='fertig'||i<=stelle?'an':''}"></i>`).join('');
   $('#knoepfe').innerHTML=start?k('ende','Zurück zur App','Demo beenden','t'):art==='selbst'?k('nochmal','Thema noch einmal',ic('neu'))+k('themen','Zur Übersicht','Themen','t p'):art==='fertig'?k('nochmal','Noch einmal ansehen',ic('neu'))+k('selbst','Selbst probieren',HANDY()?'Selbst':'Selbst probieren','t')+k('naechstes','Nächstes Thema','Nächstes','t p')+k('themen','Zur Übersicht','Themen','t')
    :(pause?k('selbst','Selbst probieren','Selbst probieren','t'):'')+k('nochmal','Von vorn',ic('neu'))+k('pause',pause?'Weiter':'Pause',ic(pause?'spiel':'pause'))+k('vor','Zum nächsten Punkt',ic('vor'))+k('themen','Zur Übersicht','Themen','t')}
- async function spiele(t){const l=++lauf,P=punkte(t);thema=t;pause=false;schnell=false;stelle=0;$('#start').hidden=true;schutz.hidden=false;leiste();
+ /* erst den alten Ablauf enden lassen, dann den neuen beginnen */
+ function halt(){abbruch=true;return ++lauf}
+ async function spiele(t){const l=halt();await laeuft;if(l!==lauf)return;abbruch=false;thema=t;pause=false;schnell=false;stelle=0;$('#start').hidden=true;schutz.hidden=false;leiste();laeuft=ablauf(t,l)}
+ async function ablauf(t,l){const P=punkte(t);
   try{await vorbereiten();raeumen();await warte(500);for(stelle=0;stelle<P.length;stelle++){schnell=false;leiste();await warte(900);try{await P[stelle][1]()}catch(e){if(e instanceof Stopp)throw e;console.warn('Demo',t[1],stelle+1,e.message);(D.fehler??=[]).push([t[1],stelle+1,e.message])}schnell=false;await warte(1500)}
-   punkt.classList.remove('da');if(t[4]?.neu)bereit=false;gesehen.add(t[0]);stelle=P.length-1;const L=LISTE(),n=L[L.indexOf(t)+1];if(alles&&n){await warte(700);return spiele(n)}leiste('fertig')}
-  catch(e){if(t[4]?.neu)bereit=false;if(!(e instanceof Stopp)){console.warn('Demo',e.message);themen()}}finally{if(l===lauf)punkt.classList.remove('da','druck')}}
+   stelle=P.length-1;punkt.classList.remove('da');gesehen.add(t[0]);const L=LISTE(),n=L[L.indexOf(t)+1];if(alles&&n){await warte(700);setTimeout(()=>{if(l===lauf)spiele(n)})}else leiste('fertig')}
+  catch(e){if(!(e instanceof Stopp)){console.warn('Demo',e.message);themen()}}finally{if(t[4]?.neu)bereit=false;punkt.classList.remove('da','druck')}}
  const gesehen=new Set();
- function themen(){lauf++;pause=false;alles=false;punkt.classList.remove('da','druck');leiste('start');$('#laden').hidden=true;
+ function themen(){halt();pause=false;alles=false;punkt.classList.remove('da','druck');leiste('start');$('#laden').hidden=true;
   const L=LISTE();$('#start').hidden=false;$('#start').innerHTML='<div id="intro"><p>Wie in der Broschüre, nur zum Zuschauen: Der orange Punkt zeigt jeden Tipp. Danach kannst du es selbst probieren. Deine eigenen Daten bleiben unberührt.</p><button type="button" class="t p" data-alles>Alles nacheinander ansehen</button></div>'
    +Object.entries(THEMEN).map(([g,T])=>{const X=T.filter(t=>L.includes(t));return X.length?`<h2>${g}</h2><div class="karten">${X.map(t=>`<button type="button" class="karte${gesehen.has(t[0])?' fertig':''}" data-nr="${t[0]}"><i>${String(t[0]).padStart(2,'0')}</i><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join('')}</div>`:''}).join('')}
  const halten=an=>{pause=an;leiste()};
  $('#start').onclick=e=>{const b=e.target.closest('button');if(!b)return;alles='alles' in b.dataset;spiele(alles?LISTE()[0]:LISTE().find(t=>t[0]===+b.dataset.nr))};
  $('#leiste').onclick=e=>{const tun=e.target.closest('button')?.dataset.tun;if(!tun)return;if(tun==='ende'){rahmen?.remove();D.id='';aufraeumen().then(()=>location.replace('index.html'));return}
   if(tun==='pause')halten(!pause);else if(tun==='vor'){pause=false;schnell=true;leiste()}else if(tun==='themen')themen();
-  else if(tun==='selbst'){lauf++;pause=false;bereit=false;schutz.hidden=true;punkt.classList.remove('da','druck');leiste('selbst')}
+  else if(tun==='selbst'){halt();pause=false;bereit=false;schutz.hidden=true;punkt.classList.remove('da','druck');leiste('selbst')}
   else if(tun==='nochmal'){bereit=false;spiele(thema)}else if(tun==='naechstes'){const L=LISTE();spiele(L[(L.indexOf(thema)+1)%L.length])}};
  /* Tipp auf die App während der Vorführung: anhalten */schutz.onclick=()=>{if($('#start').hidden&&!pause&&bereit)halten(true)};
+ /* Esc: aus einem Thema zur Übersicht, dort zurück zur App. Beim Selbstprobieren gehört Esc in der App den Fenstern. */
+ const esc=e=>{if(e.key!=='Escape')return;if(e.view!==window){if(schutz.hidden)return;e.preventDefault();e.stopImmediatePropagation()}if($('#start').hidden)themen();else $('[data-tun=ende]').click()};
+ addEventListener('keydown',esc,true);
  themen();
 })();

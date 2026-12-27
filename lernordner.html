@@ -127,7 +127,7 @@ function nextCard(L){const open=L.filter(e=>!e.lock&&!isDone(e)&&e.url);if(!open
 function foldHtml(GL,first,item){const F=new Map(),loose=[];for(const e of GL){const k=fOf(e);if(!k){loose.push(e);continue}if(!F.has(k))F.set(k,[]);F.get(k).push(e)}
  if(first)for(const c of lg(FK,[]))if(c&&!F.has(c))F.set(c,[]);
  const last=k=>Math.max(0,...F.get(k).map(e=>e.at||e.added||0)),keys=[...F.keys()].filter(k=>k!==DONE).sort((x,y)=>last(y)-last(x)||fName(x).localeCompare(fName(y),'de',{numeric:true}));/* 14.49: L2 vor L10 */if(F.has(DONE))keys.push(DONE);
- const O=lg(OK,{}),own=new Set(lg(FK,[]));let firstOpen=true;const CUR=(()=>{let b='',bn=-1;for(const k of keys){const n=lnum(k);if(n>bn){bn=n;b=k}}return bn>=0?b:keys[0]})(),ALLG=GL;
+ const O=lg(OK,{}),CUR=(()=>{let b='',bn=-1;for(const k of keys){const n=lnum(k);if(n>bn){bn=n;b=k}}return bn>=0?b:keys[0]})(),ALLG=GL;
  /* 1.630: Unterordner – hat ein Abschnitt (1 Vorbereitung, 4 Grammatik …) mehr als 5 Einträge, kommen gleiche Arten (ab 2) in einen aufklappbaren Unterordner; Neues bleibt immer sichtbar */
  const subG=(k,L2)=>{if(edit||k===DONE)return L2.map(item).join('');const SO=lg(SUBK,{}),KN={'Vokabeltest':'Vokabeltests','Vokabeln üben':'Vokabeln üben','Übungen':'Übungen','Übersetzungs-Trainer':'Übersetzungs-Trainer','Lerneinheit':'Lerneinheiten','Lernpaket':'Lernpakete'};let out='',i=0;
   while(i<L2.length){const s0=L2[i].lock?-1:(secOf(L2[i])||0);let j=i;while(j<L2.length&&(L2[j].lock?-1:(secOf(L2[j])||0))===s0)j++;const G=L2.slice(i,j);i=j;
@@ -139,7 +139,7 @@ function foldHtml(GL,first,item){const F=new Map(),loose=[];for(const e of GL){c
    out+=G.filter(e=>!done.has(e)).map(item).join('');
    for(const g of sub){const op=g.key in SO?!!SO[g.key]:!/\|(Vokabeltest|alt)$/.test(g.key),nd=g.L.filter(isDone).length;out+='<div class="lsub'+(op?' open':'')+'"><button type="button" class="lsh" data-sub="'+esc(g.key)+'" aria-expanded="'+op+'">'+FSVG+'<span><b>'+esc(g.name)+'</b> <small>'+g.L.length+' Einträge'+(nd?' · '+nd+' erledigt':'')+'</small></span><span class="ch">›</span></button><div class="lsg">'+g.L.map(item).join('')+'</div></div>'}}
   return out};
- const sec=k=>{const L2=[...F.get(k)].sort((x,y)=>(!!x.lock)-(!!y.lock)||(secOf(x)||99)-(secOf(y)||99)),i=FL.push(k)-1,nn=L2.filter(e=>e.neu&&!e.lock).length,op=edit||(k in O?!!O[k]:(k!==DONE&&(nn>0||k===CUR)));if(k!==DONE)firstOpen=false;const tot=k===DONE?0:ALLG.filter(e=>!e.lock&&homeOf(e)===k).length,dn=k===DONE?0:ALLG.filter(e=>!e.lock&&homeOf(e)===k&&isDone(e)).length;
+ const sec=k=>{const L2=[...F.get(k)].sort((x,y)=>(!!x.lock)-(!!y.lock)||(secOf(x)||99)-(secOf(y)||99)),i=FL.push(k)-1,nn=L2.filter(e=>e.neu&&!e.lock).length,op=edit||(k in O?!!O[k]:(k!==DONE&&(nn>0||k===CUR)));const tot=k===DONE?0:ALLG.filter(e=>!e.lock&&homeOf(e)===k).length,dn=k===DONE?0:ALLG.filter(e=>!e.lock&&homeOf(e)===k&&isDone(e)).length;
   return '<section class="fd'+(op?' open':'')+(k===DONE?' dn':'')+'"><div class="fh" data-ft="'+i+'" role="button" tabindex="0" aria-expanded="'+op+'">'+(k===DONE?DSVG:FSVG)+'<span><b>'+esc(fName(k))+'</b> <small>'+(k!==DONE&&tot?dn+' von '+tot+' erledigt':(L2.length===1?'1 Aufgabe':L2.length+' Aufgaben'))+(nn?' · '+nn+' neu':'')+(L2.some(e=>e.lock)?' · '+L2.filter(e=>e.lock).length+' gesperrt':'')+'</small></span>'
   +(edit&&k!==DONE?'<button type="button" class="fx" data-fren="'+i+'" aria-label="Ordner umbenennen" title="Ordner umbenennen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>'+('<button type="button" class="fx rm" data-frm="'+i+'" aria-label="Ordner löschen" title="Ordner löschen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>'):'')
   +(k!==DONE&&tot?RING(dn,tot):'')+'<span class="ch">›</span></div><div class="grp">'+(L2.length?subG(k,L2):'<p class="ehint" style="margin:0 6px 12px">Noch leer. Tippe auf „Liste bearbeiten“ und dann bei einer Aufgabe auf das Ordner-Symbol.</p>')+'</div></section>'};
@@ -248,7 +248,7 @@ async function mvIn(){const m=/^#mv\.([zj])([A-Za-z0-9_-]+)$/.exec(location.hash
  const to=local(j.u);if(to){const ok=await ttPrep(to);goLink(ok||to)}else draw()}
 addEventListener('hashchange',mvIn);mvIn();
 $('#scan').onclick=scan;addEventListener('storage',draw);addEventListener('pageshow',draw);draw();
-window.cmLernordner={local,draw};
+
 })();
 </script>
-<script src="lo-update.js?v=2043"></script><script>if('serviceWorker' in navigator&&location.protocol!=='file:'&&!/[?&]vorschau=1/.test(location.search))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body></html>
+<script src="lo-update.js?v=2044"></script><script>if('serviceWorker' in navigator&&location.protocol!=='file:'&&!/[?&]vorschau=1/.test(location.search))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body></html>
