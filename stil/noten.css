@@ -247,9 +247,9 @@ html body table td.quarter-summary-edit-cell input.qs-nb:not(#_):not(#__){backgr
 .qa-col{background:var(--cm-zart)!important}
 .qa-col.qa-strong{background:var(--cm-reiter)!important}
 th.qa-col .compact-heading-label{color:var(--cm-akzent);font-weight:800}
-th.qa-edit .compact-heading-label,th.qa-edit{color:#8a5a12;font-weight:800}
-td.qa-edit{background:#fff4e0!important}
-th.qa-edit{background:#fff4e0!important}
+th:is(.qa-edit,.qa-kn) .compact-heading-label,th.qa-edit{color:#8a5a12;font-weight:800}
+td:is(.qa-edit,.qa-kn){background:#fff4e0!important}
+th:is(.qa-edit,.qa-kn){background:#fff4e0!important}
 td.qa-col>span{display:inline-flex;min-width:38px;justify-content:center;border-radius:8px;padding:3px 6px;font-weight:750}
 .qa-sym{font-size:1.15em;margin-left:2px}
 .qa-pen{width:13px;height:13px;vertical-align:-2px;margin-left:4px}
@@ -264,7 +264,7 @@ html body .task-actions>.kn-toggle:not(#_):not(#__),html body .task-actions>.kn-
 /* 1.935: Schalter + seine drei Knöpfe als eine Leiste (Knöpfe blau, nur der eingeschaltete Schalter orange) */
 html body .task-actions.kn-grp>.kn-toggle.on:not(#_):not(#__):not(#___):not(#____){border-radius:10px 0 0 10px;position:relative;z-index:1}
 html body .task-actions.kn-grp>.kn-act:not(#_):not(#__):not(#___):not(#____){border-radius:0;margin-left:calc(-1px - var(--kn-g,10px))!important}
-html body .task-actions.kn-grp>.kn-act[data-a="copy"]:not(#_):not(#__):not(#___):not(#____){border-radius:0 10px 10px 0}
+html body .task-actions.kn-grp>.kn-act[data-a="take"]:not(#_):not(#__):not(#___):not(#____){border-radius:0 10px 10px 0}
 html body .task-actions.kn-grp>.kn-act:hover:not(#_):not(#__):not(#___),html body .task-actions.kn-grp>.kn-act:focus-visible:not(#_):not(#__):not(#___){position:relative;z-index:2}
 .kn-rules{position:fixed;inset:0;z-index:9990;background:rgba(30,45,70,.28);display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.4 -apple-system,system-ui,sans-serif}
 .kn-dlg{width:min(480px,100%);max-height:min(520px,calc(100vh - 32px));display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(35,61,96,.25);padding:16px 18px 12px;box-sizing:border-box;color:var(--cm-text)}
@@ -447,6 +447,9 @@ html body table.qso sup.semester-partial:not(#_){display:none!important}
 html body table.qso td.qso-part:not(#_){cursor:default}
 html body table.qso td.qso-part>span[data-num]:not(#_):not(#__){opacity:.5;font-weight:500!important}
 /* 1.781: schmale Eingabefelder für Selbst/Note */html body table.qso td.quarter-summary-edit-cell:not(#_),html body table.qso th.quarter-summary-edit-heading:not(#_){width:66px!important;min-width:66px!important;max-width:66px!important}
+/* Kopfnoten neben der Halbjahresnote: Auswahl im Aussehen der Notenfelder */html body table.qso .qa-kn:not(#_):not(#__){width:52px!important;min-width:52px!important;max-width:52px!important}
+.qa-kn .kn-sel:not(#_):not(#__){width:42px;min-width:0;padding:0!important;border:1px solid var(--cm-linie);background:#fff!important;text-align-last:center}
+.qa-kn .kn-sel:not(.kn-set):not(#_):not(#__){color:var(--cm-text-hauch)}
 html body table.qso td.quarter-summary-edit-cell:not(#_) input{width:54px;min-width:0;max-width:54px;padding-left:2px;padding-right:2px;text-align:center}
 html body table.qso input.qso-sugg::placeholder{color:var(--cm-akzent-hell);font-weight:600}
 /* 1.781: Notiz-Symbol direkt hinter dem Namen */html body table.qso tbody th .sn-mark:not(#_){vertical-align:middle;position:relative;top:-1px;transform:scale(.85);opacity:.75}
@@ -475,8 +478,8 @@ html body table.qso th.qso-prev .compact-slanted-heading:not(#_):not(#__){backgr
 html body table.qso th.qso-prev.qso-alt .compact-slanted-heading:not(#_):not(#__){background:var(--cm-reiter)!important}
 html body table.qso td.qso-prev:not(#_):not(#__){background-color:#fff!important}
 html body table.qso td.qso-prev.qso-alt:not(#_):not(#__){background-color:var(--cm-grund)!important}
-html body table.qso th.qso-hj:not(.qa-edit) .compact-slanted-heading:not(#_):not(#__){background:var(--cm-flaeche)}
-html body table.qso td.qso-hj:not(.qa-edit):not(#_):not(#__){background-color:var(--cm-grund)!important}
+html body table.qso th.qso-hj:not(.qa-edit,.qa-kn) .compact-slanted-heading:not(#_):not(#__){background:var(--cm-flaeche)}
+html body table.qso td.qso-hj:not(.qa-edit,.qa-kn):not(#_):not(#__){background-color:var(--cm-grund)!important}
 /* Gruppenband in der Farbe seiner Spalten */ table.qso th.qso-cur .qso-b2{background:var(--cm-zart)}
 table.qso th.qso-cur.qso-alt .qso-b2{background:var(--cm-flaeche)}
 table.qso th.qso-prev .qso-b2{background:var(--cm-grund)!important}
