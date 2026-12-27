@@ -2901,20 +2901,23 @@ document.addEventListener('input',event=>{
 window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkraft-v1');if(v)return v;const t=JSON.parse(localStorage.getItem('notenrechner-elternbrief-vorlagen-v1')||'{}')||{};return String(t.sig||'').trim()}catch{return ''}};
 (()=>{
  const key='classroom-manager-theme-v1';
- const palettes={blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a',randHell:'#c9d6e8',randStark:'#9caec8',satt:'#33445c',mittel:'#46566c',matt:'#55657a',blass:'#7d8aa0',blasser:'#8a97a9',zart:'#9aa6b6',hauch:'#b8c3d2',akzentMatt:'#5b78a3',akzentHell:'#8aa0bd',flaeche:'#dce3ef',flaecheStark:'#c9d6e8',punkt:'#a8bdd8',pfeil:'#718096'},green:{label:'Grün',accent:'#146f5b',dark:'#105846',bg:'#f3f6f2',pale:'#e7f1ec',tabs:'#e5ebe6',line:'#dce4df',border:'#9fbdaf',ink:'#24312d',muted:'#697873'},orange:{label:'Orange',accent:'#ad6229',dark:'#8d4d20',bg:'#fcf8f4',pale:'#f8eddf',tabs:'#f2e8dd',line:'#eadfd3',border:'#d4b18d',ink:'#3b3027',muted:'#827365'}};
- Object.assign(palettes,{
- /* 1.773: Bordeaux statt Lavendel (zu ähnlich zu Lila) */bordeaux:{label:'Bordeaux',accent:'#8f2f40',dark:'#72232f',bg:'#fcf6f6',pale:'#f6e6e8',tabs:'#f0e2e4',line:'#e8d8db',border:'#cc9aa3',ink:'#3d2629',muted:'#846a6e'},
+ /* Reihenfolge wie im Menü: Blau und die neutralen Farben, dann Grün- und Brauntöne, Rosé und Lila */
+ const palettes={
+ blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a',randHell:'#c9d6e8',randStark:'#9caec8',satt:'#33445c',mittel:'#46566c',matt:'#55657a',blass:'#7d8aa0',blasser:'#8a97a9',zart:'#9aa6b6',hauch:'#b8c3d2',akzentMatt:'#5b78a3',akzentHell:'#8aa0bd',flaeche:'#dce3ef',flaecheStark:'#c9d6e8',punkt:'#a8bdd8',pfeil:'#718096'},
  grey:{label:'Grau',accent:'#58616d',dark:'#424a55',bg:'#f7f8f9',pale:'#eceff2',tabs:'#e7eaee',line:'#dce0e5',border:'#b1bac5',ink:'#293039',muted:'#69737e'},
  /* harte Gegensätze: schwarze Linien und Schrift auf Weiß */black:{label:'Schwarz',accent:'#000000',dark:'#262626',bg:'#ffffff',pale:'#efefef',tabs:'#e8e8e8',line:'#000000',border:'#000000',ink:'#000000',muted:'#1f1f1f',randHell:'#000000',randStark:'#000000',satt:'#000000',mittel:'#000000',matt:'#1f1f1f',blass:'#1f1f1f',blasser:'#4d4d4d',zart:'#595959',hauch:'#737373',akzentMatt:'#000000',akzentHell:'#595959',flaeche:'#d9d9d9',flaecheStark:'#8c8c8c',punkt:'#a6a6a6',schleier:'rgba(0,0,0,.4)'},
- purple:{label:'Lila',accent:'#76529a',dark:'#5d3e7e',bg:'#f9f6fc',pale:'#f0e9f8',tabs:'#ece5f2',line:'#e3dbea',border:'#bba5d1',ink:'#332b40',muted:'#796c87'},
  teal:{label:'Petrol',accent:'#286d78',dark:'#1e545e',bg:'#f3f9fa',pale:'#e3f0f2',tabs:'#e0ecef',line:'#d5e4e7',border:'#94b8bf',ink:'#24383d',muted:'#617d83'},
- /* 1.773: heller und rosiger – Abstand zu Bordeaux */rose:{label:'Rosé',accent:'#ad4f7e',dark:'#8f3e67',bg:'#fdf6f9',pale:'#fae8f1',tabs:'#f5e4ec',line:'#eedbe4',border:'#dba7c1',ink:'#422a36',muted:'#8b6c7b'}
- });
+ green:{label:'Grün',accent:'#146f5b',dark:'#105846',bg:'#f3f6f2',pale:'#e7f1ec',tabs:'#e5ebe6',line:'#dce4df',border:'#9fbdaf',ink:'#24312d',muted:'#697873'},
+ olive:{label:'Olive',accent:'#5f6b2d',dark:'#4a5422',bg:'#f8f9f2',pale:'#eef0df',tabs:'#e9ebdc',line:'#e0e3d0',border:'#b7be94',ink:'#2f3322',muted:'#717660'},
+ mokka:{label:'Mokka',accent:'#6f5546',dark:'#574236',bg:'#faf8f6',pale:'#f0eae5',tabs:'#ebe4de',line:'#e4dbd4',border:'#c2afa2',ink:'#352c27',muted:'#7b6e66'},
+ rose:{label:'Rosé',accent:'#ad4f7e',dark:'#8f3e67',bg:'#fdf6f9',pale:'#fae8f1',tabs:'#f5e4ec',line:'#eedbe4',border:'#dba7c1',ink:'#422a36',muted:'#8b6c7b'},
+ purple:{label:'Lila',accent:'#76529a',dark:'#5d3e7e',bg:'#f9f6fc',pale:'#f0e9f8',tabs:'#ece5f2',line:'#e3dbea',border:'#bba5d1',ink:'#332b40',muted:'#796c87'}
+ };
  /* Zwischentöne: Blau und Schwarz haben eigene, die übrigen werden aus ihren Grundfarben gemischt (t = Anteil der zweiten Farbe) */
  const misch=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
  const mitZwischentoenen=p=>{const hell=(f,t)=>misch(f,'#ffffff',t),text=t=>misch(p.ink,p.muted,t);
   return {randHell:hell(p.border,.35),randStark:misch(p.border,p.muted,.2),satt:text(.25),mittel:text(.5),matt:text(.75),blass:hell(p.muted,.15),blasser:hell(p.muted,.25),zart:hell(p.muted,.35),hauch:hell(p.muted,.55),akzentMatt:hell(p.accent,.25),akzentHell:hell(p.accent,.5),flaeche:p.line,flaecheStark:hell(p.border,.35),punkt:p.border,pfeil:p.muted,schleier:'rgba(28,43,70,.36)',...p}};
- let current='blue';try{current=localStorage.getItem(key)||'blue'}catch{}if(current==='lavender'){current='purple';try{localStorage.setItem(key,'purple')}catch{}}if(!palettes[current])current='blue';
+ let current='blue';try{current=localStorage.getItem(key)||'blue'}catch{}/* frühere Farben; Orange und Rot sind in der App Zeichen für „aktiv“ und „Löschen“ */{const neu={lavender:'purple',orange:'mokka',bordeaux:'rose'}[current];if(neu){current=neu;try{localStorage.setItem(key,neu)}catch{}}}if(!palettes[current])current='blue';
  let nx=0,originalCss=null,seen=new WeakSet(),txCss='',rootCss='',tx=null;
  /* 11.07: Stile nur einmal einlesen und umfärben; später eingefügte Stile werden nur noch angehängt (vorher bei jedem neuen Stil alles neu – kostete am iPhone ~1/5 der Startzeit) */
  const own=sheet=>/^classroomThemeStyle/.test(sheet.ownerNode?.id||'')||sheet.ownerNode?.hasAttribute?.('data-privacy')||sheet.ownerNode?.hasAttribute?.('data-farben')||sheet.ownerNode?.hasAttribute?.('data-davor')/* Stildateien nutzen die Farbnamen und müssen nicht umgefärbt werden */;

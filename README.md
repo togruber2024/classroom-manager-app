@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 27.12.2026 · Version 2.038
+Stand: 27.12.2026 · Version 2.039
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2318,3 +2318,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.036: iPhone: Klassenwechsel im dunklen Modus, Teilaufgaben bei Klausuren
 2.037: Tendenznote per Klick, Kopfnoten neben der Halbjahresnote
 2.038: Probelauf vor den Zeugnissen, einzelne Noten neben dem Sitzplan
+2.039: Leistungsstand für ILE, neue Farben Olive und Mokka

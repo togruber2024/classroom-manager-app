@@ -259,7 +259,7 @@ td.qa-col>span{display:inline-flex;min-width:38px;justify-content:center;border-
 #halfYearTabs .page-tab.is-epoch-off:not(#_){display:none}
 
 /* ===== noten/kopfnoten.js ===== */
-html body .task-actions>.kn-toggle:not(#_):not(#__),html body .task-actions>.kn-act:not(#_):not(#__){box-sizing:border-box;width:34px;height:34px;min-width:34px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+html body .task-actions>:is(.ls-knopf,.ls-kopie):not(#_):not(#__),html body .task-actions>.kn-toggle:not(#_):not(#__),html body .task-actions>.kn-act:not(#_):not(#__){box-sizing:border-box;width:34px;height:34px;min-width:34px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 
 /* 1.935: Schalter + seine drei Knöpfe als eine Leiste (Knöpfe blau, nur der eingeschaltete Schalter orange) */
 html body .task-actions.kn-grp>.kn-toggle.on:not(#_):not(#__):not(#___):not(#____){border-radius:10px 0 0 10px;position:relative;z-index:1}
@@ -357,7 +357,7 @@ html:not(.ph-lite) body table.task-table.nf-on:not(#_):not(#__):not(#___) tbody 
 
 /* ===== noten/quarter-weight.js ===== */
 html body .task-actions>.qw-btn:not(#_):not(#__),html body .qw-btn:not(#_):not(#__){box-sizing:border-box;height:34px;min-width:34px;padding:0 9px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:700 13px/1 -apple-system,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;white-space:nowrap;letter-spacing:0}
-html body .task-actions>.kn-toggle.on:not(#_):not(#__),html body .task-actions>.qw-btn.on:not(#_):not(#__),html body .qw-btn.on:not(#_):not(#__),.ew-chip.ew-set[aria-pressed=true]{background:#fff4e0;border-color:#e8790c;color:#b3560c}
+html body .task-actions>:is(.kn-toggle,.ls-knopf).on:not(#_):not(#__),html body .task-actions>.qw-btn.on:not(#_):not(#__),html body .qw-btn.on:not(#_):not(#__),.ew-chip.ew-set[aria-pressed=true]{background:#fff4e0;border-color:#e8790c;color:#b3560c}
 .qw-menu{position:fixed;z-index:9990;width:280px;box-sizing:border-box;background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 12px 32px rgba(35,61,96,.2);padding:6px;font:14px/1.35 -apple-system,system-ui,sans-serif;color:var(--cm-text)}
 .qw-mh{padding:8px 10px 6px;font-weight:700;font-size:13px}
 .qw-mh small{display:block;font-weight:400;color:var(--cm-text-hell);font-size:12px}
@@ -3320,3 +3320,14 @@ html.classroom-privacy .sn-item :is(b,p){color:transparent!important;text-shadow
 .ta-m small{position:absolute;transform:translateX(-50%)}
 @media(max-width:600px){.ta-z{grid-template-columns:minmax(0,1fr) auto}.ta-z>:is(.ta-s,.ta-m>div){grid-column:1/-1;grid-row:2}.ta-m>span{display:none}.ta-m>div{grid-column:1/-1}}
 @media print{.ta-v:not([open]){display:none}.ta-v>summary{padding:0;border:0;color:inherit}.ta-v>summary::after{display:none}.ta-s>i,.ta-s u{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Leistungsstand für ILE (leistungsstand.js) */
+/* Knopf und Kopieren-Symbol als Gruppe wie bei „A–E“ */html body .task-actions>.ls-knopf.on:not(#_):not(#__):not(#___){border-radius:10px 0 0 10px;position:relative;z-index:1}
+html body .task-actions>.ls-kopie:not(#_):not(#__):not(#___){border-radius:0 10px 10px 0;margin-left:calc(-1px - var(--kn-g,10px))!important}
+.ls-mode>.table-wrap,.ls-mode>.legend{display:none!important}
+.ls-box{margin-top:6px}
+.ls-box .kn td{text-align:center}
+.ls-z{display:inline-flex;align-items:center;gap:10px}
+.ls-z>i{display:inline-block;width:42px;padding:2px 0;border-radius:8px;text-align:center;font-style:normal;font-weight:600}
+.ls-box td>:is(em,b){display:inline-block;padding:1px 8px;border-radius:99px;font-style:normal;font-weight:600;font-size:13px}
+.ls-box em{background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
+.ls-box td>b{background:#e5f5ea;color:#1f7a45}
