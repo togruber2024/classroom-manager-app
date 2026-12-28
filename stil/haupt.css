@@ -1832,7 +1832,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab,0px) 
   .app-header .brand>div{display:none}
   .app-header .brand-mark{width:32px;height:32px}
   .app-header>.module-tabs{display:none}
-  .app-header .classroom-global-actions:not(#_){display:flex;width:auto;flex:none;margin:0}
+  /* oben Platz für die Zahl an der Glocke: Safari schneidet im Dunkelmodus (filter) am Rand der Gruppe ab */ .app-header .classroom-global-actions:not(#_){display:flex;width:auto;flex:none;margin:-8px 0;padding:8px 0}
   .app-header .classroom-global-actions>*:not(#classroomUndoButton):not(.cb-split):not(.classroom-privacy-button){display:none!important}
   /* 9.77: Reihenfolge wie am Mac – Auge, Glocke, Rückgängig, Backup */
   /* Backup speichern ⬇ | wiederherstellen ⬆ als runde Doppel-Pille (breit genug zum Treffen), rundes Datenschutz- und Rückgängig-Symbol */

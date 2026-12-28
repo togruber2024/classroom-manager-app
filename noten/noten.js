@@ -10393,14 +10393,34 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
 /* „Daten prüfen“ (aus den Einstellungen): findet Unstimmigkeiten in den Bewertungsdaten.
    Automatisch behoben werden doppelte Bereiche, verwaiste Quartalsseiten und ausgeblendete Quartale mit Eintragungen
    (siehe structure-repair.js). Nur gemeldet werden Dinge, die eine Entscheidung brauchen:
-   Seiten mit Eintragungen ohne Zuordnung, Zeilen ohne Namen mit Eintragungen und doppelte Namen. */
+   Seiten mit Eintragungen ohne Zuordnung (pages, lassen sich ansehen und löschen), Zeilen ohne Namen mit Eintragungen und doppelte Namen. */
 (()=>{
  const filled=v=>v!==''&&v!==null&&v!==undefined;
  const entries=s=>Object.values(s.grades||{}).some(filled)||Object.values(s.rawScores||{}).some(filled)||Object.values(s.statuses||{}).some(v=>filled(v)&&v!=='done')||filled(s.quarterReview?.teacher);
  const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
  function pageLabel(subject,key){try{const p=customPagesFor(subject).find(p=>p.key===key);return p?.label||key}catch{return key}}
+ const STATUS={missing:'fehlt',excused:'entschuldigt',absent:'abwesend'};
+ function pageEntries(data){
+  const list=[];
+  for(const s of data.students){
+   const name=String(s.name||'').trim()||'ohne Namen',add=(spalte,datum,wert)=>list.push({name,spalte,datum,wert});
+   for(const t of [...(data.tasks||[]),...(data.assignments||[])]){
+    const status=s.statuses?.[t.id],spalte=String(t.name||'').trim(),datum=(t.date||'').split('-').reverse().join('.');
+    if(filled(s.grades?.[t.id]))add(spalte,datum,String(s.grades[t.id]));
+    else if(filled(s.rawScores?.[t.id]))add(spalte,datum,String(s.rawScores[t.id]).replace('.',',')+' Punkte oder Fehler');
+    else if(filled(status)&&status!=='done')add(spalte,datum,STATUS[status]||status);
+   }
+   if(filled(s.quarterReview?.teacher))add('Gesamtnote','',String(s.quarterReview.teacher));
+  }
+  return list;
+ }
+ function removePage({subject,klasse,key}){
+  if(!run().pages.some(p=>p.subject===subject&&p.klasse===klasse&&p.key===key))throw new Error('Diese Seite gibt es nicht mehr oder sie wird wieder benutzt.');
+  delete subjectStates[`${subject}::class::${klasse}`].customValues[key];
+  localStorage.setItem(storageKey,JSON.stringify(subjectStates));
+ }
  function run(){
-  const fixed=[],hints=[];
+  const fixed=[],hints=[],pages=[];
   try{const r=window.classroomRepairStructure?.();if(r?.log)fixed.push(...r.log)}catch(error){hints.push('Strukturprüfung nicht möglich: '+error.message)}
   for(const [subject,items] of Object.entries(classesBySubject||{})){
    const subjectLabel=subjects?.[subject]?.label||subject;
@@ -10410,7 +10430,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
     for(const data of Object.values(values))for(const t of data?.tasks||[])if(t?.testDetail?.pageKey)referenced.add(t.testDetail.pageKey);
     for(const [key,data] of Object.entries(values)){
      const students=data?.students||[];
-     if(!referenced.has(key)&&students.some(entries)){const items=[...(data.tasks||[]),...(data.assignments||[])],used=items.filter(t=>students.some(st=>filled(st.grades?.[t.id])||filled(st.rawScores?.[t.id])||(filled(st.statuses?.[t.id])&&st.statuses[t.id]!=='done'))),count=students.reduce((n,st)=>n+used.filter(t=>filled(st.grades?.[t.id])||filled(st.rawScores?.[t.id])||(filled(st.statuses?.[t.id])&&st.statuses[t.id]!=='done')).length,0),dates=[...new Set(used.map(t=>t.date).filter(Boolean))].sort().map(d=>d.split('-').reverse().join('.'));hints.push(where+': Eine Seite „'+pageLabel(subject,key)+'“ mit '+count+(count===1?' Eintrag':' Einträgen')+(dates.length?' ('+dates.join(', ')+')':'')+' ist keinem Bereich zugeordnet. Sie erscheint weder in der Navigation noch im Excel-Export.')}
+     if(!referenced.has(key)&&students.some(entries))pages.push({subject,klasse:item.id,key,ort:where,name:pageLabel(subject,key),eintraege:pageEntries(data)});
      if(!referenced.has(key))continue;
      const unnamed=students.filter(s=>!String(s.name||'').trim()&&entries(s)).length;
      if(unnamed)hints.push(where+' · '+pageLabel(subject,key)+': '+unnamed+(unnamed===1?' Zeile ohne Namen enthält':' Zeilen ohne Namen enthalten')+' Eintragungen.');
@@ -10420,13 +10440,13 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
     }
    }
   }
-  return {fixed,hints:[...new Set(hints)]};
+  return {fixed,hints:[...new Set(hints)],pages};
  }
- 
+
  window.addEventListener('message',event=>{
-  if(event.source!==parent||event.data?.type!=='classroom:check-data')return;
-  let report;try{report=run()}catch(error){parent.postMessage({type:'classroom:check-data-result',id:event.data.id,ok:false,message:error.message},'*');return}
-  parent.postMessage({type:'classroom:check-data-result',id:event.data.id,ok:true,report},'*');
+  const msg=event.data;if(event.source!==parent||!['classroom:check-data','classroom:remove-page'].includes(msg?.type))return;
+  const antwort=inhalt=>parent.postMessage({type:msg.type+'-result',id:msg.id,...inhalt},'*');
+  try{if(msg.type==='classroom:remove-page')removePage(msg.page);antwort({ok:true,report:run()})}catch(error){antwort({ok:false,message:error.message})}
  });
 })();
 ;

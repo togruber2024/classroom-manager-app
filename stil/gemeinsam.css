@@ -90,6 +90,13 @@ html,body{touch-action:pan-x pan-y}
 .ui-dialog-actions button.ui-primary:hover{background:var(--primary-hover,var(--cm-akzent-dunkel))}
 .ui-dialog-actions button.ui-danger{border-color:#c0392b;background:#c0392b;color:#fff}
 .ui-dialog-actions button.ui-danger:hover{background:#b42318}
+.dp-dlg h3{margin:16px 0 4px;font-size:15px}
+.dp-dlg ul{margin:0;padding-left:20px;font-size:15px}
+.dp-dlg section{margin-top:12px;padding:12px 14px;border:1px solid var(--cm-linie);border-radius:12px;font-size:15px}
+.dp-dlg section p{margin:0}
+.dp-dlg section .ui-dialog-actions{justify-content:flex-start;margin-top:10px}
+.dp-dlg table{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;text-align:left}
+.dp-dlg :is(th,td){padding:6px 8px 6px 0;border-top:1px solid var(--cm-linie);vertical-align:top}
 .cm-toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-direction:column-reverse;align-items:center;gap:8px;pointer-events:none;max-width:calc(100vw - 24px)}
 .cm-toast{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:640px;background:var(--cm-text);color:#fff;border-radius:12px;padding:10px 14px 10px 16px;box-shadow:0 10px 26px rgba(10,20,40,.3);font:600 15px/1.35 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s}
 .cm-toast.in{opacity:1;transform:none}
@@ -149,8 +156,8 @@ html.colors-off body .room-grid .cell.classroom-seat-assessed.classroom-colorles
 .recht-fuss{margin:12px 0 0;color:var(--cm-text-hell);font-size:13px}
 
 /* Farbe „Regenbogen“ (theme.js), nur als Gag und nur in den Einstellungen wählbar: wie „Schwarz“, aber jeder Rahmen läuft rundum durch alle Farben (--takt = Länge eines Durchgangs, wächst mit dem Rahmen von 110 bis 510 px). Tabellenlinien, gestrichelte Felder und Symbole
-   bekommen ihren Farbton nach ihrem Platz (--f), Nachbarn gehen ineinander über. Notenfarben, Rot und Orange mit Bedeutung und die dunkle Schrift bleiben. */
-html[data-theme=rainbow]{--zart:linear-gradient(45deg,#f9c6d8,#fbd3b8,#f6e8a8,#c6ebc2,#bfe6f2,#ccd6fb,#e6cdf8);--regenbogen:linear-gradient(100deg,#e0366f,#d9560f,#a07600,#2f8f46,#0f86a8,#3b6fe0,#8a4bd8,#c93a9b);--f:210}
+   bekommen ihren Farbton nach ihrem Platz (--f), Nachbarn gehen ineinander über. Symbole nur von Grün bis Violett: Rot gehört dem Löschen. Beschriftungen bleiben dunkel. Notenfarben, Rot und Orange mit Bedeutung und die dunkle Schrift bleiben. */
+html[data-theme=rainbow]{--zart:linear-gradient(45deg,#f9c6d8,#fbd3b8,#f6e8a8,#c6ebc2,#bfe6f2,#ccd6fb,#e6cdf8);--regenbogen:linear-gradient(100deg,#e0366f,#d9560f,#a07600,#2f8f46,#0f86a8,#3b6fe0,#8a4bd8,#c93a9b);--f:210;--takt:clamp(110px,100%,510px);--farben:#dc2c8c,#e5332f calc(var(--takt)*.14),#f0822a calc(var(--takt)*.28),#f2c02e calc(var(--takt)*.42),#5cc45a calc(var(--takt)*.56),#36b3cf calc(var(--takt)*.7),#2a5be8 calc(var(--takt)*.84),#8a2bc8 calc(var(--takt)*.94),#dc2c8c var(--takt)}
 html[data-theme=rainbow] body :nth-child(12n+1){--f:0}
 html[data-theme=rainbow] body :nth-child(12n+2){--f:30}
 html[data-theme=rainbow] body :nth-child(12n+3){--f:60}
@@ -163,7 +170,9 @@ html[data-theme=rainbow] body :nth-child(12n+9){--f:240}
 html[data-theme=rainbow] body :nth-child(12n+10){--f:270}
 html[data-theme=rainbow] body :nth-child(12n+11){--f:300}
 html[data-theme=rainbow] body :nth-child(12n+12){--f:330}
-html[data-theme=rainbow] body *{--ton:var(--f);--cm-linie:oklch(.74 .17 var(--ton));--cm-rand:oklch(.68 .2 var(--ton));--cm-rand-hell:oklch(.72 .18 var(--ton));--cm-akzent:oklch(.51 .19 var(--ton));--line:var(--cm-linie);--border-color:var(--cm-linie);--green:var(--cm-akzent);--primary:var(--cm-akzent);--primary-color:var(--cm-akzent);--takt:clamp(110px,100%,510px);--farben:#dc2c8c,#e5332f calc(var(--takt)*.14),#f0822a calc(var(--takt)*.28),#f2c02e calc(var(--takt)*.42),#5cc45a calc(var(--takt)*.56),#36b3cf calc(var(--takt)*.7),#2a5be8 calc(var(--takt)*.84),#8a2bc8 calc(var(--takt)*.94),#dc2c8c var(--takt)}
+html[data-theme=rainbow] body *{--ton:var(--f);--cm-linie:oklch(.74 .17 var(--ton));--cm-rand:oklch(.68 .2 var(--ton));--cm-rand-hell:oklch(.72 .18 var(--ton));--cm-akzent:oklch(.51 .19 calc(130 + var(--f)*.5));--line:var(--cm-linie);--border-color:var(--cm-linie);--green:var(--cm-akzent);--primary:var(--cm-akzent);--primary-color:var(--cm-akzent)}
+html[data-theme=rainbow] body :is(.btn-secondary:not(.spi-btn,.room-rename-button,.pa-tool,.plan-actions-more-toggle),.classroom-history-take:not(.classroom-history-take-cal),.cell,.spi-lbl,.pi-lbl,.pi-t,.cu-rb,.add-subject-button,.compact-navigation-bar *){--cm-akzent:#1f1f1f}
+html[data-theme=rainbow] .plus-knopf span{color:#1f1f1f}
 html[data-theme=rainbow] tr{--zeile:var(--f)}
 html[data-theme=rainbow] body tr>*{--ton:calc(var(--f) + var(--zeile))}
 html[data-theme=rainbow] :is(.cell.besetzt,.cell.tisch,.cell.pult,.seat-option-group,.classroom-plan-history-box,.es-karte,.ng-frame,.ng-box,.ng-wahl,.input-wrap,.exam-task-card,.exam-calculation-section,.notenspiegel-mode-toggle,.table-wrap:not(.qso-huelle),.compact-navigation-arrow,.cd-field,.cd-seg,.tp-btn,.task-remove,.task-date-input,.task-raw-score,.nl-info,.nl-recht,.fs-btn,.sp-rund,.sp-eckig,.exs-btn,.exam-untis:not(.ew-hot),.ew-btn:not(.ew-hot),.so-ic,.kn-toggle,.qw-btn,.kf-knopf,.previous-quarter-toggle,.compact-view-toggle,.row-compact-toggle,.page-print-button,.rename-row-button,.ein-pen,.pi-icon:not(.pi-danger):not(.ew-hot),.btn-secondary,.pa-tool,.sp-lg-btn,.classroom-history-take,.es-suche,.qso-sugg,.panel:not(.panel *),.grid-container,.compact-navigation,.classroom-global-actions,dialog,.cm-theme-menu,.nl-pop,.cm-pm):not([aria-pressed=true]):not([aria-expanded=true]):not(:has(>:checked)):not(#_):not(#__):not(#___){border-color:transparent!important;border-style:solid!important;background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(135deg,var(--farben)) border-box!important}

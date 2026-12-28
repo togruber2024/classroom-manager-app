@@ -558,7 +558,7 @@ body[data-module=sitzplan] .plan-assess-switch>input{appearance:none;-webkit-app
 body[data-module=sitzplan] .plan-assess-switch>input:checked{border-color:#d92d20;background:#b9e18f}
 /* Reihenfolge: Ansicht · „…“ │ Spalte · Bearbeiten · Legende; der Umschalter der Spalte steht auf ihrer Seite */
 .zoom-more{order:1}
-.sp-leiste::after{content:"";flex:1;order:2}
+.sp-leiste::after{content:"";flex:0 0 8px;order:2}
 .sp-leiste>.sp-eckig{order:4}
 .plan-col-pair{order:-1}
 html.cm-side-right .plan-col-pair{order:3}
