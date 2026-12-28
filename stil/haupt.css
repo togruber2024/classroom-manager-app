@@ -797,6 +797,7 @@ html.classroom-dark .tt-eff button{background:transparent;color:#f6c27a}
 .tt-hero em{font-style:normal}
 .tt-sheet .tt-row,.tt-sheet .tt-last{border-left:6px solid var(--fg,var(--cm-linie))}
 .tt-sheet .tt-row.is-now{outline:3px solid var(--cm-akzent);outline-offset:1px;background:#fff;border-color:var(--cm-linie);border-left-color:var(--fg)}
+html[data-theme=black] .tt-sheet :is(.tt-row,.tt-last,.tt-row.is-now){border-left-color:var(--cm-akzent)}
 .tt-wgrid{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:4px;padding-top:2px}
 .tt-wh{font-size:12px;font-weight:700;color:var(--cm-text-hell);text-align:center;padding:2px 0 4px}
 .tt-wh.on{color:var(--cm-akzent)}
@@ -1734,13 +1735,13 @@ html.cm-only-noten:not(.is-phone) .app-header>.classroom-global-actions{margin-l
 .help-head h2{margin:0;font-size:20px;flex:none}
 .help-head .help-version{font-size:12px;font-weight:500;color:var(--cm-text-hell);margin-left:6px}
 .help-search{flex:1;min-width:0;height:36px;box-sizing:border-box;padding:0 12px;border:1px solid var(--cm-linie);border-radius:10px;font:inherit;font-size:15px;color:var(--cm-text);background:#fff}
+.help-demo{flex:none;margin-left:auto;height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--cm-akzent);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .help-close{flex:none;margin-left:auto;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--primary,var(--cm-akzent));font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .help-body{display:flex;flex:1;min-height:0}
 .help-nav{flex:none;width:210px;padding:12px;border-right:1px solid var(--cm-linie);background:var(--cm-grund);overflow:auto;display:flex;flex-direction:column;gap:4px}
 .help-nav button{text-align:left;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--cm-text-satt);font:inherit;font-size:15px;cursor:pointer}
 .help-nav button:hover{background:var(--cm-zart)}
 .help-nav button[aria-current=true]{background:#fff;color:var(--primary,var(--cm-akzent));font-weight:650;box-shadow:0 1px 3px #25334914}
-.help-nav button.help-demo{flex:none;margin-bottom:6px;background:var(--cm-akzent);color:#fff;font-weight:650;text-align:center}
 .help-content{flex:1;overflow:auto;padding:18px 26px 26px;outline:none}
 .help-content h3{margin:0 0 12px;font-size:18px}
 .help-content section{padding:10px 0;border-bottom:1px solid var(--cm-zart)}

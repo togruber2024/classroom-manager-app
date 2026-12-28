@@ -299,7 +299,9 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   ['hinweise','Hinweise und Briefe','Frühwarnung und Briefe an die Eltern','<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.8 7.2 12 13l8.2-5.8"/>'],
   ['stundenplan','Stundenplan','Stunden, Wochenrhythmus und Ferien','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
   ['uebertragen','Übertragen','Programme und Adressen deiner Schule','<path d="M4 8h13l-3-3M20 16H7l3 3"/>'],
-  ['backup','Backup und Datenschutz','Sichern und schützen','<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>']];
+  ['backup','Backup und Datenschutz','Sichern und schützen','<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>'],
+  ['mac','Kalender und Mitteilungen','Was die Mac-App an macOS weitergibt','<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'],
+  ['geraet','Daten auf diesem Gerät','Speicher, Fehlersuche und Löschen','<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>']];
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const handy=()=>document.documentElement.classList.contains('is-phone');
  /* offen = Bereich rechts; am iPhone null = nur die Liste der Bereiche */
@@ -349,7 +351,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
 
  function zeigen(){d=document.createElement('dialog');d.className='es-dlg';d.setAttribute('data-no-sheet','');d.setAttribute('aria-label','Einstellungen');d.tabIndex=-1;
   d.innerHTML='<nav class="es-nav"><h2>Einstellungen</h2><label class="es-suche">'+svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',18)+'<input type="search" placeholder="Suchen" aria-label="Einstellungen durchsuchen" value="'+esc(suche)+'"></label><div class="es-bereiche"></div></nav><button type="button" class="es-rund es-zurueck" aria-label="Zurück zur Übersicht">'+svg('<path d="m15 6-6 6 6 6"/>',18)+'</button><button type="button" class="es-rund es-zu" aria-label="Schließen">'+svg('<path d="M6 6l12 12M18 6 6 18"/>',18)+'</button><main class="es-inhalt"></main>';
-  d.onclose=()=>{d.remove();d=null};
+  /* das Ereignis kommt verzögert, dann kann schon das nächste Fenster offen sein */const dies=d;d.onclose=()=>{dies.remove();if(d===dies)d=null};
   d.addEventListener('cancel',e=>{if(suche){e.preventDefault();suche='';d.querySelector('.es-suche input').value='';malen()}});
   d.querySelector('.es-suche input').oninput=e=>{suche=e.target.value.trim();malen()};
   d.onclick=e=>{if(e.target===d||e.target.closest('.es-zu')){d.close();return}
@@ -407,7 +409,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  P.getItem=function(k){if(this===window.localStorage&&mem.has(String(k)))return mem.get(String(k));return get.call(this,k)};
  P.removeItem=function(k){if(this===window.localStorage)mem.delete(String(k));return rem.call(this,k)}}catch{}})();
 /* Fehlerprotokoll auf dem Gerät (App, Noten-Manager, Unterrichts-Manager): nur Fehlermeldung, Datei/Zeile und Zeitpunkt,
-   keine Schülerdaten. Höchstens 30 Einträge; sichtbar unter Einstellungen › Backup und Datenschutz. */
+   keine Schülerdaten. Höchstens 30 Einträge; sichtbar unter Einstellungen › Daten auf diesem Gerät. */
 (()=>{
  if(window.classroomLogError)return;
  const key='classroom-error-log-v1';
@@ -4754,7 +4756,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  /* Probelauf im Zeugnis-Check: je Person genau das, was „Halbjahresnoten kopieren“ einträgt (Schreibweise der Schule); rechnung = berechnete Note, wenn die eingetragene mindestens eine ganze Note daneben liegt */
  window.classroomProbelauf=key=>{const [s,c]=key.split('::'),D=data(s,c),lc=n=>String(n||'').trim().toLowerCase(),da=new Set(D.names.map(lc)),R=(cmTransfer.rowsFor(key+(D.gj?'::gj::':'::hj::')+(D.hid??''))||[]).filter(r=>da.has(lc(r[0]))).sort((a,b)=>a[0].localeCompare(b[0],'de')),Z=classroomNotenText(D.points?'zeugnis':'kn',R,{punkte:D.points}).split('\n').slice(1).map(z=>z.split('\t').slice(1));
   return {spalten:D.points?['Note']:['Note','AV','SV'],rows:R.map(([name],i)=>{const e=D.fin?.[lc(name)],b=(D.gj||D.half)?.[name];return {name,werte:Z[i],rechnung:Number.isFinite(e)&&Number.isFinite(b)&&Math.abs(e-b)>=(D.points?3:1)?cmTransfer.tx(b,D.points):''}})}};
- window.classroomZeugnisCheck=(f,top)=>{try{if(parent!==window&&typeof parent.classroomOpenZeugnisCheck==='function'){parent.classroomOpenZeugnisCheck(typeof f==='string'?f:'');return}}catch{}openCheck(f,top)};window.classroomTermine=()=>termine();window.classroomZeugnisCount=()=>{try{return zeugnisCount()}catch{return 0}};window.classroomWocheHtml=ws=>wocheHtml(ws);window.classroomPlanungCss=()=>css.textContent;window.classroomKaAll=()=>kaList().map(x=>({ref:x.s+'::'+x.c.id,date:x.k.date,label:x.k.label,topic:x.k.topic,gid:x.k.gid,cls:x.cl,sub:x.sub,st:x.st}));window.classroomOpenKa=(ref,gid,name)=>{const x=kaList().find(x=>x.s+'::'+x.c.id===ref&&x.k.gid===gid);if(!x)return;openKa(x);/* 2.005: Zeile einer Person zeigen und kurz umranden */if(name)window.classroomZeigePerson(name)};window.classroomZeigePerson=name=>{setTimeout(()=>{const tr=[...document.querySelectorAll('[data-student-name]')].find(i=>i.value.trim()===name&&i.getClientRects().length)?.closest('tr');if(!tr)return;tr.scrollIntoView({block:'center'});const f=c=>['0 3px','0 -3px'].map(x=>'inset '+x+' 0 '+c).join(',');for(const td of tr.cells)td.animate([{boxShadow:f('#e8a23a')},{boxShadow:f('#e8a23a'),offset:.8},{boxShadow:f('transparent')}],3000)},150)};window.classroomMissingKaCount=()=>mcount();window.classroomMeineKlassenarbeiten=()=>termine();
+ window.classroomZeugnisCheck=(f,top)=>{try{if(parent!==window&&typeof parent.classroomOpenZeugnisCheck==='function'){parent.classroomOpenZeugnisCheck(typeof f==='string'?f:'');return}}catch{}openCheck(f,top)};window.classroomTermine=()=>termine();window.classroomZeugnisCount=()=>{try{return zeugnisCount()}catch{return 0}};window.classroomWocheHtml=ws=>wocheHtml(ws);window.classroomPlanungCss=()=>css.textContent;window.classroomKaAll=()=>kaList().map(x=>({ref:x.s+'::'+x.c.id,date:x.k.date,label:x.k.label,topic:x.k.topic,gid:x.k.gid,cls:x.cl,sub:x.sub,st:x.st}));window.classroomTestAll=()=>Object.keys(classesBySubject).flatMap(s=>classes(s).flatMap(c=>{const D=data(s,c.id);return D?.found?D.tests.filter(t=>t.date).map(t=>({ref:s+'::'+c.id,date:t.date,label:t.name||'Test',cls:String(c.label||c.name||''),sub:subjLabel(s)})):[]}));window.classroomOpenKa=(ref,gid,name)=>{const x=kaList().find(x=>x.s+'::'+x.c.id===ref&&x.k.gid===gid);if(!x)return;openKa(x);/* 2.005: Zeile einer Person zeigen und kurz umranden */if(name)window.classroomZeigePerson(name)};window.classroomZeigePerson=name=>{setTimeout(()=>{const tr=[...document.querySelectorAll('[data-student-name]')].find(i=>i.value.trim()===name&&i.getClientRects().length)?.closest('tr');if(!tr)return;tr.scrollIntoView({block:'center'});const f=c=>['0 3px','0 -3px'].map(x=>'inset '+x+' 0 '+c).join(',');for(const td of tr.cells)td.animate([{boxShadow:f('#e8a23a')},{boxShadow:f('#e8a23a'),offset:.8},{boxShadow:f('transparent')}],3000)},150)};window.classroomMissingKaCount=()=>mcount();window.classroomMeineKlassenarbeiten=()=>termine();
  /* 1.641: „Meine Klassenarbeiten“ öffnet nur noch über das Schuljahr-Menü („Klassenarbeiten …“); hier bleibt nur die Zählung für dieses Menü */
  let MCNT=null,MT=0;const mcount=()=>{const n=Date.now();if(MCNT===null||n-MT>20000){try{MCNT=missing().out.reduce((a,x)=>a+x.soll-x.h,0)}catch{MCNT=0}MT=n}return MCNT};
  /* freitags ab 12 Uhr einmal je Woche: Hinweis auf den Wochenrückblick */
@@ -8790,7 +8792,7 @@ function seatMapHtml(t,big){if(vtSeatOff())return big?'':'<div class="vt-card vt
 window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkraft-v1');if(v)return v;const t=JSON.parse(localStorage.getItem('notenrechner-elternbrief-vorlagen-v1')||'{}')||{};return String(t.sig||'').trim()}catch{return ''}};
 (()=>{
  const key='classroom-manager-theme-v1';
- /* Reihenfolge wie im Menü: Blau und die neutralen Farben, dann Grün- und Brauntöne, Rosé und Lila */
+ /* Reihenfolge wie im Menü: Blau und die neutralen Farben, dann die Grüntöne, Rosé, Lila und Regenbogen */
  const palettes={
  blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a',randHell:'#c9d6e8',randStark:'#9caec8',satt:'#33445c',mittel:'#46566c',matt:'#55657a',blass:'#7d8aa0',blasser:'#8a97a9',zart:'#9aa6b6',hauch:'#b8c3d2',akzentMatt:'#5b78a3',akzentHell:'#8aa0bd',flaeche:'#dce3ef',flaecheStark:'#c9d6e8',punkt:'#a8bdd8',pfeil:'#718096'},
  grey:{label:'Grau',accent:'#58616d',dark:'#424a55',bg:'#f7f8f9',pale:'#eceff2',tabs:'#e7eaee',line:'#dce0e5',border:'#b1bac5',ink:'#293039',muted:'#69737e'},
@@ -8798,16 +8800,15 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  teal:{label:'Petrol',accent:'#286d78',dark:'#1e545e',bg:'#f3f9fa',pale:'#e3f0f2',tabs:'#e0ecef',line:'#d5e4e7',border:'#94b8bf',ink:'#24383d',muted:'#617d83'},
  green:{label:'Grün',accent:'#146f5b',dark:'#105846',bg:'#f3f6f2',pale:'#e7f1ec',tabs:'#e5ebe6',line:'#dce4df',border:'#9fbdaf',ink:'#24312d',muted:'#697873'},
  olive:{label:'Olive',accent:'#5f6b2d',dark:'#4a5422',bg:'#f8f9f2',pale:'#eef0df',tabs:'#e9ebdc',line:'#e0e3d0',border:'#b7be94',ink:'#2f3322',muted:'#717660'},
- mokka:{label:'Mokka',accent:'#6f5546',dark:'#574236',bg:'#faf8f6',pale:'#f0eae5',tabs:'#ebe4de',line:'#e4dbd4',border:'#c2afa2',ink:'#352c27',muted:'#7b6e66'},
  rose:{label:'Rosé',accent:'#ad4f7e',dark:'#8f3e67',bg:'#fdf6f9',pale:'#fae8f1',tabs:'#f5e4ec',line:'#eedbe4',border:'#dba7c1',ink:'#422a36',muted:'#8b6c7b'},
  purple:{label:'Lila',accent:'#76529a',dark:'#5d3e7e',bg:'#f9f6fc',pale:'#f0e9f8',tabs:'#ece5f2',line:'#e3dbea',border:'#bba5d1',ink:'#332b40',muted:'#796c87'}
  };
- /* nur zum Spaß und nur in den Einstellungen: wie Schwarz, Flächen blassrosa, das Bunte steht in stil/gemeinsam.css */palettes.rainbow={...palettes.black,label:'Regenbogen',pale:'#fef2f7',tabs:'#fce4ee',flaeche:'#f8d5e4',flaecheStark:'#d98bb0',punkt:'#e3a9c5',zart:'#6b4a9e',akzentHell:'#6b4a9e',probe:'conic-gradient(#e64980,#f08c00,#ffd43b,#40a35a,#1c7ed6,#7048e8,#e64980)'};
+ /* zum Spaß: wie Schwarz, Flächen blassrosa, das Bunte steht in stil/gemeinsam.css */palettes.rainbow={...palettes.black,label:'Regenbogen',pale:'#fef2f7',tabs:'#fce4ee',flaeche:'#f8d5e4',flaecheStark:'#d98bb0',punkt:'#e3a9c5',zart:'#6b4a9e',akzentHell:'#6b4a9e',probe:'conic-gradient(#e64980,#f08c00,#ffd43b,#40a35a,#1c7ed6,#7048e8,#e64980)'};
  /* Zwischentöne: Blau und Schwarz haben eigene, die übrigen werden aus ihren Grundfarben gemischt (t = Anteil der zweiten Farbe) */
  const misch=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
  const mitZwischentoenen=p=>{const hell=(f,t)=>misch(f,'#ffffff',t),text=t=>misch(p.ink,p.muted,t);
   return {randHell:hell(p.border,.35),randStark:misch(p.border,p.muted,.2),satt:text(.25),mittel:text(.5),matt:text(.75),blass:hell(p.muted,.15),blasser:hell(p.muted,.25),zart:hell(p.muted,.35),hauch:hell(p.muted,.55),akzentMatt:hell(p.accent,.25),akzentHell:hell(p.accent,.5),flaeche:p.line,flaecheStark:hell(p.border,.35),punkt:p.border,pfeil:p.muted,schleier:'rgba(28,43,70,.36)',...p}};
- let current='blue';try{current=localStorage.getItem(key)||'blue'}catch{}/* frühere Farben; Orange und Rot sind in der App Zeichen für „aktiv“ und „Löschen“ */{const neu={lavender:'purple',orange:'mokka',bordeaux:'rose'}[current];if(neu){current=neu;try{localStorage.setItem(key,neu)}catch{}}}if(!palettes[current])current='blue';
+ let current='blue';try{current=localStorage.getItem(key)||'blue'}catch{}/* frühere Farben */{const neu={lavender:'purple',bordeaux:'rose'}[current];if(neu){current=neu;try{localStorage.setItem(key,neu)}catch{}}}if(!palettes[current])current='blue';
  let nx=0,originalCss=null,seen=new WeakSet(),txCss='',rootCss='',tx=null;
  /* 11.07: Stile nur einmal einlesen und umfärben; später eingefügte Stile werden nur noch angehängt (vorher bei jedem neuen Stil alles neu – kostete am iPhone ~1/5 der Startzeit) */
  const own=sheet=>/^classroomThemeStyle/.test(sheet.ownerNode?.id||'')||sheet.ownerNode?.hasAttribute?.('data-privacy')||sheet.ownerNode?.hasAttribute?.('data-farben')||sheet.ownerNode?.hasAttribute?.('data-davor')/* Stildateien nutzen die Farbnamen und müssen nicht umgefärbt werden */;
@@ -8837,8 +8838,8 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
    const dialog=document.createElement('dialog');dialog.className='classroom-dialog classroom-theme-dialog';dialog.innerHTML='<h2>Ein bisschen Farbe?</h2><p>Wähle deine Farbgestaltung.</p><div class="classroom-theme-choices"></div><div class="classroom-dialog-actions"><button type="button" data-theme-close>Schließen</button></div>';document.body.append(dialog);
    const waehlen=name=>{try{localStorage.setItem(key,name)}catch{}apply(name);for(const frame of document.querySelectorAll('iframe'))frame.contentWindow?.postMessage({type:'classroom:theme',theme:name},'*')};
    classroomEinstellungen('darstellung',1,()=>[{t:'Farbgestaltung',zeilen:[{lab:'Farbe der App',t:'farbe',opts:Object.entries(palettes).map(([k,p])=>[k,p.label,p.probe||p.accent]),wert:current,setzen:waehlen}]}]);
-   for(const [name,p] of Object.entries(palettes)){if(p.probe)continue;const choice=document.createElement('button');choice.type='button';choice.dataset.themeChoice=name;choice.setAttribute('aria-pressed',String(name===current));const swatch=document.createElement('span');swatch.className='classroom-theme-preview';swatch.setAttribute('aria-hidden','true');
-   swatch.style.cssText=`--preview-bg:${p.bg};--preview-pale:${p.pale};--preview-tabs:${p.tabs};--preview-accent:${p.accent};--preview-line:${p.line};--preview-muted:${p.muted};`;
+   for(const [name,p] of Object.entries(palettes)){const choice=document.createElement('button');choice.type='button';choice.dataset.themeChoice=name;choice.setAttribute('aria-pressed',String(name===current));const swatch=document.createElement('span');swatch.className='classroom-theme-preview';swatch.setAttribute('aria-hidden','true');
+   swatch.style.cssText=`--preview-bg:${p.bg};--preview-pale:${p.pale};--preview-tabs:${p.tabs};--preview-accent:${p.probe?.replace('conic-gradient(','linear-gradient(90deg,')||p.accent};--preview-line:${p.probe?p.punkt:p.line};--preview-muted:${p.muted};`;
    swatch.innerHTML='<span class="theme-preview-header"><span class="theme-preview-logo"></span><span class="theme-preview-title"></span><span class="theme-preview-action"></span></span><span class="theme-preview-content"><span class="theme-preview-tabs"><i></i><i></i><i></i></span><span class="theme-preview-card"><span class="theme-preview-table-head"></span><span class="theme-preview-row"><i></i><i></i></span><span class="theme-preview-row"><i></i><i></i></span></span></span>';
    choice.append(swatch,document.createTextNode(p.label));choice.onclick=()=>waehlen(name);dialog.querySelector('.classroom-theme-choices').append(choice)}
    dialog.tabIndex=-1;dialog.style.outline='none';/* 1.616: Farbgestaltung als kleines Menü unter dem App-Symbol statt als Fenster */{const st=document.createElement('style');st.textContent='.cm-theme-menu{position:fixed;z-index:2147483000;width:336px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;border:1px solid #dce3ef;border-radius:14px;box-shadow:0 14px 34px #1d2b4033;padding:12px 10px 10px;font:15px/1.3 -apple-system,system-ui,sans-serif}.cm-theme-menu h4{margin:0 0 8px 6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7d8aa0}.cm-theme-menu .classroom-theme-choices{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;margin:0!important}.cm-theme-menu .classroom-theme-choices>button{display:flex;flex-direction:column;align-items:center;gap:5px!important;border:0!important;background:none!important;border-radius:10px;padding:6px 4px 5px!important;font-size:13px;color:#46566c;font-weight:600;cursor:pointer;outline:none!important;min-height:0}.cm-theme-menu .classroom-theme-choices>button:hover{background:#eaf0fa!important}.cm-theme-menu .classroom-theme-choices>button[aria-pressed=true]{background:#eaf0fa!important;color:#243247;box-shadow:inset 0 0 0 2px #2f5f9b}.cm-theme-menu .classroom-theme-preview{width:92px!important;zoom:.8;border-radius:6px}.cm-theme-menu .appearance-row{margin:0 4px 10px!important;font-size:13px}.cm-theme-menu .appearance-seg>button{height:28px!important;padding:0 9px!important;font-size:13px!important}';document.head.append(st);
@@ -11235,14 +11236,19 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   catch(e){console.error(e)}
   finally{setTimeout(()=>{if(d.open&&d.classList.contains('cm-pm-silent'))d.close();d.classList.remove('cm-pm-silent');set('exportBlankRoster',false)},300)}}
  function show(btn,title,items){close();anchor=btn;menu=document.createElement('div');menu.className='cm-pm';menu.setAttribute('role','menu');
-  const it=(k,i,t,s)=>'<button type="button" class="it" role="menuitem" data-k="'+k+'">'+S(IC[i])+'<span>'+t+'<small>'+s+'</small></span></button>';
+  /* div statt button, weil im Eintrag „Leere Klassenliste“ das Feld für die Spaltenzahl steht */
+  const it=(k,i,t,s)=>'<div class="it" role="menuitem" tabindex="0" data-k="'+k+'">'+S(IC[i])+'<span>'+t+'<small>'+s+'</small></span></div>';
   menu.innerHTML='<div class="hd"></div>'
    +items.map(x=>x==='-'?'<div class="sep">Druckvorlagen</div>':it(...x)).join('');
   menu.querySelector('.hd').textContent=title;document.body.append(menu);
-  menu.onclick=e=>{const b=e.target.closest('button.it');if(!b)return;const k=b.dataset.k;close();act[k]?.()};
+  const feld=menu.querySelector('input'),waehlen=e=>{const k=e.target.closest('.it')?.dataset.k;if(!k)return;if(k==='l'){if(!feld.reportValidity())return;$('blankRosterColumns').value=feld.value}close();act[k]?.()};
+  menu.onclick=e=>{if(e.target!==feld)waehlen(e)};
+  menu.onkeydown=e=>{if(e.key==='Enter'||e.key===' '&&e.target!==feld){e.preventDefault();waehlen(e)}};
   const r=btn.getBoundingClientRect(),W=menu.offsetWidth,H=menu.offsetHeight;menu.style.left=Math.max(8,Math.min(r.right-W,innerWidth-W-8))+'px';
   menu.style.top=(r.bottom+H+8<=innerHeight?r.bottom+6:Math.max(8,r.top-H-6))+'px';
   addEventListener('pointerdown',off,true);addEventListener('keydown',esc,true)}
+ /* die Zahl gilt bis zum Schließen der App, Standard ist 10 */
+ const liste=()=>['l','l','Leere Klassenliste mit <input type="number" min="1" max="30" required aria-label="Anzahl der Spalten" value="'+$('blankRosterColumns').value+'"> Spalten','Namen mit freien Spalten'];
  let act={};
  /* window-Capture läuft vor den Klick-Fängern von exam-print.js (document-Capture) */
  window.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn)return;
@@ -11253,10 +11259,10 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   if(page){const open=()=>btn.onclick?.();
    act={pr:()=>run(open,'pdf'),w:()=>run(open,'docx'),x:()=>run(open,'xlsx'),l:()=>run(open,'pdf','roster'),a:()=>window.classroomExamPrint?.()};
    /* 1.922: Übersichten ohne eigene Datenseite können nur gedruckt werden */if(panel&&!panel.dataset.customPanel&&!panel.id){show(btn,title,[['pr','pr','Drucken','oder im Druckdialog „Als PDF sichern“']]);return}
-   show(btn,title,[['pr','pr','Drucken','oder im Druckdialog „Als PDF sichern“'],['w','w','Word-Datei','DOCX zum Weiterbearbeiten'],['x','x','Excel-Datei','XLSX mit allen Werten'],'-',...(ctx?[['a','a','Ergebnisse auf einer A4-Seite','Notenspiegel, Schnitt, Aufgaben']]:[]),['l','l','Leere Klassenliste','Namen mit freien Spalten']])}
+   show(btn,title,[['pr','pr','Drucken','oder im Druckdialog „Als PDF sichern“'],['w','w','Word-Datei','DOCX zum Weiterbearbeiten'],['x','x','Excel-Datei','XLSX mit allen Werten'],'-',...(ctx?[['a','a','Ergebnisse auf einer A4-Seite','Notenspiegel, Schnitt, Aufgaben']]:[]),liste()])}
   else{const open=()=>{try{showExportDialog()}catch{}};
    act={a:()=>window.classroomExamPrint?.(),l:()=>run(open,'pdf','roster')};
-   show(btn,title,[['a','pr','Ergebnisse drucken','eine A4-Seite · oder „Als PDF sichern“'],'-',['l','l','Leere Klassenliste','Namen mit freien Spalten']])}
+   show(btn,title,[['a','pr','Ergebnisse drucken','eine A4-Seite · oder „Als PDF sichern“'],'-',liste()])}
  },true);
 })();
 ;
@@ -12509,8 +12515,8 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   classroomDruck({rahmen:true,titel:'Organisation',zeile:[c0.label,'noch offen'],css:'.ck{width:34px}section section{break-inside:avoid}',inhalt:blocks})}
 
  /* ---------- Erinnerungen (Glocke): Frist in ≤ 3 Tagen oder überschritten, noch offen ---------- */
- window.classroomOrgaDue=()=>{const s=load(),t=today(),out=[];
-  for(const [key,c] of Object.entries(s.classes||{}))for(const l of c.lists||[]){if(!l.due||l.due>addDays(t,3))continue;if(s.snooze?.[l.id]&&s.snooze[l.id]>t)continue;
+ /* alle: jede offene Frist, auch spätere und auf morgen verschobene (für den Kalender der Mac-App) */window.classroomOrgaDue=(alle=false)=>{const s=load(),t=today(),out=[];
+  for(const [key,c] of Object.entries(s.classes||{}))for(const l of c.lists||[]){if(!l.due||!alle&&(l.due>addDays(t,3)||s.snooze?.[l.id]>t))continue;
    const ids=new Set(Object.keys(c.entries?.[l.id]||{}));let people=null;try{const g=(window.classroomCanonical||classroomCanonical)?.classes?.find(g=>g.id===key);if(g)people=g.students.filter(x=>!x.deleted)}catch{}
    const st=people?people.map(p=>cell(l,c.entries?.[l.id]?.[p.id])):[...ids].map(id=>cell(l,c.entries[l.id][id]));const openN=st.filter(x=>x==='open'||x==='part').length;if(!openN)continue;
    out.push({id:l.id,classKey:key,classLabel:c.label||'',name:l.name,due:l.due,late:l.due<t,open:openN})}

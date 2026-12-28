@@ -2333,9 +2333,11 @@ body[data-module=noten] .task-actions .seg-toggle,body[data-module=noten] .secti
 
 /* ===== noten/print-menu.js ===== */
 .cm-pm{position:fixed;z-index:2147483000;width:330px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 14px 34px #1d2b4033;padding:6px;display:flex;flex-direction:column;gap:2px;font:15px/1.3 -apple-system,system-ui,sans-serif}
-.cm-pm button.it{display:flex;align-items:center;gap:12px;padding:9px 10px;border:0;border-radius:10px;background:none;text-align:left;font:inherit;color:var(--cm-akzent);font-weight:600;cursor:pointer;min-height:0;height:auto;width:100%}
-.cm-pm button.it:hover{background:var(--cm-zart)}
-.cm-pm .it span{display:flex;flex-direction:column}
+.cm-pm .it{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:var(--cm-akzent);font-weight:600;cursor:pointer}
+.cm-pm .it input{box-sizing:border-box;width:38px;margin:-2px 1px;padding:0 2px;border:1px solid var(--cm-rand);border-radius:7px;background:#fff;color:inherit;font:inherit;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.cm-pm .it input::-webkit-inner-spin-button{display:none}
+.cm-pm .it:hover{background:var(--cm-zart)}
+.cm-pm .it small{display:block}
 .cm-pm small{font-weight:500;color:var(--cm-text-hell);font-size:13px}
 .cm-pm svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .cm-pm .sep{margin:6px 10px 2px;padding-top:8px;border-top:1px solid var(--cm-reiter);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--cm-text-blass)}
