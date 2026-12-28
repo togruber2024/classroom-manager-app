@@ -56,6 +56,7 @@
  const S=d.sitz,A=d.app,NOTE=v=>`.classroom-quick button[data-rating-symbol="${v}"]`;
  const B=v=>`[name=belegung][value=${v}]`;/* Sitzordnung wählen, platzieren und den Plan zeigen */async function setzen(v){await d.oben(S,'.tabs');await d.tipp(S,B(v));await d.tipp(S,'#classroomStartButton');await d.zeige(S,'.cell.besetzt');await warte(1500)}
  /* Menü am Platz (Rechtsklick, langes Drücken) */async function platzmenue(n,k){await d.zeige(S,d.platz(n));await d.auf(S,d.platz(n),200);punkt.classList.add('druck');kreis();const c=d.platz(n)(S());S().classroomSeatMenu(c,...mitte(c));await warte(700);punkt.classList.remove('druck');await d.tipp(S,`.cx-menu [data-cx=${k}]`);await warte(1200)}
+ /* Tabellenfeld ausfüllen und verlassen */async function feld(s,t){await d.schreib(N,s,t);const e=await finde(N,s);e.dispatchEvent(new (N().Event)('change',{bubbles:true}))}
  const NAV=t=>MIT('.compact-navigation-row button',t);
  const TAB=n=>w=>[...w.document.querySelectorAll('.page-tab')].find(b=>b.getClientRects().length&&b.textContent.trim()===n),MIT=(s,t)=>w=>[...w.document.querySelectorAll(s)].find(e=>e.getClientRects().length&&t.test(e.textContent));
  const THEMEN={'Einrichten und planen':[
@@ -196,6 +197,13 @@
    ['Rechts steht der <b>Vorschlag fürs Halbjahr</b>. Enter übernimmt ihn, oder du schreibst deine Note hinein.',async()=>{const e=await d.tipp(N,'.qso-sugg');await warte(500);e.dispatchEvent(new (N().KeyboardEvent)('keydown',{key:'Enter',bubbles:true,cancelable:true}));await warte(1700)}],
    ['<b>A–E</b> schlägt das Arbeitsverhalten vor, mit Begründung aus Hausaufgaben, Material, Tests und Mitarbeit.',async()=>{await d.tipp(N,'.kn-toggle');await warte(2600)}],
    ['Der Knopf mit den zwei Blättern <b>kopiert</b> Noten und Kopfnoten für ILE.',async()=>{await d.auf(N,'.qs-hj-copy',2000)}]],{handy:false,neu:true}],
+  ['22a','Klausuren und Abitur','Vier Semester auf einer Seite',[
+   ['Kurse in <b>Jg. 12 und 13</b> haben neben den Halbjahren eine eigene Seite.',async()=>{await d.tipp(A,'[data-view=noten]');await d.tipp(A,'.compact-navigation-bar');await d.tipp(A,NAV(/^Erdkunde$/));await d.tipp(A,NAV(/^EK-LK 13$/));await d.tipp(A,NAV(/^Klausuren & Abitur$/));await d.tipp(A,'.compact-navigation-bar');await warte(1500)}],
+   ['Das laufende Schuljahr steht <b>automatisch</b> da. Die Klausuren aus Jg. 12 bleiben beim Schuljahreswechsel erhalten.',async()=>{await d.auf(N,'.ab-tab tbody tr:nth-child(3) td:nth-child(2)',1300);await d.auf(N,'.ab-tab tbody tr:nth-child(3) td:nth-child(5)',1700)}],
+   ['Ein Tipp auf <b>Abitur</b> öffnet die Abiturklausur mit Thema und Teilaufgaben.',async()=>{await d.tipp(N,'[data-ab=abi-kopf]');await feld('.ab-dialog [data-w=thema]','Tourismus in den Alpen');await d.tipp(N,'.ab-dialog [data-plus]');await feld('.ab-dialog [data-t=gewicht]','60');await d.tipp(N,'.ab-dialog [data-plus]');await warte(1200)}],
+   ['Aus den Teilaufgaben entstehen der <b>Kommawert</b> und die offizielle Punktzahl. Deine eigene Zahl geht immer vor.',async()=>{const P=[9,12,7,8,11,10,5,6,13,14];for(const [i,v] of P.entries())await feld(w=>w.document.querySelectorAll('.ab-dialog [data-ab=teil]')[i],String(v));await warte(2200)}],
+   ['Wer <b>nicht im Abitur</b> ist, bleibt blass stehen und zählt in der Statistik nicht mit.',async()=>{N().document.querySelector('.ab-dialog')?.close();await warte(500);await d.tipp(N,w=>w.document.querySelectorAll('[data-ab=weg]')[4]);await warte(1900)}],
+   ['Unten steht zu jeder Klausur und zum Abitur der <b>Notenspiegel</b>. Semesternoten ändert das Abitur nicht.',async()=>{await d.zeige(N,'.ab-spiegel');await d.tipp(N,'.ab-wahl [data-ab=spiegel]');await warte(1300);await d.tipp(N,w=>[...w.document.querySelectorAll('.ab-wahl [data-ab=spiegel]')].at(-1));await warte(1800)}]],{handy:false,neu:true}],
   [23,'Auffällig','Die Frühwarnliste',[
    ['Das <b>Warndreieck</b> zählt, wer gerade Aufmerksamkeit braucht.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'.ew-btn');await warte(1700)}],
    ['Abwärtstrend, fehlende Hausaufgaben, knapp vor 5: Jede Gruppe steht mit <b>Begründung</b> da.',async()=>{await d.rolle(N,'.ew-dialog')}],

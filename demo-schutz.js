@@ -9,7 +9,7 @@
  /* Die Beispieldaten umfassen das ganze Schuljahr – die Demo zeigt den Stand am Anfang des 2. Quartals (passend zum festen Schultag) */
  function stand(d,bis){const nur=(o,k)=>Object.fromEntries(Object.entries(o||{}).filter(([x])=>k.has(x)));d.kopfnoten={};delete d.periodDates['2. Halbjahr'];
   for(const [fach,L] of Object.entries(d.classesBySubject)){const seiten=new Set();
-   for(const c of L){const hj=c.examGroups[0].id,werte=d.subjectStates[fach+'::class::'+c.id].customValues,alle=c.examGroups;c.examGroups=alle.filter(g=>g.halfYearId===hj);
+   for(const c of L){if(c.abitur){c.abitur.arbeit={thema:'',datum:'',aufgaben:[]};for(const e of Object.values(c.abitur.noten))delete e.teile}const hj=c.examGroups[0].id,werte=d.subjectStates[fach+'::class::'+c.id].customValues,alle=c.examGroups;c.examGroups=alle.filter(g=>g.halfYearId===hj);
     for(const g of alle)if(!c.examGroups.includes(g))for(const k of g.pages)delete werte[k];
     for(const g of c.examGroups){g.pages.forEach((k,i)=>{seiten.add(k);const v=werte[k];if(g.type==='semester')delete v.finalGrades;
      for(const art of ['tasks','assignments']){if(!v[art])continue;const da=v[art].filter(t=>t.date<=bis),ids=new Set(da.map(t=>t.id));if(g.type!=='exam')v[art]=da.map(t=>'weight' in t?{...t,weight:100/da.length}:t);

@@ -49,6 +49,8 @@ body {font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif; b
 button,input,select,textarea {font-family:inherit;}
 input[type=checkbox],input[type=radio] {accent-color:var(--green);}
 :focus-visible {outline:3px solid var(--cm-rand); outline-offset:2px;}
+/* Textfelder: Der eigene Rand wird blau. Ein Ring außen herum wirkt doppelt und wird in Listen abgeschnitten */
+:is(input:not([type=checkbox],[type=radio],[type=range],[type=button]),select,textarea):focus-visible{outline:2px solid var(--cm-akzent);outline-offset:-1px}
 body[data-module=noten] main {max-width:none; padding:22px 22px 60px;}
 body[data-module=noten] .header-copy,body[data-module=noten] #intro {display:none;}
 body[data-module=noten] header {margin-bottom:14px;}

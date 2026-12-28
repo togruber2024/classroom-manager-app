@@ -3346,3 +3346,50 @@ html body .task-actions>.kf-mehr:not(:has(+.kf-mehr)):not(#_):not(#__):not(#___)
 .kf-box td>:is(em,b){display:inline-block;padding:1px 8px;border-radius:99px;font-style:normal;font-weight:600;font-size:13px}
 .kf-box em{background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
 .kf-box td>b{background:#e5f5ea;color:#1f7a45}
+/* „Klausuren & Abitur“ (abitur.js) */
+.ab-leiste{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+.ab-kpi{padding:7px 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;font-size:14px}
+.ab-kpi b{margin-right:4px;font-size:19px}
+.ab-kpi small{margin-left:6px;color:var(--cm-text-hell);font-size:13px}
+:is(.ab-seite,.ab-dialog) .ab-knopf{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+.ab-knopf svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ab-knopf[aria-pressed=true]{border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
+.ab-tab{width:100%;border-collapse:collapse}
+.ab-seite .ab-tab{min-width:calc(270px + var(--ab-n)*86px)}
+.ab-tab :is(th,td){padding:4px 8px;border-bottom:1px solid var(--cm-linie);text-align:center;font-size:14px}
+.ab-tab td{height:32px}
+.ab-tab tr>:is(th[rowspan],td):first-child,.ab-dialog .ab-tab th:first-child{width:160px;text-align:left;padding-left:14px;white-space:nowrap}
+.ab-tab th{background:var(--cm-grund);color:var(--cm-text-mittel);font-size:13px;font-weight:600}
+.ab-tab th small{display:block;color:var(--cm-text-hell);font-weight:400}
+.ab-tab th label{display:block;font-weight:400;white-space:nowrap}
+.ab-tab .ab-s{border-left:2px solid var(--cm-linie)}
+.ab-tab .ab-a{border-left:2px solid var(--cm-aktiv-rand);background:var(--cm-aktiv-grund)!important}
+.ab-tab tfoot td{background:var(--cm-grund);font-weight:650}
+.ab-tab tfoot tr+tr td{color:var(--cm-text-hell);font-weight:400}
+.ab-tab :is(.task-end-grade,.ab-feld):not(#_){box-sizing:border-box;display:inline-block;width:46px;min-width:0;height:26px;padding:0;border-radius:8px;font:inherit;font-size:14px;font-weight:700;line-height:26px;text-align:center}
+.ab-feld{border:1px solid var(--cm-rand-hell)}
+.ab-weg td:not(:last-child)>*{opacity:.4}
+.ab-weg td:first-child{color:var(--cm-text-blass)}
+.ab-kopf{padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.ab-kopf:not(:disabled){color:var(--cm-akzent)}
+.ab-kopf:disabled{cursor:default}
+.ab-tab input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+.ab-spiegel{margin-top:16px}
+.ab-wahl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px}
+.ab-dialog{width:min(900px,calc(100vw - 32px));max-width:none}
+.ab-raster{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.ab-raster label{display:grid;gap:4px;color:var(--cm-text-hell);font-size:13px}
+.ab-raster .ab-breit{grid-column:1/-1}
+.ab-raster .ab-thema{grid-column:span 2}
+.ab-dialog .table-wrap{margin-top:16px}
+.ab-auf{display:inline-flex;align-items:center;gap:4px}
+.ab-dialog .ab-tab input:not(#_){min-height:0}
+.ab-dialog .ab-tab input:not(.ab-feld):not(#_){height:28px;padding:0 3px;border:1px solid var(--cm-rand-hell);border-radius:8px;background-color:#fff;font-size:14px;text-align:center}
+.ab-dialog .ab-tab .ab-auf input:not(#_){width:82px}
+.ab-auf button{width:24px;height:24px;padding:0;border:1px solid var(--cm-linie);border-radius:7px;background:#fff;color:var(--cm-text-hell);cursor:pointer}
+.ab-dialog th small{margin-top:4px;white-space:nowrap}
+.ab-dialog .ab-tab th small input:not(#_){width:46px}
+.ab-blass,.ab-hinweis{color:var(--cm-text-hell)}
+.ab-hinweis,.ab-warn{margin:12px 0 0;font-size:13px}
+.ab-warn,.ab-loeschen{color:#b42318}
+.ab-loeschen{margin-right:auto}

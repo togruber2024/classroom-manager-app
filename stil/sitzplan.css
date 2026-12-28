@@ -240,8 +240,9 @@ html body .hwp-btn[aria-expanded=true]:not(#_):not(#__):not(#___){background:var
 .hwp-hd{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .hwp-hd h3{margin:0;font-size:15px;flex:1}
 .hwp-hd small{display:block;font-weight:400;color:var(--cm-text-hell);font-size:13px}
+.hwp-gr{width:32px;height:32px;flex:none;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);display:grid;place-items:center;cursor:pointer;padding:0}
 .hwp-x{width:32px;height:32px;flex:none;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-text);display:grid;place-items:center;cursor:pointer;padding:0}
-.hwp-x svg{width:16px;height:16px}
+:is(.hwp-x,.hwp-gr) svg{width:16px;height:16px}
 .hwp-sec{border-top:1px solid var(--cm-zart);padding:9px 0 0;margin-top:9px}
 .hwp-sec:first-of-type{border-top:0;margin-top:0;padding-top:0}
 .hwp-k{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--cm-akzent);margin-bottom:4px}

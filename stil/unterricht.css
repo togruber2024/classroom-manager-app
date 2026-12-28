@@ -34,8 +34,6 @@ html.cm-unterricht #einView{align-self:stretch;width:100%;min-width:0;box-sizing
 .ein-libta .ein-libdone{background:var(--cm-akzent);color:#fff;border-color:var(--cm-akzent)}
 .ein-libta .ein-libup{width:36px;padding:0!important;justify-content:center}
 .ein-libta .ein-libup svg{width:18px;height:18px}
-.ein-libta .ein-libio{width:auto;padding:0 8px 0 10px!important;gap:3px}
-.ein-libta .ein-libio .io-pf{width:14px;height:14px}
 
 .ein-top .ein-pen{width:42px;height:42px}
 .ein-top+.ein-qrow{margin-bottom:8px}
