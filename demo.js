@@ -20,7 +20,7 @@
  async function warte(ms){const ende=performance.now()+(schnell?Math.min(ms,30):ms);for(;;){if(abbruch)throw new Stopp;if(!pause&&(performance.now()>=ende||schnell&&ms>30))return;await new Promise(r=>setTimeout(r,30))}}
  async function finde(w,s){for(let i=0;i<120;i++){const e=typeof s==='function'?s(w()):[...(w()?.document?.querySelectorAll(s)||[])].find(e=>e.getClientRects().length);if(e)return e;await new Promise(r=>setTimeout(r,40));await warte(0)}throw new Error('Nicht gefunden: '+s)}
  const mitte=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
- function ort(e){let [x,y]=mitte(e),w=e.ownerDocument.defaultView;while(w!==window&&w.frameElement){const r=w.frameElement.getBoundingClientRect(),z=w===app()?Z:1;x=x*z+r.left;y=y*z+r.top;w=w===app()?window:w.parent}const b=buehne.getBoundingClientRect();return [x-b.left,y-b.top]}
+ /* wohin der Punkt zeigt: in breiten Zeilen auf den Text am Anfang statt in die leere Mitte */function ort(e){let [x,y]=mitte(e),w=e.ownerDocument.defaultView;const q=e.getBoundingClientRect();if(q.width>360)x=q.left+110;while(w!==window&&w.frameElement){const r=w.frameElement.getBoundingClientRect(),z=w===app()?Z:1;x=x*z+r.left;y=y*z+r.top;w=w===app()?window:w.parent}const b=buehne.getBoundingClientRect();return [x-b.left,y-b.top]}
  /* Element ins Bild holen, nur im eigenen Dokument (scrollIntoView verschiebt sonst auch die App im Rahmen); art = nah | start | mitte */
  function bild(e,art,weich){const D=e.ownerDocument,W=D.defaultView;for(let t=e.parentElement;t;t=t.parentElement){const wurzel=t===D.documentElement||t===D.body,cs=W.getComputedStyle(t),kann=(a,b,o)=>a>b+4&&(wurzel||/auto|scroll/.test(o)),y=kann(t.scrollHeight,t.clientHeight,cs.overflowY),x=kann(t.scrollWidth,t.clientWidth,cs.overflowX);if(!y&&!x)continue;
   const r=e.getBoundingClientRect(),R=wurzel?{top:0,left:0,bottom:W.innerHeight,right:W.innerWidth}:t.getBoundingClientRect(),nah=(a,b,A,B)=>a<A?a-A-10:b>B?Math.min(b-B+10,a-A-10):0;
@@ -52,7 +52,7 @@
   platz:n=>w=>[...w.document.querySelectorAll('.cell.besetzt')].find(c=>(c.title||'').endsWith(', '+n))
  };
 
- /* Themen: Nummer, Titel und Untertitel wie in der Broschüre (mit Buchstabe = zusätzlich); Punkte: [Text, Ablauf]; handy = auch am iPhone, neu = ändert Klasse, Raum oder Ansicht, danach startet die App frisch */
+ /* Themen: Nummer, Titel und Untertitel wie in der Broschüre (mit Buchstabe = zusätzlich); Punkte: [Text, Ablauf]; handy = auch am iPhone, neu = ändert Klasse, Raum oder Ansicht, danach startet die App frisch; liest = ändert nichts */
  const S=d.sitz,A=d.app,NOTE=v=>`.classroom-quick button[data-rating-symbol="${v}"]`;
  const B=v=>`[name=belegung][value=${v}]`;/* Sitzordnung wählen, platzieren und den Plan zeigen */async function setzen(v){await d.oben(S,'.tabs');await d.tipp(S,B(v));await d.tipp(S,'#classroomStartButton');await d.zeige(S,'.cell.besetzt');await warte(1500)}
  /* Menü am Platz (Rechtsklick, langes Drücken) */async function platzmenue(n,k){await d.zeige(S,d.platz(n));await d.auf(S,d.platz(n),200);punkt.classList.add('druck');kreis();const c=d.platz(n)(S());S().classroomSeatMenu(c,...mitte(c));await warte(700);punkt.classList.remove('druck');await d.tipp(S,`.cx-menu [data-cx=${k}]`);await warte(1200)}
@@ -164,7 +164,7 @@
    ['Was du im Sitzplan bewertest, steht hier von selbst mit <b>Datum</b>.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await warte(1500)}],
    ['Rechts rechnet der <b>Durchschnitt</b> mit. Leere Termine zählen nicht.',async()=>{await warte(2000)}],
    ['<b>Verlauf</b> zeichnet daraus eine Kurve je Person.',async()=>{await d.tipp(N,'.vl-open');await warte(900);await d.tipp(A,'.vl-dlg [data-wer]');await warte(1500)}],
-   ['Bis zu vier Personen lassen sich <b>vergleichen</b>, auch über das Halbjahr.',async()=>{await d.tipp(A,w=>w.document.querySelectorAll('.vl-dlg [data-wer]')[4]);await warte(900);await d.tipp(A,'.vl-dlg [data-zeit=hj]');await warte(2000);await d.tipp(A,'.vl-dlg [data-zu]')}]],{handy:false}],
+   ['Bis zu vier Personen lassen sich <b>vergleichen</b>, auch über das Halbjahr.',async()=>{await d.tipp(A,w=>w.document.querySelectorAll('.vl-dlg [data-wer]')[4]);await warte(900);await d.tipp(A,'.vl-dlg [data-zeit=hj]');await warte(2000);await d.tipp(A,'.vl-dlg [data-zu]')}]],{handy:false,liest:true}],
   [17,'Hausaufgaben-Übersicht','Wer hat wie oft gefehlt',[
    ['Die Seite <b>Hausaufgaben</b> zeigt das ganze Quartal: erledigt, fehlt, entschuldigt, abwesend.',async()=>{await noten('2. Quartal','Hausaufgaben');await warte(1800)}],
    ['Ein Tipp auf das Symbol <b>ändert den Eintrag</b>.',async()=>{await d.waehle(N,'[data-homework-status]','missing');await warte(1300)}],
@@ -178,7 +178,7 @@
    ['Unter <b>Klassenarbeiten</b> öffnest du eine Arbeit.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(1000)}],
    ['Die <b>Notengrenzen</b> berechnet die App aus Wortzahl oder Höchstpunktzahl.',async()=>{await d.tipp(N,MIT('summary',/^Notengrenzen/));await d.schreib(N,'#custom-total-text-grades','90');await warte(1300)}],
    ['Auf <b>Manuell</b> verschiebst du jede Grenze mit dem Regler, die anderen rücken mit.',async()=>{await d.tipp(N,MIT('.ng-mode button,.tsl-mode button',/^Manuell$/));await warte(600);await d.schieb(N,'.tsl-handle[data-i="3"]',45);await warte(1500)}],
-   ['Alle Noten darunter rechnen <b>sofort neu</b>.',async()=>{await d.zeige(N,'.task-raw-score');await warte(2000)}]],{handy:false}],
+   ['Alle Noten darunter rechnen <b>sofort neu</b>.',async()=>{await d.zeige(N,'.task-raw-score');await warte(2000)}]],{handy:false,neu:true}],
   [20,'Live-Notenspiegel','Beim Korrigieren mitschauen',[
    ['Im Fenster <b>Notenspiegel</b> schaltest du den Live-Notenspiegel ein.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(900);await d.tipp(N,'.exam-combined-results .notenspiegel-button');await warte(1500);await d.auf(N,'#nsLiveButton',900);await d.tipp(N,'#nsLiveButton');await warte(600);await d.oben(N,'.nsl');await warte(900)}],
    ['Er steht jetzt neben den Ergebnissen. Jede Eingabe bewegt die <b>Säulen</b> und den <b>Schnitt</b> sofort.',async()=>{for(const [i,v] of [[0,'14'],[2,'13'],[4,'1']]){const f=w=>[...w.document.querySelectorAll('.task-raw-score')].filter(e=>e.getClientRects().length)[i];await d.tipp(N,f);await d.schreib(N,f,v);f(N()).dispatchEvent(new (N().Event)('change',{bubbles:true}));await warte(1500)}}],
@@ -200,20 +200,27 @@
    ['Das <b>Warndreieck</b> zählt, wer gerade Aufmerksamkeit braucht.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'.ew-btn');await warte(1700)}],
    ['Abwärtstrend, fehlende Hausaufgaben, knapp vor 5: Jede Gruppe steht mit <b>Begründung</b> da.',async()=>{await d.rolle(N,'.ew-dialog')}],
    ['Die Filter oben blenden Gruppen aus. Der <b>Regler</b> stellt die Schwellen ein.',async()=>{await d.tipp(N,'[data-ew-f=days]');await warte(900);await d.tipp(N,'[data-ew-set]');await warte(1900)}],
-   ['Notiz und <b>Elternbrief</b> gehen direkt von hier.',async()=>{await d.tipp(N,'[data-ew-mail]');await warte(2200)}]],{handy:false}],
+   ['Notiz und <b>Elternbrief</b> gehen direkt von hier.',async()=>{await d.tipp(N,'[data-ew-mail]');await warte(2200)}]],{handy:false,liest:true}],
   [24,'Schülerübersicht','Noten, Fehltage, Vergleich mit der Klasse',[
    ['Die beiden Köpfe unter dem Plan öffnen die <b>Schülerübersicht</b>.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(1300)}],
    ['Links eine Person wählen: Rechts stehen <b>alle Noten</b>, Fehltage und Notizen.',async()=>{await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(1900)}],
    ['Das <b>Diagramm</b> zeigt, woraus sich die Note zusammensetzt.',async()=>{await d.tipp(A,'[data-dia=bar]');await warte(1800);await d.tipp(A,'[data-dia=ring]');await warte(1900)}],
-   ['Eine <b>Klassenarbeit</b> antippen: Wo steht diese Arbeit im Vergleich zur ganzen Klasse?',async()=>{await d.tipp(A,'[data-wi^="ka:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2400)}]],{handy:false}],
-  ['24a','Leistung im Vergleich','Alle Diagramme zu einer Person',[
+   ['Eine <b>Klassenarbeit</b> antippen: Wo steht diese Arbeit im Vergleich zur ganzen Klasse?',async()=>{await d.tipp(A,'[data-wi^="ka:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2400)}]],{handy:false,liest:true}],
+  ['24a','Diagramme: Person','Alle Bilder zu einer Person',[
    ['Jede Note in der <b>Schülerübersicht</b> lässt sich antippen.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(1000);await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(1500)}],
+   ['<b>Halbjahr</b>: Balken oder Ring zeigen, woraus sich die Note zusammensetzt.',async()=>{await d.tipp(A,'[data-dia=bar]');await warte(1700);await d.tipp(A,'[data-dia=ring]');await warte(1700)}],
    ['<b>Eine Bewertung</b>: Der Sitzplan zeigt, wie die anderen in dieser Stunde waren.',async()=>{await d.tipp(A,'[data-wi^="st:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2600)}],
    ['<b>Ein Quartal</b>: Die Kurve der Mitarbeit, gestrichelt der Durchschnitt der Klasse.',async()=>{await d.tipp(A,'[data-wi^="qu:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2600)}],
    ['<b>Eine Klassenarbeit</b>: Jeder Punkt ist eine Person. Umschalten zwischen Note und <b>Tendenz</b>.',async()=>{await d.tipp(A,'[data-wi^="ka:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(1500);await tendenz()}],
    ['Darunter dasselbe für jede <b>Teilaufgabe</b>. So siehst du, wo es gehakt hat.',async()=>{await d.zeige(A,'.dg-tv');await d.auf(A,'.dg-tz',2200)}],
-   ['<b>Mehrere Personen</b>: Der Verlauf legt bis zu vier Kurven übereinander, hier für das Halbjahr.',async()=>{raeumen();await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'.vl-open');await warte(800);const P=n=>w=>w.document.querySelectorAll('.vl-dlg [data-wer]')[n];for(const n of [0,3,4]){await d.tipp(A,P(n));await warte(500)}await d.tipp(A,'.vl-dlg [data-zeit=hj]');await warte(2600)}]],{handy:false}],
-  ['24b','Notenbesprechung','Vorschlag, Selbsteinschätzung, Note',[
+   ['<b>Mehrere Personen</b>: Der Verlauf legt bis zu vier Kurven übereinander, hier für das Halbjahr.',async()=>{raeumen();await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'.vl-open');await warte(800);const P=n=>w=>w.document.querySelectorAll('.vl-dlg [data-wer]')[n];for(const n of [0,3,4]){await d.tipp(A,P(n));await warte(500)}await d.tipp(A,'.vl-dlg [data-zeit=hj]');await warte(2600)}]],{handy:false,liest:true}],
+  ['24b','Diagramme: Klasse','Alle Bilder zur Lerngruppe',[
+   ['<b>Notenspiegel</b> einer Klassenarbeit: ganze Noten oder <b>Tendenzen</b>.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(700);await d.tipp(N,'.exam-combined-results .notenspiegel-button');await warte(1700);const t=MIT('dialog[open] label',/^Als Tendenzen/);await d.tipp(N,t);await warte(1700);await d.tipp(N,t);await warte(500)}],
+   ['<b>Teilaufgaben im Vergleich</b>: Welche Aufgabe war für die Klasse schwer?',async()=>{await d.tipp(N,MIT('dialog[open] summary',/^Teilaufgaben/));await warte(400);await d.zeige(N,'dialog[open] .ta-v');await warte(2200)}],
+   ['<b>Vergleichen</b> stellt den Notenspiegel neben andere Klassen und Fächer.',async()=>{await d.tipp(N,'#compareNotenspiegel');await warte(600);if(N().document.querySelector('.nsv-tg input').checked)await d.tipp(N,'.nsv-tg input');await d.tipp(N,MIT('.nsv-pill',/^Alle$/));for(const i of [0,1,2])await d.tipp(N,w=>w.document.querySelectorAll('.nsv-row[data-id]:not([aria-disabled])')[i]);await d.tipp(N,'.nsv-pri[data-go]');await warte(2600)}],
+   ['<b>Halbjahr</b>: Der Notenspiegel zeigt schon vor dem Eintragen, wohin es geht.',async()=>{raeumen();await noten('2. Quartal','Quartalsnoten');await d.tipp(N,w=>[...w.document.querySelectorAll('button.notenspiegel-button')].find(b=>b.offsetParent));await warte(2400)}],
+   ['<b>Verlauf</b> der ganzen Klasse, bei Mitarbeit und Tests: alle Kurven und der Durchschnitt.',async()=>{raeumen();await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'.vl-open');await warte(700);await d.tipp(A,'.vl-dlg [data-zeit=hj]');await d.tipp(A,'.vl-dlg [data-w=alle]');await d.tipp(A,'.vl-dlg [data-wer]');await warte(2400)}]],{handy:false}],
+  ['24c','Notenbesprechung','Vorschlag, Selbsteinschätzung, Note',[
    ['In der Schülerübersicht öffnen die Sprechblasen die <b>Notenbesprechung</b>.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(900);await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(700);await d.tipp(A,'[data-so-talkh]');await warte(1800)}],
    ['Alles für das Gespräch auf <b>einer Seite</b>: Mitarbeit, Tests, Hausaufgaben und Arbeiten.',async()=>{await d.zeige(A,'.so-rv');await warte(1500)}],
    ['Eine <b>Klassenarbeit</b> antippen: Hier steht sie im Vergleich zur Klasse, als Note oder mit <b>Tendenz</b>.',async()=>{await d.tipp(A,'.so-rv [data-wi^="ka:"],[data-wi^="ka:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(1500);await tendenz()}],
@@ -242,8 +249,8 @@
  async function zu(){const x=[...S().document.querySelectorAll('.classroom-quick .cq-x')].find(e=>e.getClientRects().length);if(x)await d.tipp(S,()=>x)}
 
  /* App im Rahmen frisch starten: Beispielklasse im Sitzplan, Fenster zu */
- let bereit=false,zurueck=null;
- async function vorbereiten(){if(bereit)return;$('#laden').hidden=false;rahmen?.remove();frisch();rahmen=document.createElement('iframe');rahmen.id='app';rahmen.title='Classroom-Manager mit Beispieldaten';rahmen.src='index.html';groesse();buehne.prepend(rahmen);
+ let bereit=false,zurueck=null;/* seit dem frischen Start gezeigte Themen, die etwas ändern – vor einer Wiederholung startet die App neu */const benutzt=new Set();
+ async function vorbereiten(){if(bereit)return;benutzt.clear();$('#laden').hidden=false;rahmen?.remove();frisch();rahmen=document.createElement('iframe');rahmen.id='app';rahmen.title='Classroom-Manager mit Beispieldaten';rahmen.src='index.html';groesse();buehne.prepend(rahmen);
   await finde(A,w=>w?.document?.querySelector('[data-view=sitzplan]'));
   for(let i=0;i<80;i++){A().document.querySelector('[data-view=sitzplan]').click();if(S()?.document.querySelectorAll('.cell.besetzt').length>9)break;await new Promise(r=>setTimeout(r,150));await warte(0)}
   /* Klasse der laufenden Stunde wählen, sobald der Noten-Manager bereit ist */await finde(N,w=>w?.classroomVtActive&&w);await A().classroomApplyTimetable(false,true);await new Promise(r=>setTimeout(r,900));raeumen();await new Promise(r=>setTimeout(r,250));await warte(0);/* Startmeldungen stören hier nur */const st=A().document.createElement('style');st.textContent='.cm-toast,.cm-toasts{display:none!important}';A().document.head.append(st);setTimeout(()=>st.remove(),5000);for(const w of [A(),S(),N()])w.addEventListener('keydown',esc,true);$('#laden').hidden=true;bereit=true}
@@ -260,9 +267,9 @@
    :(pause?k('selbst','Selbst probieren','Selbst probieren','t'):'')+k('nochmal','Von vorn',ic('neu'))+k('pause',pause?'Weiter':'Pause',ic(pause?'spiel':'pause'))+k('vor','Zum nächsten Punkt',ic('vor'))+k('themen','Zur Übersicht','Themen','t')}
  /* erst den alten Ablauf enden lassen, dann den neuen beginnen */
  function halt(){abbruch=true;return ++lauf}
- async function spiele(t,ab=0){const l=halt();await laeuft;if(l!==lauf)return;abbruch=false;thema=t;pause=false;ziel=stelle=ab;$('#start').hidden=true;schutz.hidden=false;leiste();laeuft=ablauf(t,l)}
+ async function spiele(t,ab=0){const l=halt();await laeuft;if(l!==lauf)return;abbruch=false;thema=t;pause=false;ziel=stelle=ab;if(benutzt.has(t[0]))bereit=false;$('#start').hidden=true;schutz.hidden=false;leiste();laeuft=ablauf(t,l)}
  async function ablauf(t,l){const P=punkte(t);
-  try{await vorbereiten();raeumen();await warte(500);for(stelle=0;stelle<P.length;stelle++){schnell=stelle<ziel;/* Rücksprung: der Weg bis dahin bleibt verdeckt */if(t===zurueck)$('#laden').hidden=!schnell;if(!schnell)zurueck=null;leiste();await warte(900);try{await P[stelle][1]()}catch(e){if(e instanceof Stopp)throw e;console.warn('Demo',t[1],stelle+1,e.message);(D.fehler??=[]).push([t[1],stelle+1,e.message])}await warte(1500)}
+  try{await vorbereiten();if(!t[4]?.liest)benutzt.add(t[0]);raeumen();await warte(500);for(stelle=0;stelle<P.length;stelle++){schnell=stelle<ziel;/* Rücksprung: der Weg bis dahin bleibt verdeckt */if(t===zurueck)$('#laden').hidden=!schnell;if(!schnell)zurueck=null;leiste();await warte(900);try{await P[stelle][1]()}catch(e){if(e instanceof Stopp)throw e;console.warn('Demo',t[1],stelle+1,e.message);(D.fehler??=[]).push([t[1],stelle+1,e.message])}await warte(1500)}
    stelle=P.length-1;punkt.classList.remove('da');gesehen.add(t[0]);const L=LISTE(),n=L[L.indexOf(t)+1];if(alles&&n){await warte(700);setTimeout(()=>{if(l===lauf)spiele(n)})}else leiste('fertig')}
   catch(e){if(!(e instanceof Stopp)){console.warn('Demo',e.message);themen()}}finally{if(t[4]?.neu)bereit=false;punkt.classList.remove('da','druck')}}
  const gesehen=new Set();
@@ -277,7 +284,7 @@
   else if(tun==='nochmal'){bereit=false;spiele(thema)}else if(tun==='naechstes')naechstes()};
  const naechstes=()=>{const L=LISTE();spiele(L[(L.indexOf(thema)+1)%L.length])},vor=()=>{pause=false;ziel=Math.max(ziel,stelle)+1;schnell=true;leiste()};
  /* Pfeiltasten und Wischen: von Punkt zu Punkt, am Ende zum nächsten Thema; zurück spielt das Thema neu bis zum Punkt davor */
- function blaettern(weiter){if(!$('#start').hidden||schutz.hidden)return;const fertig=$('#nr').textContent==='✓';if(weiter){if(fertig)naechstes();else vor();return}const ab=(fertig?punkte(thema).length:Math.max(stelle,ziel))-1;if(ab<0)return;if(thema[4]?.neu)bereit=false;zurueck=thema;spiele(thema,ab)}
+ function blaettern(weiter){if(!$('#start').hidden||schutz.hidden)return;const fertig=$('#nr').textContent==='✓';if(weiter){if(fertig)naechstes();else vor();return}const ab=(fertig?punkte(thema).length:Math.max(stelle,ziel))-1;if(ab<0)return;zurueck=thema;spiele(thema,ab)}
  /* Tipp auf die App während der Vorführung: anhalten */let wisch=null;schutz.onpointerdown=e=>{wisch={x:e.clientX,y:e.clientY}};
  schutz.onclick=e=>{const x=wisch?e.clientX-wisch.x:0,y=wisch?e.clientY-wisch.y:0;wisch=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)){blaettern(x<0);return}if($('#start').hidden&&!pause&&bereit)halten(true)};
  /* ← →: blättern. Esc: aus einem Thema zur Übersicht, dort zurück zur App. Beim Selbstprobieren gehört Esc in der App den Fenstern. */
