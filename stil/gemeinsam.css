@@ -155,8 +155,8 @@ html.colors-off body .room-grid .cell.classroom-seat-assessed.classroom-colorles
 .recht-app{margin:0;padding:10px 12px;border-radius:12px;background:var(--cm-zart);font-size:15px}
 .recht-fuss{margin:12px 0 0;color:var(--cm-text-hell);font-size:13px}
 
-/* Farbe „Regenbogen“ (theme.js), nur als Gag und nur in den Einstellungen wählbar: wie „Schwarz“, aber jeder Rahmen läuft rundum durch alle Farben (--takt = Länge eines Durchgangs, wächst mit dem Rahmen von 110 bis 510 px). Tabellenlinien, gestrichelte Felder und Symbole
-   bekommen ihren Farbton nach ihrem Platz (--f), Nachbarn gehen ineinander über. Symbole nur von Grün bis Violett: Rot gehört dem Löschen. Beschriftungen bleiben dunkel. Notenfarben, Rot und Orange mit Bedeutung und die dunkle Schrift bleiben. */
+/* Farbe „Regenbogen“ (theme.js), nur als Gag und nur in den Einstellungen wählbar: wie „Schwarz“, aber jeder Rahmen läuft rundum durch alle Farben (--takt = Länge eines Durchgangs, wächst mit dem Rahmen von 110 bis 510 px). Tabellenlinien und gestrichelte Felder
+   bekommen ihren Farbton nach ihrem Platz (--f), Nachbarn gehen ineinander über. Symbole und aktive Knöpfe sind einheitlich violett: Rot gehört dem Löschen. Beschriftungen bleiben dunkel. Notenfarben, Rot und Orange mit Bedeutung und die dunkle Schrift bleiben. */
 html[data-theme=rainbow]{--zart:linear-gradient(45deg,#f9c6d8,#fbd3b8,#f6e8a8,#c6ebc2,#bfe6f2,#ccd6fb,#e6cdf8);--regenbogen:linear-gradient(100deg,#e0366f,#d9560f,#a07600,#2f8f46,#0f86a8,#3b6fe0,#8a4bd8,#c93a9b);--f:210;--takt:clamp(110px,100%,510px);--farben:#dc2c8c,#e5332f calc(var(--takt)*.14),#f0822a calc(var(--takt)*.28),#f2c02e calc(var(--takt)*.42),#5cc45a calc(var(--takt)*.56),#36b3cf calc(var(--takt)*.7),#2a5be8 calc(var(--takt)*.84),#8a2bc8 calc(var(--takt)*.94),#dc2c8c var(--takt)}
 html[data-theme=rainbow] body :nth-child(12n+1){--f:0}
 html[data-theme=rainbow] body :nth-child(12n+2){--f:30}
@@ -170,7 +170,7 @@ html[data-theme=rainbow] body :nth-child(12n+9){--f:240}
 html[data-theme=rainbow] body :nth-child(12n+10){--f:270}
 html[data-theme=rainbow] body :nth-child(12n+11){--f:300}
 html[data-theme=rainbow] body :nth-child(12n+12){--f:330}
-html[data-theme=rainbow] body *{--ton:var(--f);--cm-linie:oklch(.74 .17 var(--ton));--cm-rand:oklch(.68 .2 var(--ton));--cm-rand-hell:oklch(.72 .18 var(--ton));--cm-akzent:oklch(.51 .19 calc(130 + var(--f)*.5));--line:var(--cm-linie);--border-color:var(--cm-linie);--green:var(--cm-akzent);--primary:var(--cm-akzent);--primary-color:var(--cm-akzent)}
+html[data-theme=rainbow] body *{--ton:var(--f);--cm-linie:oklch(.74 .17 var(--ton));--cm-rand:oklch(.68 .2 var(--ton));--cm-rand-hell:oklch(.72 .18 var(--ton));--cm-akzent:oklch(.45 .16 300);--line:var(--cm-linie);--border-color:var(--cm-linie);--green:var(--cm-akzent);--primary:var(--cm-akzent);--primary-color:var(--cm-akzent)}
 html[data-theme=rainbow] body :is(.btn-secondary:not(.spi-btn,.room-rename-button,.pa-tool,.plan-actions-more-toggle),.classroom-history-take:not(.classroom-history-take-cal),.cell,.spi-lbl,.pi-lbl,.pi-t,.cu-rb,.add-subject-button,.compact-navigation-bar *){--cm-akzent:#1f1f1f}
 html[data-theme=rainbow] .plus-knopf span{color:#1f1f1f}
 html[data-theme=rainbow] tr{--zeile:var(--f)}
