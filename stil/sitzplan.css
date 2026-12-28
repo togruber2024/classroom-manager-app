@@ -499,7 +499,7 @@ html.ph-lite .mode-edit-bar{display:none}
 /* ===== sitzplan/gruppen.js ===== */
 .room-grid .cell.gz:not(.classroom-seat-assessed,.random-selected,.classroom-absent){background:var(--gz)}
 .gz-plan{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
-.classroom-plan-viewport:has(.gz-plan){margin-bottom:4px}
+/* Platz für den Rahmen der untersten Gruppe – immer, damit beim Umschalten nichts springt */.classroom-plan-viewport{margin-bottom:4px}
 .gz-plan text{font:700 11px system-ui,sans-serif;fill:#fff;text-anchor:middle}
 .gz-m circle{fill:#fff;stroke:var(--cm-text-blasser)}
 .gz-m rect{fill:#fff;stroke:var(--f);stroke-width:1.3}
@@ -538,7 +538,7 @@ html.spi-on .spi-btn[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){ba
 /* ===== Leiste über dem Sitzplan (plan-zoom.js, platz-info.js, sidebar-toggle.js, mode-edit.js, legende.js, plan-actions.js) =====
    Regeln wie im Noten-Manager: links die Ansicht – runde Knöpfe (.sp-rund) und Umschalter (.sp-seg, aktiv blau) –, rechts die Spalte und die Legende.
    EINE Höhe für alles: --h */
-.sp-leiste{--h:36px;display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+.sp-leiste{--h:36px;display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 6px}
 @media (pointer:coarse){.sp-leiste{--h:40px;gap:6px}}
 .sp-leiste[hidden],.sp-leiste [hidden],.sp-leiste .zoom-collapsed{display:none!important}
 body[data-module=sitzplan] .sp-leiste :is(.sp-rund,.zoom-more-toggle){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--h);height:var(--h);margin:0;padding:0;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-akzent);cursor:pointer}

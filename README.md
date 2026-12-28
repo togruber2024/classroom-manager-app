@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 28.12.2026 · Version 2.055
+Stand: 28.12.2026 · Version 2.056
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2335,3 +2335,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.053: Demo mit Leistungsvergleich, Menü in der Bibliothek, Kopfzeile ohne Linie
 2.054: Druckmenü im Zeugnis-Check, Beispielklassen fürs ganze Schuljahr, Demo mit Diagrammen
 2.055: Klassenbuch mit Übernahme aus WebUntis, Klausuren & Abitur
+2.056: Klassenbuch: Kurse aus WebUntis, Demo-Kachel; Sitzplan-Leisten mittig und ohne Sprung
