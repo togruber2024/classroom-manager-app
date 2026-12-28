@@ -563,7 +563,6 @@ body[data-module] .is-row-compact .exam-progress .ep-count{order:3;white-space:n
 
 /* ===== noten/row-find.js ===== */
 body .panel :is(.table-wrap,.kn-wrap)>table>tbody>tr.cm-find>:is(td,th):not(#_):not(#__):not(#___):not(#____):not(#_____){background-color:#fff4e0!important}
-body .panel :is(.table-wrap,.kn-wrap)>table>tbody>tr.cm-find>:first-child:not(#_):not(#__):not(#___):not(#____):not(#_____){box-shadow:inset 3px 0 0 #e8790c!important}
 .cm-find-chip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;padding:6px 14px;border-radius:999px;background:var(--cm-text);color:#fff;font:600 15px/1.3 -apple-system,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(20,35,60,.25);pointer-events:none;transition:opacity .2s}
 .cm-find-chip.off{opacity:0}
 .cm-find-chip i{font-style:normal;font-weight:400;color:var(--cm-rand-hell);margin-left:8px}
@@ -913,7 +912,7 @@ html body .vx-head.vx-ipad:not(#_):hover{background:#d96d00}
   form[data-side=mini] .vt-sdx{display:none!important}
   .vt-dialog .vt-sdi:not(#_){display:flex;align-items:center;gap:10px;width:100%;min-height:0;height:auto;padding:6px;border:1px solid transparent;border-radius:12px;background:none;text-align:left;font:inherit;color:var(--cm-text);cursor:pointer;box-shadow:none}
   .vt-dialog .vt-sdi:not(#_):hover{background:var(--cm-grund)}
-  .vt-dialog .vt-sdi.cur:not(#_){background:#fff4e0;border-color:#e8a23a;box-shadow:inset 4px 0 0 #e8790c}
+  .vt-dialog .vt-sdi.cur:not(#_){background:#fff4e0;border-color:#e8a23a}
   .vt-sdi>span:last-child{min-width:0}
   .vt-sdi b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .vt-sdi small{display:block;color:var(--cm-text-hell);font-size:12px}
@@ -954,7 +953,7 @@ html body .vx-head.vx-ipad:not(#_):hover{background:#d96d00}
 .vt-dl{position:relative;display:inline-block;cursor:pointer;color:var(--cm-akzent);text-decoration:underline dotted;text-underline-offset:3px}
 .vt-dl input[data-tdate]:not(#_){position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-height:0;padding:0;margin:0;border:0}
 
-.vs-sub.vs-nach{border-color:var(--nb)!important;background:var(--nbg)!important;box-shadow:inset 4px 0 0 var(--nb)}
+.vs-sub.vs-nach{border-color:var(--nb)!important;background:var(--nbg)!important}
 .vs-sub.nc1{--nb:var(--cm-akzent);--nbg:var(--cm-zart)}
 .vs-sub.nc2{--nb:#7a4fb5;--nbg:#ece6fb}
 .vs-sub.nc3{--nb:#1f8a6a;--nbg:#e5f5ea}
@@ -1262,12 +1261,10 @@ html body .le-del:not(#_):hover,html body .le-delall:not(#_):hover{background:#f
 .an-tb th:last-child{width:26%}
 .an-tb td{overflow-wrap:anywhere}
 .an-w[data-p]:not(.an-anon .an-w){cursor:help}
-.an-tip{position:fixed;z-index:2147483000;max-width:340px;padding:7px 11px;border-radius:10px;background:#fff;color:var(--cm-akzent);border:1px solid var(--cm-rand-hell);border-left:4px solid var(--cm-akzent);font:600 14px/1.35 -apple-system,system-ui,sans-serif;box-shadow:0 8px 22px #1d2b4026;pointer-events:none}
+.an-tip{position:fixed;z-index:2147483000;max-width:340px;padding:7px 11px;border-radius:10px;background:#fff;color:var(--cm-akzent);border:1.5px solid var(--cm-akzent);font:600 14px/1.35 -apple-system,system-ui,sans-serif;box-shadow:0 8px 22px #1d2b4026;pointer-events:none}
 .an-wl{color:var(--cm-text-hell);font-size:13px;margin-top:2px}
 .an-who td{background:var(--cm-zart);font-size:14px;border-top:0!important}
 .an-r.an-open td,.an-r.an-open:hover td{background:var(--cm-zart)}
-.an-r.an-open td:first-child{box-shadow:inset 4px 0 0 var(--cm-akzent)}
-.an-who td:first-child{box-shadow:inset 4px 0 0 var(--cm-akzent)}
 .an-nm{display:inline-block;margin:2px 6px 2px 0;padding:1px 9px;border-radius:999px;background:#fff;border:1px solid var(--cm-linie)}
 .an .an-tb th:not(#_):not(#__),.an .an-tb td:not(#_):not(#__){text-align:left!important}
 .an .an-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
@@ -1502,10 +1499,10 @@ html body .le-del:not(#_):hover,html body .le-delall:not(#_):hover{background:#f
   /* 12.91: iPhone – „Am Smartboard zeigen“ entfällt */html body .vt-dialog .vt-board[data-board]:not(#_){display:none!important}
   html body .vt-tsm:not(#_){position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;max-width:none!important;max-height:80dvh;overflow:auto;border-radius:18px 18px 0 0!important;padding:8px 14px calc(16px + var(--sab,0px))!important;box-shadow:0 0 0 100vmax rgba(28,43,70,.35),0 -10px 30px rgba(0,0,0,.12)!important;z-index:50}
   .vt-tsmh{display:grid!important}
-  .vt-tsm>button.cur{background:#fff4e0!important;box-shadow:inset 4px 0 0 #e8790c;border-radius:12px}
+  .vt-tsm>button.cur{background:#fff4e0!important;border-radius:12px}
 }
 .vt-li[data-row]{cursor:pointer}
-.vt-li.vt-cur{border-color:#e8a23a!important;background:#fff4e0!important;box-shadow:inset 4px 0 0 #e8790c}
+.vt-li.vt-cur{border-color:#e8a23a!important;background:#fff4e0!important}
 .vt-curchip{background:#e8790c!important;color:#fff!important;border-color:#e8790c!important}
 @media (max-width:600px){
   .vt-li[data-row] [data-open]{display:none!important}
@@ -3386,6 +3383,7 @@ html body .task-actions>.kf-mehr:not(:has(+.kf-mehr)):not(#_):not(#__):not(#___)
 .ab-dialog{width:min(900px,calc(100vw - 32px));max-width:none}
 .ab-raster{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .ab-raster label{display:grid;gap:4px;color:var(--cm-text-hell);font-size:13px}
+.ab-raster select:not(#_){margin:0}
 .ab-raster .ab-breit{grid-column:1/-1}
 .ab-raster .ab-thema{grid-column:span 2}
 .ab-dialog .table-wrap{margin-top:16px}

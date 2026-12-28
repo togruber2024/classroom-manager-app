@@ -110,7 +110,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .est-dlg.est-fold .est-card:not(.unf){padding:9px 14px}
 .est-dlg.est-fold .est-card .est-ct{cursor:pointer}
 .est-dlg.est-fold .est-card:not(.unf) .est-fz{display:none}
-.est-card.now{border-color:#ff8a00;box-shadow:inset 4px 0 0 #ff8a00}
+.est-card.now{border-color:#ff8a00}
 .est-card .est-left{font-weight:800;color:#d96d00;font-variant-numeric:tabular-nums}
 .est-dlg button{border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}
 .est-dlg button.pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}

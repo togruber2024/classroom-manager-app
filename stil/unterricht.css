@@ -777,8 +777,8 @@ html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20p
 #einMat tr[data-go]{cursor:pointer}
 #einMat tr[data-go]:hover td{background:var(--cm-grund)}
 #einMat tr.mt-used td{background:#e5f5ea}
-#einMat tr.mt-used td:first-child{box-shadow:inset 4px 0 0 #2e9e5b;font-weight:650}
-#einMat .mt-row.mt-used{background:#e5f5ea;border-color:#bfe8d2;box-shadow:inset 4px 0 0 #2e9e5b}
+#einMat tr.mt-used td:first-child{font-weight:650}
+#einMat .mt-row.mt-used{background:#e5f5ea;border-color:#2e9e5b}
 #einMat .mt-ps{display:inline-flex;flex-wrap:wrap;gap:5px}
 #einMat .mt-p{display:inline-flex;align-items:center;border-radius:99px;padding:2px 9px;background:#e5f5ea;color:#1f7a45;font-weight:700;font-size:13px;white-space:nowrap}
 #einMat tr.mt-used .mt-p{background:#fff}

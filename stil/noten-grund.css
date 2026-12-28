@@ -113,7 +113,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .g3 { background:#fff200; color:#493712 } .g4 { background:#ffc000; color:#493712 }
   .g5 { background:#f04438; color:#fff } .g6 { background:#c00000; color:#fff }
   .grade-four-fail { background:repeating-linear-gradient(135deg,#f04438 0 3px,#ffc000 3px 8px); color:#493712 }
-  .rule,.decision { margin:18px 0 0; padding:16px 18px; border-radius:0 12px 12px 0; border-left:3px solid var(--green); background:var(--cm-grund); color:var(--cm-text-mittel); font-size:14px }
+  .rule,.decision { margin:18px 0 0; padding:16px 18px; border-radius:12px; border:1.5px solid var(--green); background:var(--cm-grund); color:var(--cm-text-mittel); font-size:14px }
   .rule p,.decision p { margin:0 }
   .rule cite { display:block; margin-top:8px; color:var(--muted); font-size:13px; font-style:normal }
   .decision { border:0; border-radius:14px; background:var(--pale); color:var(--cm-akzent-dunkel); font-size:14px }
