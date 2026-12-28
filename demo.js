@@ -52,7 +52,7 @@
   platz:n=>w=>[...w.document.querySelectorAll('.cell.besetzt')].find(c=>(c.title||'').endsWith(', '+n))
  };
 
- /* Themen: Nummer, Titel und Untertitel wie in der Broschüre; Punkte: [Text, Ablauf]; handy = auch am iPhone, neu = ändert Klasse, Raum oder Ansicht, danach startet die App frisch */
+ /* Themen: Nummer, Titel und Untertitel wie in der Broschüre (mit b = zusätzlich); Punkte: [Text, Ablauf]; handy = auch am iPhone, neu = ändert Klasse, Raum oder Ansicht, danach startet die App frisch */
  const S=d.sitz,A=d.app,NOTE=v=>`.classroom-quick button[data-rating-symbol="${v}"]`;
  const B=v=>`[name=belegung][value=${v}]`;/* Sitzordnung wählen, platzieren und den Plan zeigen */async function setzen(v){await d.oben(S,'.tabs');await d.tipp(S,B(v));await d.tipp(S,'#classroomStartButton');await d.zeige(S,'.cell.besetzt');await warte(1500)}
  /* Menü am Platz (Rechtsklick, langes Drücken) */async function platzmenue(n,k){await d.zeige(S,d.platz(n));await d.auf(S,d.platz(n),200);punkt.classList.add('druck');kreis();const c=d.platz(n)(S());S().classroomSeatMenu(c,...mitte(c));await warte(700);punkt.classList.remove('druck');await d.tipp(S,`.cx-menu [data-cx=${k}]`);await warte(1200)}
@@ -111,7 +111,7 @@
    ['<b>Zufallspaare</b> wählen und auf Platzieren tippen: Die ganze Klasse sitzt neu.',async()=>{await setzen('zufallsPaare')}],
    ['Darunter die <b>Reihenfolge</b>, abwechselnd Junge und Mädchen oder zufällig, und die Richtung.',async()=>{await d.zeige(S,'#dirLeft');await d.tipp(S,'[name=geschlecht][value=shuffle]');await d.auf(S,'#dirUp');await d.tipp(S,'[name=geschlecht][value=wechsel]')}],
    ['Oder <b>gleichgeschlechtliche Paare</b>: Mädchen neben Mädchen, Jungen neben Jungen.',async()=>{await setzen('gleichgeschlechtlichePaare')}],
-   ['<b>Klassenarbeit A/B</b> verteilt die Gruppen wie auf einem Schachbrett.',async()=>{await setzen('klassenarbeit')}],
+   ['<b>Lernkontrolle A/B</b> verteilt die Gruppen wie auf einem Schachbrett.',async()=>{await setzen('klassenarbeit')}],
    ['<b>Lernpartner</b> bildet Paare nach Leistung, jedes in eigener Farbe.',async()=>{await setzen('lernpartner')}],
    ['Unter <b>Paare</b> und <b>Tabu</b> steht, wer zusammen und wer nicht nebeneinander sitzen soll.',async()=>{await d.oben(S,'.tabs');await d.tipp(S,MIT('.tab-btn',/^Paare$/));await warte(900);await d.tipp(S,MIT('.tab-btn',/^Tabu$/));await d.tipp(S,'#tab-tabu .list-action-button');for(const [i,n] of ['Emil','Finn'].entries()){const f=w=>w.document.querySelectorAll('#tableTabu input')[i];await d.schreib(S,f,n);f(S()).dispatchEvent(new (S().Event)('change',{bubbles:true}));await warte(500)}await warte(900)}],
    ['Rechtsklick oder langes Drücken auf einen Namen: Wer eine <b>Brille</b> trägt, sitzt vorn.',async()=>{await platzmenue('Lena','gl')}],
@@ -180,9 +180,10 @@
    ['Auf <b>Manuell</b> verschiebst du jede Grenze mit dem Regler, die anderen rücken mit.',async()=>{await d.tipp(N,MIT('.ng-mode button,.tsl-mode button',/^Manuell$/));await warte(600);await d.schieb(N,'.tsl-handle[data-i="3"]',45);await warte(1500)}],
    ['Alle Noten darunter rechnen <b>sofort neu</b>.',async()=>{await d.zeige(N,'.task-raw-score');await warte(2000)}]],{handy:false}],
   [20,'Live-Notenspiegel','Beim Korrigieren mitschauen',[
-   ['In der Klassenarbeit zeigt <b>Fortschritt</b>, wie weit du mit dem Korrigieren bist.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(900);await d.tipp(N,'.exam-progress-btn');await warte(1600)}],
-   ['Punkte oder Fehler eintragen: Teilnote und <b>Ergebnis</b> rechnen sofort mit.',async()=>{for(const [i,v] of [[0,'3'],[2,'6']]){const f=w=>[...w.document.querySelectorAll('.task-raw-score')].filter(e=>e.getClientRects().length)[i];await d.tipp(N,f);await d.schreib(N,f,v);f(N()).dispatchEvent(new (N().Event)('change',{bubbles:true}));await warte(900)}}],
-   ['Der <b>Notenspiegel</b> zeigt Verteilung und Schnitt.',async()=>{await d.tipp(N,'.exam-combined-results .notenspiegel-button');await warte(2400)}]],{handy:false}],
+   ['Im Fenster <b>Notenspiegel</b> schaltest du den Live-Notenspiegel ein.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(900);await d.tipp(N,'.exam-combined-results .notenspiegel-button');await warte(1500);await d.auf(N,'#nsLiveButton',900);await d.tipp(N,'#nsLiveButton');await warte(600);await d.oben(N,'.nsl');await warte(900)}],
+   ['Er steht jetzt neben den Ergebnissen. Jede Eingabe bewegt die <b>Säulen</b> und den <b>Schnitt</b> sofort.',async()=>{for(const [i,v] of [[0,'14'],[2,'13'],[4,'1']]){const f=w=>[...w.document.querySelectorAll('.task-raw-score')].filter(e=>e.getClientRects().length)[i];await d.tipp(N,f);await d.schreib(N,f,v);f(N()).dispatchEvent(new (N().Event)('change',{bubbles:true}));await warte(1500)}}],
+   ['Zeigst du auf eine Säule, siehst du, <b>wer</b> diese Note hat.',async()=>{const f=w=>w.document.querySelectorAll('.nsl .nsc-col')[1];await d.auf(N,f,200);const e=f(N()),[x,y]=mitte(e);ereignis(e,'mouseenter',x,y);ereignis(e,'mousemove',x,y);await warte(2400);ereignis(e,'mouseleave',x,y)}],
+   ['<b>Fortschritt</b> zeigt dazu, wie weit du mit dem Korrigieren bist.',async()=>{await d.tipp(N,'.exam-progress-btn');await warte(2200)}]],{handy:false,neu:true}],
   [21,'Rückgabe und Elternbrief','Früh informieren, fertig formuliert',[
    ['Nach der Rückgabe sperrt der Schalter <b>Zurückgegeben</b> die Arbeit.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(900);await d.tipp(N,'.exam-lock');await warte(1300)}],
    ['Der <b>Briefumschlag</b> zeigt, wer durch die Arbeit gefährdet ist.',async()=>{await d.tipp(N,'.exam-brief');await warte(1900)}],
@@ -200,11 +201,19 @@
    ['Abwärtstrend, fehlende Hausaufgaben, knapp vor 5: Jede Gruppe steht mit <b>Begründung</b> da.',async()=>{await d.rolle(N,'.ew-dialog')}],
    ['Die Filter oben blenden Gruppen aus. Der <b>Regler</b> stellt die Schwellen ein.',async()=>{await d.tipp(N,'[data-ew-f=days]');await warte(900);await d.tipp(N,'[data-ew-set]');await warte(1900)}],
    ['Notiz und <b>Elternbrief</b> gehen direkt von hier.',async()=>{await d.tipp(N,'[data-ew-mail]');await warte(2200)}]],{handy:false}],
-  [24,'Schülerübersicht','Noten, Fehltage, Besprechung',[
+  [24,'Schülerübersicht','Noten, Fehltage, Vergleich mit der Klasse',[
    ['Die beiden Köpfe unter dem Plan öffnen die <b>Schülerübersicht</b>.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(1300)}],
    ['Links eine Person wählen: Rechts stehen <b>alle Noten</b>, Fehltage und Notizen.',async()=>{await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(1900)}],
    ['Das <b>Diagramm</b> zeigt, woraus sich die Note zusammensetzt.',async()=>{await d.tipp(A,'[data-dia=bar]');await warte(1800);await d.tipp(A,'[data-dia=ring]');await warte(1900)}],
-   ['Die Sprechblasen öffnen die <b>Notenbesprechung</b>: alles auf einer Seite, auch zum Drucken.',async()=>{await d.tipp(A,'[data-so-talkh]');await warte(1200);await d.rolle(A,'.student-overview')}]],{handy:false}],
+   ['Eine <b>Klassenarbeit</b> antippen: Wo steht diese Arbeit im Vergleich zur ganzen Klasse?',async()=>{await d.tipp(A,'[data-wi^="ka:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2400)}],
+   ['Darunter dasselbe für jede <b>Teilaufgabe</b>. So siehst du, wo es gehakt hat.',async()=>{await d.zeige(A,'.dg-tv');await d.auf(A,'.dg-tz',2200)}],
+   ['Auch der Verlauf der <b>Mitarbeit</b> steht neben dem der Klasse.',async()=>{await d.tipp(A,'[data-wi^="qu:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2400)}]],{handy:false}],
+  ['24b','Notenbesprechung','Vorschlag, Selbsteinschätzung, Note',[
+   ['In der Schülerübersicht öffnen die Sprechblasen die <b>Notenbesprechung</b>.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(900);await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(700);await d.tipp(A,'[data-so-talkh]');await warte(1800)}],
+   ['Alles für das Gespräch auf <b>einer Seite</b>: Mitarbeit, Tests, Hausaufgaben und Arbeiten.',async()=>{await d.zeige(A,'.so-rv');await warte(1500)}],
+   ['Zuerst die <b>Selbsteinschätzung</b> eintragen.',async()=>{await d.tipp(A,'[data-rf=self]');await warte(700);await d.tipp(A,'[data-pv="2"]');await warte(1300)}],
+   ['Dann deine <b>Quartalsnote</b>, der Vorschlag steht darüber.',async()=>{await d.tipp(A,'[data-rf=teacher]');await warte(700);await d.tipp(A,'[data-pv="2−"],[data-pv="2-"]');await warte(1500)}],
+   ['Mit dem Pfeil geht es zur <b>nächsten Person</b>.',async()=>{await d.tipp(A,'[data-tp="1"]');await warte(2200)}]],{handy:false,neu:true}],
   [25,'Erinnerungen','Die Glocke vergisst nichts',[
    ['Die <b>Glocke</b> meldet, wenn jemand zum 3. oder 5. Mal Hausaufgaben oder Material vergessen hat.',async()=>{await d.tipp(A,'.cr-bell');await warte(1900)}],
    ['<b>Elternbrief verfassen</b> füllt Namen, Fach und Daten ein.',async()=>{await d.tipp(A,'#crDialog [data-cr-letter]');await warte(2500)}],
@@ -253,7 +262,7 @@
   const L=LISTE();$('#start').hidden=false;$('#start').innerHTML='<div id="intro"><p>Wie in der Broschüre, nur zum Zuschauen: Der orange Punkt zeigt jeden Tipp. Danach kannst du es selbst probieren. Deine eigenen Daten bleiben unberührt.</p><button type="button" class="t p" data-alles>Alles nacheinander ansehen</button></div>'
    +Object.entries(THEMEN).map(([g,T])=>{const X=T.filter(t=>L.includes(t));return X.length?`<h2>${g}</h2><div class="karten">${X.map(t=>`<button type="button" class="karte${gesehen.has(t[0])?' fertig':''}" data-nr="${t[0]}"><i>${String(t[0]).padStart(2,'0')}</i><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join('')}</div>`:''}).join('')}
  const halten=an=>{pause=an;leiste()};
- $('#start').onclick=e=>{const b=e.target.closest('button');if(!b)return;alles='alles' in b.dataset;spiele(alles?LISTE()[0]:LISTE().find(t=>t[0]===+b.dataset.nr))};
+ $('#start').onclick=e=>{const b=e.target.closest('button');if(!b)return;alles='alles' in b.dataset;spiele(alles?LISTE()[0]:LISTE().find(t=>String(t[0])===b.dataset.nr))};
  $('#leiste').onclick=e=>{const tun=e.target.closest('button')?.dataset.tun;if(!tun)return;if(tun==='ende'){rahmen?.remove();D.id='';aufraeumen().then(()=>location.replace('index.html'));return}
   if(tun==='pause')halten(!pause);else if(tun==='vor'){pause=false;schnell=true;leiste()}else if(tun==='themen')themen();
   else if(tun==='selbst'){halt();pause=false;bereit=false;schutz.hidden=true;punkt.classList.remove('da','druck');leiste('selbst')}

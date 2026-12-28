@@ -268,10 +268,10 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
 ;
 
 /* ==== einstellungen.js ==== */
-/* Zentrale Einstellungen (Zahnrad in der Kopfleiste, am iPhone im Menü hinter dem App-Symbol).
+/* Zentrale Einstellungen (Zahnrad in der Kopfleiste, nicht am iPhone).
    Hier wird nichts gespeichert: Jedes Modul meldet seine Einstellungen mit classroomEinstellungen(bereich, platz, gruppen) an und bleibt für Lesen und Schreiben zuständig.
    platz ordnet die Gruppen im Bereich, gruppen(klasse) liefert [{t: Überschrift, zeilen: [...], recht?: Thema, klassen?: [[ref, Name]], klasse?: ref}], eine Zeile ist
-   {lab, hint?, t, wert, setzen(wert)} mit t = seg|step|an|text|datum|farbe (text auch mit einem schmalen Feld davor: davor = Zeile) oder {lab, wert?, rot?, oeffnen(ende)} für ein vorhandenes Fenster. Gruppen mit gleicher Überschrift werden zusammengelegt.
+   {lab, hint?, t, wert, setzen(wert)} mit t = seg|step|an|text|datum|zeit|farbe (text auch mit einem schmalen Feld davor: davor = Zeile) oder {lab, wert?, rot?, oeffnen(ende)} für ein vorhandenes Fenster. Gruppen mit gleicher Überschrift werden zusammengelegt.
    Die Datei läuft auch im Noten-Manager; dessen Einstellungen kommen über Nachrichten, damit es auch als Datei ohne Server geht. */
 (()=>{
  /* Kennung einer Zeile: h = Hauptfenster, n = Noten-Manager, dann Anmeldung, Gruppe und Zeile */
@@ -303,8 +303,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   ['mac','Kalender und Mitteilungen','Was die Mac-App an macOS weitergibt','<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'],
   ['geraet','Daten auf diesem Gerät','Speicher, Fehlersuche und Löschen','<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>']];
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const handy=()=>document.documentElement.classList.contains('is-phone');
- /* offen = Bereich rechts; am iPhone null = nur die Liste der Bereiche */
+ /* offen = Bereich rechts */
  let d=null,offen=BEREICHE[0][0],suche='',noten=[];
  const alle=()=>[...lesen(),...noten].sort((a,b)=>a.platz-b.platz).reduce((L,g)=>{const v=L.find(x=>x.bereich===g.bereich&&x.t===g.t);v?v.zeilen.push(...g.zeilen):L.push({...g,zeilen:[...g.zeilen]});return L},[]);
  const anNoten=m=>classroomSend(classroomNotes,{type:TYP,klasse,...m});
@@ -316,7 +315,8 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   step:z=>'<span class="es-step"><button type="button" data-schritt="-1" aria-label="weniger"'+(z.wert<=z.mn+1e-9?' disabled':'')+'>−</button><em>'+zahl(z.wert,z.st)+(z.einheit?' '+z.einheit:'')+'</em><button type="button" data-schritt="1" aria-label="mehr"'+(z.wert>=z.mx-1e-9?' disabled':'')+'>+</button></span>',
   an:z=>'<input type="checkbox" role="switch" aria-label="'+esc(z.lab)+'"'+(z.wert?' checked':'')+'><i aria-hidden="true"></i>',
   text:z=>(z.davor?FELD.text(z.davor).replace('<input','<input data-davor'):'')+'<input type="text" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'" placeholder="'+esc(z.ph||'')+'">',
-  datum:z=>'<input type="date" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'">'};
+  datum:z=>'<input type="date" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'">',
+  zeit:z=>'<input type="time" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'">'};
  const zeile=z=>{const tag=z.t==='an'?'label':z.t?'div':'button type="button"';
   return '<'+tag+' class="es-z'+(z.rot?' es-rot':'')+'" data-id="'+z.id+'"'+(z.t?' data-t="'+z.t+'"':'')+'><span class="es-lab">'+esc(z.lab)+(z.hint?'<small>'+esc(z.hint)+'</small>':'')+'</span>'+(z.t?FELD[z.t](z):'<span class="es-mehr">'+esc(z.wert??'')+svg(WEITER,16)+'</span>')+'</'+tag.split(' ')[0]+'>'};
  const gruppe=(g,titel)=>'<section><h4>'+esc(titel)+(g.recht?classroomRechtKnopf(g.recht):'')+(g.klassen?'<select class="es-klasse" aria-label="Klasse wählen">'+g.klassen.map(([r,l])=>'<option value="'+esc(r)+'"'+(r===g.klasse?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>':'')+'</h4><div class="es-karte">'+g.zeilen.map(zeile).join('')+'</div></section>';
@@ -324,7 +324,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
  const treffer=()=>{const W=suche.toLowerCase().split(/\s+/);return BEREICHE.flatMap(([id,name])=>alle().filter(g=>g.bereich===id).map(g=>({g,titel:name+' · '+g.t,zeilen:g.zeilen.filter(z=>{const text=[name,g.t,z.lab,z.hint,...(z.opts||[]).map(o=>o[1])].join(' ').toLowerCase();return W.every(w=>text.includes(w))})})).filter(x=>x.zeilen.length))};
 
  function malen(){if(!d)return;const G=alle(),B=BEREICHE.filter(([id])=>G.some(g=>g.bereich===id)),inhalt=d.querySelector('.es-inhalt'),oben=inhalt.scrollTop;
-  d.classList.toggle('es-liste',!offen);d.classList.toggle('es-sucht',!!suche);
+  
   d.querySelector('.es-bereiche').innerHTML=B.map(([id,name,,ic])=>'<button type="button" data-bereich="'+id+'"'+(id===offen&&!suche?' aria-current="true"':'')+'>'+svg(ic)+'<span>'+name+'</span></button>').join('');
   let kopf='',html='';
   if(suche){const T=treffer(),n=T.reduce((s,x)=>s+x.zeilen.length,0);kopf='<h3>Suche nach „'+esc(suche)+'“</h3><p>'+(n?n+' Treffer':'Nichts gefunden. Versuche ein anderes Wort.')+'</p>';
@@ -334,9 +334,11 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   inhalt.innerHTML='<header>'+kopf+'</header>'+html;inhalt.scrollTop=oben;
   if(aktiv){const el=inhalt.querySelector('[data-id="'+aktiv+'"]');(el?.querySelector('[role=radiogroup],.es-step')?.children[stelle]||el?.querySelector('input'))?.focus({preventScroll:true})}}
 
+ /* für Module, deren Zeilen sich von außen ändern */window.classroomEinstellungenNeu=malen;
+
  /* Wert ändern: im Hauptfenster direkt, sonst im Noten-Manager */
  const suchen=el=>alle().flatMap(g=>g.zeilen).find(z=>z.id===el.dataset.id),imNoten=el=>el.dataset.id[0]==='n';
- function setzen(el,wert,z=suchen(el)){if(imNoten(el)){anNoten({id:el.dataset.id,wert});return}z.setzen(wert);/* Textfelder behalten ihren Fokus */if(!/text|datum/.test(el.dataset.t))malen()}
+ function setzen(el,wert,z=suchen(el)){if(imNoten(el)){anNoten({id:el.dataset.id,wert});return}z.setzen(wert);/* Textfelder behalten ihren Fokus */if(!/text|datum|zeit/.test(el.dataset.t))malen()}
 
  /* vorhandenes Fenster öffnen; ist es wieder zu (auch über Folgefenster), erscheinen die Einstellungen an derselben Stelle */
  function oeffnen(el){const z=suchen(el),vorher=new Set(document.querySelectorAll('dialog[open]')),ansicht=classroomCurrentView();
@@ -347,27 +349,26 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   const lauf=z.oeffnen();/* mehrere Fenster nacheinander: erst danach zurück */if(lauf)lauf.then(zeigen);else{const n=neues();if(n)folgen(n)}}
  let zurueck=null;
  addEventListener('message',e=>{if(e.source!==classroomNotes.contentWindow||e.data?.type!==TYP)return;if(e.data.ende){zurueck?.();zurueck=null;return}noten=e.data.gruppen;
-  /* nicht neu zeichnen, solange in einem Textfeld geschrieben wird */if(!document.activeElement?.matches?.('.es-z input:is([type=text],[type=date])'))malen()});
+  /* nicht neu zeichnen, solange in einem Textfeld geschrieben wird */if(!document.activeElement?.matches?.('.es-z input:is([type=text],[type=date],[type=time])'))malen()});
 
  function zeigen(){d=document.createElement('dialog');d.className='es-dlg';d.setAttribute('data-no-sheet','');d.setAttribute('aria-label','Einstellungen');d.tabIndex=-1;
-  d.innerHTML='<nav class="es-nav"><h2>Einstellungen</h2><label class="es-suche">'+svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',18)+'<input type="search" placeholder="Suchen" aria-label="Einstellungen durchsuchen" value="'+esc(suche)+'"></label><div class="es-bereiche"></div></nav><button type="button" class="es-rund es-zurueck" aria-label="Zurück zur Übersicht">'+svg('<path d="m15 6-6 6 6 6"/>',18)+'</button><button type="button" class="es-rund es-zu" aria-label="Schließen">'+svg('<path d="M6 6l12 12M18 6 6 18"/>',18)+'</button><main class="es-inhalt"></main>';
+  d.innerHTML='<nav class="es-nav"><h2>Einstellungen</h2><label class="es-suche">'+svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',18)+'<input type="search" placeholder="Suchen" aria-label="Einstellungen durchsuchen" value="'+esc(suche)+'"></label><div class="es-bereiche"></div></nav><button type="button" class="es-rund es-zu" aria-label="Schließen">'+svg('<path d="M6 6l12 12M18 6 6 18"/>',18)+'</button><main class="es-inhalt"></main>';
   /* das Ereignis kommt verzögert, dann kann schon das nächste Fenster offen sein */const dies=d;d.onclose=()=>{dies.remove();if(d===dies)d=null};
   d.addEventListener('cancel',e=>{if(suche){e.preventDefault();suche='';d.querySelector('.es-suche input').value='';malen()}});
   d.querySelector('.es-suche input').oninput=e=>{suche=e.target.value.trim();malen()};
   d.onclick=e=>{if(e.target===d||e.target.closest('.es-zu')){d.close();return}
    const b=e.target.closest('[data-bereich]'),z=e.target.closest('.es-z'),i=e.target.closest('[data-i]'),s=e.target.closest('[data-schritt]');
-   if(b||e.target.closest('.es-zurueck')){offen=b?b.dataset.bereich:null;suche='';d.querySelector('.es-suche input').value='';malen();d.querySelector('.es-inhalt').scrollTop=0}
+   if(b){offen=b.dataset.bereich;suche='';d.querySelector('.es-suche input').value='';malen();d.querySelector('.es-inhalt').scrollTop=0}
    else if(i)setzen(z,suchen(z).opts[i.dataset.i][0]);
    else if(s){const x=suchen(z);setzen(z,Math.max(x.mn,Math.min(x.mx,Math.round((x.wert+s.dataset.schritt*x.st)*10)/10)))}
    else if(z&&!z.dataset.t)oeffnen(z)};
   d.onchange=e=>{const z=e.target.closest('.es-z');if(e.target.matches('.es-klasse')){klasse=e.target.value;anNoten({})}else if(z)setzen(z,z.dataset.t==='an'?e.target.checked:e.target.value.trim(),e.target.matches('[data-davor]')?suchen(z).davor:undefined)};
   document.body.append(d);malen();d.showModal();d.focus();anNoten({})}
- const start=()=>{suche='';klasse=null;if(handy())offen=null;else offen??=BEREICHE[0][0];zeigen()};
+ const start=()=>{suche='';klasse=null;zeigen()};
 
  addEventListener('DOMContentLoaded',()=>{
   /* der Notenbereich allein (ohne Hauptfenster) hat keine Kopfleiste */const leiste=document.querySelector('.classroom-global-actions');if(!leiste)return;
-  const b=document.createElement('button');b.type='button';b.className='es-open';b.title='Einstellungen';b.setAttribute('aria-label','Einstellungen');b.innerHTML=svg(ZAHNRAD);b.onclick=start;leiste.append(b);
-  const m=document.createElement('button');m.type='button';m.className='es-menue';m.innerHTML=svg(ZAHNRAD)+'<span>Alle Einstellungen</span>'+svg(WEITER,16);m.onclick=()=>{window.classroomThemeMenu();start()};document.querySelector('.cm-theme-menu').append(m)});
+  const b=document.createElement('button');b.type='button';b.className='es-open';b.title='Einstellungen';b.setAttribute('aria-label','Einstellungen');b.innerHTML=svg(ZAHNRAD);b.onclick=start;leiste.append(b)});
 })();
 ;
 

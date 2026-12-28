@@ -6117,7 +6117,7 @@ async function clearNames(){
 ;
 
 /* ==== sitzplan/sitzverteilung.js ==== */
-/* Am Platz anzeigen 3/3 – Klassenarbeit A/B (Schachbrett, auch im Ausdruck), Lernpartner nach Leistung; bindet die Marken ein */
+/* Am Platz anzeigen 3/3 – Lernkontrolle A/B (Schachbrett, auch im Ausdruck), Lernpartner nach Leistung; bindet die Marken ein */
 (()=>{
  const PI=window.cmPlatzinfo??={};
  Object.assign(PI,{paintLP,paintAB,lpSel});
@@ -6148,7 +6148,7 @@ async function clearNames(){
  /* ③/④ neue Sitzverteilungen */
  function addRadios(){const sec=document.querySelector('#tab-config .seat-option-group');if(!sec||sec.querySelector('[value=klassenarbeit]'))return;
   const mk=(v,t,title)=>{const l=document.createElement('label');l.className='checkbox-label';l.title=title;l.innerHTML='<input type="radio" name="belegung" value="'+v+'"> '+t;l.querySelector('input').addEventListener('change',()=>{try{renderTischanordnungen()}catch{}});return l};
-  sec.append(mk('klassenarbeit','Klassenarbeit A/B','Jede Person erhält einen eigenen Tisch; die Plätze werden im Schachbrett in Gruppe A und B eingeteilt (auch im Ausdruck).'),
+  sec.append(mk('klassenarbeit','Lernkontrolle A/B','Jede Person erhält einen eigenen Tisch; die Plätze werden im Schachbrett in Gruppe A und B eingeteilt (auch im Ausdruck).'),
    mk('lernpartner','Lernpartner nach Leistung','Paare aus stärkeren und förderbedürftigen Schüler:innen – nach der letzten Quartalsnote bzw. Klassenarbeit im Noten-Manager (sonst nach den mündlichen Noten). Tabu-Paare werden beachtet.'));
   const saved=PI.rd(PI.BEL_KEY,'');const r=saved&&sec.querySelector('input[value="'+saved+'"]');if(r)r.checked=true;
   sec.addEventListener('change',e=>{if(e.target.name==='belegung'){const v=e.target.value;PI.wr(PI.BEL_KEY,['klassenarbeit','lernpartner'].includes(v)?v:'');PI.paint()}})}
