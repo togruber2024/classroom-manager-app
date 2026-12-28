@@ -2233,7 +2233,7 @@ button.es-z:hover{background:var(--cm-grund)}
 .kb-ma{position:relative;flex:1;min-height:0;display:flex}
 .kb-li{flex:1;min-width:0;overflow:auto;padding:0 18px 18px}
 .kb-wo{position:sticky;top:0;z-index:2;margin-top:10px;padding:5px 10px;border-radius:8px;background:var(--cm-zart);color:var(--cm-akzent);font-size:13px;font-weight:650}
-.kb-z{display:grid;grid-template-columns:96px 100px minmax(0,1fr) minmax(0,1fr) 74px;gap:12px;width:100%;padding:8px 10px;border:0;border-bottom:1px solid var(--cm-linie);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.kb-z{display:grid;grid-template-columns:96px 100px minmax(0,1fr) minmax(0,1fr) 88px;gap:12px;width:100%;padding:8px 10px;border:0;border-bottom:1px solid var(--cm-linie);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .kb-z>span{min-width:0;overflow-wrap:anywhere}
 .kb-z small{display:block;color:var(--cm-text-hell);font-size:13px}
 .kb-z:hover{background:var(--cm-grund)}
@@ -2264,7 +2264,7 @@ button.es-z:hover{background:var(--cm-grund)}
 .kb-de label{display:block;margin-bottom:10px}
 .kb-de label>span{display:flex;justify-content:space-between;color:var(--cm-akzent);font-size:14px;font-weight:600}
 .kb-de label small{color:var(--cm-text-hell);font-size:13px;font-weight:400}
-.kb-de textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:7px 10px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:inherit;font:inherit;resize:vertical}
+.kb-de textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:7px 10px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:inherit;font:inherit;resize:vertical;field-sizing:content}
 .kb-ok{min-height:18px;margin:-4px 0 0;color:#1f7a45;font-size:13px}
 .kb-sp h3{margin:6px 0 0;color:var(--cm-akzent);font-size:14px;font-weight:600}
 .kb-kz{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:13px}
@@ -2292,6 +2292,8 @@ button.es-z:hover{background:var(--cm-grund)}
 .kb-g.aus p{color:var(--cm-aktiv-text)}
 .kb-ein .sp-z small{display:block;color:var(--cm-text-hell);font-size:13px}
 .kb-wer{flex:none;border:1px solid var(--cm-linie);border-radius:12px;overflow:hidden}
+.kb-wer summary{cursor:pointer}
+.kb-wer div{padding-top:0;color:var(--cm-text-mittel)}
 .kb-wer>*{margin:0;padding:8px 12px;font-size:14px}
 .kb-wer label{display:flex;align-items:center;gap:7px;border-top:1px solid var(--cm-linie);cursor:pointer}
 .kb-wer span{flex:1;min-width:0}
