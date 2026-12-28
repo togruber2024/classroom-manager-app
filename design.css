@@ -25,6 +25,7 @@
   --cm-flaeche-stark: #c9d6e8;
   --cm-punkt: #a8bdd8;
   --cm-schleier: rgba(28,43,70,.36);
+  --cm-kopflinie: var(--cm-linie); /* Farbe setzt theme.js */
   --cm-pfeil-grau: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23718096' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --cm-haken: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f5f9b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   /* Pfeile in Auswahlfeldern und Haken als Bild */

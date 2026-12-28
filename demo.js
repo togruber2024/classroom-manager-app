@@ -52,7 +52,7 @@
   platz:n=>w=>[...w.document.querySelectorAll('.cell.besetzt')].find(c=>(c.title||'').endsWith(', '+n))
  };
 
- /* Themen: Nummer, Titel und Untertitel wie in der Broschüre (mit b = zusätzlich); Punkte: [Text, Ablauf]; handy = auch am iPhone, neu = ändert Klasse, Raum oder Ansicht, danach startet die App frisch */
+ /* Themen: Nummer, Titel und Untertitel wie in der Broschüre (mit Buchstabe = zusätzlich); Punkte: [Text, Ablauf]; handy = auch am iPhone, neu = ändert Klasse, Raum oder Ansicht, danach startet die App frisch */
  const S=d.sitz,A=d.app,NOTE=v=>`.classroom-quick button[data-rating-symbol="${v}"]`;
  const B=v=>`[name=belegung][value=${v}]`;/* Sitzordnung wählen, platzieren und den Plan zeigen */async function setzen(v){await d.oben(S,'.tabs');await d.tipp(S,B(v));await d.tipp(S,'#classroomStartButton');await d.zeige(S,'.cell.besetzt');await warte(1500)}
  /* Menü am Platz (Rechtsklick, langes Drücken) */async function platzmenue(n,k){await d.zeige(S,d.platz(n));await d.auf(S,d.platz(n),200);punkt.classList.add('druck');kreis();const c=d.platz(n)(S());S().classroomSeatMenu(c,...mitte(c));await warte(700);punkt.classList.remove('druck');await d.tipp(S,`.cx-menu [data-cx=${k}]`);await warte(1200)}
@@ -205,12 +205,18 @@
    ['Die beiden Köpfe unter dem Plan öffnen die <b>Schülerübersicht</b>.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(1300)}],
    ['Links eine Person wählen: Rechts stehen <b>alle Noten</b>, Fehltage und Notizen.',async()=>{await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(1900)}],
    ['Das <b>Diagramm</b> zeigt, woraus sich die Note zusammensetzt.',async()=>{await d.tipp(A,'[data-dia=bar]');await warte(1800);await d.tipp(A,'[data-dia=ring]');await warte(1900)}],
-   ['Eine <b>Klassenarbeit</b> antippen: Wo steht diese Arbeit im Vergleich zur ganzen Klasse?',async()=>{await d.tipp(A,'[data-wi^="ka:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2400)}],
+   ['Eine <b>Klassenarbeit</b> antippen: Wo steht diese Arbeit im Vergleich zur ganzen Klasse?',async()=>{await d.tipp(A,'[data-wi^="ka:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2400)}]],{handy:false}],
+  ['24a','Leistung im Vergleich','Alle Diagramme zu einer Person',[
+   ['Jede Note in der <b>Schülerübersicht</b> lässt sich antippen.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(1000);await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(1500)}],
+   ['<b>Eine Bewertung</b>: Der Sitzplan zeigt, wie die anderen in dieser Stunde waren.',async()=>{await d.tipp(A,'[data-wi^="st:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2600)}],
+   ['<b>Ein Quartal</b>: Die Kurve der Mitarbeit, gestrichelt der Durchschnitt der Klasse.',async()=>{await d.tipp(A,'[data-wi^="qu:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2600)}],
+   ['<b>Eine Klassenarbeit</b>: Jeder Punkt ist eine Person. Umschalten zwischen Note und <b>Tendenz</b>.',async()=>{await d.tipp(A,'[data-wi^="ka:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(1500);await tendenz()}],
    ['Darunter dasselbe für jede <b>Teilaufgabe</b>. So siehst du, wo es gehakt hat.',async()=>{await d.zeige(A,'.dg-tv');await d.auf(A,'.dg-tz',2200)}],
-   ['Auch der Verlauf der <b>Mitarbeit</b> steht neben dem der Klasse.',async()=>{await d.tipp(A,'[data-wi^="qu:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(2400)}]],{handy:false}],
+   ['<b>Mehrere Personen</b>: Der Verlauf legt bis zu vier Kurven übereinander, hier für das Halbjahr.',async()=>{raeumen();await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'.vl-open');await warte(800);const P=n=>w=>w.document.querySelectorAll('.vl-dlg [data-wer]')[n];for(const n of [0,3,4]){await d.tipp(A,P(n));await warte(500)}await d.tipp(A,'.vl-dlg [data-zeit=hj]');await warte(2600)}]],{handy:false}],
   ['24b','Notenbesprechung','Vorschlag, Selbsteinschätzung, Note',[
    ['In der Schülerübersicht öffnen die Sprechblasen die <b>Notenbesprechung</b>.',async()=>{await d.tipp(S,'.mode-so-btn');await warte(900);await d.tipp(A,'.so-list ol li:nth-child(4) button');await warte(700);await d.tipp(A,'[data-so-talkh]');await warte(1800)}],
    ['Alles für das Gespräch auf <b>einer Seite</b>: Mitarbeit, Tests, Hausaufgaben und Arbeiten.',async()=>{await d.zeige(A,'.so-rv');await warte(1500)}],
+   ['Eine <b>Klassenarbeit</b> antippen: Hier steht sie im Vergleich zur Klasse, als Note oder mit <b>Tendenz</b>.',async()=>{await d.tipp(A,'.so-rv [data-wi^="ka:"],[data-wi^="ka:"]');await warte(500);await d.oben(A,'.dg-wi');await warte(1500);await tendenz()}],
    ['Zuerst die <b>Selbsteinschätzung</b> eintragen.',async()=>{await d.tipp(A,'[data-rf=self]');await warte(700);await d.tipp(A,'[data-pv="2"]');await warte(1300)}],
    ['Dann deine <b>Quartalsnote</b>, der Vorschlag steht darüber.',async()=>{await d.tipp(A,'[data-rf=teacher]');await warte(700);await d.tipp(A,'[data-pv="2−"],[data-pv="2-"]');await warte(1500)}],
    ['Mit dem Pfeil geht es zur <b>nächsten Person</b>.',async()=>{await d.tipp(A,'[data-tp="1"]');await warte(2200)}]],{handy:false,neu:true}],
@@ -225,6 +231,8 @@
  /* am iPhone fehlen Themen und Punkte, die es dort nicht gibt */const LISTE=()=>Object.values(THEMEN).flat().filter(t=>!(t[4]?.handy===false&&HANDY())),punkte=t=>t[3].filter(p=>!(p[2]&&HANDY()));
  /* offene Fenster schließen, zurück zum Sitzplan */function raeumen(){for(const w of [A(),S(),N()])w?.document.querySelectorAll('dialog[open]').forEach(x=>x.close());A().document.querySelector('.cmpv [data-close]')?.click();A().document.querySelector('[data-view=sitzplan]').click()}
  const N=d.noten;async function noten(...tabs){await d.tipp(A,'[data-view=noten]');await warte(500);for(const t of tabs){if(!TAB(t)(await finde(N,w=>w?.document?.querySelector('.page-tab')&&w))){const k=N().document.querySelector('.path-toggle');if(k)await d.tipp(N,()=>k)}await d.tipp(N,TAB(t));await warte(350)}}
+ /* Klassenarbeit im Diagramm: zwischen Tendenz und Note wechseln */
+ async function tendenz(){for(const t of [1,0]){await d.tipp(A,'.dg-wi [data-tend="'+t+'"]');await warte(1300)}}
  /* erfundene Lateinreihe für den Bereich Unterricht */
  async function reihe(){const E=(id,title,hero,...st)=>({type:'classroom-lerneinheit',id:'demo-'+id,v:1,title,img:{},order:[],def:{v:1,meta:{kicker:'Latein · Klasse 7',title,hero,short:title,sub:'Latein · Klasse 7',subject:'latein-2',jg:7,unitTitle:title,unitSub:'Leben im alten Rom'},steps:st.map(([t,d,min,w,o],i)=>({k:'s'+i,key:'s'+i,t,d,min,w,o})),gloss:{},pairs:[],chk:[],pdf:[],cols:st.map((s,i)=>['s'+i,s[0]]),vt:[]}}),
    L=[E('forum','Auf dem Forum Romanum','Das Forum war der Mittelpunkt Roms: Hier wurde gehandelt, gestritten und gebetet.',['Orte zuordnen','Karten zuordnen',3,'sorter',{h:'Was geschah wo?',task:'Ordne jede Tätigkeit dem passenden Ort zu.',cats:['Tempel','Basilika','Laden'],items:[['den Göttern opfern',0],['vor Gericht streiten',1],['Brot kaufen',2],['Geschäfte abschließen',1]],done:'Auf dem Forum lag alles nah beieinander.'}],['Quiz','2 Fragen',2,'quiz',{qs:[['Was ist ein Forum?',['ein Marktplatz','ein Schiff','ein Gebirge'],0,''],['Wo wurde Recht gesprochen?',['in der Basilika','im Laden','im Bad'],0,'']]}]),
@@ -234,7 +242,7 @@
  async function zu(){const x=[...S().document.querySelectorAll('.classroom-quick .cq-x')].find(e=>e.getClientRects().length);if(x)await d.tipp(S,()=>x)}
 
  /* App im Rahmen frisch starten: Beispielklasse im Sitzplan, Fenster zu */
- let bereit=false;
+ let bereit=false,zurueck=null;
  async function vorbereiten(){if(bereit)return;$('#laden').hidden=false;rahmen?.remove();frisch();rahmen=document.createElement('iframe');rahmen.id='app';rahmen.title='Classroom-Manager mit Beispieldaten';rahmen.src='index.html';groesse();buehne.prepend(rahmen);
   await finde(A,w=>w?.document?.querySelector('[data-view=sitzplan]'));
   for(let i=0;i<80;i++){A().document.querySelector('[data-view=sitzplan]').click();if(S()?.document.querySelectorAll('.cell.besetzt').length>9)break;await new Promise(r=>setTimeout(r,150));await warte(0)}
@@ -242,7 +250,7 @@
 
  /* Leiste */
  const I={pause:'<path d="M8 5v14M16 5v14"/>',spiel:'<path d="M7 4.500l12 7.500-12 7.500z"/>',vor:'<path d="M5 5l9 7-9 7zM18 5v14"/>',neu:'<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 3.500v5h5"/>'},ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
- let thema=null,stelle=0,alles=false;
+ let thema=null,stelle=0,ziel=0,alles=false;/* ziel: bis zu diesem Punkt im Schnelldurchlauf */
  const k=(tun,name,inhalt,art='k')=>`<button type="button" class="${art}" data-tun="${tun}" title="${name}" aria-label="${name}">${inhalt}</button>`;
  function leiste(art){const start=art==='start',titel=thema?.[1],P=start?[]:punkte(thema);$('#nr').hidden=start;
   $('#nr').textContent=art==='fertig'?'✓':stelle+1;$('#txt small').textContent=(HANDY()?'Demo · ':'Demo mit erfundenen Daten · ')+(start?LISTE().length+' Themen':art==='selbst'?'Selbst probieren':art==='fertig'?titel:`${titel}, ${stelle+1} von ${P.length}`);
@@ -252,24 +260,28 @@
    :(pause?k('selbst','Selbst probieren','Selbst probieren','t'):'')+k('nochmal','Von vorn',ic('neu'))+k('pause',pause?'Weiter':'Pause',ic(pause?'spiel':'pause'))+k('vor','Zum nächsten Punkt',ic('vor'))+k('themen','Zur Übersicht','Themen','t')}
  /* erst den alten Ablauf enden lassen, dann den neuen beginnen */
  function halt(){abbruch=true;return ++lauf}
- async function spiele(t){const l=halt();await laeuft;if(l!==lauf)return;abbruch=false;thema=t;pause=false;schnell=false;stelle=0;$('#start').hidden=true;schutz.hidden=false;leiste();laeuft=ablauf(t,l)}
+ async function spiele(t,ab=0){const l=halt();await laeuft;if(l!==lauf)return;abbruch=false;thema=t;pause=false;ziel=stelle=ab;$('#start').hidden=true;schutz.hidden=false;leiste();laeuft=ablauf(t,l)}
  async function ablauf(t,l){const P=punkte(t);
-  try{await vorbereiten();raeumen();await warte(500);for(stelle=0;stelle<P.length;stelle++){schnell=false;leiste();await warte(900);try{await P[stelle][1]()}catch(e){if(e instanceof Stopp)throw e;console.warn('Demo',t[1],stelle+1,e.message);(D.fehler??=[]).push([t[1],stelle+1,e.message])}schnell=false;await warte(1500)}
+  try{await vorbereiten();raeumen();await warte(500);for(stelle=0;stelle<P.length;stelle++){schnell=stelle<ziel;/* Rücksprung: der Weg bis dahin bleibt verdeckt */if(t===zurueck)$('#laden').hidden=!schnell;if(!schnell)zurueck=null;leiste();await warte(900);try{await P[stelle][1]()}catch(e){if(e instanceof Stopp)throw e;console.warn('Demo',t[1],stelle+1,e.message);(D.fehler??=[]).push([t[1],stelle+1,e.message])}await warte(1500)}
    stelle=P.length-1;punkt.classList.remove('da');gesehen.add(t[0]);const L=LISTE(),n=L[L.indexOf(t)+1];if(alles&&n){await warte(700);setTimeout(()=>{if(l===lauf)spiele(n)})}else leiste('fertig')}
   catch(e){if(!(e instanceof Stopp)){console.warn('Demo',e.message);themen()}}finally{if(t[4]?.neu)bereit=false;punkt.classList.remove('da','druck')}}
  const gesehen=new Set();
  function themen(){halt();pause=false;alles=false;punkt.classList.remove('da','druck');leiste('start');$('#laden').hidden=true;
-  const L=LISTE();$('#start').hidden=false;$('#start').innerHTML='<div id="intro"><p>Wie in der Broschüre, nur zum Zuschauen: Der orange Punkt zeigt jeden Tipp. Danach kannst du es selbst probieren. Deine eigenen Daten bleiben unberührt.</p><button type="button" class="t p" data-alles>Alles nacheinander ansehen</button></div>'
+  const L=LISTE();$('#start').hidden=false;$('#start').innerHTML='<div id="intro"><p>Wie in der Broschüre, nur zum Zuschauen: Der orange Punkt zeigt jeden Tipp. Danach kannst du es selbst probieren. Mit ← und → oder mit einem Wisch blätterst du durch die Punkte. Deine eigenen Daten bleiben unberührt.</p><button type="button" class="t p" data-alles>Alles nacheinander ansehen</button></div>'
    +Object.entries(THEMEN).map(([g,T])=>{const X=T.filter(t=>L.includes(t));return X.length?`<h2>${g}</h2><div class="karten">${X.map(t=>`<button type="button" class="karte${gesehen.has(t[0])?' fertig':''}" data-nr="${t[0]}"><i>${String(t[0]).padStart(2,'0')}</i><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join('')}</div>`:''}).join('')}
  const halten=an=>{pause=an;leiste()};
  $('#start').onclick=e=>{const b=e.target.closest('button');if(!b)return;alles='alles' in b.dataset;spiele(alles?LISTE()[0]:LISTE().find(t=>String(t[0])===b.dataset.nr))};
  $('#leiste').onclick=e=>{const tun=e.target.closest('button')?.dataset.tun;if(!tun)return;if(tun==='ende'){rahmen?.remove();D.id='';aufraeumen().then(()=>location.replace('index.html'));return}
-  if(tun==='pause')halten(!pause);else if(tun==='vor'){pause=false;schnell=true;leiste()}else if(tun==='themen')themen();
+  if(tun==='pause')halten(!pause);else if(tun==='vor')vor();else if(tun==='themen')themen();
   else if(tun==='selbst'){halt();pause=false;bereit=false;schutz.hidden=true;punkt.classList.remove('da','druck');leiste('selbst')}
-  else if(tun==='nochmal'){bereit=false;spiele(thema)}else if(tun==='naechstes'){const L=LISTE();spiele(L[(L.indexOf(thema)+1)%L.length])}};
- /* Tipp auf die App während der Vorführung: anhalten */schutz.onclick=()=>{if($('#start').hidden&&!pause&&bereit)halten(true)};
- /* Esc: aus einem Thema zur Übersicht, dort zurück zur App. Beim Selbstprobieren gehört Esc in der App den Fenstern. */
- const esc=e=>{if(e.key!=='Escape')return;if(e.view!==window){if(schutz.hidden)return;e.preventDefault();e.stopImmediatePropagation()}if($('#start').hidden)themen();else $('[data-tun=ende]').click()};
+  else if(tun==='nochmal'){bereit=false;spiele(thema)}else if(tun==='naechstes')naechstes()};
+ const naechstes=()=>{const L=LISTE();spiele(L[(L.indexOf(thema)+1)%L.length])},vor=()=>{pause=false;ziel=Math.max(ziel,stelle)+1;schnell=true;leiste()};
+ /* Pfeiltasten und Wischen: von Punkt zu Punkt, am Ende zum nächsten Thema; zurück spielt das Thema neu bis zum Punkt davor */
+ function blaettern(weiter){if(!$('#start').hidden||schutz.hidden)return;const fertig=$('#nr').textContent==='✓';if(weiter){if(fertig)naechstes();else vor();return}const ab=(fertig?punkte(thema).length:Math.max(stelle,ziel))-1;if(ab<0)return;if(thema[4]?.neu)bereit=false;zurueck=thema;spiele(thema,ab)}
+ /* Tipp auf die App während der Vorführung: anhalten */let wisch=null;schutz.onpointerdown=e=>{wisch={x:e.clientX,y:e.clientY}};
+ schutz.onclick=e=>{const x=wisch?e.clientX-wisch.x:0,y=wisch?e.clientY-wisch.y:0;wisch=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)){blaettern(x<0);return}if($('#start').hidden&&!pause&&bereit)halten(true)};
+ /* ← →: blättern. Esc: aus einem Thema zur Übersicht, dort zurück zur App. Beim Selbstprobieren gehört Esc in der App den Fenstern. */
+ const esc=e=>{if(/^Arrow(Left|Right)$/.test(e.key)&&e.isTrusted&&!schutz.hidden&&$('#start').hidden){e.preventDefault();e.stopImmediatePropagation();blaettern(e.key==='ArrowRight');return}if(e.key!=='Escape')return;if(e.view!==window){if(schutz.hidden)return;e.preventDefault();e.stopImmediatePropagation()}if($('#start').hidden)themen();else $('[data-tun=ende]').click()};
  addEventListener('keydown',esc,true);
  themen();
 })();

@@ -462,6 +462,7 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-mg-act .pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .so-mg-act button:disabled{opacity:.6}
 html .student-overview:not(.so-zmode) .so-zdruck{display:none}
+.so-list ol button[aria-current=true]:focus-visible{outline:none}
 .so-zmode .so-list>input,.so-zmode .so-sort{display:none!important}
 .so-zmode .so-nav button[data-so-tl]{display:inline-grid!important}
 .so-zmode h2 .so-zsum{margin-left:10px;color:var(--cm-text-hell);font-size:13px;font-weight:500}
@@ -1983,7 +1984,7 @@ html.is-phone .classroom-global-actions>.cm-hpin{display:none}
 html.classroom-dark{background:#1a1a1a}
 html.classroom-dark body{background:#1a1a1a}
 html.classroom-dark body>*:not(.app-header):not(script):not(style):not(dialog){filter:invert(.9) hue-rotate(180deg)}
-html.classroom-dark body>.app-header{background:#1a1a1a!important;border-bottom-color:var(--cm-text)}
+html.classroom-dark body>.app-header{background:#1a1a1a!important;border-bottom-color:transparent}
 html.classroom-dark body>.app-header>*{filter:invert(.9) hue-rotate(180deg)}
 /* am iPhone klappt das Auswahlmenü unten auf (position:fixed) – ein Filter auf der Leiste würde es darin einsperren */
 html.is-phone.classroom-dark body>.app-header>.compact-navigation{filter:none}

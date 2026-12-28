@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1f2227" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=2052"><title>Classroom-Manager · Demo</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=2053"><title>Classroom-Manager · Demo</title>
 <script>/* Hell oder dunkel wie in der App (Farbgestaltung), bei „Automatisch“ nach dem Gerät */
 (()=>{const mq=matchMedia('(prefers-color-scheme: dark)'),an=()=>{let v='auto';try{v=localStorage.getItem('classroom-manager-appearance-v1')||v}catch{}const d=v==='dark'||v==='auto'&&mq.matches;document.documentElement.classList.toggle('dunkel',d);for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=d?'#1a1a1a':'#ffffff'};mq.addEventListener('change',an);an()})()</script>
 <style>
@@ -8,7 +8,7 @@
 body{display:flex;flex-direction:column;background:#f4f6fb;color:#1f2a3c;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #buehne{position:relative;flex:1;min-height:0;overflow:hidden;background:#fff}#app{display:block;width:100%;height:100%;border:0}
-#schutz{position:absolute;inset:0;z-index:2}#punkt,.kreis{position:absolute;z-index:3;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none}
+#schutz{position:absolute;inset:0;z-index:2;touch-action:none}#punkt,.kreis{position:absolute;z-index:3;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none}
 #punkt{background:#f08a24cc;border:3px solid #fff;box-shadow:0 2px 10px #0006;opacity:0;transition:opacity .25s}
 #punkt.da{opacity:1}#punkt.druck{background:#d9630f;scale:.78}
 .kreis{border:3px solid #f08a24;animation:kreis .6s ease-out forwards}@keyframes kreis{to{scale:2.6;opacity:0}}
@@ -34,4 +34,4 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 </style></head><body>
 <header id="leiste"><span id="nr"></span><div id="txt"><small></small><p aria-live="polite"></p><div id="fort"></div></div><div id="knoepfe"></div></header>
 <main id="buehne"><div id="schutz"></div><div id="punkt"></div><div id="laden">Demo wird vorbereitet …</div><section id="start"></section></main>
-<script src="demo.js?v=2052"></script></body></html>
+<script src="demo.js?v=2053"></script></body></html>
