@@ -2481,6 +2481,36 @@ html.ys-is-empty .ys-quick{display:none}
   .ys-table th:nth-child(4),.ys-table td:nth-child(4){display:none}
 }
 
+/* ===== noten/kurs-klassen.js ===== */
+.kk{width:min(1010px,calc(100vw - 32px))}
+.kk .ys-head p{margin:0;color:var(--cm-text-hell)}
+.kk-z{display:flex;align-items:center;gap:12px;margin-top:12px}
+.kk-z[hidden]{display:none}
+.kk-z>b{flex:0 0 74px;font-weight:600}
+.kk-z>input{flex:0 1 260px;min-width:0;font:inherit}
+.kk-seg{display:flex;padding:3px;border-radius:999px;background:var(--cm-flaeche)}
+.kk-seg>button{height:30px;min-width:40px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--cm-text-matt);font:inherit;cursor:pointer}
+.kk-seg>.on{background:var(--cm-akzent);color:#fff;font-weight:600}
+.kk-z>small{color:var(--cm-text-hell)}
+.kk .ys-chip{background:#fff;font:inherit}
+.kk .ys-chip.on{background:var(--cm-zart);font-weight:650}
+.kk .kk-laden{border-style:dashed}
+.kk-karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;margin:16px 0 4px}
+.kk-karte{border:1px solid var(--cm-linie);border-radius:14px;background:#fff;overflow:hidden}
+.kk-kopf{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:var(--cm-flaeche)}
+.kk-kopf span{flex:1;color:var(--cm-text-hell)}
+.kk-kopf button{height:32px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--cm-akzent);font:inherit;font-weight:600;cursor:pointer}
+.kk-namen{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;padding:10px}
+.kk-karte [data-p]{display:flex;align-items:center;min-width:0;min-height:36px;padding:4px 10px;border:1px solid var(--cm-linie);border-radius:9px;background:#fff;color:var(--cm-text);font:inherit;text-align:left;cursor:pointer}
+.kk-karte [data-p][aria-pressed=true]{border-color:var(--cm-akzent);background:var(--cm-zart);font-weight:600}
+.kk-karte [data-p][aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--cm-akzent)}
+.kk-karte .kk-hier{outline:3px solid #e8a23a;outline-offset:-1px}
+.kk-nur [data-p][aria-pressed=false]{display:none}
+.kk .dialog-actions [data-nur][aria-pressed=true]{border-color:#e8a23a;background:#fff4e2;color:#b4540a}
+.kk .dialog-actions{align-items:center;flex-wrap:wrap}
+.kk .dialog-actions b{flex:1 1 200px;font-weight:600}
+.kk .dialog-actions .primary:disabled{opacity:.45;cursor:default}
+
 /* ===== noten/exam-defaults-hint.js ===== */
 .exam-defaults-hint{max-width:460px}
 .exam-defaults-hint h2{margin:0 0 6px}

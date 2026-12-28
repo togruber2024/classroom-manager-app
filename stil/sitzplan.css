@@ -489,7 +489,10 @@ body[data-module=sitzplan] .room-header .classroom-mode-toggle:not(#_){display:n
 .mode-edit-bar button{height:34px;padding:0 14px;border:1px solid var(--cm-linie);font:inherit;font-size:14px}
 .mode-edit-bar .meb-done{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff;font-weight:600}
 html.meb-layout-open #applyLayoutButton{display:none}
-.mode-edit-bar .meb-cancel[hidden]{display:none}
+.mode-edit-bar [hidden]{display:none}
+.room-header .mode-edit-btn{flex:none;height:36px;margin-left:auto;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.room-header .mode-edit-btn:hover{background:var(--cm-grund)}
+.room-header .mode-edit-btn[aria-pressed=true]{border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text);font-weight:600}
 html.ph-lite .mode-edit-bar{display:none}
 
 /* ===== sitzplan/gruppen.js ===== */
@@ -532,14 +535,13 @@ html.spi-on .spi-btn>.spi-lbl{position:absolute;width:1px;height:1px;overflow:hi
 html.spi-on .spi-btn[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand)!important;color:var(--cm-aktiv-text)}
 /* „Schüler finden“ geöffnet: Lupe neben dem Eingabefeld */html.spi-on .student-finder[data-open=true]>#studentSearchToggle.spi-btn:not(#_):not(#__){width:36px;min-width:36px!important}
 /* ===== Leiste über dem Sitzplan (plan-zoom.js, platz-info.js, sidebar-toggle.js, mode-edit.js, legende.js, plan-actions.js) =====
-   Regeln wie im Noten-Manager: links die Ansicht – runde Knöpfe (.sp-rund) und Umschalter (.sp-seg, aktiv blau) –, rechts Spalte und eckige Knöpfe (.sp-eckig).
+   Regeln wie im Noten-Manager: links die Ansicht – runde Knöpfe (.sp-rund) und Umschalter (.sp-seg, aktiv blau) –, rechts die Spalte und die Legende.
    EINE Höhe für alles: --h */
 .sp-leiste{--h:36px;display:flex;align-items:center;gap:8px;margin:10px 0 6px}
 @media (pointer:coarse){.sp-leiste{--h:40px;gap:6px}}
 .sp-leiste[hidden],.sp-leiste [hidden],.sp-leiste .zoom-collapsed{display:none!important}
-body[data-module=sitzplan] .sp-leiste :is(.sp-rund,.sp-eckig,.zoom-more-toggle){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--h);height:var(--h);margin:0;padding:0;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-akzent);cursor:pointer}
-body[data-module=sitzplan] .sp-leiste .sp-eckig{border-color:var(--cm-rand);border-radius:10px}
-body[data-module=sitzplan] .sp-leiste :is(.sp-rund,.sp-eckig,.zoom-more-toggle):hover{background:var(--cm-grund)}
+body[data-module=sitzplan] .sp-leiste :is(.sp-rund,.zoom-more-toggle){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--h);height:var(--h);margin:0;padding:0;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+body[data-module=sitzplan] .sp-leiste :is(.sp-rund,.zoom-more-toggle):hover{background:var(--cm-grund)}
 body[data-module=sitzplan] .sp-leiste .sp-rund[aria-pressed=true],body[data-module=sitzplan] .sp-leiste .plan-assess-switch:has(input:not(:checked)){border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
 body[data-module=sitzplan] .sp-leiste :is(.sp-fs-btn[aria-pressed=true],.sp-lg-btn[aria-expanded=true]){border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
 .sp-leiste svg{flex:none;width:20px;height:20px}
@@ -559,7 +561,7 @@ body[data-module=sitzplan] .plan-assess-switch>input:checked{border-color:#d92d2
 /* Reihenfolge: Ansicht · „…“ │ Spalte · Bearbeiten · Legende; der Umschalter der Spalte steht auf ihrer Seite */
 .zoom-more{order:1}
 .sp-leiste::after{content:"";flex:0 0 8px;order:2}
-.sp-leiste>.sp-eckig{order:4}
+.sp-leiste>.sp-lg-btn{order:4}
 .plan-col-pair{order:-1}
 html.cm-side-right .plan-col-pair{order:3}
 html.cm-side-right .plan-col-swap{order:-1}

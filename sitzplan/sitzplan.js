@@ -533,6 +533,15 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   /* 14.65: ✕ auf eine Linie mit dem Knopf daneben (gleiche Mitte) */const near=[...seen].map(el=>el.matches('button,a')?el:el.querySelector('button,a')||el)[0];if(near){const al=()=>{const R=near.getBoundingClientRect(),xr=x.getBoundingClientRect(),cur=parseFloat(x.style.top||getComputedStyle(x).top)||0,dy=(R.top+R.height/2)-(xr.top+xr.height/2);/* 14.95: nie über den Fensterrand hinaus (sonst kaum sichtbar) */if(Math.abs(dy)>.5)x.style.top=Math.max(8,cur+dy)+'px'};al();requestAnimationFrame(al)}}
  let tm=0;const run=()=>{clearTimeout(tm);tm=setTimeout(()=>document.querySelectorAll('dialog[open]').forEach(fix),30)};
  new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});})();
+/* 2.052: das ✕ steht auf der Mitte der Knöpfe links daneben – für alle Fenster gleich; --x-mitte gilt am Fenster und übersteht Neuzeichnen */
+(()=>{const X='button:is([aria-label="Schließen"],.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x)',mitte=r=>r.top+r.height/2;
+ function richte(d){if(!d.open)return;d.style.removeProperty('--x-mitte');const x=[...d.querySelectorAll(X)].find(b=>b.getClientRects().length);if(!x)return;const r=x.getBoundingClientRect();let n=null;
+  for(const b of d.querySelectorAll('button,select')){const q=b.getBoundingClientRect();if(b!==x&&!b.contains(x)&&q.height>=28&&q.height<=48&&q.right<=r.left+2&&r.left-q.right<60&&Math.abs(mitte(q)-mitte(r))<r.height/2&&(!n||q.right>n.right))n=q}
+  const h=n?Math.round((mitte(n)-mitte(r))*2)/2:0;if(h)d.style.setProperty('--x-mitte',h+'px')}
+ const bald=d=>requestAnimationFrame(()=>requestAnimationFrame(()=>richte(d))),P=HTMLDialogElement.prototype,zeigen=P.showModal;
+ P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);return r};
+ document.addEventListener('click',e=>{const d=e.target.closest?.('dialog[open]');if(d)bald(d)});
+ addEventListener('resize',()=>document.querySelectorAll('dialog[open]').forEach(bald))})();
 ;
 
 /* ==== hooks.js ==== */
@@ -3177,7 +3186,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
    Sitzplan zurückgestellt; Tische und Namen bleiben, nur die Gruppenzuordnung der Tische wird entfernt. */
 (()=>{const hasGroups=()=>Array.isArray(gridGroupData)&&gridGroupData.some(r=>Array.isArray(r)&&r.some(Number.isInteger));
  classroomHooks.add('initGrid','rooms: Gruppenraster zurücksetzen',{before(){if(hasGroups()){gridGroupData=leeresGruppenRaster();try{datenSpeichern()}catch{}}}});})();
-/* Beim Verlassen von „Sitzplan bearbeiten“ schließt die Auswahl der Tischanordnungen (Tische stellt man nur dort um). */
+/* Beim Verlassen von „Tische umstellen“ schließt die Auswahl der Tischanordnungen (Tische stellt man nur dort um). */
 document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e.target.checked&&!document.getElementById('layoutView').hidden)zeigeSitzplan()});
 ;
 
@@ -4413,27 +4422,27 @@ async function clearNames(){
 ;
 
 /* ==== sitzplan/mode-edit.js ==== */
-/* 9.44: Bewerten ist der Normalzustand. Statt des Schalters „Bewertungs-/Sitzplanmodus“ gibt es den Knopf „Sitzplan bearbeiten“;
-   im Bearbeiten-Modus erscheint über dem Plan eine orange Leiste mit „Tischanordnung …“ und „Fertig“. Der bisherige Schalter
+/* 9.44: Bewerten ist der Normalzustand. Statt des Schalters „Bewertungs-/Sitzplanmodus“ gibt es neben der Überschrift den Knopf „Tische umstellen“;
+   im Bearbeiten-Modus heißt er „Fertig“, und über dem Plan erscheint eine orange Leiste mit „Tischanordnung …“ (dort auch „Fertig“, solange die Auswahl offen ist). Der bisherige Schalter
    (#classroomEditRoom) bleibt unsichtbar im Dokument und wird weiter ausgelöst – alle anderen Teile reagieren wie bisher. */
 (()=>{
  const edit=()=>document.getElementById('classroomEditRoom');if(!edit())return;
  const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- const btn=document.createElement('button');btn.type='button';btn.className='sp-eckig mode-edit-btn';btn.innerHTML=PEN;btn.setAttribute('aria-label','Sitzplan bearbeiten');btn.title='Sitzplan bearbeiten: Tische setzen oder entfernen, Pult festlegen, Tischanordnung wählen';
+ const btn=document.createElement('button');btn.type='button';btn.className='mode-edit-btn';
  /* 1.947: Schülerübersicht direkt aus dem Sitzplan */const so=document.createElement('button');so.type='button';so.className='btn btn-secondary spi-btn mode-so-btn';so.title='Schülerübersicht: Bewertungen, Fehltage, Klassenliste bearbeiten';so.setAttribute('aria-label','Schülerübersicht');so.innerHTML='<svg class="spi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.6 13.7a4.6 4.6 0 0 1 4.9 4.6"/></svg>';window.classroomSoButton=so;so.onclick=()=>{try{const g=classroomCurrentGroup();parent.classroomOpenStudentOverview?.({classId:g?.id||null})}catch(err){console.warn(err)}};
  const bar=document.createElement('div');bar.className='mode-edit-bar';bar.hidden=true;bar.setAttribute('role','status');
- bar.innerHTML='<span class="meb-text">'+PEN+' <b>Sitzplan bearbeiten</b> · Feld antippen setzt oder entfernt einen Tisch · '+(matchMedia('(pointer:coarse)').matches?'lange drücken = Pult':'Rechtsklick = Pult')+'</span><span class="meb-actions"><button type="button" class="meb-layout">Tischanordnung …</button><button type="button" class="meb-cancel" hidden>Abbrechen</button><button type="button" class="meb-done">Fertig</button></span>';
+ bar.innerHTML='<span class="meb-text">'+PEN+' <b>Tische umstellen</b> · Feld antippen setzt oder entfernt einen Tisch · '+(matchMedia('(pointer:coarse)').matches?'lange drücken = Pult':'Rechtsklick = Pult')+'</span><span class="meb-actions"><button type="button" class="meb-layout">Tischanordnung …</button><button type="button" class="meb-cancel" hidden>Abbrechen</button><button type="button" class="meb-done" hidden>Fertig</button></span>';
  const set=on=>{const e=edit();if(e.checked!==on){e.checked=on;e.dispatchEvent(new Event('change',{bubbles:true}))}sync()};
- btn.onclick=()=>set(true);
+ btn.onclick=()=>set(!edit().checked);
  /* 9.50: Ist die Tischanordnungs-Auswahl offen, übernimmt „Fertig“ die gewählte Anordnung (früher „Anwenden“ ganz unten); „Abbrechen“ schließt sie ohne Änderung. */
  const layoutOpen=()=>{const v=document.getElementById('layoutView');let m='layouts';try{m=layoutViewMode}catch{}return !!v&&!v.hidden&&m!=='groups'};
  bar.querySelector('.meb-done').onclick=async()=>{if(layoutOpen()){const ap=document.getElementById('applyLayoutButton');if(ap&&!ap.disabled){await wendeTischanordnungAn();if(layoutOpen())return}else{try{zeigeSitzplan()}catch{}}}set(false)};
  bar.querySelector('.meb-cancel').onclick=()=>{try{zeigeSitzplan()}catch{}sync()};
  bar.querySelector('.meb-layout').onclick=()=>{document.getElementById('layoutToggleButton')?.click();setTimeout(sync,30)};
- document.querySelector('.sp-leiste').append(btn);document.querySelector('.room-header').after(bar);
+ document.querySelector('.room-header').append(btn);document.querySelector('.room-header').after(bar);
  function place(){/* in der Leiste unter dem Plan, nach der Suche (Reihenfolge: plan-actions.js) */const fi=document.querySelector('.classroom-plan-actions>.student-finder');if(fi&&!so.parentElement)fi.after(so);
   sync()}
- function sync(){const on=!!edit()?.checked;{const lo=on&&layoutOpen(),c=bar.querySelector('.meb-cancel');if(c.hidden===lo)c.hidden=!lo;document.documentElement.classList.toggle('meb-layout-open',lo)}if(bar.hidden===on)bar.hidden=!on;if(btn.hidden!==on)btn.hidden=on;document.documentElement.classList.toggle('mode-editing',on)}
+ function sync(){const on=!!edit()?.checked;{const lo=on&&layoutOpen();for(const c of bar.querySelectorAll('.meb-cancel,.meb-done'))if(c.hidden===lo)c.hidden=!lo;document.documentElement.classList.toggle('meb-layout-open',lo)}if(bar.hidden===on)bar.hidden=!on;{const t=on?'Fertig':'Tische umstellen';if(btn.textContent!==t){btn.textContent=t;btn.title=on?'Tische sind fertig umgestellt':'Tische setzen oder entfernen, Pult festlegen, Tischanordnung wählen';btn.setAttribute('aria-pressed',on)}}document.documentElement.classList.toggle('mode-editing',on)}
  document.addEventListener('change',e=>{if(e.target?.id==='classroomEditRoom')sync()});
  if(typeof classroomOnDomChange==='function')classroomOnDomChange(place);place();setTimeout(place,600);
 })();
@@ -5118,7 +5127,7 @@ async function clearNames(){
  function libLayout(d,pre){const hd=d.querySelector(':scope>.'+pre+'-hd'),bd=d.querySelector(':scope>.'+pre+'-bd');if(!hd||!bd)return;
   const sd=bd.querySelector('.'+pre+'-sd'),mn=bd.querySelector('.'+pre+'-mn'),seg=hd.querySelector('.ein-seg'),q=hd.querySelector('.'+pre+'-q'),pen=hd.querySelector('[data-epen]');
   const side=document.createElement('div');side.className='ein-side ein-libside';const top=document.createElement('div');top.className='ein-top';if(seg)top.append(seg);top.insertAdjacentHTML('beforeend',LUPB());pen?.remove();const row=document.createElement('div');row.className='ein-qrow'+(UN.SRCH||(q&&q.value)?'':' ein-qoff');if(q)row.append(q);
-  side.append(top,row);/* 13.56: Bearbeiten-Leiste oben im Hauptbereich */const tb=document.createElement('div');tb.className='ein-libtb'+(UN.EDIT?' on':'');tb.innerHTML=(UN.EDIT?'<span class="ein-libtx">'+PENI+'<b>Bearbeiten</b></span>':'<span class="ein-libtx"><small>Alle Fächer und Jahrgänge</small></span>')+'<span class="ein-libta"></span>';const ta=tb.querySelector('.ein-libta');if(UN.EDIT)for(const b of [...hd.querySelectorAll('button')])if(!b.closest('.ein-seg'))ta.append(b);ta.insertAdjacentHTML('beforeend',UN.EDIT?'<button type="button" class="ein-libdone" data-epen>Fertig</button>':(UN.B()?.nhCount?.()?'<button type="button" class="ein-libnh" data-libnh title="Nachhilfe-Paket: Übersetzungs-Trainer mehrerer Lektionen als eine Datei für Schüler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>Nachhilfe-Paket</button>':'')+'<button type="button" class="ein-libup" data-libup title="Datei laden: Reihen, Einheiten, Vokabel- und Grammatik-Pakete, Texte oder ein Zip" aria-label="Datei laden …">'+UN.ICO.down+'</button><button type="button" class="ein-libed ein-libup" data-epen title="Bearbeiten" aria-label="Bearbeiten">'+PENI+'</button>');{const lu=ta.querySelector('[data-libup]');if(lu)lu.onclick=e=>{e.preventDefault();e.stopPropagation();UN.loadPkg()}}{const nh=ta.querySelector('[data-libnh]');if(nh)nh.onclick=e=>{e.preventDefault();e.stopPropagation();UN.run('nh','',nh)}}
+  side.append(top,row);/* 13.56: Bearbeiten-Leiste oben im Hauptbereich */const tb=document.createElement('div');tb.className='ein-libtb'+(UN.EDIT?' on':'');tb.innerHTML=(UN.EDIT?'<span class="ein-libtx">'+PENI+'<b>Bearbeiten</b></span>':'<span class="ein-libtx"><small>Alle Fächer und Jahrgänge</small></span>')+'<span class="ein-libta"></span>';const ta=tb.querySelector('.ein-libta');if(UN.EDIT)for(const b of [...hd.querySelectorAll('button')])if(!b.closest('.ein-seg'))ta.append(b);ta.insertAdjacentHTML('beforeend',UN.EDIT?'<button type="button" class="ein-libdone" data-epen>Fertig</button>':(UN.B()?.nhCount?.()?'<button type="button" class="ein-libnh" data-libnh title="Nachhilfe-Paket: Übersetzungs-Trainer mehrerer Lektionen als eine Datei für Schüler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>Nachhilfe-Paket</button>':'')+(UN.buchLes().length?'<button type="button" class="ein-libup" data-libbuch title="Schulbuch sichern: ganz oder in Teilen (Vokabular, Grammatik …)" aria-label="Schulbuch sichern …">'+UN.ICO.up+'</button>':'')+'<button type="button" class="ein-libup" data-libup title="Datei laden: Reihen, Einheiten, Vokabel- und Grammatik-Pakete, Texte oder ein Zip" aria-label="Datei laden …">'+UN.ICO.down+'</button><button type="button" class="ein-libed ein-libup" data-epen title="Bearbeiten" aria-label="Bearbeiten">'+PENI+'</button>');{const lu=ta.querySelector('[data-libup]');if(lu)lu.onclick=e=>{e.preventDefault();e.stopPropagation();UN.loadPkg()}}{const bu=ta.querySelector('[data-libbuch]');if(bu)bu.onclick=e=>{e.preventDefault();e.stopPropagation();UN.buchExport()}}{const nh=ta.querySelector('[data-libnh]');if(nh)nh.onclick=e=>{e.preventDefault();e.stopPropagation();UN.run('nh','',nh)}}
   if(sd)side.append(sd);const tmp=document.createElement('div');tmp.innerHTML='<div class="ein-handle" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Seitenmenü breiter oder schmaler ziehen" title="Ziehen: Seitenmenü breiter oder schmaler · Doppelklick: Standardbreite"><span class="sp-side-pill" aria-hidden="true">⋮</span><span class="sp-side-line" aria-hidden="true"></span><span class="sp-side-badge" aria-hidden="true"></span></div>';const hnd=tmp.firstChild;
   const main=document.createElement('div');main.className='ein-main ein-libmain';main.append(tb);if(mn)main.append(mn);for(const x of [...bd.children])main.append(x);for(const x of [...d.children])if(x!==hd&&x!==bd)main.append(x);
   d.replaceChildren(side,hnd,main);wireH(hnd)}
@@ -5551,7 +5560,7 @@ async function clearNames(){
   M.querySelectorAll('[data-grip]').forEach(g=>g.onpointerdown=ev=>{ev.preventDefault();const row=g.closest('.rh-er'),list=row.parentNode;try{g.setPointerCapture(ev.pointerId)}catch{}row.classList.add('drag');
    g.onpointermove=m=>{let before=null;for(const o of rows()){if(o===row)continue;const bx=o.getBoundingClientRect();if(m.clientY<bx.top+bx.height/2){before=o;break}}const ref=before||list.querySelector('[data-add]');if(ref&&ref!==row&&row.nextSibling!==ref)list.insertBefore(row,ref)};
    g.onpointerup=g.onpointercancel=()=>{g.onpointermove=g.onpointerup=g.onpointercancel=null;row.classList.remove('drag');const x=e();x.order=rows().map(o=>o.dataset.k);save(x);UN.draw()}})}
- /* 11.63: eine Reihe mit allen Änderungen als Datei (auch für „Inhalte organisieren“) */async function reiheFile(r){const b=UN.B();const E=UN.eff(r).map(x=>({k:x.k,t:x.t,...(x.u?{u:x.u}:{}),...(x.les!=null?{les:x.les}:{}),...(x.own?{own:1}:{}),...(x.hid?{hid:1}:{})}));const LE={};for(const x of E)if(x.les!=null){const v=UN.edOf('les:'+x.les);if(Object.keys(v).length)LE[x.les]=v}return b.reiheExport(r.id,E,LE,{title:r.title,ch:r.ch||''})}
+ /* 11.63: eine Reihe mit allen Änderungen als Datei (auch für „Inhalte organisieren“) */async function reiheFile(r,parts){const b=UN.B();const E=UN.eff(r).map(x=>({k:x.k,t:x.t,...(x.u?{u:x.u}:{}),...(x.les!=null?{les:x.les}:{}),...(x.own?{own:1}:{}),...(x.hid?{hid:1}:{})}));const LE={};for(const x of E)if(x.les!=null){const v=UN.edOf('les:'+x.les);if(Object.keys(v).length)LE[x.les]=v}return b.reiheExport(r.id,E,LE,{title:r.title,ch:r.ch||''},parts)}
  /* 11.63: Zip ohne Komprimierung (Bilder sind schon komprimiert) – „Datei laden …“ liest sie wieder ein */
  function zipStore(files){const CT=zipStore.t||(zipStore.t=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0})),crc=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return ~c>>>0},te=new TextEncoder(),parts=[],cen=[];let off=0;/* 13.04: echtes Datum statt 1980 (Finder) */const N=new Date(),dt=((N.getFullYear()-1980)<<9)|((N.getMonth()+1)<<5)|N.getDate(),tm=(N.getHours()<<11)|(N.getMinutes()<<5)|(N.getSeconds()>>1);
   for(const f of files){const nm=te.encode(f.name),d=f.data,c=crc(d),h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);parts.push(h,nm,d);
@@ -5609,7 +5618,7 @@ async function clearNames(){
   const rs=[],fs=[];for(const f of all){let isR=/\.cmreihe$/i.test(f.name);if(!isR&&!/\.zip$/i.test(f.name)&&f.size<60e6){try{const head=await f.slice(0,400).text();isR=/"type"\s*:\s*"classroom-reihe"/.test(head)}catch{}}(isR?rs:fs).push(f)}
   if(rs.length){await reiheLoad(rs);if(!fs.length)return}
   /* 15.64: Vokabelzettel (.cmueben) */{const zr=await UN.zLoad(fs);if(zr.n){fs.length=0;fs.push(...zr.rest);if(!fs.length){await (window.classroomAlert||alert)(zr.n===1?'Übungsdatei geladen – sie steht in der Lektion unter „Klassenarbeit“.':zr.n+' Übungsdateien geladen.');UN.render();return}}}
-  try{r=await b.importFiles(fs)}catch(e){alert('Laden nicht möglich: '+(e.name==='QuotaExceededError'?'Speicher voll.':e.message));return}
+  try{r=await b.importFiles(fs,n=>UN.askParts({titel:'Was soll geladen werden?',text:'Vorhandenes bleibt erhalten, Neues kommt dazu.',knopf:'Laden',n:()=>n}).then(w=>w&&w.parts))}catch(e){alert('Laden nicht möglich: '+(e.name==='QuotaExceededError'?'Speicher voll.':e.message));return}if(!r)return;
   const parts=[r.reihe&&r.reihe+' Unterrichtsreihe'+(r.reihe>1?'n':''),r.toc&&'Inhaltsverzeichnis: '+r.toc+' Lektionen',r.voc&&'Vokabular +'+r.voc+' Wörter',r.wh&&'Wiederholung +'+r.wh+' Wörter',r.gr&&'Grammatik +'+r.gr+' Themen',r.tt&&r.tt+' Übersetzungs-Trainer-Text'+(r.tt>1?'e':''),r.le&&r.le+' Lerneinheit'+(r.le>1?'en':'')+' (Schulbuchmaterial)'].filter(Boolean);
   await (window.classroomAlert||alert)(parts.length?'Geladen und zusammengeführt:\n'+parts.join('\n')+(r.bad||r.unknown?'\n\n'+(r.bad+r.unknown)+' Datei(en) nicht erkannt.':''):'Nichts Neues gefunden'+(r.bad||r.unknown?' – '+(r.bad+r.unknown)+' Datei(en) nicht erkannt.':' – alles war schon vorhanden.'));UN.render();try{const uk=(await UN.B().units()).filter(u=>u.unk&&u.subject!=='latein');if(uk.length&&await askAssign(uk)){UN.data=null;UN.render()}}catch{}}
 })();
@@ -5619,7 +5628,7 @@ async function clearNames(){
 /* Unterricht 8/9 – Fenster „Material“, Export, Fassung für Schüler */
 (()=>{
  const UN=window.cmUnterricht??={};
- Object.assign(UN,{stuDist,openMat,ordGroups,ordMove,exportSel,allSel});
+ Object.assign(UN,{stuDist,openMat,ordGroups,ordMove,exportSel,allSel,askParts,buchLes,buchExport});
  /* ---------- 11.69: Fenster „Inhalte ordnen“ – Fach/Jahrgang zuordnen, Einheiten zwischen Reihen verschieben ---------- */
  UN.ordUnits=()=>(UN.data?.units||[]).filter(u=>u.subject!=='latein');
  UN.ordReihen=()=>(UN.data?.reihen||[]).filter(r=>r.subject!=='latein');
@@ -5731,14 +5740,29 @@ async function clearNames(){
    if(x.hid)x.hid=x.hid.filter(z=>z!==k);UN.edSet(toRid,clean(x));const y=UN.edOf(toRid),keys=UN.eff(r).map(e=>e.k).filter(z=>z!==k),i=before?keys.indexOf(before):-1;keys.splice(i<0?keys.length:i,0,k);y.order=keys;UN.edSet(toRid,clean(y));
    if(u.unk||u.subject!==r.subject||+u.jg!==+r.jg)UN.B()?.assignUnit(uid,r.subject,+r.jg)}}
  /* 11.70/11.72: Export einer Auswahl – Reihen als .cmreihe, einzelne Einheiten und Lektionen als .cmpaket, mehreres zusammen als Zip */
- function askParts(){return new Promise(res=>{let d=document.getElementById('einParts');if(!d){d=document.createElement('dialog');d.id='einParts';d.className='ein-ask2';document.body.append(d)}
-  d.innerHTML='<form method="dialog"><h2>Was soll aus den Lektionen mit?</h2><div class="pp">'+[['voc','Vokabeln'],['wh','Wiederholung'],['gr','Grammatik'],['tt','Übersetzungs-Trainer'],['le','Lernpakete'],['toc','Inhaltsverzeichnis']].map(([k,t])=>'<label><input type="checkbox" data-p="'+k+'" checked> '+t+'</label>').join('')+'</div><div class="acts"><button type="button" data-no>Abbrechen</button><button type="submit" class="pri">Exportieren</button></div></form>';
-  d.querySelector('[data-no]').onclick=()=>{d.close();res(null)};d.querySelector('form').onsubmit=e=>{e.preventDefault();const p=Object.fromEntries([...d.querySelectorAll('[data-p]')].map(x=>[x.dataset.p,x.checked]));d.close();res(p)};d.showModal()})}
+ /* Teile wählen – beim Exportieren und beim Laden: n(Jahrgänge) = Anzahl je Teil, jgs = wählbare Jahrgänge [[Zahl,Lektionen],…] */
+ const TEILE=[['toc','Aufbau und Inhaltsverzeichnis','Eintrag','Einträge'],['voc','Vokabular','Wort','Wörter'],['wh','Wiederholungsvokabular','Wort','Wörter'],['gr','Grammatik','Thema','Themen'],['tt','Übersetzungs-Trainer','Text','Texte'],['le','Lernpakete und Übungen','Paket','Pakete']];
+ function askParts({titel,text,knopf,n,jgs=[]}){return new Promise(res=>{let d=document.getElementById('einParts');if(!d){d=document.createElement('dialog');d.id='einParts';d.className='ein-ask2';document.body.append(d)}
+  d.innerHTML='<form method="dialog"><h2>'+UN.esc(titel)+'</h2><p>'+UN.esc(text)+'</p>'+(jgs.length>1?'<div class="pj">'+jgs.map(([j,t])=>'<label><input type="checkbox" data-j="'+j+'" checked><span>Jahrgang '+j+'<small>'+UN.esc(t)+'</small></span></label>').join('')+'</div>':'')
+   +'<div class="pp"><label class="pa"><input type="checkbox" data-alles checked><b>Alles</b></label>'+TEILE.map(([k,t])=>'<label><input type="checkbox" data-p="'+k+'" checked><span>'+t+'</span><small></small></label>').join('')+'</div><div class="acts"><button type="button" data-no>Abbrechen</button><button type="submit" class="pri">'+UN.esc(knopf)+'</button></div></form>';
+  const P=[...d.querySelectorAll('[data-p]')],alles=d.querySelector('[data-alles]'),jw=()=>new Set([...d.querySelectorAll('[data-j]:checked')].map(x=>+x.dataset.j)),da=()=>P.filter(x=>!x.disabled);
+  const stand=()=>{const z=n(jw());for(const x of P){const [,,e,m]=TEILE.find(t=>t[0]===x.dataset.p),c=z[x.dataset.p]||0;x.disabled=!c;x.closest('label').querySelector('small').textContent=c?c.toLocaleString('de-DE')+' '+(c===1?e:m):'nicht vorhanden'}
+   const an=da().filter(x=>x.checked).length;alles.checked=an>0&&an===da().length;alles.indeterminate=an>0&&an<da().length;d.querySelector('.pri').disabled=!an};
+  d.onchange=e=>{if(e.target===alles)P.forEach(x=>{x.checked=alles.checked});stand()};stand();
+  const ende=v=>{d.close();res(v)};d.querySelector('[data-no]').onclick=()=>ende(null);d.oncancel=()=>res(null);
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();ende({parts:Object.fromEntries(P.map(x=>[x.dataset.p,x.checked&&!x.disabled])),jgs:jw()})};d.showModal()})}
+ const lesZahl=(L,U=UN.data.units)=>{const su=f=>L.reduce((a,l)=>a+f(l),0),ks=new Set(L.map(l=>l.k));return {toc:su(l=>l.toc?1:0),voc:su(l=>l.nV+l.nU),wh:su(l=>l.nW),gr:su(l=>l.formen.length),tt:su(l=>l.tt.length),le:U.filter(u=>u.subject==='latein'&&u.book&&ks.has(String(u.lesson))).length}};
+ /* 2.052: Schulbuch im Ganzen oder in Teilen als Datei – Gegenstück ist „Datei laden“ */
+ function buchLes(){return (UN.data?.lessons||[]).filter(l=>UN.blocks(l)||l.toc)}
+ async function buchExport(btn){/* eigener Stand: UN.data wird beim Neuzeichnen geleert */const {reihen,units}=UN.data=await UN.load(),L=buchLes(),J=[...new Set(L.map(l=>l.jg))].sort((a,b)=>a-b),tags=j=>{const T=L.filter(l=>l.jg===j);return T[0].tag+(T.length>1?' – '+T.at(-1).tag:'')};
+  const w=await askParts({titel:'Schulbuch sichern',text:'Eine Datei nur für den eigenen Unterricht. Am anderen Gerät über „Datei laden“ einlesen.',knopf:'Datei speichern',jgs:J.map(j=>[j,tags(j)]),n:s=>lesZahl(L.filter(l=>J.length<2||s.has(l.jg)),units)});if(!w)return;
+  const les=L.filter(l=>J.length<2||w.jgs.has(l.jg)).map(l=>l.k),voll=les.length===L.length,imR=new Set(),rs=w.parts.toc?reihen.filter(r=>{if(r.subject!=='latein')return false;const K=UN.eff(r).filter(x=>x.les!=null).map(x=>String(x.les));if(!(K.length?K.some(k=>les.includes(k)):voll))return false;K.forEach(k=>imR.add(k));return true}):[];
+  const T=TEILE.filter(([k])=>w.parts[k]);return exportSel({rs,units:[],lessons:les.filter(k=>!imR.has(k))},btn,{parts:w.parts,name:'Schulbuch Latein '+(voll?'':'Jg '+[...w.jgs].join('+')+' ')+(T.length===TEILE.length?'komplett':T.length===1?T[0][1]:'Auswahl')})}
  async function exportSel(sel,btn,o={}){const b=UN.B();if(!b)return;const {rs,units,lessons}=sel;
-  let parts={toc:true,voc:true,wh:true,gr:true,tt:true,le:true};if(lessons.length&&!o.all){const p=await askParts();if(!p)return;parts=p;parts.le=parts.le||!!units.length}
+  let parts={toc:true,voc:true,wh:true,gr:true,tt:true,le:true};if(o.parts)parts=o.parts;else if(lessons.length&&!o.all){const w=await askParts({titel:'Was soll aus den Lektionen mit?',text:'Nur für den eigenen Unterricht.',knopf:'Exportieren',n:()=>lesZahl(UN.data.lessons.filter(l=>lessons.includes(l.k)))});if(!w)return;parts=w.parts;parts.le=parts.le||!!units.length}
   const s={rs,lessons,units,parts},asc=x=>x.replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').replace(/\s+/g,'-').replace(/[^A-Za-z0-9_+.-]/g,'');
-  const pkname=()=>{const p=[];if(lessons.length){const ls=UN.data.lessons.filter(l=>lessons.includes(l.k));p.push('Latein_'+ls[0].tag+(ls.length>1?'-'+ls.at(-1).tag:''))}if(units.length)p.push(units.length>2?units.length+'-Einheiten':units.map(u=>(UN.data.units.find(x=>x.u===u)||{}).title||u).join('_'));return asc(p.join('_')||'Einheiten')+'.cmpaket'};
-  const hasPk=lessons.length||units.length,day=new Date().toISOString().slice(0,10),name=o.all?'Unterrichtsmaterial_'+day+'.zip':rs.length&&(hasPk||rs.length>1)?'Inhalte_'+day+'.zip':null;
+  const pkname=()=>{if(o.name)return o.name+' '+day+'.cmpaket';const p=[];if(lessons.length){const ls=UN.data.lessons.filter(l=>lessons.includes(l.k));p.push('Latein_'+ls[0].tag+(ls.length>1?'-'+ls.at(-1).tag:''))}if(units.length)p.push(units.length>2?units.length+'-Einheiten':units.map(u=>(UN.data.units.find(x=>x.u===u)||{}).title||u).join('_'));return asc(p.join('_')||'Einheiten')+'.cmpaket'};
+  const hasPk=lessons.length||units.length,day=new Date().toISOString().slice(0,10),name=o.all?'Unterrichtsmaterial_'+day+'.zip':rs.length&&(hasPk||rs.length>1)?(o.name?o.name+' ':'Inhalte_')+day+'.zip':null;
   const t0=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Wird exportiert …'}let file;
   /* 13.04: „Unterrichtsmaterial sichern“ – je Reihe, je Einheit und für die Latein-Lektionen eine eigene HTML-Datei mit sprechendem Namen, nach Fach in Ordnern; Finder-Vorschau zeigt den Inhalt, „Datei laden …“ liest sie wieder ein */
   if(o.all&&window.cmWrapHtml){try{const zf=[],used=new Set(),te=new TextEncoder(),fn=x=>String(x||'').replace(/\s*:\s*/g,' – ').replace(/[\/\\*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,120);
@@ -5757,7 +5781,7 @@ async function clearNames(){
    UN.saveFile(file);return file.name}
   try{const pk=hasPk?await b.exportPkg(s,pkname().replace(/\.cmpaket$/,'')):null;
    if(!rs.length&&!o.all){if(!pk){alert('In der Auswahl ist nichts zum Exportieren.');return}file=new File([JSON.stringify(pk)],pkname(),{type:'application/json'})}
-   else{const fs=[];for(const r of rs)fs.push(await UN.reiheFile(r));if(fs.length===1&&!pk&&!o.all)file=fs[0];else{if(!fs.length&&!pk){alert('Es ist noch kein Unterrichtsmaterial geladen.');return}const used=new Set(),te=new TextEncoder(),zf=[];for(const f of fs){let nm=f.name,i=2;while(used.has(nm))nm=f.name.replace(/\.cmreihe$/,' ('+(i++)+').cmreihe');used.add(nm);zf.push({name:nm,data:new Uint8Array(await f.arrayBuffer())})}if(pk)zf.push({name:pkname(),data:te.encode(JSON.stringify(pk))});file=new File([UN.zipStore(zf)],name,{type:'application/zip'})}}}
+   else{const fs=[];for(const r of rs)fs.push(await UN.reiheFile(r,o.parts));if(fs.length===1&&!pk&&!o.all)file=fs[0];else{if(!fs.length&&!pk){alert('Es ist noch kein Unterrichtsmaterial geladen.');return}const used=new Set(),te=new TextEncoder(),zf=[];for(const f of fs){let nm=f.name,i=2;while(used.has(nm))nm=f.name.replace(/\.cmreihe$/,' ('+(i++)+').cmreihe');used.add(nm);zf.push({name:nm,data:new Uint8Array(await f.arrayBuffer())})}if(pk)zf.push({name:pkname(),data:te.encode(JSON.stringify(pk))});file=new File([UN.zipStore(zf)],name,{type:'application/zip'})}}}
   catch(e){alert('Export nicht möglich: '+(e&&e.message||e));return}finally{if(btn){btn.disabled=false;btn.textContent=t0}}
   try{if(navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file]});return file.name}}catch(err){if(err?.name==='AbortError')return}
   UN.saveFile(file);return file.name}
@@ -6223,7 +6247,6 @@ async function clearNames(){
   const I=window.classroomSiIcons;if(shown(q('.si-pill')))out.push(row(I.count,'rd','Anzahl der mündlichen Noten'),row(I.avg,'rd','Ø der mündlichen Mitarbeit'),row(I.trend,'rd','Trend der mündlichen Mitarbeit'));
   out.push('<hr class="lgsep">');
   add('[data-col=set]','Einstellungen ein-/ausblenden');add('[data-col=notes]','Noten der Klasse ein-/ausblenden');add('[data-col=gruppen]','Gruppen bilden und im Plan zeigen');add('[data-col=swap]','Spalte links/rechts tauschen');
-  add('.mode-edit-btn','Sitzplan bearbeiten: Tische und Pult setzen',null,'eck');
   /* 13.08: Bedienung und Markierungen an den Plätzen erklären */
   out.push('<h5>Am Platz</h5>',row(TIPP,'rd','Namen antippen: Bewertung öffnen'),row(ZIEH,'rd','Namen ziehen: Platz wechseln oder tauschen'),
    row('<i class="tl"></i><i class="pl">2/3</i>','seat','Erst 2 von 3 mündlichen Noten'),row('<i class="tl"></i><i class="pl or">M</i>','seat wh','Material fehlt'),row('<i class="tl"></i>','seat hw','Hausaufgabe fehlt'));
@@ -6245,7 +6268,7 @@ async function clearNames(){
   const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;/* 12.19: im Sitzplan-Kasten bleiben – Safari malte die Notenspalte daneben über die Legende */const cb=btn.closest('.grid-container')?.getBoundingClientRect(),L=cb&&cb.width>=w+16?Math.max(8,cb.left):8,R=cb&&cb.width>=w+16?Math.min(innerWidth,cb.right):innerWidth;let left=Math.min(R-w-8,Math.max(L+8,r.left+r.width/2-w/2));
   /* immer ganz im Bild: unter bzw. über dem Knopf, bei wenig Platz so weit verschoben wie nötig */const y=Math.max(8,Math.min(top?r.bottom+8:r.top-h-8,innerHeight-h-8));
   pop.style.left=left+'px';pop.style.top=y+'px';pop.style.setProperty('--lg-dy',(y<r.top?'4px':'-4px'))}
- function mk(id,top){const b=document.createElement('button');b.type='button';b.id=id;b.className=top?'sp-eckig sp-lg-btn':'sp-lg-btn';b.innerHTML=INFO;b.setAttribute('aria-label','Legende');b.title='Legende: was die Symbole dieser Leiste bedeuten';b.setAttribute('aria-expanded','false');
+ function mk(id,top){const b=document.createElement('button');b.type='button';b.id=id;b.className=top?'sp-rund sp-lg-btn':'sp-lg-btn';b.innerHTML=INFO;b.setAttribute('aria-label','Legende');b.title='Legende: was die Symbole dieser Leiste bedeuten';b.setAttribute('aria-expanded','false');
   b.addEventListener('click',e=>{e.stopPropagation();if(owner===b)close();else open(b,top)});return b}
  const btnTop=mk('spLegendView',true),btnBot=mk('spLegendActions',false);
  function ensure(){const z=document.querySelector('.sp-leiste'),a=document.querySelector('.classroom-plan-actions');

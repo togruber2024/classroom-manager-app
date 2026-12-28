@@ -82,7 +82,7 @@
    ['Danach legst du fest, <b>ab wann</b> die Stunde gilt, und speicherst.',async()=>{await d.tipp(A,MIT('dialog[open] button',/^Übernehmen$/));await warte(700);await d.tipp(A,'dialog[open] [data-s]');await warte(900)}],
    ['Zu Stundenbeginn öffnet die App damit von selbst die <b>passende Klasse</b> mit Raum und Sitzplan.',async()=>{await warte(1700)}]],{handy:false}],
   [6,'Raum und Tische','So wie im Klassenraum',[
-   ['Der <b>Stift</b> über dem Plan schaltet das Bearbeiten ein.',async()=>{await d.tipp(S,'.mode-edit-btn');await warte(1000)}],
+   ['<b>Tische umstellen</b> oben rechts schaltet das Bearbeiten ein.',async()=>{await d.tipp(S,'.mode-edit-btn');await warte(1000)}],
    ['Ein Tipp auf ein Feld setzt einen <b>Tisch</b> oder nimmt ihn weg.',async()=>{const c=()=>[...S().document.querySelectorAll('.cell:not(.besetzt):not(.tisch)')];for(const i of [6,7]){await d.tipp(S,()=>c()[i]);await warte(500)}}],
    ['Schneller geht es mit einer <b>Vorlage</b>, von Reihen bis zur U-Form.',async()=>{await d.tipp(S,'.meb-layout');await warte(700);for(const l of ['vier-reihen','u-mitte','fuenf-reihen'])await d.auf(S,`[data-layout=${l}]`,900);await d.tipp(S,'[data-layout=drei-reihen]');await warte(1500)}],
    ['<b>Fertig</b> speichert die Anordnung, <b>Platzieren</b> setzt die Klasse an die neuen Tische.',async()=>{await d.tipp(S,'.meb-done');await d.tipp(S,MIT('dialog[open] button',/^Ersetzen$/));await warte(1300);await d.tipp(S,'#classroomStartButton');await warte(1800)}]],{handy:false,neu:true}],

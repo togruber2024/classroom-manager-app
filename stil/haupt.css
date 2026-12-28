@@ -461,6 +461,7 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-mg-act button{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--cm-linie);background:#fff;color:var(--cm-akzent);font:inherit;font-size:15px;cursor:pointer}
 .so-mg-act .pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .so-mg-act button:disabled{opacity:.6}
+html .student-overview:not(.so-zmode) .so-zdruck{display:none}
 .so-zmode .so-list>input,.so-zmode .so-sort{display:none!important}
 .so-zmode .so-nav button[data-so-tl]{display:inline-grid!important}
 .so-zmode h2 .so-zsum{margin-left:10px;color:var(--cm-text-hell);font-size:13px;font-weight:500}
