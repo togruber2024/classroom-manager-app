@@ -2223,6 +2223,7 @@ button.es-z:hover{background:var(--cm-grund)}
 .kb .sp-seg [aria-pressed=true]{background:var(--cm-akzent);color:#fff}
 .kb-ic{width:36px;height:36px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
 .kb-ic:disabled{opacity:.4;cursor:default}
+.kb-ic[data-weg]{color:#c0392b}
 .kb-ic[data-zu]{border:0;border-radius:50%;background:var(--cm-flaeche);color:var(--cm-text-mittel)}
 .kb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 18px;background:var(--cm-grund);border-bottom:1px solid var(--cm-linie)}
 .kb-kl{overflow-x:auto;scrollbar-width:none}
