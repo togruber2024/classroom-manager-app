@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 28.12.2026 · Version 2.059
+Stand: 29.12.2026 · Version 2.060
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2339,3 +2339,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.057: Jg. 13: 4. Semester nur mit dem 3. Quartal, Notenspiegel bei Klausuren und Abitur, Klassenbuch: Stunde entfernen
 2.058: Klassenbuch: Abwesende aus WebUntis; Abiturnoten für IServ kopieren; Suchfelder mit ✕; ganze farbige Rahmen
 2.059: Klassenbuch-Import zuverlässiger, Abwesende in der Liste, epochale Klassen nur in ihrem Halbjahr
+2.060: Demo mit 46 Themen: Stundenkonto, Kopfnoten, Noten übertragen, Elternsprechtag, Zeugnis-Check, Rechtsgrundlagen u. a.
