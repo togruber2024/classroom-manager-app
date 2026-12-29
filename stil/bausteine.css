@@ -129,7 +129,6 @@ html.is-phone .zur-arbeit{display:none}
 .sp-seg [aria-checked=true]{background:var(--cm-akzent);color:#fff}
 .sp-kl{display:flex;flex-wrap:wrap;gap:8px}
 .sp-kl span{padding:4px 11px;border:1px solid var(--cm-rand);border-radius:9px;font-size:14px}
-.sp-kl .ab{border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
 .sp-w{display:grid;gap:8px;padding:12px;border:1px solid var(--cm-aktiv-rand);border-radius:12px;background:var(--cm-aktiv-grund)}
 .sp-w>b{color:var(--cm-aktiv-text)}
 .sp-w>div{display:grid;grid-template-columns:1fr 1fr 110px;gap:8px;align-items:center}
@@ -143,12 +142,55 @@ button.sp-f{cursor:pointer}
 .sp-z>input:not([type=checkbox]){width:min(300px,55%)}
 .sp-h{display:flex;align-items:center;gap:9px;margin-right:auto;font-weight:600;cursor:pointer}
 .sp-h input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--cm-akzent)}
-.sp-m{flex:none;margin:0;padding:12px 14px;overflow-x:auto;border:1px solid var(--cm-rand);border-radius:12px;background:#fff;font:13px/1.6 ui-monospace,Menlo,monospace}
+@media(max-width:540px){.sp-ft:has(.sp-h){flex-wrap:wrap}.sp-ft .sp-h{flex:1 0 100%}}
+.sp-m{flex:none;margin:0;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--cm-rand);border-radius:12px;background:#fff;font:13px/1.6 ui-monospace,Menlo,monospace}
 .sp-m span{border-radius:4px;cursor:pointer}
 .sp-m .an{background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text);cursor:default}
 .sp-dlg textarea{box-sizing:border-box;width:100%;resize:vertical;font:13px/1.5 ui-monospace,Menlo,monospace}
 .sp-f>i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--cm-zart);color:var(--cm-akzent)}
 .sp-f>i+span{flex:1}
+/* Assistent: Dateien der Schule */
+.sp-d{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--cm-rand);border-radius:12px;background:#fff}
+.sp-d.jetzt{border-color:#e8790c}
+.sp-d>span{flex:1;min-width:0}
+.sp-d b,.sp-d small{display:block}
+.sp-d small{margin-top:2px;color:var(--cm-text-hell);font-size:14px;line-height:1.4}
+.sp-d .gut{color:#1d7a48;font-weight:600}
+.sp-d .fehlt{color:var(--cm-aktiv-text)}
+.sp-d>div{display:grid;gap:4px;flex:none;justify-items:stretch}
+.sp-d button{min-height:36px;padding:0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
+.sp-d button.pri{border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
+.sp-d button[data-ohne]{min-height:26px;border:0;background:none;color:var(--cm-text-hell);font-size:13px}
+/* Schulformate zeigen: Datei zum Antippen */
+.sp-dlg.sz{width:min(980px,calc(100vw - 24px));max-height:92dvh}
+.sz-f{flex:none;padding:10px 14px;border:1px solid var(--cm-aktiv-rand);border-radius:12px;background:var(--cm-aktiv-grund);font-size:16px}
+.sz-f small{display:block;margin-top:3px;color:var(--cm-aktiv-text);font-size:14px}
+.sz-ki{display:block;justify-self:start;margin-top:8px;padding:6px 12px;border:1px solid var(--cm-rand);border-radius:9px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
+.sz-a{flex:none;display:flex;flex-wrap:wrap;gap:7px}
+.sz-a span{padding:3px 11px;border:1px solid var(--cm-linie);border-radius:9px;color:var(--cm-text-hell);font-size:14px}
+.sz-a .jetzt{border-color:#e8790c;color:var(--cm-text);font-weight:600}
+.sz-a .aus{text-decoration:line-through}
+.sz-r{flex:1 1 auto;min-height:170px;overflow:auto;border:1px solid var(--cm-rand);border-radius:12px;background:#fff}
+.sz-t{border-collapse:collapse;min-width:100%}
+.sz-t td{padding:6px 10px;border:1px solid var(--cm-linie);white-space:nowrap}
+.sz-t .lang{min-width:260px;white-space:normal}
+.sz-s{position:relative;width:100%}
+.sz-s .z{position:absolute;font:calc(var(--h)*var(--w,900px))/1 Arial,sans-serif;white-space:nowrap;transform-origin:0 0;padding:.12em 0}
+.sz-r [data-t]{cursor:pointer}
+.sz [data-c]{border-radius:4px}
+.sz-r [data-c]:hover{background:var(--cm-zart)}
+.sz .f0{background:#d3efdc!important;color:#17603a}
+.sz .f1{background:#cfe0f7!important;color:#244c80}
+.sz .f2{background:#fde3b5!important;color:#7a4a00}
+.sz .f3{background:#f0dcf7!important;color:#6a3a86}
+.sz .f4{background:#e1e5ea!important;color:#33445c}
+.sz .f5{background:#cdeeee!important;color:#11565a}
+.sp-dlg .sp-ft:empty{display:none}
+.sz .rest{outline:1.5px dashed #e8790c;outline-offset:1px}
+.sz-r .tipp{outline:2.5px solid #e8790c;outline-offset:1px}
+.sz [data-tag]{padding:6px 10px;border:1px solid var(--cm-rand);border-radius:9px;background:#fff;font:inherit}
+.sz-e{max-height:210px;overflow:auto}
+.sz .sp-ft [data-zurueck],.sz .sp-ft [data-neu],.sp-ft [data-anders],.kf-dlg .kf-falsch{margin-right:auto}
 /* Schalter ein/aus: aus = blauer Rand mit blauem Punkt, ein = blau */
 .gs-an{--k:var(--cm-akzent);appearance:none;flex:none;box-sizing:border-box;width:42px;height:25px;margin:0;border:1.5px solid var(--cm-akzent);border-radius:999px;background:radial-gradient(circle at 11px,var(--k) 7.5px,#0000 8px) #fff no-repeat;cursor:pointer;transition:background-position .15s}
 .gs-an:checked{--k:#fff;background-color:var(--cm-akzent);background-position:17px}

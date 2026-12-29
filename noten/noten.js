@@ -3349,17 +3349,17 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
   if(file.size>30*1024*1024)throw new Error('Bitte ein PDF bis 30 MB auswählen.');
   const pdfjs=await library(),data=new Uint8Array(await file.arrayBuffer());
   let doc;try{doc=await pdfjs.getDocument({data,isEvalSupported:false,disableFontFace:true,useSystemFonts:false,verbosity:0}).promise}catch(error){throw new Error(/password/i.test(error?.name||error?.message||'')?'Das PDF ist mit einem Passwort geschützt.':'Das PDF konnte nicht gelesen werden.')}
-  const classes=[],seiten=[];
+  const classes=[];
   try{
    for(let n=1;n<=doc.numPages;n++){
-    const zeilen=await pageLines(await doc.getPage(n)),page=parsePage(zeilen);seiten.push(zeilen);
+    const page=parsePage(await pageLines(await doc.getPage(n)));
     if(!page.students.length&&!page.label)continue;
     const last=classes.at(-1);
     if(!page.label&&last){last.students.push(...page.students);if(page.numbers)last.numbers=[...(last.numbers||[]),...page.numbers];if(page.foot)last.foot=page.foot;continue}
     classes.push({...page,label:page.label||'Seite '+n});
    }
   }finally{doc.destroy?.()}
-  if(!classes.some(c=>c.students.length))/* mit „seiten“ kann schulformate-ki.js das Format einrichten */throw Object.assign(new Error('Im PDF wurde kein Text gefunden. Ist es ein eingescanntes Bild?'),{seiten});
+  if(!classes.some(c=>c.students.length)||classes.every(c=>/^Seite \d+$/.test(c.label)))/* auch wenn nirgends eine Klasse erkannt wurde: Den Aufbau lässt sich die App zeigen (schulformate.js) */throw Object.assign(new Error('Den Aufbau dieses PDFs kennt die App nicht.'),{unbekannt:true});
   for(const c of classes){c.counts={w:0,m:0,d:0};for(const s of c.students)if(s.gender)c.counts[s.gender]++;
    // Kontrolle: Klassenliste über die Fußzeile, Kursliste über die lückenlose Nummerierung 1, 2, 3 …
    c.matches=c.kind==='course'?c.numbers.every((v,i)=>v===i+1):!c.foot||(c.foot.w===c.counts.w&&c.foot.m===c.counts.m&&c.foot.d===c.counts.d);
@@ -3401,7 +3401,7 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
 /* ==== noten/schulformate.js ==== */
 /* 2.016: Schulformate – was an jeder Schule anders ist: Klassenlisten, Klausurplan, Spalten und Schreibweise der Noten.
    Unbekannte Tabellen (Excel, CSV, TXT) zeigt die App einmal: Spalten zuordnen, Ergebnis prüfen – das Format merkt sie sich (nur Überschriften und Spalten, keine Schülerdaten).
-   Klassenlisten haben danach denselben Aufbau wie bei den bekannten PDFs (pdf-roster.js); unbekannte PDFs richtet schulformate-ki.js ein. */
+   Klassenlisten haben danach denselben Aufbau wie bei den bekannten PDFs (pdf-roster.js); einen anderen Aufbau zeigt die Lehrkraft (schulformate-zeigen.js), notfalls hilft eine KI (schulformate-ki.js). */
 (()=>{
  /* bis 2.016 „Schulprofil“ – Speicher und Dateien heißen weiter so */const KEY='classroom-schulprofil-v1',ROLLEN={listen:[['','nicht nötig'],['nach','Nachname'],['vor','Vorname'],['name','Name'],['klasse','Klasse'],['mwd','Geschlecht']],plan:[['','nicht nötig'],['datum','Datum'],['titel','Fach oder Titel'],['gruppe','Klasse'],['start','Beginn']]};
  const UEBERPLAN={datum:/^(datum|termin|tag|date)$/,titel:/^(titel|fach|betreff|bezeichnung|veranstaltung)$/,gruppe:/^(gruppen?|klassen?|kurse?|lerngruppen?)$/,start:/^(start|beginn|von|uhrzeit|zeit)$/};
@@ -3414,9 +3414,13 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
  /* ---------- Schulformate speichern, weitergeben, laden ---------- */
  const text=(v,n)=>String(v||'').slice(0,n),aus=(v,L)=>L.includes(v)?v:L[0],SCHREIB={ka:['ganz','tendency','decimal'],zeugnis:['ganz','wort'],kopf:['A','1','text']};
  const tabellen=(L,art)=>(Array.isArray(L)?L:[]).filter(f=>Array.isArray(f?.spalten)&&f.spalten.every(r=>ROLLEN[art].some(([k])=>k===r))&&(f.kopf===null||Array.isArray(f.kopf)&&f.kopf.length===f.spalten.length)).map(f=>({kopf:f.kopf?.map(k=>text(k,60))??null,spalten:f.spalten,vornameZuerst:!!f.vornameZuerst}));
- const muster=m=>({name:text(m.name,60),klasse:text(m.klasse,400),person:text(m.person,400),summe:text(m.summe,400),vornameZuerst:!!m.vornameZuerst});
+ /* Leseregel einer KI (schulformate-ki.js); bis 2.064 gab es sie nur für Klassenlisten als {klasse, person} */
+ const kiRegel=r=>{const M=(Array.isArray(r?.muster)?r.muster:[]).slice(0,10).filter(m=>m?.ausdruck).map(m=>({art:aus(m.art,['eintrag','merken','kopf']),feld:text(m.feld,20),ausdruck:text(m.ausdruck,600)}));return FUER.includes(r?.fuer)&&M.some(m=>m.art==='eintrag')?{fuer:r.fuer,name:text(r.name,60),vornameZuerst:!!r.vornameZuerst,nacheinander:!!r.nacheinander,leer:!!r.leer,muster:M}:null};
+ const alteRegeln=L=>(Array.isArray(L)?L:[]).filter(m=>m?.person).map(m=>({...m,fuer:'listen',leer:true,muster:[...(m.klasse?[{art:'merken',feld:'klasse',ausdruck:m.klasse}]:[]),{art:'eintrag',ausdruck:m.person}]}));
+ /* Leseregel aus schulformate-zeigen.js */
+ const FUER=['konferenz','plan','listen','sprechtag','konto','abrechnung'],ANGABEN=['klasse','zeit','datum','raum','leitung','titel','nach','vor','mwd','wert','stunde','grund','stand','soll','ist'],ganz=v=>Math.max(-99,Math.min(99,Math.round(+v)||0)),regel=r=>FUER.includes(r?.fuer)&&ANGABEN.includes(r.anker)&&r[r.anker]?{fuer:r.fuer,datei:aus(r.datei,['PDF','Word','Tabelle']),anker:r.anker,...Object.fromEntries(ANGABEN.filter(k=>k in r).map(k=>{const x=r[k];return [k,x&&{art:aus(x.art,['zeile','anker','kopf','oben','zelle','feld','feldkopf']),spalte:ganz(x.spalte),abstand:ganz(x.abstand),kopf:text(x.kopf,60),vor:text(x.vor,60),form:text(x.form,40)}]}))}:null;
  const pruefen=o=>{if(o?.typ!=='classroom-schulprofil')throw Error('Das ist keine Datei mit Schulformaten.');const N=o.noten||{};
-  return {typ:o.typ,v:1,name:text(o.name,80),listen:tabellen(o.listen,'listen'),plan:tabellen(o.plan,'plan'),pdf:(Array.isArray(o.pdf)?o.pdf:[]).filter(m=>m?.person).map(muster),
+  return {typ:o.typ,v:1,name:text(o.name,80),geprueft:Object.fromEntries(FUER.filter(k=>o.geprueft?.[k]).map(k=>[k,text(o.geprueft[k],60)])),listen:tabellen(o.listen,'listen'),plan:tabellen(o.plan,'plan'),ki:[...(Array.isArray(o.ki)?o.ki:[]),...alteRegeln(o.pdf)].map(kiRegel).filter(Boolean),gezeigt:(Array.isArray(o.gezeigt)?o.gezeigt:[]).map(regel).filter(Boolean),
    noten:{spalten:Object.fromEntries(['ka','zeugnis','av','sv'].map(k=>[k,text(N.spalten?.[k],60)])),...Object.fromEntries(Object.entries(SCHREIB).map(([k,L])=>[k,aus(N[k],L)]))}}};
  const profil=()=>{try{return pruefen(JSON.parse(localStorage.getItem(KEY)))}catch{return pruefen({typ:'classroom-schulprofil'})}};
  const sichern=p=>localStorage.setItem(KEY,JSON.stringify(p));
@@ -3425,13 +3429,14 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
 
  /* ---------- Datei → Tabellenblätter ---------- */
  const spalte=buchst=>[...buchst].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1;
- async function blaetter(file){
+ /* mitTitel: auch die Zeilen über der Tabelle */
+ async function blaetter(file,mitTitel){
   let B;
   if(/\.xlsx?$/i.test(file.name))B=(await window.classroomReadWorkbook(file)).map(s=>({name:s.name,rows:s.rows.map(r=>{const a=[];for(const [c,v] of r.cells)a[spalte(c)]=v;return Array.from(a,v=>v||'')})}));
   else{const b=await file.arrayBuffer();let t=new TextDecoder().decode(b);if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(b);
    const zeilen=t.split(/\r?\n/).filter(z=>z.trim());/* „Nachname, Vorname“ je Zeile ist eine Spalte, keine zwei */
    B=[{name:'',rows:zeilen.every(z=>/^[^,;\t"]+(, [^,;\t"]+)?$/.test(z))?zeilen.map(z=>[z.trim()]):classroomParseDelimitedText(t)}]}
-  B=B.map(s=>({name:s.name,rows:s.rows.map(r=>r.map(c=>String(c).trim())).filter(r=>r.some(Boolean))})).map(s=>{/* Titelzeilen über der Tabelle weglassen */const ab=breite(s.rows)>1?s.rows.findIndex(r=>r.filter(Boolean).length>1):0;return {name:s.name,rows:s.rows.slice(ab)}}).filter(s=>s.rows.length);
+  B=B.map(s=>({name:s.name,rows:s.rows.map(r=>r.map(c=>String(c).trim())).filter(r=>r.some(Boolean))})).map(s=>{/* Titelzeilen über der Tabelle weglassen */if(mitTitel)return s;const ab=breite(s.rows)>1?s.rows.findIndex(r=>r.filter(Boolean).length>1):0;return {name:s.name,rows:s.rows.slice(ab)}}).filter(s=>s.rows.length);
   if(!B.length)throw Error('Die Datei enthält keine Tabelle.');
   return B}
  window.classroomBlaetter=blaetter;
@@ -3480,32 +3485,34 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
  const seg=(name,wahl,wert)=>'<div class="sp-seg" role="radiogroup">'+wahl.map(([v,t])=>'<button type="button" role="radio" data-s="'+name+'" data-w="'+v+'" aria-checked="'+(v===wert)+'">'+t+'</button>').join('')+'</div>';
  /* Ergebnis prüfen: Klassen, unklare Namen zum Ändern, Beispiele */
  function kontrolle({d,zeigen},L,datei,zurueck,nimm){const alle=L.flatMap(c=>c.students),U=offen(L),rest=alle.filter(s=>!s.unklar&&!s.doppelt);
-  zeigen(anzahl(alle.length,'Person','Personen')+' erkannt',datei,'<div class="sp-kl">'+L.map(c=>{const ab=c.summe!=null&&c.summe!==c.students.length;return '<span'+(ab?' class="ab"':'')+'>'+esc(c.label?(c.kind==='class'?'Klasse ':'')+c.label:'ohne Klasse')+' <b>'+c.students.length+'</b>'+(ab?' statt '+c.summe:'')+'</span>'}).join('')+'</div>'
+  zeigen(anzahl(alle.length,'Person','Personen')+' erkannt',datei,'<div class="sp-kl">'+L.map(c=>'<span>'+esc(c.label?(c.kind==='class'?'Klasse ':'')+c.label:'ohne Klasse')+' <b>'+c.students.length+'</b></span>').join('')+'</div>'
    +(U.length?'<div class="sp-w"><b>'+anzahl(U.length,'Name','Namen')+' bitte prüfen</b>'+U.map(([s,c],i)=>'<div data-u="'+i+'"><input value="'+esc(s.nach)+'" aria-label="Nachname" placeholder="Nachname"><input value="'+esc(s.vor)+'" aria-label="Vorname" placeholder="Vorname"><small>'+(s.doppelt?'doppelt – zum Weglassen leeren':'')+(L.length>1?' '+esc(c.label):'')+'</small></div>').join('')+'</div>':'')
    +(rest.length?'<div class="sp-tab"><table><thead><tr class="kopf"><td>Nachname</td><td>Vorname</td><td>m/w/d</td></tr></thead><tbody>'+rest.slice(0,5).map(s=>'<tr><td>'+esc(s.nach)+'</td><td>'+esc(s.vor)+'</td><td>'+esc(s.gender)+'</td></tr>').join('')+'</tbody></table></div>'+(rest.length>5?'<p class="sp-p">und '+(rest.length-5)+' weitere</p>':''):''),
    '<button type="button" data-zu>Zurück</button><button type="button" class="pri" data-ok'+(alle.length?'':' disabled')+'>Übernehmen</button>');
   d.querySelectorAll('[data-u]').forEach(z=>{const s=U[+z.dataset.u][0],[a,b]=z.querySelectorAll('input');a.oninput=()=>s.nach=a.value.trim();b.oninput=()=>s.vor=b.value.trim()});
   d.querySelector('[data-zu]').onclick=zurueck;d.querySelector('[data-ok]').onclick=()=>{nimm(fertig(L));d.close()}}
- /* Spalten zuordnen; art = listen | plan */
- function zuordnen(B,f,datei,doc,art){return new Promise(res=>{let erg=null;const F=fenster(doc,()=>res(erg)),{d}=F,rows=B[0].rows,voll=()=>art==='plan'?['datum','titel','gruppe'].every(r=>f.spalten.includes(r)):vollstaendig(f);
-  const speichern=e=>{const p=profil();merken(p,art,f);sichern(p);erg=e};
+ /* Spalten einer Klassenliste zuordnen → Klassen, 'zeigen' (anders aufgebaut) oder null */
+ function zuordnen(B,f,datei,doc){return new Promise(res=>{let erg=null;const F=fenster(doc,()=>res(erg)),{d}=F,rows=B[0].rows;
+  const speichern=e=>{const p=profil();merken(p,'listen',f);sichern(p);erg=e};
   /* eine Rolle gibt es nur einmal; „Name“ ersetzt Nachname und Vorname und umgekehrt */
   const weicht=(alt,neu)=>alt===neu||neu==='name'&&(alt==='nach'||alt==='vor')||alt==='name'&&(neu==='nach'||neu==='vor');
   (function spalten(){const n=f.spalten.length,i=f.kopf?kopfzeile(rows,f.kopf):-1,z=rows.slice(i+1,i+7),k=f.spalten.indexOf('name'),ohneKomma=k>=0&&z.some(r=>r[k]&&!r[k].includes(','));
-   F.zeigen('Was steht wo?',datei,'<p class="sp-p">Wähle über jeder Spalte, was darin steht. Das Format merkt sich die App.</p><div class="sp-tab"><table><thead><tr>'+f.spalten.map((r,k)=>'<th'+(r?' class="an"':'')+'><select data-k="'+k+'" aria-label="Inhalt der Spalte '+(k+1)+'">'+ROLLEN[art].map(([v,t])=>'<option value="'+v+'"'+(v===r?' selected':'')+'>'+t+'</option>').join('')+'</select></th>').join('')+'</tr>'+(f.kopf?'<tr class="kopf">'+f.kopf.map(k=>'<td>'+esc(k)+'</td>').join('')+'</tr>':'')+'</thead><tbody>'+z.map(r=>'<tr>'+Array.from({length:n},(_,k)=>'<td'+(f.spalten[k]?' class="an"':'')+'>'+esc(r[k]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
-    +'<div class="sp-z"><span>Erste Zeile</span>'+seg('kopf',[['1','Überschriften'],['0',art==='plan'?'schon Termine':'schon Namen']],f.kopf?'1':'0')+'</div>'+(ohneKomma?'<div class="sp-z"><span>Reihenfolge im Namen</span>'+seg('folge',[['n','Nachname Vorname'],['v','Vorname Nachname']],f.vornameZuerst?'v':'n')+'</div>':''),
-    '<button type="button" data-ab>Abbrechen</button><button type="button" class="pri" data-ok'+(voll()?'':' disabled')+'>Weiter</button>');
+   F.zeigen('Was steht wo?',datei,'<p class="sp-p">Wähle über jeder Spalte, was darin steht. Das Format merkt sich die App.</p><div class="sp-tab"><table><thead><tr>'+f.spalten.map((r,k)=>'<th'+(r?' class="an"':'')+'><select data-k="'+k+'" aria-label="Inhalt der Spalte '+(k+1)+'">'+ROLLEN.listen.map(([v,t])=>'<option value="'+v+'"'+(v===r?' selected':'')+'>'+t+'</option>').join('')+'</select></th>').join('')+'</tr>'+(f.kopf?'<tr class="kopf">'+f.kopf.map(k=>'<td>'+esc(k)+'</td>').join('')+'</tr>':'')+'</thead><tbody>'+z.map(r=>'<tr>'+Array.from({length:n},(_,k)=>'<td'+(f.spalten[k]?' class="an"':'')+'>'+esc(r[k]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+    +'<div class="sp-z"><span>Erste Zeile</span>'+seg('kopf',[['1','Überschriften'],['0','schon Namen']],f.kopf?'1':'0')+'</div>'+(ohneKomma?'<div class="sp-z"><span>Reihenfolge im Namen</span>'+seg('folge',[['n','Nachname Vorname'],['v','Vorname Nachname']],f.vornameZuerst?'v':'n')+'</div>':''),
+    '<button type="button" data-anders title="Zum Beispiel mehrere Klassen nebeneinander">Anders aufgebaut?</button><button type="button" class="pri" data-ok'+(vollstaendig(f)?'':' disabled')+'>Weiter</button>');
    d.querySelectorAll('select').forEach(s=>s.onchange=()=>{f.spalten=f.spalten.map((r,k)=>k===+s.dataset.k?s.value:weicht(r,s.value)?'':r);spalten()});
    d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(b.dataset.s==='folge')f.vornameZuerst=w==='v';else f.kopf=w==='1'?f.kopf||Array.from({length:n},(_,k)=>rows[0][k]||''):null;spalten()});
-   d.querySelector('[data-ab]').onclick=()=>d.close();
-   d.querySelector('[data-ok]').onclick=()=>{if(art==='plan'){speichern(f);d.close()}else kontrolle(F,lesen(B,f,datei),datei,spalten,speichern)}})()})}
+   d.querySelector('[data-anders]').onclick=()=>{erg='zeigen';d.close()};
+   d.querySelector('[data-ok]').onclick=()=>{kontrolle(F,lesen(B,f,datei),datei,spalten,speichern)}})()})}
 
  /* Klausurplan lesen → [{title,date,grp,start}]; IServ (Titel, Datum, Gruppen) ohne Rückfrage. null = abgebrochen */
  const tag=v=>{let m=/(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)/.exec(v);if(m)return (m[3].length===2?'20':'')+m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');m=/\d{4}-\d{2}-\d{2}/.exec(v);if(m)return m[0];/* Excel: Tage seit 1900 */return /^\d{5}(\.\d+)?$/.test(v)?new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5).toISOString().slice(0,10):''};window.classroomTagLesen=tag;
- window.classroomReadExamPlan=async file=>{const B=await blaetter(file),rows=B[0].rows,n=breite(rows),i=Math.max(0,rows.slice(0,15).findIndex(r=>r.some(c=>rolle(c,UEBERPLAN)==='datum')));
+ window.classroomReadExamPlan=async (file,doc=document)=>{const plan=/\.(xlsx?|csv|txt)$/i.test(file.name)&&planTabelle(await blaetter(file));if(plan)return plan;const dok=await S.dokument(file,60),e=await S.gelernt(dok,'plan')||await S.lernen(dok,file.name,doc,'plan');return e&&e.liste};
+ /* Tabelle mit bekannten Überschriften, eine Zeile je Termin; null = anders aufgebaut */
+ function planTabelle(B){const rows=B[0].rows,n=breite(rows),i=Math.max(0,rows.slice(0,15).findIndex(r=>r.some(c=>rolle(c,UEBERPLAN)==='datum')));
   let f=profil().plan.find(f=>f.kopf?kopfzeile(rows,f.kopf)>=0:f.spalten.length===n&&rolle(rows[i].find(c=>rolle(c,UEBERPLAN)==='datum'),UEBERPLAN)==='');
-  if(!f){f=ausKopf(rows[i],n,UEBERPLAN);if(!['datum','titel','gruppe'].every(r=>f.spalten.includes(r)))f=await zuordnen(B,f,file.name,document,'plan');if(!f)return null}
-  return rows.slice(f.kopf?kopfzeile(rows,f.kopf)+1:0).flatMap(r=>{const z=Object.fromEntries(f.spalten.map((k,n)=>[k,r[n]||''])),date=tag(z.datum);return date?z.gruppe.split(/[,;/\n]/).map(g=>g.trim()).filter(Boolean).map(grp=>({title:z.titel,date,grp,start:z.start||''})):[]})};
+  if(!f){f=ausKopf(rows[i],n,UEBERPLAN);if(!['datum','titel','gruppe'].every(r=>f.spalten.includes(r)))return null}
+  return rows.slice(f.kopf?kopfzeile(rows,f.kopf)+1:0).flatMap(r=>{const z=Object.fromEntries(f.spalten.map((k,n)=>[k,r[n]||''])),date=tag(z.datum);return date?z.gruppe.split(/[,;/\n]/).map(g=>g.trim()).filter(Boolean).map(grp=>({title:z.titel,date,grp,start:z.start||''})):[]})}
 
  /* Noten für die Zwischenablage (Lesezeichen „Noten eintragen“) in der Schreibweise der Schule */
  const WORT=['','sehr gut','gut','befriedigend','ausreichend','mangelhaft','ungenügend'];
@@ -3517,111 +3524,396 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
 
  /* Klassenlisten der Schule lesen: PDF wie bisher, Tabellen über das Schulprofil. null = abgebrochen */
  window.classroomReadSchoolList=async (file,doc=document)=>{
-  if(/\.pdf$/i.test(file.name)||file.type==='application/pdf')try{return await window.classroomReadSchoolPdf(file)}catch(e){if(!e.seiten?.flat().length)throw e;return S.pdf(e.seiten,file.name,doc)}
+  if(/\.docx$/i.test(file.name))return S.liste(file,doc);
+  if(/\.pdf$/i.test(file.name)||file.type==='application/pdf')try{return await window.classroomReadSchoolPdf(file)}catch(e){if(!e.unbekannt)throw e;return S.liste(file,doc)}
+  if(await S.gelernt(await S.dokument(file),'listen'))return S.liste(file,doc);
   const B=await blaetter(file),rows=B[0].rows,bekannt=profil().listen.find(f=>f.kopf?kopfzeile(rows,f.kopf)>=0:f.spalten.length===breite(rows)&&!vermuten(rows).kopf),f=bekannt||vermuten(rows);
   /* eindeutig: Überschriften bekannt, alle Namen vollständig – dann ohne Rückfrage */
   if((f.kopf||f.spalten.length===1)&&vollstaendig(f)){const L=lesen(B,f,file.name);if(L.length&&!offen(L).length&&(bekannt||(f.kopf||[]).every((k,i)=>f.spalten[i]||NEBENSACHE.test(wort(k)))&&(f.spalten.includes('vor')||rows.slice(f.kopf?kopfzeile(rows,f.kopf)+1:0).every(r=>(r[f.spalten.indexOf('name')]||',').includes(',')))))return fertig(L)}
   const k=f.spalten.indexOf('name');
-  return zuordnen(B,{kopf:f.kopf,spalten:[...f.spalten],vornameZuerst:bekannt?f.vornameZuerst:k>=0&&await vorneVorname(rows.map(r=>r[k]||'').filter(v=>v&&!v.includes(',')))},file.name,doc,'listen')};
+  const erg=await zuordnen(B,{kopf:f.kopf,spalten:[...f.spalten],vornameZuerst:bekannt?f.vornameZuerst:k>=0&&await vorneVorname(rows.map(r=>r[k]||'').filter(v=>v&&!v.includes(',')))},file.name,doc);return erg==='zeigen'?S.liste(file,doc):erg};
 
  /* Schuljahr › Schulformate */
  const WEITER='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
  const WEG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 11v5M13.5 11v5"/></svg>';
  /* Datei aus dem Kollegium wählen und übernehmen → Meldung */
  const laden=doc=>new Promise(res=>{const i=doc.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const datei=i.files[0];if(!datei)return;
-  try{const neu=pruefen(JSON.parse(await datei.text())),p=profil();for(const art of ['listen','plan'])neu[art].forEach(f=>merken(p,art,f));p.pdf=[...p.pdf.filter(m=>!neu.pdf.some(n=>n.person===m.person)),...neu.pdf];p.noten=neu.noten;p.name=neu.name||p.name;sichern(p);res('Schulformate'+(neu.name?' „'+neu.name+'“':'')+' geladen.')}catch{res('Diese Datei enthält keine Schulformate.')}};i.click()});
- window.classroomSchulformate=(doc=document,ende=()=>{})=>{const F=fenster(doc,ende),{d}=F,q=s=>d.querySelector(s),aendern=tu=>{const p=profil();tu(p);sichern(p)},ZURUECK='<button type="button" data-zu>Zurück</button>';
+  try{const neu=pruefen(JSON.parse(await datei.text())),p=profil();for(const art of ['listen','plan'])neu[art].forEach(f=>merken(p,art,f));for(const k of ['gezeigt','ki'])p[k]=[...p[k].filter(r=>!neu[k].some(n=>JSON.stringify(n)===JSON.stringify(r))),...neu[k]];p.noten=neu.noten;p.name=neu.name||p.name;sichern(p);res('Schulformate'+(neu.name?' „'+neu.name+'“':'')+' geladen.')}catch{res('Diese Datei enthält keine Schulformate.')}};i.click()});
+ window.classroomSchulformate=(doc=document,ende=()=>{},assistent=false)=>{const F=fenster(doc,ende),{d}=F,q=s=>d.querySelector(s),aendern=tu=>{const p=profil();tu(p);sichern(p)},ZURUECK='<button type="button" data-zu>Zurück</button>';
   const gelernt=n=>n?' · '+anzahl(n,'eigenes Format','eigene Formate'):'';
-  function start(hinweis=''){const p=profil(),S=p.noten.spalten,zeile=(ziel,titel,unter)=>'<button type="button" class="sp-f" data-ziel="'+ziel+'"><span><b>'+titel+'</b><small>'+esc(unter)+'</small></span>'+WEITER+'</button>',eigene=Object.values(S).filter(Boolean);
-   F.zeigen('Schulformate','Was an jeder Schule anders ist. Schülerdaten stehen nicht darin.','<label class="sp-n">Name der Schule<input data-name maxlength="80" autocomplete="off" placeholder="z. B. Gesamtschule Musterstadt" value="'+esc(p.name)+'"></label>'
-    +zeile('listen','Klassenlisten','PDF, Excel, CSV'+gelernt(p.listen.length+p.pdf.length))+zeile('plan','Klausurplan','IServ'+gelernt(p.plan.length))+zeile('noten','Noten und Kopfnoten eintragen',eigene.length?'Spalten: '+eigene.join(', '):'ILE plus, WebUntis, IServ')+(hinweis?'<p class="sp-p" role="status">'+esc(hinweis)+'</p>':''),
+  function start(hinweis=''){const p=profil(),S=p.noten.spalten,zeile=(ziel,titel,unter)=>'<button type="button" class="sp-f" data-ziel="'+ziel+'"><span><b>'+titel+'</b><small>'+esc(unter)+'</small></span>'+WEITER+'</button>',eigene=Object.values(S).filter(Boolean),DATEIEN='PDF, Word, Excel, CSV',gezeigt=(...art)=>[...p.gezeigt,...p.ki].filter(r=>art.includes(r.fuer)).length;
+   F.zeigen('Schulformate','Was an jeder Schule anders ist. Schülerdaten stehen nicht darin.','<button type="button" class="sp-f" data-ziel="assistent"><span><b>Assistent</b><small>Welche Dateien deiner Schule die App braucht und ob sie sie lesen kann</small></span>'+WEITER+'</button>'+'<label class="sp-n">Name der Schule<input data-name maxlength="80" autocomplete="off" placeholder="z. B. Gesamtschule Musterstadt" value="'+esc(p.name)+'"></label>'
+    +zeile('listen','Klassenlisten',DATEIEN+gelernt(p.listen.length+gezeigt('listen')))+zeile('plan','Klausurplan',DATEIEN+gelernt(p.plan.length+gezeigt('plan')))+zeile('konferenz','Konferenzplan',DATEIEN+gelernt(gezeigt('konferenz')))+zeile('sprechtag','Elternsprechtag',DATEIEN+gelernt(gezeigt('sprechtag')))+zeile('konto','Stundenkonto',DATEIEN+gelernt(gezeigt('konto','abrechnung')))+zeile('noten','Noten und Kopfnoten eintragen',eigene.length?'Spalten: '+eigene.join(', '):'ILE plus, WebUntis, IServ')+(hinweis?'<p class="sp-p" role="status">'+esc(hinweis)+'</p>':''),
     '<button type="button" data-laden>Formate laden</button><button type="button" class="pri" data-geben>Formate weitergeben</button>');
-   q('[data-name]').onchange=e=>aendern(p=>p.name=e.target.value.trim());d.querySelectorAll('[data-ziel]').forEach(b=>b.onclick=()=>b.dataset.ziel==='noten'?noten():formate(b.dataset.ziel));
-   q('[data-geben]').onclick=()=>{const p=profil(),a=doc.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{type:'application/json'}));a.download='Schulformate'+(p.name?' '+p.name.replace(/[^\p{L}\d ._-]/gu,''):'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+   q('[data-name]').onchange=e=>aendern(p=>p.name=e.target.value.trim());d.querySelectorAll('[data-ziel]').forEach(b=>b.onclick=()=>{const z=b.dataset.ziel;z==='noten'?noten():z==='assistent'?pruefliste():formate(z)});
+   q('[data-geben]').onclick=weitergeben;
    q('[data-laden]').onclick=()=>laden(doc).then(start)}
-  function formate(art){const p=profil(),inhalt=f=>f.spalten.filter(Boolean).map(r=>ROLLEN[art].find(([k])=>k===r)[1]).join(', '),
-    zeile=(titel,unter,weg)=>'<div class="sp-f"><span><b>'+esc(titel)+'</b><small>'+esc(unter)+'</small></span>'+(weg?'<button type="button" class="sp-weg" data-weg="'+weg+'" title="Format löschen" aria-label="Format löschen">'+WEG+'</button>':'')+'</div>';
-   F.zeigen(art==='plan'?'Klausurplan':'Klassenlisten','Diese Formate kann die App lesen.',(art==='plan'?zeile('IServ-Klausurplan','eingebaut'):zeile('PDF: Klassenlisten und Kurslisten','eingebaut')+p.pdf.map((m,i)=>zeile('PDF: '+m.name,'mit KI eingerichtet','pdf '+i)).join(''))
-    +p[art].map((f,i)=>zeile('Tabelle: '+inhalt(f),f.kopf?'Überschriften: '+f.kopf.filter(Boolean).join(', '):'ohne Überschriften, '+anzahl(f.spalten.length,'Spalte','Spalten'),art+' '+i)).join('')
-    +'<p class="sp-p">'+(art==='plan'?'Ein neues Format lernt die App, sobald du unter Schuljahr › Klassenarbeiten einen Klausurplan importierst (Excel oder CSV).':'Ein neues Format lernt die App, sobald du unter „Schülerlisten“ oder bei „Klasse hinzufügen“ eine Datei einliest.')+'</p>',ZURUECK);
-   q('[data-zu]').onclick=()=>start();d.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{const [wo,i]=b.dataset.weg.split(' ');aendern(p=>p[wo].splice(+i,1));formate(art)})}
+  function weitergeben(){const p=profil(),a=doc.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{type:'application/json'}));a.download='Schulformate'+(p.name?' '+p.name.replace(/[^\p{L}\d ._-]/gu,''):'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  /* Assistent: je Dateiart eine Datei der Schule wählen; die App liest sie oder lässt sie sich zeigen. Übernommen wird dabei nichts, gemerkt nur Format und Anzahl */
+  const zaehl=(L,e,m)=>L?.length?anzahl(L.length,e,m):L&&'',DATEI={
+   listen:['Klassenlisten','Eine Liste mit Namen, gern mit mehreren Klassen.',async d=>{const L=await window.classroomReadSchoolList(d,doc);return L&&zaehl(L,'Klasse','Klassen')+' mit '+anzahl(L.reduce((n,c)=>n+c.students.length,0),'Person','Personen')}],
+   plan:['Klausurplan','Der Plan mit den Terminen der Klassenarbeiten.',async d=>zaehl(await window.classroomReadExamPlan(d,doc),'Klassenarbeit','Klassenarbeiten')],
+   konferenz:['Konferenzplan','Wann tagt welche Klasse? Zum Beispiel der Plan der Zeugniskonferenzen.',async d=>zaehl((await parent.cmKonferenzen.einlesen(d))?.liste,'Konferenz','Konferenzen')],
+   sprechtag:['Elternsprechtag','Deine Terminliste. Aus IServ kopierst du stattdessen einfach die Seite.',async d=>{const S=window.cmSchule,dok=await S.dokument(d);return zaehl((await S.gelernt(dok,'sprechtag')||await S.lernen(dok,d.name,doc,'sprechtag'))?.liste,'Termin','Termine')}],
+   konto:['Stundenkonto','Eine Liste mit Vertretungen und Entfall oder eine Abrechnung.',async d=>{const L=await parent.cmAbrechnung.lesen(d);return L.length?zaehl(L.flatMap(r=>r.kind==='schule'?r.recs:r.rows),'Eintrag','Einträge'):null}]};
+  function pruefliste(laeuft='',meldung={}){const {geprueft}=profil(),arten=Object.keys(DATEI),naechste=arten.find(k=>!geprueft[k]);
+   F.zeigen('Dateien deiner Schule',naechste?arten.filter(k=>geprueft[k]).length+' von '+arten.length+' erledigt':'Alles erledigt','<p class="sp-p">Wähle je Zeile eine Datei. Kennt die App den Aufbau nicht, zeigst du ihr einmal, was wo steht. Übernommen wird hier noch nichts.</p>'
+    +arten.map(k=>{const [t,u]=DATEI[k],g=geprueft[k],ohne=g==='ohne',da=laeuft===k;return '<div class="sp-d'+(k===naechste?' jetzt':'')+'"><span><b>'+t+'</b><small>'+u+'</small>'+(da?'<small role="status">wird gelesen …</small>':meldung[k]?'<small class="fehlt" role="alert">'+esc(meldung[k])+'</small>':ohne?'<small>Brauchst du nicht.</small>':g?'<small class="gut">✓ Kann die App lesen: '+esc(g)+'</small>':'')+'</span><div><button type="button" data-datei="'+k+'"'+(k===naechste?' class="pri"':'')+(laeuft?' disabled':'')+'>'+(g&&!ohne?'Andere Datei':'Datei wählen')+'</button>'+(g?'':'<button type="button" data-ohne="'+k+'"'+(laeuft?' disabled':'')+'>Brauche ich nicht</button>')+'</div></div>'}).join('')
+    +'<p class="sp-p">PDF, Word, Excel oder CSV. Eingescannte Seiten kann die App nicht lesen. Die Dateien bleiben auf diesem Gerät.</p><input type="file" accept=".pdf,application/pdf,.docx,.xlsx,.xls,.csv,.txt" hidden>',
+    ZURUECK+'<button type="button" class="pri" data-geben'+(arten.some(k=>geprueft[k]&&geprueft[k]!=='ohne')?'':' disabled')+'>Formate weitergeben</button>');
+   q('[data-zu]').onclick=()=>start();q('[data-geben]').onclick=weitergeben;d.querySelectorAll('[data-ohne]').forEach(b=>b.onclick=()=>{aendern(p=>p.geprueft[b.dataset.ohne]='ohne');pruefliste()});
+   d.querySelectorAll('[data-datei]').forEach(b=>b.onclick=()=>{const w=q('[type=file]'),k=b.dataset.datei;w.onchange=async()=>{const datei=w.files[0];if(!datei)return;pruefliste(k);let m='';
+     try{const e=await DATEI[k][2](datei);if(e)aendern(p=>p.geprueft[k]=e);else m=e===null||e===undefined?'Abgebrochen.':'Darin hat die App nichts gefunden.'}catch(e){m=e.message}if(d.isConnected)pruefliste('',m?{[k]:m}:{})};w.click()})}
+  function formate(art){const p=profil(),zeile=(titel,unter,weg)=>'<div class="sp-f"><span><b>'+esc(titel)+'</b><small>'+esc(unter)+'</small></span>'+(weg?'<button type="button" class="sp-weg" data-weg="'+weg+'" title="Format löschen" aria-label="Format löschen">'+WEG+'</button>':'')+'</div>',
+    [titel,eingebaut,wo]={listen:['Klassenlisten','PDF: Klassenlisten und Kurslisten','unter „Schülerlisten“ oder bei „Klasse hinzufügen“ eine Datei einliest'],plan:['Klausurplan','IServ-Klausurplan','unter Schuljahr › Klassenarbeiten einen Klausurplan importierst'],konferenz:['Konferenzplan','PDF: Uhrzeit, Klasse, Leitung','unter Schuljahr › Konferenzen einen Plan einliest'],sprechtag:['Elternsprechtag','Text der IServ-Seite','beim Elternsprechtag eine Datei einliest'],konto:['Stundenkonto','PDF: Untis-Export und Halbjahresabrechnung','im Stundenplan unter Konto eine Abrechnung einfügst']}[art];
+   F.zeigen(titel,'Diese Formate kann die App lesen.',zeile(eingebaut,'eingebaut')
+    +(p[art]||[]).map((f,i)=>zeile('Tabelle: '+f.spalten.filter(Boolean).map(r=>ROLLEN[art].find(([k])=>k===r)[1]).join(', '),f.kopf?'Überschriften: '+f.kopf.filter(Boolean).join(', '):'ohne Überschriften, '+anzahl(f.spalten.length,'Spalte','Spalten'),art+' '+i)).join('')
+    +['gezeigt','ki'].flatMap(k=>p[k].map((r,i)=>r.fuer===art||art==='konto'&&r.fuer==='abrechnung'?zeile(...window.cmSchule.beschreiben(r),k+' '+i):'')).join('')+'<p class="sp-p">Einen anderen Aufbau zeigst du der App einmal, sobald du '+wo+'.</p>',ZURUECK);
+   q('[data-zu]').onclick=()=>start();d.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{const [wo,i]=b.dataset.weg.split(' ');aendern(p=>{p[wo].splice(+i,1);delete p.geprueft[art]});formate(art)})}
   function noten(){const N=profil().noten,feld=(k,t,bsp)=>'<label class="sp-z"><span>'+t+'</span><input data-f="'+k+'" maxlength="60" autocomplete="off" placeholder="'+bsp+'" value="'+esc(N.spalten[k])+'"></label>',wahl=(k,t,L)=>'<div class="sp-z"><span>'+t+'</span>'+seg(k,L,N[k])+'</div>';
    const beispiel=()=>{const [k,z]=window.classroomNotenText('kn',[['Muster, Anna','2','B','A']]).split('\n').map(z=>z.split('\t').slice(1)),zellen=L=>L.map(x=>'<td>'+esc(x)+'</td>').join('');return '<thead><tr class="kopf"><td>Beispiel</td>'+zellen(k)+'</tr></thead><tbody><tr><td>Muster, Anna</td>'+zellen(z)+'</tr></tbody>'};
    F.zeigen('Noten und Kopfnoten','So trägt das Lesezeichen „Noten eintragen“ ein.','<p class="sp-p">Wie heißen die Spalten im Programm deiner Schule? Leer lassen, wenn es ILE plus, WebUntis oder IServ ist.</p>'+feld('ka','Klassenarbeit','automatisch')+feld('zeugnis','Zeugnisnote','automatisch')+feld('av','Arbeitsverhalten','automatisch')+feld('sv','Sozialverhalten','automatisch')
     +wahl('ka','Klassenarbeiten',[['ganz','2'],['tendency','2−'],['decimal','2,3']])+wahl('zeugnis','Zeugnisnoten',[['ganz','2'],['wort','gut']])+wahl('kopf','Kopfnoten',[['A','A–E'],['1','1–5'],['text','Text']])
     +'<div class="sp-tab"><table>'+beispiel()+'</table></div>',ZURUECK);
    d.querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>{aendern(p=>p.noten.spalten[i.dataset.f]=i.value.trim());q('table').innerHTML=beispiel()});d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{aendern(p=>p.noten[b.dataset.s]=b.dataset.w);noten()});q('[data-zu]').onclick=()=>start()}
-  start()};
- const S=window.cmSchule={laden,esc,wort,mwd,VOR,profil,sichern,muster,fenster,kontrolle,sammeln,person,ausDatei,fertig,offen};
+  assistent?pruefliste():start()};
+ const S=window.cmSchule={laden,blaetter,regel,kiRegel,esc,wort,mwd,VOR,profil,sichern,fenster,kontrolle,sammeln,person,ausDatei,fertig,offen};
 })();
 ;
 
 /* ==== noten/schulformate-ki.js ==== */
-/* 2.016: Klassenlisten-PDFs anderer Schulen mithilfe einer KI einrichten.
-   Die KI bekommt nur ein Muster ohne echte Namen und antwortet mit einer Lesevorschrift: Suchmustern für Klasse, Person und Summe – kein Programm.
-   Die App prüft sie an der Datei und liest das Format danach ohne KI. Die Datei verlässt das Gerät nicht. */
+/* 2.016: Schulformate mithilfe einer KI einrichten – erst, wenn das Antippen (schulformate-zeigen.js) nicht zum Ziel geführt hat.
+   Die KI bekommt nur ein Muster ohne echte Namen und antwortet mit einer Leseregel: {fuer, name, vornameZuerst, nacheinander, muster: [{art, feld, ausdruck}]} – Suchmuster, kein Programm.
+   art: merken = Angabe gilt für die folgenden Einträge · eintrag = je Fund ein Eintrag · kopf = Überschriften der Spalten (feld).
+   Die App prüft die Regel an der Datei und liest das Format danach ohne KI. Die Datei verlässt das Gerät nicht. */
 (()=>{
  const S=window.cmSchule,{esc}=S;
- /* ---------- Muster ohne echte Daten: jedes unbekannte Wort wird ersetzt, nur Wörter aus dem Aufbau der Liste bleiben ---------- */
- const BLEIBT=/^(klassen?|klassenliste|klassenleitung|klassenlehrer|klassenlehrerin|kurse?|kursliste|kursleiter|kursleiterin|kursart|jahrgang|stufe|gruppe|lerngruppe|leitung|lehrer|lehrerin|lehrkraft|lehrkraefte|tutor|tutorin|raum|liste|namensliste|schuelerliste|teilnehmer|teilnehmerliste|name|namen|nachname|familienname|vorname|rufname|schueler|schuelerin|schuelerinnen|innen|geschlecht|geschl|maennlich|weiblich|divers|jungen|maedchen|[mwdfqns]|nr|lfd|nummer|summe|anzahl|gesamt|insgesamt|seite|naechste|von|bis|und|der|die|das|fuer|im|am|stand|datum|schuljahr|halbjahr|geboren|geb|geburtsdatum|alter|konfession|religion|bemerkung|bemerkungen|telefon|email|adresse|strasse|plz|ort|wohnort|sek|ef|gk|lk|ea|ga|abitur|abiturjahrgang|einfuehrungsphase|qualifikationsphase|deutsch|englisch|mathematik|latein|franzoesisch|spanisch|erdkunde|geografie|geschichte|politik|biologie|chemie|physik|musik|kunst|sport|informatik|philosophie|ethik)$/;
+ /* ---------- Muster ohne echte Daten: jedes unbekannte großgeschriebene Wort wird ersetzt, Wörter aus dem Aufbau bleiben; termine = Daten sind Termine, keine Geburtstage ---------- */
+ const BLEIBT=/^(klassen?|klassenliste|klassenleitung|klassenlehrer|klassenlehrerin|kurse?|kursliste|kursleiter|kursleiterin|kursart|jahrgang|stufe|gruppe|lerngruppe|leitung|lehrer|lehrerin|lehrkraft|lehrkraefte|tutor|tutorin|raum|liste|namensliste|schuelerliste|teilnehmer|teilnehmerliste|name|namen|nachname|familienname|vorname|rufname|schueler|schuelerin|schuelerinnen|innen|geschlecht|geschl|maennlich|weiblich|divers|jungen|maedchen|[mwdfqns]|nr|lfd|nummer|summe|anzahl|gesamt|insgesamt|seite|naechste|von|bis|und|der|die|das|fuer|im|am|stand|datum|schuljahr|halbjahr|geboren|geb|geburtsdatum|alter|konfession|religion|bemerkung|bemerkungen|telefon|email|adresse|strasse|plz|ort|wohnort|sek|ef|gk|lk|ea|ga|abitur|abiturjahrgang|einfuehrungsphase|qualifikationsphase|deutsch|englisch|mathematik|latein|franzoesisch|spanisch|erdkunde|geografie|geschichte|politik|biologie|chemie|physik|musik|kunst|sport|informatik|philosophie|ethik|religion|mathe|bio|geo|la|ek|de|ma|en|fr|ge|bi|ch|ph|mu|ku|sp|re|po|if|mo|di|mi|do|fr|sa|so|montags?|dienstags?|mittwochs?|donnerstags?|freitags?|samstags?|januar|februar|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|jan|feb|apr|jun|jul|aug|sep|okt|nov|dez|uhr|uhrzeit|zeit|beginn|ende|ab|bis|um|am|dann|danach|anschliessend|nacheinander|jeweils|minuten|min|std|stunden?|konferenz(en)?|zeugniskonferenz(en)?|klassenarbeit(en)?|klausur(en)?|arbeit(en)?|elternsprechtag|termine?|kind|vertretung|entfall|aufsicht|wert|art|grund|fach|soll|ist|erteilt|saldo|uebertrag|kontostand|abrechnung|stundenkonto|aula|schreibt|schreiben|tagt|tagen|pause|frei)$/;
  const NACH=['Muster','Beispiel','Probe','Vorlage','Entwurf','Modell','Skizze','Schablone'],VOR={m:['Bernd','David','Felix','Hannes'],w:['Anna','Carla','Emma','Greta']};
- async function verfremden(zeilen){const ersatz=new Map(),n={nach:0,m:0,w:0},W=[...new Set(zeilen.join('\n').toLowerCase().match(/\p{L}[\p{L}\p{M}'’]*/gu)||[])],G=await window.classroomVornamenGeschlecht(W.map(w=>'X, '+w[0].toUpperCase()+w.slice(1))),geschlecht=new Map(W.map((w,i)=>[w,G[i]]));
+ async function verfremden(zeilen,termine){const ersatz=new Map(),n={nach:0,m:0,w:0},W=[...new Set(zeilen.join('\n').toLowerCase().match(/\p{L}[\p{L}\p{M}'’]*/gu)||[])],G=await window.classroomVornamenGeschlecht(W.map(w=>'X, '+w[0].toUpperCase()+w.slice(1))),geschlecht=new Map(W.map((w,i)=>[w,G[i]]));
   const neu=w=>{const k=w.toLowerCase();if(!ersatz.has(k)){const g=geschlecht.get(k),L=VOR[g]||NACH,z=VOR[g]?g:'nach';ersatz.set(k,L[n[z]++%L.length])}const e=ersatz.get(k);return w.length>1&&w===w.toUpperCase()?e.toUpperCase():w===k?e.toLowerCase():e};
   return zeilen.map(z=>(z.match(/\d{1,2}\.\d{1,2}\.\d{2,4}|\p{L}[\p{L}\p{M}'’]*(?:\d+\w*)?|\d+\p{L}+\d*|\d+|[^\p{L}\d]+/gu)||[]).map(t=>{
-   if(/^\d+\.\d+\./.test(t))return {t:t.replace(/\d{4}$/,'2010').replace(/^\d+\.\d+/,x=>x.replace(/\d/g,(c,i)=>'01'[i%2]||'1')),alt:t,ersetzt:true};
+   if(/^\d+\.\d+\./.test(t))return termine?{t,alt:t,ersetzt:false}: {t:t.replace(/\d{4}$/,'2010').replace(/^\d+\.\d+/,x=>x.replace(/\d/g,(c,i)=>'01'[i%2]||'1')),alt:t,ersetzt:true};
    if(/^\d{4,}$/.test(t)&&!/^20\d\d$/.test(t))return {t:t.replace(/\d/g,(c,i)=>(i+1)%10),alt:t,ersetzt:true};
-   if(/^\p{L}[\p{L}\p{M}'’]+$/u.test(t)&&!BLEIBT.test(S.wort(t))&&!S.VOR.test(t))return {t:neu(t),alt:t,ersetzt:true};
+   if(/^\p{L}[\p{L}\p{M}'’]+$/u.test(t)&&/\p{Lu}/u.test(t)&&!BLEIBT.test(S.wort(t))&&!S.VOR.test(t))return {t:neu(t),alt:t,ersetzt:true};
    return {t,alt:t,ersetzt:false,neu:/^\p{L}/u.test(t)?()=>neu(t):null}}))}
- /* genug zum Erkennen des Aufbaus: Anfang und Ende der ersten Seite, Anfang der zweiten */
- const ausschnitt=seiten=>{const [a,b]=seiten.filter(s=>s.length);return [...(a.length>18?[...a.slice(0,13),'…',...a.slice(-4)]:a),...(b?['– nächste Seite –',...b.slice(0,5)]:[])].map(z=>z.slice(0,160))};
- const auftrag=muster=>`Ich möchte Klassenlisten aus einem PDF in eine App einlesen. Bitte schreibe dafür eine Lesevorschrift.
+ /* Zeile als Text, Spalten durch „ | “ getrennt; leer = nur Leerzeichen (Lesevorschriften bis 2.064) → {t, wo: Stelle im Text → Zelle} */
+ const alsText=(z,leer)=>{const ab=[];let t='',s=0;for(const c of z){if(t||c.s&&!leer)t+=leer?' ':' | '.repeat(Math.max(1,Math.min(c.s,30)-Math.min(s,30)));ab.push([t.length,c]);t+=c.t;s=c.s}return {t:t.slice(0,600),wo:i=>ab.findLast(([a])=>a<=i)?.[1]||z[0]}};
+ /* genug zum Erkennen des Aufbaus: Anfang und Ende */
+ const ausschnitt=dok=>{const Z=dok.zeilen.map(z=>alsText(z).t.slice(0,240));return Z.length>34?[...Z.slice(0,28),'…',...Z.slice(-5)]:Z};
+ /* was die KI zu welcher Datei wissen muss; * = nötig */
+ const PERSON={nach:'Nachname *',vor:'Vorname *',name:'ganzer Name, nur wenn sich Nachname und Vorname nicht trennen lassen (statt nach und vor)'},AUFGABE={
+  listen:['Klassenlisten',{...PERSON,klasse:'Klasse oder Kurs, z. B. 7a',mwd:'Geschlecht (m, w, d)'}],
+  plan:['einen Plan der Klassenarbeiten',{klasse:'Klasse *, auch mehrere wie 8a/b',titel:'Fach *',datum:'Datum *',zeit:'Beginn'}],
+  konferenz:['einen Plan der Zeugniskonferenzen',{klasse:'Klasse *, auch mehrere wie „7a, 7b und 7c“',zeit:'Beginn *, auch mit Ende wie 14:00–14:20',datum:'Datum',raum:'Raum',leitung:'Leitung',dauer:'Dauer einer Konferenz in Minuten'}],
+  sprechtag:['Termine eines Elternsprechtags',{...PERSON,zeit:'Beginn *, auch mit Ende',datum:'Datum'}],
+  konto:['eine Liste mit Vertretungen und Entfall',{datum:'Datum *',grund:'Art des Eintrags *, z. B. Vertretung oder Entfall',wert:'Zahl der Stunden, auch mit Vorzeichen',stunde:'Unterrichtsstunde, z. B. 3 oder 4-5',klasse:'Klasse',titel:'Fach'}],
+  abrechnung:['eine Stundenabrechnung',{soll:'Soll je Woche *',ist:'erteilte Stunden je Woche *',stand:'Kontostand am Ende des Halbjahrs *',halbjahr:'Halbjahr (1 oder 2)',schuljahr:'Schuljahr, z. B. 2026/27'}]};
+ const auftrag=(art,muster,ersetzt)=>{const [was,felder]=AUFGABE[art],namen='name' in felder,reihe='dauer' in felder;return `Ich möchte ${was} aus einer Datei in eine App einlesen. Bitte schreibe dafür eine Leseregel. Gib mir nicht die Daten zurück, sondern nur die Regel.
 
-Antworte nur mit einem JSON-Objekt in genau dieser Form, ohne Erklärung:
-{"name":"…","klasse":"…","person":"…","summe":"…","vornameZuerst":false}
+Antworte nur mit einem JSON-Objekt in dieser Form, ohne Erklärung:
+{"name":"…","muster":[{"art":"merken","ausdruck":"…"},{"art":"eintrag","ausdruck":"…"}]${namen?',"vornameZuerst":false':''}${reihe?',"nacheinander":false':''}}
 
-- name: kurzer Name des Formats, höchstens 40 Zeichen
-- klasse: regulärer Ausdruck für die Zeile mit der Klasse oder dem Kurs; Gruppe 1 ist nur die Bezeichnung, z. B. 7a. Gibt es keine solche Zeile: ""
-- person: regulärer Ausdruck für eine Zeile mit einer Person, mit benannten Gruppen: entweder (?<nach>…) und (?<vor>…) oder, wenn sich beides nicht trennen lässt, (?<name>…); falls vorhanden zusätzlich (?<mwd>…) für das Geschlecht und (?<klasse>…)
-- summe: regulärer Ausdruck für die Zeile mit der Gesamtzahl der Personen, Gruppe 1 ist die Zahl. Gibt es keine: ""
-- vornameZuerst: true, wenn in der Gruppe name der Vorname vorn steht
+- name: kurzer Name des Formats, höchstens 40 Zeichen, ohne Personennamen
+- muster: bis zu 10 reguläre Ausdrücke. Die App geht die Datei Zeile für Zeile durch und wendet auf jede Zeile alle Ausdrücke an, auch mehrfach je Zeile.
+  - "art":"merken": Die gefundenen Angaben gelten für alle folgenden Einträge, bis eine neue gefunden wird (z. B. ein Datum in einer Überschrift).
+  - "art":"eintrag": Jeder Fund ergibt einen Eintrag. Was darin fehlt, kommt aus dem Gemerkten.
+  - "art":"kopf" mit zusätzlich "feld":"…": Der Ausdruck passt auf eine Zeile mit Spaltenüberschriften; deren Angabe gilt für alle Einträge in derselben Spalte.
+${namen?'- vornameZuerst: true, wenn in der Gruppe name der Vorname vorn steht\n':''}${reihe?'- nacheinander: true, wenn mehrere Klassen eines Fundes nacheinander an der Reihe sind; dafür muss die Dauer bekannt sein\n':''}
+Die Angaben stehen in benannten Gruppen, z. B. (?<datum>…). Erlaubt sind nur diese Namen, * = nötig:
+${Object.entries(felder).map(([k,t])=>'- '+k+': '+t).join('\n')}
 
-Die Ausdrücke gelten für JavaScript mit den Schaltern u und i und werden auf jede Zeile einzeln angewendet. Beginne sie mit ^ und beende sie mit $. Namen können Umlaute, Akzente, Bindestriche, Apostrophe, mehrere Vornamen und Zusätze wie „von“ enthalten; nutze dafür \\p{L}. Kopf- und Fußzeilen dürfen nicht als Person erkannt werden. Schreibe Rückstriche im JSON doppelt.
+Die Ausdrücke gelten für JavaScript mit den Schaltern g, i und u. „ | “ trennt die Spalten einer Zeile, leere Spalten bleiben leer. Namen können Umlaute, Akzente, Bindestriche und Zusätze wie „von“ enthalten; nutze dafür \\p{L}. Schreibe die Ausdrücke so allgemein, dass sie auch bei anderen Namen, Klassen und Daten passen. Überschriften, Summen und Fußzeilen dürfen keinen Eintrag ergeben. Schreibe Rückstriche im JSON doppelt.
 
-Das Muster (alle Namen und Daten sind erfunden, „…“ steht für ausgelassene Zeilen):
+${ersetzt.length?'Diese Wörter im Muster sind Platzhalter, in der echten Datei steht an ihrer Stelle etwas anderes. Verwende sie nicht wörtlich, sondern zum Beispiel \\p{L}+: '+ersetzt.join(', ')+'\n\n':''}Die Datei als Muster („…“ steht für ausgelassene Zeilen):
 
-${muster}`;
+${muster}`};
 
- /* ---------- Lesevorschrift anwenden: in einem Worker mit Zeitgrenze, damit ein ungünstiger Ausdruck die App nicht anhält ---------- */
- const SUCHE="onmessage=e=>{const {zeilen,m}=e.data;try{const rx=s=>s?new RegExp(s,'iu'):null,K=rx(m.klasse),P=rx(m.person),A=rx(m.summe),aus=[];for(const z of zeilen){let t=K&&K.exec(z);if(t){aus.push({klasse:t[1]||''});continue}t=A&&A.exec(z);if(t){aus.push({summe:+t[1]});continue}t=P.exec(z);if(t)aus.push({person:{...t.groups}})}postMessage({aus})}catch{postMessage({fehler:1})}}";
- const suchen=(zeilen,m)=>new Promise((res,rej)=>{const url=URL.createObjectURL(new Blob([SUCHE],{type:'text/javascript'})),w=new Worker(url),ende=()=>{w.terminate();URL.revokeObjectURL(url);clearTimeout(t)},t=setTimeout(()=>{ende();rej(Error('Die Lesevorschrift braucht zu lange. Bitte die KI um einfachere Ausdrücke.'))},4000);
-  w.onmessage=e=>{ende();e.data.aus?res(e.data.aus):rej(Error('Die Lesevorschrift enthält einen Fehler in einem Ausdruck. Bitte die KI um eine Korrektur.'))};w.onerror=()=>{ende();rej(Error('Die Lesevorschrift konnte nicht geprüft werden.'))};w.postMessage({zeilen,m})});
- async function lesen(seiten,m,datei){const T=await suchen(seiten.flat().map(z=>z.slice(0,300)),m),K=S.sammeln();let c=K.klasse(S.ausDatei(datei));
-  for(const t of T){if(t.klasse!=null)c=K.klasse(t.klasse.trim());else if(t.summe!=null)c.summe=t.summe;
-   else{const g=Object.fromEntries(Object.entries(t.person).map(([k,v])=>[k,(v||'').trim()])),p=S.person(g,m.vornameZuerst);if(p)(g.klasse?K.klasse(g.klasse):c).students.push({...p,gender:S.mwd(g.mwd)})}}
-  return K.liste()}
- const stimmt=L=>L.length&&!S.offen(L).length&&L.every(c=>c.summe==null||c.summe===c.students.length);
+ /* ---------- Regel anwenden: in einem Worker mit Zeitgrenze, damit ein ungünstiger Ausdruck die App nicht anhält ---------- */
+ const SUCHE="onmessage=e=>{const {zeilen,muster}=e.data;try{const R=muster.map(m=>new RegExp(m.ausdruck,'giud'));postMessage({aus:zeilen.map(z=>R.flatMap((r,n)=>[...z.matchAll(r)].filter(t=>t[0]).map(t=>({n,ab:t.index,g:t.groups?Object.entries(t.groups).filter(([,v])=>v).map(([k,v])=>[k,v,t.indices.groups[k][0]]):[['',t[1]||'',t.index]]}))))})}catch{postMessage({fehler:1})}}";
+ const suchen=(zeilen,muster)=>new Promise((res,rej)=>{const url=URL.createObjectURL(new Blob([SUCHE],{type:'text/javascript'})),w=new Worker(url),ende=()=>{w.terminate();URL.revokeObjectURL(url);clearTimeout(t)},t=setTimeout(()=>{ende();rej(Error('Die Regel braucht zu lange. Schreib der KI: „Bitte verwende einfachere Ausdrücke.“'))},4000);
+  w.onmessage=e=>{ende();e.data.aus?res(e.data.aus):rej(Error('Die Regel enthält einen Fehler. Schreib der KI: „Ein Ausdruck ist in JavaScript ungültig. Bitte korrigiere ihn.“'))};w.onerror=()=>{ende();rej(Error('Die Regel konnte nicht geprüft werden.'))};w.postMessage({zeilen,muster})});
+ /* → {liste, stand, passt} wie beim Antippen */
+ S.kiLesen=async(dok,R)=>{const A=S.ARTEN[R.fuer],T=dok.zeilen.map(z=>alsText(z,R.leer)),F=await suchen(T.map(x=>x.t),R.muster),gemerkt={},Q={},kopf={},liste=[];
+  const angaben=(m,i)=>{const W={},q={};for(const [k,v,ab] of m.g){const feld=k||R.muster[m.n].feld,a=feld==='name'?'nach':feld,w=S.angabe(a,v);if(w){W[a]=w;q[a]=T[i].wo(ab);if(feld==='name')W.vor=w}}return {W,q}};
+  F.forEach((L,i)=>{for(const m of L){const {art,feld}=R.muster[m.n];
+    if(art==='kopf'){kopf[feld]=new Map(dok.zeilen[i].map(c=>[c.s,[S.angabe(feld,c.t),c]]).filter(([,[w]])=>w));continue}
+    const {W,q}=angaben(m,i);if(art==='merken'){Object.assign(gemerkt,W);Object.assign(Q,q);continue}
+    const s=T[i].wo(m.ab+/^[\s|]*/.exec(T[i].t.slice(m.ab))[0].length).s,K={},kq={};for(const [a,M] of Object.entries(kopf)){const k=M.get(s);if(k)[K[a],kq[a]]=k}
+    const E={...gemerkt,...K,...W},quellen={...Q,...kq,...q};if(A.pflicht.some(a=>!E[a]))continue;
+    const reihe=R.nacheinander&&E.dauer&&E.zeit&&E.klasse?.length>1?E.klasse.map((k,n)=>{const [h,min]=E.zeit.t.split(':').map(Number),uhr=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'),ab=h*60+min+n*E.dauer;return {...E,klasse:[k],zeit:{t:uhr(ab),ende:uhr(ab+E.dauer)}}}):[E];
+    for(const e of reihe)for(const x of A.aus(e,{vor:{art:e.vor===e.nach?'zelle':'zeile',abstand:R.vornameZuerst?-1:1}}))liste.push({...x,quellen})}});
+  return {liste,stand:'',passt:true}};
 
- async function einrichten(seiten,datei,doc,vorhanden){const M=await verfremden(ausschnitt(seiten));return new Promise(res=>{let erg=null;const F=S.fenster(doc,()=>res(erg)),{d}=F,q=s=>d.querySelector(s);let geprueft=false,antwort='';
-  const melden=t=>{q('[role=status]').textContent=t};
-  function muster(){F.zeigen('Mit KI einrichten','Schritt 1 von 2 · '+datei,'<p class="sp-p">Dieses PDF kennt die App noch nicht. Eine KI deiner Wahl kann ihr zeigen, wie es zu lesen ist. Sie bekommt nur das Muster hier: Namen und Daten sind ersetzt (orange).</p>'
-    +'<pre class="sp-m">'+M.map((z,i)=>z.map((t,k)=>t.ersetzt||t.neu?'<span data-t="'+i+' '+k+'"'+(t.ersetzt?' class="an"':'')+'>'+esc(t.t)+'</span>':esc(t.t)).join('')).join('\n')+'</pre>'
+ /* ---------- Fenster: Muster durchsehen und Prompt kopieren, dann die Antwort einfügen; zurueck = {antwort, n} nach einem falschen Ergebnis → {regel, ergebnis, antwort} oder null ---------- */
+ S.kiEinrichten=async(dok,datei,doc,art,zurueck)=>{const M=await verfremden(ausschnitt(dok),art!=='listen');return new Promise(res=>{let erg=null;const F=S.fenster(doc,()=>res(erg)),{d}=F,q=s=>d.querySelector(s);let geprueft=false,antwort=zurueck?.antwort||'';
+  const melden=t=>{q('[role=status]').textContent=t},kopieren=async(t,gut)=>{try{await doc.defaultView.navigator.clipboard.writeText(t);melden(gut)}catch{melden('Kopieren nicht möglich.')}};
+  function muster(){F.zeigen('Mit KI einrichten','Schritt 1 von 2 · '+datei,'<p class="sp-p">Eine KI deiner Wahl kann der App die Regel für diese Datei schreiben. Sie bekommt nur das Muster hier: Namen sind ersetzt (orange).</p>'
+    +'<pre class="sp-m" data-no-decimal data-no-glyph>'+M.map((z,i)=>z.map((t,k)=>t.ersetzt||t.neu?'<span data-t="'+i+' '+k+'"'+(t.ersetzt?' class="an"':'')+'>'+esc(t.t)+'</span>':esc(t.t)).join('')).join('\n')+'</pre>'
     +'<p class="sp-p"><b>Bitte durchsehen.</b> Steht noch ein echter Name oder etwas Persönliches darin? Antippen ersetzt das Wort.</p><p class="sp-p" role="status"></p>',
     '<label class="sp-h"><input type="checkbox" data-gut'+(geprueft?' checked':'')+'>Keine echten Daten enthalten</label><button type="button" data-kopie'+(geprueft?'':' disabled')+'>Prompt kopieren</button><button type="button" class="pri" data-ok'+(geprueft?'':' disabled')+'>Weiter</button>');
    d.querySelectorAll('[data-t]').forEach(s=>s.onclick=()=>{const [i,k]=s.dataset.t.split(' '),t=M[i][k];if(t.ersetzt)return;M.forEach(z=>z.forEach(x=>{if(x.alt===t.alt&&x.neu){x.ersetzt=true;x.t=x.neu()}}));const top=q('.sp-bd').scrollTop;muster();q('.sp-bd').scrollTop=top});
    q('[data-gut]').onchange=e=>{geprueft=e.target.checked;q('[data-kopie]').disabled=q('[data-ok]').disabled=!geprueft};
-   q('[data-kopie]').onclick=async()=>{try{await doc.defaultView.navigator.clipboard.writeText(auftrag(M.map(z=>z.map(t=>t.t).join('')).join('\n')));melden('Kopiert. Jetzt in die KI einfügen, dann hier auf „Weiter“.')}catch{melden('Kopieren nicht möglich.')}};
+   q('[data-kopie]').onclick=()=>kopieren(auftrag(art,M.map(z=>z.map(t=>t.t).join('')).join('\n'),[...new Set(M.flat().filter(t=>t.ersetzt&&/\p{L}/u.test(t.t)).map(t=>t.t))]),'Kopiert. Jetzt in die KI einfügen, dann hier auf „Weiter“.');
    q('[data-ok]').onclick=einfuegen}
-  function einfuegen(){F.zeigen('Mit KI einrichten','Schritt 2 von 2 · '+datei,'<p class="sp-p">Kopiere die Antwort der KI und füge sie hier ein. Die App probiert sie auf diesem Gerät an der Datei aus.</p><textarea data-antwort rows="8" spellcheck="false" aria-label="Antwort der KI" placeholder="{&quot;name&quot;: …"></textarea><p class="sp-p" role="status"></p>',
+  function einfuegen(){F.zeigen('Mit KI einrichten','Schritt 2 von 2 · '+datei,'<p class="sp-p">Kopiere die Antwort der KI und füge sie hier ein. Die App probiert die Regel auf diesem Gerät an der Datei aus.</p><textarea data-antwort rows="8" spellcheck="false" aria-label="Antwort der KI" placeholder="{&quot;name&quot;: …"></textarea>'
+    +(zurueck?'<div class="sp-w"><b>Das Ergebnis stimmte nicht?</b><span>Schreib der KI, was falsch war, ohne echte Namen. Die Antwort fügst du hier wieder ein.</span><button type="button" class="sz-ki" data-rueck>Rückmeldung kopieren</button></div>':'')+'<p class="sp-p" role="status"></p>',
     '<button type="button" data-zu>Zurück</button><button type="button" class="pri" data-ok>An der Datei testen</button>');
    const feld=q('[data-antwort]');feld.value=antwort;feld.oninput=()=>{antwort=feld.value;melden('')};q('[data-zu]').onclick=muster;
-   q('[data-ok]').onclick=async()=>{let m;try{m=S.muster(JSON.parse(antwort.slice(antwort.indexOf('{'),antwort.lastIndexOf('}')+1)));if(!m.person)throw 0;m.name||=datei}catch{return melden('Das ist keine Lesevorschrift. Bitte die ganze Antwort der KI einfügen.')}
-    try{const L=await lesen(seiten,m,datei);if(!L.length)return melden('Damit wurde niemand erkannt. Schreib der KI: „Mit deiner Lesevorschrift wird keine Person erkannt. Bitte korrigiere sie.“');
-     S.kontrolle(F,L,datei,einfuegen,e=>{const p=S.profil();p.pdf=[...p.pdf.filter(x=>x.person!==m.person&&x.name!==m.name),m];S.sichern(p);erg=e})}catch(e){melden(e.message)}}}
-  if(vorhanden)S.kontrolle(F,vorhanden,datei,muster,e=>{erg=e});else muster()})}
+   if(zurueck)q('[data-rueck]').onclick=()=>kopieren('Deine Leseregel findet in der ganzen Datei '+zurueck.n+' Einträge, aber das Ergebnis stimmt nicht. Falsch ist: … (bitte ergänzen). Bitte korrigiere die Regel und antworte wieder nur mit dem JSON-Objekt.','Kopiert. In der KI noch ergänzen, was falsch war.');
+   q('[data-ok]').onclick=async()=>{let regel=null;try{regel=S.kiRegel({...JSON.parse(antwort.slice(antwort.indexOf('{'),antwort.lastIndexOf('}')+1)),fuer:art})}catch{/* kein JSON: Meldung unten */}
+    if(!regel)return melden('Das ist keine Leseregel. Bitte die ganze Antwort der KI einfügen.');
+    try{const ergebnis=await S.kiLesen(dok,regel);if(!ergebnis.liste.length)return melden('Damit findet die App nichts. Schreib der KI: „Mit deiner Regel wird kein Eintrag gefunden. Bitte korrigiere sie.“');erg={regel,ergebnis,antwort};d.close()}catch(e){melden(e.message)}}}
+  zurueck?einfuegen():muster()})};
+})();
+;
 
- /* unbekanntes PDF: zuerst die gelernten Lesevorschriften, sonst neu einrichten */
- S.pdf=async(seiten,datei,doc)=>{let best=null;for(const m of S.profil().pdf)try{const L=await lesen(seiten,m,datei),n=L.reduce((s,c)=>s+c.students.length,0);if(n&&(!best||n>best.n))best={L,n}}catch{}
-  return best&&stimmt(best.L)?S.fertig(best.L):einrichten(seiten,datei,doc,best?.L)};
+/* ==== noten/schulformate-zeigen.js ==== */
+/* Schulformate ohne KI: Die Lehrkraft zeigt der App an einem Beispiel, was wo steht (PDF, Word, Excel, CSV) – für Klassenlisten, Klausurplan, Konferenzplan, Elternsprechtag und Stundenkonto.
+   Daraus wird eine Leseregel: {fuer, datei, anker, je Angabe {art, spalte, abstand, kopf, vor, form} oder null (steht nicht in der Datei)}.
+   anker = die Angabe, von der aus die übrigen gesucht werden: bei einer Tabelle eine Spalte, bei einem Raster (Tage oder Klassen nebeneinander) der Inhalt der Felder.
+   art: zeile = Spalte derselben Zeile · kopf = Überschrift der eigenen Spalte · oben = Zeile über der Tabelle · zelle = im selben Feld · feld, feldkopf = einzelne Zahl neben oder unter ihrer Beschriftung (Stundenabrechnung).
+   Gemerkt werden nur Überschriften, Spalten und die Form der Angaben („K16“ → „L99“), nie Namen oder Termine (schulformate.js). */
+(()=>{
+ const S=window.cmSchule,{esc}=S,glatt=t=>String(t||'').replace(/\s+/g,' ').trim();
+
+ /* ---------- Datei → Zeilen aus Zellen {t: Text, s: Spalte}; bei PDF dazu die Lage auf der Seite ---------- */
+ const uhr=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ /* Excel speichert Tage und Uhrzeiten als Zahl */
+ const lesbar=t=>{const m=/^(4\d{4}|5\d{4})?([.,]\d+)?$/.exec(t.replace(/^0(?=[.,])/,''));if(!m||!m[1]&&!m[2])return t;
+  const zeit=m[2]?uhr(Math.round(+m[2].replace(',','.')*1440)%1440):'';return [m[1]&&window.classroomTagLesen(m[1]).split('-').reverse().join('.'),zeit].filter(Boolean).join(' ')};
+ const ausTabelle=rows=>rows.map(r=>r.map((t,s)=>({t:lesbar(glatt(t)),s})).filter(c=>c.t)).filter(z=>z.length);
+ async function word(file){const x=new DOMParser().parseFromString(await window.classroomUnzipEntry(await file.arrayBuffer(),'word/document.xml'),'application/xml'),W='*',kinder=(n,name)=>[...n.children].filter(k=>k.localName===name),
+   text=n=>glatt([...n.getElementsByTagNameNS(W,'p')].map(p=>[...p.getElementsByTagNameNS(W,'*')].map(e=>e.localName==='t'?e.textContent:/^(tab|br)$/.test(e.localName)?' ':'').join('')).join(' ')),Z=[];
+  (function lies(n){for(const k of n.children)if(k.localName==='p'){const t=glatt([...k.getElementsByTagNameNS(W,'t')].map(e=>e.textContent).join(''));if(t)Z.push([{t,s:0}])}
+   else if(k.localName==='tbl')for(const r of kinder(k,'tr')){let s=0;const z=[];for(const c of kinder(r,'tc')){const t=text(c);if(t)z.push({t,s});s+=+(c.getElementsByTagNameNS(W,'gridSpan')[0]?.getAttributeNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main','val')||1)}if(z.length)Z.push(z)}
+   else if(k.children.length)lies(k)})(x.documentElement);return Z}
+ /* PDF: Wörter einer Zeile zu Zellen verbinden, Spalten aus übereinanderliegenden Zellen; die Zeilen mit den meisten Zellen geben das Raster vor */
+ function ausPdf(seiten){const Z=[];seiten.forEach(({items},n)=>{const L=[];for(const i of [...items].sort((a,b)=>a.y-b.y||a.x-b.x)){const z=L.find(z=>Math.abs(z.y-i.y)<Math.min(z.h,i.h)*.5);if(z)z.i.push(i);else L.push({y:i.y,h:i.h,i:[i]})}
+   for(const {i} of L){const z=[];for(const w of i.sort((a,b)=>a.x-b.x)){const v=z.at(-1);if(v&&w.x-v.bis<Math.max(v.h,w.h)*.62){v.t+=(w.x-v.bis>w.h*.12?' ':'')+w.s;v.bis=Math.max(v.bis,w.x+w.w)}else z.push({t:w.s,x:w.x,y:w.y,h:w.h,bis:w.x+w.w,n})}z.forEach(c=>c.t=glatt(c.t));Z.push(z)}});
+  const raster=Z=>{const R=[];for(const z of Z.filter(z=>z.length>1).sort((a,b)=>b.length-a.length))for(const c of z){const T=R.filter(r=>r.x<c.bis&&c.x<r.bis);if(!T.length)R.push({x:c.x,bis:c.bis});else if(T.length===1){T[0].x=Math.min(T[0].x,c.x);T[0].bis=Math.max(T[0].bis,c.bis)}}
+   R.sort((a,b)=>a.x-b.x);for(const z of Z)for(const c of z)c.s=Math.max(0,R.findIndex(r=>r.x<c.bis&&c.x<r.bis))};
+  /* ein Raster für alle Seiten; fallen dabei Spalten zusammen, sind die Tabellen je Seite verschieden breit */
+  raster(Z);if(Z.some(z=>new Set(z.map(c=>c.s)).size<z.length))seiten.forEach((_,n)=>raster(Z.filter(z=>z[0].n===n)));return Z}
+ /* hoechstens so viele Seiten lesen; statt einer Datei auch eingefügter Text */
+ async function dokument(file,hoechstens=20){if(typeof file==='string')file=new File([file],'Text.kopie');let zeilen,seiten=null;const n=file.name.toLowerCase();
+  if(/\.pdf$/.test(n)||file.type==='application/pdf'){seiten=await window.classroomPdfItems(file,{maxPages:hoechstens});zeilen=ausPdf(seiten);if(!zeilen.length)throw Error('Diese PDF enthält nur Bilder, zum Beispiel einen Scan. Lesen lassen sich nur PDFs mit echtem Text.')}
+  else if(/\.docx$/.test(n))zeilen=await word(file);
+  else if(/\.(xlsx?|csv|txt)$/.test(n)){const B=await S.blaetter(file,true);zeilen=B.flatMap(b=>[...(B.length>1?[[{t:b.name,s:0}]]:[]),...ausTabelle(b.rows)])}
+  else if(/\.kopie$/.test(n))zeilen=ausTabelle((await file.text()).split(/\r?\n/).map(z=>z.split('\t')));
+  else throw Error('Lesen lassen sich PDF, Word (.docx), Excel und CSV.');
+  if(!zeilen.length)throw Error('In „'+file.name+'“ steht kein Text.');
+  return {datei:seiten?'PDF':/\.docx$/.test(n)?'Word':'Tabelle',zeilen,seiten,text:zeilen.map(z=>z.map(c=>c.t).join(' ')).join('\n')}}
+
+ /* ---------- Angaben verstehen ---------- */
+ const MONATE=['jan','feb','mär','apr','mai','jun','jul','aug','sep','okt','nov','dez'];
+ function datum(t){let m=/(\d{4})-(\d{2})-(\d{2})/.exec(t),y,mo,d;if(m)[,y,mo,d]=m.map(Number);
+  else if(m=/(?<!\d)(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})?(?!\d)/.exec(t)){d=+m[1];mo=+m[2];y=m[3]&&+m[3]}
+  else if(m=/(?<!\d)(\d{1,2})\.?\s?(jan|feb|mär|maer|mrz|apr|mai|jun|jul|aug|sep|okt|nov|dez)\p{L}*\.?\s*(\d{4})?/iu.exec(t)){d=+m[1];mo=MONATE.indexOf(m[2].toLowerCase().replace(/maer|mrz/,'mär'))+1;y=m[3]&&+m[3]}else return '';
+  if(!(mo>=1&&mo<=12&&d>=1&&d<=31))return '';if(y&&y<100)y+=2000;
+  /* ohne Jahr: das nächstliegende */if(!y){const h=new Date(),J=[-1,0,1].map(n=>new Date(h.getFullYear()+n,mo-1,d));y=J.sort((a,b)=>Math.abs(a-h)-Math.abs(b-h))[0].getFullYear()}
+  return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+ function zeit(t){const m=/(?<![\d.:])(\d{1,2})(?:[:.](\d{2})(?![\d.])|(?=\s*(?:Uhr|h\b)|\s*(?:-|–|bis)\s*\d{1,2}\s*Uhr))(?:\s*(?:Uhr|h\b))?(?:\s*(?:-|–|—|bis)\s*(\d{1,2})(?:[:.](\d{2}))?(?!\d))?/iu.exec(t);if(!m||+m[1]>23||+(m[2]||0)>59)return null;
+  return {t:m[1].padStart(2,'0')+':'+(m[2]||'00'),ende:m[3]?m[3].padStart(2,'0')+':'+(m[4]||'00'):''}}
+ /* Form einer Angabe: „K16“ → „L99“; gleiche Form = gleiche Folge aus Buchstaben und Ziffern */
+ const form=t=>String(t).replace(/\p{L}/gu,'L').replace(/\d/g,'9'),muster=f=>(f.match(/L+|9+|[^L9]/g)||[]).map(x=>x[0]==='L'?'\\p{L}{1,'+(x.length+1)+'}':x[0]==='9'?'\\d{1,'+Math.max(2,x.length+1)+'}':x===' '?'\\s?':x.replace(/[.*+?^${}()|[\]\\/-]/g,'\\$&')).join('');
+ const KLASSE=/(?<![\p{L}\d.:])(0?[1-9]|1[0-3])\s?([a-z]|[a-h]{2,5})(?![\p{L}\d])((?:\s?(?:[\/,+&]|-|–|und|bis)\s?(?:\d{1,2}\s?)?[a-z](?![\p{L}\d]))*)/giu;
+ /* „8a/b“ und „8a, 8b“ sind zwei Klassen, „8a–c“ drei; sonst die gezeigte Form („Q1“, „7.2“) oder nur ein Jahrgang */
+ function klassen(t,f){const L=[],nimm=k=>{if(!L.includes(k))L.push(k)};
+  let rest=t.replace(KLASSE,(_,n,b,mehr)=>{for(const x of b.toLowerCase())nimm(+n+x);let j=+n,letzt=b.at(-1).toLowerCase();for(const [,tr,m,x] of mehr.matchAll(/([\/,+&]|-|–|und|bis)\s?(\d{1,2})?\s?([a-z])/giu)){const c=x.toLowerCase();if(m)j=+m;if(!m&&/^(-|–|bis)$/i.test(tr))for(let i=letzt.charCodeAt(0)+1;i<c.charCodeAt(0);i++)nimm(j+String.fromCharCode(i));nimm(j+c);letzt=c}return ' '});
+  if(!L.length&&f)rest=t.replace(new RegExp('(?<![\\p{L}\\d])'+muster(f)+'(?![\\p{L}\\d])','giu'),x=>{nimm(x);return ' '});
+  if(!L.length)rest=t.replace(/(?<![\p{L}\d])[EQK]\s?\d(?![\p{L}\d])/gu,x=>{nimm(x.replace(' ',''));return ' '});
+  if(!L.length&&/^(?:Jg\.?|Jahrgang|Stufe|Klassen?)?\s?\d{1,2}$/i.test(t)){nimm(/\d+/.exec(t)[0]);rest=''}
+  return {L,rest:glatt(rest.replace(/[()\[\]]/g,' ').replace(/(?<!\p{L})Klassen?(?!\p{L})/giu,' ')).replace(/^[\s,;:·–-]+|[\s,;:·–-]+$/g,'').slice(0,40)}}
+ /* Angabe nach einem Stichwort („Raum K16“) bis zum nächsten Trennzeichen; Stichwort „(“ = Inhalt der Klammer */
+ const nach=(t,vor)=>{if(vor==='(')return glatt(/\(([^)]*)\)/.exec(t)?.[1]);const m=new RegExp('(?<!\\p{L})'+vor.replace(/[.*+?^${}()|[\]\\/-]/g,'\\$&')+'\\s*[:|=→]*\\s*([^|,;()]+)','iu').exec(t);return m?glatt(m[1].replace(/\s(?:am|um|ab|Uhr|–|-)\s.*$/i,'')):''};
+ /* Namen: ohne laufende Nummer, Geburtstag und Klammern; Überschriften und Fußzeilen sind keine */
+ const KEINNAME=/(?<!\p{L})(klassen?|klassen(liste|leitung|lehrer|lehrerin|lehrkraft)|kurs(e|liste|leiter|leiterin|leitung)?|lehrer|lehrerin|lehrkr\p{L}+|schule|schuljahr|halbjahr|schüler(innen|liste|zahl)|(nach|vor|familien)?namen?|seite|stand|summe|gesamt|anzahl|insgesamt|liste|raum|jungen|mädchen|männlich|weiblich|divers|leitung|tutor(in)?|geschlecht|datum|frei|pause|gesperrt|belegt)(?!\p{L})/iu;
+ const nameAus=t=>glatt(t.replace(/\([^)]*\)/g,' ').replace(/\S*\d\S*/g,' ')).replace(/^[\s,;.·–-]+|[\s,;·–-]+$/g,''),istName=t=>/^\p{L}[\p{L}\p{M}'’.,\- ]*$/u.test(t)&&t.length<60&&/\p{Lu}/u.test(t)&&!KEINNAME.test(t);
+ const mitForm=(t,f)=>new RegExp('^'+muster(f)+'$','iu').test(t);
+ const wert=(rolle,t,r)=>{if(rolle==='datum')return datum(t);if(rolle==='zeit')return zeit(t);if(rolle==='mwd')return S.mwd(t.replace(/[()]/g,''));
+  if(rolle==='klasse'){const {L}=klassen(t,r?.form);return L.length?L:null}
+  if(rolle==='nach'||rolle==='vor'){const n=nameAus(t);return istName(n)?n:''}
+  if(rolle==='wert')return /^([+\-−]?)\s?(\d{1,3}(?:[.,]\d+)?)\s*(?:Std\.?|Stunden?|h)?$/i.exec(t)?.slice(1).join('')||'';
+  if(rolle==='stunde'){const m=/^(\d{1,2})\.?(?:\s*(-|–|bis|\/|,|\+)\s*(\d{1,2})\.?)?\s*(?:Std\.?|Stunden?)?$/i.exec(t);return m&&+m[1]<16&&+(m[3]||0)<16?m[3]?[...new Set([+m[1],...(/[-–b]/.test(m[2])?Array.from({length:Math.max(0,m[3]-m[1])},(_,i)=>+m[1]+i+1):[+m[3]])])]:[+m[1]]:null}
+  return rolle==='titel'&&!/\p{L}/u.test(t)?'':glatt(t).slice(0,80)};
+ /* Angaben, die man an ihrem Inhalt erkennt */
+ const ERKENNBAR=['klasse','zeit','datum','mwd','wert','stunde'];
+
+ /* ---------- Was gezeigt wird ---------- */
+ const zahl=t=>t?+t.replace(/[−–]/,'-').replace(/\s/g,'').replace(',','.'):null,komma=v=>String(v).replace('.',',').replace('-','−');
+ const deutsch=d=>d.split('-').reverse().join('.');
+ /* rollen: [Angabe, Name, Frage (# = Klasse)]; aus: gelesene Angaben → Einträge; spalten: Tabelle zur Kontrolle; ohneErben: leere Felder übernehmen nicht den Wert darüber; tag: Frage, wenn der Tag nicht in der Datei steht; muss: zählt nur mit dieser Angabe, wenn sie gezeigt wurde */
+ const ARTEN={
+  konferenz:{titel:'Zeig der App den Plan',tag:'An welchem Tag sind die Konferenzen?',was:['Konferenz','Konferenzen'],pflicht:['klasse','zeit'],anker:['klasse','zeit','datum'],ohneErben:['leitung'],
+   rollen:[['klasse','Klasse','Tippe auf irgendeine Klasse.'],['zeit','Uhrzeit','Wann tagt die #? Tippe auf die Uhrzeit.'],['datum','Datum','An welchem Tag? Tippe auf das Datum für die #.'],['raum','Raum','In welchem Raum tagt die #?'],['leitung','Leitung','Wer leitet die Konferenz der #?']],
+   aus:W=>W.klasse.map(klasse=>({d:W.datum||'',t:W.zeit?.t||'',ende:W.zeit?.ende||'',klasse,zusatz:W.zusatz||'',raum:W.raum||'',leitung:W.leitung||''})),
+   spalten:[['Tag',(k,tag)=>deutsch(k.d||tag)],['Uhrzeit',k=>k.t+(k.ende?'–'+k.ende:'')],['Klasse',k=>k.klasse+(k.zusatz?' · '+k.zusatz:'')],['Raum',k=>k.raum],['Leitung',k=>k.leitung]]},
+  plan:{titel:'Zeig der App den Plan',was:['Klassenarbeit','Klassenarbeiten'],pflicht:['klasse','titel','datum'],anker:['titel','klasse','datum'],ohneErben:[],
+   rollen:[['klasse','Klasse','Tippe auf eine Klasse, für die eine Arbeit eingetragen ist.'],['titel','Fach','Tippe auf das Fach einer Arbeit der #.'],['datum','Datum','Wann schreibt die # diese Arbeit? Tippe auf das Datum.'],['zeit','Beginn','Steht auch die Uhrzeit dabei? Tippe darauf.']],
+   aus:W=>(W.klasse||[]).flatMap(grp=>(W.titel||'').split(/\s*[\/,;|+]\s*/).filter(Boolean).map(title=>({title,date:W.datum||'',grp,start:W.zeit?.t||''}))),
+   spalten:[['Datum',k=>deutsch(k.date)],['Klasse',k=>k.grp],['Fach',k=>k.title],['Beginn',k=>k.start]]},
+  listen:{titel:'Zeig der App die Liste',was:['Person','Personen'],pflicht:['nach','vor'],anker:['nach'],ohneErben:['vor','mwd'],
+   rollen:[['nach','Nachname','Tippe auf den Nachnamen irgendeiner Person.'],['vor','Vorname','Tippe auf den Vornamen derselben Person.'],['klasse','Klasse','In welche Klasse geht diese Person? Tippe auf die Klasse.'],['mwd','Geschlecht','Steht bei dieser Person m, w oder d? Tippe darauf.']],
+   aus:(W,R)=>{const p=S.person(R.vor?.art==='zelle'?{name:W.nach}:{nach:W.nach,vor:W.vor},R.vor?.abstand<0);return p?[{...p,klasse:W.klasse?.[0]||'',gender:W.mwd||''}]:[]},
+   spalten:[['Klasse',k=>k.klasse],['Nachname',k=>k.nach],['Vorname',k=>k.vor],['m/w/d',k=>k.gender]]},
+  sprechtag:{titel:'Zeig der App die Termine',tag:'An welchem Tag ist der Elternsprechtag?',was:['Termin','Termine'],pflicht:['nach','vor','zeit'],anker:['nach'],ohneErben:['vor','zeit'],
+   rollen:[['nach','Nachname','Tippe bei einem Termin auf den Nachnamen des Kindes.'],['vor','Vorname','Tippe auf den Vornamen.'],['zeit','Uhrzeit','Wann ist das Gespräch? Tippe auf die Uhrzeit.'],['datum','Datum','An welchem Tag? Tippe auf das Datum.']],
+   aus:(W,R)=>ARTEN.listen.aus(W,R).map(p=>({d:W.datum||'',t:W.zeit?.t||'',ende:W.zeit?.ende||'',name:[p.vor,p.nach].filter(Boolean).join(' ')})),
+   spalten:[['Tag',(k,tag)=>deutsch(k.d||tag)],['Uhrzeit',k=>k.t+(k.ende?'–'+k.ende:'')],['Kind',k=>k.name]]},
+  konto:{titel:'Zeig der App die Liste',was:['Eintrag','Einträge'],pflicht:['datum','grund'],muss:['wert'],anker:['grund'],ohneErben:['wert','stunde','klasse','titel'],
+   rollen:[['datum','Datum','Tippe auf das Datum irgendeines Eintrags.'],['grund','Art','Was war da? Tippe auf die Art, zum Beispiel Vertretung oder Entfall.'],['wert','Zählt','Wie viele Stunden zählt dieser Eintrag? Tippe auf die Zahl.'],['stunde','Stunde','In welcher Stunde war das?'],['klasse','Klasse','In welcher Klasse?'],['titel','Fach','In welchem Fach?']],
+   /* ohne Vorzeichen entscheidet die Art: Entfall zählt minus */
+   aus:W=>{if(/^(summe|gesamt|übertrag|saldo|stand)/i.test(W.grund))return [];const n=zahl(W.wert)??(W.stunde?.length||1);return [{d:W.datum||'',stunden:W.stunde||[],wert:/^[+\-−]/.test(W.wert||'')||!/entf|ausfall|frei|krank|absen|abwes|fortbild|minus/i.test(W.grund)?n:-n,grund:W.grund,klasse:(W.klasse||[]).join(', '),fach:W.titel||''}]},
+   spalten:[['Datum',k=>deutsch(k.d)],['Stunde',k=>k.stunden.join(', ')],['Art',k=>k.grund],['Klasse',k=>k.klasse],['Fach',k=>k.fach],['Zählt',k=>(k.wert>0?'+':'')+String(k.wert).replace('.',',').replace('-','−')]]},
+  abrechnung:{titel:'Zeig der App die Abrechnung',was:['Abrechnung','Abrechnungen'],felder:true,pflicht:['stand','soll','ist'],
+   rollen:[['stand','Stand','Tippe auf den Stand deines Stundenkontos am Ende des Halbjahrs.'],['soll','Soll','Wie viele Wochenstunden musst du unterrichten (Soll)?'],['ist','Erteilt','Wie viele Wochenstunden wurden erteilt (Ist)?']],
+   spalten:[['Halbjahr',k=>k.half?k.half+'. Halbjahr '+k.sy:''],['Soll',k=>komma(k.soll)],['Erteilt',k=>komma(k.ist)],['Stand',k=>komma(k.stand)]],aus:W=>[{soll:+W.soll,ist:+W.ist,stand:+W.stand,sy:W.schuljahr||'',half:W.halbjahr||0}]}};
+ /* Angabe aus einer Leseregel der KI; Zahlen kommen als {w}, damit auch 0 zählt */
+ const ausRegel=(a,t)=>{const z=()=>{const m=zahlen(t)[0];return m?new Number(zahl(m[0])):null};if(['soll','ist','stand'].includes(a))return z();if(a==='dauer')return +/\d+/.exec(t)?.[0]||0;if(a==='halbjahr')return +/[12]/.exec(t)?.[0]||0;if(a==='schuljahr'){const m=/(20\d\d)\s*\/\s*(?:20)?(\d\d)/.exec(t);return m?m[1]+'/'+m[2]:''}
+  return a==='klasse'?wert(a,t)||(glatt(t)?[glatt(t).slice(0,40)]:null):wert(a,glatt(t))};
+
+ /* ---------- Regel anwenden ---------- */
+ const gleich=(a,b)=>!!a&&S.wort(a)===S.wort(b);
+ /* Feld mit dem Anker und allem, was sonst noch darin steht → [Angaben] */
+ function feldLesen(t,R,ZELLE){const W={},hat=a=>ZELLE.includes(a);
+  if(hat('klasse')&&hat('titel')){/* „7a Ma, 8b De“: mehrere Einträge; „8a, 8b Ma“: Klassen ohne Fach gehören zum nächsten */const E=[];let vor=[];for(const x of t.split(/[,;|]|\s\/\s/)){const {L,rest}=klassen(glatt(x),R.klasse.form);vor.push(...L);if(rest&&vor.length){E.push({klasse:vor,titel:rest});vor=[]}}return E}
+  if(hat('zeit')){W.zeit=zeit(t);t=t.replace(/\d{1,2}[:.]\d{2}(?:\s*(?:-|–|bis)\s*\d{1,2}[:.]\d{2})?\s*(?:Uhr)?/i,' ')}
+  if(hat('datum')){W.datum=datum(t);t=t.replace(/\d{1,2}\.\s?\d{1,2}\.(\s?\d{2,4})?/,' ')}
+  if(hat('raum')){const r=R.raum;W.raum=r.vor?nach(t,r.vor):t.split(' ').find(w=>mitForm(w,r.form)&&!klassen(w).L.length)?.replace(/[(),;]/g,'')||'';if(W.raum)t=t.replace((r.vor&&t.includes(r.vor)?r.vor+' ':'')+W.raum,' ').replace(W.raum,' ')}
+  if(hat('stunde')){const m=/\d{1,2}(?:\.?\s*[-–\/,]\s*\d{1,2})?\.?\s*(?:Std\.?|Stunden?)/i.exec(t);if(m){W.stunde=wert('stunde',m[0]);t=t.replace(m[0],' ')}}
+  if(hat('wert')){const m=/[+\-−]?\s?\d+(?:[.,]\d+)?(?!.*\d)/.exec(t);if(m){W.wert=wert('wert',m[0].trim());t=t.replace(m[0],' ')}}
+  if(hat('mwd')){const m=/\(\s*([mwd])\s*\)|\s([mwd]|männlich|weiblich|divers)(?=\s|$)/i.exec(t);if(m){W.mwd=S.mwd(m[1]||m[2]);t=t.replace(m[0],' ')}}
+  if(hat('klasse')){const {L,rest}=klassen(glatt(t),R.klasse.form);W.klasse=L.length?L:null;t=rest}
+  if(hat('nach')){const n=nameAus(t);W.nach=istName(n)&&(!R.nach.form.includes(',')||n.includes(','))&&(R.vor?.art!=='zelle'||/[ ,]/.test(n))?n:'';W.vor=R.vor?.art==='zelle'?W.nach:''}
+  else if(hat('titel'))W.titel=wert('titel',t);else if(hat('leitung'))W.leitung=glatt(t);else if(hat('grund'))W.grund=/\p{L}/u.test(t)?glatt(t):'';else W.zusatz=glatt(t);
+  return [W]}
+ function lesen(dok,R,A){if(A.felder)return felderLesen(dok,R,A);const {zeilen}=dok,liste=[],oben={},kopf={},letzt=new Map(),spalte={},anker=R[R.anker],ANG=A.rollen.map(r=>r[0]).filter(a=>a!==R.anker&&R[a]),mit=art=>ANG.filter(a=>R[a].art===art),ZEILE=mit('zeile'),KOPF=mit('kopf'),OBEN=mit('oben'),ZELLE=[R.anker,...mit('zelle')];let K=[anker.spalte],stand='',passt=!anker.kopf||KOPF.length>0;
+  const wo=(a,k)=>spalte[a+k]??(KOPF.length?R[a].spalte:k+R[a].abstand);
+  for(const z of zeilen){const C=new Map(z.map(c=>[c.s,c]));let text=z.map(c=>c.t).join(' | ');const st=/(?<!\p{L})Stand\s*[:|]*\s*(?:vom\s*)?(\d{1,2}\.\s?\d{1,2}\.\s?\d{2,4})/iu.exec(text);if(st){stand=datum(st[1]);text=text.replace(st[0],'')}
+   /* Überschriften der Tabelle: Die Spalten dürfen in der nächsten Datei woanders stehen, zwei Tabellen dürfen nebeneinander liegen */
+   const H=KOPF.length?[]:z.filter(c=>gleich(c.t,anker.kopf));if(H.length&&z.length>1){passt=true;K=H.map(c=>c.s);letzt.clear();for(const a of ZEILE)if(R[a].kopf)for(const k of K){const T=z.filter(c=>gleich(c.t,R[a].kopf)).map(c=>c.s).sort((x,y)=>Math.abs(x-k-R[a].abstand)-Math.abs(y-k-R[a].abstand));if(T.length)spalte[a+k]=T[0]}continue}
+   let gefunden=false,ist=false;
+   if(KOPF.length&&!ZEILE.some(a=>ERKENNBAR.includes(a)&&wert(a,C.get(R[a].spalte)?.t||'',R[a]))){const fest=new Set(ZEILE.map(a=>R[a].spalte)),frei=z.filter(c=>!fest.has(c.s));
+    for(const a of KOPF){const T=frei.filter(c=>ERKENNBAR.includes(a)?wert(a,c.t,R[a]):a==='titel'?!frei.some(c=>wert(R.anker,c.t,anker)):mitForm(c.t,R[a].form)&&!klassen(c.t).L.length);
+     if(T.length>1||T.length&&a==='datum'){/* „Raum 101 | Raum 102 | Aula“: auch die übrigen Überschriften der Reihe */kopf[a]=new Map((ERKENNBAR.includes(a)?T:frei).map(c=>[c.s,c]));ist=true}}
+    if(ist){letzt.clear();K=[...new Set(KOPF.flatMap(a=>[...(kopf[a]?.keys()||[])]))].sort((a,b)=>a-b)}}
+   if(!ist)for(const k of K){const c=C.get(k);if(!c||anker.vor==='#'&&!/^\d{1,3}\.?(\s|$)/.test(z[0].t))continue;
+    for(const W of feldLesen(c.t,R,ZELLE)){if(!W[R.anker])continue;const Q=Object.fromEntries(ZELLE.map(a=>[a,c]));
+     for(const a of [...ZEILE,...KOPF,...OBEN]){const r=R[a],q=r.art==='zeile'?C.get(wo(a,k))||(A.ohneErben.includes(a)?null:letzt.get(wo(a,k))):r.art==='kopf'?kopf[a]?.get(k):oben[a]?.q;if(q){W[a]=r.art==='oben'?oben[a].w:wert(a,q.t,r);Q[a]=q}}
+     if([...A.pflicht,...(A.muss||[])].some(a=>R[a]&&!W[a]))continue;gefunden=true;for(const e of A.aus(W,R))liste.push({...e,quellen:Q})}}
+   for(const a of ZEILE)if(!A.ohneErben.includes(a))for(const k of K){const c=C.get(wo(a,k));if(c&&wert(a,c.t,R[a]))letzt.set(wo(a,k),c)}
+   if(!gefunden)for(const a of OBEN){const r=R[a],w=ERKENNBAR.includes(a)?wert(a,a==='klasse'&&r.vor?nach(text,r.vor):text,r):r.vor?nach(text,r.vor):z.length===1&&mitForm(z[0].t,r.form)?z[0].t:'';if(w)oben[a]={w,q:z.find(c=>ERKENNBAR.includes(a)?wert(a,c.t,r):c.t.includes(w))||z[0]}}}
+  return {liste,stand,passt}}
+
+ /* Abrechnung: einzelne Zahlen mit Beschriftung. Kommt sie mehrmals vor (je Halbjahr eine Seite), gehören die n-ten Funde zusammen */
+ const ZAHL=/(?<![\p{L}\d.,:\/])[+\-−–]?\s?\d{1,3}(?:[.,]\d{1,2})?(?![\d.,:\/]*\d|\.?\s*(?:Halbjahr|Hj))/giu,zahlen=t=>[...t.matchAll(ZAHL)].filter(m=>!datum(t.slice(m.index,m.index+10)));
+ function felderLesen({zeilen},R,A){const F={},zeit=[];let sy='',half=0;
+  for(const [i,z] of zeilen.entries()){const t=z.map(c=>c.t).join(' '),j=/(20\d\d)\s*\/\s*(?:20)?(\d\d)(?!\d)/.exec(t),h=/(?<!\d)([12])\.\s*(?:Halbjahr|Hj)|(?:Halbjahr|Hj)\.?\s*:?\s*([12])(?!\d)/i.exec(t);if(j)sy=j[1]+'/'+j[2];if(h)half=+(h[1]||h[2]);zeit[i]={sy,half}}
+  for(const [a] of A.rollen){const r=R[a];F[a]=[];if(!r)continue;zeilen.forEach((z,i)=>{for(const c of z){if(!S.wort(c.t).startsWith(S.wort(r.kopf)))continue;let q=null,m=null;
+    if(r.art==='feld'){const nach=z.slice(z.indexOf(c)).flatMap(x=>zahlen(x.t).map(y=>[x,y]));[q,m]=nach[r.spalte]||[]}
+    else for(const u of zeilen.slice(i+1,i+6)){q=u.find(x=>x.s===c.s);m=q&&zahlen(q.t)[0];if(m)break}
+    if(m){F[a].push({q,w:zahl(m[0]),i});break}}})}
+  const erste=A.pflicht.filter(a=>R[a]),n=erste.length?Math.min(...erste.map(a=>F[a].length)):0;
+  return {stand:'',passt:true,liste:Array.from({length:n},(_,k)=>{const da=A.rollen.map(r=>r[0]).filter(a=>F[a][k]);return {...Object.fromEntries(da.map(a=>[a,F[a][k].w])),...zeit[Math.max(...da.map(a=>F[a][k].i))],quellen:Object.fromEntries(da.map(a=>[a,F[a][k].q]))}})}}
+ function felderRegel({zeilen},A,T){const R={anker:A.pflicht.find(a=>T[a])};
+  for(const [a,name] of A.rollen){const tipp=T[a];if(!tipp)continue;const z=zeilen[tipp.z],c=z[tipp.c],davor=c.t.split(' ').slice(0,tipp.w).join(' '),links=[davor,...z.slice(0,tipp.c).map(x=>x.t).reverse()],rein=t=>t.replace(/[\s\d.,:=+\-−–]+$/,'').slice(0,60),i=links.findIndex(t=>/\p{L}{2}/u.test(rein(t))),
+    /* Tabelle mit Überschriften: Links daneben stünde sonst womöglich ein Name */oben=(zeilen[tipp.z-1]?.length>1?zeilen[tipp.z-1]:[]).find(x=>x.s===c.s&&/^\D*\p{L}{2}\D*$/u.test(x.t));
+   if(oben)R[a]={art:'feldkopf',kopf:rein(oben.t)};
+   else if(i>=0){const q=i?z[tipp.c-i]:c,vorher=[...z.slice(z.indexOf(q),tipp.c).map(x=>x.t),davor].join(' | ');R[a]={art:'feld',kopf:rein(links[i]),spalte:zahlen(vorher).length}}
+   else throw Error('Zu „'+name+'“ fehlt eine Beschriftung neben oder über der Zahl.')}
+  return R}
+
+ /* ---------- Beispiel → Regel; Tipp = {z: Zeile, c: Zelle, w: Wort} ---------- */
+ const UEBERSCHRIFT={titel:/^(fach|faecher|titel|betreff|kurs|arbeit|klassenarbeit|klausur|bezeichnung|art)/,nach:/^((nach|familien|zu)?namen?|schueler|teilnehmer|kind)/,grund:/^(art|grund|typ|vorgang|anlass|status|bemerkung|bezeichnung)/};
+ /* passt das Angetippte überhaupt? */
+ function pruefeTipp({zeilen},a,{z,c,w}){const {t}=zeilen[z][c],wort=t.split(' ')[w];
+  if(a==='klasse'&&!klassen(t).L.length&&(!/\d/.test(wort)||wort.length>14||zeit(t)||datum(t)))throw Error('Das sieht nicht nach einer Klasse aus. Tippe auf eine Klasse wie „7a“.');
+  if(a==='zeit'&&!zeit(t))throw Error('Darin steht keine Uhrzeit wie „14:30“.');if(a==='datum'&&!datum(t))throw Error('Darin steht kein Datum wie „20.01.2027“.');
+  if(a==='wert'&&!/\d/.test(wort)||a==='stunde'&&!/\d/.test(t))throw Error('Darin steht keine Zahl.');if(ARTEN.abrechnung.pflicht.includes(a)&&!zahlen(wort).length)throw Error('Tippe bitte auf die Zahl selbst.');if(a==='grund'&&!/\p{L}{2}/u.test(t))throw Error('Tippe bitte auf die Art, zum Beispiel „Vertretung“.');
+  if(a==='mwd'&&!wert(a,t)&&!wert(a,wort))throw Error('Darin steht nicht m, w oder d.');if((a==='nach'||a==='vor')&&!nameAus(wort))throw Error('Das sieht nicht nach einem Namen aus.')}
+ function regelAus(dok,A,T){if(A.felder)return felderRegel(dok,A,T);const {zeilen}=dok,da=A.rollen.map(r=>r[0]).filter(k=>T[k]),zelle=k=>zeilen[T[k].z][T[k].c],kern=A.anker.filter(k=>T[k]),z0=Math.max(...kern.map(k=>T[k].z)),unten=kern.filter(k=>T[k].z===z0);
+  /* Raster: Der Anker steht unter der Überschrift, die zu ihm gehört */
+  const anker=unten.find(k=>da.some(o=>T[o].z<z0&&zeilen[T[o].z].length>1&&zelle(o).s===zelle(k).s))||unten[0],N=zelle(anker),worte=k=>zelle(k).t.split(' '),R={anker};
+  const klassenForm=()=>{const {t}=zelle('klasse');return klassen(t).L.length?'':form(t.length>14?worte('klasse')[T.klasse.w]:t)},formVon=a=>a==='klasse'?klassenForm():form(worte(a)[T[a].w].replace(/[(),;]/g,'')).slice(0,40);
+  const istAnker=c=>c.s===N.s&&!!wert(anker,c.t,{form:anker==='klasse'?klassenForm():''});
+  let kopfZeile=null;for(let i=z0-1;i>=0;i--){const c=zeilen[i].find(x=>x.s===N.s);if(c&&zeilen[i].length>1&&(UEBERSCHRIFT[anker]?UEBERSCHRIFT[anker].test(S.wort(c.t)):/\p{L}{2}/u.test(c.t)&&!istAnker(c)&&!datum(c.t))){kopfZeile=zeilen[i];break}}
+  const kopf=s=>kopfZeile?.find(x=>x.s===s)?.t.slice(0,60)||'';
+  R[anker]={art:'anker',spalte:N.s,kopf:kopf(N.s),vor:anker==='nach'&&/^\d{1,3}\.?(\s|$)/.test(zeilen[z0][0].t)?'#':'',form:anker==='nach'?(N.t.includes(',')?',':''):anker==='klasse'?klassenForm():''};
+  function lage(a){const {z,w}=T[a],Z=zelle(a),W=worte(a),erkennbar=ERKENNBAR.includes(a),f=formVon(a);
+   const davor=(W[w-1]||zeilen[z][T[a].c-1]?.t.split(' ').at(-1)||'').replace(/[:=→]+$/,''),vor=/\p{L}{2}/u.test(davor)&&!/\d/.test(davor)&&(a!=='klasse'||/klasse|kurs|gruppe|jahrgang|stufe|liste/i.test(davor))?davor.slice(0,60):'';
+   if(Z===N){const bis=W.slice(0,w+1).join(' ');return {art:'zelle',abstand:a==='vor'&&w<T.nach.w?-1:1,vor:bis.lastIndexOf('(')>bis.slice(0,-1).lastIndexOf(')')?'(':a==='raum'?vor:'',form:a==='raum'?f:a==='klasse'?klassenForm():''}}
+   const zeile={art:'zeile',spalte:Z.s,abstand:Z.s-N.s,kopf:kopf(Z.s),form:a==='klasse'?klassenForm():''},nachbar=Z.s!==N.s&&zeilen[z].some(istAnker),unter=zeilen[z0].find(x=>x.s===Z.s);
+   /* auch in einer anderen Zeile der Tabelle angetippt: gemeint ist die Spalte; verbundene Zelle: Die Angabe steht in ihrer Spalte weiter oben, dazwischen ist sie leer */
+   if(z===z0||nachbar&&(unter?!erkennbar||wert(a,unter.t,{form:zeile.form}):z<z0&&zeilen.slice(z+1,z0).every(r=>!r.some(x=>x.s===Z.s))))return zeile;
+   if(z>z0)throw Error('Bitte tippe die Angabe an, die neben oder über dem Gezeigten steht.');
+   const reihe=zeilen[z].filter(x=>erkennbar?wert(a,x.t,{form:zeile.form}):a==='titel'||mitForm(x.t,form(Z.t)));if(Z.s===N.s&&reihe.length>1)return {art:'kopf',form:a==='klasse'?zeile.form:form(Z.t).slice(0,40)};
+   if(!erkennbar&&!vor&&W.length>1)throw Error('„'+A.rollen.find(r=>r[0]===a)[1]+'“ ließ sich in dieser Zeile nicht eingrenzen. Steht die Angabe nicht in einer Spalte, wähle „Steht nicht dabei“.');
+   return {art:'oben',vor,form:vor||a==='klasse'?f:form(Z.t).slice(0,40)}}
+  for(const [a] of A.rollen)if(a!==anker&&a in T)R[a]=T[a]&&lage(a);
+  return R}
+
+ /* ---------- Fenster ---------- */
+ /* lange Listen: gezeigt wird der Anfang, gelesen wird alles */
+ const MEHR=300;
+ function blatt({zeilen:alle,seiten}){const zeilen=alle.slice(0,MEHR),zelle=(c,z,i)=>c.t.split(' ').map((w,n)=>'<span data-t="'+z+' '+i+' '+n+'">'+esc(w)+'</span>').join(' ');
+  if(!seiten){const n=Math.max(...zeilen.flat().map(c=>c.s))+1;return '<table class="sz-t">'+zeilen.map((z,j)=>'<tr>'+(z.length===1&&n>1&&!z[0].s&&j<zeilen.length-1?'<td colspan="'+n+'" data-c="'+j+' 0"><b>'+zelle(z[0],j,0)+'</b></td>':Array.from({length:n},(_,s)=>{const i=z.findIndex(c=>c.s===s);return i<0?'<td></td>':'<td data-c="'+j+' '+i+'"'+(z[i].t.length>40?' class="lang"':'')+'>'+zelle(z[i],j,i)+'</td>'}).join(''))+'</tr>').join('')+'</table>'}
+  const von=seiten.map(()=>0),oben=[];let y=0;seiten.forEach((s,n)=>{const C=zeilen.flat().filter(c=>c.n===n);if(!C.length)return;von[n]=Math.min(...C.map(c=>c.y-c.h));oben[n]=y+14;y+=Math.max(...C.map(c=>c.y))-von[n]+40});
+  /* schmale Pläne nicht riesig: mindestens 560 Punkte breit, mittig */
+  const X=zeilen.flat(),li=Math.min(...X.map(c=>c.x)),re=Math.max(...X.map(c=>c.bis)),b=Math.max(innerWidth<700?0:560,re-li+28),x0=(li+re-b)/2;
+  return '<div class="sz-s" style="min-width:'+b*.95+'px;aspect-ratio:'+b+'/'+y+'">'+zeilen.map((z,j)=>z.map((c,i)=>'<span class="z" data-c="'+j+' '+i+'" style="left:'+(c.x-x0)/b*100+'%;top:'+(c.y-c.h-von[c.n]+oben[c.n])/y*100+'%;--h:'+c.h/b+';--b:'+(c.bis-c.x)/b+'">'+zelle(c,j,i)+'</span>').join('')).join('')+'</div>'}
+ /* Schrift des PDF ist hier eine andere: jede Zelle auf ihre Breite bringen */
+ const einpassen=d=>{const s=d.querySelector('.sz-s');if(!s)return;const w=s.clientWidth;s.style.setProperty('--w',w+'px');for(const z of s.children){const soll=z.style.getPropertyValue('--b')*w,ist=z.scrollWidth;if(ist)z.style.transform='scaleX('+Math.min(1.15,soll/ist)+')'}};
+
+ /* Fehlt der Tag oder das Halbjahr in der Datei? */
+ const offeneAngaben=(A,L)=>A.felder?L.length===1&&!(L[0].sy&&L[0].half):!!A.tag&&L.some(k=>!k.d);
+ const HALBJAHRE=()=>{const h=new Date(),j=h.getFullYear()-(h.getMonth()<7);return [0,1,2,3].flatMap(n=>[2,1].map(x=>x+' '+(j-n)+'/'+String(j-n+1).slice(2)))};
+ /* fragt der Reihe nach → {regel, tag: von Hand gewählter Tag}, 'ki' oder null; mit bekannter Regel gleich zur Kontrolle */
+ const zeigen=(dok,datei,doc,art,bekannt,ergebnis)=>new Promise(res=>{const A=ARTEN[art],{rollen}=A,FARBE=Object.fromEntries(rollen.map(([k],i)=>[k,'f'+i])),wo=new Map(dok.zeilen.slice(0,MEHR).flatMap((z,j)=>z.map((c,i)=>[c,j+' '+i])));
+  let erg=null,n=bekannt?rollen.length:0,tag='',meldung='',T={},R=bekannt,fehlversuche=0;/* Eine KI kommt erst ins Spiel, wenn das Zeigen nicht zum Ziel führt */const mitKi=()=>fehlversuche>1;const F=S.fenster(doc,()=>res(erg)),{d}=F,q=s=>d.querySelector(s);d.classList.add('sz');
+  const zelleVon=c=>wo.has(c)?q('[data-c="'+wo.get(c)+'"]'):null,voll=()=>A.pflicht.every(k=>T[k]);
+  function markieren(L){for(const k of L)for(const [a,c] of Object.entries(k.quellen)){const e=zelleVon(c);if(e&&!/\bf\d/.test(e.className))e.classList.add(FARBE[a])}for(const t of Object.values(T))if(t)zelleVon(dok.zeilen[t.z][t.c]).classList.add('tipp')}
+  function zeichnen(titel,unter,oben,unten,knoepfe){const s=q('.sz-r'),y=s?.scrollTop||0,x=s?.scrollLeft||0;F.zeigen(titel,unter,oben+'<div class="sz-r" data-no-decimal data-no-glyph>'+blatt(dok)+'</div>'+(dok.zeilen.length>MEHR?'<p class="sp-p">Gezeigt wird der Anfang, gelesen wird die ganze Datei.</p>':'')+unten,knoepfe);einpassen(d);Object.assign(q('.sz-r'),{scrollTop:y,scrollLeft:x})}
+  /* noch unvollständig: Die Regel entsteht erst mit der letzten nötigen Angabe */
+  const probe=()=>{try{return lesen(dok,regelAus(dok,A,T),A).liste}catch{return []}};
+  function frage(){if(n===rollen.length){R=regelAus(dok,A,T);pruefe();return}const [a,,text]=rollen[n],klasse=T.klasse&&klassen(dok.zeilen[T.klasse.z][T.klasse.c].t,form(dok.zeilen[T.klasse.z][T.klasse.c].t)).L[0];
+   zeichnen(A.titel,datei,'<div class="sz-f"><b>'+esc(text.replace('#',klasse||''))+'</b>'+(meldung?'<small role="alert">'+esc(meldung)+'</small>':'')+(mitKi()?'<button type="button" class="sz-ki" data-ki>Klappt es nicht? Mit KI einrichten</button>':'')+'</div><div class="sz-a">'+rollen.map(([k,t],i)=>'<span class="'+(i<n?T[k]?FARBE[k]:'aus':i===n?'jetzt':'')+'">'+t+'</span>').join('')+'</div>','',
+    '<button type="button" data-zurueck'+(n?'':' disabled')+'>Zurück</button>'+(A.pflicht.includes(a)?'':'<button type="button" data-ohne>Steht nicht dabei</button>'));meldung='';if(n)markieren(probe());
+   q('.sz-r').onclick=e=>{let t=e.target.closest('[data-t]')?.dataset.t;if(!t){const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;t=c+' 0'}const [z,c,w]=t.split(' ').map(Number),tipp={z,c,w};
+    try{pruefeTipp(dok,a,tipp);T[a]=tipp;if(voll()&&!lesen(dok,regelAus(dok,A,T),A).liste.length){fehlversuche=2;throw Error('Damit findet die App noch nichts. Tippe bitte die Angabe an, die zum Gezeigten gehört.')}n++}catch(f){delete T[a];meldung=f.message;fehlversuche++}frage()};
+   q('[data-zurueck]').onclick=()=>{n--;for(const [k] of rollen.slice(n))delete T[k];frage()};if(q('[data-ohne]'))q('[data-ohne]').onclick=()=>{T[a]=null;n++;frage()};if(q('[data-ki]'))q('[data-ki]').onclick=()=>{erg='ki';d.close()}}
+  function pruefe(){const {liste}=ergebnis||lesen(dok,R,A),spalten=A.spalten.filter(([,f])=>liste.some(k=>f(k,'x'))),gelesen=new Set(liste.map(k=>k.quellen.klasse)),offen=offeneAngaben(A,liste),uebrig=art==='konferenz'?dok.zeilen.flat().filter(c=>!gelesen.has(c)&&c.t.length<15&&klassen(c.t).L.length):[],K=art==='listen'?new Set(liste.map(k=>k.klasse)).size:0;if(K)liste.sort((a,b)=>a.klasse.localeCompare(b.klasse,'de',{numeric:true}));
+   zeichnen('Stimmt das so?',liste.length+' '+A.was[+(liste.length!==1)]+(K>1?' in '+K+' Klassen':'')+' gefunden','<div class="sz-a">'+rollen.filter(([k])=>ergebnis?liste.some(e=>e.quellen[k]):R[k]).map(([k,t])=>'<span class="'+FARBE[k]+'">'+t+'</span>').join('')+(uebrig.length?'<span class="rest">nicht gelesen: '+uebrig.length+'</span>':'')+'</div>'+(offen?A.tag?'<label class="sp-z"><span>'+A.tag+'</span><input type="date" data-tag value="'+tag+'"></label>':'<label class="sp-z"><span>Welches Halbjahr ist das?</span><select data-tag><option value="">Bitte wählen …</option>'+HALBJAHRE().map(h=>'<option value="'+h+'"'+(h===tag?' selected':'')+'>'+h.replace(' ','. Halbjahr ')+'</option>').join('')+'</select></label>':''),
+    '<div class="sp-tab sz-e" data-no-decimal><table><thead><tr class="kopf">'+spalten.map(([t])=>'<td>'+t+'</td>').join('')+'</tr></thead><tbody>'+liste.map(k=>'<tr>'+spalten.map(([,f])=>'<td>'+esc(f(k,tag))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>',
+    '<button type="button" data-neu>'+(ergebnis?'Stimmt nicht':'Noch einmal zeigen')+'</button><button type="button" class="pri" data-ok'+(offen&&!tag?' disabled':'')+'>Stimmt</button>');
+   markieren(liste);for(const c of uebrig)zelleVon(c)?.classList.add('rest');if(offen)q('[data-tag]').onchange=e=>{tag=e.target.value;pruefe()};
+   q('[data-neu]').onclick=()=>{if(ergebnis){erg='ki';d.close();return}n=0;T={};fehlversuche=2;frage()};q('[data-ok]').onclick=()=>{erg={regel:ergebnis?R:{fuer:art,datei:dok.datei,...R},tag};d.close()}}
+  bekannt?pruefe():frage()});
+
+ /* ---------- Gelernte Regeln ---------- */
+ const mitTag=(L,tag='')=>L.map(({quellen,...k})=>'d' in k?{...k,d:k.d||tag}:'stand' in k&&tag?{...k,half:+tag[0],sy:tag.slice(2)}:k);
+ const lesenMit=(dok,R)=>R.muster?S.kiLesen(dok,R).catch(()=>({liste:[]})):lesen(dok,R,ARTEN[R.fuer]);
+ /* Regel, die am meisten findet; ohne vollständiges Datum passt sie nicht, außer es stand auch im Beispiel nicht */
+ async function finden(dok,art){let best=null;const p=S.profil(),A=ARTEN[art];for(const R of [...p.gezeigt,...p.ki].filter(r=>r.fuer===art)){const e=await lesenMit(dok,R),ohneTag=offeneAngaben(A,e.liste);if(e.passt&&e.liste.length&&(!ohneTag||A.felder||R.muster||!R.datum)&&(!best||e.liste.length>best.liste.length))best={...e,regel:R,ohneTag}}return best}
+ S.gelernt=async(dok,art)=>{const e=await finden(dok,art);return e&&!e.ohneTag?{stand:e.stand,liste:mitTag(e.liste)}:null};
+ /* neu: Die bisherige Regel liest diese Datei falsch; fände sie weiter ebenso viel, käme sie der neuen zuvor */
+ S.lernen=async(dok,datei,doc,art,neu)=>{const b=neu?null:await finden(dok,art);let e=await zeigen(dok,datei,doc,art,b?.regel,b?.regel.muster&&b),ki=null;
+  while(e==='ki'){ki=await S.kiEinrichten(dok,datei,doc,art,ki&&{antwort:ki.antwort,n:ki.ergebnis.liste.length});if(!ki)return null;e=await zeigen(dok,datei,doc,art,ki.regel,ki.ergebnis)}
+  if(!e)return null;const p=S.profil(),wo=e.regel.muster?'ki':'gezeigt',r=wo==='ki'?S.kiRegel(e.regel):S.regel(e.regel),{liste,stand}=await lesenMit(dok,r),weg=new Set();
+  for(const x of [...p.gezeigt,...p.ki])if(JSON.stringify(x)===JSON.stringify(r)||(neu||ki)&&x.fuer===art&&(await lesenMit(dok,x)).liste.length>=liste.length)weg.add(x);
+  for(const k of ['gezeigt','ki'])p[k]=p[k].filter(x=>!weg.has(x));p[wo].push(r);S.sichern(p);return {stand,liste:mitTag(liste,e.tag)}};
+ Object.assign(S,{ARTEN,angabe:ausRegel});
+ /* für die Liste unter Schulformate → [Angaben, Aufbau] */
+ S.beschreiben=R=>{if(R.muster)return [R.name||ARTEN[R.fuer].was[1],'mit KI eingerichtet'];const L=ARTEN[R.fuer].rollen.filter(([k])=>R[k]),wo=(art,text)=>L.filter(([k])=>R[k].art===art).map(([,t])=>t+' '+text),kopf=L.map(([k])=>R[k].kopf).filter(Boolean);
+  return [R.datei+': '+L.map(([,t])=>t).join(', '),['von dir gezeigt',...wo('kopf','als Spalten nebeneinander'),...wo('oben','über der Tabelle'),...(kopf.length?['Überschriften: '+kopf.join(', ')]:[])].join(' · ')]};
+ S.dokument=dokument;
+ /* eine von mehreren Möglichkeiten wählen: [[Wert, Titel, Erklärung]] → Wert oder null */
+ S.waehlen=(doc,titel,unter,L)=>new Promise(res=>{let erg=null;const F=S.fenster(doc,()=>res(erg));F.zeigen(titel,unter,L.map(([w,t,u])=>'<button type="button" class="sp-f" data-w="'+w+'"><span><b>'+t+'</b><small>'+u+'</small></span></button>').join(''),'');F.d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{erg=b.dataset.w;F.d.close()})});
+ /* Klassenliste, die weder eingebaut noch als Tabelle bekannt ist. null = abgebrochen */
+ S.liste=async(file,doc)=>{const dok=await dokument(file,200),e=await S.gelernt(dok,'listen')||await S.lernen(dok,file.name,doc,'listen');if(!e)return null;
+  const K=S.sammeln();for(const {klasse,...p} of e.liste)K.klasse(klasse||S.ausDatei(file.name)).students.push(p);const L=K.liste();
+  return S.offen(L).length?new Promise(res=>{let erg=null;const F=S.fenster(doc,()=>res(erg));S.kontrolle(F,L,file.name,()=>F.d.close(),x=>{erg=x})}):S.fertig(L)};
 })();
 ;
 
@@ -3629,7 +3921,7 @@ ${muster}`;
 // Class creation with an editable roster; all parsing stays on this device.
 (()=>{
  const dialog=document.createElement('dialog');dialog.className='paste-names-dialog class-create-dialog';
- dialog.innerHTML='<form><h2>Klasse hinzufügen</h2><div class="class-create-content"><label>Name der Klasse<input data-class-name value="Klasse " required autocomplete="off"></label><label>Notensystem<select data-grading><option value="grades">Noten</option><option value="gradePoints">Notenpunkte</option></select></label><p>Füge die Namensliste aus der Zwischenablage ein – am besten ein Name pro Zeile im Format <strong>Nachname, Vorname</strong>.</p><label>Datei importieren (Excel, CSV, TXT, JSON oder Klassenlisten-PDF)</label><input data-file type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,.json,.pdf,application/pdf"><label data-sheet-box hidden>Tabellenblatt<select data-sheet></select></label><p class="muted">Alternativ eine Liste aus Excel einfügen. Die erkannten Namen kannst du unten vor dem Hinzufügen bearbeiten.</p><textarea data-names rows="7" aria-label="Namensliste" placeholder="Schneider, Lena&#10;Fischer, Jonas&#10;Weber, Mia&#10;Hoffmann, Paul&#10;Bauer, Emma&#10;Schulz, Ben&#10;Wagner, Clara"></textarea><div data-rows></div><p data-status role="status"></p></div><div class="dialog-actions"><button type="button" data-cancel>Abbrechen</button><button class="primary" type="submit">Klasse hinzufügen</button></div></form>';
+ dialog.innerHTML='<form><h2>Klasse hinzufügen</h2><div class="class-create-content"><label>Name der Klasse<input data-class-name value="Klasse " required autocomplete="off"></label><label>Notensystem<select data-grading><option value="grades">Noten</option><option value="gradePoints">Notenpunkte</option></select></label><p>Füge die Namensliste aus der Zwischenablage ein – am besten ein Name pro Zeile im Format <strong>Nachname, Vorname</strong>.</p><label>Datei importieren (Excel, CSV, TXT, JSON oder Klassenlisten-PDF)</label><input data-file type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,.json,.pdf,application/pdf,.docx"><label data-sheet-box hidden>Tabellenblatt<select data-sheet></select></label><p class="muted">Alternativ eine Liste aus Excel einfügen. Die erkannten Namen kannst du unten vor dem Hinzufügen bearbeiten.</p><textarea data-names rows="7" aria-label="Namensliste" placeholder="Schneider, Lena&#10;Fischer, Jonas&#10;Weber, Mia&#10;Hoffmann, Paul&#10;Bauer, Emma&#10;Schulz, Ben&#10;Wagner, Clara"></textarea><div data-rows></div><p data-status role="status"></p></div><div class="dialog-actions"><button type="button" data-cancel>Abbrechen</button><button class="primary" type="submit">Klasse hinzufügen</button></div></form>';
  document.body.append(dialog);const q=s=>dialog.querySelector(s);let people=[],resolve=null,previewText='',pdfClasses=null,fromPdf=false;
  const norm=v=>String(v||'').trim().toLowerCase().replace(/[.:]/g,''),gender=v=>({m:'m',männlich:'m',w:'w',weiblich:'w',f:'w',d:'d',divers:'d'})[norm(v)]||'';
  function split(text){const first=text.split(/\r?\n/).find(s=>s.trim())||'',sep=first.includes('\t')?'\t':first.includes(';')?';':first.includes(',')&&(/vorname|nachname|geschlecht/i.test(first)||first.trim().startsWith('"'))?',':null;if(!sep)return text.split(/\r?\n/).map(s=>[s.trim()]);const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(c===sep&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}if(quoted)throw Error('Nicht geschlossenes Anführungszeichen in der Datei.');row.push(cell);rows.push(row);return rows}
@@ -4782,7 +5074,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
    +(edit?'<div class="pl-ask"><h3>Anzahl je Klasse und Halbjahr<button type="button" class="pl-edoff">Fertig</button></h3>'+flt(MI.all).map(x=>'<div class="pl-mr"><b>'+esc(x.cl)+' · '+esc(x.sub)+'</b><span>'+x.h+' angelegt</span>'+seg(x)+'</div>').join('')+'</div>':'');
   const t=today(),up=V.filter(x=>!x.k.date||x.k.date>=t).sort((a,b)=>(a.k.date||'9999')<(b.k.date||'9999')?-1:1),past=V.filter(x=>x.k.date&&x.k.date<t).sort((a,b)=>a.k.date<b.k.date?1:-1);
   const cnt=w=>V.filter(x=>x.todo===w).length,kp=[[up.length,'geplant'],[cnt('Korrektur'),'Korrektur offen'],[cnt('Rückgabe'),'Rückgabe offen']];
-  const body='<div class="pl-kahd"><button type="button" class="pl-plan">＋ Klassenarbeit planen</button><button type="button" class="pl-imp" title="Klausurplan einlesen: IServ-Export oder eine andere Tabelle (CSV, Excel)">Klausurplan importieren</button><button type="button" class="pl-imp pl-edon" title="Wie viele Klassenarbeiten je Klasse und Halbjahr?">Anzahl je Klasse</button>'+(subs.length>1?'<span class="pl-seg">'+['',...subs].map(s=>'<button type="button" data-f="'+esc(s)+'"'+(s===f?' class="on"':'')+'>'+(s?esc(s):'Alle')+'</button>').join('')+'</span>':'')+'</div>'
+  const body='<div class="pl-kahd"><button type="button" class="pl-plan">＋ Klassenarbeit planen</button><button type="button" class="pl-imp" title="Klausurplan einlesen: IServ-Export oder ein anderer Plan (PDF, Word, CSV, Excel)">Klausurplan importieren</button><button type="button" class="pl-imp pl-edon" title="Wie viele Klassenarbeiten je Klasse und Halbjahr?">Anzahl je Klasse</button>'+(subs.length>1?'<span class="pl-seg">'+['',...subs].map(s=>'<button type="button" data-f="'+esc(s)+'"'+(s===f?' class="on"':'')+'>'+(s?esc(s):'Alle')+'</button>').join('')+'</span>':'')+'</div>'
    +warn+(V.length?'<div class="pl-kpi">'+kp.map(([n,l])=>'<div'+(n&&l!=='geplant'?' class="o"':'')+'><b>'+n+'</b><span>'+l+'</span></div>').join('')+'</div>'
     +(up.length?'<h4 class="pl-h4">Demnächst</h4><div class="pl-kal">'+up.map(row).join('')+'</div>':'')+(past.length?'<h4 class="pl-h4">Bisher</h4><div class="pl-kal">'+past.map(row).join('')+'</div>':'')
     :'<p class="pl-hint">Noch keine Klassenarbeiten in diesem Halbjahr. Mit „＋ Klassenarbeit planen“ legst du die erste an.</p>');
@@ -4797,16 +5089,18 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  const nrm=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\bklasse\b/g,'').replace(/[^a-z0-9]/g,'');
  /* Halbjahr: aus den Halbjahresdaten, sonst 1. Halbjahr Aug–Jan, 2. Halbjahr Feb–Jul */
  function halfRange(D){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7);const a=D?.halfStart||(m>=8?y+'-08-01':m===1?(y-1)+'-08-01':y+'-02-01');let b=D?.nextStart;if(!b){const ay=+a.slice(0,4),am=+a.slice(5,7);b=am>=8?(ay+1)+'-02-01':am===1?ay+'-02-01':ay+'-08-01'}return [a,b]}
+ const KUERZEL={d:'deutsch',de:'deutsch',dt:'deutsch',m:'math',ma:'math',e:'englisch',en:'englisch',l:'latein',la:'latein',f:'franz',fr:'franz',frz:'franz',s:'spanisch',sn:'spanisch',ek:'erdkunde',geo:'geogra',ge:'geschichte',g:'geschichte',bi:'bio',ch:'chemie',ph:'physik',mu:'musik',ku:'kunst',sp:'sport',re:'religion',pl:'philosophie',po:'politik',pw:'politik',if:'informatik'};
  function matchPlan(items){const t=today(),all=[];for(const s of Object.keys(typeof classesBySubject!=='undefined'?classesBySubject:{}))for(const c of classes(s))all.push({s,c,ns:nrm(subjLabel(s)),nc:nrm(c.label||c.name)});const L=kaList();
-  return items.map(it=>{const nt=nrm(it.title),cands=all.filter(x=>x.nc===nrm(it.grp));const hit=cands.find(x=>x.ns&&(nt===x.ns||nt.startsWith(x.ns)||x.ns.startsWith(nt)&&nt.length>=3));
+  /* „La“, „KA Latein“, „2. Klassenarbeit Ma“ */const kern=t=>nrm(String(t).replace(/(?<!\p{L})(klassenarbeit|klausur|arbeit|ka|nr)(?!\p{L})|\d+\.?/giu,' ')),istFach=(k,ns)=>!!k&&(k===ns||k.length>2&&ns.startsWith(k)||!!KUERZEL[k]&&ns.startsWith(KUERZEL[k]));
+  return items.map(it=>{const nt=nrm(it.title),cands=all.filter(x=>x.nc===nrm(it.grp));const hit=cands.find(x=>x.ns&&(nt===x.ns||nt.startsWith(x.ns)||x.ns.startsWith(nt)&&nt.length>=3))||cands.find(x=>x.ns&&istFach(kern(it.title),x.ns));
    if(!hit)return {...it,why:cands.length?'anderes Fach':'',skip:true};
    const D=data(hit.s,hit.c.id),[h0,h1]=halfRange(D);if(it.date<h0||it.date>=h1)return {...it,hit,why:'anderes Halbjahr',skip:true};
    const dup=L.find(x=>x.s===hit.s&&x.c.id===hit.c.id&&x.k.date===it.date);if(dup)return {...it,hit,why:'schon vorhanden: '+dup.k.label,skip:true};
    return {...it,hit,why:it.date<t?'liegt zurück':'',on:it.date>=t}})}
- async function importPlan(){const inp=document.createElement('input');inp.type='file';inp.accept='.csv,.txt,.xlsx,.xls';inp.onchange=async()=>{const f=inp.files?.[0];if(!f)return;let M;try{const plan=await classroomReadExamPlan(f);if(!plan)return;M=matchPlan(plan)}catch(e){return (window.classroomAlert||alert)(e.message||String(e))}
+ async function importPlan(){const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,application/pdf,.docx,.xlsx,.xls,.csv,.txt';inp.onchange=async()=>{const f=inp.files?.[0];if(!f)return;let M;try{const plan=await classroomReadExamPlan(f);if(!plan)return;M=matchPlan(plan)}catch(e){return (window.classroomAlert||alert)(e.message||String(e))}
    const use=M.filter(x=>x.hit&&!x.skip),other=M.filter(x=>x.skip&&x.hit),rest=M.filter(x=>!x.hit);
    const line=(x,i)=>'<label class="pl-im'+(x.skip?' off':'')+'"><input type="checkbox" data-im="'+i+'"'+(x.on?' checked':'')+(x.skip?' disabled':'')+'><span class="d"><b>'+wd(x.date)+' '+de(x.date)+'</b>'+(x.start?'<small>'+esc(x.start)+'</small>':'')+'</span><span class="m"><b>'+esc(String(x.hit.c.label||x.hit.c.name))+' · '+esc(subjLabel(x.hit.s))+'</b>'+(x.why?'<small>'+esc(x.why)+'</small>':'')+'</span></label>';
-   const body='<p class="pl-hint">Übernommen werden Einträge, deren Titel ein Fach und deren Gruppe eine Klasse aus der App ist. Angehakte Arbeiten werden angelegt wie mit „＋ Klassenarbeit planen“ – Thema, Aufgaben und Notengrenzen ergänzt du später.</p>'
+   const body='<p class="pl-hint">Übernommen werden Arbeiten in deinen Fächern und Klassen. Angehakte Arbeiten werden angelegt wie mit „＋ Klassenarbeit planen“ – Thema, Aufgaben und Notengrenzen ergänzt du später.</p>'
     +(use.length?'<div class="pl-kal">'+M.map((x,i)=>x.hit&&!x.skip?line(x,i):'').join('')+'</div>':'<p class="pl-hint"><b>Keine neuen Klassenarbeiten gefunden.</b></p>')
     +(other.length?'<h4 class="pl-h4">Nicht übernommen</h4><div class="pl-kal">'+M.map((x,i)=>x.hit&&x.skip?line(x,i):'').join('')+'</div>':'')
     +(rest.length?'<p class="pl-hint" style="margin-top:10px">'+rest.length+' weitere Einträge (z. B. Fahrten, Praktika oder Klassen, die du nicht unterrichtest) werden übergangen.</p>':'')
@@ -6260,6 +6554,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  async function unzipEntry(buf,name){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('Keine gültige Word-Datei');
   let off=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true);for(let k=0;k<n;k++){const meth=dv.getUint16(off+10,true),csz=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lo=dv.getUint32(off+42,true);const nm=new TextDecoder().decode(u8.slice(off+46,off+46+nl));
    if(nm===name){const lnl=dv.getUint16(lo+26,true),lxl=dv.getUint16(lo+28,true),start=lo+30+lnl+lxl,data=u8.slice(start,start+csz);if(meth===0)return new TextDecoder().decode(data);const ds=new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')));return await ds.text()}off+=46+nl+xl+cl}throw new Error('Text in der Word-Datei nicht gefunden')}
+ window.classroomUnzipEntry=unzipEntry;
  async function fileText(file){const n=file.name.toLowerCase();
   if(/\.pdf$/.test(n)||file.type==='application/pdf'){const lib=await V().pdfLib();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let t='';for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent();let line='';for(const it of tc.items){line+=it.str+(it.hasEOL?'\n':' ')}t+=line+'\n'}return t}
   if(/\.docx$/.test(n)){const x=await unzipEntry(await file.arrayBuffer(),'word/document.xml');return x.replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,' ').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&apos;/g,"'")}
@@ -11563,7 +11858,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='classroom:start-zeigen')return;if(e.data.was==='bereit?')oeffnen('bereit',{klassen:Object.values(classesBySubject).flat().map(c=>c.id)});else if(e.data.was==='assistent')window.classroomYearSetup();else window.classroomSchulformate()});
  /* Schritt „Fertig“ */
  const PFEIL='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
- const WEITER=[['Stundenplan einlesen','aus WebUntis, dann wählt die App die Klasse von selbst',()=>oeffnen('stundenplan')],['Klassenarbeiten planen','einzeln oder aus dem Klausurplan der Schule',()=>window.classroomTermine()],['Lesezeichen „Noten eintragen“','für ILE plus, WebUntis und IServ',()=>window.open(new URL('../noten-eintragen.html',location.href).href,'_blank')],['Backup speichern','damit nichts verloren geht',()=>oeffnen('backup')]];
+ const WEITER=[['Stundenplan einlesen','aus WebUntis, dann wählt die App die Klasse von selbst',()=>oeffnen('stundenplan')],['Dateien der Schule prüfen','Klausurplan, Konferenzplan und andere: kann die App sie lesen?',()=>window.classroomSchulformate(document,undefined,true)],['Klassenarbeiten planen','einzeln oder aus dem Klausurplan der Schule',()=>window.classroomTermine()],['Lesezeichen „Noten eintragen“','für ILE plus, WebUntis und IServ',()=>window.open(new URL('../noten-eintragen.html',location.href).href,'_blank')],['Backup speichern','damit nichts verloren geht',()=>oeffnen('backup')]];
  function render(){const keep=dlg.querySelector('.ys-body')?.scrollTop||0;const s=state;let body='';
   const steps=['Schule','Fächer','Listen','Klassen','Fertig'];
   const nav=`<ol class="ys-steps">${steps.map((t,i)=>`<li class="${i===s.step?'on':i<s.step?'done':''}">${t}</li>`).join('')}</ol>`;
@@ -11572,7 +11867,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    /* 12.85: „Noten“ immer; „Sitzplan“ und „Unterricht“ abwählbar (später: Hilfe › App einrichten) */+`<p>Was möchtest du nutzen? <small>Später änderbar unter Hilfe › App einrichten.</small></p><div class="ys-chips"><label class="ys-chip on"><input type="checkbox" checked disabled>Noten</label>${[['classroom-sitzplan-on-v1','Sitzplan'],['classroom-unterricht-on-v1','Unterricht']].map(([k,l])=>`<label class="ys-chip${on(k)?' on':''}"><input type="checkbox" data-mod="${k}"${on(k)?' checked':''}>${l}</label>`).join('')}</div>`}
   if(s.step===1){const all=[...new Set([...existingLabels(),...CATALOG.map(c=>c[0]),...s.extra])].sort((a,b)=>a.localeCompare(b,'de'));
    body=`<p>Welche Fächer unterrichtest du in diesem Schuljahr?</p><div class="ys-chips">${all.map(l=>`<label class="ys-chip${s.subjects.has(l)?' on':''}"><input type="checkbox" data-subj="${esc(l)}"${s.subjects.has(l)?' checked':''}>${esc(l)}</label>`).join('')}</div><div class="ys-add"><input type="text" data-new placeholder="Weiteres Fach …" maxlength="40"><button type="button" data-addsubj>Hinzufügen</button></div>`}
-  if(s.step===2){body=`<p>Lade die Klassen- und Kurslisten der Schule – gern mehrere auf einmal. Sie werden nur auf diesem Gerät gelesen.</p><label class="ys-drop"><input type="file" accept=".pdf,application/pdf,.xlsx,.xls,.csv,.txt" multiple data-files><b>Dateien auswählen</b><span>PDF, Excel oder CSV, auch hierher ziehen</span></label><div class="ys-files">${s.files.map(f=>`<div class="ys-file ${f.error?'err':''}"><b>${esc(f.name)}</b> · ${f.error?esc(f.error):f.busy?'wird gelesen …':[[f.groups.filter(g=>g.kind!=='course').length,'Klasse','Klassen'],[f.groups.filter(g=>g.kind==='course').length,'Kurs','Kurse'],[f.groups.reduce((a,g)=>a+g.students.length,0),'Person','Personen']].filter(([n])=>n).map(([n,e,m])=>n+' '+(n===1?e:m)).join(', ')||'keine Klassen übernommen'}</div>`).join('')}</div><details class="ys-ein"${s.einfuegen?' open':''}><summary>Keine Datei zur Hand? Namen einfügen</summary><input type="text" data-ein-klasse aria-label="Klasse" placeholder="Klasse, z. B. 7x" autocomplete="off"><textarea data-ein-namen rows="5" aria-label="Namen" placeholder="Schneider, Lena&#10;Fischer, Jonas"></textarea><button type="button" data-ein>Klasse hinzufügen</button></details>`}
+  if(s.step===2){body=`<p>Lade die Klassen- und Kurslisten der Schule – gern mehrere auf einmal. Sie werden nur auf diesem Gerät gelesen.</p><label class="ys-drop"><input type="file" accept=".pdf,application/pdf,.docx,.xlsx,.xls,.csv,.txt" multiple data-files><b>Dateien auswählen</b><span>PDF, Word, Excel oder CSV, auch hierher ziehen</span></label><div class="ys-files">${s.files.map(f=>`<div class="ys-file ${f.error?'err':''}"><b>${esc(f.name)}</b> · ${f.error?esc(f.error):f.busy?'wird gelesen …':[[f.groups.filter(g=>g.kind!=='course').length,'Klasse','Klassen'],[f.groups.filter(g=>g.kind==='course').length,'Kurs','Kurse'],[f.groups.reduce((a,g)=>a+g.students.length,0),'Person','Personen']].filter(([n])=>n).map(([n,e,m])=>n+' '+(n===1?e:m)).join(', ')||'keine Klassen übernommen'}</div>`).join('')}</div><details class="ys-ein"${s.einfuegen?' open':''}><summary>Keine Datei zur Hand? Namen einfügen</summary><input type="text" data-ein-klasse aria-label="Klasse" placeholder="Klasse, z. B. 7x" autocomplete="off"><textarea data-ein-namen rows="5" aria-label="Namen" placeholder="Schneider, Lena&#10;Fischer, Jonas"></textarea><button type="button" data-ein>Klasse hinzufügen</button></details>`}
   if(s.step===3){const groups=s.groups;
    if(!groups.length)body='<p>Es gibt noch keine Klassen. Bitte im Schritt „Listen“ Dateien laden oder Namen einfügen.</p>';
    else{const opts=v=>['',...[...s.subjects].sort((a,b)=>a.localeCompare(b,'de'))].map(l=>`<option value="${esc(l)}"${l===v?' selected':''}>${l?esc(l):'– Fach –'}</option>`).join('');
@@ -11602,7 +11897,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    if(!label||!namen.length)s.error||='Bitte Klasse und Namen eintragen.';else{s.files.push({name:label,groups:[{kind:'class',label,description:'',students:namen.map(name=>({name,gender:''}))}]});s.einfuegen=false}
    if(s.error)q('.ys-err').textContent=s.error;else render()});
   dlg.querySelectorAll('[data-weiter]').forEach(b=>b.onclick=()=>{dlg.close();WEITER[+b.dataset.weiter][2]()});
-  const fi=q('[data-files]');if(fi){fi.onchange=()=>readFiles([...fi.files]);const drop=q('.ys-drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');readFiles([...e.dataTransfer.files].filter(f=>/\.(pdf|xlsx|csv|txt)$/i.test(f.name)))}}
+  const fi=q('[data-files]');if(fi){fi.onchange=()=>readFiles([...fi.files]);const drop=q('.ys-drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');readFiles([...e.dataTransfer.files].filter(f=>/\.(pdf|docx|xlsx?|csv|txt)$/i.test(f.name)))}}
   dlg.querySelectorAll('[data-use]').forEach(i=>i.onchange=()=>{s.groups[+i.dataset.use].use=i.checked;render()});
   dlg.querySelectorAll('[data-sub]').forEach(i=>i.onchange=()=>{const g=s.groups[+i.dataset.sub];g.subject=i.value;if(i.value)g.use=true;render()});
   dlg.querySelectorAll('[data-dup]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dup,g=s.groups[i];s.groups.splice(i+1,0,{...g,subject:'',use:true});render()});
@@ -11651,7 +11946,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   +'<label class="kk-z"><b>Name</b><input type="text" data-name maxlength="40" autocomplete="off" placeholder="z. B. Kurs 7bd"></label>'
   +'<div class="kk-z" data-jgz><b>Jahrgang</b><div class="kk-seg" role="group" aria-label="Jahrgang" data-jg></div></div><div class="kk-z"><b>Klassen</b><div class="ys-chips" data-klassen></div></div>'
   +'<label class="kk-z" data-sz><b>Schnell</b><input type="text" data-schnell autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Name …"><small data-treffer role="status"></small></label><div class="kk-karten" data-karten></div></div>'
-  +'<p class="ys-err" role="alert"></p><div class="dialog-actions"><b data-summe></b><button type="button" data-nur aria-pressed="false">Nur Ausgewählte zeigen</button><button type="button" data-ab>Abbrechen</button><button type="submit" class="primary">Kurs anlegen</button></div></form><input type="file" accept=".pdf,application/pdf,.xlsx,.xls,.csv,.txt" multiple hidden>';
+  +'<p class="ys-err" role="alert"></p><div class="dialog-actions"><b data-summe></b><button type="button" data-nur aria-pressed="false">Nur Ausgewählte zeigen</button><button type="button" data-ab>Abbrechen</button><button type="submit" class="primary">Kurs anlegen</button></div></form><input type="file" accept=".pdf,application/pdf,.docx,.xlsx,.xls,.csv,.txt" multiple hidden>';
  document.body.append(dlg);
  const q=s=>dlg.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const glatt=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,''),nach=(a,b)=>a.localeCompare(b,'de',{numeric:true});
