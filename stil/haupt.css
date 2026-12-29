@@ -1744,6 +1744,7 @@ html.cm-only-noten:not(.is-phone) .app-header>.classroom-global-actions{margin-l
 .help-content section{padding:10px 0;border-bottom:1px solid var(--cm-zart)}
 .help-content section:last-child{border-bottom:0}
 .help-content h4{margin:0 0 4px;font-size:15px}
+.help-content summary{padding:4px 0;font-size:15px;font-weight:700;cursor:pointer}
 .help-content p{margin:0;color:var(--cm-text-mittel);font-size:15px;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 @media(max-width:400px){
   .help-content p{text-align:left}

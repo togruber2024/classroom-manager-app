@@ -143,13 +143,21 @@ html.colors-off body .room-grid .cell.classroom-seat-assessed.classroom-colorles
 /* Rechtsgrundlagen (rechtsgrundlagen.js) */
 .recht-i:not(#_):not(#__):not(#___){display:inline-grid;place-items:center;flex:none;width:28px;min-width:0;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--cm-knopf);cursor:pointer;vertical-align:middle}
 .recht-i:not(#_):not(#__):not(#___):hover{background:var(--cm-zart)}
-.recht-dlg{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;padding:18px 20px;border:1px solid var(--cm-linie);border-radius:18px;background:#fff;color:var(--cm-text);font:16px/1.45 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
-.recht-dlg::backdrop{background:var(--cm-schleier,rgba(28,43,70,.36))}
-.recht-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.recht-kopf h2{margin:0;font-size:21px}
-.recht-kopf p{margin:2px 0 0;color:var(--cm-text-hell);font-size:15px}
-.recht-x{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid var(--cm-linie);border-radius:50%;background:#fff;color:var(--cm-text);cursor:pointer}
-.recht-dlg h3{margin:18px 0 0;font-size:18px}
+.recht-dlg .es-nav{gap:6px;overflow:auto}
+.recht-dlg .es-nav h3{margin:8px 10px 0;color:var(--cm-text-hell);font-size:14px;font-weight:600}
+.recht-dlg .es-bereiche{flex:none;overflow:visible}
+.recht-dlg .es-bereiche button{height:auto;min-height:42px;padding-block:6px;line-height:1.25;white-space:normal}
+/* schmal: Themen als Reihe zum Wischen über dem Text */
+@media(max-width:700px){
+  .recht-dlg[open]:not(#_){grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+  .recht-dlg .es-nav{flex-direction:row;align-items:center;margin-right:62px;padding:12px 0 12px 12px;border:0;background:none}
+  .recht-dlg .es-nav :is(h2,h3){display:none}
+  .recht-dlg .es-bereiche{flex-direction:row}
+  .recht-dlg .es-bereiche button{white-space:nowrap}
+  .recht-dlg .es-zu{top:14px;right:14px}
+  .recht-dlg .es-inhalt{border-top:1px solid var(--cm-linie)}
+  .recht-dlg .es-inhalt header{padding-right:0}
+}
 .recht-liste{display:grid;gap:14px;margin:16px 0;padding:0;list-style:none}
 .recht-liste a{display:block;margin-top:2px;color:var(--cm-knopf);font-size:14px}
 .recht-app{margin:0;padding:10px 12px;border-radius:12px;background:var(--cm-zart);font-size:15px}

@@ -648,6 +648,7 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
   oberstufe:['Ergänzende Bestimmungen zur Oberstufenverordnung (EB-VO-GO)','https://www.schure.de/22410/eb-vo-go.htm'],
   erlass:['Zeugniserlass vom 10.11.2023','https://www.mk.niedersachsen.de/download/107399'],
   ovg:['OVG Niedersachsen, 13.10.2023 – 2 ME 79/23','https://voris.wolterskluwer-online.de/browse/document/ada67b00-626d-4ffd-b22c-98b60f62bccc'],
+  phvn:['Philologenverband Niedersachsen: SchulRecht! leicht verständlich, 5. Auflage 2019 (Einschätzung, keine Vorschrift)','https://www.phvn.de/wp-content/uploads/2019/11/PHVN-Schulrecht-2019.pdf'],
   schulpflicht:['Erlass zur Schulpflicht vom 8.12.2025','https://www.schure.de/22410/21-83100.htm'],
   schulg:['Niedersächsisches Schulgesetz','https://schure.de/2241001/nschg.htm']};
  /* je Thema: Titel, [Kernaussage, Erläuterung, Quelle, Fundstelle], Hinweis zur App */
@@ -663,8 +664,11 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
    ['Du entscheidest.','Das gilt für die Frage, ob eine Ersatzleistung nötig ist, und für ihre Art. Eine Pflicht zum Nachschreiben nennt der Erlass nicht.','arbeiten','Nr. 9'],
    ['Entschuldigt gefehlt.','Wer nichts für das Fehlen kann, bekommt auf Wunsch Gelegenheit zu einer Ersatzleistung.','arbeiten','Nr. 9'],
    ['Unentschuldigt gefehlt.','Dafür nennt der Erlass weder einen Anspruch auf eine Ersatzleistung noch eine automatische Sechs. Halte dich an die Regelung deiner Schule.','arbeiten','Nr. 9'],
+   ['Eine Sechs ist vertretbar.','So sieht es der Philologenverband: Unentschuldigtes Fehlen ist eine Leistungsverweigerung, die Bewertung liegt in deinem Ermessen.','phvn','S. 57'],
+   ['Keine geschätzte Note.','Wer entschuldigt gefehlt hat, bekommt für die Arbeit keine erfundene Note nach dem bisherigen Stand.','phvn','S. 57'],
    ['Höchstens eine am Tag, drei pro Woche.','Bei entschuldigtem Fehlen gilt das im Regelfall auch für die nachgeholte Arbeit.','arbeiten','Nr. 4'],
    ['Vorher ankündigen.','Bewertete Arbeiten werden in der Regel einige Tage vorher angekündigt. Eine eigene Frist fürs Nachschreiben gibt es nicht.','arbeiten','Nr. 4'],
+   ['Nachschreiben ohne neue Ankündigung.','Das hält der Philologenverband für zulässig, wenn die Klasse weiß, dass sie nach dem Fehlen jederzeit damit rechnen muss.','phvn','S. 55'],
    ['Krankmeldung und Attest.','Krank melden muss man sich unverzüglich, in der Regel am ersten Tag vor Unterrichtsbeginn. Ein Attest kann die Schulleitung bei längerer Krankheit oder in besonders begründeten Fällen verlangen, dann auch ab dem ersten Tag.','schulpflicht','Nr. 3.3.1']],
    'Wer am Tag der Arbeit als abwesend markiert war, erscheint in „Heute“ unter „Fehlt – muss nachschreiben“, dort legst du den Termin fest.'],
   klausur:['Klausuren in der Oberstufe',[
@@ -677,6 +681,8 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
    ['Ganz verzichten.','Bei nachgewiesenen wichtigen Gründen entscheidest du, ob es ohne Ersatzleistung geht.','oberstufe','Nr. 7.15'],
    ['Mehr als eine am Tag oder drei pro Woche.','Für eine nachgeholte Klausur sind Ausnahmen von dieser Grenze erlaubt.','oberstufe','Nr. 7.10 und 7.15'],
    ['Unentschuldigt gefehlt.','0 Punkte für eine einzelne versäumte Klausur stehen dort nicht. Halte dich an die Regelung deiner Schule.','oberstufe','Nr. 7.12 bis 7.15'],
+   ['0 Punkte sind vertretbar.','So sieht es der Philologenverband: Unentschuldigtes Fehlen ist eine Leistungsverweigerung, die Bewertung liegt in deinem Ermessen.','phvn','S. 57'],
+   ['Keine geschätzte Note.','Wer entschuldigt gefehlt hat, bekommt für die Klausur keine erfundenen Punkte nach dem bisherigen Stand.','phvn','S. 57'],
    ['Häufiges Fehlen.','Lässt sich die Gesamtleistung deshalb vielleicht nicht beurteilen, informierst du die Schulleitung. Die Schülerin oder der Schüler wird schriftlich auf die mögliche Folge hingewiesen.','oberstufe','Nr. 7.13'],
    ['Termin.','Klausuren werden in der Regel einige Tage vorher angekündigt, die Oberstufenkoordination stimmt die Termine ab. Dass Schüler auf Überschneidungen hinweisen müssen, steht dort nicht. Frag am besten nach.','arbeiten','Nr. 4'],
    ['Mitwirken.','Schülerinnen und Schüler sind verpflichtet, die geforderten Leistungsnachweise zu erbringen.','schulg','§ 58 Abs. 2'],
@@ -699,7 +705,7 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
    'Die App schlägt AV und SV für jedes Halbjahr getrennt vor, nur aus den Einträgen dieses Halbjahres.'],
   elternbrief:['Eltern informieren',[
    ['Die Schule muss unterrichten.','Sie informiert die Erziehungsberechtigten in geeigneter Weise über die Bewertung erbrachter Leistungen und andere wesentliche Vorgänge.','schulg','§ 55 Abs. 3'],
-   ['Unterschriften nennt § 55 nicht.','Eine Unterschrift unter Klassenarbeiten kommt in diesem Paragrafen nicht vor. Deine Schule kann eigene Absprachen haben.','schulg','§ 55'],
+   ['Unterschriften nennt § 55 nicht.','Eine Unterschrift unter Klassenarbeiten kommt in diesem Paragrafen nicht vor. Deine Schule kann eigene Absprachen haben. Der Philologenverband hält es für zulässig, sie zu verlangen (SchulRecht!, 2019, S. 57).','schulg','§ 55'],
    ['Hinweis im Zeugnis möglich.','Unter „Bemerkungen“ kann das Zeugnis auf eine mögliche Gefährdung der Versetzung hinweisen.','erlass','Nr. 4.3.2']],
    'Wann die App einen Brief vorschlägt, ist eine Regel der App und keine Vorgabe des Erlasses.'],
   hausaufgaben:['Hausaufgaben',[
@@ -727,9 +733,11 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
  window.classroomRechtKnopf=thema=>'<button type="button" class="recht-i" data-recht="'+thema+'" title="Rechtsgrundlagen" aria-label="Rechtsgrundlagen: '+THEMEN[thema][0]+'">'+classroomRechtZeichen+'</button>';
  /* ein Klick-Empfänger je Fenster, damit die Knöpfe überall ohne eigenen Code funktionieren */
  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-recht]');if(!b)return;e.preventDefault();e.stopPropagation();/* in den Bereichen (Rahmen) übernimmt das Hauptfenster */(window.parent.classroomRecht||oeffnen)(b.dataset.recht)},true);
- const oeffnen=window.classroomRecht=themen=>{const T=themen.split(' ').map(t=>R.themen[t]),titel=T.map(([t])=>t).join(' · '),d=document.createElement('dialog');d.className='recht-dlg';d.setAttribute('aria-label','Rechtsgrundlagen: '+titel);
-  d.innerHTML='<div class="recht-kopf"><div><h2>Rechtsgrundlagen</h2><p>'+titel+' · Niedersachsen</p></div><button type="button" class="recht-x" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+T.map(([t,punkte,app])=>'<section>'+(T.length>1?'<h3>'+t+'</h3>':'')+html(punkte,app)+'</section>').join('')+fuss();
-  d.onclick=e=>{if(e.target===d||e.target.closest('[data-zu]'))d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()};
+ /* Seitenmenü: zuerst die Themen zur geöffneten Seite, darunter alle übrigen; Aussehen wie die Einstellungen (.es-…) */
+ const oeffnen=window.classroomRecht=themen=>{const hier=themen.split(' '),knoepfe=T=>'<div class="es-bereiche">'+T.map(t=>'<button type="button" data-thema="'+t+'">'+R.themen[t][0]+'</button>').join('')+'</div>',d=document.createElement('dialog');d.className='es-dlg recht-dlg';d.tabIndex=-1;d.setAttribute('aria-label','Rechtsgrundlagen');
+  d.innerHTML='<nav class="es-nav"><h2>Rechtsgrundlagen</h2><h3>Zu dieser Seite</h3>'+knoepfe(hier)+'<h3>Weitere Themen</h3>'+knoepfe(Object.keys(THEMEN).filter(t=>!hier.includes(t)))+'</nav><button type="button" class="es-rund es-zu" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><main class="es-inhalt"></main>';
+  const zeigen=t=>{const [titel,punkte,app]=R.themen[t],main=d.querySelector('main');main.innerHTML='<header><h3>'+titel+'</h3><p>Niedersachsen</p></header>'+html(punkte,app)+fuss();main.scrollTop=0;for(const b of d.querySelectorAll('[data-thema]')){b.toggleAttribute('aria-current',b.dataset.thema===t);if(b.dataset.thema===t)b.scrollIntoView({block:'nearest',inline:'nearest'})}};
+  d.onclick=e=>{const b=e.target.closest('[data-thema]');if(b)zeigen(b.dataset.thema);else if(e.target===d||e.target.closest('[data-zu]'))d.close()};d.onclose=()=>d.remove();zeigen(hier[0]);document.body.append(d);d.showModal();d.focus()};
 })();
 ;
 
