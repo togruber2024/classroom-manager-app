@@ -1,17 +1,17 @@
 /* Notenkarten je Fach (.ec), Diagramm (.dg) und Elternsprechtag (.est). Eigene Datei, weil auch der Druck sie braucht (cmNotenkarten.stil). */
 
 /* ===== Elternsprechtag und Notenkarten ===== */
-.est-mt{order:8;font-size:12px;font-weight:700;color:var(--cm-akzent);background:var(--cm-zart);border-radius:999px;padding:2px 8px}
-.est-mdel{order:9;margin-left:auto;width:32px;height:32px;padding:0!important;border:1px solid #f0c9c4!important;border-radius:10px;background:#fff;color:#c0392b;display:grid;place-items:center}
+.est-mt{order:8;font-size:12px;font-weight:700;color:var(--cm-knopf);background:var(--cm-zart);border-radius:999px;padding:2px 8px}
+.est-mdel{order:9;margin-left:auto;width:32px;height:32px;padding:0!important;border:1px solid var(--cm-rot-rand)!important;border-radius:10px;background:#fff;color:var(--cm-rot);display:grid;place-items:center}
 .est-mdel svg{width:17px;height:17px}
-.est-mdel.est-med{border-color:var(--cm-linie)!important;color:var(--cm-akzent)}
+.est-mdel.est-med{border-color:var(--cm-linie)!important;color:var(--cm-knopf)}
 .est-mdel.est-med{margin-left:4px!important}
 .est-mdel+.est-mdel{margin-left:6px}
 .est-dlg .est-man .est-ck{margin-left:auto}
 .est-add select{height:42px;border:1px solid var(--cm-linie);border-radius:10px;padding:0 8px;font:inherit;color:var(--cm-text);background:#fff}
 .est-add input[type=date]{margin-top:6px}
 .est-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin-top:4px;max-height:180px;overflow:auto}
-.est-slots button{height:38px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-weight:600;font-variant-numeric:tabular-nums}
+.est-slots button{height:38px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-weight:600;font-variant-numeric:tabular-nums}
 .est-slots button.on{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .est-add{position:fixed;inset:0;z-index:5;background:#1f2a3a55;display:grid;place-items:center;padding:16px}
 .est-ab{width:min(460px,100%);background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 20px 50px #1f355a44}
@@ -28,9 +28,9 @@
 .est-alist button{text-align:left;padding:9px 12px;border:1px solid var(--cm-reiter);border-radius:10px;background:#fff;font:inherit}
 .est-alist small{color:var(--cm-text-hell)}
 .est-aa{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-.est-aa .est-adel{margin-right:auto;display:inline-flex;align-items:center;gap:6px;color:#d92d20!important;border-color:#f0c9c4!important;background:#fff}
+.est-aa .est-adel{margin-right:auto;display:inline-flex;align-items:center;gap:6px;color:#d92d20!important;border-color:var(--cm-rot-rand)!important;background:#fff}
 .est-aa .est-adel svg{width:17px;height:17px}
-.est-aa button{height:42px;padding:0 16px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;font:inherit;color:var(--cm-akzent)}
+.est-aa button{height:42px;padding:0 16px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;font:inherit;color:var(--cm-knopf)}
 .est-aa .pri{background:var(--cm-akzent);color:#fff;border-color:var(--cm-akzent)}
 .est-aa .pri:disabled{opacity:.45}
 .est-dlg{width:min(1100px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);border:0;border-radius:18px;padding:0;box-shadow:0 20px 60px #1f355a44;color:var(--cm-text);font:15px/1.45 -apple-system,Inter,sans-serif}
@@ -38,11 +38,11 @@
 .est-in{padding:20px 22px}
 .est-in:has(>.est-nav){display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
 .est-nav{position:sticky;top:96px;max-height:calc(100dvh - 150px);overflow:auto;display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--cm-reiter);border-radius:14px;background:var(--cm-grund)}
-.est-nh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--cm-akzent);padding:2px 6px 6px}
+.est-nh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--cm-knopf);padding:2px 6px 6px}
 .est-nh span{color:var(--cm-text-hell);font-weight:600}
 dialog .est-nav .est-ni{display:grid!important;grid-template-columns:44px minmax(0,1fr) 10px;gap:8px;align-items:center;text-align:left;padding:7px 8px!important;border:0!important;border-radius:10px;background:transparent!important;box-shadow:none!important;min-height:0!important;height:auto!important;width:100%;font:inherit;font-size:14px;line-height:1.3;color:var(--cm-text);cursor:pointer}
 dialog .est-nav .est-ni:hover,dialog .est-nav .est-ni.sel{background:var(--cm-zart)!important}
-.est-nt{font-weight:700;color:var(--cm-akzent);font-variant-numeric:tabular-nums}
+.est-nt{font-weight:700;color:var(--cm-knopf);font-variant-numeric:tabular-nums}
 .est-nn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .est-nk{width:10px;height:10px;border-radius:50%}
 .est-ni.ok .est-nk{background:#2e9e5b}
@@ -51,11 +51,10 @@ dialog .est-nav .est-ni:hover,dialog .est-nav .est-ni.sel{background:var(--cm-za
 dialog .est-nav .est-ni.now{background:var(--cm-akzent)!important;color:#fff}
 .est-ni.now .est-nt{color:#fff}
 
-@keyframes estFlash{0%{box-shadow:0 0 0 4px var(--cm-rand)}100%{box-shadow:0 0 0 0 transparent}}
 .est-in:has(>.est-nav) .est-list>.est-card:not(.est-cur){display:none!important}
 dialog:has(.est-nav) .est-h [data-fold]{display:none!important}
 .est-pg{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 10px;color:var(--cm-text-hell);font-size:13px;font-variant-numeric:tabular-nums}
-dialog .est-pg button{width:36px!important;height:36px!important;min-width:0!important;padding:0!important;display:grid!important;place-items:center;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+dialog .est-pg button{width:36px!important;height:36px!important;min-width:0!important;padding:0!important;display:grid!important;place-items:center;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);cursor:pointer}
 .est-pg button:disabled{opacity:.4;cursor:default}
 dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 
@@ -96,7 +95,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .est-bell button{padding:7px 10px}
 .est-bell button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .est-bell button.on{background:#ff8a00;border-color:#ff8a00;color:#fff}
-.est-cd{font-weight:800;font-variant-numeric:tabular-nums;color:var(--cm-akzent);font-size:16px;min-width:4.5em}
+.est-cd{font-weight:800;font-variant-numeric:tabular-nums;color:var(--cm-knopf);font-size:16px;min-width:4.5em}
 .est-cd.late{color:#d96d00}
 .est-cd small{font-weight:600;color:var(--cm-text-hell);font-size:13px}
 .est-dlg.est-priv .est-card:not(.open)>:not(.est-ct){display:none}
@@ -104,15 +103,15 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .est-dlg.est-priv .ec{cursor:pointer;position:relative}
 .est-dlg.est-priv .est-card:not(.shown) :is(.est-name,.est-cls,.est-fz,.est-bt,.est-miss b){filter:blur(7px);user-select:none}
 .est-dlg.est-priv .est-card:not(.open){cursor:pointer;padding:9px 14px;background:var(--cm-grund)}
-.ec-w{margin-left:6px;font-size:12px;font-weight:700;color:var(--cm-akzent);background:var(--cm-zart);border-radius:6px;padding:1px 5px;white-space:nowrap}
-.ec-x{background:#fdeceb!important;color:#b42318!important}
+.ec-w{margin-left:6px;font-size:12px;font-weight:700;color:var(--cm-knopf);background:var(--cm-zart);border-radius:6px;padding:1px 5px;white-space:nowrap}
+.ec-x{background:#fdeceb!important;color:var(--cm-rot)!important}
 .est-dlg.est-fold .est-card:not(.unf)>:not(.est-ct){display:none}
 .est-dlg.est-fold .est-card:not(.unf){padding:9px 14px}
 .est-dlg.est-fold .est-card .est-ct{cursor:pointer}
 .est-dlg.est-fold .est-card:not(.unf) .est-fz{display:none}
 .est-card.now{border-color:#ff8a00}
 .est-card .est-left{font-weight:800;color:#d96d00;font-variant-numeric:tabular-nums}
-.est-dlg button{border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}
+.est-dlg button{border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}
 .est-dlg button.pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .est-dlg textarea.paste{width:100%;min-height:260px;border:1px solid var(--cm-linie);border-radius:12px;padding:10px;font:inherit;font-size:14px}
 .est-sub{color:var(--cm-text-hell);font-size:14px}
@@ -126,11 +125,11 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .est-dlg .est-no .est-ck{background:#d92d20!important;border-color:#d92d20!important;color:#fff!important}
 .est-card.est-ok{background:var(--cm-grund);border-color:#bfe8d2}
 .est-card.est-ok .est-time{color:#2e9e5b}
-.est-card.est-no{background:#fffaf2;border-color:#f0c9c4}
+.est-card.est-no{background:#fffaf2;border-color:var(--cm-rot-rand)}
 .est-card.est-no .est-time{color:#d92d20;text-decoration:line-through}
 .est-nc{color:#d92d20;font-weight:700;font-size:14px}
 .est-ct{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
-.est-time{font-weight:800;color:var(--cm-akzent);font-size:16px;min-width:105px}
+.est-time{font-weight:800;color:var(--cm-knopf);font-size:16px;min-width:105px}
 .est-name{font-weight:700;font-size:18px}
 .est-cls{color:var(--cm-text-hell)}
 .est-blk{margin:8px 0 0 0}
@@ -144,7 +143,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .est-fz{color:var(--cm-text-hell);font-size:14px;margin-left:8px}
 .est-tr{font-weight:700}
 .est-tr.up{color:#1f8a4c}
-.est-tr.dn{color:#b42318}
+.est-tr.dn{color:var(--cm-rot)}
 @media (max-width:700px){
   .est-blk{margin-left:0}
 }
@@ -210,7 +209,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .so-cw [data-wi]{cursor:pointer}
 .dg [data-wi][aria-expanded=true]{outline:3px solid var(--cm-aktiv-rand);outline-offset:-3px;border-radius:4px}
 .ec-t[aria-expanded=true] .est-v{box-shadow:0 0 0 2.5px var(--cm-aktiv-rand)}
-.dg .est-v.dg-q:not(#_):not(#__){color:var(--cm-akzent)!important;font-weight:800}
+.dg .est-v.dg-q:not(#_):not(#__){color:var(--cm-knopf)!important;font-weight:800}
 .dg-wi{margin:12px 0;padding:10px 14px 12px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-grund);max-width:560px;container-type:inline-size;cursor:default}
 .dg-wt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
 .dg-wt b{color:var(--cm-text)}
@@ -247,7 +246,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .dg-kp.auf u{background:var(--cm-akzent)}
 /* Hinweisblase wie beim Notenspiegel; --x = Lage im Feld, damit sie seitlich nie herausragt */
 .dg-info{position:absolute;z-index:3;bottom:calc(100% + 6px);left:50%;transform:translateX(calc(-1*var(--x)));width:max-content;max-width:min(320px,70cqw);box-sizing:border-box;padding:8px 12px;border:1px solid var(--cm-linie);border-radius:12px;background:#fff;color:var(--cm-text-mittel);box-shadow:0 8px 22px #1c2b4622;font-size:13px;line-height:1.45;text-align:left;pointer-events:none}
-.dg-info strong{display:block;color:var(--cm-akzent);font-weight:700}
+.dg-info strong{display:block;color:var(--cm-knopf);font-weight:700}
 .dg-kp:not(.auf)>.dg-info{visibility:hidden}
 @media(hover:hover){
   .dg-ks:has(.dg-kp:hover) .dg-kp:not(:hover)>.dg-info{visibility:hidden}
@@ -355,7 +354,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .ohne-liste .vl-body{grid-template-columns:minmax(0,1fr)}
 .ohne-liste .so-list{display:none}
 .vl-ah{display:flex;justify-content:space-between;min-height:20px;padding:0 9px;color:var(--cm-text-hell);font-size:13px}
-.vl-ah button{padding:0;border:0;background:none;color:var(--cm-akzent);font-size:13px;font-weight:600;cursor:pointer}
+.vl-ah button{padding:0;border:0;background:none;color:var(--cm-knopf);font-size:13px;font-weight:600;cursor:pointer}
 .vl-dlg .so-list li button{justify-content:flex-start;gap:10px}
 .vl-dlg .so-list li button>span{flex:1}
 .vl-dlg .so-list li button[aria-pressed=true]{background:var(--cm-zart);font-weight:600}

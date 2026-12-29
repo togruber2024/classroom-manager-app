@@ -2,12 +2,12 @@
    Neue Knöpfe und Fenster hier einordnen statt eigene Regeln anzulegen. */
 @media screen{
 /* Fenster: Schleier hinter Fenstern */
-html:not(.classroom-dark):not(.cm-dark-outer) dialog:not(.cm-pm-silent)::backdrop{background:var(--cm-schleier,rgba(28,43,70,.36))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.classroom-dark dialog:not(.cm-pm-silent)::backdrop{background:rgba(0,0,0,.6)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.cm-dark-outer dialog:not(.cm-pm-silent)::backdrop{background:rgba(255,255,255,.62)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:not(.classroom-dark):not(.cm-dark-outer) dialog:not(.cm-pm-silent)::backdrop{background:var(--cm-schleier,rgba(28,43,70,.36));backdrop-filter:none;-webkit-backdrop-filter:none!important}
+html.classroom-dark dialog:not(.cm-pm-silent)::backdrop{background:rgba(0,0,0,.6);backdrop-filter:none;-webkit-backdrop-filter:none!important}
+html.cm-dark-outer dialog:not(.cm-pm-silent)::backdrop{background:rgba(255,255,255,.62);backdrop-filter:none;-webkit-backdrop-filter:none!important}
 html:is(.classroom-dark,.cm-dark-outer) body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#_){box-shadow:0 0 0 1px rgba(60,72,92,.22),0 24px 64px rgba(255,255,255,.55)!important}
 /* Fenster: ✕-Knopf */
-:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x){width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--cm-flaeche)!important;color:var(--cm-text-mittel)!important;box-shadow:none!important;display:inline-grid!important;place-items:center!important;translate:0 var(--x-mitte,0px)}
+:is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x){width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--cm-flaeche)!important;color:var(--cm-text-mittel)!important;box-shadow:none!important;display:inline-grid!important;place-items:center;translate:0 var(--x-mitte,0px)}
 :is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x) svg{width:18px!important;height:18px!important}
 :is(html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is([aria-label="Schließen"]:has(>svg),.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x):not(.cm-sh-cancel):not(.cm-sh-hidden):not(.ui-primary),.classroom-quick:not(.is-sheet) .cq-x){font-size:18px!important;line-height:1!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) button:is(.ew-x,.rg-x){margin:-6px -8px 0 0!important}
@@ -25,32 +25,32 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).cr-dialog .cr
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview{background:var(--cm-grund)!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-profile{background:var(--cm-grund)!important}
 /* Fenster: iPhone: Kopfzeile der Schülerübersicht */
-@media(max-width:540px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head{display:flex!important;flex-wrap:wrap!important;position:relative!important;padding-right:60px!important;min-height:36px}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head .so-x{position:absolute!important;right:14px!important;top:12px!important}
+@media(max-width:540px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head{display:flex!important;flex-wrap:wrap;position:relative;padding-right:60px!important;min-height:36px}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head .so-x{position:absolute;right:14px!important;top:12px!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-head h2{font-size:16px!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-talk .so-head{padding-right:112px!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-talk .so-head-actions{position:absolute!important;right:58px!important;top:10px!important;margin:0!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-talk .so-head-actions .so-x{position:absolute!important;right:-46px!important;top:2px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-talk .so-head-actions{position:absolute;right:58px!important;top:10px!important;margin:0!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).so-talk .so-head-actions .so-x{position:absolute;right:-46px!important;top:2px!important}
 }
 /* Fenster: schmale Fenster */
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).ui-dialog{box-sizing:border-box!important}
-@media(max-width:720px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .cm-sh-bar{gap:8px!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).ui-dialog{box-sizing:border-box}
+@media(max-width:720px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .cm-sh-bar{gap:8px}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .cm-sh-title>:is(h2,h3){font-size:14px!important}
 }
-@media(max-width:720px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).ui-dialog{max-width:calc(100vw - 24px)!important;margin-inline:auto!important}
+@media(max-width:720px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).ui-dialog{max-width:calc(100vw - 24px)!important;margin-inline:auto}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ln-add{flex-wrap:wrap!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ln-add>input{flex:1 1 100%!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ln-add select{flex:1 1 auto!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomImportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup~button{padding-inline:8px!important;font-size:14px!important;flex:1 1 auto!important;width:auto!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav{flex-wrap:wrap!important;row-gap:8px!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav h3{flex:1 1 calc(100% - 110px)!important;min-width:0;font-size:16px}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomImportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup,html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) #classroomExportBackup~button{padding-inline:8px;font-size:14px!important;flex:1 1 auto!important;width:auto!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav{flex-wrap:wrap;row-gap:8px}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav h3{flex:1 1 calc(100% - 110px);min-width:0;font-size:16px}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____):is(.so-zmode,.student-overview:not(.so-talk)) .so-nav h3{flex-basis:calc(100% - 170px)!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab){grid-template-columns:minmax(0,1fr)!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab){grid-template-columns:minmax(0,1fr)}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab)>*{grid-column:1!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab)>.hj-p{display:none!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .kn-pair{justify-content:flex-end}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav small{order:5!important;flex:1 1 40%!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav .so-dia{order:6!important}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav small{order:5;flex:1 1 40%}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav .so-dia{order:6}
 }
 /* Schalter „Balken | Ring“ (dia-knoepfe.js) */
 .so-dia{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--cm-zart)}
@@ -59,7 +59,7 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overv
 .so-dia svg{width:20px;height:20px}
 /* Fenster: iPhone: Notenkarten */
 @media(max-width:720px){html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-sph{display:none!important}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp.ec-sp2{grid-template-columns:28px minmax(0,1fr) auto!important;row-gap:6px!important;position:relative}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp.ec-sp2{grid-template-columns:28px minmax(0,1fr) auto!important;row-gap:6px;position:relative}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-l:nth-child(1){grid-column:1/-1!important;grid-row:1!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-r.ec-sp2>.ec-l br{display:none}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec-sp2>.ec-spl{display:none!important}
@@ -76,15 +76,15 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .ec-split .ec
 html body :is(.pi-icon,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,.spi-btn,.btn.btn-secondary,.ew-btn,.exam-overview-back,.test-head-overview):not(#_):not(#__){border-radius:10px!important}
 html body :is(.pi-icon:not(.pi-danger),:is(.test-defaults-badge,.exam-lock-banner)>button,.classroom-privacy-button,.cr-bell,.classroom-help-button,.cu-icon,#classroomBackupButton,.cb-split>button,.spi-btn:not([aria-pressed=true]),.btn.btn-secondary,.cd-seg,.ew-btn:not(.ew-hot)):not(#_):not(#__){border-color:var(--cm-rand)!important}
 html body .cb-split>:first-child:not(#_):not(#__){border-radius:10px 0 0 10px!important}
-html body .cb-split>.cb-quick:not(:last-child):not(#_):not(#__){border-right-width:0!important}
+html body .cb-split>.cb-quick:not(:last-child):not(#_):not(#__){border-right-width:0}
 html body .cb-split>.cb-quick+.cb-quick:not(#_):not(#__){border-left:1px solid var(--cm-rand)!important}
 html body .cb-split>:last-child:not(#_):not(#__){border-radius:0 10px 10px 0!important}
 /* Löschen: weiß, roter Rand, rote Schrift */
-html body .classroom-history-delete:not(#_):not(#__){background:#fff!important;border-color:#efb4b4!important;color:#b42318!important}
+html body .classroom-history-delete:not(#_):not(#__){background:#fff!important;border-color:var(--cm-rot-rand)!important;color:var(--cm-rot)!important}
 html body .classroom-history-delete:hover:not(#_):not(#__){background:#fdeceb!important}
 /* Schalter in Leisten als Knopf mit „gedrückt“-Zustand (wie im Sitzplan) */
-html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:not(#_):not(#__):not(#___){position:relative;gap:0!important;padding:0 14px!important;border-radius:10px!important;font-size:14px!important;font-weight:400!important;color:var(--cm-akzent)}
-html:not(.ph-lite) body .task-actions>label.task-tendency-toggle input:not(#_):not(#__){position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;margin:0!important;cursor:pointer}
+html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:not(#_):not(#__):not(#___){position:relative;gap:0;padding:0 14px!important;border-radius:10px;font-size:14px!important;font-weight:400!important;color:var(--cm-knopf)}
+html:not(.ph-lite) body .task-actions>label.task-tendency-toggle input:not(#_):not(#__){position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;margin:0;cursor:pointer}
 html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(>:checked):not(#_):not(#__):not(#___){background:var(--cm-zart)!important;border-color:var(--cm-rand)!important;font-weight:600!important}
 html:not(.ph-lite) body .task-actions>label.task-tendency-toggle:has(>:focus-visible){outline:3px solid var(--cm-akzent-55);outline-offset:2px}
 /* Textknöpfe */
@@ -100,7 +100,7 @@ html body select[aria-label="Gespeicherte Sitzpläne"]:not(#_):not(#__){border-r
 /* kleine „−“-Knöpfe 30 px */
 html body button.task-remove:not(#_):not(#__){box-sizing:border-box;height:30px!important;min-height:30px!important}
 /* „Zur Klassenarbeit ›“, „Zum Test ›“ – überall derselbe Knopf; am iPhone gibt es die Seite der Arbeit nicht */
-.zur-arbeit{display:inline-flex;align-items:center;gap:4px;height:34px;margin-left:auto;flex:none;padding:0 8px 0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.zur-arbeit{display:inline-flex;align-items:center;gap:4px;height:34px;margin-left:auto;flex:none;padding:0 8px 0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .zur-arbeit svg{width:16px;height:16px}
 html.is-phone .zur-arbeit{display:none}
 /* Schulformate: Spalten zuordnen, Ergebnis prüfen, Formate verwalten */
@@ -111,7 +111,7 @@ html.is-phone .zur-arbeit{display:none}
 .sp-hd p,.sp-p{margin:0;color:var(--cm-text-hell);font-size:14px}
 .sp-bd{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px 18px}
 .sp-ft{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--cm-rand);background:var(--cm-grund)}
-.sp-ft button{height:38px;padding:0 15px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-weight:600;cursor:pointer}
+.sp-ft button{height:38px;padding:0 15px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-weight:600;cursor:pointer}
 .sp-ft .pri{border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
 .sp-ft button:disabled{opacity:.45;cursor:default}
 .sp-tab{flex:none;overflow-x:auto;border:1px solid var(--cm-rand);border-radius:12px}
@@ -121,7 +121,7 @@ html.is-phone .zur-arbeit{display:none}
 .sp-tab tbody td:not(#_){font-weight:400}
 .sp-tab .kopf td:not(#_){background:var(--cm-grund);font-weight:600;font-size:14px}
 .sp-tab td.an{background:var(--cm-aktiv-grund)}
-.sp-tab select{min-width:118px;color:var(--cm-akzent);font-weight:600}
+.sp-tab select{min-width:118px;color:var(--cm-knopf);font-weight:600}
 .sp-tab .an select{color:var(--cm-aktiv-text)}
 .sp-z{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .sp-seg{display:flex;padding:3px;border-radius:999px;background:var(--cm-zart)}
@@ -145,9 +145,9 @@ html.is-phone .zur-arbeit{display:none}
 .sp-n{display:grid;gap:5px;font-weight:600;font-size:14px}
 .sp-f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--cm-rand);border-radius:12px;background:#fff;color:inherit;font:inherit;text-align:left}
 button.sp-f{cursor:pointer}
-.sp-f>svg{flex:none;color:var(--cm-akzent)}
+.sp-f>svg{flex:none;color:var(--cm-knopf)}
 .sp-f small{display:block;color:var(--cm-text-hell);font-size:13px}
-.sp-weg{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #f0b4ad;border-radius:10px;background:#fff;color:#b42318;cursor:pointer}
+.sp-weg{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #f0b4ad;border-radius:10px;background:#fff;color:var(--cm-rot);cursor:pointer}
 .sp-z>input:not([type=checkbox]){width:min(300px,55%)}
 .sp-h{display:flex;align-items:center;gap:9px;margin-right:auto;font-weight:600;cursor:pointer}
 .sp-h input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--cm-akzent)}
@@ -156,7 +156,7 @@ button.sp-f{cursor:pointer}
 .sp-m span{border-radius:4px;cursor:pointer}
 .sp-m .an{background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text);cursor:default}
 .sp-dlg textarea{box-sizing:border-box;width:100%;resize:vertical;font:13px/1.5 ui-monospace,Menlo,monospace}
-.sp-f>i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--cm-zart);color:var(--cm-akzent)}
+.sp-f>i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--cm-zart);color:var(--cm-knopf)}
 .sp-f>i+span{flex:1}
 /* Assistent: Dateien der Schule */
 .sp-d{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--cm-rand);border-radius:12px;background:#fff}
@@ -167,14 +167,14 @@ button.sp-f{cursor:pointer}
 .sp-d .gut{color:#1d7a48;font-weight:600}
 .sp-d .fehlt{color:var(--cm-aktiv-text)}
 .sp-d>div{display:grid;gap:4px;flex:none;justify-items:stretch}
-.sp-d button{min-height:36px;padding:0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
+.sp-d button{min-height:36px;padding:0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;cursor:pointer}
 .sp-d button.pri{border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
 .sp-d button[data-ohne]{min-height:26px;border:0;background:none;color:var(--cm-text-hell);font-size:13px}
 /* Schulformate zeigen: Datei zum Antippen */
 .sp-dlg.sz{width:min(980px,calc(100vw - 24px));max-height:92dvh}
 .sz-f{flex:none;padding:10px 14px;border:1px solid var(--cm-aktiv-rand);border-radius:12px;background:var(--cm-aktiv-grund);font-size:16px}
 .sz-f small{display:block;margin-top:3px;color:var(--cm-aktiv-text);font-size:14px}
-.sz-ki{display:block;justify-self:start;margin-top:8px;padding:6px 12px;border:1px solid var(--cm-rand);border-radius:9px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
+.sz-ki{display:block;justify-self:start;margin-top:8px;padding:6px 12px;border:1px solid var(--cm-rand);border-radius:9px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;cursor:pointer}
 .sz-a{flex:none;display:flex;flex-wrap:wrap;gap:7px}
 .sz-a span{padding:3px 11px;border:1px solid var(--cm-linie);border-radius:9px;color:var(--cm-text-hell);font-size:14px}
 .sz-a .jetzt{border-color:var(--cm-aktiv);color:var(--cm-text);font-weight:600}
@@ -201,6 +201,6 @@ button.sp-f{cursor:pointer}
 .sz-e{max-height:210px;overflow:auto}
 .sz .sp-ft [data-zurueck],.sz .sp-ft [data-neu],.sp-ft [data-anders],.kf-dlg .kf-falsch{margin-right:auto}
 /* Schalter ein/aus: aus = blauer Rand mit blauem Punkt, ein = blau */
-.gs-an{--k:var(--cm-akzent);appearance:none;flex:none;box-sizing:border-box;width:42px;height:25px;margin:0;border:1.5px solid var(--cm-akzent);border-radius:999px;background:radial-gradient(circle at 11px,var(--k) 7.5px,#0000 8px) #fff no-repeat;cursor:pointer;transition:background-position .15s}
+.gs-an{--k:var(--cm-akzent);appearance:none;flex:none;box-sizing:border-box;width:42px;height:25px;margin:0;border:1.5px solid var(--cm-knopf-rand);border-radius:999px;background:radial-gradient(circle at 11px,var(--k) 7.5px,#0000 8px) #fff no-repeat;cursor:pointer;transition:background-position .15s}
 .gs-an:checked{--k:#fff;background-color:var(--cm-akzent);background-position:17px}
 .gs-an:focus-visible{outline:3px solid var(--cm-rand);outline-offset:2px}

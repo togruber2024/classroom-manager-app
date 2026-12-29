@@ -279,7 +279,7 @@ input.in:focus{outline:none;border-color:#8fb0dc;box-shadow:0 0 0 3px #8fb0dc44}
    if(!test.M[g]){UI=true;g=await new Promise(res=>{document.body.innerHTML=W+'<p style="margin:0 0 4px"><b>'+esc(me)+'</b></p><p style="color:#5c6b80;margin:0 0 22px"><b>Schritt 2 von 2:</b> Welche Gruppe hast du? Schau auf dein Blatt oder frag deine Lehrkraft.</p><div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">'+gs.map(x=>'<button type="button" data-pg="'+esc(x)+'" style="min-width:150px;height:120px;border:0;border-radius:18px;background:'+gcol(x)+';color:#fff;font:inherit;font-size:1.7rem;font-weight:800">Gruppe '+esc(x)+'</button>').join('')+'</div></main>';
     document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{const x=b.dataset.pg;if(!confirm('Gruppe '+x+' – sicher?'))return;try{localStorage.setItem(GK,x)}catch{}res(x)})})}
    if(UI){location.reload();return}
-   test=test.M[g];test.__me=me;test.__gk=GK}
+   test=test.M[g];test.__me=me}
   if(!Array.isArray(test.r)&&!Array.isArray(test.q))throw new Error('Der Link ist beschädigt.')}
  catch(e){fail(e.message||String(e));return}
  document.title=(test.t||'Vokabeltest')+(test.iv?'':' · Gruppe '+test.g);

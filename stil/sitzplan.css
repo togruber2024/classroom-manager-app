@@ -11,23 +11,23 @@ body[data-module=sitzplan] main{padding-top:0!important}
 .classroom-quick #classroomQuickStatus.cq-ok:not(#_){color:#2c7a4b!important;font-weight:650}
 #classroomQuickGrade button.cq-flash{outline:3px solid #2c7a4b!important;outline-offset:1px;box-shadow:0 0 0 7px rgba(44,122,75,.2)}
 #classroomQuickName{cursor:pointer;width:fit-content}
-#classroomQuickName:hover{color:var(--cm-akzent);text-decoration:underline;text-decoration-color:#2f5f9b80;text-underline-offset:3px}
+#classroomQuickName:hover{color:var(--cm-knopf);text-decoration:underline;text-decoration-color:#2f5f9b80;text-underline-offset:3px}
 
 /* ===== sitzplan/av-quick.js ===== */
 #classroomQuickGrade .qe-hidden-choice{display:none}
 #classroomQuickGrade .qe-av-tile{border:1px solid var(--cm-linie);border-radius:inherit;background:var(--cm-grund);color:var(--cm-text-hell);font:inherit;letter-spacing:.06em;cursor:pointer}
-#classroomQuickGrade .qe-av-tile:hover{background:var(--cm-reiter);color:var(--cm-akzent)}
+#classroomQuickGrade .qe-av-tile:hover{background:var(--cm-reiter);color:var(--cm-knopf)}
 #classroomQuickGrade .qe-av-letter{display:none;grid-row:span 2;border:1px solid var(--cm-linie);background:#fff;font:inherit;cursor:pointer}
 #classroomQuickGrade .qe-av-letter:hover{background:var(--cm-zart);border-color:var(--cm-rand)}
 #classroomQuickGrade.qe-av-mode>button:not(.qe-av-letter){display:none}
 #classroomQuickGrade.qe-av-mode>.qe-av-letter{display:flex;height:var(--qe-avh);min-height:0}
 #classroomQuickGrade .qe-av-tile,#classroomQuickGrade .qe-av-letter{box-shadow:none}
-#classroomQuickGrade .qe-av-letter:not(#_){font-weight:800;font-size:26px;color:var(--cm-akzent)}
+#classroomQuickGrade .qe-av-letter:not(#_){font-weight:800;font-size:26px;color:var(--cm-knopf)}
 #classroomQuickGrade .qe-av-tile:not(#_){font-weight:800;font-size:16px}
 #classroomQuickGrade button[data-rating-symbol="--"],.zoom-more-menu button,.plan-actions-menu button,.si-pill>button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .qe-bubble{position:fixed;z-index:10000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:0;border:1px solid #cc9497;background:#d8a6a1;box-shadow:0 8px 22px rgba(60,20,20,.25);pointer-events:none}
 .qe-bubble::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;margin-left:-7px;background:#d8a6a1;border-right:1px solid #cc9497;border-bottom:1px solid #cc9497;transform:rotate(45deg)}
-#classroomQuickGrade legend.qe-hint{color:#c0392b;font-weight:700}
+#classroomQuickGrade legend.qe-hint{color:var(--cm-rot);font-weight:700}
 
 /* ===== sitzplan/student-notes.js ===== */
 .room-grid .cell{position:relative}
@@ -37,14 +37,12 @@ html.classroom-privacy .sn-dot{display:none!important}
 html.classroom-privacy .sn-quick{color:transparent!important;text-shadow:0 0 7px rgba(36,51,71,.75)!important}
 
 /* ===== sitzplan/plan-zoom.js ===== */
-body[data-module=sitzplan] .classroom-plan-scroll.pz-wide:not(#_){box-sizing:border-box;width:calc(100% + 40px)!important;max-width:none;margin-left:-20px!important;margin-right:-20px!important;padding-right:20px}
+body[data-module=sitzplan] .classroom-plan-scroll.pz-wide:not(#_){box-sizing:border-box;width:calc(100% + 40px)!important;max-width:none;margin-left:-20px;margin-right:-20px;padding-right:20px}
 html.cm-quick-on body[data-module=sitzplan] .container>.panel{visibility:hidden}
 /* 12.26: stärker als „Schraffur aus“ (html.hatching-off .classroom-unstriped) – sonst blieben Tendenz-Noten farbig */
 html.classroom-assessments-hidden body .room-grid .cell.classroom-seat-assessed:not(#_):not(#__),html body .room-grid .cell.classroom-seat-assessed[data-ah]:not(#_):not(#__),.classroom-assessments-hidden .room-grid .classroom-seat-assessed,.room-grid .classroom-seat-assessed[data-ah]{background:#fff!important;background-image:none!important;color:var(--cm-text)!important}
 .classroom-assessments-hidden .room-grid .classroom-seat-homework-missing::after{display:none!important}
 html.sp-fs-view,html.sp-fs-view body{background:var(--cm-grund)}
-
-/* ===== sitzplan/rooms.js ===== */
 
 /* ===== sitzplan/plan-history.js ===== */
 .classroom-history-take-row{flex:1 0 100%;grid-column:1/-1;display:flex;gap:8px}
@@ -53,7 +51,7 @@ html.sp-fs-view,html.sp-fs-view body{background:var(--cm-grund)}
 .classroom-history-take-row>.classroom-history-take-cal{flex:0 0 auto;width:auto;min-width:0;position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;cursor:pointer}
 .classroom-history-take-cal svg{width:20px;height:20px}
 .classroom-history-take-cal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.classroom-history-take{border-color:var(--cm-akzent)!important;color:var(--cm-akzent)!important;background:#fff!important}
+.classroom-history-take{border-color:var(--cm-knopf-rand)!important;color:var(--cm-knopf)!important;background:#fff!important}
 .classroom-history-take:hover{background:var(--cm-zart)!important}
 
 /* ===== sitzplan/date-nav.js ===== */
@@ -64,7 +62,7 @@ html.sp-fs-view,html.sp-fs-view body{background:var(--cm-grund)}
 .cd-ic{width:16px;height:16px;flex:none;border:2px solid currentColor;border-radius:4px;position:relative;opacity:.8}
 .cd-ic:before{content:"";position:absolute;left:-2px;right:-2px;top:2px;border-top:2px solid currentColor}
 .cd-seg{display:flex;flex:none;border:1px solid var(--cm-linie);border-radius:12px;overflow:hidden;background:#fff}
-.cd-seg button{width:40px;height:40px;border:0;background:#fff;color:var(--cm-akzent);font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0}
+.cd-seg button{width:40px;height:40px;border:0;background:#fff;color:var(--cm-knopf);font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0}
 .cd-seg button+button{border-left:1px solid var(--cm-linie)}
 .cd-seg button:disabled{color:var(--cm-text-hauch);cursor:default}
 .cd-seg button:not(:disabled):hover{background:var(--cm-grund)}
@@ -74,7 +72,7 @@ html.sp-fs-view,html.sp-fs-view body{background:var(--cm-grund)}
 .cd-pop{position:absolute;z-index:60;left:0;top:calc(100% + 6px);width:min(300px,calc(100vw - 24px));background:#fff;border:1px solid var(--cm-linie);border-radius:14px;padding:12px;box-shadow:0 12px 28px rgba(30,50,80,.16)}
 .cd-pop[hidden]{display:none}
 .cd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;font-size:14px}
-.cd-head button{border:0;background:none;color:var(--cm-akzent);font-size:18px;width:30px;height:30px;border-radius:8px;cursor:pointer}
+.cd-head button{border:0;background:none;color:var(--cm-knopf);font-size:18px;width:30px;height:30px;border-radius:8px;cursor:pointer}
 .cd-head button:hover{background:var(--cm-grund)}
 .cd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .cd-dow{font-size:11px;color:var(--cm-text-blass);padding:2px 0 4px}
@@ -109,7 +107,7 @@ body[data-module=sitzplan] .student-finder>#studentSearchToggle{min-height:38px;
 .student-finder-note{display:none;align-self:center;padding-left:8px;color:var(--cm-text-hell);font-size:.85em;white-space:nowrap}
 .student-finder[data-open=true] .student-finder-note:not([hidden]){display:block}
 /* 10.29: Markierung nur innerhalb der Kachel (kein outline/äußerer Schatten) – Safari zählt den äußeren Rahmen zur Breite des Plans; das ließ den Plan beim Einpassen hin- und herspringen */
-body .room-grid .cell[data-finder-hit]:not(#_){background:var(--cm-zart)!important;background-image:none!important;color:var(--cm-akzent)!important;border-color:var(--cm-akzent);outline:0!important;box-shadow:inset 0 0 0 2px var(--cm-akzent)!important;z-index:2}
+body .room-grid .cell[data-finder-hit]:not(#_){background:var(--cm-zart)!important;background-image:none!important;color:var(--cm-knopf)!important;border-color:var(--cm-knopf-rand);outline:0!important;box-shadow:inset 0 0 0 2px var(--cm-akzent)!important;z-index:2}
 /* 10.30: Randbreite unverändert – ein dickerer Rand machte die Kachel größer, der Plan wurde neu eingepasst, die Markierung neu gesetzt … (Flackern) */
 html.classroom-privacy .room-grid .cell[data-finder-hit]{color:transparent!important}
 
@@ -163,7 +161,7 @@ html:not(.ph-lite) body[data-module=sitzplan] .classroom-date-only .cd-seg butto
 .gs-o input{width:15px;height:15px;margin:0;flex:none;accent-color:var(--cm-akzent)}
 .gs-z select{height:34px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:inherit;font:inherit;padding:0 10px}
 .gs-s{display:inline-flex;align-items:center;gap:8px;color:var(--cm-text)}
-.gs-s button{width:26px;height:22px;padding:0;border:1px solid var(--cm-rand);border-radius:8px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:15px;line-height:1;cursor:pointer}
+.gs-s button{width:26px;height:22px;padding:0;border:1px solid var(--cm-rand);border-radius:8px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:15px;line-height:1;cursor:pointer}
 .gs-n{color:var(--cm-aktiv-satt);font-size:13px;padding:0 6px 6px}
 .gs-l{flex:1 0 auto;border-top:1px solid var(--cm-linie);padding-top:8px}
 /* Baustein: gleiche Gestaltung */
@@ -179,17 +177,17 @@ button.gs-r{cursor:pointer}
 .gs-r[aria-pressed=true]{background:var(--cm-aktiv-grund)!important;box-shadow:inset 0 0 0 1px var(--cm-aktiv-rand)}
 .gs-r b{flex:none;box-sizing:border-box;min-width:21px;height:21px;padding:0 5px;border-radius:12px;color:#fff;font-size:12px;line-height:21px;text-align:center}
 .gs-r span{flex:1}
-.gs-r i{color:var(--cm-akzent);font-style:normal}
+.gs-r i{color:var(--cm-knopf);font-style:normal}
 .gs-r em{color:var(--cm-text-hell);font-style:normal;font-size:13px}
 .gs-d{display:block;margin:0 0 4px;padding:2px 6px;border:0;background:none;color:var(--cm-text-hell);font:inherit;font-size:13px}
-button.gs-d{color:var(--cm-akzent);cursor:pointer}
+button.gs-d{color:var(--cm-knopf);cursor:pointer}
 button.gs-d::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 2px 8px;border:solid;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
 .gs-r[data-alt]{margin-bottom:4px;background:var(--cm-grund)}
 .gs-r small{display:block;color:var(--cm-text-hell);font-size:13px}
 .gs-v{padding:16px;border-radius:12px;background:var(--cm-grund);color:var(--cm-text-hell);line-height:1.45;text-align:center}
 .gs-a{display:flex;justify-content:center;gap:8px;margin:10px 0}
 /* Baustein: Knopf (weiß) */
-.gs-a>button:first-child,.gs-k,.mode-edit-bar button{border-radius:10px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+.gs-a>button:first-child,.gs-k,.mode-edit-bar button{border-radius:10px;background:#fff;color:var(--cm-knopf);cursor:pointer}
 .gs-a>button:first-child{height:36px;padding:0 14px;border:1px solid var(--cm-rand);font:inherit}
 .gs-k{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid var(--cm-rand)}
 .gs-k svg{width:18px;height:18px}
@@ -215,7 +213,7 @@ button.gs-d::after{content:"";display:inline-block;width:6px;height:6px;margin:0
 .rg-dh span{margin-left:auto;color:var(--cm-text-hell)}
 .rg-dsub{margin:2px 0 10px;color:var(--cm-text-hell);font-size:18px}
 .rg-dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;flex:1;min-height:0}
-.rg-dn{min-height:0;line-height:1.15;overflow:hidden;border:1.5px solid var(--cm-rand);background:#fff;color:var(--cm-akzent);font:inherit;font-size:1em;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:18px}
+.rg-dn{min-height:0;line-height:1.15;overflow:hidden;border:1.5px solid var(--cm-rand);background:#fff;color:var(--cm-knopf);font:inherit;font-size:1em;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:18px}
 .rg-dn.is-done{background:var(--cm-grund);border-color:var(--cm-linie);color:var(--cm-text-zart);font-weight:500;cursor:default}
 .rg-dn.is-done::before{content:"✓ ";color:#2c7a4b}
 .rg-dfoot{margin:8px 0 0;color:var(--cm-text-hell);font-size:14px}
@@ -239,12 +237,12 @@ html body .hwp-btn[aria-expanded=true]:not(#_):not(#__):not(#___){background:var
 .hwp-hd{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .hwp-hd h3{margin:0;font-size:15px;flex:1}
 .hwp-hd small{display:block;font-weight:400;color:var(--cm-text-hell);font-size:13px}
-.hwp-gr{width:32px;height:32px;flex:none;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-akzent);display:grid;place-items:center;cursor:pointer;padding:0}
+.hwp-gr{width:32px;height:32px;flex:none;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);display:grid;place-items:center;cursor:pointer;padding:0}
 .hwp-x{width:32px;height:32px;flex:none;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-text);display:grid;place-items:center;cursor:pointer;padding:0}
 :is(.hwp-x,.hwp-gr) svg{width:16px;height:16px}
 .hwp-sec{border-top:1px solid var(--cm-zart);padding:9px 0 0;margin-top:9px}
 .hwp-sec:first-of-type{border-top:0;margin-top:0;padding-top:0}
-.hwp-k{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--cm-akzent);margin-bottom:4px}
+.hwp-k{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--cm-knopf);margin-bottom:4px}
 .hwp-k span{font-weight:500;letter-spacing:0;text-transform:none;color:var(--cm-text-hell)}
 .hwp-txt{white-space:pre-wrap;background:var(--cm-grund);border-radius:10px;padding:8px 10px}
 .hwp-none{color:var(--cm-text-hell);font-size:13px}
@@ -255,7 +253,7 @@ html body .hwp-btn[aria-expanded=true]:not(#_):not(#__):not(#___){background:var
 
 .hwp-last{font-size:13px;color:var(--cm-text-hell);margin-top:5px}
 .hwp-last b{font-weight:600;color:var(--cm-text-mittel)}
-.hwp-sug{display:inline-flex;align-items:center;gap:6px;margin-top:6px;max-width:100%;height:28px;padding:0 10px;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hwp-sug{display:inline-flex;align-items:center;gap:6px;margin-top:6px;max-width:100%;height:28px;padding:0 10px;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:13px;font-weight:600;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .hwp-ok{font-size:12px;color:#1f7a45;min-height:16px;margin-top:3px}
 
 /* ===== sitzplan/plan-actions.js ===== */
@@ -266,7 +264,7 @@ body[data-module=sitzplan] .classroom-plan-actions>.student-finder>#studentSearc
 body[data-module=sitzplan] .classroom-plan-actions .btn{display:inline-flex;align-items:center;justify-content:center;padding:0 12px!important;white-space:nowrap}
 .plan-actions-sep{width:1px;background:var(--cm-linie);flex:none}
 body[data-module=sitzplan] .classroom-plan-actions>.plan-actions-right{display:flex;align-items:center;gap:10px;margin-left:0;flex:none}
-body[data-module=sitzplan] .plan-actions-right>.btn,body[data-module=sitzplan] .plan-actions-right .plan-actions-more-toggle{box-sizing:border-box;height:40px!important;min-height:40px!important;font-size:14px!important;width:auto!important;margin:0!important}
+body[data-module=sitzplan] .plan-actions-right>.btn,body[data-module=sitzplan] .plan-actions-right .plan-actions-more-toggle{box-sizing:border-box;height:40px!important;min-height:40px!important;font-size:14px!important;width:auto!important;margin:0}
 .plan-actions-more{position:relative;flex:none;display:flex;align-items:center;height:40px}
 .plan-actions-more-toggle{gap:6px}
 .plan-actions-more-toggle span{font-size:.75em}
@@ -276,12 +274,12 @@ body[data-module=sitzplan] .plan-actions-right>.btn,body[data-module=sitzplan] .
 .plan-actions-overflow{display:flex;flex-wrap:wrap;gap:6px;max-width:260px}
 .plan-actions-menu-sep{display:none}
 body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy.plan-actions-proxy:not(#_){width:46px;height:46px;padding:0;justify-content:center;border:1px solid var(--cm-reiter);border-radius:10px}
-body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy.pa-danger:not(#_){border-color:#f0c9c4}
+body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy.pa-danger:not(#_){border-color:var(--cm-rot-rand)}
 .plan-actions-proxy .pa-mi-ic,.pa-tool>.pa-mi-ic,.plan-actions-more-toggle>svg,html.spi-on .spi-btn>svg.spi{width:22px;height:22px;flex:none}
 .pa-ictxt{font-size:18px;font-weight:700}
-body[data-module=sitzplan] .classroom-plan-actions>.pa-tool:not(.plan-actions-collapsed):not(#_):not(#__):not(#___){display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:40px;min-width:40px;height:40px!important;padding:0!important;font-size:0!important;gap:0;flex:none;background:#fff;border:1px solid var(--cm-rand)!important;border-radius:10px;color:var(--cm-akzent);box-shadow:none}
+body[data-module=sitzplan] .classroom-plan-actions>.pa-tool:not(.plan-actions-collapsed):not(#_):not(#__):not(#___){display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:40px;min-width:40px;height:40px!important;padding:0!important;font-size:0!important;gap:0;flex:none;background:#fff;border:1px solid var(--cm-rand)!important;border-radius:10px;color:var(--cm-knopf);box-shadow:none}
 body[data-module=sitzplan] .classroom-plan-actions>.pa-tool:hover:not(#_):not(#__):not(#___){background:var(--cm-grund)}
-body[data-module=sitzplan] .classroom-plan-actions>:is(#classroomResetButton,#classroomClearNamesButton).pa-tool:not(#_):not(#__):not(#___){color:#b42318}
+body[data-module=sitzplan] .classroom-plan-actions>:is(#classroomResetButton,#classroomClearNamesButton).pa-tool:not(#_):not(#__):not(#___){color:var(--cm-rot)}
 body[data-module=sitzplan] .classroom-plan-actions>.pa-tool:disabled{opacity:.45}
 
 body[data-module=sitzplan] .classroom-roll-split:has(.btn:disabled){opacity:.45;filter:grayscale(1);cursor:not-allowed}
@@ -293,10 +291,10 @@ body[data-module=sitzplan] .classroom-plan-actions.plan-actions-wrap{flex-wrap:w
 body[data-module=sitzplan] .classroom-plan-actions>.plan-actions-collapsed{display:none!important}
 .plan-actions-menu-sep{height:1px;margin:5px 6px;background:var(--cm-reiter)}
 .plan-actions-menu-sep:last-child{display:none}
-body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy{display:flex;align-items:center;gap:10px;width:100%;height:auto;min-height:0;margin:0;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--primary,var(--cm-akzent));text-align:left;font:inherit;font-weight:500;box-shadow:none;cursor:pointer;white-space:nowrap}
+body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy{display:flex;align-items:center;gap:10px;width:100%;height:auto;min-height:0;margin:0;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--cm-knopf);text-align:left;font:inherit;font-weight:500;box-shadow:none;cursor:pointer;white-space:nowrap}
 body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy:hover{background:var(--cm-grund)}
 body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy:disabled{opacity:.45;cursor:not-allowed}
-body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy.pa-danger{color:#b42318}
+body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy.pa-danger{color:var(--cm-rot)}
 .plan-actions-proxy>.pa-mi-ic{width:20px;height:20px;flex:none}
 /* 9.09: „Bewertungen“ wurde trotz Platz im Menü „Mehr“ zusätzlich angezeigt (iPad) */
 .zoom-more{flex:none;position:relative}
@@ -305,12 +303,12 @@ body[data-module=sitzplan] .plan-actions-menu .plan-actions-proxy.pa-danger{colo
 .zoom-more-menu{display:none;position:fixed;z-index:1000;padding:6px;background:#fff;border:1px solid var(--cm-linie);border-radius:12px;box-shadow:0 12px 30px #1c2b4626}
 .zoom-more.open .zoom-more-menu,.zoom-more-menu.zm-float{display:flex;gap:6px}
 .zoom-more-menu{min-width:0}
-body[data-module=sitzplan] .zoom-more-menu>button:not(#_){width:46px!important;height:46px!important;padding:0!important;justify-content:center!important;border:1px solid var(--cm-reiter)!important;border-radius:10px!important}
+body[data-module=sitzplan] .zoom-more-menu>button:not(#_){width:46px!important;height:46px!important;padding:0!important;justify-content:center;border:1px solid var(--cm-reiter)!important;border-radius:10px!important}
 .zoom-more-menu>button svg{width:22px;height:22px}
 .zoom-more-menu>button[aria-checked=true],.zoom-more-menu>button[aria-pressed=true]{background:var(--cm-aktiv-grund);border-color:#f6c27a;color:var(--cm-aktiv-text)}
 .zm-as{width:20px;height:14px;border-radius:4px;background:#d9efbd;border:2.5px solid #d9534f}
 [aria-checked=false]>.zm-as{opacity:.45}
-body[data-module=sitzplan] .zoom-more-menu>button{display:flex;align-items:center;gap:12px;min-width:0;min-height:0;margin:0;padding:9px 12px;border:0;background:none;color:var(--primary,var(--cm-akzent));text-align:left;font:inherit;font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer}
+body[data-module=sitzplan] .zoom-more-menu>button{display:flex;align-items:center;gap:12px;min-width:0;min-height:0;margin:0;padding:9px 12px;border:0;background:none;color:var(--cm-knopf);text-align:left;font:inherit;font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer}
 body[data-module=sitzplan] .zoom-more-menu>button:hover{background:var(--cm-grund)}
 /* 10.55: „Mehr“ als Symbol (drei Punkte) */ body .plan-actions-more-toggle:not(#_):not(#__){display:inline-flex;align-items:center;justify-content:center;width:42px;min-width:42px;padding:0!important}
 
@@ -330,7 +328,7 @@ body[data-module=sitzplan] .zoom-more-menu>button:hover{background:var(--cm-grun
   .pl-date.is-past{background:#fff4e0;border-color:#efcf9c;color:#8a5a12}
   .pl-chev{font-size:11px;color:var(--cm-text-hell)}
   .pl-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px}
-  .pl-rotate{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:18px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+  .pl-rotate{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:18px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;font-weight:650;cursor:pointer}
   .pl-rotate[aria-pressed=true]{background:var(--cm-zart);border-color:var(--cm-rand)}
   .pl-rotate span{font-size:15px}
   html.ph-lite .room-grid .cell.pult{cursor:pointer}
@@ -343,7 +341,7 @@ body[data-module=sitzplan] .zoom-more-menu>button:hover{background:var(--cm-grun
   html.ph-lite .grid-container>#roomGrid{grid-column:1;grid-row:1;min-width:0}
 }
 /* 8.58: „Heute“ und „Perspektive“ gleich gestaltet (Höhe, Schrift, Farbe, Abstand); ein anderer Tag bleibt orange */
-html.ph-lite .pl-seatbar>:is(.pl-date,.pl-rotate):not(#_):not(#__){box-sizing:border-box;height:36px;min-height:36px;padding:0 14px;font-size:14px;font-weight:500!important;color:var(--cm-akzent);border:1px solid var(--cm-linie);border-radius:18px;background:#fff;display:inline-flex;align-items:center;gap:6px;line-height:1}
+html.ph-lite .pl-seatbar>:is(.pl-date,.pl-rotate):not(#_):not(#__){box-sizing:border-box;height:36px;min-height:36px;padding:0 14px;font-size:14px;font-weight:500!important;color:var(--cm-knopf);border:1px solid var(--cm-linie);border-radius:18px;background:#fff;display:inline-flex;align-items:center;gap:6px;line-height:1}
 html.ph-lite .pl-seatbar>.pl-date.is-past:not(#_):not(#__){background:#fff4e0;border-color:#efcf9c;color:#8a5a12}
 @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
   html.ph-lite .grid-container>.pl-seatbar.pl-compact>:is(.pl-date,.pl-rotate){width:52px;min-width:52px;padding:0;gap:0;justify-content:center;font-size:0}
@@ -354,7 +352,7 @@ html.ph-lite .pl-seatbar>.pl-date.is-past:not(#_):not(#__){background:#fff4e0;bo
 }
 /* 8.63: iPhone quer – oberste Tischreihe auf Höhe des Datumsknopfs (weniger Rand oben). */
 @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  html.ph-lite .grid-container:has(>.pl-seatbar)>#roomGrid:not(#_):not(#__){margin-top:-5px!important}
+  html.ph-lite .grid-container:has(>.pl-seatbar)>#roomGrid:not(#_):not(#__){margin-top:-5px}
 }
 /* 8.64: iPhone – Tische bündig mit den Knöpfen; „2/3“-Plaketten am Rand dürfen überstehen. */
 html.ph-lite #roomGrid .classroom-plan-scroll{overflow:visible}
@@ -366,7 +364,7 @@ html.ph-lite #roomGrid .classroom-plan-scroll{overflow:visible}
   html.ph-lite body .classroom-quick.is-sheet .cq-nav>button:not(#_):not(#__){flex:1 1 0;margin:0;width:auto;min-width:0}
   html.ph-lite body .classroom-quick.is-sheet .classroom-rating-choice:not(#_):not(#__){height:44px;border-radius:10px}
   html.ph-lite body .classroom-quick.is-sheet :is(#classroomQuickHomeworkButton,#classroomQuickMaterialButton,.cq-nav button):not(#_):not(#__){height:36px;border-radius:18px;font-size:14px;font-weight:500!important;box-shadow:none}
-  html.ph-lite body .classroom-quick.is-sheet :is(#classroomQuickHomeworkButton,#classroomQuickMaterialButton):not([aria-pressed=true]):not(#_):not(#__),html.ph-lite body .classroom-quick.is-sheet .cq-nav button:not(.cq-next):not(#_):not(#__){background:#fff;border:1px solid var(--cm-linie);color:var(--cm-akzent)}
+  html.ph-lite body .classroom-quick.is-sheet :is(#classroomQuickHomeworkButton,#classroomQuickMaterialButton):not([aria-pressed=true]):not(#_):not(#__),html.ph-lite body .classroom-quick.is-sheet .cq-nav button:not(.cq-next):not(#_):not(#__){background:#fff;border:1px solid var(--cm-linie);color:var(--cm-knopf)}
   html.ph-lite body .classroom-quick.is-sheet #classroomQuickName:not(#_):not(#__){font-size:16px}
 }
 /* 8.67: iPhone quer – während der Eingabe sind „H“/„P“ ausgeblendet, die Tische bekommen die ganze Kartenbreite. */
@@ -382,7 +380,7 @@ html.ph-lite #roomGrid .classroom-plan-scroll{overflow:visible}
 html.ph-lite .pl-seatbar{position:relative}
 html.ph-lite .pl-seatbar>.pl-date:not(#_):not(#__){white-space:nowrap;cursor:pointer}
 html.ph-lite .pl-seatbar>.pl-dnav{flex:none;display:inline-flex;box-sizing:border-box;height:36px;border:1px solid var(--cm-linie);border-radius:18px;overflow:hidden;background:#fff}
-html.ph-lite .pl-dnav>button{width:38px;height:34px;padding:0;border:0;background:#fff;color:var(--cm-akzent);font:inherit;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+html.ph-lite .pl-dnav>button{width:38px;height:34px;padding:0;border:0;background:#fff;color:var(--cm-knopf);font:inherit;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 html.ph-lite .pl-dnav>button+button{border-left:1px solid var(--cm-linie)}
 html.ph-lite .pl-dnav>button:disabled{color:var(--cm-text-hauch)}
 html.ph-lite .pl-dnav .pl-dtoday i{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;position:relative;box-sizing:border-box}
@@ -405,31 +403,31 @@ html.ph-lite .pl-seatbar>.pl-cal:not(#_){top:calc(100% + 6px);left:0;z-index:80}
 .cq-seg{display:none}
 html.ph-lite .classroom-quick .cq-note:not(#_):not(#__),html.ph-lite .classroom-quick .cq-note-text:not(#_):not(#__),html.ph-lite .classroom-quick .cq-nav:not(#_):not(#__):not(#___){display:none!important}
 html.ph-lite .classroom-quick .cq-seg:not(#_){display:flex;flex:1 1 0;min-width:0;border:1px solid var(--cm-rand-hell);border-radius:18px;overflow:hidden;background:#fff}
-html.ph-lite .classroom-quick .cq-seg>button:not(#_):not(#__){flex:1 1 0;min-width:0;height:auto;min-height:40px;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:var(--cm-akzent);display:grid;place-items:center;box-shadow:none}
+html.ph-lite .classroom-quick .cq-seg>button:not(#_):not(#__){flex:1 1 0;min-width:0;height:auto;min-height:40px;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:var(--cm-knopf);display:grid;place-items:center;box-shadow:none}
 html.ph-lite .classroom-quick .cq-seg>button+button:not(#_):not(#__){border-left:1px solid var(--cm-linie)}
 html.ph-lite .classroom-quick .cq-seg>.cq-sg-next:not(#_):not(#__){background:var(--cm-akzent);color:#fff}
 html.ph-lite .classroom-quick .cq-seg>button:disabled:not(#_):not(#__){opacity:.4}
 .classroom-quick .cq-bottom{margin:14px 0 0;padding-top:12px;}
-.classroom-quick .cq-bottom>button{flex:1 1 0;min-width:0;padding:9px 8px;font:inherit;font-size:15px;line-height:1.3;white-space:nowrap;text-align:center;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-akzent);cursor:pointer}
-.classroom-quick .cq-abs[aria-pressed=true]{background:#fdeceb;border-color:#d8a6a1;color:#c0392b;font-weight:650}
+.classroom-quick .cq-bottom>button{flex:1 1 0;min-width:0;padding:9px 8px;font:inherit;font-size:15px;line-height:1.3;white-space:nowrap;text-align:center;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-knopf);cursor:pointer}
+.classroom-quick .cq-abs[aria-pressed=true]{background:#fdeceb;border-color:#d8a6a1;color:var(--cm-rot);font-weight:650}
 .classroom-quick .cq-abs.cq-is-abs[aria-pressed=true]{background:var(--cm-grund);border-color:var(--cm-linie);color:var(--cm-akzent);font-weight:600}
 .classroom-quick .cq-lrow{display:flex;gap:12px;justify-content:space-between;flex:1 1 auto;min-width:0;width:100%}
 .classroom-quick .cq-bottom>.cq-abs,.classroom-quick .cq-bottom>.cq-note,.classroom-quick .cq-lr-st,.classroom-quick .cq-lr-back{box-sizing:border-box;height:41px}
 .classroom-quick .cq-lr-st{flex:0 0 calc(50% - 6px);min-width:0;display:flex;align-items:stretch;overflow:hidden;box-sizing:border-box;border:1px solid var(--cm-rand-hell);border-radius:10px;background:#fff}
-.classroom-quick .cq-lr-st>button{border:0;background:none;color:var(--cm-akzent);font-family:inherit;font-size:18px;font-weight:700;width:27px;flex:0 0 27px;padding:0;cursor:pointer}
-.classroom-quick .cq-lr-st>b{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;color:var(--cm-akzent);font-size:15px;white-space:nowrap}
+.classroom-quick .cq-lr-st>button{border:0;background:none;color:var(--cm-knopf);font-family:inherit;font-size:18px;font-weight:700;width:27px;flex:0 0 27px;padding:0;cursor:pointer}
+.classroom-quick .cq-lr-st>b{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;color:var(--cm-knopf);font-size:15px;white-space:nowrap}
 .classroom-quick .cq-lr-st>.cq-lr-ok:not(#_){width:38px;flex:0 0 38px;background:var(--cm-akzent);color:#fff;font-size:15px;font-weight:650}
-.classroom-quick .cq-lr-back{flex:0 0 calc(50% - 6px);min-width:0;padding:9px 8px;font:inherit;font-size:15px;white-space:nowrap;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-akzent);cursor:pointer}
+.classroom-quick .cq-lr-back{flex:0 0 calc(50% - 6px);min-width:0;padding:9px 8px;font:inherit;font-size:15px;white-space:nowrap;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-knopf);cursor:pointer}
 
 .classroom-quick .cq-abs.cq-is-late{background:#fffaf2;border-color:var(--cm-aktiv);color:var(--cm-aktiv-satt);font-weight:650}
 
 .classroom-quick .cq-late{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 10px;border:1px solid var(--cm-linie);border-radius:12px;font-size:14px;color:var(--cm-text-satt)}
 .classroom-quick .cq-late[hidden]{display:none}
 .classroom-quick .cq-late-st{display:flex;align-items:center;gap:8px}
-.classroom-quick .cq-late-st button{width:34px;height:34px;padding:0;border-radius:10px;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-akzent);font-family:inherit;font-size:20px;font-weight:700;line-height:1;cursor:pointer}
-.classroom-quick .cq-late-st b{min-width:62px;text-align:center;color:var(--cm-akzent);font-size:15px}
+.classroom-quick .cq-late-st button{width:34px;height:34px;padding:0;border-radius:10px;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-knopf);font-family:inherit;font-size:20px;font-weight:700;line-height:1;cursor:pointer}
+.classroom-quick .cq-late-st b{min-width:62px;text-align:center;color:var(--cm-knopf);font-size:15px}
 .room-grid .cell.cq-has-late{overflow:visible;position:relative}
-.room-grid .cell>.cq-lb{position:absolute;top:-8px;right:-6px;display:inline-flex;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--cm-akzent);color:var(--cm-akzent);border-radius:999px;font:700 10px/1 system-ui,sans-serif;padding:2px 5px 2px 4px;box-shadow:0 1px 3px rgba(0,0,0,.12);pointer-events:none;z-index:2;text-decoration:none}
+.room-grid .cell>.cq-lb{position:absolute;top:-8px;right:-6px;display:inline-flex;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--cm-knopf-rand);color:var(--cm-knopf);border-radius:999px;font:700 10px/1 system-ui,sans-serif;padding:2px 5px 2px 4px;box-shadow:0 1px 3px rgba(0,0,0,.12);pointer-events:none;z-index:2;text-decoration:none}
 .room-grid .cell>.cq-lb svg{width:10px;height:10px;stroke-width:2.6}
 .room-grid .cell>.cq-lb i{position:absolute;top:-4px;left:-5px;width:7px;height:7px;border-radius:50%;background:var(--cm-aktiv);border:1.5px solid #fff}
 .classroom-quick .cq-note[aria-expanded=true]{background:var(--cm-zart);border-color:var(--cm-rand)}
@@ -441,12 +439,12 @@ body[data-module] .classroom-quick .classroom-quick-absence[hidden]:not(#_){disp
 .classroom-quick .cq-bottom{border-top:1px solid var(--line,var(--cm-linie))}
 .classroom-quick.is-sheet .cq-bottom{margin-top:6px;padding-top:8px}
 /* Minuten-Eingabe der Verspätung braucht die ganze Zeile */ /* iPhone: Platzwechsel-Schalter in eigener Zeile */ .classroom-quick .classroom-quick-heading:not(#_):not(#__):not(#___){display:flex;justify-content:flex-start;align-items:center;gap:8px}
-.classroom-quick .cq-note.cq-note-ic:not(#_):not(#__):not(#___){position:relative;flex:none;width:30px;height:30px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1px solid var(--cm-linie);border-radius:8px;background:#fff;color:var(--cm-akzent);box-shadow:none}
+.classroom-quick .cq-note.cq-note-ic:not(#_):not(#__):not(#___){position:relative;flex:none;width:30px;height:30px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1px solid var(--cm-linie);border-radius:8px;background:#fff;color:var(--cm-knopf);box-shadow:none}
 .classroom-quick .cq-note.cq-note-ic[aria-expanded=true]:not(#_):not(#__):not(#___){background:var(--cm-aktiv);border-color:var(--cm-aktiv);color:#fff}
 .classroom-quick .cq-note.cq-has-note:not(#_):not(#__):not(#___)::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--cm-aktiv);border:2px solid #fff}
 .classroom-quick .qe-status:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:8px;margin:2px 0 10px}
 .classroom-quick .qe-status>.qe-seg:not(#_):not(#__):not(#___){display:flex;flex:none;gap:0;margin:0;padding:0;border:1px solid var(--cm-linie);border-radius:10px;overflow:hidden;background:#fff}
-.classroom-quick .qe-seg>button:not(#_):not(#__):not(#___){flex:none;width:48px;min-width:0;max-width:none;height:38px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:0;background:#fff;color:var(--cm-akzent);font-weight:600;font-size:15px;box-shadow:none}
+.classroom-quick .qe-seg>button:not(#_):not(#__):not(#___){flex:none;width:48px;min-width:0;max-width:none;height:38px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:0;background:#fff;color:var(--cm-knopf);font-weight:600;font-size:15px;box-shadow:none}
 .classroom-quick .qe-seg>button+button:not(#_):not(#__):not(#___){border-left:1px solid var(--cm-linie)}
 .classroom-quick .qe-seg>button[aria-pressed=true]:not(#_):not(#__):not(#___){background:var(--cm-aktiv);color:#fff}
 .classroom-quick .qe-fehlt:not(#_):not(#__):not(#___){flex:none;color:var(--cm-text-blass);font-size:14px}
@@ -490,7 +488,7 @@ body[data-module=sitzplan] .room-header .classroom-mode-toggle:not(#_){display:n
 .mode-edit-bar .meb-done{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff;font-weight:600}
 html.meb-layout-open #applyLayoutButton{display:none}
 .mode-edit-bar [hidden]{display:none}
-.room-header .mode-edit-btn{flex:none;height:36px;margin-left:auto;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.room-header .mode-edit-btn{flex:none;height:36px;margin-left:auto;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
 .room-header .mode-edit-btn:hover{background:var(--cm-grund)}
 .room-header .mode-edit-btn[aria-pressed=true]{border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text);font-weight:600}
 html.ph-lite .mode-edit-bar{display:none}
@@ -522,13 +520,13 @@ html.sp-side-dragging .sp-side-pill{opacity:0}
 
 /* ===== sitzplan/fit-panels.js ===== */
 html.sp-fit,html.sp-fit body{height:100%;overflow:hidden;overscroll-behavior:none}
-html.sp-fit body{padding-bottom:0!important;margin-bottom:0!important}
+html.sp-fit body{padding-bottom:0!important;margin-bottom:0}
 html.sp-fit .container{align-items:start}
 html.sp-fit .grid-container.sp-fit-box{overflow-x:hidden;scrollbar-gutter:stable}
-html.sp-fit .sp-fit-box{overflow:auto;overscroll-behavior:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;margin-bottom:0!important}
+html.sp-fit .sp-fit-box{overflow:auto;overscroll-behavior:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;margin-bottom:0}
 
 /* ===== sitzplan/sp-icons.js ===== */
-html.spi-on .spi-btn:not(.plan-actions-collapsed):not(#_):not(#__){position:relative;display:inline-flex!important;align-items:center;justify-content:center;min-width:42px;width:42px;padding:0!important;gap:0!important}
+html.spi-on .spi-btn:not(.plan-actions-collapsed):not(#_):not(#__){position:relative;display:inline-flex!important;align-items:center;justify-content:center;min-width:42px;width:42px;padding:0!important;gap:0}
 
 html.spi-on .spi-btn>svg.spi-pr{width:26px;height:26px}
 html.spi-on .spi-btn>.spi-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -540,7 +538,7 @@ html.spi-on .spi-btn[aria-pressed=true]:not(#_):not(#__):not(#___):not(#____){ba
 .sp-leiste{--h:36px;display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 6px}
 @media (pointer:coarse){.sp-leiste{--h:40px;gap:6px}}
 .sp-leiste[hidden],.sp-leiste [hidden],.sp-leiste .zoom-collapsed{display:none!important}
-body[data-module=sitzplan] .sp-leiste :is(.sp-rund,.zoom-more-toggle){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--h);height:var(--h);margin:0;padding:0;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-akzent);cursor:pointer}
+body[data-module=sitzplan] .sp-leiste :is(.sp-rund,.zoom-more-toggle){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--h);height:var(--h);margin:0;padding:0;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-knopf);cursor:pointer}
 body[data-module=sitzplan] .sp-leiste :is(.sp-rund,.zoom-more-toggle):hover{background:var(--cm-grund)}
 body[data-module=sitzplan] .sp-leiste .sp-rund[aria-pressed=true],body[data-module=sitzplan] .sp-leiste .plan-assess-switch:has(input:not(:checked)){border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
 body[data-module=sitzplan] .sp-leiste :is(.sp-fs-btn[aria-pressed=true],.sp-lg-btn[aria-expanded=true]){border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
@@ -548,13 +546,13 @@ body[data-module=sitzplan] .sp-leiste :is(.sp-fs-btn[aria-pressed=true],.sp-lg-b
 :is(.sp-leiste,.zoom-more-menu,.sp-lg .ic) svg:not([fill]){fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sp-seg{box-sizing:border-box;display:inline-flex;align-items:center;flex:none;height:var(--h);padding:3px;border-radius:999px;background:var(--cm-reiter)}
 body[data-module=sitzplan] .sp-seg>button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:100%;margin:0;padding:0;border:0;border-radius:999px;background:none;color:var(--cm-text-hell);cursor:pointer}
-body[data-module=sitzplan] .sp-seg>button:hover{color:var(--cm-akzent)}
+body[data-module=sitzplan] .sp-seg>button:hover{color:var(--cm-knopf)}
 body[data-module=sitzplan] .sp-seg>button[aria-pressed=true]{background:var(--cm-akzent);color:#fff}
 .sp-seg>.plan-col-swap:disabled{opacity:.45;cursor:default}
 /* Größe: Regler, Prozent, Einpassen und 1:1 in einem Umschalter; der Regler gibt bei wenig Platz nach */
 .sp-zoom{flex:0 1 256px}
 body[data-module=sitzplan] .sp-zoom>input{flex:1 1 0;width:0;min-width:56px;height:auto;margin:0 0 0 10px;padding:0;border:0;background:none;accent-color:var(--cm-akzent)}
-.sp-zoom>output{flex:none;width:48px;text-align:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+body[data-module=sitzplan] .sp-zoom>[data-zoom-voll]{width:48px;color:var(--cm-text);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 /* Bewertungen am Platz: Farbfeld grün mit rotem Rahmen = sichtbar, weiß auf Orange = ausgeblendet */
 body[data-module=sitzplan] .plan-assess-switch>input{appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:none;width:24px;height:17px;margin:0;padding:0;border:2px solid var(--cm-rand-stark);border-radius:6px;background:#fff;cursor:pointer}
 body[data-module=sitzplan] .plan-assess-switch>input:checked{border-color:#d92d20;background:#b9e18f}
@@ -575,7 +573,7 @@ body[data-module=sitzplan] .room-grid .cell>.si-tag.si-low{background:#fff4e0;co
 body[data-module=sitzplan] .room-grid .cell>.si-tag.si-ok{background:#e5f5ea;color:#1f7a45;border-color:#a7e3bd}
 body[data-module=sitzplan] .room-grid .cell>.si-tag.si-mid{background:#fff4e0;color:#8a6a00;border-color:#f6d36b}
 body[data-module=sitzplan] .room-grid .cell>.si-tag.si-up{background:#e5f5ea;color:#1f7a45;border-color:#a7e3bd}
-body[data-module=sitzplan] .room-grid .cell>.si-tag.si-down{background:#fdeceb;color:#b42318;border-color:#efb4b4}
+body[data-module=sitzplan] .room-grid .cell>.si-tag.si-down{background:#fdeceb;color:var(--cm-rot);border-color:var(--cm-rot-rand)}
 body[data-module=sitzplan] .room-grid .cell>.si-ab{position:absolute;left:-7px;top:-8px;z-index:3;width:20px;height:20px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:800;pointer-events:none;box-shadow:0 1px 3px #0003;color:#fff}
 body[data-module=sitzplan] .room-grid .cell>.si-ab[data-ab=A]{background:var(--cm-akzent)}
 body[data-module=sitzplan] .room-grid .cell>.si-ab[data-ab=B]{background:var(--cm-aktiv)}
@@ -593,7 +591,7 @@ html body[data-module=sitzplan] .classroom-plan-actions:not(#_):not(#__){justify
 html body[data-module=sitzplan] .random-student-action:not(#_){justify-content:center;justify-self:stretch;grid-column:1/-1}
 .room-grid .cell.si-lpc:not(#_){background:var(--lpf)!important;border-color:var(--lpb);box-shadow:inset 0 0 0 1px var(--lpb)}
 .si-lp{position:absolute;right:-6px;top:-8px;z-index:3;min-width:22px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.45;text-align:center;background:#fff;color:var(--cm-text);border:1.5px solid var(--lpb,var(--cm-rand-stark));box-shadow:0 1px 3px #0002;pointer-events:none}
-.si-lpb{margin-left:8px;height:30px;padding:0 12px;border-radius:10px;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-akzent);font:inherit;font-weight:650;cursor:pointer}
+.si-lpb{margin-left:8px;height:30px;padding:0 12px;border-radius:10px;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-knopf);font:inherit;font-weight:650;cursor:pointer}
 .si-lpb.on{background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand);color:var(--cm-aktiv-satt)}
 .si-lpn{margin-left:8px;color:var(--cm-text-hell);font-size:.9em}
 .si-lpw{display:flex;align-items:center;gap:8px;margin:4px 0 6px 28px;font-size:15px;color:var(--cm-text-hell)}
@@ -601,7 +599,7 @@ html body[data-module=sitzplan] .random-student-action:not(#_){justify-content:c
 .si-lpw select{flex:0 1 auto;width:auto;max-width:100%;min-width:0;height:36px;border:1px solid var(--cm-rand-hell);border-radius:10px;padding:0 8px;font:inherit;color:var(--cm-text);background:#fff}
 /* 14.95: offenes Suchfeld wächst mit */html body .classroom-plan-actions>.student-finder[data-open=true]:not(#_):not(#__):not(#___):not(#____){width:auto;min-width:40px}
 
-html body .classroom-plan-actions>.sp-lg-btn:not(#_):not(#__):not(#___){order:100;flex:none;min-height:0!important;padding:0!important;margin:0;width:40px;min-width:40px;height:40px;border-radius:10px!important;border:1px solid var(--cm-rand)!important;background:#fff;color:var(--cm-akzent);display:inline-grid!important;place-items:center;box-shadow:none;cursor:pointer;align-self:center}
+html body .classroom-plan-actions>.sp-lg-btn:not(#_):not(#__):not(#___){order:100;flex:none;min-height:0;padding:0!important;margin:0;width:40px;min-width:40px;height:40px;border-radius:10px!important;border:1px solid var(--cm-rand)!important;background:#fff;color:var(--cm-knopf);display:inline-grid!important;place-items:center;box-shadow:none;cursor:pointer;align-self:center}
 html body .classroom-plan-actions>.sp-lg-btn[aria-expanded=true]:not(#_):not(#__):not(#___){background:var(--cm-akzent);border-color:var(--cm-akzent)!important;color:#fff}
 .sp-lg-btn svg{width:19px;height:19px}
 html.ph-lite .sp-lg-btn{display:none}
@@ -615,10 +613,10 @@ html.ph-lite .sp-lg-btn{display:none}
 .sp-lg h4 button svg{width:14px;height:14px}
 /* 1.929: runder ✕-Knopf wie überall */.sp-lg .r{display:flex;align-items:center;gap:9px;padding:2.5px 0;font-size:13px}
 .sp-lg .r.off{opacity:.5}
-.sp-lg .ic{flex:none;min-width:28px;height:28px;padding:0 5px;box-sizing:border-box;border:1px solid var(--cm-linie);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:1px;color:var(--cm-akzent);font-size:12px;font-weight:700;background:#fff}
+.sp-lg .ic{flex:none;min-width:28px;height:28px;padding:0 5px;box-sizing:border-box;border:1px solid var(--cm-linie);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:1px;color:var(--cm-knopf);font-size:12px;font-weight:700;background:#fff}
 .sp-lg .ic.rd{border-radius:999px;background:var(--cm-reiter);border-color:var(--cm-reiter)}
 .sp-lg .ic svg{width:17px;height:17px}
-.sp-lg .ic.dg{color:#b42318}
+.sp-lg .ic.dg{color:var(--cm-rot)}
 .sp-lg .ic.pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff;font-weight:600;font-size:11px}
 .sp-lg .ic.as:before{content:"";width:16px;height:11px;border-radius:4px;background:#d9efbd;border:2px solid #d9534f}
 .sp-lg hr.lgsep{border:0;border-top:1px solid var(--cm-reiter);margin:6px 0}
@@ -633,7 +631,7 @@ html.ph-lite .sp-lg-btn{display:none}
 .sp-lg .pl.or{top:auto;right:auto;bottom:0;left:-1px;background:var(--cm-aktiv-rand);min-width:12px;text-align:center}
 
 /* ===== sitzplan/brille.js ===== */
-.room-grid .cell .gl-pill{position:absolute;right:-8px;top:-10px;z-index:3;width:30px;height:21px;box-sizing:border-box;border-radius:999px;background:#fff;border:1.5px solid var(--cm-akzent);color:var(--cm-akzent);display:grid;place-items:center;box-shadow:0 1px 3px #0002;pointer-events:none}
+.room-grid .cell .gl-pill{position:absolute;right:-8px;top:-10px;z-index:3;width:30px;height:21px;box-sizing:border-box;border-radius:999px;background:#fff;border:1.5px solid var(--cm-knopf-rand);color:var(--cm-knopf);display:grid;place-items:center;box-shadow:0 1px 3px #0002;pointer-events:none}
 .room-grid .cell .gl-pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .room-grid .cell:has(.gl-pill){position:relative;overflow:visible!important}
 .room-grid .cell .an-pill{position:absolute;right:-8px;top:-10px;z-index:3;width:24px;height:21px;box-sizing:border-box;border-radius:999px;background:#fff;border:1.5px solid var(--cm-akzent);color:var(--cm-akzent);display:grid;place-items:center;box-shadow:0 1px 3px #0002;pointer-events:none}
@@ -648,7 +646,7 @@ html.tb-picking .room-grid .cell{cursor:crosshair}
 .cx-menu button:hover,.cx-menu button:focus-visible{background:var(--cm-grund)}
 .cx-menu button.on{background:var(--cm-zart)}
 .cx-menu button svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--cm-akzent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.cx-menu .ck{margin-left:auto;color:var(--cm-akzent);font-weight:700}
+.cx-menu .ck{margin-left:auto;color:var(--cm-knopf);font-weight:700}
 .cx-menu .cx-sub{font-size:13px;color:var(--cm-text-matt)}
 .cx-menu .cx-sep{height:1px;background:var(--cm-zart);margin:4px 6px}
 
@@ -659,5 +657,5 @@ html.tb-picking .room-grid .cell{cursor:crosshair}
 
 /* ===== Knopfgröße 40 px in beiden Leisten ===== */
 html body .plan-actions-more-toggle:not(#_):not(#__):not(#___){width:40px;min-width:40px;height:40px;min-height:40px;border-radius:10px}
-html body .classroom-plan-actions>.spi-btn:not(#_):not(#__):not(#___),html body .classroom-plan-actions>.student-finder:not(#_):not(#__):not(#___){width:40px;min-width:40px!important;height:40px;border-radius:10px}
+html body .classroom-plan-actions>.spi-btn:not(#_):not(#__):not(#___),html body .classroom-plan-actions>.student-finder:not(#_):not(#__):not(#___){width:40px;min-width:40px;height:40px;border-radius:10px}
 

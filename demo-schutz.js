@@ -16,5 +16,6 @@
       for(const s of v.students){for(const f of ['grades','rawScores','statuses'])if(s[f])s[f]=nur(s[f],ids);if(g.type==='performance'&&i)delete s.quarterReview}}})}}
    const q=d.customSubjects.find(x=>x.id===fach)||d.builtInExtraPages[fach];q.pages=q.pages.filter(k=>seiten.has(k));q.pageNames=nur(q.pageNames,seiten);q.pageSystems=nur(q.pageSystems,seiten)}}
  /* Klassennamen der Beispiele deutlich erfunden */
- let b;Object.defineProperty(window,'NOTENRECHNER_BEISPIEL_BACKUP',{configurable:true,get:()=>b,set:v=>{b=JSON.parse(JSON.stringify(v).replace(/"Klasse (\d+)[a-e]"/g,'"Klasse $1x"'));stand(b.data,'2026-11-07')}});
+ const geladen=window.NOTENRECHNER_BEISPIEL_BACKUP;let b;Object.defineProperty(window,'NOTENRECHNER_BEISPIEL_BACKUP',{configurable:true,get:()=>b,set:v=>{b=JSON.parse(JSON.stringify(v).replace(/"Klasse (\d+)[a-e]"/g,'"Klasse $1x"'));stand(b.data,'2026-11-07')}});
+ /* in der Auslieferung stehen die Beispieldaten schon davor */if(geladen)window.NOTENRECHNER_BEISPIEL_BACKUP=geladen;
 })();

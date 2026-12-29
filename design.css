@@ -1,6 +1,11 @@
 /* Farbgestaltung: Diese Namen gelten in der ganzen App. theme.js setzt sie je nach gewählter Farbgestaltung neu. */
 :root{
   --cm-akzent: #2f5f9b;
+  /* Schrift und Symbole sowie Rahmen gewöhnlicher Knöpfe; Rot fürs Löschen */
+  --cm-knopf: #2f5f9b;
+  --cm-knopf-rand: #2f5f9b;
+  --cm-rot: #b42318;
+  --cm-rot-rand: #efb4b4;
   --cm-akzent-dunkel: #244c80;
   --cm-grund: #f6f8fc;
   --cm-zart: #eaf0fa;
@@ -46,7 +51,7 @@
 }
 /* Gemeinsame Gestaltung des Classroom-Managers */
 :root {color-scheme:light; --ink:var(--cm-text); --muted:var(--cm-text-hell); --line:var(--cm-linie); --paper:#fff; --bg:var(--cm-grund); --green:var(--cm-akzent); --pale:var(--cm-zart);
---primary:var(--cm-akzent); --primary-hover:var(--cm-akzent-dunkel); --primary-color:var(--cm-akzent); --bg-color:var(--cm-grund); --card-bg:#fff; --border-color:var(--cm-linie); --text-main:var(--cm-text); --danger:#a33b32; --danger-hover:#7a2a24;}
+--primary:var(--cm-akzent); --primary-hover:var(--cm-akzent-dunkel); --bg-color:var(--cm-grund); --card-bg:#fff; --border-color:var(--cm-linie); --text-main:var(--cm-text); --danger:#a33b32; --danger-hover:#7a2a24;}
 body {font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif; background:var(--bg); color:var(--ink);}
 button,input,select,textarea {font-family:inherit;}
 input[type=checkbox],input[type=radio] {accent-color:var(--green);}
@@ -63,7 +68,7 @@ body[data-module=sitzplan] .container {max-width:none; gap:20px;}
 body[data-module=sitzplan] .panel,body[data-module=sitzplan] .grid-container {border-radius:18px; border-color:var(--line); box-shadow:0 3px 12px #233d6005; padding:22px;}
 body[data-module=sitzplan] .class-selector-box {background:var(--bg); border-radius:14px; padding:12px;}
 body[data-module=sitzplan] .btn {min-height:40px; border:1px solid transparent; border-radius:10px; padding:7px 12px;}
-body[data-module=sitzplan] .btn-secondary {background:#fff; color:var(--green); border-color:var(--line);}
+body[data-module=sitzplan] .btn-secondary {background:#fff; color:var(--cm-knopf); border-color:var(--line);}
 body[data-module=sitzplan] .btn-secondary:hover {background:var(--pale); border-color:var(--cm-rand);}
 body[data-module=sitzplan] .class-delete-button,body[data-module=sitzplan] .list-clear-button,body[data-module=sitzplan] .btn-grid-reset {background:#fff; color:var(--danger); border:1px solid #d8a6a1;}
 body[data-module=sitzplan] .class-delete-button:hover,body[data-module=sitzplan] .list-clear-button:hover,body[data-module=sitzplan] .btn-grid-reset:hover {background:#fdeceb;}
@@ -77,15 +82,15 @@ body[data-module=sitzplan] input:not([type=checkbox]):not([type=radio]),body[dat
 body[data-module=sitzplan] table.data-table th {background:var(--cm-grund); color:var(--muted);}
 body[data-module=sitzplan] .cell.tisch {background:var(--cm-grund); border:1px solid var(--cm-rand); color:var(--muted); border-radius:8px;}
 body[data-module=sitzplan] .cell.besetzt {background:#fff; border:1px solid var(--cm-rand); color:var(--ink); border-radius:8px; box-shadow:0 2px 4px #233d600a;}
-body[data-module=sitzplan] .cell.pult {background:var(--pale); border:1px solid var(--cm-rand); color:var(--green); border-radius:8px;}
-body[data-module=sitzplan] .cell.random-selected {background:var(--pale); color:var(--green); border:2px solid var(--green); box-shadow:0 0 0 3px var(--cm-akzent-20);}
+body[data-module=sitzplan] .cell.pult {background:var(--pale); border:1px solid var(--cm-rand); color:var(--cm-knopf); border-radius:8px;}
+body[data-module=sitzplan] .cell.random-selected {background:var(--pale); color:var(--cm-knopf); border:2px solid var(--cm-knopf-rand); box-shadow:0 0 0 3px var(--cm-akzent-20);}
 body[data-module=sitzplan] .cell.search-match {outline-color:var(--green);}
 @media(max-width:600px){body[data-module=sitzplan]{padding:12px;}body[data-module=noten] main{padding:12px 12px 35px;}body[data-module=sitzplan] .panel,body[data-module=sitzplan] .grid-container {padding:14px;}}
 
 .classroom-sync {margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .classroom-sync p{font-size:13px;color:var(--muted);line-height:1.4;margin:8px 0 0}
 .classroom-global-actions {display:flex;gap:8px;align-items:center}
-.classroom-global-actions button,.classroom-dialog button {border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--green);padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
+.classroom-global-actions button,.classroom-dialog button {border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
 .classroom-global-actions button:hover,.classroom-dialog button:hover {background:var(--pale)}
 .classroom-dialog {width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:18px;color:var(--ink);background:#fff;box-shadow:0 18px 60px #1c2b4630}
 .classroom-dialog::backdrop {background:var(--cm-schleier,rgba(28,43,70,.36))}
@@ -111,13 +116,13 @@ body[data-module="sitzplan"]:has(#classroomEditRoom:not(:checked)) .cell.besetzt
 .classroom-dragging,.classroom-dragging * {cursor:grabbing!important;user-select:none!important}
 .cell.classroom-drag-source {opacity:.35}
 .cell.classroom-drop-target {outline:3px solid var(--primary);outline-offset:2px;background:var(--pale)!important}
-.classroom-drag-ghost {position:fixed;z-index:20000;pointer-events:none;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);padding:3px 7px;box-sizing:border-box;border:2px solid var(--primary);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;text-align:center;box-shadow:0 8px 24px #24324725}
+.classroom-drag-ghost {position:fixed;z-index:20000;pointer-events:none;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);padding:3px 7px;box-sizing:border-box;border:2px solid var(--cm-knopf-rand);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;text-align:center;box-shadow:0 8px 24px #24324725}
 
 /* Small, non-modal classroom entry beside the selected seat. */
 .classroom-lesson{display:grid;gap:8px;margin:12px 0}.classroom-lesson label{display:grid;gap:4px;font-size:14px}.classroom-lesson select{width:100%;min-width:0;font-size:14px}
 .classroom-quick{position:fixed;z-index:10000;max-width:calc(100vw - 16px);padding:16px;border:1px solid var(--cm-rand);border-radius:14px;background:#fff;color:var(--cm-text);box-shadow:0 8px 30px var(--cm-text-30);box-sizing:border-box}.classroom-quick[hidden]{display:none}.classroom-quick-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.classroom-quick-heading button{border:0;background:transparent;font-size:26px;padding:0 5px}.classroom-quick>label{display:grid;gap:6px;margin:12px 0;font-size:15px}.classroom-quick>label.checkbox-label{display:flex;align-items:center;gap:8px}.classroom-quick select{width:100%;font-size:18px;padding:6px;text-align:center}.classroom-quick p{font-size:12px;margin:8px 0 0;min-height:16px}.classroom-quick input[type=checkbox]{accent-color:var(--cm-akzent)}
-.classroom-quick{width:360px}.classroom-grade-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;border:0;padding:0;margin:12px 0 16px;min-width:0}.classroom-grade-buttons legend{font-size:15px;margin-bottom:8px}.classroom-grade-buttons button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:54px;padding:6px 2px;border:1px solid var(--cm-rand);border-radius:8px;background:var(--cm-grund);color:var(--cm-text);font-size:18px;cursor:pointer}.classroom-grade-buttons button small{font-size:11px;font-weight:400}.classroom-grade-buttons button:hover{background:var(--cm-zart);border-color:var(--cm-akzent)}.classroom-grade-buttons button[aria-pressed=true]{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}.classroom-grade-buttons button:focus-visible{outline:3px solid var(--cm-rand);outline-offset:2px}.classroom-grade-buttons:disabled button{opacity:.5;cursor:default}
-.room-grid .cell.classroom-seat-assessed{background:var(--seat-grade-background)!important;color:var(--seat-grade-ink)!important;border-color:var(--cm-text-hell)}.room-grid .cell.classroom-seat-assessed .student-name{color:inherit}
+.classroom-quick{width:360px}.classroom-grade-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;border:0;padding:0;margin:12px 0 16px;min-width:0}.classroom-grade-buttons legend{font-size:15px;margin-bottom:8px}.classroom-grade-buttons button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:54px;padding:6px 2px;border:1px solid var(--cm-rand);border-radius:8px;background:var(--cm-grund);color:var(--cm-text);font-size:18px;cursor:pointer}.classroom-grade-buttons button small{font-size:11px;font-weight:400}.classroom-grade-buttons button:hover{background:var(--cm-zart);border-color:var(--cm-knopf-rand)}.classroom-grade-buttons button[aria-pressed=true]{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}.classroom-grade-buttons button:focus-visible{outline:3px solid var(--cm-rand);outline-offset:2px}.classroom-grade-buttons:disabled button{opacity:.5;cursor:default}
+.room-grid .cell.classroom-seat-assessed{background:var(--seat-grade-background)!important;color:var(--seat-grade-ink)!important;border-color:var(--cm-text-hell)}
 
 /* Typography: emphasis follows the information hierarchy. */
 h1,h2,h3,h4{font-weight:600}
@@ -140,7 +145,7 @@ body[data-module=sitzplan] table.data-table th{font-weight:500}
 body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing{border:var(--hw-w,3px) solid #c0392b;box-shadow:0 0 0 1px #c52f2f30}
 body[data-module=sitzplan] #classroomStartButton:disabled{background:var(--cm-reiter);color:var(--cm-text-blasser);border-color:var(--cm-linie);cursor:not-allowed;box-shadow:none;opacity:1}
 body[data-module=sitzplan] .classroom-mode-toggle{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:400;margin:0;white-space:nowrap}.classroom-mode-toggle input{position:absolute;left:0;top:0;width:44px;height:26px;opacity:0;margin:0;cursor:pointer}.classroom-mode-track{display:inline-block;position:relative;flex:none;width:44px;height:26px;border-radius:18px;background:var(--cm-flaeche-stark);transition:background .15s}.classroom-mode-track:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px var(--cm-text-30);transition:transform .15s}.classroom-mode-toggle input:checked+.classroom-mode-track{background:var(--cm-akzent)}.classroom-mode-toggle input:checked+.classroom-mode-track:after{transform:translateX(18px)}.classroom-mode-toggle input:focus-visible+.classroom-mode-track{outline:3px solid var(--cm-rand);outline-offset:3px}@media(prefers-reduced-motion:reduce){.classroom-mode-track,.classroom-mode-track:after{transition:none}}
-#classroomQuickHomeworkButton{display:flex;align-items:center;gap:9px;box-sizing:border-box;min-width:190px;margin:8px 0 16px -8px;padding:9px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-akzent);line-height:1.3;transition:background .12s,border-color .12s}#classroomQuickHomeworkButton svg{width:21px;height:21px;flex:none}#classroomQuickHomeworkButton span{white-space:nowrap}#classroomQuickHomeworkButton:hover:not(:disabled){background:var(--cm-zart);border-color:var(--cm-rand)}#classroomQuickHomeworkButton[aria-pressed=true]{background:#fdeceb;border-color:#d8a6a1;color:#a33b32}#classroomQuickHomeworkButton[aria-pressed=true]:hover:not(:disabled){background:#f8d9d5;border-color:#e6877d}#classroomQuickHomeworkButton:focus-visible{outline:2px solid var(--cm-rand);outline-offset:2px}
+#classroomQuickHomeworkButton{display:flex;align-items:center;gap:9px;box-sizing:border-box;min-width:190px;margin:8px 0 16px -8px;padding:9px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-knopf);line-height:1.3;transition:background .12s,border-color .12s}#classroomQuickHomeworkButton svg{width:21px;height:21px;flex:none}#classroomQuickHomeworkButton span{white-space:nowrap}#classroomQuickHomeworkButton:hover:not(:disabled){background:var(--cm-zart);border-color:var(--cm-rand)}#classroomQuickHomeworkButton[aria-pressed=true]{background:#fdeceb;border-color:#d8a6a1;color:#a33b32}#classroomQuickHomeworkButton[aria-pressed=true]:hover:not(:disabled){background:#f8d9d5;border-color:#e6877d}#classroomQuickHomeworkButton:focus-visible{outline:2px solid var(--cm-rand);outline-offset:2px}
 body[data-module=noten] .task-actions>.toggle{align-self:center;align-items:center;margin:0;min-height:40px}body[data-module=noten] .task-actions>.toggle input,body[data-module=noten] .task-actions>.toggle span{top:auto;transform:none}.task-table [data-quarter-heading]{min-width:165px;white-space:normal}
 body[data-module=noten] header{display:none}body[data-module=sitzplan] .grid-container:fullscreen{background:var(--cm-grund);box-sizing:border-box;width:100vw;height:100vh;max-width:none;overflow:auto;padding:24px}.grid-container:fullscreen .room-grid{margin-inline:auto}
 .classroom-backup-dialog .classroom-dialog-actions{display:grid;margin-top:24px}.classroom-backup-dialog .classroom-dialog-actions button{min-width:0;min-height:42px;text-align:center}#classroomExportBackup{background:var(--green);border-color:var(--green);color:#fff}#classroomExportBackup:hover{background:var(--cm-akzent-dunkel)}#classroomBackupStatus:empty{display:none}
@@ -178,8 +183,8 @@ body[data-module=sitzplan] .classroom-plan-actions>#classroomStartButton:not(:di
 body[data-module=sitzplan] .room-grid .cell.gruppenfarbe:not(.classroom-seat-assessed):not(.random-selected) { background:var(--group-fill); color:var(--group-text); border-color:var(--group-stroke); }
 body[data-module=sitzplan] .room-grid .cell.gruppenfarbe:not(.classroom-seat-homework-missing):not(.random-selected) { border-color:var(--group-stroke); }
 
-body[data-module=sitzplan] .classroom-date-only>.classroom-history-delete { width:auto; min-width:0; align-self:flex-start; padding:8px 18px; color:#b42318; background:#fff; border:1px solid #d8a6a1; }
-body[data-module=sitzplan] .classroom-history-delete:hover:not(:disabled) { background:#fdeceb; border-color:#b42318; }
+body[data-module=sitzplan] .classroom-date-only>.classroom-history-delete { width:auto; min-width:0; align-self:flex-start; padding:8px 18px; color:var(--cm-rot); background:#fff; border:1px solid #d8a6a1; }
+body[data-module=sitzplan] .classroom-history-delete:hover:not(:disabled) { background:#fdeceb; border-color:var(--cm-rot); }
 
 body[data-module=noten] #classTabs .subject-tab { cursor:pointer; }
 
@@ -195,7 +200,7 @@ body[data-module=noten] .performance-task-config .task-weight-control input:focu
 .excel-import-fields { display:grid; grid-template-columns:1fr 100px 1fr; gap:12px; margin:16px 0; }
 .excel-import-fields label { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .excel-import-fields input,.excel-import-fields select { width:100%; min-width:0; padding:8px; }
-.excel-assessment-import [data-error] { color:#b42318; }
+.excel-assessment-import [data-error] { color:var(--cm-rot); }
 @media(max-width:600px){.excel-import-fields { grid-template-columns:1fr; }}
 
 /* Edit dated assessments directly in their column headings. */
@@ -207,7 +212,7 @@ body[data-module=noten] .task-config[hidden] { display:none; }
 .task-header-editor .task-weight-control input { width:65px; max-width:65px; text-align:right; padding:4px; }
 .task-header-editor .task-remove { min-width:30px; min-height:30px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--muted); font:inherit; }
 .task-weight-menu { position:relative; align-self:center; font-weight:400; font-size:14px; }
-.task-weight-menu summary { cursor:pointer; color:var(--green); padding:7px 10px; }
+.task-weight-menu summary { cursor:pointer; color:var(--cm-knopf); padding:7px 10px; }
 .task-weight-menu-options { position:absolute; top:100%; left:0; z-index:25; width:260px; padding:14px; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 5px 20px var(--cm-text-20); }
 .task-weight-menu-options .task-weight-summary { font-size:14px; }
 @media print { .task-weight-menu,.task-header-editor .task-remove{ display:none!important; } }
@@ -219,7 +224,7 @@ body[data-module=noten] .task-header-editor .task-remove {padding:0; }
 body[data-module=noten] .task-header-editor .task-weight-control { white-space:nowrap; }
 
 body[data-module=noten] .task-table .task-add-column {padding:8px 5px; text-align:center; }
-body[data-module=noten] .task-add-column .task-add-button {border:1px dashed var(--line);background:#fff; color:var(--green); font:inherit;}
+body[data-module=noten] .task-add-column .task-add-button {border:1px dashed var(--line);background:#fff; color:var(--cm-knopf); font:inherit;}
 body[data-module=noten] .task-table .task-add-column+th { padding-left:18px; padding-right:18px; }
 @media print { .task-table .task-add-column { display:none!important; } }
 
@@ -235,7 +240,7 @@ body[data-module=noten] .task-header-editor.mit-name .task-date-input,
 body[data-module=noten] .task-header-editor.mit-name .task-remove { grid-row:3; }
 /* Optionale Bezeichnung einer Mitarbeitsspalte (z. B. „Kurzvortrag“): leer nur ein blasser Platzhalter. */
 body[data-module=noten] .task-header-editor.mit-kurzname { grid-template-rows:auto auto auto; }
-body[data-module=noten] .task-header-editor .task-label-input { grid-column:1/-1; grid-row:3; box-sizing:border-box; width:100%; min-width:0; height:26px; padding:2px 6px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--cm-akzent); font:inherit; font-size:13px; font-weight:600; text-align:center; text-transform:none; letter-spacing:0; }
+body[data-module=noten] .task-header-editor .task-label-input { grid-column:1/-1; grid-row:3; box-sizing:border-box; width:100%; min-width:0; height:26px; padding:2px 6px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--cm-knopf); font:inherit; font-size:13px; font-weight:600; text-align:center; text-transform:none; letter-spacing:0; }
 body[data-module=noten] .task-header-editor .task-label-input::placeholder { color:var(--cm-text-hauch); font-weight:400; opacity:1; }
 body[data-module=noten] .task-header-editor .task-label-input:not(:placeholder-shown) { background:var(--cm-zart); }
 body[data-module=noten] .task-header-editor .task-label-input:hover { border-color:var(--cm-linie); }
@@ -276,7 +281,7 @@ body[data-module=noten] .task-table.has-task-add-column { table-layout:auto; wid
 body[data-module=noten] .task-table.has-task-add-column td:first-child,body[data-module=noten] .task-table.has-task-add-column th:first-child { min-width:220px; }
 body[data-module=noten] .task-table.has-task-add-column td:not(:first-child):not(.task-add-column) { padding-inline:12px; }
 body[data-module=noten] .task-header-editor .task-config-name { grid-column:1; grid-row:2; min-width:0; white-space:normal; text-align:center; }
-body[data-module=noten] .task-table .task-add-column { width:44px!important; min-width:44px!important; max-width:44px!important; padding-inline:5px!important; }
+body[data-module=noten] .task-table .task-add-column { width:44px!important; min-width:44px!important; max-width:44px; padding-inline:5px!important; }
 body[data-module=noten] .task-header-editor .task-date-input { width:112px; max-width:112px; font-size:12px; }
 body[data-module=noten] .task-header-editor { grid-template-columns:112px 28px; width:146px; min-width:146px; max-width:146px; }
 body[data-module=noten] .task-header-editor .task-remove { width:28px; min-width:28px; }
@@ -327,15 +332,15 @@ body[data-module=noten] .task-table th.task-assessment-column{padding-top:11px;p
 
 
 /* Scroll the complete assessment row instead of squeezing each tab group. */
-@media(max-width:650px){body[data-module=noten] .exam-picker,body[data-module=noten] .half-year-assessments{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;gap:8px}body[data-module=noten] .exam-picker>*,body[data-module=noten] .half-year-assessments>*{flex:0 0 auto!important}body[data-module=noten] #examTabs,body[data-module=noten] #performanceTabs,body[data-module=noten] #testTabs,body[data-module=noten] #semesterTabs,body[data-module=noten] #homeworkTabs{flex:0 0 auto;width:max-content;min-width:max-content;overflow:visible}body[data-module=noten] .exam-picker .page-tab,body[data-module=noten] .half-year-assessments .page-tab{flex:0 0 auto!important;width:auto;white-space:nowrap}body[data-module=noten] .subject-tabs .subject-tab,body[data-module=noten] .page-nav-group .page-tab{flex:0 0 auto;white-space:nowrap}body[data-module=noten] .subject-picker .subject-tabs,body[data-module=noten] .page-nav-group>.page-tabs{overflow-x:auto;overflow-y:hidden}body[data-module=noten] .shared-quarter-picker .page-tabs{flex:0 1 auto;width:max-content;min-width:0;overflow-x:auto}}
+@media(max-width:650px){body[data-module=noten] .exam-picker,body[data-module=noten] .half-year-assessments{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;gap:8px}body[data-module=noten] .exam-picker>*,body[data-module=noten] .half-year-assessments>*{flex:0 0 auto!important}body[data-module=noten] #examTabs,body[data-module=noten] #performanceTabs,body[data-module=noten] #testTabs,body[data-module=noten] #semesterTabs,body[data-module=noten] #homeworkTabs{flex:0 0 auto;width:max-content;min-width:max-content;overflow:visible}body[data-module=noten] .exam-picker .page-tab,body[data-module=noten] .half-year-assessments .page-tab{flex:0 0 auto;width:auto;white-space:nowrap}body[data-module=noten] .subject-tabs .subject-tab,body[data-module=noten] .page-nav-group .page-tab{flex:0 0 auto;white-space:nowrap}body[data-module=noten] .subject-picker .subject-tabs,body[data-module=noten] .page-nav-group>.page-tabs{overflow-x:auto;overflow-y:hidden}body[data-module=noten] .shared-quarter-picker .page-tabs{flex:0 1 auto;width:max-content;min-width:0;overflow-x:auto}}
 
 /* Narrow read-only entry overview. */
-body[data-module=noten] .compact-view-toggle{margin-left:auto;font-size:14px;white-space:nowrap}body[data-module=noten] .is-compact-view>.table-wrap:not(.compact-table-wrap),body[data-module=noten] .is-compact-view .task-config,body[data-module=noten] .is-compact-view .homework-config,body[data-module=noten] .is-compact-view .custom-entry,body[data-module=noten] .is-compact-view .semester-weight-controls,body[data-module=noten] .is-compact-view .semester-weight-heading,body[data-module=noten] .is-compact-view .task-actions,body[data-module=noten] .is-compact-view .semester-table-tools,body[data-module=noten] .is-compact-view .custom-heading-controls{display:none!important}body[data-module=noten] .compact-table-wrap{overflow:auto;}.compact-entry-table{border-collapse:collapse;width:max-content!important;min-width:0!important;table-layout:fixed!important}.compact-entry-table th,.compact-entry-table td{box-sizing:border-box;width:46px!important;min-width:46px!important;max-width:46px!important;padding:5px 3px!important;border:1px solid var(--line,var(--cm-linie));text-align:center;white-space:nowrap;font-size:13px}.compact-entry-table thead th{height:155px;vertical-align:bottom;position:relative;overflow:visible}.compact-entry-table .compact-heading-label{position:absolute;bottom:8px;left:24px;transform:rotate(-60deg);transform-origin:left center;width:150px;text-align:left;white-space:normal;line-height:1.25;font-size:12px;letter-spacing:0}.compact-entry-table th:first-child,.compact-entry-table td:first-child{width:210px!important;min-width:210px!important;max-width:210px!important;text-align:left;padding-left:10px!important}.compact-entry-table thead th:first-child .compact-heading-label{position:static;display:block;transform:none;width:auto}.compact-entry-table .compact-cell-value,.compact-entry-table td>span{display:block!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:3px 1px!important;font-size:13px!important;border:0!important;border-radius:4px!important;box-shadow:none!important;background-image:none!important}body[data-module=noten] .compact-entry-table td>.participation-between-5-6{letter-spacing:-2px}.compact-entry-table tbody tr{height:32px}.compact-entry-table tbody th:first-child{font-weight:500;text-transform:none;letter-spacing:0}@media(max-width:540px){.compact-entry-table th:first-child,.compact-entry-table td:first-child{width:170px!important;min-width:170px!important;max-width:170px!important;white-space:normal}}
+body[data-module=noten] .compact-view-toggle{margin-left:auto;font-size:14px;white-space:nowrap}body[data-module=noten] .is-compact-view>.table-wrap:not(.compact-table-wrap),body[data-module=noten] .is-compact-view .task-config,body[data-module=noten] .is-compact-view .homework-config,body[data-module=noten] .is-compact-view .custom-entry,body[data-module=noten] .is-compact-view .semester-weight-controls,body[data-module=noten] .is-compact-view .semester-weight-heading,body[data-module=noten] .is-compact-view .task-actions,body[data-module=noten] .is-compact-view .semester-table-tools,body[data-module=noten] .is-compact-view .custom-heading-controls{display:none!important}body[data-module=noten] .compact-table-wrap{overflow:auto;}.compact-entry-table{border-collapse:collapse;width:max-content!important;min-width:0!important;table-layout:fixed!important}.compact-entry-table th,.compact-entry-table td{box-sizing:border-box;width:46px!important;min-width:46px!important;max-width:46px!important;padding:5px 3px!important;border:1px solid var(--line,var(--cm-linie));text-align:center;white-space:nowrap;font-size:13px}.compact-entry-table thead th{height:155px;vertical-align:bottom;position:relative;overflow:visible}.compact-entry-table .compact-heading-label{position:absolute;bottom:8px;left:24px;transform:rotate(-60deg);transform-origin:left center;width:150px;text-align:left;white-space:normal;line-height:1.25;font-size:12px;letter-spacing:0}.compact-entry-table th:first-child,.compact-entry-table td:first-child{width:210px!important;min-width:210px!important;max-width:210px!important;text-align:left;padding-left:10px!important}.compact-entry-table thead th:first-child .compact-heading-label{position:static;display:block;transform:none;width:auto}.compact-entry-table .compact-cell-value,.compact-entry-table td>span{display:block!important;width:auto!important;min-width:0!important;max-width:none;margin:0!important;padding:3px 1px!important;font-size:13px!important;border:0!important;border-radius:4px!important;box-shadow:none!important;background-image:none!important}body[data-module=noten] .compact-entry-table td>.participation-between-5-6{letter-spacing:-2px}.compact-entry-table tbody tr{height:32px}.compact-entry-table tbody th:first-child{font-weight:500;text-transform:none;letter-spacing:0}@media(max-width:540px){.compact-entry-table th:first-child,.compact-entry-table td:first-child{width:170px!important;min-width:170px!important;max-width:170px!important;white-space:normal}}
 
 /* Slanted header cells follow the same angle as their labels. */
 body[data-module=noten] .compact-table-wrap{padding-right:128px;padding-top:12px;border:0;background:transparent;border-radius:0}body[data-module=noten] .compact-entry-table thead th:not(:first-child){height:var(--kopf,155px);border:0;border-bottom:1px solid var(--line,var(--cm-linie));background:transparent;padding:0!important}body[data-module=noten] .compact-slanted-heading{position:absolute;left:0;bottom:0;width:100%;height:100%;box-sizing:border-box;transform:skewX(-30deg);transform-origin:left bottom;background:var(--pale,var(--cm-grund));border-top:1px solid var(--line,var(--cm-linie));border-left:1px solid var(--line,var(--cm-linie))}body[data-module=noten] .compact-entry-table thead th:last-child .compact-slanted-heading{border-right:1px solid var(--line,var(--cm-linie))}body[data-module=noten] .compact-slanted-heading .compact-heading-label{left:23px;bottom:10px;transform:skewX(30deg) rotate(-60deg);transform-origin:left center;width:calc((var(--kopf,190px) - 24px)*1.155);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.2}body[data-module=noten] .compact-entry-table thead th:first-child{border-top:0;border-left:0;vertical-align:bottom}
 
-body[data-module=noten] .quarter-summary-table th.quarter-summary-edit-heading{width:100px!important;min-width:100px!important;max-width:100px!important;transform:none;vertical-align:bottom;white-space:normal;}body[data-module=noten] .quarter-summary-table td.quarter-summary-edit-cell{width:100px!important;min-width:100px!important;max-width:100px!important;padding:6px 0!important}.quarter-summary-edit-cell input{box-sizing:border-box;display:block;width:84px;max-width:100%;min-width:0;margin-inline:auto;text-align:center;padding:7px;border:1px solid var(--line,var(--cm-linie));border-radius:8px;font:inherit}.quarter-summary-missing{color:#b42318;font-weight:700}
+body[data-module=noten] .quarter-summary-table th.quarter-summary-edit-heading{width:100px!important;min-width:100px!important;max-width:100px!important;transform:none;vertical-align:bottom;white-space:normal;}body[data-module=noten] .quarter-summary-table td.quarter-summary-edit-cell{width:100px!important;min-width:100px!important;max-width:100px!important;padding:6px 0!important}.quarter-summary-edit-cell input{box-sizing:border-box;display:block;width:84px;max-width:100%;min-width:0;margin-inline:auto;text-align:center;padding:7px;border:1px solid var(--line,var(--cm-linie));border-radius:8px;font:inherit}.quarter-summary-missing{color:var(--cm-rot);font-weight:700}
 
 body[data-module=noten] #quarterSummaryTabs{display:flex;align-items:center;flex:0 0 auto;width:max-content;gap:7px;padding:2px 5px;border-radius:14px;background:var(--pale,var(--cm-reiter))}body[data-module=noten] #quarterSummaryTabs.hide{display:none}body[data-module=noten] #quarterSummaryTabs .page-tab{flex:none;white-space:nowrap;background:transparent}body[data-module=noten] #quarterSummaryTabs .page-tab[aria-selected=true]{background:var(--paper,#fff)}
 
@@ -346,7 +351,7 @@ body[data-module=noten] .quarter-summary-table th.quarter-summary-edit-heading{p
 /* Keep names visible and help follow a pupil across the compact table. */
 body[data-module=noten] .compact-entry-table tbody tr>:first-child{position:sticky;left:0;z-index:3;background:var(--paper,#fff);box-shadow:2px 0 0 var(--line,var(--cm-linie))}body[data-module=noten] .compact-entry-table thead th:first-child{position:sticky;left:0;z-index:4;background:var(--paper,#fff)}body[data-module=noten] .compact-entry-table tbody tr.compact-row-selected>td{box-shadow:inset 0 2px 0 var(--cm-text-blasser),inset 0 -2px 0 var(--cm-text-blasser);background-color:var(--cm-zart)}body[data-module=noten] .compact-entry-table tbody tr.compact-row-selected>:first-child{background:var(--cm-flaeche);box-shadow:inset 0 2px 0 var(--cm-text-blasser),inset 0 -2px 0 var(--cm-text-blasser),2px 0 0 var(--cm-text-blasser)}body[data-module=noten] .compact-view-legend{font-size:12px;line-height:1.6;color:var(--muted,var(--cm-text-hell));margin:12px 0 0}.panel:not(.is-compact-view):not([data-quarter-summary])>.compact-view-legend{display:none}@media print{.compact-entry-table tbody tr>:first-child,.compact-entry-table thead th:first-child{position:static!important}}
 
-.page-print-button{flex:none;border:1px solid var(--line,var(--cm-linie));border-radius:10px;padding:8px 12px;background:var(--paper,#fff);color:var(--green,var(--cm-akzent));font:inherit;font-size:16px;cursor:pointer}body[data-module=noten] #exportButton{display:none!important}@media print{@page{size:A4 portrait;margin:12mm}}
+.page-print-button{flex:none;border:1px solid var(--line,var(--cm-linie));border-radius:10px;padding:8px 12px;background:var(--paper,#fff);color:var(--cm-knopf);font:inherit;font-size:16px;cursor:pointer}body[data-module=noten] #exportButton{display:none!important}@media print{@page{size:A4 portrait;margin:12mm}}
 
 body[data-module=noten] .page-print-button{padding:8px 12px;}
 
@@ -362,7 +367,7 @@ body[data-module=noten] .panel[data-performance=true]>.section-title{display:gri
 /* Summary emphasis follows the slanted header, not its rectangular table cell. */
 body[data-module=noten] .quarter-summary-table thead th.quarter-summary-average{border-left:0!important;border-right:0!important;background:transparent!important}body[data-module=noten] .quarter-summary-table thead th.quarter-summary-average .compact-slanted-heading{border-left:2px solid var(--cm-rand-stark);border-right:2px solid var(--cm-rand-stark)}
 
-.quarter-summary-weight-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:12px 0 22px}.quarter-summary-weight-controls>strong{flex-basis:100%;font-size:14px}.quarter-summary-weight-controls label{display:flex;align-items:center;gap:8px;color:var(--muted,var(--cm-text-hell))}.quarter-summary-weight-controls input{width:76px;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line,var(--cm-linie));border-radius:8px;font:inherit;text-align:right}.quarter-summary-weight-status{color:#b42318;font-size:14px}.quarter-summary-weight-status:empty{display:none}
+.quarter-summary-weight-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:12px 0 22px}.quarter-summary-weight-controls>strong{flex-basis:100%;font-size:14px}.quarter-summary-weight-controls label{display:flex;align-items:center;gap:8px;color:var(--muted,var(--cm-text-hell))}.quarter-summary-weight-controls input{width:76px;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line,var(--cm-linie));border-radius:8px;font:inherit;text-align:right}.quarter-summary-weight-status{color:var(--cm-rot);font-size:14px}.quarter-summary-weight-status:empty{display:none}
 
 .semester-weight-container{display:block;margin:12px 0 22px}.semester-weight-groups{flex-wrap:wrap;}.semester-weight-groups>.quarter-summary-weight-controls{flex:0 1 auto;margin:0;align-content:flex-start}
 .semester-weight-groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:24px 40px;width:100%}.semester-weight-groups>.quarter-summary-weight-controls{display:flex;min-width:0;width:auto;gap:12px 16px;flex-wrap:wrap}.semester-weight-groups>.quarter-summary-weight-controls>strong{flex:0 0 100%;width:100%;margin:0}.semester-weight-groups>.quarter-summary-weight-controls label{white-space:nowrap}.semester-weight-container>.semester-weight-groups{flex:1 1 100%}@media(max-width:600px){.semester-weight-groups{grid-template-columns:1fr}}
@@ -431,7 +436,7 @@ body[data-module=sitzplan] .classroom-plan-history-box{box-sizing:border-box;dis
 
 body[data-module=sitzplan] #roomGrid[hidden]{display:none}
 
-body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete{background:#fdeceb;border:1px solid #d8a6a1;color:#b42318}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete:hover:not(:disabled){background:#f8d9d5;border-color:#d87065}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete:disabled{opacity:.5;cursor:not-allowed}
+body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete{background:#fdeceb;border:1px solid #d8a6a1;color:var(--cm-rot)}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete:hover:not(:disabled){background:#f8d9d5;border-color:#d87065}body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete:disabled{opacity:.5;cursor:not-allowed}
 
 body[data-module=sitzplan] .classroom-date-only>input[type=date]{box-sizing:border-box;width:100%;max-width:none;min-width:0;align-self:stretch}
 
@@ -553,7 +558,7 @@ body[data-module=sitzplan] .student-search{grid-template-columns:max-content min
 /* Keep the homework button as the pointer anchor; material occupies the other half. */
 .classroom-quick-top{display:flex;align-items:stretch;justify-content:space-between;gap:12px;margin:8px 0 16px}
 .classroom-quick-top #classroomQuickHomeworkButton{margin:0;}
-#classroomQuickMaterialButton{flex:1;min-width:0;margin:0;padding:9px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-akzent);font:inherit;font-size:15px;line-height:1.3;cursor:pointer;white-space:nowrap}
+#classroomQuickMaterialButton{flex:1;min-width:0;margin:0;padding:9px 12px;border:1px solid var(--cm-linie);border-radius:10px;background:var(--cm-grund);color:var(--cm-knopf);font:inherit;font-size:15px;line-height:1.3;cursor:pointer;white-space:nowrap}
 #classroomQuickMaterialButton[aria-pressed=true]{background:#fdeceb;border-color:#d8a6a1;color:#a33b32}
 #classroomQuickMaterialButton:disabled{opacity:.5;cursor:default}
 .classroom-quick.classroom-homework-right .classroom-quick-top #classroomQuickHomeworkButton{margin:0}
@@ -574,7 +579,7 @@ body[data-module=noten] .previous-quarter-table .task-student-cell span{max-widt
 
 body[data-module=noten] table.previous-quarter-inline .previous-quarter-history-cell{box-sizing:border-box;vertical-align:middle;background:#fff}
 body[data-module=noten] table.previous-quarter-inline th.previous-quarter-history-cell{background:var(--cm-grund);white-space:normal}
-body[data-module=noten] table.previous-quarter-inline .previous-quarter-history-cell .previous-quarter-value{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-width:0!important;max-width:100%!important;height:38px!important;min-height:38px!important;margin:0!important;padding:4px 8px!important;border:1px solid var(--cm-linie);border-radius:10px;font-size:20px!important;font-weight:700;line-height:1!important;vertical-align:middle}
+body[data-module=noten] table.previous-quarter-inline .previous-quarter-history-cell .previous-quarter-value{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;max-width:100%;height:38px!important;min-height:38px!important;margin:0;padding:4px 8px!important;border:1px solid var(--cm-linie);border-radius:10px;font-size:20px!important;font-weight:700;line-height:1!important;vertical-align:middle}
 body[data-module=noten] table.previous-quarter-inline .previous-quarter-history-cell .task-date-input{display:inline-flex!important;align-items:center;justify-content:center;max-width:100%!important;height:34px!important;min-height:0!important;padding:4px!important;white-space:nowrap;box-sizing:border-box}
 .previous-quarter-label{display:block;font-size:11px;font-weight:500;color:var(--cm-text-hell);margin-bottom:6px;text-transform:none;letter-spacing:0}
 body[data-module=noten] table.previous-quarter-inline .previous-quarter-history-cell:has(+ :not(.previous-quarter-history-cell)){border-right:3px solid var(--cm-rand)}
@@ -637,7 +642,7 @@ body[data-module=noten] .task-header-editor.mit-grundlage .task-remove { grid-ro
 /* A single shared navigation row; only the manager content scrolls. */
 .compact-navigation{position:relative;flex:none;z-index:30;border-bottom:1px solid var(--cm-linie);color:var(--cm-text);font:inherit}
 .compact-navigation-bar{display:flex;align-items:center;overflow-x:auto;scrollbar-width:thin}
-.compact-navigation-bar button{flex:none;min-height:28px;padding:3px 10px;border:1px solid var(--cm-linie);border-radius:8px;background:white;color:var(--cm-akzent);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.compact-navigation-bar button{flex:none;min-height:28px;padding:3px 10px;border:1px solid var(--cm-linie);border-radius:8px;background:white;color:var(--cm-knopf);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
 .compact-navigation-flyout{visibility:hidden;opacity:0;transform:translateY(-5px);transition:opacity .14s ease,transform .14s ease,visibility .14s;pointer-events:none;position:absolute;top:100%;max-height:65vh;overflow:auto;padding:12px;background:white;border:1px solid var(--cm-linie);border-radius:0 0 14px 14px;box-shadow:0 12px 22px #25334924}
 .compact-navigation.is-open .compact-navigation-flyout{visibility:visible;opacity:1;transform:translateY(0);pointer-events:auto}
 .compact-navigation-row{display:flex;align-items:center;gap:8px;margin:0 0 7px;flex-wrap:wrap}
@@ -646,9 +651,8 @@ body[data-module=noten] .task-header-editor.mit-grundlage .task-remove { grid-ro
 .compact-navigation-row button{font:inherit;font-size:15px;line-height:1.25;padding:8px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--cm-text-hell);cursor:pointer}
 .compact-navigation-row button[aria-selected=true]{background:white;color:var(--cm-text);font-weight:700;box-shadow:0 1px 4px #25334914}
 
-.compact-navigation-row .add-subject-button{border:1px dashed var(--cm-rand);color:var(--cm-akzent)}
+.compact-navigation-row .add-subject-button{border:1px dashed var(--cm-rand);color:var(--cm-knopf)}
 .compact-navigation-row .hide{display:none!important}
-@keyframes navigation-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.compact-navigation-row button{font-size:14px}}
 @media print{.compact-navigation{display:none!important}}
 
@@ -717,7 +721,7 @@ body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete
 .classroom-backup-format legend{grid-column:1/-1;padding:0;margin:0 0 8px;font-size:14px;font-weight:600;color:var(--cm-text)}
 .classroom-backup-dialog .classroom-format-option{display:flex!important;flex-direction:row!important;align-items:flex-start;text-align:left;gap:10px;margin:0;padding:12px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .12s,background .12s}
 .classroom-format-option:has(>:checked){border-color:var(--cm-akzent);background:var(--cm-zart);box-shadow:0 0 0 1px var(--cm-akzent)}
-.classroom-backup-dialog .classroom-format-option input{width:18px!important;height:18px!important;min-width:18px;min-height:0!important;margin:2px 0 0!important;padding:0!important;accent-color:var(--cm-akzent);flex:none}
+.classroom-backup-dialog .classroom-format-option input{width:18px!important;height:18px!important;min-width:18px;min-height:0!important;margin:2px 0 0;padding:0!important;accent-color:var(--cm-akzent);flex:none}
 .classroom-format-option span{display:grid;gap:2px;min-width:0}
 .classroom-format-option strong{font-size:15px;color:var(--cm-text)}
 .classroom-format-option small{font-size:13px;line-height:1.3;color:var(--cm-text-hell)}
@@ -752,10 +756,10 @@ input[type=date][readonly]:focus{outline:none}
 /* 6.16: Rohpunkteskala bei Tests manuell anpassbar */
 .test-scale-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .test-scale-head .manual-actions{display:inline-flex;align-items:center;gap:8px}
-.test-scale-invalid td{color:#b42318}
+.test-scale-invalid td{color:var(--cm-rot)}
 .test-detail-settings input[data-test-setting=pass]:disabled{opacity:.45;cursor:not-allowed}
 /* 6.18: Raum umbenennen – Stift als Liniensymbol wie das Menü-Symbol */
-body[data-module=sitzplan] .room-rename-button{display:inline-flex;align-items:center;justify-content:center;color:var(--primary,var(--cm-akzent))}
+body[data-module=sitzplan] .room-rename-button{display:inline-flex;align-items:center;justify-content:center;color:var(--cm-knopf)}
 body[data-module=sitzplan] .room-rename-button svg{display:block;width:18px;height:18px}
 /* 6.21: Kopfzeile auf dem iPad einzeilig – Untertitel ausgeblendet, kompaktere Abstände */
 @media (min-width:651px) and (max-width:1000px){
@@ -798,8 +802,8 @@ body[data-module=sitzplan] .layout-view .layout-apply-button{display:flex;align-
 .compact-cell-value[data-hw-status]{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:6px;border:1px solid transparent;font-weight:700;line-height:1}
 .compact-cell-value[data-hw-status=done]{color:#1f7a45;background:#e5f5ea;border-color:#a7e3bd}
 .compact-cell-value[data-hw-status=missing]{color:#fff;background:#f04438;border-color:#d92d20}
-.compact-cell-value[data-hw-status=missing].homework-warning{background:#b42318;border-color:#9b1c13}
-.compact-cell-value[data-hw-status=excused]{color:var(--cm-akzent);background:var(--cm-zart);border-color:var(--cm-rand-hell)}
+.compact-cell-value[data-hw-status=missing].homework-warning{background:var(--cm-rot);border-color:#9b1c13}
+.compact-cell-value[data-hw-status=excused]{color:var(--cm-knopf);background:var(--cm-zart);border-color:var(--cm-rand-hell)}
 .compact-cell-value[data-hw-status=absent]{color:var(--cm-text-matt);background:var(--cm-grund);border-color:var(--cm-linie)}
 .compact-cell-value[data-hw-status=none]{color:var(--cm-text-zart)}
 @media print{.compact-cell-value[data-hw-status]{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -826,14 +830,14 @@ body[data-module=sitzplan] .container>.panel .btn:not(.tab-btn):not(table .btn){
 .classroom-gender-dialog .classroom-gender-info{color:var(--cm-text-hell);font-size:15px;margin:0 0 10px}
 .classroom-gender-legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--cm-grund);font-size:13px;color:var(--cm-text-mittel)}.classroom-gender-legend[hidden]{display:none}
 .classroom-gender-legend .gl-solid,.classroom-gender-legend .gl-sug{display:inline-flex;align-items:center;justify-content:center;width:24px;height:20px;margin-right:4px;border-radius:6px;font-size:12px;vertical-align:1px}
-.classroom-gender-legend .gl-solid{background:var(--cm-akzent);color:#fff}.classroom-gender-legend .gl-sug{background:var(--cm-zart);color:var(--cm-akzent);border:2px dashed var(--cm-akzent);font-weight:700}
-.classroom-gender-tag,.classroom-gender-legend .gl-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--cm-zart);color:var(--cm-akzent);font-size:12px;white-space:nowrap}
+.classroom-gender-legend .gl-solid{background:var(--cm-akzent);color:#fff}.classroom-gender-legend .gl-sug{background:var(--cm-zart);color:var(--cm-knopf);border:2px dashed var(--cm-knopf-rand);font-weight:700}
+.classroom-gender-tag,.classroom-gender-legend .gl-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--cm-zart);color:var(--cm-knopf);font-size:12px;white-space:nowrap}
 .classroom-gender-tag.is-open,.classroom-gender-legend .gl-tag{background:#fff4e0;color:#9a5a12}.classroom-gender-legend .gl-tag{margin:0 4px 0 0}
 .classroom-gender-tag[hidden]{display:none}
 .classroom-gender-row .classroom-gender-choices{margin-left:auto}.classroom-gender-row .classroom-gender-name{margin-right:0}
-.classroom-gender-dialog .classroom-gender-choices button.is-suggestion{background:var(--cm-zart)!important;color:var(--cm-akzent)!important;border:2px dashed var(--cm-akzent)!important;font-weight:700}
+.classroom-gender-dialog .classroom-gender-choices button.is-suggestion{background:var(--cm-zart)!important;color:var(--cm-knopf)!important;border:2px dashed var(--cm-knopf-rand)!important;font-weight:700}
 .classroom-gender-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.classroom-gender-foot [data-gender-count]{font-size:13px;color:var(--cm-text-hell)}.classroom-gender-foot .classroom-dialog-actions{margin-left:auto}
-.classroom-gender-meta{display:flex;flex-direction:column;gap:2px}.classroom-gender-dialog .classroom-learned-link{padding:0!important;min-height:0!important;border:0!important;background:none!important;color:var(--primary,var(--cm-akzent))!important;font:inherit;font-size:13px!important;text-decoration:underline;cursor:pointer;width:auto!important;text-align:left}.classroom-learned-link[hidden]{display:none!important}
+.classroom-gender-meta{display:flex;flex-direction:column;gap:2px}.classroom-gender-dialog .classroom-learned-link{padding:0!important;min-height:0!important;border:0!important;background:none!important;color:var(--cm-knopf)!important;font:inherit;font-size:13px!important;text-decoration:underline;cursor:pointer;width:auto!important;text-align:left}.classroom-learned-link[hidden]{display:none!important}
 
 /* 6.75: Buttonleisten im Noten-Manager – Bearbeiten/Import ohne „+“ und mit durchgezogenem Rahmen; Thema neben dem Datum. */
 body[data-module=noten] .student-add-button.is-plain{border-style:solid;border-color:var(--cm-rand)}
@@ -860,7 +864,7 @@ html body[data-module=sitzplan] .classroom-plan-actions .plan-actions-more-toggl
 html body[data-module=sitzplan] .plan-actions-right>.btn:not(#_),
 html body[data-module=sitzplan] .layout-view .layout-apply-button:not(#_),
 html body[data-module=sitzplan] .container>.panel .tab-btn:not(#_),
-html body[data-module=sitzplan] .classroom-plan-actions>.student-finder:not(#_){box-sizing:border-box!important;height:40px!important;min-height:40px!important;padding-top:0!important;padding-bottom:0!important;line-height:normal!important;font-size:14px!important;text-box:trim-both cap alphabetic}
+html body[data-module=sitzplan] .classroom-plan-actions>.student-finder:not(#_){box-sizing:border-box;height:40px!important;min-height:40px!important;padding-top:0!important;padding-bottom:0!important;line-height:normal!important;font-size:14px!important;text-box:trim-both cap alphabetic}
 html body[data-module=sitzplan] .classroom-plan-actions>.student-finder>#studentSearchToggle:not(#_){padding-top:0!important;padding-bottom:0!important;line-height:normal!important;font-size:14px;text-box:trim-both cap alphabetic}
 /* 6.86 Klassenarbeit: „Thema“ vor „Datum“; das Thema wächst mit dem Text. Aufgabennamen sind änderbar (z. B. Übersetzung). */
 body[data-module=noten] .section-title>.exam-combined-date.exam-combined-topic{margin-left:auto}
@@ -882,7 +886,7 @@ body[data-module=noten] .mean-seg>button[aria-checked=true]{background:#fff;colo
 body[data-module=noten] .mean-seg>button:focus-visible{outline:2px solid var(--cm-akzent);outline-offset:1px}
 @media print{body[data-module=noten] .mean-seg{display:none!important}}
 /* 6.93 Design E: einheitliche Überschriften in drei Stufen – Seitentitel 20 px · Rubrik 16,8 px · Kleintitel 14,4 px. Zurücknehmen: diesen Block entfernen. */
-body[data-module=noten] .panel>.section-title>h2,body[data-module=noten] [data-custom-panel]>.section-title>h2,body[data-module=noten] .exam-combined>.section-title>h2,body[data-module=noten] [data-exam-combined]>.section-title>h2,body[data-module=sitzplan] .room-header h2{font-size:20px!important;font-weight:700!important;line-height:1.25}
+body[data-module=noten] .panel>.section-title>h2,body[data-module=noten] [data-custom-panel]>.section-title>h2,body[data-module=noten] [data-exam-combined]>.section-title>h2,body[data-module=sitzplan] .room-header h2{font-size:20px!important;font-weight:700!important;line-height:1.25}
 body[data-module=noten] .panel h3,body[data-module=noten] .test-scale-head h3,body[data-module=noten] .test-variant-card h3,body[data-module=noten] .exam-calculation-section>summary,body[data-module=sitzplan] .seat-option-group h2,body[data-module=sitzplan] .panel h2:not(.room-header h2),.subject-grade-dialog .subject-test-slider h3{font-size:16px!important;font-weight:650!important;line-height:1.3}
 dialog>form>h2:first-child,dialog>h2:first-child,.subject-grade-dialog #subjectGradeTitle,.ui-dialog h2{font-size:20px!important;font-weight:650!important;line-height:1.25}
 
@@ -904,20 +908,20 @@ html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.cl
 }
 /* 7.57: „1. Quartal“ und „Kompaktansicht“ als beschriftete Pillen-Knöpfe (aus: weiß, Symbol grau · an: hellblau, Symbol blau);
    überall gleich, „Kompaktansicht“ direkt rechts neben „1. Quartal“ (per order, ohne die Reihenfolge im DOM zu ändern). */
-body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_){display:inline-flex!important;align-items:center!important;gap:7px!important;box-sizing:border-box;height:38px;min-height:38px;margin:0!important;padding:0 14px 0 12px!important;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-text-hell);font-size:14px!important;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s}
+body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_){display:inline-flex!important;align-items:center;gap:7px;box-sizing:border-box;height:38px;min-height:38px;margin:0!important;padding:0 14px 0 12px!important;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-text-hell);font-size:14px!important;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s}
 body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_):hover{border-color:var(--cm-rand)}
 body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle):not(#_):has(>:checked){background:var(--cm-zart);border-color:var(--cm-rand);color:var(--cm-akzent)}
 body[data-module] label.notenspiegel-mode-toggle:not(#_):has(>:checked){background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand);color:var(--cm-aktiv-text)}
-body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_) input{appearance:none;-webkit-appearance:none;position:static!important;flex:0 0 18px!important;width:18px!important;height:18px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;color:inherit!important;background:currentColor!important;box-shadow:none!important;transform:none!important;cursor:pointer;-webkit-mask:var(--pill-icon) center/contain no-repeat;mask:var(--pill-icon) center/contain no-repeat}
+body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_) input{appearance:none;-webkit-appearance:none;position:static;flex:0 0 18px!important;width:18px!important;height:18px!important;margin:0;padding:0!important;border:0!important;border-radius:0!important;color:inherit!important;background:currentColor!important;box-shadow:none!important;transform:none!important;cursor:pointer;-webkit-mask:var(--pill-icon) center/contain no-repeat;mask:var(--pill-icon) center/contain no-repeat}
 body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_) input::before{display:none!important}
 body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_) input:focus-visible{outline:none}
 body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_):has(>:focus-visible){outline:3px solid var(--cm-akzent-55);outline-offset:2px}
-body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_) span{position:static!important;transform:none!important;color:inherit!important;font:inherit!important}
+body[data-module] label:is(.previous-quarter-toggle,.compact-view-toggle,.notenspiegel-mode-toggle):not(#_) span{position:static;transform:none!important;color:inherit!important;font:inherit!important}
 body[data-module=noten] label.previous-quarter-toggle{--pill-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M3 21 21 3'/%3E%3C/svg%3E")}
 body[data-module=noten] label.previous-quarter-toggle:has(>:checked){--pill-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 body[data-module=noten] label.compact-view-toggle{--pill-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4v16M14 4v16'/%3E%3Cpath d='m3 9 3 3-3 3M21 9l-3 3 3 3'/%3E%3C/svg%3E")}
 body[data-module=noten] :is(.oral-display-actions,.task-actions,.semester-table-tools,.section-title)>.previous-quarter-toggle:not(#_){order:-3!important}
-body[data-module=noten] :is(.oral-display-actions,.task-actions,.semester-table-tools,.section-title)>.compact-view-toggle:not(#_){order:-2;margin-left:0!important}
+body[data-module=noten] :is(.oral-display-actions,.task-actions,.semester-table-tools,.section-title)>.compact-view-toggle:not(#_){order:-2;margin-left:0}
 /* 7.58: Platzhalter in leeren Eingabefeldern (z. B. „Punkte“, „Fehler“) heller und nicht fett – damit klar ist, dass dort noch etwas hineingehört */
 body[data-module=noten] :is(.task-table,.test-detail-results,.compact-entry-table) input::placeholder{color:var(--cm-text-hauch)!important;font-weight:500!important;opacity:1!important}
 /* 7.59: „Als Noten“ im Notenspiegel als Pillen-Knopf (Sitzplan-Schalter: 11.00 eigener Farbfeld-Knopf in plan-zoom.js) */
@@ -930,16 +934,16 @@ body[data-module] label.notenspiegel-mode-toggle[style*="display: none"]:not(#_)
 @media (hover:none) and (pointer:coarse) and (min-width:651px){.app-header .classroom-global-actions:not(#_){gap:4px!important}}
 /* 7.62: iPad hochkant – App-Name ausgeblendet (nur Symbol), Umschalter mittig zwischen Symbol und Knöpfen */
 @media (min-width:651px) and (max-width:1000px) and (orientation:portrait){
- .app-header .brand h1{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}
+ .app-header .brand h1{position:absolute;width:1px!important;height:1px!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .app-header .brand{flex:0 0 auto!important;gap:0!important}
- .app-header>.module-tabs{margin-inline:auto!important}
+ .app-header>.module-tabs{margin-inline:auto}
 }
 @media (min-width:651px) and (max-width:760px) and (orientation:portrait){
- .app-header:not(#_){gap:8px!important;padding-inline:12px!important}
+ .app-header:not(#_){gap:8px!important;padding-inline:12px}
  .app-header .module-tabs{gap:2px!important;padding:3px!important}
  .app-header .module-tabs button{padding:7px 8px!important}
- .app-header .classroom-global-actions>button:not(.cb-split *){padding-inline:9px!important}
- .app-header .cb-split>#classroomBackupButton{padding-inline:10px!important}
+ .app-header .classroom-global-actions>button:not(.cb-split *){padding-inline:9px}
+ .app-header .cb-split>#classroomBackupButton{padding-inline:10px}
  .app-header .cb-split>.cb-quick{width:36px!important}
 }
 /* 7.64: iPhone hochkant – Ansichts-Knöpfe (1. Quartal, Kompaktansicht, Tendenzen, Drucken …) als Pillen nebeneinander in einer wischbaren Reihe */
@@ -963,7 +967,7 @@ body[data-module] label.notenspiegel-mode-toggle[style*="display: none"]:not(#_)
 .classroom-quick.is-sheet .classroom-quick-absence{margin-top:10px;padding-top:10px}
 .classroom-quick.is-sheet p:empty{display:none}
 .classroom-quick.is-sheet .cq-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.classroom-quick.is-sheet .cq-nav button{min-height:44px;border:1px solid var(--cm-linie);border-radius:12px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:15px;font-weight:650;cursor:pointer}
+.classroom-quick.is-sheet .cq-nav button{min-height:44px;border:1px solid var(--cm-linie);border-radius:12px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:15px;font-weight:650;cursor:pointer}
 .classroom-quick.is-sheet .cq-nav .cq-next{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .classroom-quick.is-sheet .cq-nav button:disabled{opacity:.4;cursor:default}
 @media (orientation:landscape){.classroom-quick.is-sheet:not(#_){left:auto;top:0;bottom:0;right:0;width:min(360px,52vw);max-height:none;border-radius:18px 0 0 18px;box-shadow:-10px 0 30px #1c2b4633;padding-top:12px}.classroom-quick.is-sheet::before{display:none}}
@@ -1035,7 +1039,7 @@ body[data-module=noten] th.task-student-heading-with-weight .task-weight-menu-op
 @media (min-width:701px){.compact-navigation:not(.cm-x){margin-left:12px;margin-right:12px}body[data-module=noten] main{padding-left:12px;padding-right:12px}body[data-module=sitzplan]{padding-left:12px;padding-right:12px}}
 
 /* 10.44: „Auge 1./2. Quartal“ als Symbolknopf mit Q1/Q2-Plakette (Mac/iPad) */
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__){position:relative;width:42px;min-width:42px;height:40px;min-height:40px;padding:0!important;gap:0!important;justify-content:center;border-radius:10px;overflow:visible}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__){position:relative;width:42px;min-width:42px;height:40px;min-height:40px;padding:0!important;gap:0;justify-content:center;border-radius:10px;overflow:visible}
 
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span{right:-7px;top:-8px;}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span::after{content:attr(data-q);display:block;padding:0 5px;box-sizing:border-box;background:var(--cm-text-zart);text-align:center;}
@@ -1052,9 +1056,9 @@ html:not(.ph-lite) body[data-module=noten] .panel>.section-title>.task-actions>.
 body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete-actions .classroom-history-delete:not(#_){white-space:normal;line-height:1.12;text-align:center;overflow-wrap:anywhere}
 body[data-module=sitzplan] .tab-btn:not(#_){flex:1 1 auto;padding-left:6px;padding-right:6px;white-space:nowrap}
 /* 14.99: Symbole einheitlich – Maß wie die Kopfleiste (20 px, Strich 2 ≈ 1,67 px sichtbar) */
-html body :is(.room-rename-button,.fs-btn,.classroom-history-take)>svg:not(#_):not(#__){width:20px!important;height:20px!important;flex:none!important;stroke-width:2!important}
-html body .page-print-button>svg:not(#_):not(#__),html body .spi-btn>svg.spi-pr:not(#_):not(#__){width:22px!important;height:22px!important;stroke-width:1.8!important}
-html body .room-rename-button>svg *:not(#_){stroke-width:2!important}
+html body :is(.room-rename-button,.fs-btn,.classroom-history-take)>svg:not(#_):not(#__){width:20px!important;height:20px!important;flex:none!important;stroke-width:2}
+html body .page-print-button>svg:not(#_):not(#__),html body .spi-btn>svg.spi-pr:not(#_):not(#__){width:22px!important;height:22px!important;stroke-width:1.8}
+html body .room-rename-button>svg *:not(#_){stroke-width:2}
 
 /* 15.33: Navigationsmenü – Aufbau mit Zeilenüberschriften, flache graue Leisten, Auswahl dunkelblau; Plus und Zahnrad rechts */
 .compact-navigation-flyout .compact-navigation-row:not(#_){gap:0;margin:0;padding:3px 10px;align-items:center;flex-wrap:wrap;background:var(--cm-grund);border:1px solid var(--cm-reiter);border-top:0}
@@ -1071,7 +1075,7 @@ html body .room-rename-button>svg *:not(#_){stroke-width:2!important}
 .compact-navigation-flyout .compact-navigation-row>nav button[aria-selected=true]:not(#_):not(#__){background:var(--cm-akzent);color:#fff;font-weight:600;box-shadow:0 1px 2px var(--cm-akzent-55)}
 .compact-navigation-flyout .compact-navigation-row>:is(.add-subject-button,.nav-add-wrap):not(#_){order:60;margin-left:4px}
 .compact-navigation-flyout .compact-navigation-row>.rename-row-button:not(#_){order:99;margin-left:4px}
-.compact-navigation-flyout .compact-navigation-row .add-subject-button:not(#_):not(#__){width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important;border:0!important;border-radius:8px;background:transparent;color:var(--cm-akzent);box-shadow:none}
+.compact-navigation-flyout .compact-navigation-row .add-subject-button:not(#_):not(#__){width:30px!important;height:30px!important;min-width:30px;min-height:30px!important;padding:0!important;border:0!important;border-radius:8px;background:transparent;color:var(--cm-knopf);box-shadow:none}
 .compact-navigation-flyout .compact-navigation-row .add-subject-button:not(#_):not(#__):hover,.compact-navigation-flyout .compact-navigation-row>.rename-row-button:not(#_):not(#__):hover{background:var(--cm-reiter)}
 .compact-navigation-flyout .compact-navigation-row>.rename-row-button:not(#_):not(#__){width:30px;height:30px;min-width:30px;min-height:30px;flex:0 0 30px;border:0;border-radius:8px;background:transparent;color:var(--cm-text-blasser);box-shadow:none}
 /* 15.33: iPhone – Überschrift über der Leiste, Leisten über die ganze Breite, ohne Zeilenkasten */
@@ -1098,8 +1102,8 @@ select:not([multiple]):not([size]):not(#_)::-ms-expand{display:none}
 /* 15.58: Plus und „⋯“ in der Navigation auch am Mac wieder dauerhaft sichtbar (15.39 zurückgenommen) */
 
 /* 15.40: Fenster „… umbenennen/bearbeiten“ – gemeinsame weiße Liste, rotes ⊖ rechts (Mac: nur beim Darüberfahren), „⋯“ statt Zahnrad, „＋ … hinzufügen“ */
-#renameRowDialog #renameRowFields{gap:0!important;background:#fff;border:1px solid var(--cm-reiter);border-radius:12px;overflow:hidden;margin-bottom:10px!important}
-#renameRowDialog .rename-row-field:not(#_):not(#__){display:flex!important;align-items:center;gap:8px!important;padding:3px 10px;border-top:1px solid var(--cm-reiter);min-height:44px}
+#renameRowDialog #renameRowFields{gap:0;background:#fff;border:1px solid var(--cm-reiter);border-radius:12px;overflow:hidden;margin-bottom:10px}
+#renameRowDialog .rename-row-field:not(#_):not(#__){display:flex!important;align-items:center;gap:8px;padding:3px 10px;border-top:1px solid var(--cm-reiter);min-height:44px}
 #renameRowDialog .rename-row-field:first-child{border-top:0}
 #renameRowDialog .rename-row-field input[type=text]:not(#_){order:1;border:0!important;background:transparent;padding:9px 4px!important;border-radius:8px;font-size:15px}
 #renameRowDialog .rename-row-field input[type=text]:not(#_):focus{background:transparent;outline:none;box-shadow:none}
@@ -1111,19 +1115,19 @@ select:not([multiple]):not([size]):not(#_)::-ms-expand{display:none}
 #renameRowDialog .rename-row-remove.hide:not(#_):not(#__){display:block!important;visibility:hidden}
 #renameRowDialog .rename-row-remove::after{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:linear-gradient(#fff,#fff) center/8px 2px no-repeat,#f04438}
 #renameRowDialog .rename-row-field input[type=text]:not(#_):not(#__){width:auto!important}
-#renameRowDialog .rename-row-field>select:not(#_):not(#__){width:auto!important;max-width:16ch;flex:0 0 auto!important}
+#renameRowDialog .rename-row-field>select:not(#_):not(#__){width:auto!important;max-width:16ch;flex:0 0 auto}
 #renameRowDialog .rename-row-field>input[type=date]:not(#_):not(#__){order:2;flex:0 0 150px!important;width:150px!important;height:32px;min-height:0;font-size:14px;border:1px solid var(--cm-reiter)!important;border-radius:8px!important;background:var(--cm-grund)!important;padding:0 8px!important}
 #renameRowDialog .rename-row-field>.subject-settings-gear:not(#_):not(#__){border:1px solid var(--cm-linie)!important;background:#fff!important;box-shadow:none!important;width:30px;height:30px;min-width:0;min-height:0;padding:0;box-sizing:border-box;align-self:center}
-#renameRowDialog .rename-row-field input[type=text]:not(#_):not(#__):not(#___){flex:1 1 0!important;min-width:60px!important}
+#renameRowDialog .rename-row-field input[type=text]:not(#_):not(#__):not(#___){flex:1 1 0;min-width:60px!important}
 #renameRowDialog .rename-row-field:not(#_):not(#__):not(#___){overflow:visible}
 #renameRowDialog .rename-row-field>*{box-sizing:border-box}
-#renameRowDialog #renameRowFields:not(#_){grid-template-columns:minmax(0,1fr)!important}
+#renameRowDialog #renameRowFields:not(#_){grid-template-columns:minmax(0,1fr)}
 #renameRowDialog .rename-row-field:not(#_):not(#__):not(#___){min-width:0;width:auto}
 #renameRowDialog .rename-row-field>.subject-settings-gear>*{display:none!important}
 #renameRowDialog .rename-row-field>.subject-settings-gear:not(#_):not(#__):not(#___){font-size:0!important;color:transparent!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%238a93a3' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2.2'/%3E%3Ccircle cx='9' cy='17' r='2.2'/%3E%3C/g%3E%3C/svg%3E") center/20px 20px no-repeat!important;border-radius:8px!important}
 #renameRowDialog .rename-row-field>.subject-settings-gear:not(#_):not(#__):not(#___):hover{background-color:var(--cm-reiter)!important}
 #renameRowDialog .rename-row-field:not(#_):not(#__):not(#___){padding-left:14px}
-#renameRowDialog .rn-add{display:block;width:100%;text-align:left;padding:9px 12px;border:1px dashed var(--cm-rand-hell);border-radius:10px;background:transparent;color:var(--cm-akzent);font:inherit;font-size:15px;margin:0 0 6px;cursor:pointer}#renameRowDialog .rn-add:hover{background:var(--cm-grund);border-color:var(--cm-text-hauch)}
+#renameRowDialog .rn-add{display:block;width:100%;text-align:left;padding:9px 12px;border:1px dashed var(--cm-rand-hell);border-radius:10px;background:transparent;color:var(--cm-knopf);font:inherit;font-size:15px;margin:0 0 6px;cursor:pointer}#renameRowDialog .rn-add:hover{background:var(--cm-grund);border-color:var(--cm-text-hauch)}
 /* 15.46: „HA“-Schild bei der 3. und 5. fehlenden Hausaufgabe – Klick öffnet den Elternbrief */
 body[data-module=sitzplan] .room-grid .cell:has(.cs-ha){position:relative;overflow:visible}
 body[data-module=sitzplan] .room-grid .cell .cs-ha{position:absolute;left:-9px;top:calc(-17px - var(--hw-w,3px));z-index:3;display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 7px 0 5px;margin:0;border:0;border-radius:999px;background:#c0392b;color:#fff;font:700 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.02em;box-shadow:0 1px 3px #0003,0 0 0 2px #fff;cursor:pointer;white-space:nowrap;min-width:0;min-height:0}
@@ -1137,19 +1141,19 @@ body[data-module=sitzplan] .tabs:not(#_){padding:3px;min-height:0;box-sizing:bor
 html body[data-module=sitzplan] .tabs>.tab-btn:not(#_):not(#__){height:34px!important;min-height:34px!important;padding-top:0;padding-bottom:0;line-height:1}
 /* 15.88: am Mac (Maus) einheitlich 34 px – Knöpfe und Felder in Leisten und Seitenköpfen wie in der Kopfzeile; Tabellen, Dialoge, Kacheln und iPad bleiben */
 @media (pointer:fine){
-html body :is(.btn,.cd-field,.cd-prev,.cd-today,.cd-next,.test-head-overview,.ein-pen,.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.spi-btn,.classroom-plan-actions>.sp-lg-btn):not(dialog *):not(td *):not(.cmpv *):not(#_):not(#__):not(#___),html body #einView :is(button,select):not(.mt-si):not(.ein-tile):not(.ein-tile *):not(.ein-row):not(.ein-row *):not(.rh-row):not(.rh-row *):not(dialog *):not(.cmpv *):not(#_):not(#__):not(#___):not(#____),html body #einView .ein-tile .ein-acts :is(button,a):not(#_):not(#__):not(#___):not(#____){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
-html body :is(select,input[type=text],input[type=date],input[type=number],input[type=search],input[type=time]):not(dialog *):not(td *):not(th *):not(.cmpv *):not(.tsl *):not(#_):not(#__):not(#___){height:34px!important;min-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+html body :is(.btn,.cd-field,.cd-prev,.cd-today,.cd-next,.test-head-overview,.ein-pen,.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.spi-btn,.classroom-plan-actions>.sp-lg-btn):not(dialog *):not(td *):not(.cmpv *):not(#_):not(#__):not(#___),html body #einView :is(button,select):not(.mt-si):not(.ein-tile):not(.ein-tile *):not(.ein-row):not(.ein-row *):not(.rh-row):not(.rh-row *):not(dialog *):not(.cmpv *):not(#_):not(#__):not(#___):not(#____),html body #einView .ein-tile .ein-acts :is(button,a):not(#_):not(#__):not(#___):not(#____){height:34px!important;min-height:34px!important;max-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
+html body :is(select,input[type=text],input[type=date],input[type=number],input[type=search],input[type=time]):not(dialog *):not(td *):not(th *):not(.cmpv *):not(.tsl *):not(#_):not(#__):not(#___){height:34px!important;min-height:34px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
 html body :is(.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.ein-pen,.spi-btn,.classroom-plan-actions>.sp-lg-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___){min-width:34px!important}
 }
 /* 15.88: Kalender-Knopf neben „Für heute übernehmen“ quadratisch */
-@media (pointer:fine){html body .classroom-history-take-cal:not(#_):not(#__):not(#___){width:34px!important;min-width:34px!important;max-width:34px!important;padding:0!important;flex:0 0 34px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}}
+@media (pointer:fine){html body .classroom-history-take-cal:not(#_):not(#__):not(#___){width:34px!important;min-width:34px!important;max-width:34px;padding:0!important;flex:0 0 34px;display:inline-flex!important;align-items:center;justify-content:center}}
 /* 15.88: Symbol-Knöpfe am Mac quadratisch 34 × 34 */
-@media (pointer:fine){html body :is(.cd-prev,.cd-next,.cd-today,.room-rename-button,.classroom-plan-actions>.sp-lg-btn,.ein-pen,.pi-icon,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.classroom-global-actions>button.classroom-privacy-button,.classroom-global-actions>button.cm-hpin,.classroom-global-actions>button.cr-bell,.classroom-global-actions>button.hb-open,.cn-now,.cn-last,.classroom-plan-actions>.spi-btn,:is(.si-rsplit,.classroom-roll-split)>.spi-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important;box-sizing:border-box!important}}
-@media (pointer:fine){html body .classroom-plan-actions :is(.spi-btn,.pa-tool):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important;margin-top:0!important;margin-bottom:0!important;align-self:center!important;box-sizing:border-box!important}html body .classroom-plan-actions:not(#_):not(#__){align-items:center!important}html body .classroom-plan-actions>*:not(#_):not(#__){align-self:center!important}}
+@media (pointer:fine){html body :is(.cd-prev,.cd-next,.cd-today,.room-rename-button,.classroom-plan-actions>.sp-lg-btn,.ein-pen,.pi-icon,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.classroom-global-actions>button.classroom-privacy-button,.classroom-global-actions>button.cm-hpin,.classroom-global-actions>button.cr-bell,.classroom-global-actions>button.hb-open,.cn-now,.cn-last,.classroom-plan-actions>.spi-btn,:is(.si-rsplit,.classroom-roll-split)>.spi-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important;box-sizing:border-box}}
+@media (pointer:fine){html body .classroom-plan-actions :is(.spi-btn,.pa-tool):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important;margin-top:0!important;margin-bottom:0!important;align-self:center;box-sizing:border-box}html body .classroom-plan-actions:not(#_):not(#__){align-items:center}html body .classroom-plan-actions>*:not(#_):not(#__){align-self:center!important}}
 /* 15.90: Unterricht – Knöpfe ebenfalls 34 px (Öffnen, Ansehen, Üben, Start, Datei laden, Bearbeiten, Nachhilfe-Paket); Symbol-Knöpfe 34 × 34 */
 @media (pointer:fine){
 
-html body #einView :is(.ein-icb,.ein-libup):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important}
+html body #einView :is(.ein-icb,.ein-libup):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px}
 }
 
 /* 1.757: Spalten des vorherigen Quartals (Q1 in Q2) grau statt blau – so sind beide Quartale auf einen Blick getrennt. */
@@ -1159,7 +1163,7 @@ body[data-module=noten] .compact-entry-table thead th.previous-quarter-history-c
 /* 1.758: Quartalsnote des Vorquartals (Q1 · Quartalsnote) fett */
 body[data-module=noten] td.pq-qn{font-weight:700}
 /* 1.780: Schalter Vorquartal als Schrift „Q1“ statt Auge mit Abzeichen – orange, wenn eingeblendet */
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;flex:none!important;pointer-events:none}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) input{position:absolute;opacity:0!important;width:1px!important;height:1px!important;flex:none!important;pointer-events:none}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span{position:static;font-size:0!important;line-height:1}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span::after{min-width:0;height:auto;padding:0;border-radius:0;background:none;color:var(--cm-text-mittel);font:600 14px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(>:checked){background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand)!important}
@@ -1174,13 +1178,13 @@ html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_)
 
 /* 1.867: Entfernen als Papierkorb (Linien-Symbol) wie überall in der App – grau, beim Zeigen rot; fester Platz in jeder Zeile, gleich groß wie die Regler */
 #renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___){flex:0 0 30px;width:30px;box-sizing:border-box;border:1px solid var(--cm-linie)!important;border-radius:8px;opacity:1!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366758a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center/16px 16px no-repeat!important}
-#renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):hover,#renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):focus-visible{border-color:#efb4b4!important;background:#fdeceb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b42318' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center/16px 16px no-repeat!important}
-#renameRowDialog .rename-row-remove::after{content:none!important}
+#renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):hover,#renameRowDialog .rename-row-remove:not(#_):not(#__):not(#___):focus-visible{border-color:var(--cm-rot-rand)!important;background:#fdeceb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b42318' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center/16px 16px no-repeat!important}
+#renameRowDialog .rename-row-remove::after{content:none}
 /* 1.867: Minus im Spaltenkopf quadratisch (so hoch wie das %-Feld), Notenfelder so breit wie die Zeile „25 % −“ */
 html body[data-module=noten] .task-header-editor button.task-remove:not(#_):not(#__){width:30px;min-width:30px;padding:0}
 html body[data-module=noten] table.task-table td>input.participation-grade-input:not(#_):not(#__):not(#___){width:100px;min-width:100px;max-width:100px;margin-inline:auto}
-html body[data-module=noten] .task-header-editor input.task-date-input:not(#_):not(#__){width:100px;max-width:100px;min-width:0;flex:0 0 100px;padding-inline:3px!important;box-sizing:border-box}
-html body[data-module=noten] table.task-table.participation-task-table th.task-assessment-column:not(#_):not(#__){width:140px!important;min-width:140px!important;max-width:140px!important}
+html body[data-module=noten] .task-header-editor input.task-date-input:not(#_):not(#__){width:100px;max-width:100px;min-width:0;flex:0 0 100px;padding-inline:3px;box-sizing:border-box}
+html body[data-module=noten] table.task-table.participation-task-table th.task-assessment-column:not(#_):not(#__){width:140px!important;min-width:140px;max-width:140px}
 html body[data-module=noten] table.participation-task-table th.task-assessment-column .task-header-editor:not(#_):not(#__){width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 html body[data-module=noten] table.participation-task-table th.task-assessment-column .task-header-editor :is(.task-label-input,.task-name-input):not(#_):not(#__){width:100%;min-width:0;max-width:100%}
 html body[data-module=noten] .task-header-editor input.task-date-input::-webkit-calendar-picker-indicator{display:none}
@@ -1205,10 +1209,10 @@ html body[data-module=noten] table.task-table.participation-task-table.has-task-
 html body[data-module=noten] table.task-table.participation-task-table.has-task-add-column:not(#_){width:auto;min-width:0!important}
 html body[data-module=noten] .table-wrap:has(>table.task-table.participation-task-table.has-task-add-column):not(#_){width:fit-content;max-width:100%}
 /* 1.877: einheitliche Fenster – Gruppen ohne Rahmenkasten, Überschrift als kleine Zeile, Optionen als Kacheln (gewählt = blau) */
-html body dialog fieldset:not(.keep-legacy):not(.hide):not([hidden]):not(#_):not(#__){display:flex!important;flex-wrap:wrap;gap:8px;min-width:0;margin:18px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important}
-html body dialog fieldset:not(.keep-legacy):not(#_):not(#__)>legend{float:left;width:100%;margin:0 0 2px!important;padding:0!important;font-size:12px!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;color:var(--cm-text-hell)!important}
+html body dialog fieldset:not(.keep-legacy):not(.hide):not([hidden]):not(#_):not(#__){display:flex!important;flex-wrap:wrap;gap:8px;min-width:0;margin:18px 0 0;padding:0!important;border:0!important;border-radius:0!important;background:none!important}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__)>legend{float:left;width:100%;margin:0 0 2px;padding:0!important;font-size:12px!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;color:var(--cm-text-hell)!important}
 html body dialog fieldset:not(.keep-legacy):not(#_):not(#__)>div:not([class*=dialog-actions]){display:contents}
-html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>:is([type=checkbox],[type=radio])){display:flex!important;align-items:center;gap:10px;flex:1 1 0;min-width:max-content;white-space:nowrap;box-sizing:border-box;margin:0!important;padding:10px 12px!important;border:1px solid var(--cm-linie)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;color:var(--cm-text);font-weight:550;line-height:1.25;cursor:pointer;transition:border-color .12s,background .12s}
+html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>:is([type=checkbox],[type=radio])){display:flex!important;align-items:center;gap:10px;flex:1 1 0;min-width:max-content;white-space:nowrap;box-sizing:border-box;margin:0;padding:10px 12px!important;border:1px solid var(--cm-linie)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;color:var(--cm-text);font-weight:550;line-height:1.25;cursor:pointer;transition:border-color .12s,background .12s}
 html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>:is([type=checkbox],[type=radio])):hover{border-color:var(--cm-rand)!important}
 html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>:checked){border-color:var(--cm-akzent)!important;background:var(--cm-zart)!important}
 html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(>:disabled){opacity:.5;cursor:default}
@@ -1218,7 +1222,7 @@ html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) label:has(small) sm
 html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) input:is([type=checkbox],[type=radio]){accent-color:var(--cm-akzent)}
 /* Datei wählen: Knopf im App-Stil statt „Choose File“ */
 html body dialog input[type=file]:not(#_):not(#__){box-sizing:border-box;width:100%;height:auto!important;min-height:48px;line-height:30px;padding:8px;border:1px dashed var(--cm-rand-hell);border-radius:12px;background:var(--cm-grund);color:var(--cm-text-hell);font:inherit;font-size:14px}
-html body dialog input[type=file]::file-selector-button{margin-right:12px;padding:8px 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-weight:600;cursor:pointer}
+html body dialog input[type=file]::file-selector-button{margin-right:12px;padding:8px 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-weight:600;cursor:pointer}
 
 /* 1.919: Notenspiegel – Ansicht (Farbe/Schraffur) links, „Als Noten“/„Als Tendenzen“ rechts (beide Fenster) */
 body[data-module] .tr-ns-tools .tr-ns-hs:not(#_):not(#__){order:-1;margin:0!important}
@@ -1229,7 +1233,7 @@ body[data-module] .tr-ns-tools label.tr-ns-mode:not(#_):not(#__):not(#___){margi
 @media print{
 .homework-table:not(#_){min-width:0!important;width:100%!important}
 .homework-table .homework-header-editor:not(#_){min-width:0!important;width:auto!important;display:block!important}
-.homework-table th .task-date-input:not(#_){width:auto!important;min-width:0!important;display:inline!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.homework-table th .task-date-input:not(#_){width:auto!important;min-width:0;display:inline!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
 .homework-table td:not(#_){overflow:hidden}
 .homework-table td :is(button,span,select,.pdf-field):not(#_){max-width:100%;white-space:nowrap;padding-left:3px!important;padding-right:3px!important}
 .homework-table td:not(#_){padding-left:2px!important;padding-right:2px!important;font-size:12px!important}

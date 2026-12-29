@@ -407,7 +407,7 @@ h1 {
 .cell.tisch {
  background: var(--cm-zart);
  border: 2px solid #38bdf8;
- color: var(--cm-akzent);
+ color: var(--cm-knopf);
 }
 
 .cell.pult {
@@ -430,7 +430,7 @@ h1 {
 }
 
 .cell.random-selected {
- background: #f0c9c4;
+ background: var(--cm-rot-rand);
  border: 3px solid #f04438;
  color: #9b1c13;
  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
