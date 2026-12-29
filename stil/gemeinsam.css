@@ -155,6 +155,12 @@ html.colors-off body .room-grid .cell.classroom-seat-assessed.classroom-colorles
 .recht-app{margin:0;padding:10px 12px;border-radius:12px;background:var(--cm-zart);font-size:15px}
 .recht-fuss{margin:12px 0 0;color:var(--cm-text-hell);font-size:13px}
 
+/* Studio: helle Flächen im grauen Gehäuse, Knöpfe und Plätze wie Tasten mit Kante */
+html[data-theme=studio] :is(.panel,.grid-container){background:#f4f3f0}
+html[data-theme=studio]{--card-bg:#f4f3f0}
+html[data-theme=studio] :is(.cell.besetzt,.cell.tisch){box-shadow:0 2px 0 #b9b6ae!important}
+html[data-theme=studio] :is(.btn,.btn-secondary,.btn-primary,.primary,.primary-button){box-shadow:0 2px 0 #00000026!important}
+
 /* Farbe „Regenbogen“ (theme.js), nur als Gag und nur in den Einstellungen wählbar: wie „Schwarz“, aber jeder Rahmen läuft rundum durch alle Farben (--takt = Länge eines Durchgangs, wächst mit dem Rahmen von 110 bis 510 px). Tabellenlinien und gestrichelte Felder
    bekommen ihren Farbton nach ihrem Platz (--f), Nachbarn gehen ineinander über. Symbole sind einheitlich violett, Hauptknöpfe pink, das Ausgewählte in Umschaltern und Reitern blassbunt: Rot gehört dem Löschen. Beschriftungen bleiben dunkel. Notenfarben, Rot und Orange mit Bedeutung und die dunkle Schrift bleiben. */
 html[data-theme=rainbow]{--zart:linear-gradient(45deg,#f9c6d8,#fbd3b8,#f6e8a8,#c6ebc2,#bfe6f2,#ccd6fb,#e6cdf8);--regenbogen:linear-gradient(100deg,#e0366f,#d9560f,#a07600,#2f8f46,#0f86a8,#3b6fe0,#8a4bd8,#c93a9b);--f:210;--takt:clamp(110px,100%,510px);--farben:#dc2c8c,#e5332f calc(var(--takt)*.14),#f0822a calc(var(--takt)*.28),#f2c02e calc(var(--takt)*.42),#5cc45a calc(var(--takt)*.56),#36b3cf calc(var(--takt)*.7),#2a5be8 calc(var(--takt)*.84),#8a2bc8 calc(var(--takt)*.94),#dc2c8c var(--takt)}

@@ -30,7 +30,9 @@
   --cm-haken: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f5f9b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   /* Pfeile in Auswahlfeldern und Haken als Bild */
   --cm-pfeil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f5f9b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  /* Orange: aktive Zustände und Markierungen (in jeder Farbgestaltung gleich) */
+  /* aktive Zustände und Markierungen: Orange, in „Studio“ Schwarz (theme.js) */
+  --cm-aktiv: #e8790c;
+  --cm-aktiv-satt: #b3560c;
   --cm-aktiv-grund: #fff4e0;
   --cm-aktiv-rand: #e8a23a;
   --cm-aktiv-text: #c2410c;
@@ -461,7 +463,7 @@ body[data-module=sitzplan] .student-search #studentSearchInput[hidden]{display:n
 .rename-row-field.mit-wahl{grid-template-columns:38px minmax(0,1fr) 14ch}
 .rename-row-field>select{grid-column:3;grid-row:1;width:100%;min-width:0;max-width:100%;font:inherit;padding:9px 8px;border:1px solid var(--cm-linie);border-radius:10px;background:white;color:var(--ink)}
 
-#classroomUndoButton:not(:disabled){color:#b3560c;border-color:#d4ac7d;background:#fff}
+#classroomUndoButton:not(:disabled){color:var(--cm-aktiv-satt);border-color:#d4ac7d;background:#fff}
 #classroomUndoButton:not(:disabled):hover{color:#8a4a0c;border-color:#bd8c54;background:#fff4e0}
 #classroomUndoButton:focus-visible{outline-color:#bd8c54}
 
@@ -891,7 +893,7 @@ body[data-module=sitzplan] .room-grid .cell.classroom-seat-mm-low::before{conten
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-mm-low::before{display:none!important}
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-mm-low:not(.classroom-seat-assessed):not(.gruppenfarbe):not(.random-selected){background:#fff!important;border-color:var(--cm-rand)!important}
 body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing{position:relative;overflow:visible}
-body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing::after{content:attr(data-material);position:absolute;left:-8px;bottom:-8px;z-index:2;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#e8a23a;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 1px 3px #0003;pointer-events:none}
+body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing::after{content:attr(data-material);position:absolute;left:-8px;bottom:-8px;z-index:2;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--cm-aktiv-rand);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 1px 3px #0003;pointer-events:none}
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-material-missing::after{display:none}
 /* 7.56: Umschalter Unterrichts-/Noten-Manager exakt mittig – drei Spalten (Titel | Umschalter | Knöpfe); reicht der Platz nicht, weichen die Spalten aus statt sich zu überlappen; schmaler als 1101 px (iPad) bleibt die bisherige Anordnung */
 @media (min-width:1101px){
@@ -1160,8 +1162,8 @@ body[data-module=noten] td.pq-qn{font-weight:700}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;flex:none!important;pointer-events:none}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span{position:static;font-size:0!important;line-height:1}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___) span::after{min-width:0;height:auto;padding:0;border-radius:0;background:none;color:var(--cm-text-mittel);font:600 14px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0}
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(>:checked){background:#fff4e0;border-color:#e8a23a!important}
-html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(>:checked) span::after{color:#b3560c}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(>:checked){background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand)!important}
+html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(>:checked) span::after{color:var(--cm-aktiv-satt)}
 html:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__):not(#___):has(>:focus-visible){outline:3px solid var(--cm-akzent-55);outline-offset:2px}
 
 /* 1.802: iPad/iPhone (Safari) – Datum in Datumsfeldern mittig wie in Chrome (Safari setzt den Text sonst oben links) */

@@ -151,7 +151,7 @@ button.sp-f{cursor:pointer}
 .sp-f>i+span{flex:1}
 /* Assistent: Dateien der Schule */
 .sp-d{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--cm-rand);border-radius:12px;background:#fff}
-.sp-d.jetzt{border-color:#e8790c}
+.sp-d.jetzt{border-color:var(--cm-aktiv)}
 .sp-d>span{flex:1;min-width:0}
 .sp-d b,.sp-d small{display:block}
 .sp-d small{margin-top:2px;color:var(--cm-text-hell);font-size:14px;line-height:1.4}
@@ -168,7 +168,7 @@ button.sp-f{cursor:pointer}
 .sz-ki{display:block;justify-self:start;margin-top:8px;padding:6px 12px;border:1px solid var(--cm-rand);border-radius:9px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}
 .sz-a{flex:none;display:flex;flex-wrap:wrap;gap:7px}
 .sz-a span{padding:3px 11px;border:1px solid var(--cm-linie);border-radius:9px;color:var(--cm-text-hell);font-size:14px}
-.sz-a .jetzt{border-color:#e8790c;color:var(--cm-text);font-weight:600}
+.sz-a .jetzt{border-color:var(--cm-aktiv);color:var(--cm-text);font-weight:600}
 .sz-a .aus{text-decoration:line-through}
 .sz-r{flex:1 1 auto;min-height:170px;overflow:auto;border:1px solid var(--cm-rand);border-radius:12px;background:#fff}
 .sz-t{border-collapse:collapse;min-width:100%}
@@ -186,8 +186,8 @@ button.sp-f{cursor:pointer}
 .sz .f4{background:#e1e5ea!important;color:#33445c}
 .sz .f5{background:#cdeeee!important;color:#11565a}
 .sp-dlg .sp-ft:empty{display:none}
-.sz .rest{outline:1.5px dashed #e8790c;outline-offset:1px}
-.sz-r .tipp{outline:2.5px solid #e8790c;outline-offset:1px}
+.sz .rest{outline:1.5px dashed var(--cm-aktiv);outline-offset:1px}
+.sz-r .tipp{outline:2.5px solid var(--cm-aktiv);outline-offset:1px}
 .sz [data-tag]{padding:6px 10px;border:1px solid var(--cm-rand);border-radius:9px;background:#fff;font:inherit}
 .sz-e{max-height:210px;overflow:auto}
 .sz .sp-ft [data-zurueck],.sz .sp-ft [data-neu],.sp-ft [data-anders],.kf-dlg .kf-falsch{margin-right:auto}

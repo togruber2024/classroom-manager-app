@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.12.2026 · Version 2.065
+Stand: 29.12.2026 · Version 2.066
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2345,3 +2345,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.063: Konferenz: Klasse auf einen Blick; Sitzplan: Abstand über dem Hinweis
 2.064: Konferenz: zur Halbjahresnote und zurück; epochale Klassen nur im eigenen Halbjahr
 2.065: Dateien anderer Schulen durch Antippen lesen, Assistent, KI-Regel als Notlösung
+2.066: Farbe Studio, Sitzplan in Breite und Höhe einpassen, Stundenplan anderer Schulen

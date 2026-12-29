@@ -63,9 +63,9 @@
 
 /* ===== backup-reminder.js ===== */
 #classroomBackupButton{position:relative}
-#classroomBackupButton.backup-due::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#d08a1f;box-shadow:0 0 0 2px #fff}
+#classroomBackupButton.backup-due::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--cm-aktiv);box-shadow:0 0 0 2px #fff}
 .classroom-backup-dialog .backup-last{font-size:14px;color:var(--cm-text-hell)}
-.classroom-backup-dialog .backup-last.is-due{color:#b3560c;font-weight:600}
+.classroom-backup-dialog .backup-last.is-due{color:var(--cm-aktiv-satt);font-weight:600}
 .classroom-backup-dialog .backup-safari{margin:-6px 0 14px;padding:8px 12px;border-radius:10px;background:#fff4e0;color:#7a3f00;font-size:13px;line-height:1.4}
 .classroom-safari-hint{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 22px 0;padding:9px 14px;border:1px solid #efcf9c;border-radius:12px;background:#fff4e0;color:#7a3f00;font-size:14px;line-height:1.4}
 .classroom-safari-hint button{flex:none;border:1px solid #d4ac7d;border-radius:10px;background:#fff;color:#8a4a0c;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
@@ -329,9 +329,9 @@ details.kn-dd.kn-on>summary{font-weight:600;color:var(--cm-text)}
 }
 dialog.so-talk.so-narrow .so-body:not(#_):not(#__){grid-template-columns:minmax(0,1fr)!important;position:relative}
 dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:absolute;z-index:20;left:0;top:0;bottom:0;width:300px;box-shadow:12px 0 30px #1c2b4633}
-.so-warn{position:relative;color:#b3560c!important;border-color:#efcf9c!important;background:#fffaf2!important}
+.so-warn{position:relative;color:var(--cm-aktiv-satt)!important;border-color:#efcf9c!important;background:#fffaf2!important}
 .so-warn[hidden]{display:none!important}
-.so-warn .so-warn-n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e8790c;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.so-warn .so-warn-n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--cm-aktiv);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 .so-warn-pop{position:absolute;z-index:50;width:min(340px,calc(100vw - 24px));background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 12px 30px #1d2b4033;padding:12px 14px}
 .so-warn-pop h4{margin:0 0 4px;font-size:15px}
 .so-warn-pop p{margin:0 0 8px;color:var(--cm-text-hell);font-size:13px;line-height:1.4}
@@ -473,7 +473,7 @@ html .student-overview:not(.so-zmode) .so-zdruck,html .so-zmode :is([data-so-edi
 .so-zmode .so-list .so-zseg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #0002;font-weight:600}
 .so-zmode .so-list .so-zonly{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--cm-text-mittel);cursor:pointer;padding:0 4px}
 .so-zmode .so-list .so-zonly input{width:16px!important;height:16px;min-width:0;flex:none;accent-color:var(--cm-akzent);margin:0;padding:0!important}
-.so-zuh:not(#_){color:#b3560c}
+.so-zuh:not(#_){color:var(--cm-aktiv-satt)}
 .so-zc small{font-weight:500;color:var(--cm-text-hell);font-size:12px}
 .so-zgh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cm-text-blass);margin:10px 8px 3px}
 /* Baustein: Knopf ohne Rahmen */
@@ -990,7 +990,7 @@ html body .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__)
 .wk-nav button:disabled{opacity:.45;cursor:default}
 .wk-ab{font-size:13px;font-weight:700;color:var(--cm-akzent);background:var(--cm-zart);border-radius:99px;padding:2px 9px}
 .wk-sp{flex:1}
-.wk-nav .wk-new.on,.vk-btns .vk-new.on,.vk-btns .vk-chart.on{background:#e8790c;border-color:#e8790c;color:#fff}
+.wk-nav .wk-new.on,.vk-btns .vk-new.on,.vk-btns .vk-chart.on{background:var(--cm-aktiv);border-color:var(--cm-aktiv);color:#fff}
 .wk-nav .wk-pr,.wk-nav .wk-new,.vk-btns .vk-prn,.vk-btns .vk-new,.vk-btns .vk-chart{width:36px;padding:0;justify-content:center}
 .wk-nav .wk-pr,.wk-nav .wk-new,.wk-nav .wk-prev,.wk-nav .wk-next{width:34px;min-width:34px;padding:0;justify-content:center}
 /* 1.889: Symbolknöpfe der Woche quadratisch 34×34 */.wk-dialog.wk-kmode .vk-wch{height:max(200px,calc(min(700px,100dvh - 32px) - 432px));position:relative}
@@ -1289,10 +1289,10 @@ html body .vk-btns .vk-info:not(#_){width:36px;min-width:36px;height:36px;paddin
 .ab-bad p{margin:4px 0 0;font-size:13px}
 .ab-sum{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 10px;border-radius:10px;background:var(--cm-grund);font-size:14px;margin:0 0 8px}
 .ab-ok{color:#1f8a4c;font-weight:700}
-.ab-warn{color:#b3560c;font-weight:700}
+.ab-warn{color:var(--cm-aktiv-satt);font-weight:700}
 .ab-h{margin:10px 0 4px;font-size:14px;display:flex;gap:6px;align-items:center}
 .ab-h small{background:var(--cm-zart);border-radius:8px;padding:0 7px;font-size:12px;color:var(--cm-text-mittel)}
-.ab-h.abw{color:#b3560c}
+.ab-h.abw{color:var(--cm-aktiv-satt)}
 .ab-h.neu{color:var(--cm-akzent)}
 
 .ab-t{width:100%;font-size:13px;table-layout:fixed}
@@ -1312,9 +1312,9 @@ html body .vk-btns .vk-info:not(#_){width:36px;min-width:36px;height:36px;paddin
 .ab-ch .vk-seg{margin:0;padding:2px}
 .ab-ch .vk-seg button{padding:2px 9px;font-size:12px}
 .ab-own td{font-size:12px;color:var(--cm-text-blass);padding-top:0;border-top:0}
-.ab-hint td{font-size:13px;color:#b3560c;background:#fff4e0}
+.ab-hint td{font-size:13px;color:var(--cm-aktiv-satt);background:var(--cm-aktiv-grund)}
 .ab-note{font-size:13px;color:var(--cm-text-hell);margin:6px 0}
-.ab-tag{display:inline-block;padding:0 6px;border-radius:6px;background:#fff4e0;color:#b3560c;font-size:11px;font-weight:700}
+.ab-tag{display:inline-block;padding:0 6px;border-radius:6px;background:var(--cm-aktiv-grund);color:var(--cm-aktiv-satt);font-size:11px;font-weight:700}
 .ab-tag.ok{background:#e5f5ea;color:#1f8a4c}
 .ab-d{margin:8px 0 0;font-size:13px}
 .ab-d summary{cursor:pointer;color:var(--cm-text-mittel);font-weight:600}
@@ -1636,7 +1636,7 @@ dialog.hb-ld{width:min(680px,calc(100vw - 24px))}
 }
 html.classroom-privacy dialog.hb-dialog .hb-nm,html.classroom-privacy dialog.hb-dialog .hb-chip{color:transparent;text-shadow:0 0 7px rgba(36,51,71,.75)}
 /* 1.874: Fehlende bei der Klassenarbeit heute */ .hb-kamiss{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--cm-linie)}
-.hb-kamiss span{width:100%;font-size:13px;font-weight:700;color:#b3560c;text-transform:none}
+.hb-kamiss span{width:100%;font-size:13px;font-weight:700;color:var(--cm-aktiv-satt);text-transform:none}
 .hb-kamiss button.hb-nach{font:inherit;cursor:pointer;padding:4px 10px;border-radius:999px;background:#fff4e0;border:1px solid #efcf9c;color:var(--cm-text);font-size:14px}
 .hb-kamiss button.hb-nach.set{background:var(--cm-zart);border-color:var(--cm-rand);color:var(--cm-akzent)}
 .hb-kamiss button.hb-nach:hover{filter:brightness(.97)}
@@ -1797,7 +1797,7 @@ html.cm-only-noten:not(.is-phone) .app-header>.classroom-global-actions{margin-l
 .cu-hw{min-width:0;display:flex;flex-direction:column}
 .cu-hw b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cu-hw small{color:var(--cm-text-hell);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cu-hn{font-size:12px;color:#b3560c;font-weight:650;white-space:nowrap}
+.cu-hn{font-size:12px;color:var(--cm-aktiv-satt);font-weight:650;white-space:nowrap}
 #classroomUndoButton.cu-icon:not(#_):not(#__){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:42px;min-width:42px;padding:0!important;font-size:0!important;line-height:0!important;letter-spacing:0;flex:none}
 #classroomUndoButton.cu-icon::before{flex:none;content:"";display:block;width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M9 14 4 9l5-5%27/%3E%3Cpath d=%27M4 9h10.5a5.5 5.5 0 0 1 0 11H11%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M9 14 4 9l5-5%27/%3E%3Cpath d=%27M4 9h10.5a5.5 5.5 0 0 1 0 11H11%27/%3E%3C/svg%3E") center/contain no-repeat}
 
@@ -1845,7 +1845,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab,0px) 
   .app-header .cb-split .cb-quick:not(#_){position:relative;width:44px!important;min-width:44px;height:34px!important;min-height:34px!important;padding:0!important;margin:0;border:0;border-radius:0;background:#fff!important;color:var(--cm-akzent);display:inline-flex;align-items:center;justify-content:center;box-shadow:none!important}
   .app-header .cb-split .cb-quick+.cb-quick:not(#_){border-left:1px solid var(--cm-linie)}
   .app-header .cb-split .cb-quick svg{width:19px;height:19px}
-  .app-header .cb-split:has(#classroomBackupButton.backup-due) #classroomQuickBackup::after{content:"";position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:#e8a23a;border:2px solid #fff}
+  .app-header .cb-split:has(#classroomBackupButton.backup-due) #classroomQuickBackup::after{content:"";position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--cm-aktiv-rand);border:2px solid #fff}
   .app-header #classroomUndoButton:not(#_){order:1;flex:none;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;margin:0;line-height:0!important;font-size:0!important;text-indent:0;border-radius:50%;border:1px solid #efcf9c;background:#fffaf2;color:#b7791f}
   .app-header #classroomUndoButton::before{content:"";display:block;width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M9 14 4 9l5-5%27/%3E%3Cpath d=%27M4 9h10.5a5.5 5.5 0 0 1 0 11H11%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M9 14 4 9l5-5%27/%3E%3Cpath d=%27M4 9h10.5a5.5 5.5 0 0 1 0 11H11%27/%3E%3C/svg%3E") center/contain no-repeat}
   .app-header #classroomUndoButton::before{flex:none;margin:0;position:static;transform:translateX(-0.5px)}
@@ -2024,7 +2024,7 @@ html:not(.is-phone) .app-header .classroom-global-actions>#classroomUndoButton:n
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split:not(#_):not(#__){order:9!important}
 html:not(.is-phone) .app-header .classroom-global-actions>.es-open:not(#_):not(#__){display:inline-grid;place-items:center;order:8}
 html:not(.is-phone) .app-header .classroom-global-actions>button:not(#_):not(#__),html:not(.is-phone) .app-header .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__){position:relative;height:34px!important;min-height:34px!important;width:auto!important;min-width:32px!important;padding:0 6px!important;margin:0;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:var(--cm-akzent);flex:none}
-html:not(.is-phone) .app-header .classroom-global-actions>#classroomUndoButton:not(#_):not(#__){color:#b3560c}
+html:not(.is-phone) .app-header .classroom-global-actions>#classroomUndoButton:not(#_):not(#__){color:var(--cm-aktiv-satt)}
 html:not(.is-phone) .app-header .classroom-global-actions>#classroomUndoButton:disabled:not(#_):not(#__){color:#c9b39a}
 html:not(.is-phone) .app-header .classroom-global-actions>button:not(#_):not(#__):hover,html:not(.is-phone) .app-header .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__):hover{background:var(--cm-grund)!important}
 html:not(.is-phone) .app-header .classroom-global-actions>.classroom-now-split:not(#_){display:inline-flex;align-items:center;height:34px;gap:0;padding:0;margin:0;border:0;background:none;box-shadow:none!important;border-radius:0}
@@ -2202,7 +2202,7 @@ button.es-z:hover{background:var(--cm-grund)}
 .es-step em{min-width:54px;padding:0 8px;border:solid var(--cm-reiter);border-width:0 1px;font-style:normal;font-weight:600;line-height:34px;text-align:center}
 .es-farben{display:inline-flex;flex:none;gap:10px}
 .es-farben button{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--f)}
-.es-farben button[aria-checked=true]{outline:2.5px solid #e8790c;outline-offset:2px}
+.es-farben button[aria-checked=true]{outline:2.5px solid var(--cm-aktiv);outline-offset:2px}
 .es-z>input:is([type=text],[type=date],[type=time]){box-sizing:border-box;flex:0 1 300px;min-width:0;height:36px;padding:0 11px;border:1px solid var(--cm-rand-hell);border-radius:10px;background:#fff;color:var(--cm-text);font:inherit}
 .es-z>input[data-davor]:not(#_){flex:none;width:84px}
 .es-z:has([data-davor])>input:not([data-davor]){flex-basis:200px}
