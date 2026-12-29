@@ -642,8 +642,8 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
    classroomRecht(themen) öffnet das Fenster (mehrere Themen mit Leerzeichen getrennt), classroomRechtKnopf(thema) liefert den Knopf, classroomRechtTexte alle Themen als [Titel, Text, HTML] für die Hilfe; das Fenster gehört zum Hauptfenster und liegt damit über allen anderen. */
 (()=>{
  const Q={
-  haus:['Erlass „Hausaufgaben“ vom 12.9.2019','https://www.schure.de/22410/36-82100.htm'],
-  geraete:['Erlass zu privaten IT-Systemen von Lehrkräften vom 1.1.2020','https://voris.wolterskluwer-online.de/browse/document/516dada1-bc41-3256-8d13-50e57877759d'],
+  haus:['Erlass „Hausaufgaben“ vom 21.10.2026','https://www.mk.niedersachsen.de/download/234209/MK-SVBl_12_26_Amtl._Teil_S._685-690_.pdf'],
+  geraete:['Erlass zu privaten IT-Systemen von Lehrkräften vom 1.1.2020, Fassung vom 11.11.2025','https://voris.wolterskluwer-online.de/browse/document/516dada1-bc41-3256-8d13-50e57877759d'],
   arbeiten:['Erlass „Schriftliche Arbeiten“ vom 22.3.2012','https://www.mk.niedersachsen.de/download/69741/Erl._Schriftliche_Arbeiten_.pdf'],
   oberstufe:['Ergänzende Bestimmungen zur Oberstufenverordnung (EB-VO-GO)','https://www.schure.de/22410/eb-vo-go.htm'],
   erlass:['Zeugniserlass vom 10.11.2023','https://www.mk.niedersachsen.de/download/107399'],
@@ -713,7 +713,7 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
    ['Zeitrahmen.','Zu Hause soll es höchstens etwa eine Stunde (Sek. I) oder zwei Stunden (Sek. II) dauern. Das sind Richtwerte, eine Staffelung nach Jahrgängen gibt es nicht. An Tagen mit Nachmittagsunterricht gibt es für den nächsten Tag weniger auf.','haus','Nr. 4'],
    ['Wochenende und Ferien frei.','In der Sek. I gibt es grundsätzlich nichts von Freitag auf Montag und nichts über die Ferien auf, außer Lektüre. In der Sek. II dient das als Orientierung.','haus','Nr. 5'],
    ['Absprachen.','Die Gesamtkonferenz legt Grundsätze fest, die Klassenkonferenz stimmt die Aufgaben ab.','haus','Nr. 1 und 3']],
-   'Fehlende Hausaufgaben zählt die App nur. Sie fließen in den Vorschlag fürs Arbeitsverhalten ein, nicht in die Fachnote. Der Erlass war bis 30.9.2026 befristet, eine Verlängerung war im Dezember 2026 nicht zu finden. Frag im Zweifel die Schulleitung.'],
+   'Fehlende Hausaufgaben zählt die App nur. Sie fließen in den Vorschlag fürs Arbeitsverhalten ein, nicht in die Fachnote. Der neue Erlass gilt seit 1.12.2026 und bis Ende 2031, die Regeln sind dieselben wie vorher.'],
   geraete:['Schülerdaten auf privaten Geräten',[
    ['Nur mit Genehmigung.','Die Schulleitung muss schriftlich zustimmen. Die Genehmigung gilt fünf Jahre und wird bei einem neuen Gerät oder Betriebssystem neu beantragt.','geraete','Nr. 2'],
    ['Private Tablets und Handys.','Im Speicher dieser Geräte dürfen keine personenbezogenen Daten liegen.','geraete','Nr. 1.1'],
