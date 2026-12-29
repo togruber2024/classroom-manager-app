@@ -3096,10 +3096,11 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  function greifen(x,y,art){const r=lage();griff={art,scale,faktor:1,px:(x-r.left)/scale,py:(y-r.top)/scale,x,y}}
  function ziehen(faktor,x,y){Object.assign(griff,{faktor,x,y});bild||=requestAnimationFrame(()=>{bild=0;const g=griff;if(!g)return;set(g.scale*g.faktor);const r=lage();grid.querySelector('.classroom-plan-scroll').scrollLeft+=r.left+g.px*scale-g.x;(grid.closest('.sp-fit-box')||document.scrollingElement).scrollTop+=r.top+g.py*scale-g.y})}
  const finger=([a,b])=>({x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,weit:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)});
- grid.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary)ersterFinger=e.pointerId},true);
- grid.addEventListener('touchstart',e=>{if(handy()||e.touches.length!==2)return;/* der erste Finger soll weder einen Namen ziehen noch einen Tisch setzen */dispatchEvent(new PointerEvent('pointercancel',{pointerId:ersterFinger}));const f=finger(e.touches);greifen(f.x,f.y,'touch');griff.weit=f.weit},{passive:true});
- grid.addEventListener('touchmove',e=>{if(griff?.art!=='touch'||e.touches.length!==2)return;const f=finger(e.touches);ziehen(f.weit/griff.weit,f.x,f.y)},{passive:true});
- for(const t of ['touchend','touchcancel'])grid.addEventListener(t,()=>{if(griff?.art==='touch')griff=null},{passive:true});
+ /* am Fenster, denn der Sitzplan hält die Berührung eines Namens am Dokument an (seat-drag.js) */
+ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary)ersterFinger=e.pointerId},true);
+ addEventListener('touchstart',e=>{if(handy()||e.touches.length!==2||![...e.touches].some(t=>grid.contains(t.target)))return;/* der erste Finger soll weder einen Namen ziehen noch einen Tisch setzen */dispatchEvent(new PointerEvent('pointercancel',{pointerId:ersterFinger}));const f=finger(e.touches);greifen(f.x,f.y,'touch');griff.weit=f.weit},{passive:true});
+ addEventListener('touchmove',e=>{if(griff?.art!=='touch'||e.touches.length!==2)return;const f=finger(e.touches);ziehen(f.weit/griff.weit,f.x,f.y)},{passive:true});
+ for(const t of ['touchend','touchcancel'])addEventListener(t,()=>{if(griff?.art==='touch')griff=null},{passive:true});
  grid.addEventListener('gesturestart',e=>{if(!handy()&&!griff)greifen(e.clientX,e.clientY,'trackpad')});
  grid.addEventListener('gesturechange',e=>{if(griff?.art==='trackpad')ziehen(e.scale,e.clientX,e.clientY)});
  grid.addEventListener('gestureend',()=>{if(griff?.art==='trackpad')griff=null});
