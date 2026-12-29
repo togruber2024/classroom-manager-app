@@ -2924,12 +2924,12 @@ document.addEventListener('input',event=>{
 window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkraft-v1');if(v)return v;const t=JSON.parse(localStorage.getItem('notenrechner-elternbrief-vorlagen-v1')||'{}')||{};return String(t.sig||'').trim()}catch{return ''}};
 (()=>{
  const key='classroom-manager-theme-v1';
- /* Reihenfolge wie im Menü: Blau, Grau, Studio, Schwarz, dann die Grüntöne, Rosé, Lila und Regenbogen */
+ /* Reihenfolge wie im Menü: Schwarz, Grau, Studio, Blau, dann die Grüntöne, Rosé, Lila und Regenbogen */
  const palettes={
- blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a',randHell:'#c9d6e8',randStark:'#9caec8',satt:'#33445c',mittel:'#46566c',matt:'#55657a',blass:'#7d8aa0',blasser:'#8a97a9',zart:'#9aa6b6',hauch:'#b8c3d2',akzentMatt:'#5b78a3',akzentHell:'#8aa0bd',flaeche:'#dce3ef',flaecheStark:'#c9d6e8',punkt:'#a8bdd8',pfeil:'#718096'},
+ /* harte Gegensätze: schwarze Linien und Schrift auf Weiß */black:{label:'Schwarz',accent:'#000000',dark:'#262626',bg:'#ffffff',pale:'#efefef',tabs:'#e8e8e8',line:'#000000',border:'#000000',ink:'#000000',muted:'#1f1f1f',randHell:'#000000',randStark:'#000000',satt:'#000000',mittel:'#000000',matt:'#1f1f1f',blass:'#1f1f1f',blasser:'#4d4d4d',zart:'#595959',hauch:'#737373',akzentMatt:'#000000',akzentHell:'#595959',flaeche:'#d9d9d9',flaecheStark:'#8c8c8c',punkt:'#a6a6a6',schleier:'rgba(0,0,0,.4)'},
  grey:{label:'Grau',accent:'#58616d',dark:'#424a55',bg:'#f7f8f9',pale:'#eceff2',tabs:'#e7eaee',line:'#dce0e5',border:'#b1bac5',ink:'#293039',muted:'#69737e'},
  /* graues Gehäuse, weiße Tasten, orange Bedienung (Kanten der Tasten: stil/gemeinsam.css); aktiv ist hier Schwarz statt Orange */studio:{label:'Studio',accent:'#d9420b',dark:'#b23405',bg:'#e6e5e1',pale:'#dedcd7',tabs:'#d6d4ce',line:'#cfccc5',border:'#a9a69e',ink:'#1d1d1b',muted:'#66645e',aktiv:'#1d1d1b',aktivGrund:'#cfccc5',aktivRand:'#1d1d1b',aktivText:'#1d1d1b',aktivSatt:'#1d1d1b'},
- /* harte Gegensätze: schwarze Linien und Schrift auf Weiß */black:{label:'Schwarz',accent:'#000000',dark:'#262626',bg:'#ffffff',pale:'#efefef',tabs:'#e8e8e8',line:'#000000',border:'#000000',ink:'#000000',muted:'#1f1f1f',randHell:'#000000',randStark:'#000000',satt:'#000000',mittel:'#000000',matt:'#1f1f1f',blass:'#1f1f1f',blasser:'#4d4d4d',zart:'#595959',hauch:'#737373',akzentMatt:'#000000',akzentHell:'#595959',flaeche:'#d9d9d9',flaecheStark:'#8c8c8c',punkt:'#a6a6a6',schleier:'rgba(0,0,0,.4)'},
+ blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a',randHell:'#c9d6e8',randStark:'#9caec8',satt:'#33445c',mittel:'#46566c',matt:'#55657a',blass:'#7d8aa0',blasser:'#8a97a9',zart:'#9aa6b6',hauch:'#b8c3d2',akzentMatt:'#5b78a3',akzentHell:'#8aa0bd',flaeche:'#dce3ef',flaecheStark:'#c9d6e8',punkt:'#a8bdd8',pfeil:'#718096'},
  teal:{label:'Petrol',accent:'#286d78',dark:'#1e545e',bg:'#f3f9fa',pale:'#e3f0f2',tabs:'#e0ecef',line:'#d5e4e7',border:'#94b8bf',ink:'#24383d',muted:'#617d83'},
  green:{label:'Grün',accent:'#146f5b',dark:'#105846',bg:'#f3f6f2',pale:'#e7f1ec',tabs:'#e5ebe6',line:'#dce4df',border:'#9fbdaf',ink:'#24312d',muted:'#697873'},
  rose:{label:'Rosé',accent:'#ad4f7e',dark:'#8f3e67',bg:'#fdf6f9',pale:'#fae8f1',tabs:'#f5e4ec',line:'#eedbe4',border:'#dba7c1',ink:'#422a36',muted:'#8b6c7b'},
@@ -3011,7 +3011,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  // iPhone: ohne Spaltenbuchstaben und Reihennummern – mehr Platz für die Tische.
  const PH=matchMedia('(max-width:540px) and (orientation:portrait), (max-height:500px) and (pointer:coarse) and (orientation:landscape)'),hw=()=>PH.matches?0:35,hh=()=>PH.matches?0:45;
  const PZL=20,PZR=20;
- let scale=1,fit=false,auto=true,rotated=false,fullBarW=0;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');// auto: Desktop und iPad quer 100 %, iPad/iPhone hochkant einpassen, falls 100 % zu groß
+ let scale=1,fit=false,/* Höhe der leeren Reihen */leerHoehe=45,auto=true,rotated=false,fullBarW=0;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');// auto: Desktop und iPad quer 100 %, iPad/iPhone hochkant einpassen, falls 100 % zu groß
  const min=.1,max=1.5;
  /* Leiste über dem Plan: links die Ansicht (runde Knöpfe und Umschalter), rechts Spalte, Bearbeiten und Legende (Aufteilung: stil/sitzplan.css) */
  const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
@@ -3080,13 +3080,14 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
      for(const c of vis){const h=cur.get(parseInt(c.style.gridRow,10));if(h){c.style.setProperty('height',h+'px','important');c.style.setProperty('min-height','0','important');c.style.setProperty('box-sizing','border-box','important')}}
      d.height=hh()+[...cur.values()].reduce((a,h)=>a+h+5,0);board.style.height=d.height+'px'}}
   }else{const b=grid.previousElementSibling;if(b?.classList.contains('pl-compact'))b.classList.remove('pl-compact')}
-  /* „Einpassen“ füllt Breite und Höhe: Die Breite bestimmt die Größe der Tische; ist der Plan dann zu hoch, werden nur die leeren Reihen schmaler (Tische behalten ihr Seitenverhältnis), und erst wenn das nicht reicht, wird alles kleiner. Beim Bearbeiten des Raums bleiben alle Reihen gleich hoch */
-  if(fit&&liteScale===null&&scroll.clientWidth>0){const voll=new Set(used.map(c=>parseInt(c.style.gridRow,10))),leer=rowCount-voll.size,breit=Math.min(max,(scroll.clientWidth-PZR)/d.width),
+  /* „Einpassen“ füllt Breite und Höhe: Die Breite bestimmt die Größe der Tische; ist der Plan dann zu hoch, werden nur die leeren Reihen schmaler (Tische behalten ihr Seitenverhältnis), und erst wenn das nicht reicht, wird alles kleiner. Der Regler ändert danach nur die Größe, die Reihen bleiben schmal. Beim Bearbeiten des Raums sind alle Reihen gleich hoch */
+  if(liteScale===null&&scroll.clientWidth>0){const voll=new Set(used.map(c=>parseInt(c.style.gridRow,10))),leer=crop?rowCount-voll.size:0,breit=Math.min(max,(scroll.clientWidth-PZR)/d.width),
     hoch=Math.max(160,window.innerHeight-scroll.getBoundingClientRect().top-window.scrollY-(grid.querySelector('.classroom-plan-actions')?.offsetHeight||40)-44);
-   if(crop&&leer){const h=Math.floor(Math.max(14,Math.min(45,(hoch/breit-hh()-voll.size*50)/leer-5)));if(h<45){d.height=hh()+voll.size*50+leer*(h+5);board.style.height=d.height+'px';
-     const zeile=e=>voll.has(parseInt(e.style.gridRow,10));board.style.gridTemplateRows=[hh(),...Array.from({length:rowCount},(_,i)=>voll.has(i+2)?45:h)].map(x=>x+'px').join(' ');
-     for(const e of [...cells,...headers.slice(COLS)])if(!zeile(e))for(const [k,v] of [['height',h+'px'],['min-height','0'],['box-sizing','border-box']])e.style.setProperty(k,v,'important')}}
-   scale=Math.max(min,Math.min(breit,hoch/d.height))}
+   if(fit)leerHoehe=leer?Math.floor(Math.max(14,Math.min(45,(hoch/breit-hh()-voll.size*50)/leer-5))):45;
+   if(leer&&leerHoehe<45){d.height=hh()+voll.size*50+leer*(leerHoehe+5);board.style.height=d.height+'px';
+    board.style.gridTemplateRows=[hh(),...Array.from({length:rowCount},(_,i)=>voll.has(i+2)?45:leerHoehe)].map(x=>x+'px').join(' ');
+    for(const e of [...cells,...headers.slice(COLS)])if(!voll.has(parseInt(e.style.gridRow,10)))for(const [k,v] of [['height',leerHoehe+'px'],['min-height','0'],['box-sizing','border-box']])e.style.setProperty(k,v,'important')}
+   if(fit)scale=Math.max(min,Math.min(breit,hoch/d.height))}
   /* 9.57: Einpassen – rechts bündig mit dem Ende der Schalterzeile, links 20 px in den Kartenrand; die Pillen ragen in den rechten Innenabstand */{const wide=liteScale===null&&(auto||fit);if(scroll.classList.contains('pz-wide')!==wide)scroll.classList.toggle('pz-wide',wide)}
   if(liteScale!==null){scale=liteScale}else if(auto&&!mobileDevice&&innerWidth<1700){/* 9.89: Mac – 100 % (ist der Plan breiter, scrollt er in seinem Rahmen); 10.40: auf sehr breiten Bildschirmen (Fernseher) wird eingepasst */scale=1}else if(auto){/* 9.89: iPad – einpassen (Breite und Höhe, auch größer als 100 %); 10.40: am Mac/Fernseher bleibt die Knopfzeile darunter sichtbar */const fitW=Math.max(0,scroll.clientWidth-PZR)/d.width,top=scroll.getBoundingClientRect().top+window.scrollY,availH=window.innerHeight-top-70-(mobileDevice?0:((document.querySelector('.classroom-plan-actions')?.offsetHeight||40)+34)),fitH=availH>160?availH/d.height:1;scale=Math.max(min,Math.min(max,fitW,Math.max(.55,fitH)))}
   board.style.setProperty('--plan-lage',liteScale!==null&&!hw()?`scale(${scale}) translateX(-5px)`:`scale(${scale})`);/* 8.64: iPhone – linke Tischkante bündig (leere Kopfspalte hat 5 px Abstand) */viewport.style.width=d.width*scale+'px';viewport.style.height=d.height*scale+'px';
@@ -3105,14 +3106,14 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   if(actions)toolbar.append(...actions.children);if(save)toolbar.append(save);if(primary)toolbar.append(...primary.children);actions?.remove();primary?.remove();const reset=toolbar.querySelector('.btn-grid-reset'),start=toolbar.querySelector('#classroomStartButton'),print=[...toolbar.children].find(button=>button.textContent.trim()==='Drucken');if(save)save.classList.add('btn-secondary');for(const button of [randomChoice,save,print,start,reset])if(button)toolbar.append(button);grid.append(toolbar);aktualisiereZufallButton();update();
  }
  function set(value){fit=false;auto=false;scale=Math.max(min,Math.min(max,value));if(typeof quickClose==='function')quickClose();update()}
- slider.oninput=()=>set(Number(slider.value)/100);resetButton.onclick=()=>set(1);fitButton.onclick=()=>{fit=true;auto=false;if(typeof quickClose==='function')quickClose();update()};
+ slider.oninput=()=>set(Number(slider.value)/100);resetButton.onclick=()=>{leerHoehe=45;set(1)};fitButton.onclick=()=>{fit=true;auto=false;if(typeof quickClose==='function')quickClose();update()};
  rotate.onclick=()=>{rotated=!rotated;if(typeof quickClose==='function')quickClose();update()};
  classroomHooks.add('initGrid','plan-zoom: Zoom aufbauen',{after(){build()}});build();
  new MutationObserver(()=>update()).observe(grid,{attributes:true,attributeFilter:['hidden']});
  document.getElementById('classroomEditRoom')?.addEventListener('change',update);
  new ResizeObserver(()=>update()).observe(grid);document.addEventListener('fullscreenchange',update);addEventListener('resize',()=>{if(fit)update()});
  // Beim Drehen des iPads wieder automatisch (quer 100 %, hochkant ggf. eingepasst).
- matchMedia('(orientation: portrait)').addEventListener('change',()=>{auto=true;fit=false;update()});PH.addEventListener?.('change',()=>update());{let was=null;new MutationObserver(()=>{const c=document.documentElement.classList,now=c.contains('ph-lite');if(now!==was){was=now;update()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
+ matchMedia('(orientation: portrait)').addEventListener('change',()=>{auto=true;fit=false;leerHoehe=45;update()});PH.addEventListener?.('change',()=>update());{let was=null;new MutationObserver(()=>{const c=document.documentElement.classList,now=c.contains('ph-lite');if(now!==was){was=now;update()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
 })();
 /* 13.10: Vollbild-Knopf auch im Sitzplan – rechts neben der Perspektive, wie im Noten-Manager.
    Echtes Vollbild für den Sitzplan-Bereich; wo der Browser das nicht erlaubt (iPad-App), legt sich der Bereich über die ganze App. */
@@ -3523,7 +3524,8 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   if(text==='Zurücksetzen')return 'Die zugehörigen Eingaben auf den Ausgangszustand zurücksetzen.';
   // Einträge mit „…“ öffnen erst ein Fenster – nicht „… ausführen“ anhängen.
   if(/…$/.test(text))return button.getAttribute('aria-label')||('„'+text.replace(/\s*…$/,'')+'“ – öffnet ein Fenster mit weiteren Angaben.');
-  return button.getAttribute('aria-label')||('„'+text+'“ ausführen.');
+  /* zweizeilige Knöpfe: nur die Überschrift nennen */const titel=button.querySelector('b')?.textContent.trim();
+  return button.getAttribute('aria-label')||(titel&&button.querySelector('small')?'„'+titel+'“ auswählen.':'„'+text+'“ ausführen.');
  }
  function update(button){const value=hint(button);if(value&&button.title!==value){button.title=value;button.dataset.buttonHelp='true'}}
  function scan(root){if(!root||(root.nodeType!==1&&root!==document))return;if(root.matches?.('button,[role=button]'))update(root);root.querySelectorAll?.('button,[role=button]').forEach(update)}

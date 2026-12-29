@@ -2193,9 +2193,6 @@ button.es-z:hover{background:var(--cm-grund)}
 .es-lab{flex:1 1 auto;min-width:0}
 .es-lab small{display:block;color:var(--cm-text-hell);font-size:13px}
 .es-mehr{display:inline-flex;align-items:center;gap:6px;flex:none;color:var(--cm-text-hell)}
-.es-seg{display:inline-flex;flex:none;padding:3px;border-radius:11px;background:var(--cm-reiter)}
-.es-seg button{height:30px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--cm-text-mittel);font-size:14px;white-space:nowrap}
-.es-seg button[aria-checked=true]{background:var(--cm-akzent);color:#fff;font-weight:600}
 .es-step{display:inline-flex;flex:none;border:1px solid var(--cm-rand-hell);border-radius:10px;overflow:hidden}
 .es-step button{width:38px;height:34px;padding:0;border:0;background:#fff;color:var(--cm-akzent);font-size:18px;font-weight:600}
 .es-step button:disabled{color:var(--cm-text-hauch);cursor:default}

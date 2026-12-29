@@ -127,6 +127,15 @@ html.is-phone .zur-arbeit{display:none}
 .sp-seg{display:flex;padding:3px;border-radius:999px;background:var(--cm-zart)}
 .sp-seg button{height:30px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--cm-text);font:inherit;font-size:14px;cursor:pointer}
 .sp-seg [aria-checked=true]{background:var(--cm-akzent);color:#fff}
+/* Umschalter und Gewichtung in den Einstellungen und bei den Zwischennoten */
+.es-seg{display:inline-flex;flex:none;padding:3px;border-radius:11px;background:var(--cm-reiter)}
+.es-seg button{height:30px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--cm-text-mittel);font-size:14px;white-space:nowrap}
+.es-seg button[aria-checked=true]{background:var(--cm-akzent);color:#fff;font-weight:600}
+.gw{display:inline-flex;flex:none;align-items:center;gap:10px}
+.gw-in{display:inline-flex;align-items:center;gap:7px;color:var(--cm-text-hell)}
+.gw-in i{font-style:normal}
+.gw-in input{box-sizing:border-box;width:64px;height:36px;padding:0 6px;border:1px solid var(--cm-rand-hell);border-radius:10px;background:#fff;color:var(--cm-text);font:inherit;text-align:center;appearance:textfield}
+.gw-in input::-webkit-inner-spin-button{appearance:none}
 .sp-kl{display:flex;flex-wrap:wrap;gap:8px}
 .sp-kl span{padding:4px 11px;border:1px solid var(--cm-rand);border-radius:9px;font-size:14px}
 .sp-w{display:grid;gap:8px;padding:12px;border:1px solid var(--cm-aktiv-rand);border-radius:12px;background:var(--cm-aktiv-grund)}

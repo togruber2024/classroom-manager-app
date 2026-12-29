@@ -281,7 +281,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
 /* Zentrale Einstellungen (Zahnrad in der Kopfleiste, nicht am iPhone).
    Hier wird nichts gespeichert: Jedes Modul meldet seine Einstellungen mit classroomEinstellungen(bereich, platz, gruppen) an und bleibt für Lesen und Schreiben zuständig.
    platz ordnet die Gruppen im Bereich, gruppen(klasse) liefert [{t: Überschrift, zeilen: [...], recht?: Thema, klassen?: [[ref, Name]], klasse?: ref}], eine Zeile ist
-   {lab, hint?, t, wert, setzen(wert)} mit t = seg|step|an|text|datum|zeit|farbe (text auch mit einem schmalen Feld davor: davor = Zeile) oder {lab, wert?, rot?, oeffnen(ende)} für ein vorhandenes Fenster. Gruppen mit gleicher Überschrift werden zusammengelegt.
+   {lab, hint?, t, wert, setzen(wert)} mit t = seg|step|an|text|datum|zeit|farbe|gewicht (text auch mit einem schmalen Feld davor: davor = Zeile) oder {lab, wert?, rot?, oeffnen(ende)} für ein vorhandenes Fenster. Gruppen mit gleicher Überschrift werden zusammengelegt.
    Die Datei läuft auch im Noten-Manager; dessen Einstellungen kommen über Nachrichten, damit es auch als Datei ohne Server geht. */
 (()=>{
  /* Kennung einer Zeile: h = Hauptfenster, n = Noten-Manager, dann Anmeldung, Gruppe und Zeile */
@@ -289,6 +289,18 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
  window.classroomEinstellungen=(bereich,platz,gruppen)=>{LISTE.push({bereich,platz,gruppen})};
  const lesen=()=>LISTE.flatMap(({bereich,platz,gruppen},i)=>gruppen(klasse).map((g,j)=>({...g,bereich,platz,zeilen:g.zeilen.map((z,k)=>({...z,id:ORT+[i,j,k].join('-')}))})));
  const finden=id=>lesen().flatMap(g=>g.zeilen).find(z=>z.id===id);
+
+ /* Gewichtung zweier Teile [a, b, 'pct'|'ratio']: als Verhältnis mit Vorgaben oder als Prozent zum Eintippen. nurProzent: ohne Umschalter.
+    html zeichnet, lesen liefert nach einem Klick oder einer Eingabe die neue Gewichtung oder null; das Feld gibt es auch bei den Zwischennoten (noten/konferenzen.js) */
+ {const rund=x=>Math.round(x*100)/100,komma=x=>String(rund(x)).replace('.',','),/* kleinstes Verhältnis zu einem Prozentwert: 66,67 → 2:1 */verhaeltnis=x=>{for(let n=2;;n++){const a=Math.round(x/100*n);if(rund(a/n*100)===x)return [a,n-a,'ratio']}},knopf=(k,v,t,an)=>'<button type="button" role="radio" data-'+k+'="'+v+'" aria-checked="'+an+'">'+t+'</button>';
+  window.classroomGewicht={
+   html({wert:[a,b,mode],vorgaben=[],nurProzent,lab}){const p=[a,b].map(x=>rund(x/(a+b)*100)),V=vorgaben.some(([x,y])=>x===a&&y===b)?vorgaben:[...vorgaben,[a,b]];
+    return '<span class="gw" data-gw="'+[a,b].join(':')+'">'+(mode==='pct'?'<span class="gw-in"><input type="number" min="1" max="99" step="any" value="'+p[0]+'" aria-label="'+lab+': erster Teil in Prozent"><i>:</i><input type="number" min="1" max="99" step="any" value="'+p[1]+'" aria-label="'+lab+': zweiter Teil in Prozent"><i>%</i></span>'
+     :'<span class="es-seg" role="radiogroup" aria-label="'+lab+'">'+V.map(([x,y])=>knopf('gw-v',x+':'+y,komma(x)+':'+komma(y),x===a&&y===b)).join('')+'</span>')
+     +(nurProzent?'':'<span class="es-seg" role="radiogroup" aria-label="Prozent oder Verhältnis">'+knopf('gw-m','pct','%',mode==='pct')+knopf('gw-m','ratio','x:y',mode!=='pct')+'</span>')+'</span>'},
+   lesen(el){const gw=el.closest('.gw'),v=el.closest('[data-gw-v]')?.dataset.gwV,m=el.closest('[data-gw-m]')?.dataset.gwM,[a,b]=gw.dataset.gw.split(':').map(Number);
+    if(v)return [...v.split(':').map(Number),'ratio'];if(m==='pct'){const x=rund(a/(a+b)*100);return [x,rund(100-x),'pct']}if(m)return verhaeltnis(rund(a/(a+b)*100));
+    if(!el.matches('.gw-in input')||!el.value)return null;const x=Math.max(1,Math.min(99,rund(+el.value))),rest=rund(100-x);return el.matches(':first-child')?[x,rest,'pct']:[rest,x,'pct']}}}
 
  if(ORT==='n'){
   const senden=m=>parent.postMessage({type:TYP,...m},'*');
@@ -326,6 +338,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   an:z=>'<input type="checkbox" role="switch" aria-label="'+esc(z.lab)+'"'+(z.wert?' checked':'')+'><i aria-hidden="true"></i>',
   text:z=>(z.davor?FELD.text(z.davor).replace('<input','<input data-davor'):'')+'<input type="text" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'" placeholder="'+esc(z.ph||'')+'">',
   datum:z=>'<input type="date" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'">',
+  gewicht:z=>classroomGewicht.html(z),
   zeit:z=>'<input type="time" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'">'};
  const zeile=z=>{const tag=z.t==='an'?'label':z.t?'div':'button type="button"';
   return '<'+tag+' class="es-z'+(z.rot?' es-rot':'')+'" data-id="'+z.id+'"'+(z.t?' data-t="'+z.t+'"':'')+'><span class="es-lab">'+esc(z.lab)+(z.hint?'<small>'+esc(z.hint)+'</small>':'')+'</span>'+(z.t?FELD[z.t](z):'<span class="es-mehr">'+esc(z.wert??'')+svg(WEITER,16)+'</span>')+'</'+tag.split(' ')[0]+'>'};
@@ -370,9 +383,10 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
    const b=e.target.closest('[data-bereich]'),z=e.target.closest('.es-z'),i=e.target.closest('[data-i]'),s=e.target.closest('[data-schritt]');
    if(b){offen=b.dataset.bereich;suche='';d.querySelector('.es-suche input').value='';malen();d.querySelector('.es-inhalt').scrollTop=0}
    else if(i)setzen(z,suchen(z).opts[i.dataset.i][0]);
+   else if(e.target.closest('[data-gw-v],[data-gw-m]'))setzen(z,classroomGewicht.lesen(e.target));
    else if(s){const x=suchen(z);setzen(z,Math.max(x.mn,Math.min(x.mx,Math.round((x.wert+s.dataset.schritt*x.st)*10)/10)))}
    else if(z&&!z.dataset.t)oeffnen(z)};
-  d.onchange=e=>{const z=e.target.closest('.es-z');if(e.target.matches('.es-klasse')){klasse=e.target.value;anNoten({})}else if(z)setzen(z,z.dataset.t==='an'?e.target.checked:e.target.value.trim(),e.target.matches('[data-davor]')?suchen(z).davor:undefined)};
+  d.onchange=e=>{const z=e.target.closest('.es-z');if(e.target.matches('.es-klasse')){klasse=e.target.value;anNoten({})}else if(e.target.matches('.gw-in input')){const w=classroomGewicht.lesen(e.target);w?setzen(z,w):malen()}else if(z)setzen(z,z.dataset.t==='an'?e.target.checked:e.target.value.trim(),e.target.matches('[data-davor]')?suchen(z).davor:undefined)};
   document.body.append(d);malen();d.showModal();d.focus();anNoten({})}
  const start=()=>{suche='';klasse=null;zeigen()};
 
@@ -3545,7 +3559,7 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
   const gelernt=n=>n?' · '+anzahl(n,'eigenes Format','eigene Formate'):'';
   function start(hinweis=''){const p=profil(),S=p.noten.spalten,zeile=(ziel,titel,unter)=>'<button type="button" class="sp-f" data-ziel="'+ziel+'"><span><b>'+titel+'</b><small>'+esc(unter)+'</small></span>'+WEITER+'</button>',eigene=Object.values(S).filter(Boolean),DATEIEN='PDF, Word, Excel, CSV',gezeigt=(...art)=>[...p.gezeigt,...p.ki].filter(r=>art.includes(r.fuer)).length;
    F.zeigen('Schulformate','Was an jeder Schule anders ist. Schülerdaten stehen nicht darin.','<button type="button" class="sp-f" data-ziel="assistent"><span><b>Assistent</b><small>Welche Dateien deiner Schule die App braucht und ob sie sie lesen kann</small></span>'+WEITER+'</button>'+'<label class="sp-n">Name der Schule<input data-name maxlength="80" autocomplete="off" placeholder="z. B. Gesamtschule Musterstadt" value="'+esc(p.name)+'"></label>'
-    +zeile('listen','Klassenlisten',DATEIEN+gelernt(p.listen.length+gezeigt('listen')))+zeile('plan','Klausurplan',DATEIEN+gelernt(p.plan.length+gezeigt('plan')))+zeile('konferenz','Konferenzplan',DATEIEN+gelernt(gezeigt('konferenz')))+zeile('sprechtag','Elternsprechtag',DATEIEN+gelernt(gezeigt('sprechtag')))+zeile('stundenplan','Stundenplan','PDF, Word, Excel, CSV, Kalender'+gelernt(gezeigt('stundenplan')))+zeile('konto','Stundenkonto',DATEIEN+gelernt(gezeigt('konto','abrechnung')))+zeile('noten','Noten und Kopfnoten eintragen',eigene.length?'Spalten: '+eigene.join(', '):'ILE plus, WebUntis, IServ')+(hinweis?'<p class="sp-p" role="status">'+esc(hinweis)+'</p>':''),
+    +zeile('listen','Klassenlisten',DATEIEN+gelernt(p.listen.length+gezeigt('listen')))/* wie im Assistenten: erst Klassen und Stundenplan, dann in der Folge des Schuljahrs */+zeile('stundenplan','Stundenplan','PDF, Word, Excel, CSV, Kalender'+gelernt(gezeigt('stundenplan')))+zeile('plan','Klausurplan',DATEIEN+gelernt(p.plan.length+gezeigt('plan')))+zeile('konferenz','Konferenzplan',DATEIEN+gelernt(gezeigt('konferenz')))+zeile('sprechtag','Elternsprechtag',DATEIEN+gelernt(gezeigt('sprechtag')))+zeile('konto','Stundenkonto',DATEIEN+gelernt(gezeigt('konto','abrechnung')))+zeile('noten','Noten und Kopfnoten eintragen',eigene.length?'Spalten: '+eigene.join(', '):'ILE plus, WebUntis, IServ')+(hinweis?'<p class="sp-p" role="status">'+esc(hinweis)+'</p>':''),
     '<button type="button" data-laden>Formate laden</button><button type="button" class="pri" data-geben>Formate weitergeben</button>');
    q('[data-name]').onchange=e=>aendern(p=>p.name=e.target.value.trim());d.querySelectorAll('[data-ziel]').forEach(b=>b.onclick=()=>{const z=b.dataset.ziel;z==='noten'?noten():z==='assistent'?pruefliste():formate(z)});
    q('[data-geben]').onclick=weitergeben;
@@ -4402,23 +4416,24 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
     R.map((r,i)=>[r.name,...[r.ka,r.somi].map((v,k)=>'<span class="kf-z">'+chip(v)+wahl(r,i,k,W,SP[k])+'</span>'),r.wert.includes('4')?'<em>Förderbedarf</em>':r.wert.includes('1')?'<b>Forderbedarf</b>':'']))},
   knoepfe:[[KOPIE,'Für ILE kopieren: danach in ILE die erste Person öffnen und das Lesezeichen „Noten eintragen“ antippen',R=>kopieren(['# Leistungsstand aus dem Classroom-Manager\t'+fach()+'\t'+klasse().label.replace(/^Klasse /,''),...R.map(r=>[r.name,...r.wert].join('\t'))],R.length+' Personen kopiert – jetzt in ILE die erste Person der Klasse öffnen und das Lesezeichen „Noten eintragen“ antippen.')]]};
 
- /* Einstellungen der Zwischennoten: Gewicht des 1. Halbjahrs gegenüber dem 3. Quartal, ab wann 4− */
- const ZK='classroom-zwischennoten-v1',regeln=()=>{try{return {hj:2,ab:4.1,...JSON.parse(localStorage.getItem(ZK)||'{}')}}catch{return {hj:2,ab:4.1}}},komma=v=>v.toFixed(1).replace('.',','),GEWICHTE=[1,2,3],GRENZE={mn:3.6,mx:4.5,st:.1};
- const regel=(k,v)=>{try{localStorage.setItem(ZK,JSON.stringify({...regeln(),[k]:v}))}catch{}const s=seite();if(s&&offen.has(APR.id)&&APR.gilt(s))zeichnen(APR,s)};
- classroomEinstellungen('noten',3,()=>{const {hj,ab}=regeln();return document.documentElement.classList.contains('ph-lite')?[]:[{t:'Zwischennoten im April',zeilen:[{lab:'1. Halbjahr : 3. Quartal',t:'seg',opts:GEWICHTE.map(x=>[x,x+':1']),wert:hj,setzen:v=>regel('hj',v)},{lab:'Schwach ausreichend (4−) ab',t:'step',...GRENZE,wert:ab,setzen:v=>regel('ab',v)}]}]});
+ /* Einstellungen der Zwischennoten: Gewicht des 1. Halbjahrs (hj) und des 3. Quartals (q), ab wann 4− */
+ const ZK='classroom-zwischennoten-v1',regeln=()=>{try{return {hj:2,q:1,mode:'ratio',ab:4.1,...JSON.parse(localStorage.getItem(ZK)||'{}')}}catch{return {hj:2,q:1,mode:'ratio',ab:4.1}}},komma=v=>v.toFixed(1).replace('.',','),gewicht=()=>{const {hj,q,mode}=regeln();return {lab:'1. Halbjahr : 3. Quartal',wert:[hj,q,mode],vorgaben:[[1,1],[2,1],[3,1]]}},GRENZE={mn:3.6,mx:4.5,st:.1};
+ const regel=neu=>{try{localStorage.setItem(ZK,JSON.stringify({...regeln(),...neu}))}catch{}const s=seite();if(s&&offen.has(APR.id)&&APR.gilt(s))zeichnen(APR,s)};
+ classroomEinstellungen('noten',3,()=>{const {ab}=regeln();return document.documentElement.classList.contains('ph-lite')?[]:[{t:'Zwischennoten im April',zeilen:[{...gewicht(),t:'gewicht',setzen:([hj,q,mode])=>regel({hj,q,mode})},{lab:'Schwach ausreichend (4−) ab',t:'step',...GRENZE,wert:ab,setzen:ab=>regel({ab})}]}]});
  const APR={id:'apr',icon:ILE.icon,titel:'Zwischennoten im April: nur 4− und schwächer, aus dem 1. Halbjahr und dem 3. Quartal',gilt:s=>s.pos===1&&s.epoche!=='h1',
-  zeilen(s){const {hj,ab}=regeln(),G=subjectExamGroups(currentSubject),sem=y=>G.find(g=>g.type==='semester'&&g.halfYearId===y.id)?.pages[0],erst=s.epoche==='year'&&sem(G.find(g=>g.type==='halfYear')),H=erst?classroomSemesterRows(currentSubject,erst):null,w=customPageValues(currentSubject,sem(s.halbjahr))?.finalWeights||{other:50,exams:50};
-   return quartal(s,true).map(r=>{const stand=Number.isFinite(r.ka)&&Number.isFinite(r.somi)?(r.somi*w.other+r.ka*w.exams)/100:Number.isFinite(r.ka)?r.ka:r.somi,h=H?.get(norm(r.name))?.computed??NaN,v=!Number.isFinite(h)?stand:!Number.isFinite(stand)?h:(h*hj+stand)/(hj+1);return {...r,h,stand,v,wert:[!(v>=ab-1e-9)?'–':v<=4.5?'4−':v<=5.5?'5':'6']}})},
-  html(R,s){const jahr=s.epoche==='year',{hj,ab}=regeln(),n=R.filter(r=>r.wert[0]!=='–').length;
-   return tabelle('Zwischennoten im April: '+(jahr?'1. Halbjahr (genaue Berechnung der App) und 3. Quartal zählen '+hj+' : 1':'Epochalfach, es zählt nur das 3. Quartal')+'. Klassenarbeiten zählen mit, sobald sie geschrieben sind. Eingetragen werden nur 4− (ab '+komma(ab)+'), 5 und 6, alle anderen bleiben leer. Antippen ändert die Zwischennote.<br>'+n+' von '+R.length+' mit Zwischennote',[...(jahr?['1. Halbjahr']:[]),'Sonstige Mitarbeit','Klassenarbeit','3. Quartal',...(jahr?['Gesamt']:[]),'Zwischennote'],
+  zeilen(s){const {hj,q,ab}=regeln(),G=subjectExamGroups(currentSubject),sem=y=>G.find(g=>g.type==='semester'&&g.halfYearId===y.id)?.pages[0],erst=s.epoche==='year'&&sem(G.find(g=>g.type==='halfYear')),H=erst?classroomSemesterRows(currentSubject,erst):null,w=customPageValues(currentSubject,sem(s.halbjahr))?.finalWeights||{other:50,exams:50};
+   return quartal(s,true).map(r=>{const stand=Number.isFinite(r.ka)&&Number.isFinite(r.somi)?(r.somi*w.other+r.ka*w.exams)/100:Number.isFinite(r.ka)?r.ka:r.somi,h=H?.get(norm(r.name))?.computed??NaN,v=!Number.isFinite(h)?stand:!Number.isFinite(stand)?h:(h*hj+stand*q)/(hj+q);return {...r,h,stand,v,wert:[!(v>=ab-1e-9)?'–':v<=4.5?'4−':v<=5.5?'5':'6']}})},
+  html(R,s){const jahr=s.epoche==='year',{hj,q,mode,ab}=regeln(),zahl=x=>String(x).replace('.',','),n=R.filter(r=>r.wert[0]!=='–').length;
+   return tabelle('Zwischennoten im April: '+(jahr?'1. Halbjahr (genaue Berechnung der App) und 3. Quartal zählen '+zahl(hj)+' : '+zahl(q)+(mode==='pct'?' %':''):'Epochalfach, es zählt nur das 3. Quartal')+'. Klassenarbeiten zählen mit, sobald sie geschrieben sind. Eingetragen werden nur 4− (ab '+komma(ab)+'), 5 und 6, alle anderen bleiben leer. Antippen ändert die Zwischennote.<br>'+n+' von '+R.length+' mit Zwischennote',[...(jahr?['1. Halbjahr']:[]),'Sonstige Mitarbeit','Klassenarbeit','3. Quartal',...(jahr?['Gesamt']:[]),'Zwischennote'],
     R.map((r,i)=>[r.name,...(jahr?[chip(r.h)]:[]),chip(r.somi),chip(r.ka),chip(r.stand),...(jahr?['<span class="kf-z">'+chip(r.v)+'<small>'+(Number.isFinite(r.v)?komma(r.v):'')+'</small></span>']:[]),wahl(r,i,0,[['–','keine Zwischennote'],['4−'],['5'],['6']],'Zwischennote')]))},
   knoepfe:[[REGLER,'Einstellungen: Gewichtung und Grenze der Zwischennoten',einstellen],
    [KOPIE,'Zwischennoten kopieren: nur 4− und schwächer, für ILE. Dort mit dem Lesezeichen „Noten eintragen“ einfügen',R=>{const L=R.filter(r=>r.wert[0]!=='–');if(!L.length){classroomToast('Keine Zwischennote: Niemand steht bei 4− oder schwächer.');return}kopieren([classroomNotenText('zwischen',L.map(r=>[r.name,r.wert[0].replace('−','-')]))],L.length+(L.length===1?' Zwischennote':' Zwischennoten')+' kopiert – jetzt in ILE die Noteneingabe der Klasse öffnen und das Lesezeichen „Noten eintragen“ antippen.')}]]};
  function einstellen(){const ov=document.createElement('div');ov.className='kn-rules';
-  const malen=()=>{const {hj,ab}=regeln();ov.innerHTML='<div class="kn-dlg" role="dialog" aria-label="Einstellungen der Zwischennoten"><div class="kn-dh"><b>Zwischennoten im April</b><button type="button" class="kn-x" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="kn-ds">Gilt für alle Klassen. Epochalfächer rechnen nur mit dem 3. Quartal.</div><div class="kn-body"><div class="kn-sec">'
-   +'<div class="kn-row"><span>1. Halbjahr : 3. Quartal</span><span class="kn-seg">'+GEWICHTE.map(x=>'<button type="button" data-hj="'+x+'" class="'+(x===hj?'a':'')+'">'+x+':1</button>').join('')+'</span></div>'
+  const malen=()=>{const {ab}=regeln();ov.innerHTML='<div class="kn-dlg" role="dialog" aria-label="Einstellungen der Zwischennoten"><div class="kn-dh"><b>Zwischennoten im April</b><button type="button" class="kn-x" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="kn-ds">Gilt für alle Klassen. Epochalfächer rechnen nur mit dem 3. Quartal.</div><div class="kn-body"><div class="kn-sec">'
+   +'<div class="kn-row"><span>1. Halbjahr : 3. Quartal</span>'+classroomGewicht.html(gewicht())+'</div>'
    +'<div class="kn-row"><span>Schwach ausreichend (4−) ab</span><span class="kn-step"><button type="button" data-ab="-0.1" aria-label="weniger"'+(ab<=GRENZE.mn?' disabled':'')+'>−</button><em>'+komma(ab)+'</em><button type="button" data-ab="0.1" aria-label="mehr"'+(ab>=GRENZE.mx?' disabled':'')+'>+</button></span></div></div></div></div>'};
-  malen();ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-zu]')){ov.remove();return}const b=e.target.closest('[data-hj],[data-ab]');if(!b)return;if(b.dataset.hj)regel('hj',+b.dataset.hj);else regel('ab',Math.round((regeln().ab+ +b.dataset.ab)*10)/10);malen()};document.body.append(ov)}
+  malen();ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-zu]')){ov.remove();return}const b=e.target.closest('[data-ab]');if(b)regel({ab:Math.round((regeln().ab+ +b.dataset.ab)*10)/10});else if(e.target.closest('[data-gw-v],[data-gw-m]'))gewichten(e.target);else return;malen()};
+  const gewichten=el=>{const w=classroomGewicht.lesen(el);if(w)regel({hj:w[0],q:w[1],mode:w[2]})};ov.onchange=e=>{gewichten(e.target);malen()};document.body.append(ov)}
 
  const ANSICHTEN=[ILE,APR],offen=new Set();/* von Hand geänderte Werte, bis die App neu startet: Ansicht::Fach::Klasse::Name */const eigene=new Map();
  const seite=()=>{try{if(document.documentElement.classList.contains('ph-lite')||classUsesGradePoints(currentSubject))return null;const G=subjectExamGroups(currentSubject),g=G.find(g=>g.type==='quarterSummary'&&g.pages.includes(activePage)),panel=g&&document.querySelector('[data-custom-panel="'+CSS.escape(activePage)+'"]');/* im 2. und 4. Quartal gibt es Zeugnisse */if(!panel?.querySelector('tr[data-quartal]')||panel.querySelector('td.qa-edit'))return null;const Y=G.filter(y=>y.type==='halfYear'),pos=Y.findIndex(y=>y.id===g.halfYearId);return {panel,halbjahr:Y[pos],pos,epoche:klasse().epoch||'year'}}catch{return null}};
@@ -4521,7 +4536,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  const ARTEN=[
   {id:'quartale',namen:()=>['Q'+(1+QO()),'Q'+(2+QO())],titel:()=>'Gewichtung '+ARTEN[0].namen().join(' : '),fuer:'für „SoMi · Halbjahr“',vorgaben:()=>{const [a,b]=ARTEN[0].namen();return [[1,1,'gleich'],[2,1,a+' doppelt'],[1,2,b+' doppelt']]},
    seite:(k,hid)=>k.examGroups.find(x=>x.type==='semester'&&x.halfYearId===hid),lesen:st=>[...classroomQuarterWeights(st),st.quarterWeights?.mode||'ratio'],
-   schreiben(st,a,b,mode){if(Math.abs(a-b)<1e-9)delete st.quarterWeights;else st.quarterWeights={q1:a,q2:b,mode}}},
+   schreiben(st,a,b,mode){if(Math.abs(a-b)<1e-9&&mode!=='pct')delete st.quarterWeights;else st.quarterWeights={q1:a,q2:b,mode}}},
   {id:'halbjahre',namen:()=>['1. Hj.','2. Hj.'],titel:()=>'Gewichtung der Halbjahre',fuer:'für die Ganzjahresnote',vorgaben:()=>[[50,50,'beide gleich'],[45,55,'2. Halbjahr etwas stärker'],[40,60,'2. Halbjahr stärker']],
    seite:(k,hid)=>classroomJahr(k,hid)?.schul,lesen:st=>[...classroomJahrGewicht(st),'pct'],
    schreiben(st,a,b){const x=runden(a/(a+b)*100);st.schoolYearWeights={first:x,second:runden(100-x)}},alle:true,recht:'ganzjahr'}];
@@ -4537,8 +4552,8 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   rerender();classroomToast('Gewichtung '+fmt(a)+':'+fmt(b)+' gilt jetzt in '+n+(n===1?' Klasse.':' Klassen.'))}
  /* zentrale Einstellungen: alle Gewichtungen einer wählbaren Klasse, vorgewählt ist die offene */
  classroomEinstellungen('noten',2,ref=>{const K=Object.entries(classesBySubject).flatMap(([s,L])=>subjects[s]?L.map(c=>({s,c,ref:s+'::'+c.id})):[]),k=K.find(x=>x.ref===ref)||K.find(x=>x.ref===currentSubject+'::'+currentClassId);if(!k)return [];
-  const {s,c}=k,Y=(c.examGroups||[]).filter(g=>g.type==='halfYear'),zeile=(art,hid,lab,hint)=>{const g=art.seite(c,hid);if(!g)return [];const st=werte(s,c,g.pages[0]),wert=label({art,st}),opts=[...new Set([...art.vorgaben().map(([a,b])=>a+':'+b),wert])];
-   return [{lab,hint,t:'seg',opts:opts.map(x=>[x,x]),wert,setzen:v=>{const [a,b]=v.split(':').map(x=>Number(x.replace(',','.')));art.schreiben(st,a,b,art.lesen(st)[2]);rerender()}}]};
+  const {s,c}=k,Y=(c.examGroups||[]).filter(g=>g.type==='halfYear'),zeile=(art,hid,lab,hint)=>{const g=art.seite(c,hid);if(!g)return [];const st=werte(s,c,g.pages[0]);
+   return [{lab,hint,t:'gewicht',wert:art.lesen(st),vorgaben:art.vorgaben(),nurProzent:!!art.alle,setzen:w=>{art.schreiben(st,...w);rerender()}}]};
   const zeilen=[...Y.slice(0,2).flatMap((y,i)=>y.einQuartal?[]:zeile(ARTEN[0],y.id,(2*i+1)+'. Quartal : '+(2*i+2)+'. Quartal','Sonstige Mitarbeit im '+(i+1)+'. Halbjahr')),...(Y[1]?zeile(ARTEN[1],Y[1].id,'1. Halbjahr : 2. Halbjahr','Ganzjahresnote'):[])];
   return [{t:'Gewichtung',klasse:k.ref,klassen:K.map(x=>[x.ref,x.c.label+' · '+subjects[x.s].label]),zeilen}]});
  function closeMenu(){document.querySelector('.qw-menu')?.remove();document.querySelectorAll('.qw-btn[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'))}
@@ -9207,12 +9222,12 @@ function seatMapHtml(t,big){if(vtSeatOff())return big?'':'<div class="vt-card vt
 window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkraft-v1');if(v)return v;const t=JSON.parse(localStorage.getItem('notenrechner-elternbrief-vorlagen-v1')||'{}')||{};return String(t.sig||'').trim()}catch{return ''}};
 (()=>{
  const key='classroom-manager-theme-v1';
- /* Reihenfolge wie im Menü: Blau, Grau, Studio, Schwarz, dann die Grüntöne, Rosé, Lila und Regenbogen */
+ /* Reihenfolge wie im Menü: Schwarz, Grau, Studio, Blau, dann die Grüntöne, Rosé, Lila und Regenbogen */
  const palettes={
- blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a',randHell:'#c9d6e8',randStark:'#9caec8',satt:'#33445c',mittel:'#46566c',matt:'#55657a',blass:'#7d8aa0',blasser:'#8a97a9',zart:'#9aa6b6',hauch:'#b8c3d2',akzentMatt:'#5b78a3',akzentHell:'#8aa0bd',flaeche:'#dce3ef',flaecheStark:'#c9d6e8',punkt:'#a8bdd8',pfeil:'#718096'},
+ /* harte Gegensätze: schwarze Linien und Schrift auf Weiß */black:{label:'Schwarz',accent:'#000000',dark:'#262626',bg:'#ffffff',pale:'#efefef',tabs:'#e8e8e8',line:'#000000',border:'#000000',ink:'#000000',muted:'#1f1f1f',randHell:'#000000',randStark:'#000000',satt:'#000000',mittel:'#000000',matt:'#1f1f1f',blass:'#1f1f1f',blasser:'#4d4d4d',zart:'#595959',hauch:'#737373',akzentMatt:'#000000',akzentHell:'#595959',flaeche:'#d9d9d9',flaecheStark:'#8c8c8c',punkt:'#a6a6a6',schleier:'rgba(0,0,0,.4)'},
  grey:{label:'Grau',accent:'#58616d',dark:'#424a55',bg:'#f7f8f9',pale:'#eceff2',tabs:'#e7eaee',line:'#dce0e5',border:'#b1bac5',ink:'#293039',muted:'#69737e'},
  /* graues Gehäuse, weiße Tasten, orange Bedienung (Kanten der Tasten: stil/gemeinsam.css); aktiv ist hier Schwarz statt Orange */studio:{label:'Studio',accent:'#d9420b',dark:'#b23405',bg:'#e6e5e1',pale:'#dedcd7',tabs:'#d6d4ce',line:'#cfccc5',border:'#a9a69e',ink:'#1d1d1b',muted:'#66645e',aktiv:'#1d1d1b',aktivGrund:'#cfccc5',aktivRand:'#1d1d1b',aktivText:'#1d1d1b',aktivSatt:'#1d1d1b'},
- /* harte Gegensätze: schwarze Linien und Schrift auf Weiß */black:{label:'Schwarz',accent:'#000000',dark:'#262626',bg:'#ffffff',pale:'#efefef',tabs:'#e8e8e8',line:'#000000',border:'#000000',ink:'#000000',muted:'#1f1f1f',randHell:'#000000',randStark:'#000000',satt:'#000000',mittel:'#000000',matt:'#1f1f1f',blass:'#1f1f1f',blasser:'#4d4d4d',zart:'#595959',hauch:'#737373',akzentMatt:'#000000',akzentHell:'#595959',flaeche:'#d9d9d9',flaecheStark:'#8c8c8c',punkt:'#a6a6a6',schleier:'rgba(0,0,0,.4)'},
+ blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a',randHell:'#c9d6e8',randStark:'#9caec8',satt:'#33445c',mittel:'#46566c',matt:'#55657a',blass:'#7d8aa0',blasser:'#8a97a9',zart:'#9aa6b6',hauch:'#b8c3d2',akzentMatt:'#5b78a3',akzentHell:'#8aa0bd',flaeche:'#dce3ef',flaecheStark:'#c9d6e8',punkt:'#a8bdd8',pfeil:'#718096'},
  teal:{label:'Petrol',accent:'#286d78',dark:'#1e545e',bg:'#f3f9fa',pale:'#e3f0f2',tabs:'#e0ecef',line:'#d5e4e7',border:'#94b8bf',ink:'#24383d',muted:'#617d83'},
  green:{label:'Grün',accent:'#146f5b',dark:'#105846',bg:'#f3f6f2',pale:'#e7f1ec',tabs:'#e5ebe6',line:'#dce4df',border:'#9fbdaf',ink:'#24312d',muted:'#697873'},
  rose:{label:'Rosé',accent:'#ad4f7e',dark:'#8f3e67',bg:'#fdf6f9',pale:'#fae8f1',tabs:'#f5e4ec',line:'#eedbe4',border:'#dba7c1',ink:'#422a36',muted:'#8b6c7b'},
@@ -10274,7 +10289,8 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   if(text==='Zurücksetzen')return 'Die zugehörigen Eingaben auf den Ausgangszustand zurücksetzen.';
   // Einträge mit „…“ öffnen erst ein Fenster – nicht „… ausführen“ anhängen.
   if(/…$/.test(text))return button.getAttribute('aria-label')||('„'+text.replace(/\s*…$/,'')+'“ – öffnet ein Fenster mit weiteren Angaben.');
-  return button.getAttribute('aria-label')||('„'+text+'“ ausführen.');
+  /* zweizeilige Knöpfe: nur die Überschrift nennen */const titel=button.querySelector('b')?.textContent.trim();
+  return button.getAttribute('aria-label')||(titel&&button.querySelector('small')?'„'+titel+'“ auswählen.':'„'+text+'“ ausführen.');
  }
  function update(button){const value=hint(button);if(value&&button.title!==value){button.title=value;button.dataset.buttonHelp='true'}}
  function scan(root){if(!root||(root.nodeType!==1&&root!==document))return;if(root.matches?.('button,[role=button]'))update(root);root.querySelectorAll?.('button,[role=button]').forEach(update)}
