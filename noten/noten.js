@@ -422,7 +422,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  setTimeout(()=>{try{w.focus();w.print()}catch(e){console.warn(e)}if(f)setTimeout(()=>{zurueck();f.remove()},60000)},ms)};
 /* 1.705: ohne viewport-fit=cover liefert iOS für den Home-Balken kein Rand-Maß mehr (0). Als App vom Home-Bildschirm auf iPhone/iPad halten Knopfleisten unten deshalb mindestens 28 px Abstand. --sab ersetzt env(safe-area-inset-bottom). */(()=>{const r=document.documentElement;let sa=false;try{sa=(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||top.navigator.standalone===true)&&matchMedia('(pointer:coarse)').matches}catch{}if(sa)r.classList.add('cm-standalone');})();
 /* 8.29: Kein Hineinzoomen per Zwei-Finger-Geste oder Doppeltippen (iPad/iPhone) – die App ist für den Bildschirm fertig gelayoutet.
-   Scrollen bleibt erlaubt; der Sitzplan-Zoom läuft weiter über seine Tasten. */
+   Scrollen bleibt erlaubt; den Sitzplan vergrößern zwei Finger selbst (sitzplan/plan-zoom.js). */
 (()=>{const stop=e=>{if(e.cancelable)e.preventDefault()};for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,stop,{passive:false});
  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)stop(e)},{passive:false});
  })();

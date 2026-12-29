@@ -343,7 +343,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  setTimeout(()=>{try{w.focus();w.print()}catch(e){console.warn(e)}if(f)setTimeout(()=>{zurueck();f.remove()},60000)},ms)};
 /* 1.705: ohne viewport-fit=cover liefert iOS für den Home-Balken kein Rand-Maß mehr (0). Als App vom Home-Bildschirm auf iPhone/iPad halten Knopfleisten unten deshalb mindestens 28 px Abstand. --sab ersetzt env(safe-area-inset-bottom). */(()=>{const r=document.documentElement;let sa=false;try{sa=(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||top.navigator.standalone===true)&&matchMedia('(pointer:coarse)').matches}catch{}if(sa)r.classList.add('cm-standalone');})();
 /* 8.29: Kein Hineinzoomen per Zwei-Finger-Geste oder Doppeltippen (iPad/iPhone) – die App ist für den Bildschirm fertig gelayoutet.
-   Scrollen bleibt erlaubt; der Sitzplan-Zoom läuft weiter über seine Tasten. */
+   Scrollen bleibt erlaubt; den Sitzplan vergrößern zwei Finger selbst (sitzplan/plan-zoom.js). */
 (()=>{const stop=e=>{if(e.cancelable)e.preventDefault()};for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,stop,{passive:false});
  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)stop(e)},{passive:false});
  })();
@@ -2801,14 +2801,14 @@ document.addEventListener('pointerdown',event=>{
  if(event.isPrimary===false){event.stopImmediatePropagation();return}
  // In lesson mode an empty field must not start the table painting tool.
  event.preventDefault();event.stopImmediatePropagation();
- const r=Number(cell.dataset.row),c=Number(cell.dataset.col),name=gridData[r]?.[c];/* 8.28: iPhone – Sitzplan nur zum Bewerten: freie Tische nicht zuweisen */if(name==='X'&&document.documentElement.classList.contains('ph-lite'))return;if(name==='X'){classroomSeatAssignmentMode=false;classroomAssignEmptySeat(r,c);const button=document.querySelector('[data-assign-student]');if(button){button.textContent='Schüler zuweisen';button.setAttribute('aria-pressed','false')}return}if(!name||name==='PULT')return;
+ const r=Number(cell.dataset.row),c=Number(cell.dataset.col),name=gridData[r]?.[c];/* 8.28: iPhone – Sitzplan nur zum Bewerten: freie Tische nicht zuweisen */if(name==='X'&&document.documentElement.classList.contains('ph-lite'))return;if(!name||name==='PULT')return;
  classroomClearSeatDrag();classroomSeatDrag={id:event.pointerId,source:cell,r,c,name,className:aktuelleKlasse,startX:event.clientX,startY:event.clientY,moved:false,target:null,ghost:null};
  try{cell.setPointerCapture(event.pointerId)}catch{}
  /* 15.49: iPad – lange drücken öffnet das Schüler-Menü (wie Rechtsklick am Mac) */if(event.pointerType==='touch'&&name&&name!=='X'&&typeof window.classroomSeatMenu==='function'){const st=classroomSeatDrag;st.hold=setTimeout(()=>{if(classroomSeatDrag===st&&!st.moved&&!st.lite){classroomClearSeatDrag();window.classroomSeatMenu(cell,st.startX,st.startY)}},550)}
 },true);
 document.addEventListener('pointermove',event=>{
  const state=classroomSeatDrag;if(!state||event.pointerId!==state.id)return;
- /* 8.28: iPhone – keine Plätze tauschen/verschieben */if(document.documentElement.classList.contains('ph-lite')||/* Gruppenpuzzle: Plätze sind nur Anzeige */state.source.closest('.gz-exp')){if(Math.hypot(event.clientX-state.startX,event.clientY-state.startY)>=8)state.lite=true;return}
+ /* 8.28: iPhone – keine Plätze tauschen/verschieben */if(document.documentElement.classList.contains('ph-lite')||/* Gruppenpuzzle: Plätze sind nur Anzeige */state.source.closest('.gz-exp')||/* freier Tisch: nur antippen */state.name==='X'){if(Math.hypot(event.clientX-state.startX,event.clientY-state.startY)>=8)state.lite=true;return}
  if(!state.moved&&Math.hypot(event.clientX-state.startX,event.clientY-state.startY)<8)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(!state.moved){state.moved=true;state.source.classList.add('classroom-drag-source');document.body.classList.add('classroom-dragging');const ghost=document.createElement('div');ghost.className='classroom-drag-ghost';ghost.textContent=sitzplatzKurzname(state.name);ghost.setAttribute('aria-hidden','true');const rect=state.source.getBoundingClientRect();ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';document.body.append(ghost);state.ghost=ghost;}
@@ -2822,7 +2822,7 @@ document.addEventListener('pointerup',event=>{
  const target=classroomDragCell(event),valid=classroomSeatDropValid(target,state);classroomClearSeatDrag();
  if(state.className!==aktuelleKlasse||gridData[state.r]?.[state.c]!==state.name)return;
  if(state.lite)return;
- if(!state.moved){if(target===state.source){if(zufallsAuswahl?.r===state.r&&zufallsAuswahl?.c===state.c){zufallsAuswahl=null;const status=document.getElementById('randomStudentStatus');if(status)status.textContent='';if(typeof quickClose==='function')quickClose();initGrid()}else classroomOpenStudent(state.name,{x:event.clientX,y:event.clientY})}return}
+ if(!state.moved){if(target===state.source){if(state.name==='X'){classroomSeatAssignmentMode=false;classroomAssignEmptySeat(state.r,state.c);const button=document.querySelector('[data-assign-student]');if(button){button.textContent='Schüler zuweisen';button.setAttribute('aria-pressed','false')}}else if(zufallsAuswahl?.r===state.r&&zufallsAuswahl?.c===state.c){zufallsAuswahl=null;const status=document.getElementById('randomStudentStatus');if(status)status.textContent='';if(typeof quickClose==='function')quickClose();initGrid()}else classroomOpenStudent(state.name,{x:event.clientX,y:event.clientY})}return}
  if(!valid){if(target&&target!==state.source)setzeBelegungsstatus('Bitte einen vorhandenen Sitzplatz als Ziel wählen. Freie Plätze kannst du unter „Sitzplanmodus“ ergänzen.',false);return}
  const r=Number(target.dataset.row),c=Number(target.dataset.col),other=gridData[r][c];
  gridData[r][c]=state.name;gridData[state.r][state.c]=other;
@@ -3090,6 +3090,20 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  }
  function set(value){fit=false;scale=Math.max(min,Math.min(max,value));if(typeof quickClose==='function')quickClose();update()}
  slider.oninput=()=>set(Number(slider.value)/100);prozent.onclick=()=>set(1);resetButton.onclick=()=>{leerHoehe=45;set(1)};fitButton.onclick=()=>{fit=true;if(typeof quickClose==='function')quickClose();update()};
+
+ /* Größe mit zwei Fingern auf dem Plan: Touch, Trackpad in Safari und Mac-App (gesture…), Trackpad in Chrome (Rad mit ctrlKey). Die Stelle unter den Fingern bleibt dabei liegen; auf dem iPhone füllt der Plan den Platz immer selbst. */
+ let griff=null,bild=0,radEnde=0,ersterFinger=0;const handy=()=>document.documentElement.classList.contains('ph-lite'),lage=()=>grid.querySelector('.classroom-zoom-board').getBoundingClientRect();
+ function greifen(x,y,art){const r=lage();griff={art,scale,faktor:1,px:(x-r.left)/scale,py:(y-r.top)/scale,x,y}}
+ function ziehen(faktor,x,y){Object.assign(griff,{faktor,x,y});bild||=requestAnimationFrame(()=>{bild=0;const g=griff;if(!g)return;set(g.scale*g.faktor);const r=lage();grid.querySelector('.classroom-plan-scroll').scrollLeft+=r.left+g.px*scale-g.x;(grid.closest('.sp-fit-box')||document.scrollingElement).scrollTop+=r.top+g.py*scale-g.y})}
+ const finger=([a,b])=>({x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,weit:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)});
+ grid.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary)ersterFinger=e.pointerId},true);
+ grid.addEventListener('touchstart',e=>{if(handy()||e.touches.length!==2)return;/* der erste Finger soll weder einen Namen ziehen noch einen Tisch setzen */dispatchEvent(new PointerEvent('pointercancel',{pointerId:ersterFinger}));const f=finger(e.touches);greifen(f.x,f.y,'touch');griff.weit=f.weit},{passive:true});
+ grid.addEventListener('touchmove',e=>{if(griff?.art!=='touch'||e.touches.length!==2)return;const f=finger(e.touches);ziehen(f.weit/griff.weit,f.x,f.y)},{passive:true});
+ for(const t of ['touchend','touchcancel'])grid.addEventListener(t,()=>{if(griff?.art==='touch')griff=null},{passive:true});
+ grid.addEventListener('gesturestart',e=>{if(!handy()&&!griff)greifen(e.clientX,e.clientY,'trackpad')});
+ grid.addEventListener('gesturechange',e=>{if(griff?.art==='trackpad')ziehen(e.scale,e.clientX,e.clientY)});
+ grid.addEventListener('gestureend',()=>{if(griff?.art==='trackpad')griff=null});
+ grid.addEventListener('wheel',e=>{if(!e.ctrlKey||handy())return;e.preventDefault();if(griff?.art!=='rad')greifen(e.clientX,e.clientY,'rad');clearTimeout(radEnde);radEnde=setTimeout(()=>{griff=null},200);ziehen(griff.faktor*Math.exp(-Math.max(-30,Math.min(30,e.deltaY))/100),e.clientX,e.clientY)},{passive:false});
  rotate.onclick=()=>{rotated=!rotated;if(typeof quickClose==='function')quickClose();update()};
  classroomHooks.add('initGrid','plan-zoom: Zoom aufbauen',{after(){build()}});build();
  new MutationObserver(()=>update()).observe(grid,{attributes:true,attributeFilter:['hidden']});
@@ -4227,7 +4241,7 @@ async function clearNames(){
  const clear=()=>{if(pending){clearTimeout(pending.timer);pending=null}};
  const fake=p=>({button:0,pointerType:'touch',clientX:p.x,clientY:p.y,preventDefault(){},stopPropagation(){}});
  beginneTischZiehen=function(e,r,c){
-  if(e.pointerType!=='touch'||e.button!==0)return original.apply(this,arguments);
+  if(e.pointerType!=='touch'||e.button!==0||e.isPrimary===false)return original.apply(this,arguments);
   e.preventDefault();clear();
   const cell=e.target.closest?.('.cell');
   pending={id:e.pointerId,r,c,x:e.clientX,y:e.clientY,cell,timer:setTimeout(()=>{
@@ -6254,7 +6268,7 @@ async function clearNames(){
  const row=(icon,cls,text,isOff)=>'<div class="r'+(isOff?' off':'')+'"><span class="ic '+(cls||'')+'">'+icon+'</span><span>'+text+'</span></div>';
  const TIPP='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l5 1.2a2 2 0 0 1 1.5 2.3l-.7 3.5a3 3 0 0 1-3 2.5h-2.5a4 4 0 0 1-3.2-1.6L6 15.2a1.4 1.4 0 0 1 2.1-1.8L9 14z"/></svg>',ZIEH='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
  function topRows(bar){const out=[],q=s=>bar.querySelector(s),add=(s,text,icon,cls)=>{const el=q(s);if(shown(el))out.push(row(icon??svg(el),cls||'rd',text,off(el)))};
-  add('input[type=range]','Größe stufenlos, Tipp auf die Zahl: 100 %','%');add('[data-zoom-fit]','Einpassen');add('[data-zoom-reset]','Ursprüngliche Ansicht');
+  add('input[type=range]','Größe stufenlos, auch mit zwei Fingern auf dem Plan; Tipp auf die Zahl: 100 %','%');add('[data-zoom-fit]','Einpassen');add('[data-zoom-reset]','Ursprüngliche Ansicht');
   add('#classroomRotateButton','Lehrer-/Schülersicht: Plan drehen');add('.sp-fs-btn','Vollbild');add('.plan-assess-switch','Bewertungen am Platz ein-/ausblenden','','rd as');
   const I=window.classroomSiIcons;if(shown(q('.si-pill')))out.push(row(I.count,'rd','Anzahl der mündlichen Noten'),row(I.avg,'rd','Ø der mündlichen Mitarbeit'),row(I.trend,'rd','Trend der mündlichen Mitarbeit'));
   out.push('<hr class="lgsep">');
