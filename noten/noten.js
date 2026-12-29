@@ -648,6 +648,7 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
   oberstufe:['Ergänzende Bestimmungen zur Oberstufenverordnung (EB-VO-GO)','https://www.schure.de/22410/eb-vo-go.htm'],
   erlass:['Zeugniserlass vom 10.11.2023','https://www.mk.niedersachsen.de/download/107399'],
   ovg:['OVG Niedersachsen, 13.10.2023 – 2 ME 79/23','https://voris.wolterskluwer-online.de/browse/document/ada67b00-626d-4ffd-b22c-98b60f62bccc'],
+  schulpflicht:['Erlass zur Schulpflicht vom 8.12.2025','https://www.schure.de/22410/21-83100.htm'],
   schulg:['Niedersächsisches Schulgesetz','https://schure.de/2241001/nschg.htm']};
  /* je Thema: Titel, [Kernaussage, Erläuterung, Quelle, Fundstelle], Hinweis zur App */
  const THEMEN={
@@ -656,15 +657,31 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
    ['Ankündigen und verteilen.','Arbeiten werden in der Regel einige Tage vorher angekündigt. Erlaubt sind höchstens eine pro Schultag und drei pro Woche.','arbeiten','Nr. 4'],
    ['Zügig zurückgeben.','Die Korrektur soll in der Sek. I nicht länger als zwei Wochen dauern. Eltern müssen Einblick erhalten.','arbeiten','Nr. 6'],
    ['30-%-Regel.','Sind mehr als 30 % der Arbeiten mangelhaft oder ungenügend, zählt die Arbeit nicht. Ausnahmen brauchen die Zustimmung der Schulleitung. Die Klassenelternvertretung wird mit Begründung informiert.','arbeiten','Nr. 8'],
-   ['Versäumte Arbeit.','Du entscheidest, ob und wie eine Ersatzleistung nötig ist. Wer nichts für das Fehlen kann, bekommt auf Wunsch Gelegenheit dazu.','arbeiten','Nr. 9'],
    ['Täuschung.','Du entscheidest je nach Schwere: trotzdem bewerten, wiederholen lassen oder „ungenügend“.','arbeiten','Nr. 10']],
    'Tendenz und Dezimalzahl in der Spalte „Ergebnis“ sind nur für deinen Überblick. „2“ über der Spalte zeigt die glatte Note, und nach WebUntis kopiert die App immer die glatte. Im Notenspiegel wird der Anteil „Note 5/6“ über 30 % rot. Der Erlass war bis 2017 befristet und gilt laut Kultusministerium vorläufig weiter, bis es eine neue Regelung gibt.'],
+  arbeitVersaeumt:['Versäumte Klassenarbeit in der Sek. I',[
+   ['Du entscheidest.','Das gilt für die Frage, ob eine Ersatzleistung nötig ist, und für ihre Art. Eine Pflicht zum Nachschreiben nennt der Erlass nicht.','arbeiten','Nr. 9'],
+   ['Entschuldigt gefehlt.','Wer nichts für das Fehlen kann, bekommt auf Wunsch Gelegenheit zu einer Ersatzleistung.','arbeiten','Nr. 9'],
+   ['Unentschuldigt gefehlt.','Dafür nennt der Erlass weder einen Anspruch auf eine Ersatzleistung noch eine automatische Sechs. Halte dich an die Regelung deiner Schule.','arbeiten','Nr. 9'],
+   ['Höchstens eine am Tag, drei pro Woche.','Bei entschuldigtem Fehlen gilt das im Regelfall auch für die nachgeholte Arbeit.','arbeiten','Nr. 4'],
+   ['Vorher ankündigen.','Bewertete Arbeiten werden in der Regel einige Tage vorher angekündigt. Eine eigene Frist fürs Nachschreiben gibt es nicht.','arbeiten','Nr. 4'],
+   ['Krankmeldung und Attest.','Krank melden muss man sich unverzüglich, in der Regel am ersten Tag vor Unterrichtsbeginn. Ein Attest kann die Schulleitung bei längerer Krankheit oder in besonders begründeten Fällen verlangen, dann auch ab dem ersten Tag.','schulpflicht','Nr. 3.3.1']],
+   'Wer am Tag der Arbeit als abwesend markiert war, erscheint in „Heute“ unter „Fehlt – muss nachschreiben“, dort legst du den Termin fest.'],
   klausur:['Klausuren in der Oberstufe',[
    ['50-%-Regel.','Liegt mehr als die Hälfte der Klausuren einer Lerngruppe unter fünf Punkten, zählt die Klausur in der Regel nicht. Ausnahmen brauchen die Zustimmung der Schulleitung. Zwischen Einführungs- und Qualifikationsphase macht die Regel keinen Unterschied.','oberstufe','Nr. 7.11'],
    ['Höchstens eine am Tag, drei pro Woche.','Gezählt wird pro Schülerin und Schüler in einer Kalenderwoche. Nur für nachgeholte Klausuren sind Ausnahmen möglich.','oberstufe','Nr. 7.10 und 7.15'],
-   ['Versäumte Klausur.','In der Regel ist eine Ersatzleistung nötig, zum Beispiel eine Klausur, ein Referat mit Diskussion oder eine Hausarbeit. Welche, entscheidest du. Bei nachgewiesenen wichtigen Gründen kannst du ganz darauf verzichten.','oberstufe','Nr. 7.15'],
    ['Zügig zurückgeben.','Die Korrektur soll in der Sek. II nicht länger als drei Wochen dauern.','arbeiten','Nr. 6']],
    'Im Notenspiegel wird der Anteil „unter 5 Punkten“ über 50 % rot.'],
+  klausurVersaeumt:['Versäumte Klausur in der Oberstufe',[
+   ['In der Regel mit Ersatzleistung.','Möglich sind eine Klausur, ein Referat mit Diskussion, eine Hausarbeit oder ausnahmsweise ein Kolloquium von mindestens 20 Minuten. Welche, entscheidest du. Ist im Halbjahr nur eine Klausur vorgesehen, scheidet das Kolloquium aus.','oberstufe','Nr. 7.15'],
+   ['Ganz verzichten.','Bei nachgewiesenen wichtigen Gründen entscheidest du, ob es ohne Ersatzleistung geht.','oberstufe','Nr. 7.15'],
+   ['Mehr als eine am Tag oder drei pro Woche.','Für eine nachgeholte Klausur sind Ausnahmen von dieser Grenze erlaubt.','oberstufe','Nr. 7.10 und 7.15'],
+   ['Unentschuldigt gefehlt.','0 Punkte für eine einzelne versäumte Klausur stehen dort nicht. Halte dich an die Regelung deiner Schule.','oberstufe','Nr. 7.12 bis 7.15'],
+   ['Häufiges Fehlen.','Lässt sich die Gesamtleistung deshalb vielleicht nicht beurteilen, informierst du die Schulleitung. Die Schülerin oder der Schüler wird schriftlich auf die mögliche Folge hingewiesen.','oberstufe','Nr. 7.13'],
+   ['Termin.','Klausuren werden in der Regel einige Tage vorher angekündigt, die Oberstufenkoordination stimmt die Termine ab. Dass Schüler auf Überschneidungen hinweisen müssen, steht dort nicht. Frag am besten nach.','arbeiten','Nr. 4'],
+   ['Mitwirken.','Schülerinnen und Schüler sind verpflichtet, die geforderten Leistungsnachweise zu erbringen.','schulg','§ 58 Abs. 2'],
+   ['Krankmeldung und Attest.','Krank melden muss man sich unverzüglich, in der Regel am ersten Tag vor Unterrichtsbeginn. Ein Attest kann die Schulleitung bei längerer Krankheit oder in besonders begründeten Fällen verlangen, dann auch ab dem ersten Tag.','schulpflicht','Nr. 3.3.1']],
+   'Wer am Tag der Klausur als abwesend markiert war, erscheint in „Heute“ unter „Fehlt – muss nachschreiben“, dort legst du den Termin fest.'],
   ganzjahr:['Ganzjahresnote',[
    ['Das ganze Schuljahr zählt.','Die Zeugnisnoten am Ende des Schuljahres beziehen sich auf das gesamte Schuljahr, nicht nur auf das 2. Halbjahr.','erlass','Nr. 3.1'],
    ['Im Zweifel die bessere Note.','Bei positiver Entwicklung der Leistungen ist im Zweifelsfall die bessere Note zu erteilen.','erlass','Nr. 3.1'],
@@ -698,15 +715,20 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
    ['Gut schützen.','Nur du darfst Zugriff haben. Verzeichnisse mit Schülerdaten und externe Datenträger werden verschlüsselt, dazu kommt eine Datensicherung.','geraete','Nr. 4.1 und 4.2'],
    ['Danach löschen.','Wer eine Lerngruppe abgibt, löscht ihre Daten.','geraete','Nr. 4.3']],
    'Die App speichert alles auf dem Gerät, auf dem du sie benutzt, auch auf iPad und iPhone. Ist es dein eigenes, kläre das mit der Schulleitung. Backups kannst du mit einem Passwort verschlüsseln, „Schuljahr abschließen“ entfernt die alten Einträge. Der Erlass gilt bis Ende 2027.']};
- const FUSS='<p class="recht-fuss">Stand Dezember 2026, zusammengefasst und ohne Gewähr, keine Rechtsberatung. Beachte auch Beschlüsse deiner Fach- und Gesamtkonferenz.</p>';
- const html=(punkte,app)=>'<ul class="recht-liste">'+punkte.map(([k,t,q,wo])=>'<li><b>'+k+'</b> '+t+'<a href="'+Q[q][1]+'" target="_blank" rel="noopener">'+Q[q][0]+', '+wo+'</a></li>').join('')+'</ul><p class="recht-app"><b>In der App:</b> '+app+'</p>';
- window.classroomRechtTexte={fuss:FUSS,items:Object.values(THEMEN).map(([titel,punkte,app])=>[titel,punkte.map(([k,t,q,wo])=>k+' '+t+' ('+Q[q][0]+', '+wo+')').join(' ')+' In der App: '+app,html(punkte,app)])};
+ /* Eigene, mit einer KI aktualisierte Texte (rechtsgrundlagen-pflege.js) gehen den Texten der App vor: {stand, basis: Stand der App-Texte beim Übernehmen, quellen, themen: {Thema: Punkte}} */
+ const STAND='2026-12-29',EIGEN='classroom-recht-v1',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let R;
+ function laden(){let e=null;try{e=JSON.parse(localStorage.getItem(EIGEN))}catch{}R={stand:e?.stand||STAND,app:STAND,eigen:e,quellen:{...Q,...e?.quellen},themen:Object.fromEntries(Object.entries(THEMEN).map(([k,[titel,punkte,app]])=>[k,[titel,e?.themen[k]||punkte,app]]))}}
+ laden();
+ const monat=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'}),fuss=()=>'<p class="recht-fuss">Stand '+monat(R.stand)+(R.eigen?', von dir aktualisiert':'')+', zusammengefasst und ohne Gewähr, keine Rechtsberatung. Beachte auch Beschlüsse deiner Fach- und Gesamtkonferenz.</p>';
+ const quelle=([,,q,wo])=>R.quellen[q][0]+', '+wo,html=(punkte,app)=>'<ul class="recht-liste">'+punkte.map(p=>'<li><b>'+esc(p[0])+'</b> '+esc(p[1])+'<a href="'+esc(R.quellen[p[2]][1])+'" target="_blank" rel="noopener">'+esc(quelle(p))+'</a></li>').join('')+'</ul><p class="recht-app"><b>In der App:</b> '+app+'</p>';
+ window.cmRecht={get texte(){return R},monat,setzen(e){if(e)localStorage.setItem(EIGEN,JSON.stringify(e));else localStorage.removeItem(EIGEN);laden()}};
+ window.classroomRechtTexte={get fuss(){return fuss()},get items(){return Object.values(R.themen).map(([titel,punkte,app])=>[titel,punkte.map(p=>p[0]+' '+p[1]+' ('+quelle(p)+')').join(' ')+' In der App: '+app,html(punkte,app)])}};
  window.classroomRechtZeichen='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 5a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 0"/><path d="M8 19a4 3 0 0 0 8 0c0-4-8-3-8-7a4 3 0 0 1 8 0"/></svg>';
  window.classroomRechtKnopf=thema=>'<button type="button" class="recht-i" data-recht="'+thema+'" title="Rechtsgrundlagen" aria-label="Rechtsgrundlagen: '+THEMEN[thema][0]+'">'+classroomRechtZeichen+'</button>';
  /* ein Klick-Empfänger je Fenster, damit die Knöpfe überall ohne eigenen Code funktionieren */
  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-recht]');if(!b)return;e.preventDefault();e.stopPropagation();/* in den Bereichen (Rahmen) übernimmt das Hauptfenster */(window.parent.classroomRecht||oeffnen)(b.dataset.recht)},true);
- const oeffnen=window.classroomRecht=themen=>{const T=themen.split(' ').map(t=>THEMEN[t]),titel=T.map(([t])=>t).join(' · '),d=document.createElement('dialog');d.className='recht-dlg';d.setAttribute('aria-label','Rechtsgrundlagen: '+titel);
-  d.innerHTML='<div class="recht-kopf"><div><h2>Rechtsgrundlagen</h2><p>'+titel+' · Niedersachsen</p></div><button type="button" class="recht-x" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+T.map(([t,punkte,app])=>'<section>'+(T.length>1?'<h3>'+t+'</h3>':'')+html(punkte,app)+'</section>').join('')+FUSS;
+ const oeffnen=window.classroomRecht=themen=>{const T=themen.split(' ').map(t=>R.themen[t]),titel=T.map(([t])=>t).join(' · '),d=document.createElement('dialog');d.className='recht-dlg';d.setAttribute('aria-label','Rechtsgrundlagen: '+titel);
+  d.innerHTML='<div class="recht-kopf"><div><h2>Rechtsgrundlagen</h2><p>'+titel+' · Niedersachsen</p></div><button type="button" class="recht-x" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+T.map(([t,punkte,app])=>'<section>'+(T.length>1?'<h3>'+t+'</h3>':'')+html(punkte,app)+'</section>').join('')+fuss();
   d.onclick=e=>{if(e.target===d||e.target.closest('[data-zu]'))d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()};
 })();
 ;
@@ -13739,7 +13761,7 @@ return}
   const R=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let left=Math.min(innerWidth-w-8,Math.max(8,R.right-w)),y=R.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);
   pop.style.left=left+'px';pop.style.top=y+'px'}
  /* Themen (rechtsgrundlagen.js) je Leiste */
- const recht=ta=>ta.closest('.exam-combined-results')?(classUsesGradePoints(currentSubject)?'klausur':'klassenarbeit elternbrief'):ta.querySelector('.kn-toggle')?'ganzjahr kopfnoten':subjectExamGroups(currentSubject).some(g=>g.type==='homework'&&g.pages?.includes(activePage))?'hausaufgaben':'';
+ const recht=ta=>ta.closest('.exam-combined-results')?(classUsesGradePoints(currentSubject)?'klausur klausurVersaeumt':'klassenarbeit arbeitVersaeumt elternbrief'):ta.querySelector('.kn-toggle')?'ganzjahr kopfnoten':subjectExamGroups(currentSubject).some(g=>g.type==='homework'&&g.pages?.includes(activePage))?'hausaufgaben':'';
  function ensure(){/* 1.799: auch Halbjahres-/Schuljahresnote (Werkzeuge in .semester-table-tools) *//* 1.847: Ergebnis-Leiste einzelner Tests/Klassenarbeiten */for(const ta of document.querySelectorAll('section.panel .section-title>:is(.task-actions,.semester-table-tools), section.panel .test-toolbar>.tt-right')){let b=ta.querySelector(':scope>.nl-info');
    if(!b){b=document.createElement('button');b.type='button';b.className='nl-info';b.innerHTML=INFO;b.setAttribute('aria-label','Legende');b.title='Legende: was die Symbole dieser Leiste bedeuten';b.setAttribute('aria-expanded','false');b.dataset.buttonHelp='true';
     b.addEventListener('click',e=>{e.stopPropagation();if(owner===b)close();else open(b)})}
