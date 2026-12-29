@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 29.12.2026 · Version 2.062
+Stand: 29.12.2026 · Version 2.063
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2342,3 +2342,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.060: Demo mit 46 Themen: Stundenkonto, Kopfnoten, Noten übertragen, Elternsprechtag, Zeugnis-Check, Rechtsgrundlagen u. a.
 2.061: Demo: zehn wichtigste Themen zuerst, Farbe und Hell/Dunkel wie in der App; Anleitungen: IServ statt QR-Code
 2.062: Konferenzen: Terminplan einlesen, Zeugnis-Check nach Termin; Demo-Übersicht repariert
+2.063: Konferenz: Klasse auf einen Blick; Sitzplan: Abstand über dem Hinweis

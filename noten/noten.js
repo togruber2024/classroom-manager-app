@@ -11132,30 +11132,40 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  function part(v,system){if(system==='gradePoints')return String(Math.round(v));const o=taskGradeOptions(true).reduce((b,x)=>Math.abs(x.value-v)<Math.abs(b.value-v)?x:b);return o.label}
  function open(){
   const c=context();if(!c){alert('Für diese Seite lässt sich keine Ergebnisse anzeigen.');return}
-  close();/* 9.83: Reihenfolge wie auf der Seite sortiert */{const o=window.classroomVisibleOrder?.(c.rows);if(o&&o.length===c.rows.length)c.rows=o}const pts=c.system==='gradePoints',done=c.rows.filter(r=>r.r!==null);
+  /* 9.83: Reihenfolge wie auf der Seite sortiert */{const o=window.classroomVisibleOrder?.(c.rows);if(o&&o.length===c.rows.length)c.rows=o}const pts=c.system==='gradePoints',done=c.rows.filter(r=>r.r!==null);
   const mean=done.length?done.reduce((a,r)=>a+r.r,0)/done.length:null,withP=c.rows.filter(r=>r.p!==null),meanP=withP.length?withP.reduce((a,r)=>a+r.p,0)/withP.length:null;
   const passed=done.filter(r=>pts?Math.floor(r.r+0.5)>=5:Math.max(1,Math.min(6,Math.ceil(r.r-0.5-1e-10)))<=4).length;
   const iso=c.group.examDate||c.dateInput||'',date=/^\d{4}-\d\d-\d\d$/.test(iso)?iso.split('-').reverse().join('.'):'';
-  const ov=TOP.createElement('div');ov.className='cm-ro';/* 9.30: Darstellung wie im Dreifachschalter (Aus | Nur Farbe | Schraffur) */{const h=document.documentElement.classList;if(h.contains('hatching-off'))ov.classList.add('hatching-off');/* 9.53: „Aus“ – ohne Farben */if(h.contains('colors-off'))ov.classList.add('colors-off')}ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Übersicht');
-  ov.innerHTML=`<div class="cm-ro-box"><div class="cm-ro-hd"><div><h1>${esc(c.group.label||c.heading||'Klassenarbeit')} · ${esc(c.cls)}</h1><small>${[c.topic,date,c.hasP&&c.maxP?'max. '+fmt(c.maxP)+' Punkte':c.maxTxt||''].filter(Boolean).map(esc).join(' · ')}</small></div><button type="button" class="cm-ro-x" aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-   <div class="cm-ro-kpi">${mean!==null?`<span>Ø ${pts?'Notenpunkte':'Note'} <b>${fmt(mean,pts?1:2)}</b></span>`:''}${meanP!==null?`<span>Ø Punkte <b>${fmt(meanP,1)}</b></span>`:''}<span>${c.rows.length} Schüler:innen</span>${done.length?`<span>Bestanden <b>${passed}/${done.length}</b></span>`:''}</div>
-   <div class="cm-ro-grid"></div></div>`;
-  TOP.body.append(ov);
-  const grid=ov.querySelector('.cm-ro-grid');
   const head=`<thead><tr><th>Name</th>${c.ab?'<th class="gr">Gr.</th>':''}${c.hasF?'<th class="n">Fehler</th>':''}${c.gTasks.map((t,i)=>`<th class="t" title="${esc(t.name||'')}">A${i+1}</th>`).join('')}${c.hasP?'<th class="n">Punkte</th>'+(c.maxP?'<th class="b"></th>':''):''}<th class="g">Note</th></tr></thead>`;
   const perTask=c.rTasks.length>0,partChip=v=>v===null?'—':`<span class="task-end-grade cm-ro-chip cm-ro-part ${esc(taskGradeClass(v,c.system))}">${esc(part(v,c.system))}</span>`;
   const headR=`<thead><tr><th>Name</th>${c.rTasks.map((t,i)=>`<th class="n" title="${esc(t.name||'')}">${t.kind==='F'?'Fehler':'Punkte'}</th><th class="t" title="Teilnote ${esc(t.name||'')}">A${i+1}</th>`).join('')}<th class="g">Note</th></tr></thead>`;
   const rowR=r=>`<tr><td>${esc(r.name)}</td>${r.rparts.map(x=>`<td class="n">${x.raw===null?'—':fmt(x.raw)}</td><td class="t">${partChip(x.g)}</td>`).join('')}<td class="g"><span class="task-end-grade cm-ro-chip ${esc(r.cls)}">${esc(r.text)}</span></td></tr>`;
   const row=r=>`<tr><td>${esc(r.name)}</td>${c.ab?`<td class="gr">${esc(r.gr||'')}</td>`:''}${c.hasF?`<td class="n">${r.f===null?'—':fmt(r.f)}</td>`:''}${r.parts.map(v=>`<td class="t">${v===null?'—':`<span class="task-end-grade cm-ro-chip cm-ro-part ${esc(taskGradeClass(v,c.system))}">${esc(part(v,c.system))}</span>`}</td>`).join('')}${c.hasP?`<td class="n">${r.p===null?'—':fmt(r.p)}</td>${c.maxP?`<td class="b"><span class="cm-ro-bar"><i style="width:${r.p===null?0:Math.max(0,Math.min(100,r.p/c.maxP*100))}%"></i></span></td>`:''}`:''}<td class="g"><span class="task-end-grade cm-ro-chip ${esc(r.cls)}">${esc(r.text)}</span></td></tr>`;
-  // Spalten: auf breiten Fenstern bis zu 3–4 nebeneinander (je ≥ 380 px, ab 8 Namen pro Spalte), mindestens so viele, dass nichts gescrollt werden muss
-  const avail=Math.max(200,TOP.defaultView.innerHeight-ov.querySelector('.cm-ro-grid').getBoundingClientRect().top-40),fit=Math.max(6,Math.floor(avail/44));
-  const byWidth=Math.floor(grid.clientWidth/380),/* 1.959: nie schmaler als eine Tabelle braucht (iPad hochkant) – dann lieber scrollen */minW=perTask?170+c.rTasks.length*125+60:(c.gTasks.length*48+330),maxByW=Math.max(1,Math.floor((grid.clientWidth+24)/minW)),cols0=Math.max(1,Math.min(perTask?2:4,Math.max(Math.ceil(c.rows.length/fit),Math.min(byWidth,Math.ceil(c.rows.length/8))))),cols=Math.min(cols0,maxByW),per=Math.ceil(c.rows.length/cols)||1;
-  grid.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
-  for(let i=0;i<cols;i++){const part=c.rows.slice(i*per,(i+1)*per);if(!part.length&&i)continue;const t=TOP.createElement('table');t.innerHTML=(perTask?headR:head)+"<tbody>"+part.map(perTask?rowR:row).join('')+'</tbody>';grid.append(t)}
-  if(grid.scrollHeight>grid.clientHeight+2)ov.classList.add('cm-ro-dense');
-  ov.querySelector('.cm-ro-x').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.querySelector('.cm-ro-x').focus();
+  zeigen({titel:`${c.group.label||c.heading||'Klassenarbeit'} · ${c.cls}`,unter:[c.topic,date,c.hasP&&c.maxP?'max. '+fmt(c.maxP)+' Punkte':c.maxTxt||''].filter(Boolean).join(' · '),
+   zahlen:[mean!==null&&`Ø ${pts?'Notenpunkte':'Note'} <b>${fmt(mean,pts?1:2)}</b>`,meanP!==null&&`Ø Punkte <b>${fmt(meanP,1)}</b>`,c.rows.length+' Schüler:innen',done.length&&`Bestanden <b>${passed}/${done.length}</b>`],
+   kopf:perTask?headR:head,zeilen:c.rows.map(perTask?rowR:row),breite:perTask?170+c.rTasks.length*125+60:c.gTasks.length*48+330,spalten:perTask?2:4});
  }
- function close(){TOP.querySelector('.cm-ro')?.remove()}
+ /* Bildschirmfüllendes Fenster nur zum Ansehen: Titel, Kennzahlen (HTML), Tabelle auf mehrere Spalten verteilt. breite = Platz, den eine Tabelle mindestens braucht; spalten = höchstens nebeneinander;
+    knoepfe = HTML links neben dem ✕, klick(Ereignis) dazu; zu() nach dem Schließen. Auch für die Konferenzansicht (konferenz.js) */
+ let nachher=null;
+ function zeigen({titel,unter='',zahlen,kopf,zeilen,breite,spalten,art='',knoepfe='',klick,zu}){
+  TOP.querySelector('.cm-ro')?.remove();nachher=zu||null;
+  const ov=TOP.createElement('div');ov.className='cm-ro '+art;/* 9.30: Darstellung wie im Dreifachschalter (Aus | Nur Farbe | Schraffur) */{const h=document.documentElement.classList;if(h.contains('hatching-off'))ov.classList.add('hatching-off');/* 9.53: „Aus“ – ohne Farben */if(h.contains('colors-off'))ov.classList.add('colors-off')}ov.setAttribute('role','dialog');ov.setAttribute('aria-label',titel);
+  ov.innerHTML=`<div class="cm-ro-box"><div class="cm-ro-hd"><div><h1>${esc(titel)}</h1><small>${esc(unter)}</small></div><span class="cm-ro-kn">${knoepfe}<button type="button" class="cm-ro-x" aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+   <div class="cm-ro-kpi">${zahlen.filter(Boolean).map(z=>`<span>${z}</span>`).join('')}</div>
+   <div class="cm-ro-grid"></div></div>`;
+  TOP.body.append(ov);
+  const grid=ov.querySelector('.cm-ro-grid');
+  // Spalten: auf breiten Fenstern bis zu 3–4 nebeneinander (je ≥ 380 px, ab 8 Namen pro Spalte), mindestens so viele, dass nichts gescrollt werden muss
+  const avail=Math.max(200,TOP.defaultView.innerHeight-grid.getBoundingClientRect().top-40),fit=Math.max(6,Math.floor(avail/44));
+  const byWidth=Math.floor(grid.clientWidth/380),/* 1.959: nie schmaler als eine Tabelle braucht (iPad hochkant) – dann lieber scrollen */maxByW=Math.max(1,Math.floor((grid.clientWidth+24)/breite)),cols0=Math.max(1,Math.min(spalten,Math.max(Math.ceil(zeilen.length/fit),Math.min(byWidth,Math.ceil(zeilen.length/8))))),cols=Math.min(cols0,maxByW),per=Math.ceil(zeilen.length/cols)||1;
+  grid.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  for(let i=0;i<cols;i++){const part=zeilen.slice(i*per,(i+1)*per);if(!part.length&&i)continue;const t=TOP.createElement('table');t.innerHTML=kopf+'<tbody>'+part.join('')+'</tbody>';grid.append(t)}
+  if(grid.scrollHeight>grid.clientHeight+2)ov.classList.add('cm-ro-dense');
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('.cm-ro-x'))close();else klick?.(e)};ov.querySelector('.cm-ro-x').focus();
+ }
+ window.classroomErgebnisfenster=zeigen;
+ function close(){TOP.querySelector('.cm-ro')?.remove();const f=nachher;nachher=null;f?.()}
  const key=e=>{if(e.key==='Escape'&&TOP.querySelector('.cm-ro')){e.preventDefault();close()}};document.addEventListener('keydown',key);try{if(TOP!==document)TOP.addEventListener('keydown',key)}catch{}
  window.classroomExamContext=context;
  // Knopf in der Werkzeugleiste der Klassenarbeit (vor „Notenspiegel“)
@@ -11171,7 +11181,8 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  .cm-ro-box{flex:1;max-width:1600px;background:#fff;border-radius:18px;box-shadow:0 20px 50px rgba(20,35,60,.25);padding:22px 26px 18px;display:flex;flex-direction:column;min-height:0;color:var(--cm-text)}
  .cm-ro-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}.cm-ro-hd h1{margin:0;font-size:24px;line-height:1.2}.cm-ro-hd small{display:block;color:var(--cm-text-matt);font-size:14px;margin-top:4px}
  .cm-ro-x{flex:none;width:34px;height:34px;padding:0;border:0;border-radius:999px;background:var(--cm-zart);color:var(--cm-text-hell);display:grid;place-items:center;cursor:pointer}.cm-ro-x:hover{background:var(--cm-reiter);color:var(--cm-text)}.cm-ro-x svg{width:16px;height:16px}.cm-ro .cm-ro-x:focus{outline:none!important;box-shadow:none!important}
- .cm-ro-kpi{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.cm-ro-kpi span{background:var(--cm-grund);border:1px solid var(--cm-linie);border-radius:10px;padding:6px 12px;font-size:13.5px}.cm-ro-kpi b{font-size:15px}
+ .cm-ro-kn{display:flex;align-items:center;gap:8px}.cm-ro-kn button:not(.cm-ro-x){height:36px;min-width:36px;padding:0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-akzent);font:inherit;font-size:14px;cursor:pointer}.cm-ro-kn button.ic{display:grid;place-items:center;padding:0}.cm-ro-kn button.ic svg{width:18px;height:18px}.cm-ro-kn button[aria-pressed=true]{border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
+ .cm-ro-kpi{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin-bottom:14px}.cm-ro-kpi>span{display:flex;align-items:center;gap:5px;background:var(--cm-grund);border:1px solid var(--cm-linie);border-radius:10px;padding:6px 12px;font-size:13.5px}.cm-ro-kpi b{font-size:15px}
  .cm-ro-grid{flex:1;min-height:0;display:grid;gap:22px 44px;align-content:start;align-items:start;overflow:auto}
  .cm-ro table{border-collapse:collapse;width:100%;font-size:15.5px}.cm-ro th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--cm-text-blass);text-align:left;font-weight:600;padding:4px 8px;border-bottom:1px solid var(--cm-linie)}
  .cm-ro td{padding:0 8px;height:43px;border-bottom:1px solid var(--cm-linie);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}.cm-ro td:first-child{width:auto}
@@ -11180,6 +11191,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  .cm-ro .cm-ro-chip{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:28px;padding:0 8px;border-radius:8px;font-weight:700;font-size:14.5px;box-sizing:border-box}
  .cm-ro-bar{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--cm-reiter);vertical-align:middle;position:relative;overflow:hidden}.cm-ro-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--cm-punkt)}
  .cm-ro.cm-ro-dense td{height:34px;font-size:14px}.cm-ro.cm-ro-dense .cm-ro-chip{height:24px}
+ .cm-ro.konf .cm-ro-grid{column-gap:26px}.cm-ro.konf table{table-layout:fixed}.cm-ro.konf th:not(:first-child){font-size:10.5px;letter-spacing:.02em;line-height:1.25;vertical-align:bottom;padding-bottom:4px}.cm-ro.konf :is(th,td):not(:first-child){width:44px;padding-inline:1px;text-align:center;overflow:visible}.cm-ro.konf .cm-ro-chip{min-width:38px;padding:0 4px}.cm-ro.konf .z{border-left:1px solid var(--cm-linie);font-weight:700}.cm-ro.konf .z+.z{border-left:0}.cm-ro.konf .leer{color:var(--cm-aktiv-text);font-size:13px;font-weight:600}.cm-ro-vt{display:flex;gap:10px}.cm-ro-vt i{font-style:normal}.cm-ro-vt .cm-ro-chip{min-width:28px;height:22px;margin-right:5px;font-size:13px}
  @media (max-width:700px){.cm-ro{padding:6px}.cm-ro-box{padding:14px}.cm-ro .n{width:56px}.cm-ro .b{display:none}}
  @media print{.cm-ro{display:none!important}}`;TOP.head.append(st)}
 })();
@@ -11324,21 +11336,38 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    else if(t&&r.kind==='header'){t.idx=r.cells.map((c,i)=>c.summary?i:0).filter(Boolean);t.spalten=t.idx.map(i=>String(r.cells[i].v))}
    else if(t&&r.kind==='data'&&r.cells[0]?.v)t.zeilen.set(norm(r.cells[0].v),t.idx.map(i=>r.cells[i]?.v))}
   return out}
- function blatt(key){const [s,c]=key.split('::'),D=window.classroomHeuteData(key);if(!D?.found||D.notStarted)return null;
+ /* Werte einer Lerngruppe für Druck und Bildschirm: {fach, klasse, halb, punkte, spalten: [{t, g: Halbjahr, mittel}], zeugnis: [Überschriften], zeilen: [{name, werte, zeugnis}]}; ein Wert = {v: Zahl, t: Text, cls: Farbe} oder leer */
+ function daten(key){const [s,c]=key.split('::'),D=window.classroomHeuteData(key);if(!D?.found||D.notStarted)return null;
   const T=tabellen(key),jetzt=T.find(t=>t.titel.includes(D.halfLabel))||T.at(-1);if(!jetzt)return null;
   const L=window.classroomProbelauf(key),sys=D.points?'gradePoints':'grades',erstes=D.gj&&T.find(t=>t!==jetzt),hj=erstes?erstes.spalten.findIndex(x=>/^Halbjahresnote/.test(x)):-1;
   /* leere Spalten (z. B. noch keine 2. Klassenarbeit) bleiben weg */
   const da=jetzt.spalten.map((_,i)=>i).filter(i=>L.rows.some(r=>zahl(jetzt.zeilen.get(norm(r.name))?.[i])!==null));
   const SP=[...da.flatMap(i=>{const g=/^Halbjahresnote/.test(jetzt.spalten[i]),x={t:g&&D.gj?'2. Hj.':kurz(jetzt.spalten[i]),w:n=>jetzt.zeilen.get(norm(n))?.[i],g};return g&&hj>=0?[{t:'1. Hj.',w:n=>erstes.zeilen.get(norm(n))?.[hj]},x]:[x]}),...(D.gj?[{t:'Ganz\u00adjahr',w:n=>D.gj[n],g:1}]:[])];
-  const txt=v=>v.toLocaleString('de-DE',{maximumFractionDigits:1}),chip=(v,t)=>'<span class="task-end-grade kf-n '+esc(taskGradeClass(v,sys))+'">'+esc(t)+'</span>',zelle=x=>{const v=zahl(x);return v===null?'–':chip(v,txt(v))};
-  const note=w=>{const v=D.points?parseFloat(w):parseFloat(w)+(/[-−]$/.test(w)?1/3:0);return !w?'':Number.isFinite(v)?chip(v,w.replace('-','−')):esc(w)};
+  const txt=v=>v.toLocaleString('de-DE',{maximumFractionDigits:1}),wert=v=>v===null?null:{v,t:txt(v),cls:taskGradeClass(v,sys)};
+  const note=w=>{if(!w)return null;const v=D.points?parseFloat(w):parseFloat(w)+(/[-−]$/.test(w)?1/3:0);return Number.isFinite(v)?{v,t:w.replace('-','−'),cls:taskGradeClass(v,sys)}:{t:w}};
   const mittel=f=>{const W=L.rows.map(r=>zahl(f(r.name))).filter(v=>v!==null);return W.length?txt(W.reduce((a,b)=>a+b,0)/W.length):'–'};
-  const spalten=L.spalten.map(x=>x==='Note'?'Zeugnis':x),item=(classesBySubject[s]||[]).find(x=>x.id===c);
-  return {fach:subjects[s]?.label||'',halb:D.halfLabel,titel:[item?.label,subjects[s]?.label].filter(Boolean).join(' · '),zeile:['Konferenzübersicht',D.halfLabel,L.rows.length+' Schüler:innen'],
-   inhalt:'<table class="blatt-tab kf" style="--zeile:'+Math.min(31,Math.floor(850/(L.rows.length+1)))+'px"><thead><tr><th>Name</th>'+SP.map(x=>'<th'+(x.g?' class="g"':'')+'>'+esc(x.t)+'</th>').join('')+spalten.map(x=>'<th class="z">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'
-    +L.rows.map(r=>'<tr><td>'+esc(r.name)+'</td>'+SP.map(x=>'<td'+(x.g?' class="g"':'')+'>'+zelle(x.w(r.name))+'</td>').join('')+r.werte.map((w,i)=>'<td class="z">'+(i?esc(w):note(w))+'</td>').join('')+'</tr>').join('')
-    +'<tr class="kf-o"><td>Durchschnitt</td>'+SP.map(x=>'<td>'+mittel(x.w)+'</td>').join('')+spalten.map(()=>'<td class="z"></td>').join('')+'</tr></tbody></table>'}}
+  return {fach:subjects[s]?.label||'',klasse:(classesBySubject[s]||[]).find(x=>x.id===c)?.label||'',halb:D.halfLabel,punkte:D.points,spalten:SP.map(x=>({t:x.t,g:x.g,mittel:mittel(x.w)})),zeugnis:L.spalten.map(x=>x==='Note'?'Zeugnis':x),
+   zeilen:L.rows.map(r=>({name:r.name,werte:SP.map(x=>wert(zahl(x.w(r.name)))),zeugnis:r.werte.map((w,i)=>i?w&&{t:w}:note(w))}))}}
+
+ /* Druck */
+ function blatt(key){const B=daten(key);if(!B)return null;const chip=x=>x.cls?'<span class="task-end-grade kf-n '+esc(x.cls)+'">'+esc(x.t)+'</span>':esc(x.t),g=x=>x.g?' class="g"':'';
+  return {fach:B.fach,halb:B.halb,titel:[B.klasse,B.fach].filter(Boolean).join(' · '),zeile:['Konferenzübersicht',B.halb,B.zeilen.length+' Schüler:innen'],
+   inhalt:'<table class="blatt-tab kf" style="--zeile:'+Math.min(31,Math.floor(850/(B.zeilen.length+1)))+'px"><thead><tr><th>Name</th>'+B.spalten.map(x=>'<th'+g(x)+'>'+esc(x.t)+'</th>').join('')+B.zeugnis.map(x=>'<th class="z">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'
+    +B.zeilen.map(r=>'<tr><td>'+esc(r.name)+'</td>'+r.werte.map((x,i)=>'<td'+g(B.spalten[i])+'>'+(x?chip(x):'–')+'</td>').join('')+r.zeugnis.map(x=>'<td class="z">'+(x?chip(x):'')+'</td>').join('')+'</tr>').join('')
+    +'<tr class="kf-o"><td>Durchschnitt</td>'+B.spalten.map(x=>'<td>'+x.mittel+'</td>').join('')+B.zeugnis.map(()=>'<td class="z"></td>').join('')+'</tr></tbody></table>'}}
  const CSS='.blatt-kopf{margin-bottom:10px}.kf{table-layout:fixed}.kf th:first-child{width:46mm}.kf th{padding:5px 1px;font-size:12px;hyphens:manual}.kf td{height:var(--zeile);padding:1px 3px}.kf td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kf .g{font-weight:700}.kf .z{font-weight:700;border-left-color:var(--cm-rand)}.kf td.z{background:#fffaf0}.kf-n{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:min(21px,calc(var(--zeile) - 5px));padding:0 5px;border-radius:5px;font-size:13px}.kf-o td{border-top:2px solid var(--cm-rand);color:var(--cm-text-hell)}';
+ /* Bildschirm: wie die Übersicht einer Klassenarbeit, bei mehreren Fächern mit Umschalter; keys = Lerngruppen einer Klasse, unter = Termin, zu() nach dem Schließen */
+ const DRUCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg>';
+ window.classroomKonferenzAnsicht=(keys,{unter='',zu}={},key=keys[0])=>{const B=daten(key);if(!B){alert('Für diese Klasse gibt es noch keine Halbjahresberechnung.');zu?.();return}
+  const chip=x=>x.cls?'<span class="task-end-grade cm-ro-chip '+esc(x.cls)+'">'+esc(x.t)+'</span>':esc(x.t),noten=B.zeilen.map(r=>r.zeugnis[0]).filter(x=>x?.cls),offen=B.zeilen.reduce((a,r)=>a+r.zeugnis.filter(x=>!x).length,0),zaehler=new Map();
+  for(const x of [...noten].sort((a,b)=>B.punkte?b.v-a.v:a.v-b.v)){const z=zaehler.get(x.t)||{x,n:0};z.n++;zaehler.set(x.t,z)}
+  classroomErgebnisfenster({art:'konf',titel:B.klasse+' · '+B.fach,unter:[B.halb,unter].filter(Boolean).join(' · '),
+   zahlen:[noten.length&&'Ø Zeugnis <b>'+(noten.reduce((a,x)=>a+x.v,0)/noten.length).toLocaleString('de-DE',{maximumFractionDigits:B.punkte?1:2})+'</b>',B.zeilen.length+' Schüler:innen',zaehler.size&&'<span class="cm-ro-vt">'+[...zaehler.values()].map(({x,n})=>'<i>'+chip(x)+n+'×</i>').join('')+'</span>',offen&&'Noch offen <b>'+offen+'</b>'],
+   kopf:'<thead><tr><th>Name</th>'+B.spalten.map(x=>'<th title="Durchschnitt '+x.mittel+'">'+esc(x.t.replace('\u00a0',' '))+'</th>').join('')+B.zeugnis.map(x=>'<th class="z">'+esc(x)+'</th>').join('')+'</tr></thead>',
+   zeilen:B.zeilen.map(r=>'<tr><td title="'+esc(r.name)+'">'+esc(r.name)+'</td>'+r.werte.map(x=>'<td>'+(x?chip({...x,cls:'cm-ro-part '+x.cls}):'–')+'</td>').join('')+r.zeugnis.map(x=>'<td class="z">'+(x?chip(x):'<span class="leer">fehlt</span>')+'</td>').join('')+'</tr>'),
+   breite:140+44*(B.spalten.length+B.zeugnis.length),spalten:3,zu,
+   knoepfe:(keys.length>1?keys.map(k=>'<button type="button" data-fach="'+esc(k)+'" aria-pressed="'+(k===key)+'">'+esc(subjects[k.split('::')[0]]?.label||'')+'</button>').join(''):'')+'<button type="button" class="ic" data-druck title="Drucken" aria-label="Drucken">'+DRUCK+'</button>',
+   klick(e){const b=e.target.closest('button');if(!b)return;if(b.dataset.fach)classroomKonferenzAnsicht(keys,{unter,zu},b.dataset.fach);else classroomKonferenz(keys)}})};
  window.classroomKonferenz=keys=>{const seiten=keys.map(blatt).filter(Boolean);if(!seiten.length){alert('Für die Konferenzübersicht gibt es noch keine Halbjahresberechnung.');return}
   classroomDruck({rahmen:true,titel:'Konferenzübersicht',datei:'Konferenzübersicht '+(seiten.length>1&&new Set(seiten.map(b=>b.fach)).size>1?'alle Klassen':seiten.length>1?seiten[0].fach+' alle Klassen':seiten[0].titel.replace(' · ',' '))+' '+seiten[0].halb,seiten,klasse:document.documentElement.className,css:classroomNotenCss()+CSS})};
 })();
