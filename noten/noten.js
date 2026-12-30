@@ -12284,17 +12284,18 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
 /* Punktediagramm zum Notenspiegel: je Zeile ein Notenstrich mit einem Punkt pro Person (antippen zeigt die Namen), gestrichelt der Durchschnitt.
    Erste Zeile sind die Gesamtnoten, bei Klassenarbeiten und Klausuren mit mehreren Aufgaben folgt eine Zeile je Aufgabe („Teilaufgaben im Vergleich“):
    Zeigt auf einen Blick, welche Aufgabe schwerfiel. Bewegt sich mit, wenn Notengrenzen verschoben werden.
-   Eine Zeile ist {name, personen:[[Name, Wert]], aufgabe}; aufgabe = „Teilaufgaben“ oder bei der mündlichen Mitarbeit „Stunden“. Nur sie zeigen ihren Schnitt, der Gesamtschnitt steht schon beim Notenspiegel. */
+   Eine Zeile ist {name, personen:[[Name, Wert]], aufgabe}; aufgabe = „Teilaufgaben“ oder bei der mündlichen Mitarbeit „Stunden“.
+   Bei mehreren Zeilen steht rechts der Schnitt der genauen Noten; der Notenspiegel darüber rechnet mit ganzen Noten. */
 (()=>{
  const stufe=(v,pts)=>pts?{value:Math.round(v),label:Math.round(v)+' Punkte'}:taskGradeOptions(true).reduce((b,o)=>Math.abs(o.value-v)<Math.abs(b.value-v)?o:b);
  const mitte=g=>((g-2/3)/(16/3)*100).toFixed(1)+'%',verlauf=()=>{const F=classroomNotenfarben();return 'linear-gradient(90deg,'+[1,2,3,4,5,6].map(g=>F[g].bg+' '+mitte(g)).join(',')+')'};
  /* Zeilen → HTML und zu jedem Punktestapel (data-ns-p) [Überschrift, Namen] für classroomNamenBlase */
  window.classroomPunktediagramm=(zeilen,pts)=>{const pos=v=>mitte(pts?(17-v)/3:v),stapel=[],strich='<i style="background:'+verlauf()+'"></i>',nur=zeilen.length===1?' ta-nur':'';
-  const html=zeilen.map(({name,personen,aufgabe})=>{const W=personen.map(([,v])=>+v),avg=W.reduce((a,v)=>a+v,0)/W.length,schwach=W.filter(v=>pts?v<5:v>=4.5).length,S=new Map();
+  const html=zeilen.map(({name,personen})=>{const W=personen.map(([,v])=>+v),avg=W.reduce((a,v)=>a+v,0)/W.length,schwach=W.filter(v=>pts?Math.round(v)<5:roundSchoolGrade(v)>4).length,S=new Map();
    personen.forEach(([n],i)=>{const o=stufe(W[i],pts);(S.get(o.value)||S.set(o.value,{label:o.label,namen:[]}).get(o.value)).namen.push(n)});
-   return '<div class="ta-z'+nur+'"><div><b>'+htmlEscape(name)+'</b>'+(aufgabe?'<small>'+schwach+' von '+W.length+(pts?' unter 5 Punkten':' mit 5 oder 6')+'</small>':'')+'</div><div class="ta-s">'
+   return '<div class="ta-z'+nur+'"><div><b>'+htmlEscape(name)+'</b><small>'+schwach+' von '+W.length+(pts?' unter 5 Punkten':' mit 5 oder 6')+'</small></div><div class="ta-s">'
     +[...S].map(([v,{label,namen}])=>'<span data-ns-p="'+(stapel.push([(pts?'':'Note ')+label,namen])-1)+'" style="left:'+pos(v)+'">'+namen.map((_,i)=>'<u style="bottom:'+i%5*8+'px;left:'+(Math.floor(i/5)*8-(Math.ceil(namen.length/5)-1)*4)+'px"></u>').join('')+'</span>').join('')
-    +strich+'<em style="left:'+pos(avg)+'"></em></div>'+(aufgabe?'<span class="task-end-grade '+taskGradeClass(avg,pts?'gradePoints':'grades')+'">'+avg.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:pts?1:2})+'</span>':'<span></span>')+'</div>'}).join('')
+    +strich+'<em style="left:'+pos(avg)+'"></em></div><span class="task-end-grade '+taskGradeClass(avg,pts?'gradePoints':'grades')+'" title="Schnitt der genauen Noten'+(pts?'':' mit Tendenz')+'">'+avg.toFixed(pts?1:2).replace('.',',')+'</span></div>'}).join('')
    +'<div class="ta-z ta-m'+nur+'"><span></span><div>'+(pts?[15,12,9,6,3,0]:[1,2,3,4,5,6]).map(v=>'<small style="left:'+pos(v)+'">'+v+'</small>').join('')+'</div><span></span></div>';
   return {html,stapel}};
  /* eine Zeile je Aufgabe bzw. bewerteter Stunde, wenn es mehrere gibt */
