@@ -2542,6 +2542,10 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
 .nsw-zurueck{display:inline-flex;align-items:center;gap:6px;height:34px;margin-bottom:12px;padding:0 14px 0 8px;border:1px solid var(--cm-rand);border-radius:999px;background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer}
 .nsw-zurueck:hover{background:var(--cm-zart)}
 .nsw-zurueck svg{width:18px;height:18px}
+.nsw-aktionen{display:flex;justify-content:flex-end;margin-top:12px}
+.notenspiegel-dialog .nsw-tabelle:not(#_){display:inline-grid;place-items:center;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-text);cursor:pointer}
+.notenspiegel-dialog .nsw-tabelle[hidden]:not(#_){display:none}
+.nsw-tabelle svg{width:20px;height:20px}
 .nsc-cols{display:grid;gap:6px;align-items:end;padding:10px 6px 4px;border:1px solid var(--cm-reiter);border-radius:14px;background:#fff}
 .nsc-cols.p{gap:3px}
 .nsc-col{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center;cursor:default}
@@ -2626,7 +2630,7 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
 .nsv-dialog[open]{margin:auto}
 /* ===== noten/arbeiten-halbjahr.js ===== */
 .nsh .nsv-top h2{flex:0 0 100%}
-.nsh{width:min(1800px,calc(100vw - 24px))}
+.nsh{width:min(calc(var(--karten)*480px + 200px),1800px,calc(100vw - 24px))}
 .nsh .nsv-card{display:flex;flex-direction:column;container-type:inline-size}
 .nsh .nsv-cols{margin-top:auto}
 .nsh-name{margin-left:6px;color:var(--cm-text-hell);font-size:14px}
