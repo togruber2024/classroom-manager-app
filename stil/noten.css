@@ -2,7 +2,7 @@
    Reihenfolge = Rangfolge: Bei gleicher Stärke gewinnt die spätere Regel. Jeder Abschnitt gehört zum genannten Modul. */
 
 /* ===== noten/roster-readonly.js ===== */
-.student-remove-button,[data-task-action="add-student"],[data-homework-action="add-student"]{display:none!important}
+[data-task-action="add-student"],[data-homework-action="add-student"]{display:none!important}
 input[data-student-name][readonly],input[data-homework-name][readonly]{border-color:transparent!important;background:transparent!important;box-shadow:none!important;cursor:default;color:inherit;padding-left:2px!important;outline:none}
 .task-student-cell{gap:0}
 :is(input[data-student-name],input[data-homework-name])[readonly],[data-custom-panel] tbody tr>th:first-child{cursor:pointer}
@@ -100,9 +100,15 @@ html:not(.ph-lite):not(.is-phone) body .section-title:has(>.oral-display-actions
 .tr-ns-dialog{position:relative}
 .tr-ns-dialog h2{padding-right:52px}
 .tr-ns-dialog p.ns-sub{margin:2px 0 14px;font-weight:600;color:var(--cm-text-hell)}
-.tr-ns-tools{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 18px}
-body[data-module] .tr-ns-tools label.tr-ns-mode:not(#_):not(#__){margin:0!important;flex:none}
-.tr-ns-hs{margin:0 0 0 auto!important}
+/* Leiste beider Notenspiegel-Fenster: links die Ansicht, rechts die Knöpfe */
+.tr-ns-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 16px}
+.tr-ns-hs{margin:0!important}
+.ns-knoepfe{display:flex;gap:8px;margin-left:auto}
+.ns-knoepfe>button:not(#_){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);cursor:pointer}
+.ns-knoepfe>button:hover:not(#_){background:var(--cm-grund)}
+.ns-knoepfe>.nl-info[aria-expanded=true]:not(#_){background:var(--cm-zart)}
+.ns-knoepfe>button[hidden]:not(#_){display:none}
+.ns-knoepfe svg{width:20px;height:20px}
 .tr-ns-hs[hidden]{display:none!important}
 .tr-ns-hs button{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:0 8px!important}
 .tr-ns-empty{margin:18px 0 6px!important}
@@ -206,7 +212,7 @@ tfoot.gf-sum-x{cursor:pointer}
 .gf-tgl:not(.on):hover{background:var(--cm-grund)}
 .gf-tgl{position:relative;overflow:visible}
 .gf-tgl.gf-has::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:var(--cm-aktiv);border:2px solid #fff;box-sizing:content-box;pointer-events:none}
-.nsl-on .notenspiegel-button:not(#_):not(#__):not(#___):not(#____),button.exam-progress-btn.is-on:not(#_):not(#__):not(#___):not(#____),.gf-tgl.on:not(#_):not(#__):not(#___):not(#____){background:var(--cm-aktiv-grund)!important;border-color:var(--cm-aktiv-rand)!important;border-width:1px;border-style:solid;color:var(--cm-aktiv-text);box-shadow:none!important}
+.nsl-on .notenspiegel-button:not(#_):not(#__):not(#___):not(#____),button.exam-progress-btn.is-on:not(#_):not(#__):not(#___):not(#____),#nsLiveButton.is-on:not(#_):not(#__):not(#___),.gf-tgl.on:not(#_):not(#__):not(#___):not(#____){background:var(--cm-aktiv-grund)!important;border-color:var(--cm-aktiv-rand)!important;border-width:1px;border-style:solid;color:var(--cm-aktiv-text);box-shadow:none!important}
 .gf-foot td{background:var(--cm-grund);color:var(--cm-text-satt);font-weight:600;padding:10px 12px}
 tfoot.gf-foot .gf-sum-l{text-align:right}
 tfoot.gf-foot .gf-sum{text-align:center}
@@ -235,9 +241,6 @@ html body td .gf-chip.gf-y:not(#_):not(#__){background:#fff6a8!important}
 html body td .gf-chip.gf-r:not(#_):not(#__){background:var(--cm-rot-rand)!important}
 html body td .gf-chip:not(.gf-e):not(#_):not(#__){font-weight:600!important;color:var(--cm-text-satt)!important}
 html body td .gf-chip.gf-inc:not(#_):not(#__){background:#fff!important;opacity:1;box-shadow:inset 0 0 0 1px var(--cm-linie)}
-
-/* ===== noten/quarter-navigation.js ===== */
-#addSemesterQuick{display:none}
 
 /* ===== noten/class-import.js ===== */
 .class-create-dialog input.ci-low{border-color:var(--cm-rot)!important;background:#fdeceb!important}
@@ -539,7 +542,6 @@ body .panel .table-wrap:not(.ng-box *):not(.compact-table-wrap)>table>tbody>tr:n
 .is-row-compact .table-wrap:not(.ng-box *)>table tbody :is(.task-partial-grade,.task-end-grade,[class*=grade-chip]){height:calc(var(--rc-h,26px) - 4px)!important;margin-top:0!important;margin-bottom:0!important;vertical-align:middle!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;font-size:13px!important;line-height:1!important;box-sizing:border-box}
 .is-row-compact .table-wrap:not(.ng-box *)>table tbody .task-student-cell{min-height:0!important;height:auto!important}
 .is-row-compact .table-wrap:not(.ng-box *)>table tbody .task-student-cell input{border-color:transparent!important;background:none!important}
-.is-row-compact .table-wrap:not(.ng-box *)>table tbody .student-remove-button{display:none!important}
 body[data-module] .is-row-compact .exam-progress:not(#_){position:relative!important;top:auto!important;margin-top:0!important}
 body[data-module] .is-row-compact .nsl:not(#_){position:relative!important;top:auto!important}
 body[data-module] .is-row-compact .exam-progress:not(#_){display:flex!important;align-items:center!important;gap:12px!important;padding:6px 14px!important;flex-wrap:nowrap!important}
@@ -939,7 +941,7 @@ html body .vx-head.vx-ipad:not(#_):hover{background:#d96d00}
   html body .vt-dialog .dialog-actions>button.vt-afterm:not(#_):not(#__):not(#___){flex:1 1 calc(50% - 8px)!important;order:8;min-width:0;white-space:nowrap}
   html body .vt-dialog .dialog-actions:has(>.vt-afterm)::after{content:"";order:7;flex:0 0 100%;height:0;margin:-4px 0}
 }
-.vt-dl{position:relative;display:inline-block;cursor:pointer;color:var(--cm-knopf);text-decoration:underline dotted;text-underline-offset:3px}
+label.vt-dl{position:relative;display:inline-block;cursor:pointer;color:var(--cm-knopf);text-decoration:underline dotted;text-underline-offset:3px}
 .vt-dl input[data-tdate]:not(#_){position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-height:0;padding:0;margin:0;border:0}
 
 .vs-sub.vs-nach{border-color:var(--nb)!important;background:var(--nbg)!important}
@@ -1978,7 +1980,6 @@ html body .exam-overview-back:not(#_):not(#__):not(#___){width:auto;min-width:0;
 .ns-sub{margin:2px 0 6px;color:var(--cm-text-hell);font-size:14px;font-weight:600}
 @media print{
   .ns-title{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;max-width:100%!important}
-  #notenspiegelDialog .notenspiegel-mode-toggle,#notenspiegelDialog .toggle{display:none!important}
 }
 .exam-lock{display:flex;align-items:center;gap:8px;white-space:nowrap;margin:0}
 .exam-lock:has(>:checked) .lk-o,.exam-lock:not(:has(>:checked)) .lk-c{display:none}
@@ -1987,7 +1988,7 @@ html body .exam-overview-back:not(#_):not(#__):not(#___){width:auto;min-width:0;
 .exam-locked input:disabled:not([type=checkbox]),.exam-locked input.lock-ro,.exam-locked select:disabled{cursor:not-allowed}
 .exam-locked input.task-raw-score:is(:disabled,.lock-ro),.exam-locked input.test-raw-input:is(:disabled,.lock-ro),.exam-locked .exam-head input:is(:disabled,.lock-ro){background:var(--cm-grund)!important;color:var(--cm-text-hell)!important}
 .exam-locked input.task-grade-input:is(:disabled,.lock-ro){opacity:1;color:var(--cm-text)!important;-webkit-text-fill-color:var(--cm-text)}
-.exam-locked :is(.task-remove,[data-task-action="remove-task"],[data-task-action="add-student"],[data-task-action="add-task"],[data-task-action="remove-student"],[data-task-action="clear-grades"],[data-assessment-import],[data-tproxy="add-student"],[data-tproxy="import"],[data-tclear],.test-defaults-badge button,.ng-mode button,.tsl-mode button,.tsl-handle,.test-ab-toggle,.exam-task-card button,.exam-task-card select,.exam-task-card input){opacity:.45!important;pointer-events:none}
+.exam-locked :is(.task-remove,[data-task-action="remove-task"],[data-task-action="add-student"],[data-task-action="add-task"],[data-task-action="clear-grades"],[data-assessment-import],[data-tproxy="add-student"],[data-tproxy="import"],[data-tclear],.test-defaults-badge button,.ng-mode button,.tsl-mode button,.tsl-handle,.test-ab-toggle,.exam-task-card button,.exam-task-card select,.exam-task-card input){opacity:.45!important;pointer-events:none}
 .exam-ov-lock{margin-left:4px;font-size:.9em}
 
 .exam-combined-page input.task-grade-input::-webkit-inner-spin-button,.exam-combined-page input.task-grade-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -2334,8 +2335,6 @@ dialog#exportDialog.cm-pm-silent::backdrop{background:transparent}
 #exportDialog .export-option[hidden]{display:none}
 
 /* ===== noten/mean-head.js ===== */
-/* 9.33: Schieber im Notenspiegel-Fenster entfernt – Notengrenzen nur noch auf der Seite */
-#notenspiegelBoundaryEditor{display:none}
 th.mh-host{height:1px}
 th.mh-host>.mh-stack{box-sizing:border-box;height:100%;min-height:96px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:6px}
 .mh-top{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
@@ -2540,13 +2539,11 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
 .nsc-tip[hidden]{display:none}
 .nsc-tip button{margin:0;padding:3px 6px;border:0;border-radius:8px;background:none;color:var(--cm-knopf);font:inherit;cursor:pointer}
 .nsc-tip button:hover{background:var(--cm-zart)}
+/* ohne Überschrift: nur Namen */.nsc-tip:not(:has(b)){padding:4px 6px}
 /* notenspiegel-wege.js: Aussehen wie „Zurück zu …“ in der Leiste */
 .nsw-zurueck{display:inline-flex;align-items:center;gap:6px;height:34px;margin-bottom:12px;padding:0 14px 0 8px;border:1px solid var(--cm-rand);border-radius:999px;background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer}
 .nsw-zurueck:hover{background:var(--cm-zart)}
 .nsw-zurueck svg{width:18px;height:18px}
-.nsw-aktionen{display:flex;justify-content:flex-end;margin-top:12px}
-.notenspiegel-dialog .nsw-tabelle:not(#_){display:inline-grid;place-items:center;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-text);cursor:pointer}
-.notenspiegel-dialog .nsw-tabelle[hidden]:not(#_){display:none}
 .nsw-tabelle svg{width:20px;height:20px}
 .nsc-cols{cursor:pointer;display:grid;gap:6px;align-items:end;padding:10px 6px 4px;border:1px solid var(--cm-reiter);border-radius:14px;background:#fff}
 .nsc-cols.p{gap:3px}
@@ -2643,8 +2640,7 @@ dialog.nsv-dialog{border:0;border-radius:18px;padding:24px 26px;box-shadow:0 20p
 .mv .mv-fest,.mv .dg-kv>b{pointer-events:none}
 .mv .dg-kv>b{width:10px;height:10px;margin:-5px;border-width:2px}
 .mv .mv-an{stroke:var(--cm-text);stroke-width:3px}
-.mv .mv-q{top:-10%;bottom:-10%;border-left:2px solid #fff}
-.mv .nsc-tip{left:0;top:0;padding:4px 6px}
+.mv .nsc-tip{left:0;top:0}
 .mv-leg{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--cm-text-hell);font-size:13px}
 .mv-leg span{display:inline-flex;align-items:center;gap:7px}
 .mv-leg u{width:20px;border-top:3px solid var(--cm-akzent);border-radius:2px}
@@ -2683,9 +2679,14 @@ dialog.nsv-dialog{border:0;border-radius:18px;padding:24px 26px;box-shadow:0 20p
 .nsh-kopf b{display:block;margin:2px 0;font-size:18px}
 .nsh-listen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin-top:8px}
 .nsh-listen h4{margin:0 0 2px;color:var(--cm-text-hell);font-size:13px;font-weight:600}
-.nsh-zeile{display:flex;align-items:center;gap:8px;min-height:32px;font-size:15px}
+.nsh-listen h4 small{display:block;font-size:inherit;font-weight:400}
+/* Zwischennoten im April: über die ganze Karte, Namen in denselben zwei Spalten */.nsh-breit{grid-column:1/-1;display:grid;grid-template-columns:subgrid;gap:0 20px}
+.nsh-breit h4{grid-column:1/-1}
+.nsh-zeile{display:flex;align-items:center;gap:6px;min-height:32px;font-size:15px}
 .nsh-zeile>span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nsh-zeile .task-end-grade{flex:none;width:46px;min-width:0;height:26px;padding:0;font-size:14px;line-height:26px;text-align:center}
+.nsh-zeile>[data-wer]{cursor:pointer}
+.nsh-zeile>[data-wer]:is(:hover,.on){color:var(--cm-knopf)}
+.nsh-zeile .task-end-grade{flex:none;width:42px;min-width:0;height:26px;padding:0;font-size:14px;line-height:26px;text-align:center}
 .nsh-zeile i{flex:none;color:var(--cm-text-hell);font-style:normal}
 .nsh-kn{float:right;display:flex;gap:6px;margin-left:8px}
 .nsh-kn button{display:grid;place-items:center;width:34px;height:34px;min-height:0;padding:0;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);cursor:pointer}
@@ -2736,8 +2737,6 @@ html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) 
 .nsl-tip b{display:block;font-weight:700;color:var(--cm-knopf);margin-bottom:2px}
 .nsl-tip span{color:var(--cm-text-mittel)}
 .nsl-tip[hidden]{display:none}
-.ns-live-btn.is-on{background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand)!important;color:var(--cm-aktiv-satt)}
-.ns-live-btn[hidden]{display:none}
 .nsl{float:right;position:sticky;top:0;z-index:4;width:420px;max-width:100%;box-sizing:border-box;margin:0 0 12px 18px;padding:12px 14px 12px;border:1px solid var(--cm-linie);border-radius:14px;background:#fff;box-shadow:0 4px 14px #1c2b4612}
 .nsl{cursor:pointer}
 .nsl:hover{border-color:var(--cm-rand)}

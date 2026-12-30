@@ -84,7 +84,6 @@ body[data-module=sitzplan] .cell.tisch {background:var(--cm-grund); border:1px s
 body[data-module=sitzplan] .cell.besetzt {background:#fff; border:1px solid var(--cm-rand); color:var(--ink); border-radius:8px; box-shadow:0 2px 4px #233d600a;}
 body[data-module=sitzplan] .cell.pult {background:var(--pale); border:1px solid var(--cm-rand); color:var(--cm-knopf); border-radius:8px;}
 body[data-module=sitzplan] .cell.random-selected {background:var(--pale); color:var(--cm-knopf); border:2px solid var(--cm-knopf-rand); box-shadow:0 0 0 3px var(--cm-akzent-20);}
-body[data-module=sitzplan] .cell.search-match {outline-color:var(--green);}
 @media(max-width:600px){body[data-module=sitzplan]{padding:12px;}body[data-module=noten] main{padding:12px 12px 35px;}body[data-module=sitzplan] .panel,body[data-module=sitzplan] .grid-container {padding:14px;}}
 
 .classroom-sync {margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
@@ -161,7 +160,7 @@ body[data-module=sitzplan] #roomGrid{display:flex;flex-direction:column;gap:10px
 .semester-table-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.semester-table-tools .notenspiegel-button{font-weight:400}
 /* Consistent light action labels; navigation retains its hierarchy. */
 body button:not([role=tab]):not(.subject-tab):not(.page-tab):not(.tab-btn):not([data-view]){font-weight:400!important}
-@media print{#notenspiegelDialog #notenspiegelBoundaryEditor,#notenspiegelDialog .dialog-actions,#notenspiegelDialog button{display:none!important}#notenspiegelDialog{border:0!important}}
+@media print{#notenspiegelDialog button{display:none!important}#notenspiegelDialog{border:0!important}}
 body[data-module=sitzplan] .class-selector-box>label:has(input[aria-label="Unterrichtsdatum"]){display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}body[data-module=sitzplan] .class-selector-box input[aria-label="Unterrichtsdatum"]{display:block;box-sizing:border-box;width:190px;min-width:0;max-width:100%;min-height:40px;padding:7px 10px;text-align:left;-webkit-appearance:none;appearance:none}body[data-module=sitzplan] input[aria-label="Unterrichtsdatum"]::-webkit-date-and-time-value{text-align:left}
 /* Navigation: existing entries first, add actions together on the right. */
 #examPicker>.rename-row-button{order:0}#examPicker>nav{order:1}#examPicker>.add-subject-button{order:2}
@@ -461,7 +460,7 @@ body[data-module=sitzplan] .classroom-plan-actions>.btn{flex:0 0 auto;align-self
 
 body[data-module=sitzplan] .classroom-plan-actions{margin-top:16px}
 
-body[data-module=sitzplan] .student-search #studentSearchInput[hidden]{display:none!important}body[data-module=sitzplan] .student-search #studentSearchToggle{width:auto;justify-self:start;margin:0}
+body[data-module=sitzplan] .student-search #studentSearchToggle{width:auto;justify-self:start;margin:0}
 
 /* Keep class names and their grading choice usable on narrow screens. */
 .rename-row-dialog:has(.mit-wahl){width:min(620px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
@@ -553,7 +552,7 @@ body[data-module=noten] input.task-date-input[type=date]::-webkit-date-and-time-
 
 body[data-module=sitzplan] .grid-container:has(>#layoutView:not([hidden]))>.room-header{display:none}
 
-body[data-module=sitzplan] .student-search{grid-template-columns:max-content minmax(0,480px);padding-right:0;justify-content:start}body[data-module=sitzplan] .student-search #studentSearchInput{grid-column:2;grid-row:1;justify-self:start;min-width:0;width:100%;margin:0}body[data-module=sitzplan] .student-search-status{grid-column:1/-1}
+body[data-module=sitzplan] .student-search{grid-template-columns:max-content minmax(0,480px);padding-right:0;justify-content:start}
 
 /* Keep the homework button as the pointer anchor; material occupies the other half. */
 .classroom-quick-top{display:flex;align-items:stretch;justify-content:space-between;gap:12px;margin:8px 0 16px}
@@ -607,8 +606,6 @@ body[data-module=noten] .test-create-dialog fieldset label{margin:4px 0;line-hei
 body[data-module=noten] .test-create-dialog input[type=radio]{min-height:20px;padding:0}
 body[data-module=noten] .test-create-dialog .dialog-actions{margin-top:12px}
 
-body[data-module=sitzplan] .classroom-plan-actions>#studentSearchInput{flex:0 1 380px;min-width:120px;max-width:100%;width:380px;margin:0;box-sizing:border-box}
-body[data-module=sitzplan] .classroom-plan-actions>#studentSearchInput[hidden]{display:none}
 
 .test-rating-symbol{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1;font-weight:700}
 .test-rating-glyph{display:block;width:.65em;height:1em;overflow:visible;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:butt;flex:none}
@@ -927,9 +924,7 @@ body[data-module=noten] :is(.task-table,.test-detail-results,.compact-entry-tabl
 /* 7.59: „Als Noten“ im Notenspiegel als Pillen-Knopf (Sitzplan-Schalter: 11.00 eigener Farbfeld-Knopf in plan-zoom.js) */
 /* 1.918: Symbol bleibt gleich und passt zur Beschriftung – „an“ zeigt die Farbe */body[data-module] label.notenspiegel-mode-toggle{--pill-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Crect x='2' y='12' width='5' height='10' rx='1'/%3E%3Crect x='9.5' y='5' width='5' height='17' rx='1'/%3E%3Crect x='17' y='10' width='5' height='12' rx='1'/%3E%3C/svg%3E")}
 body[data-module] label.notenspiegel-mode-toggle.ns-tend-mode{--pill-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Crect x='2' y='15' width='2' height='7' rx='.6'/%3E%3Crect x='5' y='11' width='2' height='11' rx='.6'/%3E%3Crect x='8' y='7' width='2' height='15' rx='.6'/%3E%3Crect x='11' y='5' width='2' height='17' rx='.6'/%3E%3Crect x='14' y='9' width='2' height='13' rx='.6'/%3E%3Crect x='17' y='13' width='2' height='9' rx='.6'/%3E%3Crect x='20' y='17' width='2' height='5' rx='.6'/%3E%3C/svg%3E")}
-#notenspiegelDialog label.notenspiegel-mode-toggle:not(#_):not(#__){margin:0 0 16px auto!important;width:max-content}
-body[data-module] label.notenspiegel-mode-toggle[style*="display: none"]:not(#_):not(#__){display:none!important}
-#notenspiegelDialog label.notenspiegel-mode-toggle:not(#_):has(>:focus-visible){outline:none}
+body[data-module] label.notenspiegel-mode-toggle[hidden]:not(#_):not(#__){display:none!important}
 /* 7.61: iPad (Touch, ab 651 px): Knöpfe rechts in der Kopfzeile enger zusammen (halber Abstand) */
 @media (hover:none) and (pointer:coarse) and (min-width:651px){.app-header .classroom-global-actions:not(#_){gap:4px!important}}
 /* 7.62: iPad hochkant – App-Name ausgeblendet (nur Symbol), Umschalter mittig zwischen Symbol und Knöpfen */
@@ -1224,9 +1219,6 @@ html body dialog fieldset:not(.keep-legacy):not(#_):not(#__) input:is([type=chec
 html body dialog input[type=file]:not(#_):not(#__){box-sizing:border-box;width:100%;height:auto!important;min-height:48px;line-height:30px;padding:8px;border:1px dashed var(--cm-rand-hell);border-radius:12px;background:var(--cm-grund);color:var(--cm-text-hell);font:inherit;font-size:14px}
 html body dialog input[type=file]::file-selector-button{margin-right:12px;padding:8px 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-weight:600;cursor:pointer}
 
-/* 1.919: Notenspiegel – Ansicht (Farbe/Schraffur) links, „Als Noten“/„Als Tendenzen“ rechts (beide Fenster) */
-body[data-module] .tr-ns-tools .tr-ns-hs:not(#_):not(#__){order:-1;margin:0!important}
-body[data-module] .tr-ns-tools label.tr-ns-mode:not(#_):not(#__):not(#___){margin:0 0 0 auto!important}
 /* 1.922: Notenspiegel-Druck – keine Schalter, kein grauer Fensterhintergrund, kein Schatten */
 @media print{#notenspiegelDialog .tr-ns-tools:not(#_){display:none!important}#notenspiegelDialog:not(#_):not(#__){box-shadow:none!important;background:#fff!important;border:0!important}#notenspiegelDialog:not(#_) form{background:#fff!important}html:has(#notenspiegelDialog[open]),body:has(#notenspiegelDialog[open]){background:#fff!important}}
 /* 1.922: HA-Druck – Datumsköpfe passen über ihre Spalte, Tabelle passt aufs Blatt, „Entschuldigt“/„Abwesend“ nicht abgeschnitten */

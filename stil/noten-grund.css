@@ -242,35 +242,6 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .notenspiegel-table thead th { background:var(--cm-grund); color:var(--muted); font-size:13px }
   .notenspiegel-table tbody th { text-align:left; white-space:nowrap }
   .notenspiegel-table tfoot th,.notenspiegel-table tfoot td { border-top:2px solid var(--line); background:var(--cm-grund); font-weight:750 }
-  .notenspiegel-boundary-editor { margin:16px 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--cm-grund) }
-  .notenspiegel-boundary-editor h3 { margin:0 0 3px; font-size:16px }
-  .notenspiegel-boundary-editor p { margin:0 0 10px; color:var(--muted); font-size:14px }
-  .notenspiegel-boundary-controls { display:flex; align-items:center; gap:12px; margin:0 0 10px }
-  .notenspiegel-boundary-source { display:flex; align-items:center; gap:10px; margin:0; font-weight:650 }
-  .notenspiegel-boundary-source select { min-width:0; max-width:100%; padding:6px 9px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font:inherit }
-  .notenspiegel-boundary-reset { flex:0 0 auto; padding:7px 11px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--cm-knopf); font:inherit; font-weight:650; cursor:pointer }
-  .notenspiegel-boundary-reset:hover { background:var(--pale) }
-  .notenspiegel-boundary-list { position:relative; margin:62px 12px 0; padding:0 0 8px }
-  .notenspiegel-boundary-footer { display:flex; justify-content:flex-end; margin-top:0 }
-  .notenspiegel-boundary-axis { position:relative; height:24px; touch-action:none; user-select:none }
-  .notenspiegel-boundary-track { position:absolute; inset:5px 0; display:flex; overflow:hidden; border:1px solid var(--cm-linie); border-radius:99px; background:var(--cm-zart); box-shadow:inset 0 1px 2px #00000010 }
-  .notenspiegel-boundary-segment { height:100%; flex:0 0 auto }
-  .notenspiegel-boundary-segment.g1,.notenspiegel-boundary-point.g1 { background:#00b050 }
-  .notenspiegel-boundary-segment.g2,.notenspiegel-boundary-point.g2 { background:#92d050 }
-  .notenspiegel-boundary-segment.g3,.notenspiegel-boundary-point.g3 { background:#fff200 }
-  .notenspiegel-boundary-segment.g4,.notenspiegel-boundary-point.g4 { background:#ffc000 }
-  .notenspiegel-boundary-segment.g5,.notenspiegel-boundary-point.g5 { background:#f04438 }
-  .notenspiegel-boundary-segment.g6,.notenspiegel-boundary-point.g6 { background:#c00000 }
-  .notenspiegel-boundary-handle { position:absolute; z-index:2; top:50%; width:22px; height:34px; padding:0; border:2px solid #fff; border-radius:12px; background:#fff; box-shadow:0 1px 5px #20355333; transform:translate(-50%,-50%); touch-action:none; cursor:ew-resize }
-  .notenspiegel-boundary-handle.is-anchor { transition:left 160ms cubic-bezier(.2,.75,.3,1) }
-  .notenspiegel-boundary-handle:focus-visible { outline:3px solid #83aaff; outline-offset:2px }
-  .notenspiegel-boundary-handle[aria-disabled="true"] { cursor:not-allowed; opacity:.75 }
-  .notenspiegel-boundary-point { position:absolute; top:-30px; left:50%; padding:2px 6px; border-radius:6px; color:var(--cm-text); font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; transform:translateX(-50%) }
-  .notenspiegel-boundary-label { position:absolute; top:calc(100% + 4px); left:50%; color:var(--ink); font-size:11px; font-weight:700; white-space:nowrap; transform:translateX(-50%) }
-  .notenspiegel-boundary-caption { display:flex; justify-content:space-between; margin-top:8px; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums }
-  .notenspiegel-boundary-legend { display:flex; flex-wrap:wrap; gap:5px 12px; margin-top:6px; color:var(--muted); font-size:12px }
-  .notenspiegel-boundary-legend span { display:inline-flex; align-items:center; gap:4px }
-  .notenspiegel-boundary-swatch { width:10px; height:10px; border-radius:4px }
   .notenspiegel-cell { min-width:105px }
   .notenspiegel-count { display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums }
   .notenspiegel-bar { height:7px; margin-top:4px; overflow:hidden; border-radius:99px; background:var(--cm-zart) }
@@ -340,8 +311,6 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .task-table tfoot th,.task-table tfoot td { padding:10px 12px; border-top:2px solid var(--line); background:var(--cm-grund); font-weight:750 }
   .task-student-cell { display:flex; align-items:center; }
   .task-student-cell input { flex:1; width:100%; min-width:110px; font-weight:400 }
-  .student-remove-button { flex:none; width:30px; height:32px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--muted); font:inherit }
-  .student-remove-button:hover { color:#a33b32; border-color:#d8a6a1 }
   .task-weight-mode { display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:14px }
   .task-weight-mode select { width:auto }
   .task-weight-control small { white-space:nowrap; color:var(--muted) }
@@ -352,4 +321,3 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   @media(max-width:760px) { .entry { grid-template-columns:repeat(2,minmax(0,1fr)) } .custom-entry { grid-template-columns:repeat(2,minmax(0,1fr)) } .options-stack { grid-column:1/-1; flex-direction:row; transform:none } .options-stack .toggle + .toggle { margin-top:0 } }
   @media(max-width:540px) { main { padding:28px 14px 42px } .page-nav-group { flex:1 1 100%; min-width:0; flex-wrap:nowrap } .custom-entry { grid-template-columns:1fr } .custom-entry .options-stack { grid-column:1; flex-wrap:wrap; gap:8px 14px } .subject-picker { align-items:center; flex-wrap:nowrap } .subject-tabs,.page-tabs { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y; scroll-snap-type:x proximity } .subject-tabs,#examTabs,#performanceTabs,#testTabs,#semesterTabs,#homeworkTabs,#normalTabs,#latinTabs,#customTabs,#examPageTabs { flex:1 1 0; width:0; min-width:0 }   .subject-tab,.page-tab { flex:0 0 auto; padding:4px 10px; font-size:14px; scroll-snap-align:start } .add-subject-button { margin-left:0; flex:none; padding-top:4px; padding-bottom:4px } .rename-row-button { width:36px; height:36px } .toolbar { flex-wrap:wrap } .entry { grid-template-columns:1fr } .options-stack { grid-column:auto } .task-results-heading { display:block; } .task-results-heading h2 { margin-bottom:10px } .task-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; width:100%; gap:8px } .task-actions > .task-tendency-toggle,.task-actions > .task-participation-display { grid-column:1/-1; justify-self:start; margin:0 0 2px } .task-actions > button { width:100%; min-width:0; justify-content:center; padding:7px 6px; white-space:normal; text-align:center } .homework-actions { display:flex; justify-content:flex-end; } .homework-actions > button { width:auto; flex:0 0 auto; } .homework-task-config { flex-basis:300px; min-width:280px; } th,td { padding:9px 7px; font-size:14px } .grade { width:9em } }
   @media(max-width:540px) { .header-main { flex-wrap:wrap; align-items:flex-start; gap:8px } .header-actions { width:100%; margin:0 0 8px; justify-content:flex-end } }
-  @media(max-width:540px){.notenspiegel-boundary-editor{padding:12px}.notenspiegel-boundary-controls{align-items:flex-start;flex-direction:column;gap:8px}.notenspiegel-boundary-source{align-items:flex-start;flex-direction:column;gap:4px}.notenspiegel-boundary-list{margin-right:8px;margin-left:8px}.notenspiegel-boundary-handle{width:24px}}

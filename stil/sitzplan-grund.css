@@ -271,11 +271,6 @@ h1 {
 
 .student-search[hidden] { display: none; }
 
-.student-search label,
-.student-search-status {
- grid-column: 1 / -1;
-}
-
 .student-search .random-student-action {
  display: flex;
  flex-wrap: wrap;
@@ -287,26 +282,6 @@ h1 {
 @media (max-width: 650px) {
  .student-search { grid-template-columns: 1fr; }
  .student-search .random-student-action { grid-column: 1; }
-}
-
-.student-search label {
- font-weight: 600;
- color: var(--cm-text-satt);
-}
-
-.student-search input {
- box-sizing: border-box;
- width: 100%;
- padding: 8px 10px;
- border: 1px solid var(--border-color);
- border-radius: 6px;
- font: inherit;
-}
-
-.student-search-status {
- min-height: 1em;
- color: var(--cm-text-hell);
- font-size: 12px;
 }
 
 .placement-status:not([hidden]) {
@@ -325,17 +300,6 @@ h1 {
 .placement-status.warning {
  color: #a5281b;
  background: #fff4e0;
-}
-
-.cell.search-match {
- position: relative;
- z-index: 1;
- outline: 4px solid var(--cm-aktiv-rand);
- outline-offset: 1px;
-}
-
-.room-grid.search-active .cell:not(.search-match) {
- opacity: 0.25;
 }
 
 .grid-header {

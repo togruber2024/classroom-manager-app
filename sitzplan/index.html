@@ -7,11 +7,11 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#f6f8fc">
-    <link rel="icon" type="image/svg+xml" href="../icon-klein.svg?v=2088">
-    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2088">
+    <link rel="icon" type="image/svg+xml" href="../icon-klein.svg?v=2089">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2089">
     <title>Sitzplan-Generator 1.15</title>
-<link rel="stylesheet" data-farben href="../stil/sitzplan-grund.css?v=2088">
-<link rel="stylesheet" data-farben href="../design.css?v=2088"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2088"><link rel="stylesheet" data-farben data-farbe="studio" media="not all" href="../stil/farbe-studio.css?v=2088"><link rel="stylesheet" data-farben data-farbe="rainbow" media="not all" href="../stil/farbe-rainbow.css?v=2088"><link rel="stylesheet" data-farben data-stil href="../stil/sitzplan.css?v=2088"><link rel="stylesheet" data-farben href="../stil/unterricht.css?v=2088"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2088">
+<link rel="stylesheet" data-farben href="../stil/sitzplan-grund.css?v=2089">
+<link rel="stylesheet" data-farben href="../design.css?v=2089"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2089"><link rel="stylesheet" data-farben data-farbe="studio" media="not all" href="../stil/farbe-studio.css?v=2089"><link rel="stylesheet" data-farben data-farbe="rainbow" media="not all" href="../stil/farbe-rainbow.css?v=2089"><link rel="stylesheet" data-farben data-stil href="../stil/sitzplan.css?v=2089"><link rel="stylesheet" data-farben href="../stil/unterricht.css?v=2089"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2089">
 </head>
 <body data-module="sitzplan">
     <h1>Sitzplan-Generator 1.15</h1>
@@ -131,16 +131,14 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
             <div class="room-grid" id="roomGrid"></div>
             <div class="placement-status" id="placementStatus" role="status" aria-live="polite" hidden></div>
             <div class="student-search">
-                <button class="btn btn-secondary" id="studentSearchToggle" type="button" aria-expanded="false" aria-controls="studentSearchInput" onclick="classroomToggleStudentSearch()">Schüler finden</button>
-                <input type="search" id="studentSearchInput" hidden aria-label="Schüler finden" placeholder="Name eingeben …" oninput="sucheSchuelerImSitzplan(this.value)" onkeydown="if(event.key==='Enter') springeZumSuchtreffer()">
+                <button class="btn btn-secondary" id="studentSearchToggle" type="button" aria-expanded="false" onclick="classroomToggleStudentSearch()">Schüler finden</button>
                 <div class="random-student-action">
                     <button class="btn btn-secondary" id="randomStudentButton" type="button" onclick="waehleZufaelligenSchueler()" disabled>Zufallsauswahl</button>
                     <span class="random-student-status" id="randomStudentStatus" role="status" aria-live="polite"></span>
                 </div>
-                <div class="student-search-status" id="studentSearchStatus" role="status" aria-live="polite"></div>
             </div>
         </div>
     </div>
-<script src="sitzplan.js?v=2088"></script>
+<script src="sitzplan.js?v=2089"></script>
 </body>
 </html>
