@@ -10217,7 +10217,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   if(button.matches('[role=tab],.subject-tab,.page-tab'))return '„'+text+'“ öffnen.';
   if(button.matches('.classroom-rating-choice')){/* 10.82: Zeichen sind Grafiken – Text aus data-rating-symbol */const sym=(button.dataset.ratingSymbol||text||'').trim();return !sym||sym==='∅'?'Die mündliche Bewertung für diese Person und dieses Datum leeren.':'Die mündliche Mitarbeit mit „'+sym+'“ bewerten.'}
   if(button.matches('[data-zoom-fit]'))return 'Den Sitzplan in Breite und Höhe einpassen.';
-  if(button.matches('[data-zoom-reset]'))return 'Die ursprüngliche Ansicht zeigen: 100 %, alle Reihen gleich hoch.';
+  if(button.matches('[data-zoom-voll]'))return 'Die ursprüngliche Ansicht zeigen: 100 %, alle Reihen gleich hoch.';
   const exact={
    Drucken:'Druck- und Exportoptionen für diese Seite öffnen.',
    Backup:'App-Daten sichern oder ein Backup wiederherstellen.',

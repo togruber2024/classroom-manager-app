@@ -2998,7 +2998,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  /* Leiste über dem Plan: links die Ansicht (runde Knöpfe und Umschalter), rechts Spalte, Bearbeiten und Legende (Aufteilung: stil/sitzplan.css) */
  const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
  const controls=document.createElement('div');controls.className='sp-leiste';controls.setAttribute('role','group');controls.setAttribute('aria-label','Ansicht des Sitzplans');
- controls.innerHTML='<span class="sp-seg sp-zoom" role="group" aria-label="Größe des Sitzplans"><input type="range" min="10" max="150" step="5" value="100" aria-label="Zoom des Sitzplans"><button type="button" data-zoom-voll title="Auf 100 % stellen">100 %</button><button type="button" data-zoom-fit aria-label="Einpassen" title="Einpassen: füllt Breite und Höhe, leere Reihen werden schmaler">'+S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8" y="8" width="8" height="8" rx="1.5"/>')+'</button><button type="button" data-zoom-reset aria-label="Ursprüngliche Ansicht" title="Ursprüngliche Ansicht: 100 %, alle Reihen gleich hoch">'+S('<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.2 10.2l1.6-1.2v6.2M15.2 10.2l1.6-1.2v6.2"/><circle cx="12" cy="10.6" r=".75" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r=".75" fill="currentColor" stroke="none"/>')+'</button></span><button type="button" id="classroomRotateButton" class="sp-rund" aria-label="Lehrer-/Schülersicht">'+S('<path d="M8 4v16M5 7l3-3 3 3M16 20V4M13 17l3 3 3-3"/>')+'</button>';
+ controls.innerHTML='<span class="sp-seg sp-zoom" role="group" aria-label="Größe des Sitzplans"><input type="range" min="10" max="150" step="5" value="100" aria-label="Zoom des Sitzplans"><button type="button" data-zoom-voll title="Ursprüngliche Ansicht: 100 %, alle Reihen gleich hoch">100 %</button><button type="button" data-zoom-fit aria-label="Einpassen" title="Einpassen: füllt Breite und Höhe, leere Reihen werden schmaler">'+S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8" y="8" width="8" height="8" rx="1.5"/>')+'</button></span><button type="button" id="classroomRotateButton" class="sp-rund" aria-label="Lehrer-/Schülersicht">'+S('<path d="M8 4v16M5 7l3-3 3 3M16 20V4M13 17l3 3 3-3"/>')+'</button>';
  // Bewertungen (im Sitzplan): Schalter (an = Noten und Hausaufgaben-Status an den Plätzen sichtbar).
  const assessmentSwitch=document.createElement('label');assessmentSwitch.className='sp-rund plan-assess-switch';
  assessmentSwitch.innerHTML='<input type="checkbox" role="switch" aria-label="Bewertungen am Platz">';
@@ -3015,7 +3015,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  assessmentInput.onchange=()=>{assessmentsVisible=assessmentInput.checked;localStorage.setItem('classroom-seat-assessments-visible',String(assessmentsVisible));updateAssessmentVisibility()};
  controls.append(assessmentSwitch);updateAssessmentVisibility();
  /* 11.00: Farbfeld-Knopf wie das linke Feld des Vierfach-Schalters – grün mit rotem Rahmen = Farben sichtbar, weiß mit orangem Rand = ausgeblendet */
- grid.before(controls);const slider=controls.querySelector('input'),prozent=controls.querySelector('[data-zoom-voll]'),fitButton=controls.querySelector('[data-zoom-fit]'),resetButton=controls.querySelector('[data-zoom-reset]'),rotate=controls.querySelector('#classroomRotateButton');
+ grid.before(controls);const slider=controls.querySelector('input'),prozent=controls.querySelector('[data-zoom-voll]'),fitButton=controls.querySelector('[data-zoom-fit]'),rotate=controls.querySelector('#classroomRotateButton');
 
  function dimensions(){return {width:35+COLS*75+COLS*5,height:(ROWS+1)*45+ROWS*5}}
  function update(){
@@ -3077,7 +3077,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   /* 9.89: Plan waagerecht mittig (nicht in der schlanken iPhone-Ansicht); ist er breiter als die Fläche, beginnt er links und scrollt */const centered=liteScale===null;viewport.style.marginLeft=centered?'auto':'';viewport.style.marginRight=centered?'auto':'';scroll.style.paddingLeft=centered&&scroll.classList.contains('pz-wide')&&d.width*scale<=scroll.clientWidth-PZL-PZR?PZL+'px':'';
   // Gruppenlegende endet bündig mit dem rechten Rand des Sitzplans.
   const legend=grid.querySelector(':scope > .main-group-legend');if(legend){const w=Math.round(d.width*scale);for(const [k,v] of [['width',w+'px'],['max-width','100%'],['justify-self','start'],['align-self',liteScale===null?'center':'flex-start'],['justify-content','flex-end'],['box-sizing','border-box'],['margin-left',liteScale===null?'auto':'0'],['margin-right',liteScale===null?'auto':'0'],['padding-right','0']])legend.style.setProperty(k,v,'important')}
-  slider.value=String(Math.round(scale*100));prozent.textContent=Math.round(scale*100)+' %';prozent.setAttribute('aria-label','Größe '+prozent.textContent+', auf 100 % stellen');fitButton.setAttribute('aria-pressed',String(fit));resetButton.setAttribute('aria-pressed',String(!fit&&leerHoehe===45&&Math.round(scale*100)===100));window.classroomGruppenZeigen?.(true);
+  slider.value=String(Math.round(scale*100));prozent.textContent=Math.round(scale*100)+' %';prozent.setAttribute('aria-label','Größe '+prozent.textContent+', ursprüngliche Ansicht mit 100 % zeigen');fitButton.setAttribute('aria-pressed',String(fit));prozent.setAttribute('aria-pressed',String(!fit&&leerHoehe===45&&Math.round(scale*100)===100));window.classroomGruppenZeigen?.(true);
  }
  const randomChoice=document.getElementById('randomStudentButton'),groesse=new ResizeObserver(()=>update());
  function build(){
@@ -3089,7 +3089,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
   if(actions)toolbar.append(...actions.children);if(save)toolbar.append(save);if(primary)toolbar.append(...primary.children);actions?.remove();primary?.remove();const reset=toolbar.querySelector('.btn-grid-reset'),start=toolbar.querySelector('#classroomStartButton'),print=[...toolbar.children].find(button=>button.textContent.trim()==='Drucken');if(save)save.classList.add('btn-secondary');for(const button of [randomChoice,save,print,start,reset])if(button)toolbar.append(button);grid.append(toolbar);/* ihre Knöpfe werden erst später zu Symbolen */groesse.observe(toolbar);aktualisiereZufallButton();update();
  }
  function set(value){fit=false;scale=Math.max(min,Math.min(max,value));if(typeof quickClose==='function')quickClose();update()}
- slider.oninput=()=>set(Number(slider.value)/100);prozent.onclick=()=>set(1);resetButton.onclick=()=>{leerHoehe=45;set(1)};fitButton.onclick=()=>{fit=true;if(typeof quickClose==='function')quickClose();update()};
+ slider.oninput=()=>set(Number(slider.value)/100);prozent.onclick=()=>{leerHoehe=45;set(1)};fitButton.onclick=()=>{fit=true;if(typeof quickClose==='function')quickClose();update()};
 
  /* Größe mit zwei Fingern auf dem Plan: Touch, Trackpad in Safari und Mac-App (gesture…), Trackpad in Chrome (Rad mit ctrlKey). Die Stelle unter den Fingern bleibt dabei liegen; auf dem iPhone füllt der Plan den Platz immer selbst. */
  let griff=null,bild=0,radEnde=0,ersterFinger=0;const handy=()=>document.documentElement.classList.contains('ph-lite'),lage=()=>grid.querySelector('.classroom-zoom-board').getBoundingClientRect();
@@ -3484,7 +3484,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   if(button.matches('[role=tab],.subject-tab,.page-tab'))return '„'+text+'“ öffnen.';
   if(button.matches('.classroom-rating-choice')){/* 10.82: Zeichen sind Grafiken – Text aus data-rating-symbol */const sym=(button.dataset.ratingSymbol||text||'').trim();return !sym||sym==='∅'?'Die mündliche Bewertung für diese Person und dieses Datum leeren.':'Die mündliche Mitarbeit mit „'+sym+'“ bewerten.'}
   if(button.matches('[data-zoom-fit]'))return 'Den Sitzplan in Breite und Höhe einpassen.';
-  if(button.matches('[data-zoom-reset]'))return 'Die ursprüngliche Ansicht zeigen: 100 %, alle Reihen gleich hoch.';
+  if(button.matches('[data-zoom-voll]'))return 'Die ursprüngliche Ansicht zeigen: 100 %, alle Reihen gleich hoch.';
   const exact={
    Drucken:'Druck- und Exportoptionen für diese Seite öffnen.',
    Backup:'App-Daten sichern oder ein Backup wiederherstellen.',
@@ -4173,7 +4173,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
  }
  /* Reihenfolge: 1:1 · Einpassen · Vollbild · Trend · Ø · Anzahl · Perspektive · Bewertungen · zuletzt der Regler (ohne Menüeintrag). */
  function units(bar){const q=s=>bar.querySelector(s),U=[],add=(...els)=>{els=els.filter(e=>e&&e.getClientRects().length);if(els.length)U.push(els)};
-  add(q('[data-zoom-reset]'));add(q('[data-zoom-fit]'));add(q('.sp-fs-btn'));for(const b of [...bar.querySelectorAll('.si-pill>button')].reverse())add(b);
+  add(q('[data-zoom-fit]'));add(q('.sp-fs-btn'));for(const b of [...bar.querySelectorAll('.si-pill>button')].reverse())add(b);
   add(q('#classroomRotateButton'));add(q('.plan-assess-switch'));add(q('input[type=range]'),q('[data-zoom-voll]'));return U}
  function proxyFor(el){
   const b=document.createElement('button'),box=el.querySelector('input'),svg=el.querySelector('svg');b.type='button';b._target=el;b.setAttribute('role',box?'menuitemcheckbox':'menuitem');b.setAttribute('aria-label',name(el));b.title=name(el);
@@ -6269,7 +6269,7 @@ async function clearNames(){
  const row=(icon,cls,text,isOff)=>'<div class="r'+(isOff?' off':'')+'"><span class="ic '+(cls||'')+'">'+icon+'</span><span>'+text+'</span></div>';
  const TIPP='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l5 1.2a2 2 0 0 1 1.5 2.3l-.7 3.5a3 3 0 0 1-3 2.5h-2.5a4 4 0 0 1-3.2-1.6L6 15.2a1.4 1.4 0 0 1 2.1-1.8L9 14z"/></svg>',ZIEH='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
  function topRows(bar){const out=[],q=s=>bar.querySelector(s),add=(s,text,icon,cls)=>{const el=q(s);if(shown(el))out.push(row(icon??svg(el),cls||'rd',text,off(el)))};
-  add('input[type=range]','Größe stufenlos, auch mit zwei Fingern auf dem Plan; Tipp auf die Zahl: 100 %','%');add('[data-zoom-fit]','Einpassen');add('[data-zoom-reset]','Ursprüngliche Ansicht');
+  add('input[type=range]','Größe stufenlos, auch mit zwei Fingern auf dem Plan; Tipp auf die Zahl: ursprüngliche Ansicht mit 100 %','%');add('[data-zoom-fit]','Einpassen');
   add('#classroomRotateButton','Lehrer-/Schülersicht: Plan drehen');add('.sp-fs-btn','Vollbild');add('.plan-assess-switch','Bewertungen am Platz ein-/ausblenden','','rd as');
   const I=window.classroomSiIcons;if(shown(q('.si-pill')))out.push(row(I.count,'rd','Anzahl der mündlichen Noten'),row(I.avg,'rd','Ø der mündlichen Mitarbeit'),row(I.trend,'rd','Trend der mündlichen Mitarbeit'));
   out.push('<hr class="lgsep">');

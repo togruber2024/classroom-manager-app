@@ -316,7 +316,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
   .dg-kf{gap:4px;padding-inline:8px 5px}
 }
 /* iPhone: Beschriftung über dem Wert, Sitzplan seitlich verschiebbar */
-@container (max-width:330px){
+@container (max-width:340px){
   .dg-kz:not(.teile) .dg-kf{flex-direction:column;align-items:flex-start;gap:2px;padding:5px 6px}
   .dg-kz:not(.teile) .dg-kf>span:not(.est-v) b{font-size:13px;letter-spacing:-.02em}
   .dg-kz:not(.teile) .dg-kf>span:not(.est-v){text-align:left}
@@ -340,6 +340,11 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 @container (max-width:480px){
   .dg-rw{gap:14px;padding:4px 0}
   .dg-o{width:108px;height:108px}
+}
+/* sehr schmale Spalte: Ring über der Liste, sonst ragen die Prozentwerte aus der Karte */
+@container (max-width:340px){
+  .dg-rw{flex-direction:column;align-items:stretch}
+  .dg-o{align-self:center}
 }
 /* ===== Verlauf einer Lerngruppe (schueler/verlauf.js) ===== */
 .vl-dlg{width:min(1120px,calc(100vw - 24px));height:min(820px,calc(100dvh - 32px));padding:0;border:1px solid var(--cm-linie);border-radius:18px;overflow:hidden;color:var(--cm-text);background:var(--cm-grund);box-shadow:0 18px 60px #1c2b4630}
