@@ -186,6 +186,8 @@
 .cb-split>.cb-quick+.cb-quick{border-left:1px solid var(--cm-linie)}
 .cb-split>.cb-quick:not(:last-child){border-top-right-radius:0;border-bottom-right-radius:0}
 .classroom-restore-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 16px 0;padding:10px 14px;border:1px solid #a7e3bd;border-radius:12px;background:#e5f5ea;color:#1f4d33;font-size:15px}
+.classroom-restore-banner.cr-warn{border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
+.classroom-restore-banner small{display:block;margin-top:2px;font-size:14px}
 .classroom-restore-banner .cr-actions{display:flex;gap:8px;flex:0 0 auto}
 .classroom-restore-banner .cr-text{flex:1 1 auto;min-width:0;border:0!important;padding:0!important;margin:0!important;width:auto!important;background:none!important;box-shadow:none!important}
 .classroom-restore-banner .cr-actions button{flex:none;width:auto;min-height:38px;padding:0 14px;border:1px solid #a7e3bd;border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
@@ -1554,6 +1556,7 @@ dialog.hb-dialog{width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24
 .hb-dn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hb-dn:hover{background:var(--cm-grund)}
 .hb-dn-today{padding:0 10px;margin-left:4px}
+@media(max-width:540px){.hb-daynav{flex-wrap:wrap;padding-right:44px}.hb-daynav>.hb-dn-today{margin-left:0}}
 .hb-h1{margin:4px 0 2px;font-size:26px}
 .hb-meta,.hb-sub{color:var(--cm-text-hell);font-size:14px}
 .hb-tabs{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
@@ -1571,6 +1574,12 @@ dialog.hb-dialog{width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24
 .hb-row:first-of-type,h3+.hb-row,.hb-sub+.hb-row{border-top:0}
 .hb-row small{color:var(--cm-text-hell)}
 .hb-nm{width:120px;flex:none}
+/* Nachschreibtermine */
+.hb-nl .hb-nm{width:170px}
+.hb-nl .hb-why{flex:1;min-width:150px}
+.hb-nl .hb-why{font-size:15px}
+.hb-nl .hb-why small{display:block;font-size:13px}
+.hb-nl section+section{margin-top:12px}
 .hb-why{flex:1;color:var(--cm-text-hell);font-size:13px;min-width:160px}
 .hb-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 4px}
 .hb-chip{height:28px;padding:0 10px;border-radius:999px;background:var(--cm-zart);font-size:13px;display:inline-flex;align-items:center}
@@ -1637,9 +1646,9 @@ dialog.hb-ld{width:min(680px,calc(100vw - 24px))}
 html.classroom-privacy dialog.hb-dialog .hb-nm,html.classroom-privacy dialog.hb-dialog .hb-chip{color:transparent;text-shadow:0 0 7px rgba(36,51,71,.75)}
 /* 1.874: Fehlende bei der Klassenarbeit heute */ .hb-kamiss{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--cm-linie)}
 .hb-kamiss span{width:100%;font-size:13px;font-weight:700;color:var(--cm-aktiv-satt);text-transform:none}
-.hb-kamiss button.hb-nach{font:inherit;cursor:pointer;padding:4px 10px;border-radius:999px;background:#fff4e0;border:1px solid #efcf9c;color:var(--cm-text);font-size:14px}
-.hb-kamiss button.hb-nach.set{background:var(--cm-zart);border-color:var(--cm-rand);color:var(--cm-knopf)}
-.hb-kamiss button.hb-nach:hover{filter:brightness(.97)}
+.hb-dialog button.hb-nach{font:inherit;cursor:pointer;padding:4px 10px;border-radius:999px;background:#fff4e0;border:1px solid #efcf9c;color:var(--cm-text);font-size:14px}
+.hb-dialog button.hb-nach.set{background:var(--cm-zart);border-color:var(--cm-rand);color:var(--cm-knopf)}
+.hb-dialog button.hb-nach:hover{filter:brightness(.97)}
 .hb-nrow{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--cm-linie)}
 .hb-nrow:first-of-type{border-top:0}
 .hb-nrow b{white-space:nowrap}
