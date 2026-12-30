@@ -96,20 +96,27 @@ window.classroomStilDavor=el=>{const r=document.querySelector('[data-stil]');if(
  window.classroomDevice={ios,mobile:ios||/Android/i.test(ua),touch:()=>tp>0||matchMedia('(pointer:coarse)').matches};
 })();
 /* 9.14: Ein gemeinsamer Beobachter je Seite statt vieler einzelner. Module melden sich mit classroomOnDomChange(fn) an;
-   nach Änderungen im Dokument laufen alle angemeldeten Funktionen gebündelt einmal vor dem nächsten Bild.
+   nach Änderungen im Dokument laufen alle angemeldeten Funktionen gebündelt vor dem nächsten Bild. Ändern sie dabei selbst etwas, folgt die nächste
+   Runde noch im selben Bild (höchstens vier), damit eine Seite in einem Zug fertig ist und nichts nachrutscht.
    Schutz vor Endlosschleifen (vgl. 9.06): Ändern die Funktionen selbst über viele Bilder hinweg ständig das Dokument,
    wird auf ruhige 2-mal pro Sekunde gedrosselt und ein Eintrag ins Fehlerprotokoll geschrieben. */
-(()=>{if(window.classroomOnDomChange)return;const fns=[];let planned=false,busy=false,streak=0,slow=false,warned=false,obs=null;
+(()=>{if(window.classroomOnDomChange)return;const fns=[];let planned=false,streak=0,slow=false,warned=false,obs=null;
  const note=()=>{if(warned)return;warned=true;try{const k='classroom-error-log-v1',l=JSON.parse(localStorage.getItem(k)||'[]');l.push({t:new Date().toISOString(),w:document.body?.dataset.module||'App',m:'Darstellung: Dauer-Änderungsschleife erkannt – gedrosselt ('+culprits.join(' | ').slice(0,300)+')',s:'device.js'});localStorage.setItem(k,JSON.stringify(l.slice(-50)))}catch{}};
  /* 9.75: merkt sich, welche Funktion das Dokument bei jedem Lauf erneut ändert (für Fehlerprotokoll und Ruhe-Test) */
  const name=f=>(f.name&&f.name!=='fn'?f.name+': ':'')+String(f).replace(/\s+/g,' ').slice(0,90);let culprits=[];
  window.classroomDomChangeStats={runs:0,changes:0,get culprits(){return culprits.slice()}};
  const ms=new Map();window.classroomDomChangeStats.time=()=>[...ms].map(([f,t])=>[name(f),Math.round(t)]).sort((a,b)=>b[1]-a[1]);
- const run=()=>{planned=false;obs?.takeRecords();busy=true;const by=[];for(const f of fns){const t0=performance.now();try{f()}catch(e){console.error(e)}ms.set(f,(ms.get(f)||0)+performance.now()-t0);if(obs&&obs.takeRecords().length)by.push(f)}busy=false;
-  const stats=window.classroomDomChangeStats;stats.runs++;const changed=by.length>0;if(changed){stats.changes++;culprits=by.map(name);streak++;if(streak>40&&!slow){slow=true;note()}schedule()}else{streak=0;slow=false}};
- const schedule=()=>{if(planned)return;planned=true;if(slow)setTimeout(()=>requestAnimationFrame(run),500);else requestAnimationFrame(run)};
- const start=()=>{if(obs)return;obs=new MutationObserver(()=>{if(!busy)schedule()});obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true})};
+ const run=()=>{planned=false;const stats=window.classroomDomChangeStats;let by;
+  for(let runde=0;runde<4;runde++){obs.takeRecords();by=[];for(const f of fns){const t0=performance.now();try{f()}catch(e){console.error(e)}ms.set(f,(ms.get(f)||0)+performance.now()-t0);if(obs.takeRecords().length)by.push(f)}stats.runs++;if(!by.length)break}
+  if(by.length){stats.changes++;culprits=by.map(name);streak++;if(streak>40&&!slow){slow=true;note()}schedule()}else{streak=0;slow=false}};
+ /* während die Seite noch lädt, fehlt ein Teil der Bausteine: erst danach beginnen */
+ const schedule=()=>{if(planned)return;planned=true;const los=()=>requestAnimationFrame(run);if(slow)setTimeout(los,500);else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',los,{once:true});else los()};
+ /* nur der Inhalt einer Namensblase hat sich geändert (notenspiegel-chart.js): geht niemanden etwas an, sonst liefe bei jeder Mausbewegung über eine Säule alles mit */
+ const nurBlase=window.classroomNurBlase=L=>L.every(m=>(m.target.nodeType===1?m.target:m.target.parentElement)?.closest('.nsc-tip'));
+ const start=()=>{if(obs)return;obs=new MutationObserver(L=>{if(!nurBlase(L))schedule()});obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true})};
  window.classroomOnDomChange=fn=>{fns.push(fn);start();schedule()};
+ /* sofort statt vor dem nächsten Bild: beim Start (noten/start.js), damit die Seite gleich fertig erscheint */
+ window.classroomDomGeaendert=run;
 })();
 /* 9.75: Zeilen einer (evtl. umsortierten) Tabelle in Datenreihenfolge – für Stellen, die Zeile i der Schüler:in i zuordnen.
    Die Sortierung (perf-sort.js) merkt sich die ursprüngliche Position je Zeile in data-ps-idx. */
@@ -544,7 +551,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   for(const el of seen){const cur=parseFloat(getComputedStyle(el).marginRight)||0,need=el.getBoundingClientRect().right-(r.left-12);if(need>0)el.style.setProperty('margin-right',(cur+need)+'px','important')}
   /* 14.65: ✕ auf eine Linie mit dem Knopf daneben (gleiche Mitte) */const near=[...seen].map(el=>el.matches('button,a')?el:el.querySelector('button,a')||el)[0];if(near){const al=()=>{const R=near.getBoundingClientRect(),xr=x.getBoundingClientRect(),cur=parseFloat(x.style.top||getComputedStyle(x).top)||0,dy=(R.top+R.height/2)-(xr.top+xr.height/2);/* 14.95: nie über den Fensterrand hinaus (sonst kaum sichtbar) */if(Math.abs(dy)>.5)x.style.top=Math.max(8,cur+dy)+'px'};al();requestAnimationFrame(al)}}
  let tm=0;const run=()=>{clearTimeout(tm);tm=setTimeout(()=>document.querySelectorAll('dialog[open]').forEach(fix),30)};
- new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});})();
+ new MutationObserver(L=>{if(!classroomNurBlase(L))run()}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});})();
 /* 2.052: das ✕ steht auf der Mitte der Knöpfe links daneben – für alle Fenster gleich; --x-mitte gilt am Fenster und übersteht Neuzeichnen */
 (()=>{const X='button:is([aria-label="Schließen"],.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x)',mitte=r=>r.top+r.height/2;
  function richte(d){if(!d.open)return;d.style.removeProperty('--x-mitte');const x=[...d.querySelectorAll(X)].find(b=>b.getClientRects().length);if(!x)return;const r=x.getBoundingClientRect();let n=null;
@@ -2296,7 +2303,7 @@ window.addEventListener('message',event=>{if(event.source===parent&&event.data?.
 classroomHooks.add('klasseWechseln','classroom-link: Anwesenheit und Stunde',{after(){classroomApplyAttendance();if(typeof classroomRefreshLesson==='function')classroomRefreshLesson()}});
 classroomRosterButton.onclick=()=>parent.postMessage({type:'classroom:roster-request',classId:classroomCurrentGroup()?.id},'*');
 let classroomPendingLinked=null;const classroomHiddenFrame=()=>{try{return !!window.frameElement?.hidden}catch{return false}};
-try{if(window.frameElement)new MutationObserver(()=>{if(classroomPendingLinked&&!classroomHiddenFrame()){const e=classroomPendingLinked;classroomPendingLinked=null;window.dispatchEvent(new MessageEvent('message',{data:e.data,source:parent}))}}).observe(window.frameElement,{attributes:true,attributeFilter:['hidden']})}catch{}
+try{if(window.frameElement)new MutationObserver(()=>{if(classroomHiddenFrame())return;window.dispatchEvent(new Event('classroom-gezeigt'));if(classroomPendingLinked){const e=classroomPendingLinked;classroomPendingLinked=null;window.dispatchEvent(new MessageEvent('message',{data:e.data,source:parent}))}}).observe(window.frameElement,{attributes:true,attributeFilter:['hidden']})}catch{}
 window.addEventListener('message',event=>{
  if(event.source!==parent)return;const msg=event.data;
  if(msg?.type==='classroom:linked-state'&&classroomHiddenFrame()&&!msg.id){classroomLinkedModel=msg.model;classroomLinkedSnapshot=msg.snapshot;classroomPendingLinked=event;return}
@@ -2938,6 +2945,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
   tx=css=>css.replace(/([;{\s])color:\s*(?:#2f5f9b\b|rgb\(47, 95, 155\))/gi,'$1color:'+p.knopf).replace(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/gi,(match,r,g,b)=>{const hex='#'+[r,g,b].map(value=>Number(value).toString(16).padStart(2,'0')).join('');return expanded[hex]||match}).replace(/#[\da-f]{3,8}\b/gi,color=>expanded[color.toLowerCase()]||color);const namen={'--cm-aktiv':p.aktiv,'--cm-aktiv-grund':p.aktivGrund,'--cm-aktiv-rand':p.aktivRand,'--cm-aktiv-text':p.aktivText,'--cm-aktiv-satt':p.aktivSatt,'--cm-akzent':p.accent,'--cm-knopf':p.knopf,'--cm-knopf-rand':p.knopfRand,'--cm-rot':p.rot,'--cm-rot-rand':p.rotRand,'--cm-akzent-dunkel':p.dark,'--cm-grund':p.bg,'--cm-zart':p.pale,'--cm-reiter':p.tabs,'--cm-linie':p.line,'--cm-rand':p.border,'--cm-text':p.ink,'--cm-text-hell':p.muted,'--cm-rand-hell':p.randHell,'--cm-rand-stark':p.randStark,'--cm-text-satt':p.satt,'--cm-text-mittel':p.mittel,'--cm-text-matt':p.matt,'--cm-text-blass':p.blass,'--cm-text-blasser':p.blasser,'--cm-text-zart':p.zart,'--cm-text-hauch':p.hauch,'--cm-akzent-matt':p.akzentMatt,'--cm-akzent-hell':p.akzentHell,'--cm-flaeche':p.flaeche,'--cm-flaeche-stark':p.flaecheStark,'--cm-punkt':p.punkt,'--cm-schleier':p.schleier,/* Linie unter der Kopfzeile nur, wenn sich der Hintergrund darunter von ihr unterscheidet */'--cm-kopflinie':/^#fff(fff)?$/i.test(p.bg)?'transparent':p.line,'--cm-pfeil-grau':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23${p.pfeil.slice(1)}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,'--cm-haken':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${p.accent.slice(1)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")`,'--cm-pfeil':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${p.knopf.slice(1)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,'--cm-akzent-20':p.accent+'20','--cm-akzent-30':p.accent+'30','--cm-akzent-55':p.accent+'55','--cm-rand-55':p.border+'55','--cm-text-20':p.ink+'20','--cm-text-30':p.ink+'30'};window.classroomFarbnamen=':root{'+Object.entries(namen).map(([k,v])=>k+':'+v).join(';')+'}';rootCss=`\n${window.classroomFarbnamen}:root{--green:${p.accent};--primary:${p.accent};--primary-hover:${p.dark};--bg:${p.bg};--bg-color:${p.bg};--pale:${p.pale};--line:${p.line};--border-color:${p.line};--ink:${p.ink};--text-main:${p.ink};--muted:${p.muted}}`;
   davor();txCss=tx(originalCss);style.textContent=txCss+rootCss;document.querySelectorAll('style[id^=classroomThemeStyleX]').forEach(x=>x.remove());
   if(style.nextElementSibling)document.head.append(style);document.documentElement.dataset.theme=name;
+  for(const blatt of document.querySelectorAll('[data-farbe]'))blatt.media=blatt.dataset.farbe===name?'all':'not all';
   document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===name)));
   /* für Stellen, die eine Farbe aus der Seite auslesen und übernehmen */dispatchEvent(new Event('classroom-theme'));
  }
@@ -3406,7 +3414,8 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
  Object.defineProperty(input,'value',{configurable:true,get(){return desc.get.call(this)},set(v){desc.set.call(this,v);queueMicrotask(render)}});
  input.addEventListener('change',render);
  document.getElementById('klassenSelect')?.addEventListener('change',()=>setTimeout(render,0));
- addEventListener('storage',()=>{cache=null;render()});addEventListener('focus',render);
+ /* solange der Sitzplan verdeckt ist, wird nichts gezeichnet, erst beim Öffnen */
+ addEventListener('storage',e=>{if(e.key&&!['notenrechner-fachwahl-states-v1','notenrechner-stundenplan-v1','sitzplan_dated_layouts_v1','classroom-manager-common-v2'].includes(e.key))return;cache=null;if(!classroomHiddenFrame())render()});addEventListener('classroom-gezeigt',render);addEventListener('focus',render);
  if(typeof classroomHooks!=='undefined')try{classroomHooks.add('ladeDaten','date-nav: Klasse gewechselt',{after(){setTimeout(render,0)}})}catch{}
  /* 9.03: Schnittstelle für die iPhone-Leiste über dem Sitzplan (gleiche Sprünge, gleicher Kalender) */
  window.classroomDateNav={prev:()=>prev.click(),next:()=>next.click(),today:()=>setDate(today()),
@@ -3544,7 +3553,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
 /* ==== hatching.js ==== */
 // Shared display preference; assessment values remain unchanged.
 (()=>{
- const key='classroom-manager-hatching-v1';let enabled=localStorage.getItem(key)!=='off',queued=false;
+ const key='classroom-manager-hatching-v1';let enabled=localStorage.getItem(key)!=='off';
  const SEL='td span,td input,td select,td button,.cell,.classroom-rating-choice,.qs-big,.qs-edit input,.qs-sq i,.qs-val i,.qs-q1chip i,.qs-chip i,.qd-val';
  /* auch von den iPhone-Karten direkt aufrufbar (8.15) */
  function unstripe(root){try{window.cmDarkRaw?.(root)}catch{}for(const el of root.querySelectorAll(SEL)){const fill=getComputedStyle(el).backgroundImage;if(!fill.includes('gradient')||el.classList.contains('grade-four-fail'))continue;/* 4 Notenpunkte bleiben immer schraffiert. */el.classList.remove('classroom-unstriped');const base=getComputedStyle(el).backgroundColor,color=base&&!/rgba\(0, 0, 0, 0\)|transparent/.test(base)?base:fill.match(/rgba?\([^)]+\)|#[\da-f]{3,8}/i)?.[0];/* Ohne Schraffur gilt die Grundfarbe der Note (z. B. 2+ grün-gelb wie 2). */if(color){if(el.style.getPropertyValue('--unstriped-color')!==color)el.style.setProperty('--unstriped-color',color);if(!el.classList.contains('classroom-unstriped'))el.classList.add('classroom-unstriped')}}}
@@ -3556,7 +3565,6 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
  window.classroomColorsOff={get:()=>colorsOff,set:v=>{v=!!v;try{localStorage.setItem(CKEY,v?'on':'off')}catch{}if(colorsOff!==v){colorsOff=v;apply()}}};
  const gradCache=new WeakMap();
  function apply(){
-  observer.disconnect();try{
   if(!enabled)unstripe(document);
   document.documentElement.classList.toggle('hatching-off',!enabled);
   document.documentElement.classList.toggle('colors-off',colorsOff);if(colorsOff)decolor(document);
@@ -3578,14 +3586,13 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
    if(!any){const sig=scope.getElementsByTagName('*').length+':'+scope.textContent.length+':'+(scope.className||''),c=gradCache.get(scope);if(c&&c.sig===sig)any=c.any;else{for(const el of scope.querySelectorAll('td span,td input,td select,td button,.cell,.classroom-rating-choice')){if(getComputedStyle(el).backgroundImage.includes('gradient')){any=true;break}}gradCache.set(scope,{sig,any})}}
    /* 8.45: Auf Seiten mit Noten bleibt der Schalter immer sichtbar (einheitliche Kopfzeile); ohne Schraffur-Werte ist er nur ausgegraut.
       Seiten ohne Noten (Hausaufgaben, Material) zeigen ihn nicht. */
-   let hw=!!scope.querySelector('[data-homework-status]');try{const k=scope.dataset?.customPanel;if(k&&typeof customPagesFor==='function'&&typeof currentSubject!=='undefined'&&customPagesFor(currentSubject).some(pg=>pg.key===k&&pg.system==='homework'))hw=true}catch{}const gradePage=!hw;const hide=!gradePage;if(label.hidden!==hide)label.hidden=hide;
+   let hw=!!scope.querySelector('[data-homework-status]');try{const k=scope.dataset?.customPanel;if(k&&typeof customPagesFor==='function'&&typeof currentSubject!=='undefined'&&customPage(currentSubject,k)?.system==='homework')hw=true}catch{}const gradePage=!hw;const hide=!gradePage;if(label.hidden!==hide)label.hidden=hide;
    const none=gradePage&&!any;if((label.dataset.hatchNone==='1')!==none){if(none)label.dataset.hatchNone='1';else delete label.dataset.hatchNone}}
-  try{window.classroomHatchSegPlace?.()}catch(e){console.error(e)}
+  window.classroomHatchSegPlace?.();
   for(const label of document.querySelectorAll('[data-hatching-toggle]')){const seg=label.previousElementSibling;if(!seg?.classList.contains('hatch-seg'))continue;const none=label.dataset.hatchNone==='1'&&!colorsOff;
    for(const b of seg.querySelectorAll('[data-hatch]:not([data-hatch="white"])')){if(b.disabled!==none){b.disabled=none;if(none){b.dataset.tipOrig=b.title;b.title='Erst möglich, wenn es Tendenzen oder eine 4 gibt'}else if(b.dataset.tipOrig!==undefined){b.title=b.dataset.tipOrig;delete b.dataset.tipOrig}}}}
-  }catch(e){console.error(e)}finally{observer.observe(document.body,{childList:true,subtree:true})}
  }
- /* 1.756: höchstens alle 200 ms prüfen – beim Aufbau einer Seite kamen sonst Dutzende Durchläufe hintereinander */let lastRun=0;const run=()=>{queued=false;lastRun=performance.now();apply()};const observer=new MutationObserver(()=>{if(queued)return;queued=true;const wait=200-(performance.now()-lastRun);if(wait>0)setTimeout(()=>requestAnimationFrame(run),wait);else requestAnimationFrame(run)});
+ classroomOnDomChange(apply);
  window.addEventListener('storage',e=>{if(e.key===key){enabled=e.newValue!=='off';apply()}});window.addEventListener('storage',e=>{if(e.key===CKEY){colorsOff=e.newValue==='on';apply();window.classroomHatchSync?.()}});apply();
 })();
 /* 1.883: Dunkler Modus – die App wird per Filter invertiert; Notenfarben wurden dadurch trüb (3 oliv wie 2, 4 braun wie 3, 5/6 grell).
@@ -4465,7 +4472,7 @@ async function clearNames(){
   sync()}
  function sync(){const on=!!edit()?.checked;{const lo=on&&layoutOpen();for(const c of bar.querySelectorAll('.meb-cancel,.meb-done'))if(c.hidden===lo)c.hidden=!lo;document.documentElement.classList.toggle('meb-layout-open',lo)}if(bar.hidden===on)bar.hidden=!on;{const t=on?'Fertig':'Tische umstellen';if(btn.textContent!==t){btn.textContent=t;btn.title=on?'Tische sind fertig umgestellt':'Tische setzen oder entfernen, Pult festlegen, Tischanordnung wählen';btn.setAttribute('aria-pressed',on)}}document.documentElement.classList.toggle('mode-editing',on)}
  document.addEventListener('change',e=>{if(e.target?.id==='classroomEditRoom')sync()});
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(place);place();setTimeout(place,600);
+ classroomOnDomChange(place);place();setTimeout(place,600);
 })();
 ;
 
@@ -4685,7 +4692,7 @@ async function clearNames(){
  }
  let planned=false;const run=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;try{fit()}catch(e){console.warn(e)}})};
  addEventListener('resize',run);window.visualViewport?.addEventListener('resize',run);window.classroomFitPanels=run;
- /* 10.95: gemeinsamer Beobachter */if(typeof classroomOnDomChange==='function')classroomOnDomChange(run);else new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
+ classroomOnDomChange(fit);
  new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  document.addEventListener('fullscreenchange',run);document.addEventListener('webkitfullscreenchange',run);
  addEventListener('load',run);run();setTimeout(run,600);
@@ -4729,14 +4736,11 @@ async function clearNames(){
  const phone=()=>{const r=document.documentElement;try{if(parent!==window&&parent.document.documentElement.classList.contains('is-phone'))return true}catch{}return r.classList.contains('ph-lite')||r.classList.contains('is-phone')};
  function icon(el,key,label){if(!el)return;const want=label||[...el.childNodes].filter(n=>!(n.nodeType===1&&n.matches('svg'))).map(n=>n.textContent).join('').trim();if(!want)return;const has=el.querySelector(':scope>svg.spi'),lbl=el.querySelector(':scope>.spi-lbl');if(has&&lbl&&lbl.textContent===want)return;
   el.innerHTML=IC[key]+'<span class="spi-lbl">'+want.replace(/[<>&]/g,'')+'</span>';el.classList.add('spi-btn');if(!el.getAttribute('aria-label'))el.setAttribute('aria-label',want);if(!el.title)el.title=want}
- let busy=false;
- function apply(){if(busy)return;busy=true;try{const on=!phone();document.documentElement.classList.toggle('spi-on',on);if(!on)return;
+ function apply(){const on=!phone();document.documentElement.classList.toggle('spi-on',on);if(!on)return;
    icon(document.querySelector('[data-assign-student]'),'assign');
    icon(document.getElementById('studentSearchToggle'),'find');icon(document.getElementById('randomStudentButton'),'random');
-   {const lab=e=>[...e.childNodes].filter(n=>!(n.nodeType===1&&n.matches('svg'))).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim();const pr=[...document.querySelectorAll('.classroom-plan-actions > .btn')].find(b=>lab(b)==='Drucken');icon(pr,'print')}
-  }catch(e){console.warn(e)}finally{busy=false}}
- let planned=false;const run=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;apply()})};
- /* 10.95: gemeinsamer Beobachter */if(typeof classroomOnDomChange==='function')classroomOnDomChange(run);else new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,characterData:true});addEventListener('load',run);apply();setTimeout(apply,600);
+   {const lab=e=>[...e.childNodes].filter(n=>!(n.nodeType===1&&n.matches('svg'))).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim();const pr=[...document.querySelectorAll('.classroom-plan-actions > .btn')].find(b=>lab(b)==='Drucken');icon(pr,'print')}}
+ classroomOnDomChange(apply);apply();setTimeout(apply,600);
 })();
 ;
 

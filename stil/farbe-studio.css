@@ -1,0 +1,5 @@
+/* Studio: helle Flächen im grauen Gehäuse, Knöpfe und Plätze wie Tasten mit Kante */
+html[data-theme=studio] :is(.panel,.grid-container){background:#f4f3f0}
+html[data-theme=studio]{--card-bg:#f4f3f0}
+html[data-theme=studio] :is(.cell.besetzt,.cell.tisch){box-shadow:0 2px 0 #b9b6ae!important}
+html[data-theme=studio] :is(.btn,.btn-secondary,.btn-primary,.primary,.primary-button){box-shadow:0 2px 0 #00000026!important}

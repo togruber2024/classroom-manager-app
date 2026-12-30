@@ -96,20 +96,27 @@ window.classroomStilDavor=el=>{const r=document.querySelector('[data-stil]');if(
  window.classroomDevice={ios,mobile:ios||/Android/i.test(ua),touch:()=>tp>0||matchMedia('(pointer:coarse)').matches};
 })();
 /* 9.14: Ein gemeinsamer Beobachter je Seite statt vieler einzelner. Module melden sich mit classroomOnDomChange(fn) an;
-   nach Änderungen im Dokument laufen alle angemeldeten Funktionen gebündelt einmal vor dem nächsten Bild.
+   nach Änderungen im Dokument laufen alle angemeldeten Funktionen gebündelt vor dem nächsten Bild. Ändern sie dabei selbst etwas, folgt die nächste
+   Runde noch im selben Bild (höchstens vier), damit eine Seite in einem Zug fertig ist und nichts nachrutscht.
    Schutz vor Endlosschleifen (vgl. 9.06): Ändern die Funktionen selbst über viele Bilder hinweg ständig das Dokument,
    wird auf ruhige 2-mal pro Sekunde gedrosselt und ein Eintrag ins Fehlerprotokoll geschrieben. */
-(()=>{if(window.classroomOnDomChange)return;const fns=[];let planned=false,busy=false,streak=0,slow=false,warned=false,obs=null;
+(()=>{if(window.classroomOnDomChange)return;const fns=[];let planned=false,streak=0,slow=false,warned=false,obs=null;
  const note=()=>{if(warned)return;warned=true;try{const k='classroom-error-log-v1',l=JSON.parse(localStorage.getItem(k)||'[]');l.push({t:new Date().toISOString(),w:document.body?.dataset.module||'App',m:'Darstellung: Dauer-Änderungsschleife erkannt – gedrosselt ('+culprits.join(' | ').slice(0,300)+')',s:'device.js'});localStorage.setItem(k,JSON.stringify(l.slice(-50)))}catch{}};
  /* 9.75: merkt sich, welche Funktion das Dokument bei jedem Lauf erneut ändert (für Fehlerprotokoll und Ruhe-Test) */
  const name=f=>(f.name&&f.name!=='fn'?f.name+': ':'')+String(f).replace(/\s+/g,' ').slice(0,90);let culprits=[];
  window.classroomDomChangeStats={runs:0,changes:0,get culprits(){return culprits.slice()}};
  const ms=new Map();window.classroomDomChangeStats.time=()=>[...ms].map(([f,t])=>[name(f),Math.round(t)]).sort((a,b)=>b[1]-a[1]);
- const run=()=>{planned=false;obs?.takeRecords();busy=true;const by=[];for(const f of fns){const t0=performance.now();try{f()}catch(e){console.error(e)}ms.set(f,(ms.get(f)||0)+performance.now()-t0);if(obs&&obs.takeRecords().length)by.push(f)}busy=false;
-  const stats=window.classroomDomChangeStats;stats.runs++;const changed=by.length>0;if(changed){stats.changes++;culprits=by.map(name);streak++;if(streak>40&&!slow){slow=true;note()}schedule()}else{streak=0;slow=false}};
- const schedule=()=>{if(planned)return;planned=true;if(slow)setTimeout(()=>requestAnimationFrame(run),500);else requestAnimationFrame(run)};
- const start=()=>{if(obs)return;obs=new MutationObserver(()=>{if(!busy)schedule()});obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true})};
+ const run=()=>{planned=false;const stats=window.classroomDomChangeStats;let by;
+  for(let runde=0;runde<4;runde++){obs.takeRecords();by=[];for(const f of fns){const t0=performance.now();try{f()}catch(e){console.error(e)}ms.set(f,(ms.get(f)||0)+performance.now()-t0);if(obs.takeRecords().length)by.push(f)}stats.runs++;if(!by.length)break}
+  if(by.length){stats.changes++;culprits=by.map(name);streak++;if(streak>40&&!slow){slow=true;note()}schedule()}else{streak=0;slow=false}};
+ /* während die Seite noch lädt, fehlt ein Teil der Bausteine: erst danach beginnen */
+ const schedule=()=>{if(planned)return;planned=true;const los=()=>requestAnimationFrame(run);if(slow)setTimeout(los,500);else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',los,{once:true});else los()};
+ /* nur der Inhalt einer Namensblase hat sich geändert (notenspiegel-chart.js): geht niemanden etwas an, sonst liefe bei jeder Mausbewegung über eine Säule alles mit */
+ const nurBlase=window.classroomNurBlase=L=>L.every(m=>(m.target.nodeType===1?m.target:m.target.parentElement)?.closest('.nsc-tip'));
+ const start=()=>{if(obs)return;obs=new MutationObserver(L=>{if(!nurBlase(L))schedule()});obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true})};
  window.classroomOnDomChange=fn=>{fns.push(fn);start();schedule()};
+ /* sofort statt vor dem nächsten Bild: beim Start (noten/start.js), damit die Seite gleich fertig erscheint */
+ window.classroomDomGeaendert=run;
 })();
 /* 9.75: Zeilen einer (evtl. umsortierten) Tabelle in Datenreihenfolge – für Stellen, die Zeile i der Schüler:in i zuordnen.
    Die Sortierung (perf-sort.js) merkt sich die ursprüngliche Position je Zeile in data-ps-idx. */
@@ -623,7 +630,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   for(const el of seen){const cur=parseFloat(getComputedStyle(el).marginRight)||0,need=el.getBoundingClientRect().right-(r.left-12);if(need>0)el.style.setProperty('margin-right',(cur+need)+'px','important')}
   /* 14.65: ✕ auf eine Linie mit dem Knopf daneben (gleiche Mitte) */const near=[...seen].map(el=>el.matches('button,a')?el:el.querySelector('button,a')||el)[0];if(near){const al=()=>{const R=near.getBoundingClientRect(),xr=x.getBoundingClientRect(),cur=parseFloat(x.style.top||getComputedStyle(x).top)||0,dy=(R.top+R.height/2)-(xr.top+xr.height/2);/* 14.95: nie über den Fensterrand hinaus (sonst kaum sichtbar) */if(Math.abs(dy)>.5)x.style.top=Math.max(8,cur+dy)+'px'};al();requestAnimationFrame(al)}}
  let tm=0;const run=()=>{clearTimeout(tm);tm=setTimeout(()=>document.querySelectorAll('dialog[open]').forEach(fix),30)};
- new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});})();
+ new MutationObserver(L=>{if(!classroomNurBlase(L))run()}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});})();
 /* 2.052: das ✕ steht auf der Mitte der Knöpfe links daneben – für alle Fenster gleich; --x-mitte gilt am Fenster und übersteht Neuzeichnen */
 (()=>{const X='button:is([aria-label="Schließen"],.cmd-x,.cm-x,.so-x,.wk-x,.rg-x,.ew-x)',mitte=r=>r.top+r.height/2;
  function richte(d){if(!d.open)return;d.style.removeProperty('--x-mitte');const x=[...d.querySelectorAll(X)].find(b=>b.getClientRects().length);if(!x)return;const r=x.getBoundingClientRect();let n=null;
@@ -783,60 +790,23 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
 
 /* ==== noten/storage-compact.js ==== */
 /* Speicher schlank halten (wichtig für Safari/iPad, dort ist der Browserspeicher auf etwa 5 MB begrenzt):
-   Der Noten-Manager legt für jede Klasse Datenblätter für alle Seiten des Fachs an – auch für Seiten, die in dieser Klasse
-   gar nicht vorkommen. Diese leeren, keiner Rubrik zugeordneten Blätter machten bis zu 90 % des Speichers aus.
-   Beim Speichern (und beim Wiederherstellen eines Backups) werden sie weggelassen. Blätter mit Eintragungen bleiben immer erhalten. */
+   Die Seitenliste eines Fachs enthält die Seiten aller Klassen. Leere Datenblätter von Seiten, die in einer Klasse gar nicht vorkommen,
+   werden beim Speichern (und beim Wiederherstellen eines Backups) weggelassen. Blätter mit Eintragungen bleiben immer erhalten. */
 (()=>{
- const statesKey='notenrechner-fachwahl-states-v1',classesKey='notenrechner-klassen-v1';
- const native=Storage.prototype.setItem;
- let lastClasses=null;
  const filled=v=>v!==''&&v!==null&&v!==undefined;
  function hasEntries(page){
   return (page?.students||[]).some(s=>Object.values(s.grades||{}).some(filled)||Object.values(s.rawScores||{}).some(filled)
    ||Object.values(s.statuses||{}).some(v=>filled(v)&&v!=='done')||filled(s.quarterReview?.teacher)||filled(s.quarterReview?.self));
  }
- function currentClasses(){
-  try{if(typeof classesBySubject!=='undefined'&&classesBySubject&&Object.keys(classesBySubject).length)return classesBySubject}catch{}
-  if(lastClasses)return lastClasses;
-  try{return JSON.parse(localStorage.getItem(classesKey)||'null')}catch{return null}
- }
- function compact(states,classes){
-  if(!states||typeof states!=='object'||!classes)return {states,removed:0};
-  let removed=0;const out={};
-  for(const [scope,state] of Object.entries(states)){
-   const m=/^(.+)::class::(.+)$/.exec(scope),values=state?.customValues;
-   const item=m&&(classes[m[1]]||[]).find(c=>c.id===m[2]);
-   if(!item||!values||typeof values!=='object'||!Array.isArray(item.examGroups)){out[scope]=state;continue}
-   const keep=new Set(item.examGroups.flatMap(g=>g.pages||[]).filter(Boolean));
-   for(const page of Object.values(values))for(const t of page?.tasks||[])if(t?.testDetail?.pageKey)keep.add(t.testDetail.pageKey);
-   const nextValues={};
-   for(const [key,page] of Object.entries(values)){if(keep.has(key)||hasEntries(page))nextValues[key]=page;else removed++}
-   out[scope]={...state,customValues:nextValues};
-  }
-  return {states:out,removed};
- }
- function compactString(value){
-  try{const {states,removed}=compact(JSON.parse(value),currentClasses());return removed?JSON.stringify(states):value}catch{return value}
- }
- // Backup wiederherstellen: mit den Klassen AUS DEM BACKUP verkleinern, bevor geschrieben wird (sonst Speicher voll in Safari).
- let restoring=false;
- window.addEventListener('message',event=>{
-  const msg=event.data;if(event.source!==parent||msg?.type!=='classroom:restore'||!msg.values)return;
-  try{const raw=msg.values[statesKey],classes=JSON.parse(msg.values[classesKey]||'null');if(typeof raw==='string'&&classes){const {states,removed}=compact(JSON.parse(raw),classes);if(removed)msg.values[statesKey]=JSON.stringify(states)}}catch{}
-  restoring=true;setTimeout(()=>restoring=false,0);
- });
- Storage.prototype.setItem=function(key,value){
-  if(this===window.localStorage&&!restoring){
-   if(key===classesKey){try{lastClasses=JSON.parse(value)}catch{}}
-   else if(key===statesKey&&typeof value==='string'&&value.length>20000)value=compactString(value);
-  }
-  return native.call(this,key,value);
- };
- // Auch im Arbeitsspeicher verkleinern, damit spätere Speichervorgänge schnell bleiben.
- function pruneMemory(){try{if(typeof subjectStates==='undefined'||!subjectStates)return;const classes=currentClasses();const {states}=compact(subjectStates,classes);for(const [scope,state] of Object.entries(states)){const live=subjectStates[scope];if(live?.customValues&&state?.customValues)for(const key of Object.keys(live.customValues))if(!(key in state.customValues))delete live.customValues[key]}}catch{}}
- window.classroomCompactStates=()=>{pruneMemory();const raw=localStorage.getItem(statesKey);if(!raw)return 0;const next=compactString(raw);if(next!==raw)native.call(localStorage,statesKey,next);return raw.length-next.length};
- // Einmalig beim Start den bestehenden Speicher verkleinern.
- window.addEventListener('load',()=>setTimeout(()=>{try{window.classroomCompactStates()}catch{}},500));
+ /* Seiten einer Klasse: aus ihren Rubriken, die Einzelseiten ihrer Tests und alles, wo schon etwas eingetragen ist */
+ window.classroomSeitenDerKlasse=(item,values)=>new Set([...item.examGroups.flatMap(g=>g.pages||[]),...Object.entries(values||{}).flatMap(([key,page])=>[...(page?.tasks||[]).map(t=>t?.testDetail?.pageKey),hasEntries(page)&&key])]);
+ /* der Notenstand ohne die leeren Blätter, zum Schreiben; die übrigen Blätter bleiben dieselben Objekte */
+ window.classroomSchlank=(states,classes)=>Object.fromEntries(Object.entries(states).map(([scope,state])=>{
+  const m=/^(.+)::class::(.+)$/.exec(scope),values=state?.customValues,item=m&&classes[m[1]]?.find(c=>c.id===m[2]);if(!values||!Array.isArray(item?.examGroups))return [scope,state];
+  const eigene=classroomSeitenDerKlasse(item,values);return [scope,{...state,customValues:Object.fromEntries(Object.entries(values).filter(([key])=>eigene.has(key)))}]}));
+ /* Backup: mit den Klassen aus dem Backup verkleinern, bevor es geschrieben wird (sonst Speicher voll in Safari) */
+ window.addEventListener('message',event=>{const V=event.source===parent&&event.data?.type==='classroom:restore'&&event.data.values;
+  if(V&&V[storageKey]&&V[classesStorageKey])V[storageKey]=JSON.stringify(classroomSchlank(JSON.parse(V[storageKey]),JSON.parse(V[classesStorageKey])))});
 })();
 ;
 
@@ -890,7 +860,7 @@ const builtInSettingsRowTemplates=new Map();
 for(const id of Object.keys(builtInSubjectCatalog)){const row=document.querySelector(`[data-settings-subject="${id}"]`);if(row)builtInSettingsRowTemplates.set(id,row.cloneNode(true))}
 try{const saved=JSON.parse(localStorage.getItem(removedBuiltInSubjectsKey)||'[]');if(Array.isArray(saved))removedBuiltInSubjects=saved.filter(id=>['erdkunde','geschichte','latein'].includes(id));const savedPages=JSON.parse(localStorage.getItem(removedBuiltInPagesKey)||'{}');if(savedPages&&typeof savedPages==='object')for(const [id,pages] of Object.entries(savedPages)){if(builtInPageDefinitions[id]&&Array.isArray(pages))removedBuiltInPages[id]=pages.filter(key=>builtInPageDefinitions[id].some(page=>page.key===key))}for(const id of removedBuiltInSubjects){delete subjects[id];document.getElementById(`subject-${id}`)?.remove();document.querySelector(`[data-settings-subject="${id}"]`)?.remove()}}catch{}
 const customPageCatalog = [...['points','text'].flatMap(base=>['grades','gradePoints'].map(system=>({key:`${base}-${system}`,base,system,basisLabel:base==='points'?'Rohpunkte':'Textlänge',label:system==='grades'?'Noten (Sek. I)':'Notenpunkte (Sek. II)',threshold:system==='gradePoints'?(base==='points'?'Grenze für 5 Punkte':'Fehlergrenze für 5 Punkte'):'Grenze für ausreichend',defaultPass:base==='points'?(system==='grades'?50:45):15,unit:base==='points'?'Rohpunkte':'Wörter',headers:base==='points'?['Rohpunkte',system==='grades'?'Note':'Notenpunkte','Anteil der Rohpunkte']:['Fehler',system==='grades'?'Note':'Notenpunkte','Anteil der Wörter']}))),{key:'tasks',base:'tasks',system:'tasks',basisLabel:'Klausur',label:'Klausur',settingLabel:'Klausur',headers:[]},{key:'homework',base:'homework',system:'homework',basisLabel:'Hausaufgaben',label:'Hausaufgaben',settingLabel:'Hausaufgaben',headers:[]}];
-const customPageForKey = key => typeof key!=='string'?null:(/^tasks-demo-(?:(?:performance|tests)-\d+|semester)$/.test(key)?customPageCatalog.find(page=>page.key==='tasks'):null)||(/^homework-demo-homework-\d+$/.test(key)?customPageCatalog.find(page=>page.key==='homework'):null)||customPageCatalog.find(page=>key===page.key||(key.startsWith(`${page.key}-`)&&/^\d+$/.test(key.slice(page.key.length+1))))||(/^tasks-(?:grades|gradePoints)(?:-\d+)?$/.test(key)?customPageCatalog.find(page=>page.key==='tasks'):null);
+const customPageForKey=(()=>{const bekannt=new Map(),suchen=key=>(/^tasks-demo-(?:(?:performance|tests)-\d+|semester)$/.test(key)?customPageCatalog.find(page=>page.key==='tasks'):null)||(/^homework-demo-homework-\d+$/.test(key)?customPageCatalog.find(page=>page.key==='homework'):null)||customPageCatalog.find(page=>key===page.key||(key.startsWith(`${page.key}-`)&&/^\d+$/.test(key.slice(page.key.length+1))))||(/^tasks-(?:grades|gradePoints)(?:-\d+)?$/.test(key)?customPageCatalog.find(page=>page.key==='tasks'):null);return key=>{if(typeof key!=='string')return null;if(!bekannt.has(key))bekannt.set(key,suchen(key)||null);return bekannt.get(key)}})();
 try{const saved=JSON.parse(localStorage.getItem(builtInExtraPagesKey)||'{}');if(saved&&typeof saved==='object')for(const [id,entry] of Object.entries(saved))if(builtInSubjectCatalog[id]&&entry&&typeof entry==='object'){const pages=Array.isArray(entry.pages)?entry.pages.filter(key=>customPageForKey(key)):[];builtInExtraPages[id]={pages,pageNames:entry.pageNames&&typeof entry.pageNames==='object'?entry.pageNames:{},pageSystems:entry.pageSystems&&typeof entry.pageSystems==='object'?entry.pageSystems:{},examGroups:Array.isArray(entry.examGroups)?entry.examGroups:[]}}}catch{}
 const customSubjectsStorageKey = 'notenrechner-eigene-faecher-v1';
 let customSubjects=[];
@@ -920,22 +890,27 @@ function classUsesSchoolGrades(subject=currentSubject){if(!classroomStructureRea
 function classUsesGradePoints(subject=currentSubject){if(!classroomStructureReady)return false;const test=classroomStructureReady?subjectExamGroups(subject).find(g=>g.type==='tests'&&g.pages?.includes(activePage)):null;if(subject===currentSubject&&test?.testSystem&&test.testSystem!=='participation')return test.testSystem==='gradePoints';return classroomStructureReady&&subject===currentSubject&&!!currentClassId&&classGradingSystem(classesBySubject[subject]?.find(c=>c.id===currentClassId))==='gradePoints'}
 const participationPoints=value=>Number(value)>=5?Math.max(0,2*(6-Number(value))):Math.min(15,17-3*Number(value));
 const pointsParticipation=value=>Number(value)<=2?6-Number(value)/2:(17-Number(value))/3;
-const customPagesFor = subject => {
+/* Die Seiten eines Fachs mit Namen und Art. Das sind die Seiten aller Klassen, schnell über hundert: Wer nur eine braucht, nimmt customPage */
+function customPageInfos(subject,wanted){
  const config=subjects[subject],extra=builtInExtraPages[subject];if(!config||(!config.custom&&!extra))return [];
- const defaults=config.custom?(config.bases||['points']).flatMap(base=>(config.systems||['grades','gradePoints']).map(system=>`${base}-${system}`)):[];
- const source=config.custom?config:extra,linkedPages=(classroomStructureReady?subjectExamGroups(subject):source.examGroups||[]).flatMap(group=>group.pages||[]).filter(key=>customPageForKey(key)),enabled=[...new Set([...(Array.isArray(source.pages)?source.pages:defaults),...linkedPages])];
- return enabled.map(key=>{const page=customPageForKey(key);if(!page)return null;const copy=key===page.key?'':key.slice(page.key.length+1),suffix=copy?` ${copy}`:'',gradeSystem=page.system==='tasks'?((classroomStructureReady?subjectExamGroups(subject):source.examGroups||[]).find(group=>['semester','schoolYear'].includes(group.type)&&group.pages?.includes(key))?.type||source.pageSystems?.[key]||(/gradePoints/.test(key)?'gradePoints':'grades')):page.system,systemName=gradeSystem==='grades'?'Noten':'Notenpunkte',performanceGroups=(source.examGroups||[]).filter(group=>group.type==='performance'),performanceGroup=performanceGroups.find(group=>group.pages?.includes(key)),performanceNumber=performanceGroup?performanceGroups.indexOf(performanceGroup)+1:0,performanceDefault=performanceGroup?`${performanceNumber}. Quartal`:null,defaultName=performanceDefault||(page.system==='homework'?'Hausaufgaben':page.system==='tasks'?`Klausur (${systemName})`:page.label)+suffix,legacyTaskKey=/^tasks-(?:grades|gradePoints)(?:-\d+)?$/.test(key),savedName=source.pageNames?.[key],normalizedName=performanceGroup&&(!savedName||savedName==='Ergebnisse'||savedName===key)?performanceDefault:legacyTaskKey&&(!savedName||savedName==='Gesamtnote'||savedName===key)?'Ergebnisse':savedName,settingLabel=normalizedName||(page.system==='tasks'?defaultName:(page.settingLabel||page.label)+suffix),label=normalizedName||defaultName;return {...page,system:['grades','gradePoints'].includes(page.system)?(classUsesGradePoints(subject)?'gradePoints':classUsesSchoolGrades(subject)?'grades':page.system):page.system,gradeSystem:classUsesGradePoints(subject)&&['grades','gradePoints'].includes(gradeSystem)?'gradePoints':gradeSystem==='gradePoints'&&classUsesSchoolGrades(subject)?'grades':gradeSystem,key,label,title:label,settingLabel}}).filter(Boolean);
-};
+ const source=config.custom?config:extra,groups=classroomStructureReady?subjectExamGroups(subject):source.examGroups||[],performanceGroups=(source.examGroups||[]).filter(group=>group.type==='performance'),points=classUsesGradePoints(subject),school=classUsesSchoolGrades(subject);
+ const own=Array.isArray(source.pages)?source.pages:config.custom?(config.bases||['points']).flatMap(base=>(config.systems||['grades','gradePoints']).map(system=>`${base}-${system}`)):[],
+  keys=wanted===undefined?[...new Set([...own,...groups.flatMap(group=>group.pages||[])])]:own.includes(wanted)||groups.some(group=>group.pages?.includes(wanted))?[wanted]:[];
+ return keys.filter(customPageForKey).map(key=>{const page=customPageForKey(key),copy=key===page.key?'':key.slice(page.key.length+1),suffix=copy?` ${copy}`:'',gradeSystem=page.system==='tasks'?(groups.find(group=>['semester','schoolYear'].includes(group.type)&&group.pages?.includes(key))?.type||source.pageSystems?.[key]||(/gradePoints/.test(key)?'gradePoints':'grades')):page.system,systemName=gradeSystem==='grades'?'Noten':'Notenpunkte',performanceGroup=performanceGroups.find(group=>group.pages?.includes(key)),performanceNumber=performanceGroup?performanceGroups.indexOf(performanceGroup)+1:0,performanceDefault=performanceGroup?`${performanceNumber}. Quartal`:null,defaultName=performanceDefault||(page.system==='homework'?'Hausaufgaben':page.system==='tasks'?`Klausur (${systemName})`:page.label)+suffix,legacyTaskKey=/^tasks-(?:grades|gradePoints)(?:-\d+)?$/.test(key),savedName=source.pageNames?.[key],normalizedName=performanceGroup&&(!savedName||savedName==='Ergebnisse'||savedName===key)?performanceDefault:legacyTaskKey&&(!savedName||savedName==='Gesamtnote'||savedName===key)?'Ergebnisse':savedName,settingLabel=normalizedName||(page.system==='tasks'?defaultName:(page.settingLabel||page.label)+suffix),label=normalizedName||defaultName;return {...page,system:['grades','gradePoints'].includes(page.system)?(points?'gradePoints':school?'grades':page.system):page.system,gradeSystem:points&&['grades','gradePoints'].includes(gradeSystem)?'gradePoints':gradeSystem==='gradePoints'&&school?'grades':gradeSystem,key,label,title:label,settingLabel}});
+}
+const customPagesFor=subject=>customPageInfos(subject),customPage=(subject,key)=>customPageInfos(subject,String(key))[0];
 const subjectPageSource=subject=>subjects[subject]?.custom?subjects[subject]:builtInExtraPages[subject];
 const subjectExamGroups=subject=>subject===currentSubject&&currentClassId?(classesBySubject[subject]?.find(item=>item.id===currentClassId)?.examGroups||[]):(subjectPageSource(subject)?.examGroups||[]);
 function performancePageLabel(subject,key){const groups=subjectExamGroups(subject).filter(group=>group.type==='performance'),group=groups.find(item=>item.pages?.includes(key));if(!group)return null;const savedName=subjectPageSource(subject)?.pageNames?.[key];return savedName&&savedName!=='Ergebnisse'&&savedName!==key?savedName:`${groups.indexOf(group)+1}. Quartal`}
 const staticPageNames={points:'Noten (Sek. I)','new-format':'Notenpunkte (Sek. II)',words:'Übersetzung','latin-points':'Weitere Aufgaben','latin-format':'Neues Klausurformat'};
-function examPageLabel(subject,key){return performancePageLabel(subject,key)||customPagesFor(subject).find(page=>page.key===key)?.label||builtInPageName(subject,key)||staticPageNames[key]||key}
+function examPageLabel(subject,key){return performancePageLabel(subject,key)||customPage(subject,key)?.label||builtInPageName(subject,key)||staticPageNames[key]||key}
 function persistExamGroups(subject){if(subject===currentSubject&&currentClassId){persistClasses();return}const source=subjectPageSource(subject);if(!source)return;const record=customSubjects.find(item=>item.id===subject);if(record)record.examGroups=source.examGroups;if(subjects[subject]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}
 function openExamGroup(group){const page=group?.pages?.includes(group.lastPage)?group.lastPage:group?.pages?.[0];if(page)setPage(page)}
-function taskRosterForHalfYear(subject,halfYearId,excludeGroup=null){const groups=subjectExamGroups(subject),periods=groups.filter(group=>group.type==='halfYear'),periodIndex=periods.findIndex(group=>group.id===halfYearId);for(const period of [periods[periodIndex],...periods.slice(0,Math.max(0,periodIndex)).reverse()].filter(Boolean)){const periodGroups=groups.filter(group=>group!==excludeGroup&&group.halfYearId===period.id&&!['semester','halfYear','schoolYear'].includes(group.type));for(const group of periodGroups){for(const key of group.pages||[]){if(!customPagesFor(subject).some(page=>page.key===key&&page.system==='tasks'))continue;const students=taskPageData(subject,key).students.filter(student=>student.name?.trim());if(students.length)return students.map(student=>({id:makeTaskId('student'),name:student.name.trim(),grades:{},rawScores:{}}))}}}return []}
+function taskRosterForHalfYear(subject,halfYearId,excludeGroup=null){const groups=subjectExamGroups(subject),periods=groups.filter(group=>group.type==='halfYear'),periodIndex=periods.findIndex(group=>group.id===halfYearId);for(const period of [periods[periodIndex],...periods.slice(0,Math.max(0,periodIndex)).reverse()].filter(Boolean)){const periodGroups=groups.filter(group=>group!==excludeGroup&&group.halfYearId===period.id&&!['semester','halfYear','schoolYear'].includes(group.type));for(const group of periodGroups){for(const key of group.pages||[]){if(customPage(subject,key)?.system!=='tasks')continue;const students=taskPageData(subject,key).students.filter(student=>student.name?.trim());if(students.length)return students.map(student=>({id:makeTaskId('student'),name:student.name.trim(),grades:{},rawScores:{}}))}}}return []}
 function ensureHalfYearStructure(subject){const groups=subjectExamGroups(subject);let years=groups.filter(group=>group.type==='halfYear'),changed=false;const contentGroups=groups.filter(group=>!['halfYear','schoolYear'].includes(group.type));for(const year of [...years])if((!String(year.label||'').trim()&&!contentGroups.some(group=>group.halfYearId===year.id)||!year.createdManually&&!contentGroups.some(group=>group.halfYearId===year.id))){groups.splice(groups.indexOf(year),1);changed=true}years=groups.filter(group=>group.type==='halfYear');if(!years.length&&contentGroups.length){const first={id:`halfyear-${Date.now()}`,type:'halfYear',label:'1. Halbjahr',pages:[]};groups.unshift(first);years=[first];changed=true}for(const group of groups)if(!['halfYear','schoolYear'].includes(group.type)&&!group.halfYearId&&years.length){group.halfYearId=years[0].id;changed=true}const active=groups.find(group=>group.pages?.includes(activePage)&&group.halfYearId);if(active)currentHalfYearId=active.halfYearId;if(!years.some(group=>group.id===currentHalfYearId))currentHalfYearId=years[0]?.id||null;if(changed)persistExamGroups(subject);return years}
 function createPeriodPage(subject,label,type,halfYearId=null){const source=subjectPageSource(subject)||(builtInExtraPages[subject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};source.examGroups??=[];const existing=new Set(customPagesFor(subject).map(page=>page.key));let key='tasks',suffix=2;while(existing.has(key))key=`tasks-${suffix++}`;source.pages.push(key);source.pageNames[key]=label;source.pageSystems[key]=type==='semester'?'semester':'schoolYear';const group={id:`${type}-${Date.now()}`,type,label,pages:[key],...(halfYearId?{halfYearId}:{})};subjectExamGroups(subject).push(group);customPageValues(subject,key)[type==='semester'?'semesterWeights':'schoolYearWeights']=type==='semester'?{exam:50,participation:50}:{first:50,second:50};persistExamGroups(subject);if(subjects[subject]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}return group}
+/* Treffer der gezeigten Seite. Verdeckte Seiten lassen die Bausteine aus: Beim Öffnen wird jede Seite neu gezeichnet und geht dann durch alle hindurch */
+window.classroomGezeigt=sel=>[...document.querySelectorAll(sel)].filter(e=>!e.closest('.hide'));
 /* „Neue Spalte“ (Datum, Test, Klassenarbeit, Aufgabe): runder ＋-Knopf. Liegt hier, weil die zuletzt offene Seite schon beim Laden gezeichnet wird */
 window.classroomPlusKnopf=(b,name)=>{if(b.classList.contains('plus-knopf'))return;b.classList.add('plus-knopf');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>'+name+'</span>';b.title=name+' hinzufügen';b.setAttribute('aria-label',b.title)};
 ;
@@ -952,9 +927,9 @@ function openRenameRow(title,items,onSave,beforeSave){
 document.addEventListener('click',e=>{const b=e.target.closest?.('.rename-row-button');if(b)window.__cmRnRow=b.closest('.compact-navigation-row')||b.parentElement},true);
 let renameRowSaveAction=null;
 function openSubjectRename(){const ids=subjectTabIds();let bulkDeleteApproved=false;openRenameRow('Fächer verwalten',ids.map(id=>({subjectId:id,label:'',value:subjects[id].label,save:name=>{if(builtInSubjectCatalog[id]){builtInNames.subjects[id]=name;subjects[id].label=name}else{subjects[id].label=name;const record=customSubjects.find(item=>item.id===id);if(record)record.label=name}},remove:()=>{if(!subjects[id])return true;if(subjects[id].custom)removeCustomSubject(id,document.querySelector(`[data-settings-subject="${id}"]`),bulkDeleteApproved);else removeBuiltInSubject(id,bulkDeleteApproved);return !subjects[id]}})),()=>{saveBuiltInNames();persistCustomSubjects();applyBuiltInNameLabels();for(const id of ids){const tab=$(`subject-${id}`);if(tab&&subjects[id])tab.textContent=subjects[id].label}if(currentSubject){$('eyebrow').textContent=`Noten-Manager · ${subjects[currentSubject].label}`;if(subjects[currentSubject].custom)$('intro').textContent='Noten berechnen · Klausuren, Tests und Mitarbeit verwalten · Halbjahre auswerten.'}applySubjectTabOrder();},async pendingDeletes=>{if(!pendingDeletes.length)return true;const count=pendingDeletes.length;bulkDeleteApproved=await classroomConfirm(`Möchtest du ${count} ${count===1?'Fach':'Fächer'} wirklich löschen? Gespeicherte Werte und Einstellungen werden gelöscht.`);if(!bulkDeleteApproved){$('renameRowError').textContent='Löschen abgebrochen. Es wurden keine Fächer entfernt.';return false}return true})}
-function openClassRename(){const items=classesBySubject[currentSubject]||[];const rows=items.map(item=>({classItem:item,label:'',value:item.label,save(name){item.label=name;if(this.pendingEpoch)item.epoch=this.pendingEpoch==='year'?undefined:this.pendingEpoch;const system=this.pendingSystem||classGradingSystem(item),normalize=v=>String(v).trim().toLowerCase().replace(/^klasse\s*/,'');for(const list of Object.values(classesBySubject))for(const linked of list)if(linked===item||normalize(linked.label)===normalize(name))linked.gradingSystem=system;if(parent!==window)parent.postMessage({type:'classroom:grading-system',source:currentSubject+'::'+item.id,system},'*')},remove:()=>{removeClass(item);return !(classesBySubject[currentSubject]||[]).includes(item)}}));openRenameRow('Klassen verwalten',rows,()=>{persistClasses();try{window.classroomHalfYearNext?.epochFix?.()}catch{}renderClassNavigation();buildCustomSubjectPanels(currentSubject);renderAll();setPage(activePage)});$('renameRowDescription').textContent='Namen und Notensystem pro Klasse oder Kurs festlegen.'}
+function openClassRename(){const items=classesBySubject[currentSubject]||[];const rows=items.map(item=>({classItem:item,label:'',value:item.label,save(name){item.label=name;if(this.pendingEpoch)item.epoch=this.pendingEpoch==='year'?undefined:this.pendingEpoch;const system=this.pendingSystem||classGradingSystem(item),normalize=v=>String(v).trim().toLowerCase().replace(/^klasse\s*/,'');for(const list of Object.values(classesBySubject))for(const linked of list)if(linked===item||normalize(linked.label)===normalize(name))linked.gradingSystem=system;if(parent!==window)parent.postMessage({type:'classroom:grading-system',source:currentSubject+'::'+item.id,system},'*')},remove:()=>{removeClass(item);return !(classesBySubject[currentSubject]||[]).includes(item)}}));openRenameRow('Klassen verwalten',rows,()=>{persistClasses();try{window.classroomHalfYearNext?.epochFix?.()}catch{}alleArbeitenBerechnen();seitenVerwerfen();renderAll()});$('renameRowDescription').textContent='Namen und Notensystem pro Klasse oder Kurs festlegen.'}
 
-function removeClass(item){const items=classesBySubject[currentSubject]||[],index=items.indexOf(item);if(index<0)return;const wasActive=item.id===currentClassId;if(wasActive)saveCurrentSubject();items.splice(index,1);delete subjectStates[`${currentSubject}::class::${item.id}`];delete manualPercentages[`${currentSubject}::class::${item.id}`];if(wasActive){const next=items[0]||null;currentClassId=next?.id||null;if(next)activeClassesBySubject[currentSubject]=next.id;else delete activeClassesBySubject[currentSubject];restoreSubjectState(currentSubject)}persistClasses();try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}if(wasActive){renderAll();setPage(activePage)}renderClassNavigation();if(typeof classroomRosterSnapshot==='function'&&parent!==window)parent.postMessage({type:'classroom:rosters',snapshot:classroomRosterSnapshot()},'*')}
+function removeClass(item){const items=classesBySubject[currentSubject]||[],index=items.indexOf(item);if(index<0)return;const wasActive=item.id===currentClassId;if(wasActive)saveCurrentSubject();items.splice(index,1);delete subjectStates[`${currentSubject}::class::${item.id}`];delete manualPercentages[`${currentSubject}::class::${item.id}`];if(wasActive){const next=items[0]||null;currentClassId=next?.id||null;if(next)activeClassesBySubject[currentSubject]=next.id;else delete activeClassesBySubject[currentSubject];restoreSubjectState(currentSubject)}persistClasses();try{notenSpeichern()}catch{}if(wasActive){seitenVerwerfen();renderAll()}else renderClassNavigation();if(typeof classroomRosterSnapshot==='function'&&parent!==window)parent.postMessage({type:'classroom:rosters',snapshot:classroomRosterSnapshot()},'*')}
 function removeExamGroup(group){const groups=subjectExamGroups(currentSubject),index=groups.indexOf(group);if(index<0)return;const wasActive=group.pages.includes(activePage);groups.splice(index,1);persistExamGroups(currentSubject);if(wasActive){const fallback=visibleBuiltInPages(currentSubject)[0]?.key||customPagesFor(currentSubject)[0]?.key;if(fallback)setPage(fallback);else refreshExamNavigation()}else refreshExamNavigation()}
 function openExamRename(){const groups=subjectExamGroups(currentSubject).filter(group=>!['halfYear','schoolYear'].includes(group.type)&&group.halfYearId===currentHalfYearId&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(group)));openRenameRow('Bereiche verwalten',groups.map(group=>({label:group.type==='performance'?'Mündliche Mitarbeit':group.type==='tests'?'Tests':group.type==='semester'?'Halbjahresnote':group.type==='homework'?'Hausaufgaben':'Klausur',value:group.label,uniqueGroup:group.halfYearId||'__default__',save:name=>group.label=name,remove:()=>{removeExamGroup(group);return !subjectExamGroups(currentSubject).includes(group)}})),()=>{persistExamGroups(currentSubject);refreshExamNavigation()})}
 function removePeriodPages(pageKeys,halfYearId=null){
@@ -964,7 +939,7 @@ function removePeriodPages(pageKeys,halfYearId=null){
  if(source){source.pages=(source.pages||[]).filter(key=>!keys.has(key));for(const key of keys){delete source.pageNames?.[key];delete source.pageSystems?.[key]}const record=customSubjects.find(item=>item.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...(source.pageNames||{})};record.pageSystems={...(source.pageSystems||{})};record.examGroups=source.examGroups||[]}}
  for(const scope of [currentSubject,...classItems.map(item=>`${currentSubject}::class::${item.id}`)]){const state=subjectStates[scope];if(!state?.customValues)continue;for(const key of keys)delete state.customValues[key]}
  if(currentClassId)persistClasses();if(source){if(subjects[currentSubject]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}
- try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}
+ try{notenSpeichern()}catch{}
  if(keys.has(activePage)){const fallback=customPagesFor(currentSubject).find(page=>page.system!=='tasks'||!['semester','schoolYear'].includes(page.gradeSystem))?.key||customPagesFor(currentSubject)[0]?.key||visibleBuiltInPages(currentSubject)[0]?.key;activePage=fallback||''}
  buildCustomSubjectPanels(currentSubject);refreshExamNavigation();if(activePage)setPage(activePage);else saveCurrentSubject()
 }
@@ -976,14 +951,14 @@ function openHalfYearRename(){
 }
 function pageKeyFromTab(tab){if(tab.dataset.customPage)return tab.dataset.customPage;if(tab.dataset.examPage)return tab.dataset.examPage;const map={'tab-points':'points','tab-new-format':'new-format','tab-words':'words','tab-latin-points':'latin-points','tab-latin-format':'latin-format'};return map[tab.id]}
 function savePageLabel(subject,key,name){if(builtInPageDefinitions[subject]?.some(page=>page.key===key)){builtInNames.pages[subject]??={};builtInNames.pages[subject][key]=name;saveBuiltInNames();applyBuiltInNameLabels();return}const source=subjectPageSource(subject);if(!source)return;source.pageNames??={};source.pageNames[key]=name;const record=customSubjects.find(item=>item.id===subject);if(record){record.pageNames={...source.pageNames};record.examGroups=source.examGroups||[]}if(subjects[subject]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}
-function openPageRename(){const tabs=[...document.querySelectorAll('#normalTabs:not(.hide) .page-tab:not(.hide),#latinTabs:not(.hide) .page-tab:not(.hide),#customTabs:not(.hide) .page-tab:not(.hide),#examPageTabs:not(.hide) .page-tab:not(.hide)')],items=tabs.map(tab=>({tab,key:pageKeyFromTab(tab)})).filter(item=>item.key);openRenameRow('Berechnungsseiten verwalten',items.map(({tab,key})=>({label:'',value:tab.textContent,save:name=>{savePageLabel(currentSubject,key,name);tab.textContent=name},remove:()=>{if(builtInPageDefinitions[currentSubject]?.some(page=>page.key===key)){if(visibleBuiltInPages(currentSubject).length<=1){alert('Mindestens eine Berechnungsseite muss für das Fach erhalten bleiben.');return false}removeBuiltInPage(currentSubject,key);return !!removedBuiltInPages[currentSubject]?.includes(key)}mutateCustomPage(currentSubject,key,false);refreshExamNavigation();return !customPagesFor(currentSubject).some(page=>page.key===key)}})),()=>{refreshExamNavigation();for(const {tab,key} of items)if(tab.isConnected)tab.textContent=examPageLabel(currentSubject,key);})}
+function openPageRename(){const tabs=[...document.querySelectorAll('#normalTabs:not(.hide) .page-tab:not(.hide),#latinTabs:not(.hide) .page-tab:not(.hide),#customTabs:not(.hide) .page-tab:not(.hide),#examPageTabs:not(.hide) .page-tab:not(.hide)')],items=tabs.map(tab=>({tab,key:pageKeyFromTab(tab)})).filter(item=>item.key);openRenameRow('Berechnungsseiten verwalten',items.map(({tab,key})=>({label:'',value:tab.textContent,save:name=>{savePageLabel(currentSubject,key,name);tab.textContent=name},remove:()=>{if(builtInPageDefinitions[currentSubject]?.some(page=>page.key===key)){if(visibleBuiltInPages(currentSubject).length<=1){alert('Mindestens eine Berechnungsseite muss für das Fach erhalten bleiben.');return false}removeBuiltInPage(currentSubject,key);return !!removedBuiltInPages[currentSubject]?.includes(key)}mutateCustomPage(currentSubject,key,false);refreshExamNavigation();return !customPage(currentSubject,key)}})),()=>{refreshExamNavigation();for(const {tab,key} of items)if(tab.isConnected)tab.textContent=examPageLabel(currentSubject,key);})}
 function renderClassNavigation(){const tabs=$('classTabs');tabs.replaceChildren();const items=(classesBySubject[currentSubject]||[]).sort((a,b)=>Number(/^klasse\s/i.test(b.label))-Number(/^klasse\s/i.test(a.label))||a.label.localeCompare(b.label,'de-DE',{numeric:true,sensitivity:'base'}));tabs.classList.toggle('hide',!items.length);$('editClassesQuick').classList.toggle('hide',!items.length);for(const item of items){const button=document.createElement('button');button.type='button';button.className='subject-tab';button.dataset.classId=item.id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(item.id===currentClassId));button.textContent=item.label;button.addEventListener('click',()=>selectClass(item.id));tabs.append(button)}}
-function selectClass(id){if(id===currentClassId)return;saveCurrentSubject();currentClassId=id||null;if(currentClassId)activeClassesBySubject[currentSubject]=currentClassId;else delete activeClassesBySubject[currentSubject];persistClasses();restoreSubjectState(currentSubject);renderAll(true);renderClassNavigation();setPage(activePage)}
+function selectClass(id){if(id===currentClassId)return;saveCurrentSubject();currentClassId=id||null;if(currentClassId)activeClassesBySubject[currentSubject]=currentClassId;else delete activeClassesBySubject[currentSubject];persistClasses();restoreSubjectState(currentSubject);seitenVerwerfen();renderAll()}
 async function addClass(auswahl=window.classroomCreateClassDialog()){const draft=await auswahl;if(!draft)return;const label=draft.label;if(!label)return;if((classesBySubject[currentSubject]||[]).some(item=>item.label.toLowerCase()===label.toLowerCase())){alert('Diese Klasse gibt es bereits.');return}const source=subjectPageSource(currentSubject);classesBySubject[currentSubject]??=[];const id=`class-${Date.now()}`,item={id,label,gradingSystem:draft.gradingSystem,examGroups:[]};if(!classesBySubject[currentSubject].length){item.examGroups=source?.examGroups||[];if(source){source.examGroups=[];const record=customSubjects.find(subject=>subject.id===currentSubject);if(record)record.examGroups=[];if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}if(subjectStates[currentSubject])subjectStates[`${currentSubject}::class::${id}`]=JSON.parse(JSON.stringify(subjectStates[currentSubject]));if(manualPercentages[currentSubject])manualPercentages[`${currentSubject}::class::${id}`]={...manualPercentages[currentSubject]}}classesBySubject[currentSubject].push(item);currentClassId=id;activeClassesBySubject[currentSubject]=id;
 let firstYear=item.examGroups.find(group=>group.type==='halfYear');if(!firstYear){firstYear={id:makeTaskId('halfyear'),type:'halfYear',label:'1. Halbjahr',pages:[],createdManually:true};item.examGroups.unshift(firstYear)}
 item.sharedQuarterCounts??={};item.sharedQuarterCounts[firstYear.id]??=1;item.sharedQuarterSelection??={};item.sharedQuarterSelection[firstYear.id]=0;currentHalfYearId=firstYear.id;
 subjectStates[`${currentSubject}::class::${id}`]??={customValues:{}};
-persistClasses();renderClassNavigation();restoreSubjectState(currentSubject);window.classroomInstallClassPeople?.(draft.people);buildCustomSubjectPanels(currentSubject);refreshExamNavigation();setPage(activePage);renderAll();
+persistClasses();renderClassNavigation();restoreSubjectState(currentSubject);window.classroomInstallClassPeople?.(draft.people);seitenVerwerfen();renderAll();
 if(window.parent!==window)parent.postMessage({type:'classroom:rosters',snapshot:typeof classroomRosterSnapshot==='function'?classroomRosterSnapshot():{classes:[],activeClass:null}},'*');
 }
 function refreshExamNavigation(){
@@ -992,7 +967,7 @@ function refreshExamNavigation(){
  if(selectedGroup?.halfYearId)currentHalfYearId=selectedGroup.halfYearId;if(!years.some(group=>group.id===currentHalfYearId))currentHalfYearId=years[0]?.id||null;
  const members=new Set(groups.flatMap(group=>group.pages));$('emptyClassPanel').classList.toggle('hide',!classHasNoExams);$('normalPanels').classList.toggle('hide',classHasNoExams||isLatin||isCustom);$('latinPanels').classList.toggle('hide',classHasNoExams||!isLatin||isCustom);
  const staticTabs={points:['tab-points','points-panel'],'new-format':['tab-new-format','new-format-panel'],words:['tab-words','words-panel'],'latin-points':['tab-latin-points','latin-points-panel'],'latin-format':['tab-latin-format','latin-format-panel']};for(const [key,[tabId,panelId]] of Object.entries(staticTabs)){const hidden=members.has(key)||classHasNoExams;$(tabId)?.classList.toggle('hide',hidden);$(panelId)?.classList.toggle('hide',hidden||activePage!==key)}for(const tab of $('customTabs').querySelectorAll('.page-tab'))tab.classList.toggle('hide',members.has(tab.dataset.customPage)||classHasNoExams);
- const customEmptyPanel=$('customPanels').querySelector('.empty-custom-panel'),showCustomEmptyPanel=isCustom&&!classHasNoExams&&!customPagesFor(currentSubject).length;if(customEmptyPanel)customEmptyPanel.classList.toggle('hide',!showCustomEmptyPanel);$('customPanels').classList.toggle('hide',classHasNoExams||(!$('customPanels').querySelector('[data-custom-panel]:not(.hide)')&&!showCustomEmptyPanel));
+ const customEmptyPanel=$('customPanels').querySelector('.empty-custom-panel'),showCustomEmptyPanel=isCustom&&!classHasNoExams&&!customPagesFor(currentSubject).length;if(customEmptyPanel)customEmptyPanel.classList.toggle('hide',!showCustomEmptyPanel);$('customPanels').classList.toggle('hide',classHasNoExams||!$('customPanels').querySelector(':scope>:not(.hide)'));
  const visibleGroups=isSchoolYear?[]:groups.filter(group=>group.halfYearId===currentHalfYearId&&!['halfYear','schoolYear'].includes(group.type)&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(group))),activeGroup=visibleGroups.find(group=>group.pages.includes(activePage)),examGroups=visibleGroups.filter(group=>!['performance','semester','tests','homework','quarterSummary'].includes(group.type)),performanceGroups=visibleGroups.filter(group=>group.type==='performance'),testGroups=visibleGroups.filter(group=>group.type==='tests').sort((a,b)=>(a.digital?1:0)-(b.digital?1:0)),semesterGroups=visibleGroups.filter(group=>group.type==='semester'),homeworkGroups=visibleGroups.filter(group=>group.type==='homework');
  const halfTabs=$('halfYearTabs');halfTabs.replaceChildren();for(const year of years){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.halfYearId=year.id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(!isSchoolYear&&year.id===currentHalfYearId));button.textContent=year.label;button.addEventListener('click',()=>{currentHalfYearId=year.id;const yearGroups=groups.filter(item=>item.halfYearId===year.id&&item.type!=='schoolYear'&&item.pages?.length),validPages=new Set(yearGroups.flatMap(item=>item.pages)),preferred=[year.lastPage,...yearGroups.map(item=>item.lastPage)].find(page=>page&&validPages.has(page)),page=preferred||yearGroups[0]?.pages?.[0];if(page)setPage(page);else refreshExamNavigation()});halfTabs.append(button)}if(yearSummary){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.schoolYear='true';button.setAttribute('role','tab');button.setAttribute('aria-selected',String(isSchoolYear&&!isAbitur));button.textContent=yearSummary.label;button.addEventListener('click',()=>openExamGroup(yearSummary));halfTabs.append(button)}halfTabs.classList.toggle('hide',!years.length&&!yearSummary);$('halfYearPicker').classList.toggle('hide',!subjects[currentSubject]);$('editHalfYearsQuick').classList.toggle('hide',classHasNoExams||!years.length);$('addHalfYearQuick').classList.toggle('hide',years.length>=2);
  $('examTabs').replaceChildren();$('performanceTabs').replaceChildren();$('testTabs').replaceChildren();$('semesterTabs').replaceChildren();$('homeworkTabs').replaceChildren();$('examPageTabs').replaceChildren();$('examTabs').classList.toggle('hide',!examGroups.length||isSchoolYear);$('performanceTabs').classList.toggle('hide',!performanceGroups.length||isSchoolYear);$('testTabs').classList.toggle('hide',!testGroups.length||isSchoolYear);$('semesterTabs').classList.toggle('hide',!semesterGroups.length||isSchoolYear);$('homeworkTabs').classList.toggle('hide',!homeworkGroups.length||isSchoolYear);$('examPageTabs').classList.toggle('hide',!activeGroup||isSchoolYear);$('editExamsQuick').classList.toggle('hide',!visibleGroups.length||isSchoolYear);
@@ -1040,26 +1015,26 @@ let currentClassId=classesBySubject[currentSubject]?.some(item=>item.id===active
 let currentHalfYearId=null;
 classroomStructureReady=true;
 const stateScope=subject=>subject===currentSubject&&currentClassId?`${subject}::class::${currentClassId}`:subject;
+/* den ganzen Notenstand schreiben */const notenSpeichern=()=>localStorage.setItem(storageKey,JSON.stringify(classroomSchlank(subjectStates,classesBySubject)));
 const persistClasses=()=>{try{localStorage.setItem(classesStorageKey,JSON.stringify(classesBySubject));localStorage.setItem(activeClassStorageKey,JSON.stringify(activeClassesBySubject))}catch{}};
 for(const id of removedBuiltInSubjects){delete subjectStates[id];for(const key of (id==='latein'?['latein-errorLimit','latein-latinPointsPassLimit','latein-latinNewFormatPassLimit']:[`${id}-pointsPassLimit`,`${id}-newFormatPassLimit`]))delete percentageDefaults[key]}
 for(const [id,pages] of Object.entries(removedBuiltInPages)){for(const page of builtInPageDefinitions[id].filter(item=>pages.includes(item.key))){delete percentageDefaults[page.settingKey];if(subjectStates[id]?.values)for(const inputId of page.inputIds)delete subjectStates[id].values[inputId];if(subjectStates[id]?.manualPercentages)delete subjectStates[id].manualPercentages[page.key]}}
 let migratedTaskSystems=false;
 for(const record of customSubjects){const config=subjects[record.id];if(!config)continue;config.pageSystems??={};for(const pageKey of config.pages||record.pages||[]){if(customPageForKey(pageKey)?.system!=='tasks'||config.pageSystems[pageKey])continue;const saved=subjectStates[record.id]?.customValues?.[pageKey],scores=Object.values(saved?.students||{}).flatMap(student=>Object.values(student?.grades||{})).filter(value=>value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))).map(Number);config.pageSystems[pageKey]=saved?.tendencies===true||scores.some(value=>!Number.isInteger(value))?'grades':'gradePoints';migratedTaskSystems=true}record.pageSystems={...config.pageSystems}}
 if(migratedTaskSystems)try{localStorage.setItem(customSubjectsStorageKey,JSON.stringify(customSubjects))}catch{}
-if(removedBuiltInSubjects.length||Object.keys(removedBuiltInPages).length){try{localStorage.setItem(storageKey,JSON.stringify(subjectStates));localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}}
+if(removedBuiltInSubjects.length||Object.keys(removedBuiltInPages).length){try{notenSpeichern();localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}}
 
 function saveCurrentSubject() {
- const current=subjects[currentSubject];if(!current)return;const scope=stateScope(currentSubject);if(current.custom){subjectStates[scope]={page:activePage,customValues:subjectStates[scope]?.customValues||{},manualPercentages:manualPercentages[scope]||{}};try{localStorage.setItem(storageKey,JSON.stringify(subjectStates));localStorage.setItem(subjectStorageKey,currentSubject)}catch{}return}
- const group=current.group;
- const values={};
- for (const id of groups[group].inputs) {
-  const el=$(id); values[id]=el.type==='checkbox'?el.checked:el.value;
- }
- subjectStates[scope]={values,page:activePage,customValues:subjectStates[scope]?.customValues||{},manualPercentages:manualPercentages[scope]||{}};
- try { localStorage.setItem(storageKey,JSON.stringify(subjectStates)); localStorage.setItem(subjectStorageKey,currentSubject); } catch {}
+ const current=subjects[currentSubject];if(!current)return;const scope=stateScope(currentSubject);
+ subjectStates[scope]={...(!current.custom&&{values:Object.fromEntries(groups[current.group].inputs.map(id=>{const el=$(id);return [id,el.type==='checkbox'?el.checked:el.value]}))}),
+  /* mit Klasse merkt sich navigation-state.js die offene Seite: sonst schriebe jeder Seitenwechsel alle Noten neu */...(!currentClassId&&{page:activePage}),
+  customValues:subjectStates[scope]?.customValues||{},manualPercentages:manualPercentages[scope]||{}};
+ try{notenSpeichern();localStorage.setItem(subjectStorageKey,currentSubject)}catch{}
 }
+/* Lesende Auswertungen (Heute, fehlende Klassenarbeiten, Excel-Sammlung) sichern vorher den aktuellen Stand, innerhalb eines Durchlaufs genügt das einmal */
+let gesichert=false;function classroomSaveOnce(){if(gesichert)return;gesichert=true;queueMicrotask(()=>{gesichert=false});saveCurrentSubject()}
 function restoreSubjectState(subject) {
- const current=subjects[subject],scope=stateScope(subject);if(current.custom){const pages=customPagesFor(subject);activePage=pages.some(page=>page.key===subjectStates[scope]?.page)?subjectStates[scope].page:(pages[0]?.key||'');manualPercentages[scope]=subjectStates[scope]?.manualPercentages&&typeof subjectStates[scope].manualPercentages==='object'?subjectStates[scope].manualPercentages:{};buildCustomSubjectPanels(subject);return}
+ const current=subjects[subject],scope=stateScope(subject);if(current.custom){const pages=customPagesFor(subject);activePage=pages.some(page=>page.key===subjectStates[scope]?.page)?subjectStates[scope].page:(pages[0]?.key||'');manualPercentages[scope]=subjectStates[scope]?.manualPercentages&&typeof subjectStates[scope].manualPercentages==='object'?subjectStates[scope].manualPercentages:{};return}
  const group=current.group;
  for (const id of groups[group].inputs) {
   const el=$(id); el.type==='checkbox' ? el.checked=el.defaultChecked : el.value=el.defaultValue;
@@ -1086,7 +1061,7 @@ async function removeCustomSubject(id,row,skipConfirm=false){
  delete subjects[id];delete subjectStates[id];delete manualPercentages[id];for(const key of Object.keys(subjectStates))if(key.startsWith(`${id}::class::`)){delete subjectStates[key];delete manualPercentages[key]}delete classesBySubject[id];delete activeClassesBySubject[id];persistClasses();
  for(const key of Object.keys(percentageDefaults))if(key.startsWith(`${id}-`)||key.startsWith(`custom-${id}-`))delete percentageDefaults[key];
  $(`subject-${id}`)?.remove();row?.remove();saveSubjectTabOrder();
- try{localStorage.setItem(customSubjectsStorageKey,JSON.stringify(customSubjects));localStorage.setItem(storageKey,JSON.stringify(subjectStates));localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
+ try{localStorage.setItem(customSubjectsStorageKey,JSON.stringify(customSubjects));notenSpeichern();localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
  if(!Object.keys(subjects).length)updateEmptyAppState();
 }
 function prepareBuiltInSettingsRows(){
@@ -1135,7 +1110,7 @@ function removeBuiltInPage(id,pageKey){
  removedBuiltInPages[id]=[...new Set([...(removedBuiltInPages[id]||[]),pageKey])];if(builtInExtraPages[id]?.examGroups)builtInExtraPages[id].examGroups=builtInExtraPages[id].examGroups.map(group=>({...group,pages:group.pages.filter(key=>key!==pageKey)})).filter(group=>group.pages.length);for(const item of classesBySubject[id]||[])item.examGroups=(item.examGroups||[]).map(group=>({...group,pages:group.pages.filter(key=>key!==pageKey)})).filter(group=>group.pages.length);persistClasses();delete percentageDefaults[page.settingKey];
  if(subjectStates[id]?.values)for(const inputId of page.inputIds)delete subjectStates[id].values[inputId];if(subjectStates[id]?.manualPercentages)delete subjectStates[id].manualPercentages[pageKey];
  document.querySelector(`[data-builtin-page="${id}:${pageKey}"]`)?.remove();applyBuiltInPageVisibility(id);
- try{localStorage.setItem(removedBuiltInPagesKey,JSON.stringify(removedBuiltInPages));localStorage.setItem(storageKey,JSON.stringify(subjectStates));localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
+ try{localStorage.setItem(removedBuiltInPagesKey,JSON.stringify(removedBuiltInPages));notenSpeichern();localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
 }
 async function removeBuiltInSubject(id,skipConfirm=false){
  const subject=subjects[id];if(!subject||subject.custom)return;
@@ -1145,7 +1120,7 @@ async function removeBuiltInSubject(id,skipConfirm=false){
  removedBuiltInSubjects=[...new Set([...removedBuiltInSubjects,id])];delete removedBuiltInPages[id];delete builtInExtraPages[id];delete subjects[id];delete subjectStates[id];delete manualPercentages[id];for(const key of Object.keys(subjectStates))if(key.startsWith(`${id}::class::`)){delete subjectStates[key];delete manualPercentages[key]}delete classesBySubject[id];delete activeClassesBySubject[id];persistClasses();
  const keys=id==='latein'?['latein-errorLimit','latein-latinPointsPassLimit','latein-latinNewFormatPassLimit']:[`${id}-pointsPassLimit`,`${id}-newFormatPassLimit`];for(const key of keys)delete percentageDefaults[key];
  document.getElementById(`subject-${id}`)?.remove();row?.remove();saveSubjectTabOrder();
- try{localStorage.setItem(removedBuiltInSubjectsKey,JSON.stringify(removedBuiltInSubjects));localStorage.setItem(removedBuiltInPagesKey,JSON.stringify(removedBuiltInPages));localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));localStorage.setItem(storageKey,JSON.stringify(subjectStates));localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
+ try{localStorage.setItem(removedBuiltInSubjectsKey,JSON.stringify(removedBuiltInSubjects));localStorage.setItem(removedBuiltInPagesKey,JSON.stringify(removedBuiltInPages));localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));notenSpeichern();localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
  if(!Object.keys(subjects).length)updateEmptyAppState();
 }
 function persistCustomSubjects(){try{localStorage.setItem(customSubjectsStorageKey,JSON.stringify(customSubjects))}catch{}}
@@ -1183,7 +1158,7 @@ function confirmAddPage(){
  if((!addTasks&&!bases.length)||(bases.length&&!systems.length)){$('addPageError').textContent='Bitte wähle mindestens einen Bereich und ein Notensystem.';return}
  const current=new Set(customPagesFor(subjectId).map(page=>page.key)),added=[];source.pageNames??={};
  for(const base of bases)for(const system of systems){const baseKey=`${base}-${system}`;let key=baseKey,suffix=2;while(current.has(key))key=`${baseKey}-${suffix++}`;current.add(key);added.push(key);source.pageNames[key]=base==='text'?'Fehler':'Punkte'}
- if(addTasks){let key='tasks',suffix=2;while(current.has(key))key=`tasks-${suffix++}`;current.add(key);added.push(key);source.pageSystems??={};const inheritedSystem=systems[0]||targetGroup?.pages.map(groupKey=>customPagesFor(subjectId).find(page=>page.key===groupKey)).find(page=>page&&page.system!=='tasks')?.system;if(inheritedSystem)source.pageSystems[key]=inheritedSystem;else delete source.pageSystems[key];source.pageNames[key]='Ergebnisse'}
+ if(addTasks){let key='tasks',suffix=2;while(current.has(key))key=`tasks-${suffix++}`;current.add(key);added.push(key);source.pageSystems??={};const inheritedSystem=systems[0]||targetGroup?.pages.map(groupKey=>customPage(subjectId,groupKey)).find(page=>page&&page.system!=='tasks')?.system;if(inheritedSystem)source.pageSystems[key]=inheritedSystem;else delete source.pageSystems[key];source.pageNames[key]='Ergebnisse'}
  source.pages=[...current];if(record){record.pages=source.pages;record.pageSystems={...(source.pageSystems||{})};record.pageNames={...(source.pageNames||{})}}
  const customName=$('addPageName').value.trim();if(customName){source.pageNames??={};source.pageNames[added[0]]=customName;if(record)record.pageNames={...source.pageNames}}
  for(const key of added){const page=customPageForKey(key);if(!['tasks','homework'].includes(page.system)){const settingKey=`custom-${subjectId}-${key}-pass`;if(!(percentageDefaults[settingKey]>0))percentageDefaults[settingKey]=page.defaultPass}}
@@ -1252,13 +1227,14 @@ function saveNewSubject(){
 function setPage(page) {
  for(const input of document.querySelectorAll('[data-scale-tendencies]:checked')){input.checked=false;renderCustomSubjectPages(input.dataset.scaleTendencies)}
  activePage=page;
- const lazyPage=customPagesFor(currentSubject).find(item=>item.key===page);
- if(lazyPage&&lazyPage.system!=='homework'&&!['semester','schoolYear'].includes(lazyPage.gradeSystem))renderCustomSubjectPages(page);
+ const info=customPage(currentSubject,page),fehlt=info&&!document.querySelector(`[data-custom-panel="${CSS.escape(page)}"]`);
+ if(fehlt)buildCustomSubjectPanels(currentSubject);
+ const zeichnen=()=>{if(info&&!fehlt)renderCustomSubjectPages(page);refreshExamNavigation();saveCurrentSubject()};
  const pageGroups=subjectExamGroups(currentSubject),owningGroup=pageGroups.find(group=>group.pages?.includes(page));let changed=false;if(owningGroup&&owningGroup.lastPage!==page){owningGroup.lastPage=page;changed=true}if(owningGroup?.halfYearId){const halfYear=pageGroups.find(group=>group.type==='halfYear'&&group.id===owningGroup.halfYearId);if(halfYear&&halfYear.lastPage!==page){halfYear.lastPage=page;changed=true}}if(changed)persistExamGroups(currentSubject)
- if(subjects[currentSubject].custom){for(const tab of $('customTabs').querySelectorAll('.page-tab'))tab.setAttribute('aria-selected',String(tab.dataset.customPage===page));for(const panel of $('customPanels').querySelectorAll('[data-custom-panel]'))panel.classList.toggle('hide',panel.dataset.customPanel!==page);const activeCustomPage=customPagesFor(currentSubject).find(item=>item.key===page);if(activeCustomPage?.gradeSystem==='semester')renderSemesterPage(currentSubject,page);else if(activeCustomPage?.gradeSystem==='schoolYear')renderSchoolYearPage(currentSubject,page);else if(activeCustomPage?.system==='homework')renderHomeworkPage(currentSubject,page);refreshExamNavigation();saveCurrentSubject();return}
+ if(subjects[currentSubject].custom){for(const tab of $('customTabs').querySelectorAll('.page-tab'))tab.setAttribute('aria-selected',String(tab.dataset.customPage===page));for(const panel of $('customPanels').querySelectorAll('[data-custom-panel]'))panel.classList.toggle('hide',panel.dataset.customPanel!==page);zeichnen();return}
  const isLatin=subjects[currentSubject].group==='latin';
  const names=isLatin?groups.latin.pages:groups.normal.pages;
- const extraPages=customPagesFor(currentSubject),extraActive=extraPages.some(item=>item.key===page);$('customTabs').classList.toggle('hide',!extraPages.length);$('customPanels').classList.toggle('hide',!extraActive);for(const tab of $('customTabs').querySelectorAll('.page-tab'))tab.setAttribute('aria-selected',String(tab.dataset.customPage===page));for(const panel of $('customPanels').querySelectorAll('[data-custom-panel]'))panel.classList.toggle('hide',panel.dataset.customPanel!==page);
+ $('customTabs').classList.toggle('hide',!customPagesFor(currentSubject).length);$('customPanels').classList.toggle('hide',!info);for(const tab of $('customTabs').querySelectorAll('.page-tab'))tab.setAttribute('aria-selected',String(tab.dataset.customPage===page));for(const panel of $('customPanels').querySelectorAll('[data-custom-panel]'))panel.classList.toggle('hide',panel.dataset.customPanel!==page);
  for (const name of names) {
   const tabId=isLatin?`tab-${name}`:`tab-${name}`;
   const panelId=isLatin?`${name}-panel`:(name==='new-format'?'new-format-panel':'points-panel');
@@ -1266,7 +1242,7 @@ function setPage(page) {
   $(tabId).classList.toggle('hide',!visible);$(tabId).setAttribute('aria-selected',String(visible&&name===page));
   $(panelId).classList.toggle('hide',!visible||name!==page);
  }
- const activeCustomPage=customPagesFor(currentSubject).find(item=>item.key===page);if(activeCustomPage?.gradeSystem==='semester')renderSemesterPage(currentSubject,page);else if(activeCustomPage?.gradeSystem==='schoolYear')renderSchoolYearPage(currentSubject,page);else if(activeCustomPage?.system==='homework')renderHomeworkPage(currentSubject,page);refreshExamNavigation();saveCurrentSubject();
+ zeichnen();
 }
 function currentExamNoun(){return classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'?'Klausur':'Klassenarbeit'}
 function showAddExamDialog(){
@@ -1405,22 +1381,25 @@ function setSubject(subject) {
  saveCurrentSubject();
  currentSubject=subject;
  currentClassId=classesBySubject[subject]?.some(item=>item.id===activeClassesBySubject[subject])?activeClassesBySubject[subject]:(classesBySubject[subject]?.[0]?.id||null);
- restoreSubjectState(subject);
- if(!subjects[subject].custom){if(customPagesFor(subject).length)buildCustomSubjectPanels(subject);applyBuiltInPageVisibility(subject)}
+ fachAnzeigen();
+}
+/* Das gewählte Fach aufbauen: beim Start und nach jedem Wechsel */
+function fachAnzeigen(){
+ const isCustom=!!subjects[currentSubject].custom,isLatin=subjects[currentSubject].group==='latin',hasExtraPages=customPagesFor(currentSubject).length>0;
+ restoreSubjectState(currentSubject);
+ if(hasExtraPages)seitenVerwerfen();else buildCustomSubjectPanels(currentSubject);
+ if(!isCustom)applyBuiltInPageVisibility(currentSubject);
  applyActiveBuiltInPageLabels();
- const isLatin=subjects[subject].group==='latin',isCustom=!!subjects[subject].custom,hasExtraPages=customPagesFor(subject).length>0;
  $('addPageQuick').classList.remove('hide');$('addExamQuick').classList.remove('hide');
  $('normalTabs').classList.toggle('hide',isLatin||isCustom);$('customTabs').classList.toggle('hide',!isCustom&&!hasExtraPages);$('customPanels').classList.toggle('hide',!isCustom&&!hasExtraPages);
  $('latinTabs').classList.toggle('hide',!isLatin);
  $('normalPanels').classList.toggle('hide',isLatin||isCustom);
  $('latinPanels').classList.toggle('hide',!isLatin||isCustom);
- for (const id of Object.keys(subjects)) $('subject-'+id).setAttribute('aria-selected',String(id===subject));
- $('eyebrow').textContent=`Noten-Manager · ${subjects[subject].label}`;
+ for (const id of Object.keys(subjects)) $('subject-'+id).setAttribute('aria-selected',String(id===currentSubject));
+ $('eyebrow').textContent=`Noten-Manager · ${subjects[currentSubject].label}`;
  $('intro').textContent='Noten berechnen · Klausuren, Tests und Mitarbeit verwalten · Halbjahre auswerten.';
- renderAll(true);
- setPage(activePage);
  updateEmptyAppState();
- refreshExamNavigation();
+ renderAll();
 }
 function customPageValues(subject,pageKey){
  const scope=stateScope(subject);subjectStates[scope]??={};subjectStates[scope].customValues??={};subjectStates[scope].customValues[pageKey]??={};const saved=subjectStates[scope].customValues[pageKey],config=subjects[subject];/* Klassenarbeiten: halbe Punkte, in Latein auch halbe Fehler, solange nichts anderes eingestellt ist */if(/^points-/.test(pageKey))saved.halfPoints??=true;else if(/^text-grades/.test(pageKey)&&(config?.group==='latin'||/^latein$/i.test(config?.label?.trim()||'')))saved.halfErrors??=true;if(typeof applySubjectSettings==='function')applySubjectSettings(subject,pageKey,saved);return saved;
@@ -1434,7 +1413,7 @@ const makeTaskId=prefix=>`${prefix}-${globalThis.crypto?.randomUUID?.()||`${Date
 const roundSchoolGrade=value=>Math.max(1,Math.min(6,Math.ceil(Number(value)-0.5-1e-10)));
 const taskGradeClass=(value,system='gradePoints')=>{const grade=system==='participation'?Math.round(Number(value)*100)/100:system==='grades'?Math.round(Number(value)*10)/10/* 1.879: wie angezeigt – 1,95 erscheint als „2“ und bleibt einfarbig */:Number(value);if(!Number.isFinite(grade))return '';if(system==='grades'||system==='participation'){/* 1.879: jeder Zwischenwert wird schraffiert (wie Mitarbeit), nicht nur Drittel (+/−) */const tendency=system==='grades'&&grade>1&&grade<6&&!Number.isInteger(grade),between=(system==='participation'&&grade>1&&grade<6&&!Number.isInteger(grade))||tendency?` participation-between-${Math.floor(grade)}-${Math.ceil(grade)}${grade%1<5/12?' participation-lean-low':grade%1>7/12?' participation-lean-high':''}`:'';return grade<=0?'':`g${Math.max(1,Math.min(6,roundSchoolGrade(grade)))}${between}`;}/* Notenpunkte mit Tendenz (z. B. 9 = 3+) erhalten dieselbe Schraffur wie die Schulnote; 4 Punkte behalten ihre eigene, immer sichtbare Schraffur. */
  /* 8.25: Durchschnitte in Notenpunkten nach der gerundeten Punktzahl einfärben (3,5 → 4 Punkte = immer schraffiert) */const pg=Number.isInteger(grade)?grade:Math.max(0,Math.min(15,Math.floor(grade+0.5+1e-9)));const pointTendency=Number.isInteger(pg)&&pg>=1&&pg<=13&&pg!==4&&pg%3!==2,equivalent=(17-pg)/3;return `g${Math.min(6,Math.floor((15-pg)/3)+1)}${pg===4?' grade-four-fail':''}${pointTendency?` participation-between-${Math.floor(equivalent)}-${Math.ceil(equivalent)} ${equivalent%1<.5?'participation-lean-low':'participation-lean-high'}`:''}`};
-const taskGradeSystem=(subject,pageKey)=>subjectExamGroups(subject).some(group=>['performance','tests'].includes(group.type)&&group.pages.includes(pageKey))?'participation':subjectExamGroups(subject).some(group=>group.type==='semester'&&group.pages.includes(pageKey))?'semester':classUsesGradePoints(subject)?'gradePoints':classUsesSchoolGrades(subject)?'grades':taskBasisPages(subject,pageKey).map(page=>page.system).find(system=>system==='grades'||system==='gradePoints')||customPagesFor(subject).find(page=>page.key===pageKey)?.gradeSystem||'gradePoints';
+const taskGradeSystem=(subject,pageKey)=>subjectExamGroups(subject).some(group=>['performance','tests'].includes(group.type)&&group.pages.includes(pageKey))?'participation':subjectExamGroups(subject).some(group=>group.type==='semester'&&group.pages.includes(pageKey))?'semester':classUsesGradePoints(subject)?'gradePoints':classUsesSchoolGrades(subject)?'grades':taskBasisPages(subject,pageKey).map(page=>page.system).find(system=>system==='grades'||system==='gradePoints')||customPage(subject,pageKey)?.gradeSystem||'gradePoints';
 const taskGradeOptions=tendencies=>tendencies?grades.map(label=>{const grade=Number(label[0])+(label.endsWith('+')?-1/3:label.endsWith('−')?1/3:0);return {value:grade,label}}):Array.from({length:6},(_,index)=>({value:index+1,label:String(index+1)}));
 const participationSymbols=['++','+','o','-','--','---'];
 const participationOptions=participationSymbols.flatMap((label,index)=>index<participationSymbols.length-1?[{value:index+1,label},{value:index+1.5,label:index===1?'o/+':`${label}/${participationSymbols[index+1]}`}]:[{value:index+1,label}]);
@@ -1459,14 +1438,14 @@ function taskBasisPages(subject,pageKey){
  const group=subjectExamGroups(subject).find(item=>item.pages.includes(pageKey));
  if(!group)return [];
  return group.pages.filter(key=>key!==pageKey).map(key=>{
-  const page=customPagesFor(subject).find(item=>item.key===key);
+  const page=customPage(subject,key);
   if(page&&page.system!=='tasks')return {key,label:page.label,base:page.base,system:page.system};
   const builtin={points:{label:builtInPageName(subject,'points'),base:'points',system:'grades'},'new-format':{label:builtInPageName(subject,'new-format'),base:'points',system:'gradePoints'},words:{label:builtInPageName(subject,'words'),base:'text',system:'grades'},'latin-points':{label:builtInPageName(subject,'latin-points'),base:'points',system:'grades'},'latin-format':{label:builtInPageName(subject,'latin-format'),base:'points',system:'gradePoints'}}[key];
   return builtin?{key,...builtin}:null;
  }).filter(Boolean);
 }
 function taskBasisConfig(subject,basisKey){
- const page=customPagesFor(subject).find(item=>item.key===basisKey),scope=stateScope(subject),saved=page?customPageValues(subject,basisKey):{},savedSubject=subjectStates[scope]?.values||{};
+ const page=customPage(subject,basisKey),scope=stateScope(subject),saved=page?customPageValues(subject,basisKey):{},savedSubject=subjectStates[scope]?.values||{};
  const base=page?.base||(['words'].includes(basisKey)?'text':'points'),system=classUsesGradePoints(subject)?'gradePoints':classUsesSchoolGrades(subject)?'grades':page?.system||(['new-format','latin-format'].includes(basisKey)?'gradePoints':'grades');
  const ids={points:['pointCount','pointsPassLimit'], 'new-format':['newFormatPointCount','newFormatPassLimit'],words:['wordCount','errorLimit'],'latin-points':['latinPointCount','latinPointsPassLimit'],'latin-format':['latinNewFormatPointCount','latinNewFormatPassLimit']}[basisKey]||[];
  const total=Math.max(1,Number(page?saved.total:savedSubject[ids[0]])|| (base==='text'?65:45));
@@ -1484,19 +1463,37 @@ function taskBasisThresholdEntries(subject,basisKey,useTendencies=false){
  const labels=Array.from({length:16},(_,index)=>String(15-index)),all=isError?labels.map(label=>{const points=Number(label);return points>5?(15-points)/10*basis.pass:basis.pass+(5-points)*basis.pass/5}):[95,90,85,80,75,70,65,60,55,50,45,40,34,27,20,20].map(value=>Math.max(0,Math.min(1,value/100+(basis.pass-.45))));
  return labels.map((label,index)=>{const key=`grade:${label}`;return {label,key,ratio:cap(key,all[index])}});
 }
-function taskRawValue(subject,task,raw,useTendencies=false){
+function taskRawValue(subject,task,raw){
  if(typeof raw==='string')raw=raw.replace(/,/g,'.');
  if(raw===''||raw===undefined||raw===null||!Number.isFinite(Number(raw)))return null;
  const basis=taskBasisConfig(subject,task.basisPage),fraction=Number(raw)/Math.max(1,Number(task.maximum)||basis.total),isError=basis.base==='text';
- useTendencies=basis.tendencies;
  if(basis.system==='grades'){
-  const entries=taskBasisThresholdEntries(subject,task.basisPage,useTendencies),scores=useTendencies?taskGradeOptions(true).map(item=>item.value):[1,2,3,4,5,6],thresholds=entries.map(entry=>entry.ratio);
+  const entries=taskBasisThresholdEntries(subject,task.basisPage,basis.tendencies),scores=basis.tendencies?taskGradeOptions(true).map(item=>item.value):[1,2,3,4,5,6],thresholds=entries.map(entry=>entry.ratio);
   for(let i=0;i<thresholds.length;i++)if(isError?fraction<=thresholds[i]:fraction>=thresholds[i])return scores[i];
   return scores.at(-1);
  }
  const ratios=taskBasisThresholdEntries(subject,task.basisPage,false).map(entry=>entry.ratio);
  const score=Array.from({length:16},(_,i)=>15-i).find(points=>isError?fraction<=ratios[15-points]:fraction>=ratios[15-points]);
  return score??0;
+}
+/* Die Noten einer Arbeit aus ihren Rohpunkten und Fehlern, mit der Skala der Arbeit und dem Notenschlüssel des Fachs */
+function taskNotenBerechnen(subject,pageKey){
+ const data=taskPageData(subject,pageKey),basisPages=taskBasisPages(subject,pageKey);if(!basisPages.length)return;
+ for(const [index,task] of data.tasks.entries()){
+  if(task.basisPage!=='__direct'&&(!task.basisPageEdited||!basisPages.some(page=>page.key===task.basisPage)))task.basisPage=basisPages[Math.min(index,basisPages.length-1)].key;
+  if(!task.maximumEdited||!Number.isFinite(Number(task.maximum))||Number(task.maximum)<=0)task.maximum=taskBasisConfig(subject,task.basisPage).total;
+  for(const student of data.students){const raw=student.rawScores[task.id];if(raw!==''&&raw!==undefined&&raw!==null)student.grades[task.id]=taskRawValue(subject,task,raw)}
+ }
+}
+/* Dasselbe für die Arbeiten und Tests aller Klassen, sobald sich die Regeln geändert haben können: beim Start und nach geänderten Einstellungen.
+   Übersichten, Halbjahresnoten und Briefe lesen die Noten, ohne dass die Arbeit offen ist */
+function alleArbeitenBerechnen(){
+ const subject=currentSubject,classId=currentClassId;
+ for(const [fach,klassen] of Object.entries(classesBySubject))if(subjects[fach])for(const klasse of klassen||[])try{
+  currentSubject=fach;currentClassId=klasse.id;const werte=subjectStates[stateScope(fach)]?.customValues||{};
+  for(const group of subjectExamGroups(fach)){const rechnen=group.type==='tests'?classroomTestsBerechnen:classroomNonExamTypes.includes(group.type)?null:taskNotenBerechnen;if(rechnen)for(const key of group.pages||[])if(werte[key]?.students?.some(student=>Object.values(student.rawScores||{}).some(raw=>raw!==''&&raw!=null)))rechnen(fach,key)}
+ }catch(error){console.error(error);window.classroomLogError?.('Noten berechnen: '+error.message,'berechnung.js')}
+ currentSubject=subject;currentClassId=classId;
 }
 function applyTaskRatios(data){
  for(const task of data.tasks)if(task.ratioWeight===undefined)task.ratioWeight=1;
@@ -1542,7 +1539,7 @@ distributionToggle.querySelector('input').onchange=event=>{if(nsTendable){notens
 
 function renderNotenspiegelTable(subject,pageKey){
  /* Von einer Testseite aus: nur dieser eine Test (window.classroomNsTask). */const data=(()=>{const d=taskPageData(subject,pageKey),f=window.classroomNsTask;return f&&f.pageKey===pageKey?{...d,tasks:(d.tasks||[]).filter(t=>t.id===f.taskId).map(t=>({...t,weight:100}))}:d})(),system=taskGradeSystem(subject,pageKey),collapsed=system==='gradePoints'&&notenspiegelAsGrades,pointRows=system==='gradePoints'&&!collapsed,participation=system==='participation',nsHalf=(()=>{try{return window.classroomNsTask?.pageKey===pageKey?null:window.classroomNsHalf?.(subject,pageKey)||null}catch{return null}})()/* 14.86: Q1 + Q2 */,wholeOnly=participation&&((nsHalf?nsHalf.meanDisplay:data.meanDisplay)==='rounded'||/* 15.80: Tests kennen keine Zwischenstufen (++/+ …) */window.classroomNsTask?.pageKey===pageKey||(typeof isTestsPage==='function'&&isTestsPage(subject,pageKey)))/* 14.83: Spiegel folgt dem Schalter der Mittelwert-Spalte (2 = ganze Stufen, 2− / 2,3 = Zwischenstufen) */,tendMode=notenspiegelTend&&system==='grades'&&!participation,categories=pointRows?Array.from({length:16},(_,index)=>15-index):participation&&!wholeOnly?Array.from({length:11},(_,index)=>1+index*.5):tendMode?[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18].map(k=>k/3):[1,2,3,4,5,6],minCategory=Math.min(...categories),maxCategory=Math.max(...categories),toCategory=value=>tendMode?(()=>{let k=Math.ceil(value*3-.5-1e-9);k=Math.max(2,Math.min(18,k));if(k===17)k=value*3-16<18-value*3?16:18;return k/3})():wholeOnly?roundSchoolGrade(value)/* 14.82: wie „ganze Noten“ in der Tabelle (1,5 → 1) */:participation?Math.ceil(value*2-.5-1e-10)/2/* 14.83: Zwischenstufen schülerfreundlich (1,25 → ++) */:collapsed?pointsToWholeGrade(value):pointRows?Math.round(value):roundSchoolGrade(value),prov=window.classroomNsProvisional?.(subject,pageKey,data,system,nsHalf)||null/* 1.713: vorläufiger Notenspiegel während der aufgabenweisen Korrektur */,resultOf=student=>prov?prov.result(student):taskStudentResult(data,student,system==='participation'),values=(nsHalf?nsHalf.values:data.students.map(student=>resultOf(student)).filter(value=>value!==null)).map(value=>toCategory(value)),counts=new Map(categories.map(category=>[category,0]));$('notenspiegelTable').dataset.prov=prov?prov.info:'';
- /* 14.87: wer steht in welcher Säule – für Antippen/Zeigen im Notenspiegel (beste zuerst) */try{const toCat=value=>Math.max(minCategory,Math.min(maxCategory,toCategory(value))),ppl=nsHalf?(nsHalf.people||[]):data.students.filter(st=>String(st.name||'').trim()).map(st=>({n:st.name,v:resultOf(st)})).filter(x=>x.v!==null&&Number.isFinite(Number(x.v)));window.__nsNames=categories.map(c=>ppl.filter(x=>toCat(x.v)===c).sort((x,y)=>pointRows?y.v-x.v:x.v-y.v).map(x=>x.n));window.__nsPersonen=ppl.map(x=>({n:x.n.trim(),v:Number(x.v)}));window.__nsAll=data.students.map(st=>st.name).filter(n=>String(n||'').trim())}catch(e){window.__nsNames=window.__nsPersonen=null}
+ /* 14.87: wer steht in welcher Säule – für Antippen/Zeigen im Notenspiegel (beste zuerst) */try{const toCat=value=>Math.max(minCategory,Math.min(maxCategory,toCategory(value))),ppl=nsHalf?(nsHalf.people||[]):data.students.filter(st=>String(st.name||'').trim()).map(st=>({n:st.name,v:resultOf(st)})).filter(x=>x.v!==null&&Number.isFinite(Number(x.v)));window.__nsNames=categories.map(c=>ppl.filter(x=>toCat(x.v)===c).sort((x,y)=>pointRows?y.v-x.v:x.v-y.v).map(x=>x.n));window.__nsPersonen=ppl.map(x=>[x.n.trim(),Number(x.v)]);window.__nsAll=data.students.map(st=>st.name).filter(n=>String(n||'').trim())}catch(e){window.__nsNames=window.__nsPersonen=null}
  nsTendable=system==='grades'&&!participation;distributionToggle.classList.toggle('ns-tend-mode',nsTendable);distributionToggle.style.display=system==='gradePoints'||nsTendable?'flex':'none';distributionToggle.querySelector('input').checked=nsTendable?notenspiegelTend:notenspiegelAsGrades;distributionToggle.querySelector('span').textContent=nsTendable?'Als Tendenzen':'Als Noten';distributionToggle.title=nsTendable?(tendMode?'Mit Tendenzen (1+, 1, 1− …) – klicken für ganze Noten':'Ganze Noten – klicken für Tendenzen (1+, 1, 1− …), unabhängig von der Anzeige der Noten'):collapsed?'Zusammengefasst als Noten (1–6) – klicken für Notenpunkte':'Notenpunkte einzeln – klicken, um als Noten (1–6) zusammenzufassen';
  for(const value of values){const category=Math.max(minCategory,Math.min(maxCategory,value));counts.set(category,(counts.get(category)||0)+1)}
  const cell=category=>{const count=counts.get(category)||0,pct=values.length?Math.round(count/values.length*100):0,cls=pointRows?taskGradeClass(category,system).split(' ')[0]:taskGradeClass(category,participation?'participation':'grades');return `<td class="notenspiegel-cell${count?'':' notenspiegel-empty'}"><div class="notenspiegel-count"><span>${count}</span><span>${pct} %</span></div><div class="notenspiegel-bar"><span class="notenspiegel-${cls}${pointRows&&category===4?' grade-four-fail':''}" style="width:${pct}%"></span></div></td>`};
@@ -1578,7 +1575,7 @@ function renderNotenspiegelBoundaryList(subject,pageKey){
  $('notenspiegelBoundaryList').innerHTML=`<div class="notenspiegel-boundary-axis" id="notenspiegelBoundaryAxis" data-basis="${htmlEscape(basis.base)}" data-axis-max="${axisMax}"><div class="notenspiegel-boundary-track">${segments}</div>${handles}</div><div class="notenspiegel-boundary-caption"><span>${basis.base==='text'?'0 % Fehler':'100 %'}</span><span>${basis.base==='text'?`${axisMax} % Fehler`:'0 %'}</span></div>${legend?`<div class="notenspiegel-boundary-legend">${legend}</div>`:''}`;
 }
 function setNotenspiegelBoundary(subject,basisKey,key,value){
- const page=customPagesFor(subject).find(item=>item.key===basisKey),scope=stateScope(subject);
+ const page=customPage(subject,basisKey),scope=stateScope(subject);
  if(key==='pass'){
   if(page)delete customPageValues(subject,basisKey).manualPercentages?.pass;else if(manualPercentages[scope]?.[basisKey])delete manualPercentages[scope][basisKey].pass;
   if(page)customPageValues(subject,basisKey).pass=value;
@@ -1604,7 +1601,7 @@ function moveNotenspiegelBoundary(controlIndex,desiredValue,persist=false){
   const upperControls=controls.filter(item=>item.index<anchorIndex),oldAnchorX=notenspiegelBoundaryX(control.entry.ratio*100,basis),newAnchorValue=snapNotenspiegelBoundary(Math.max(.5,Math.min(100,desiredValue))),newAnchorX=notenspiegelBoundaryX(newAnchorValue,basis);
   upperControls.forEach(item=>{const currentX=notenspiegelBoundaryX(item.entry.ratio*100,basis),nextX=snapNotenspiegelBoundary(oldAnchorX?currentX/oldAnchorX*newAnchorX:currentX);setNotenspiegelBoundary(subject,basisKey,item.entry.key,basis.base==='text'?nextX:100-nextX)});
   if(control.entry.key!=='pass'){
-   const page=customPagesFor(subject).find(item=>item.key===basisKey),scope=stateScope(subject);
+   const page=customPage(subject,basisKey),scope=stateScope(subject);
    if(page)delete customPageValues(subject,basisKey).manualPercentages?.[control.entry.key];else if(manualPercentages[scope]?.[basisKey])delete manualPercentages[scope][basisKey][control.entry.key];
   }
   setNotenspiegelBoundary(subject,basisKey,'pass',newAnchorValue);
@@ -1634,13 +1631,14 @@ function updateNotenspiegelBoundaryAxis(){
 }
 function recalculateNotenspiegel(subject,pageKey,{persist=true}={}){
  const data=taskPageData(subject,pageKey),section=document.querySelector(`[data-custom-panel="${pageKey}"]`);
- for(const [taskIndex,task] of data.tasks.entries())if(task.basisPage){for(const student of data.students){const raw=student.rawScores?.[task.id];if(raw!==''&&raw!==undefined&&raw!==null)student.grades[task.id]=taskRawValue(subject,task,raw,data.calculationTendencies??data.tendencies)}const rows=classroomDataOrder(section?.querySelectorAll('.task-table tbody tr'));data.students.forEach((student,index)=>{const input=rows?.[index]?.querySelectorAll('.task-raw-score')[taskIndex];if(input&&student.grades[task.id]!==undefined)input.className=`task-raw-score${student.grades[task.id]===''?'':` ${taskGradeClass(student.grades[task.id],taskGradeSystem(subject,pageKey))}`}`})}
+ taskNotenBerechnen(subject,pageKey);
+ for(const [taskIndex,task] of data.tasks.entries())if(task.basisPage){const rows=classroomDataOrder(section?.querySelectorAll('.task-table tbody tr'));data.students.forEach((student,index)=>{const input=rows?.[index]?.querySelectorAll('.task-raw-score')[taskIndex];if(input&&student.grades[task.id]!==undefined)input.className=`task-raw-score${student.grades[task.id]===''?'':` ${taskGradeClass(student.grades[task.id],taskGradeSystem(subject,pageKey))}`}`})}
  updateTaskResultsDisplay(subject,pageKey);if(persist)saveCurrentSubject();renderNotenspiegelTable(subject,pageKey);
 }
 $('notenspiegelBoundarySource').addEventListener('change',()=>{if(notenspiegelContext)renderNotenspiegelBoundaryList(notenspiegelContext.subject,notenspiegelContext.pageKey)});
 $('resetNotenspiegelBoundaries').addEventListener('click',()=>{
  if(!notenspiegelContext)return;
- const {subject,pageKey}=notenspiegelContext,basisKey=$('notenspiegelBoundarySource').value,page=customPagesFor(subject).find(item=>item.key===basisKey),scope=stateScope(subject);
+ const {subject,pageKey}=notenspiegelContext,basisKey=$('notenspiegelBoundarySource').value,page=customPage(subject,basisKey),scope=stateScope(subject);
  if(page){const saved=customPageValues(subject,basisKey);delete saved.manualPercentages;saved.pass=Number(percentageDefaults[`custom-${subject}-${basisKey}-pass`]||page.defaultPass)}
  else{
   if(manualPercentages[scope])delete manualPercentages[scope][basisKey];
@@ -1657,7 +1655,7 @@ const finishNotenspiegelPointer=event=>{if(!activeNotenspiegelPointer||event.poi
 $('notenspiegelBoundaryList').addEventListener('pointerup',finishNotenspiegelPointer);$('notenspiegelBoundaryList').addEventListener('pointercancel',finishNotenspiegelPointer);
 $('notenspiegelBoundaryList').addEventListener('keydown',event=>{const handle=event.target.closest('.notenspiegel-boundary-handle');if(!handle||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const subject=notenspiegelContext.subject,pageKey=notenspiegelContext.pageKey,data=taskPageData(subject,pageKey),basisKey=$('notenspiegelBoundarySource').value,basis=taskBasisConfig(subject,basisKey),entries=taskBasisThresholdEntries(subject,basisKey,data.tendencies),controls=notenspiegelBoundaryControls(entries,basis,data),axisMax=notenspiegelBoundaryAxisMax(basis,controls),control=controls[Number(handle.dataset.boundaryControl)],direction=event.key==='ArrowRight'?(basis.base==='text'?1:-1):event.key==='ArrowLeft'?(basis.base==='text'?-1:1):0,value=event.key==='Home'?(basis.base==='text'?0:100):event.key==='End'?(basis.base==='text'?axisMax:0):control.entry.ratio*100+direction*.1;moveNotenspiegelBoundary(Number(handle.dataset.boundaryControl),value,true)});
 function showNotenspiegel(subject,pageKey){$('notenspiegelTitle').textContent='Notenspiegel';
- const page=customPagesFor(subject).find(item=>item.key===pageKey);
+ const page=customPage(subject,pageKey);
  notenspiegelContext={subject,pageKey};$('notenspiegelTitle').textContent=`Notenspiegel · ${subjects[subject].label} – ${performancePageLabel(subject,pageKey)||page?.label||'Klausur'}`;$('notenspiegelDescription').textContent='';
  renderNotenspiegelBoundaryList(subject,pageKey);renderNotenspiegelTable(subject,pageKey);$('notenspiegelDialog').showModal()
 }
@@ -1782,12 +1780,11 @@ function renderTasksPage(subject,pageKey,{focusKey=null,selection=null}={}){
  const data=taskPageData(subject,pageKey),section=document.querySelector(`[data-custom-panel="${pageKey}"]`);if(!section)return;const system=taskGradeSystem(subject,pageKey),tests=isTestsPage(subject,pageKey),basisPages=taskBasisPages(subject,pageKey),rawMode=basisPages.length>0,scoreOptions=system==='participation'?participationOptions:system==='grades'?taskGradeOptions(data.tendencies):Array.from({length:16},(_,i)=>({value:15-i,label:String(15-i)}));
  const topicText=section.querySelector('[data-exam-topic-heading]');if(topicText)topicText.textContent='Ergebnisse';window.classroomRefreshExamTopic?.();
  if(system==='grades'){
-  data.calculationTendencies??=!!data.tendencies;
   // Convert previously stored tendency marks, never rounded aggregate results.
   if(!rawMode)for(const student of data.students)for(const values of [student.grades,student.tendencyGrades])if(values)for(const task of data.tasks){const value=values[task.id],number=Number(value);if(value===''||value===null||value===undefined||!Number.isFinite(number))continue;const tenth=Math.round(number*10);if(Math.abs(number-tenth/10)<1e-9&&[3,7].includes(tenth%10))values[task.id]=Math.round(number*3)/3}
  }
  if(tests){let renamed=false;data.tasks.forEach((task,index)=>{if(!task.name||/^Aufgabe\s+\d+$/.test(task.name)){task.name=`Test ${index+1}`;renamed=true}});if(renamed)saveCurrentSubject()}
- if(rawMode)for(const [index,task] of data.tasks.entries()){if(task.basisPage!=='__direct'&&(!task.basisPageEdited||!basisPages.some(page=>page.key===task.basisPage)))task.basisPage=basisPages[Math.min(index,basisPages.length-1)].key;const basis=taskBasisConfig(subject,task.basisPage);if(!task.maximumEdited||!Number.isFinite(Number(task.maximum))||Number(task.maximum)<=0)task.maximum=basis.total;for(const student of data.students){const raw=student.rawScores[task.id];if(raw!==''&&raw!==undefined&&raw!==null)student.grades[task.id]=taskRawValue(subject,task,raw,data.calculationTendencies??data.tendencies)}}
+ taskNotenBerechnen(subject,pageKey);
  const actions=section.querySelector('.task-actions');section.querySelectorAll('.task-tendency-toggle,.task-participation-display').forEach(el=>el.remove());/* 10.66: nur, wenn mindestens eine Aufgabe direkt benotet wird – bei Fehler-/Punkteskala gelten die Tendenzen der Notengrenzen */if(actions&&system==='grades'&&!rawMode)actions.insertAdjacentHTML('afterbegin',`<label class="toggle task-tendency-toggle"><input type="checkbox" data-task-option="tendencies" ${data.tendencies?'checked':''}><span class="task-tendency-label">Tendenzen</span></label>`);if(actions&&system==='participation'&&!data.oralSymbolsOnly)actions.insertAdjacentHTML('afterbegin',`<label class="toggle task-participation-display"><input type="checkbox" data-task-option="participation-numeric" ${data.numericParticipation?'checked':''}><span>${data.numericParticipation?(classUsesGradePoints()?'Notenpunkte':'Noten'):'Zeichen'}</span></label>`);
  if(commitParticipationDates(subject,pageKey))saveCurrentSubject();
  const config=section.querySelector('.task-config'),head=section.querySelector('.task-table thead'),body=section.querySelector('.task-table tbody'),foot=section.querySelector('.task-table tfoot');
@@ -1913,10 +1910,10 @@ $('pasteNamesFile').addEventListener('change',async event=>{
 });
 function addPastedStudents(){
  let names;try{names=classroomImportNames($('pasteNamesInput').value)}catch(error){$('pasteNamesError').textContent=error.message;return}
- const existing=customPagesFor(currentSubject).some(page=>page.key===pendingPastePageKey&&page.system==='homework')?homeworkPageData(currentSubject,pendingPastePageKey):taskPageData(currentSubject,pendingPastePageKey);
+ const existing=customPage(currentSubject,pendingPastePageKey)?.system==='homework'?homeworkPageData(currentSubject,pendingPastePageKey):taskPageData(currentSubject,pendingPastePageKey);
  const seen=new Set(existing.students.map(student=>student.name.normalize('NFC').trim().toLowerCase()));names=names.filter(name=>{const key=name.normalize('NFC').trim().toLowerCase();if(seen.has(key))return false;seen.add(key);return true});
  if(!names.length){$('pasteNamesError').textContent='Keine neuen Namen gefunden. Bitte eine Liste einfügen; vorhandene Namen werden übersprungen.';return}
- if(customPagesFor(currentSubject).some(page=>page.key===pendingPastePageKey&&page.system==='homework')){const data=homeworkPageData(currentSubject,pendingPastePageKey),newStudents=names.map(name=>({id:makeTaskId('student'),name,statuses:{}}));dropEmptyStudents(data);data.students.push(...newStudents);saveCurrentSubject();$('pasteNamesDialog').close();renderHomeworkPage(currentSubject,pendingPastePageKey);document.querySelector(`[data-homework-name="${CSS.escape(newStudents[0].id)}"]`)?.focus();return}
+ if(customPage(currentSubject,pendingPastePageKey)?.system==='homework'){const data=homeworkPageData(currentSubject,pendingPastePageKey),newStudents=names.map(name=>({id:makeTaskId('student'),name,statuses:{}}));dropEmptyStudents(data);data.students.push(...newStudents);saveCurrentSubject();$('pasteNamesDialog').close();renderHomeworkPage(currentSubject,pendingPastePageKey);document.querySelector(`[data-homework-name="${CSS.escape(newStudents[0].id)}"]`)?.focus();return}
  const data=taskPageData(currentSubject,pendingPastePageKey),newStudents=names.map(name=>({id:makeTaskId('student'),name,grades:{}}));dropEmptyStudents(data);data.students.push(...newStudents);saveCurrentSubject();$('pasteNamesDialog').close();renderTasksPage(currentSubject,pendingPastePageKey,{focusKey:`student-name-${newStudents[0].id}`})
 }
 function saveTaskInput(input){
@@ -1936,7 +1933,7 @@ function saveTaskInput(input){
  }else{const student=data.students.find(item=>item.id===input.dataset.studentName);if(student)student.name=input.value}
  saveCurrentSubject()
 }
-function saveTaskRaw(input){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),student=data.students.find(item=>item.id===input.dataset.studentRaw),task=data.tasks.find(item=>item.id===input.dataset.taskId);if(!student||!task)return;/* 1.776: Komma als Dezimalzeichen – gespeichert mit Punkt */const rv=String(input.value).trim().replace(/,/g,'.').replace(/^\./,'0.');student.rawScores[task.id]=rv;student.grades[task.id]=rv===''?'':taskRawValue(currentSubject,task,rv,data.calculationTendencies??data.tendencies);commitParticipationDates(currentSubject,pageKey);saveCurrentSubject();updateTaskResultsDisplay(currentSubject,pageKey);input.className=`task-raw-score${student.grades[task.id]===''?'':` ${taskGradeClass(student.grades[task.id],taskGradeSystem(currentSubject,pageKey))}`}`}
+function saveTaskRaw(input){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),student=data.students.find(item=>item.id===input.dataset.studentRaw),task=data.tasks.find(item=>item.id===input.dataset.taskId);if(!student||!task)return;/* 1.776: Komma als Dezimalzeichen – gespeichert mit Punkt */const rv=String(input.value).trim().replace(/,/g,'.').replace(/^\./,'0.');student.rawScores[task.id]=rv;student.grades[task.id]=rv===''?'':taskRawValue(currentSubject,task,rv);commitParticipationDates(currentSubject,pageKey);saveCurrentSubject();updateTaskResultsDisplay(currentSubject,pageKey);input.className=`task-raw-score${student.grades[task.id]===''?'':` ${taskGradeClass(student.grades[task.id],taskGradeSystem(currentSubject,pageKey))}`}`}
 function saveStudentGrade(input,{report=false}={}){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),student=data.students.find(item=>item.id===input.dataset.studentGrade);if(!student)return;const value=input.value,system=taskGradeSystem(currentSubject,pageKey),number=Number(value);let stored=value,parsed=null;if(system==='participation'){if(data.oralSymbolsOnly&&value.trim()&&!/^[+oO/−–—\-aAxX\s]+$/.test(value)){input.setCustomValidity('Bitte ein Mitarbeitssymbol eingeben, zum Beispiel +, o oder -/--.');if(report)input.reportValidity();return}parsed=parseParticipationGrade(value);if(value!==''&&!parsed){input.setCustomValidity('Bitte eine Note von 1 bis 6, einen Zwischenwert wie 1-2 oder 1/2, ein Mitarbeitssymbol oder A für abwesend eingeben.');if(report)input.reportValidity();return}stored=parsed?.value??'';input.value=stored===''?'':parsed.absence?'A':participationLabel(stored,data.numericParticipation)}else if(value!==''&&(!Number.isFinite(number)||number<(system==='gradePoints'?0:1)||number>(system==='gradePoints'?15:6)||(!data.tendencies&&system==='grades'&&!Number.isInteger(number)))){input.setCustomValidity(system==='gradePoints'?'Bitte eine ganze Zahl von 0 bis 15 eingeben.':'Bitte eine gültige Note eingeben.');if(report)input.reportValidity();return}input.setCustomValidity('');student.grades[input.dataset.taskId]=stored;if(student.tendencyGrades)delete student.tendencyGrades[input.dataset.taskId];const parsedNumber=Number(stored);input.className=system==='participation'?`task-grade-input participation-grade-input${stored===''||stored==='x'?'':` ${taskGradeClass(parsedNumber,system)}`}`:input.matches('select')?taskGradeClass(parsedNumber,system):`task-grade-input${stored===''?'':` ${taskGradeClass(parsedNumber,system)}`}`;commitParticipationDates(currentSubject,pageKey);saveCurrentSubject();updateTaskResultsDisplay(currentSubject,pageKey)}
 function pasteTaskGrades(event){
  const trigger=event.target.closest('[data-participation-grade-trigger]'),select=trigger?.parentElement.querySelector('[data-student-grade]')||event.target.closest('[data-student-grade],[data-student-raw]');if(!select)return;const text=event.clipboardData?.getData('text/plain');if(text===undefined)return;event.preventDefault();
@@ -1947,14 +1944,14 @@ function pasteTaskGrades(event){
   const value=raw.trim();if(!value)return;const targetRow=rows[startRow+rowOffset],target=targetRow&&cells(targetRow)[startColumn+columnOffset];if(!target){outside++;return}if(target.value!==''){protectedCount++;return}
   const normalized=clean(value);if(['-','-wählen-','–wählen–','wählen'].includes(normalized.toLowerCase())&&!(system==='participation'&&normalized==='-'))return;
   const student=data.students.find(item=>item.id===(rawMode?target.dataset.studentRaw:target.dataset.studentGrade));if(!student)return;
-  if(rawMode){const number=Number(normalized),task=data.tasks.find(item=>item.id===target.dataset.taskId);if(!Number.isFinite(number)||number<0||number>Number(task.maximum)){invalid++;return}target.value=String(number);student.rawScores[task.id]=target.value;student.grades[task.id]=taskRawValue(currentSubject,task,number,data.calculationTendencies??data.tendencies);target.className=`task-raw-score ${taskGradeClass(student.grades[task.id],system)}`;added++}
+  if(rawMode){const number=Number(normalized),task=data.tasks.find(item=>item.id===target.dataset.taskId);if(!Number.isFinite(number)||number<0||number>Number(task.maximum)){invalid++;return}target.value=String(number);student.rawScores[task.id]=target.value;student.grades[task.id]=taskRawValue(currentSubject,task,number);target.className=`task-raw-score ${taskGradeClass(student.grades[task.id],system)}`;added++}
   else if(system==='participation'){if(data.oralSymbolsOnly&&value.trim()&&!/^[+oO/−–—\-aAxX\s]+$/.test(value)){invalid++;return}const parsed=parseParticipationGrade(value);if(!parsed){invalid++;return}const stored=parsed.value;target.value=stored==='x'?'A':participationLabel(stored,data.numericParticipation);student.grades[target.dataset.taskId]=stored;if(student.tendencyGrades)delete student.tendencyGrades[target.dataset.taskId];target.className=`task-grade-input participation-grade-input${stored==='x'?'':` ${taskGradeClass(Number(stored),system)}`}`;added++}
   else if(system==='gradePoints'){const number=Number(normalized);if(!Number.isInteger(number)||number<0||number>15){invalid++;return}target.value=String(number);student.grades[target.dataset.taskId]=target.value;if(student.tendencyGrades)delete student.tendencyGrades[target.dataset.taskId];target.className=`task-grade-input ${taskGradeClass(number,system)}`;added++}
   else{const option=[...target.options].find(item=>item.value!==''&&(clean(item.textContent).toLowerCase()===normalized.toLowerCase()||clean(item.value).toLowerCase()===normalized.toLowerCase()||(Number.isFinite(Number(normalized))&&Math.abs(Number(item.value)-Number(normalized))<.001)));if(!option){invalid++;return}target.value=option.value;student.grades[target.dataset.taskId]=target.value;if(student.tendencyGrades)delete student.tendencyGrades[target.dataset.taskId];target.className=taskGradeClass(target.value,system);added++}
  }));
  if(added){commitParticipationDates(currentSubject,pageKey);saveCurrentSubject();updateTaskResultsDisplay(currentSubject,pageKey)}const messages=[];if(added)messages.push(`${added} ${rawMode?(added===1?'Wert':'Werte'):system==='participation'?(added===1?'Bewertung':'Bewertungen'):(added===1?'Note':'Noten')} eingefügt`);if(protectedCount)messages.push(`${protectedCount} vorhandene Werte blieben erhalten`);if(invalid)messages.push(`${invalid} ${invalid===1?'Wert':'Werte'} nicht erkannt`);if(outside)messages.push(`${outside} ${outside===1?'Wert lag':'Werte lagen'} außerhalb der Tabelle`);status.textContent=messages.join(' · ')||'Keine Werte eingefügt.';
 }
-function saveTaskTendencies(input){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey);data.calculationTendencies??=!!data.tendencies;for(const student of data.students){for(const [id,value] of Object.entries(student.tendencyGrades||{}))if(value!==''&&Number.isFinite(Number(value)))student.grades[id]=value;delete student.tendencyGrades}data.tendencies=input.checked;saveCurrentSubject();renderTasksPage(currentSubject,pageKey)}
+function saveTaskTendencies(input){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey);for(const student of data.students){for(const [id,value] of Object.entries(student.tendencyGrades||{}))if(value!==''&&Number.isFinite(Number(value)))student.grades[id]=value;delete student.tendencyGrades}data.tendencies=input.checked;saveCurrentSubject();renderTasksPage(currentSubject,pageKey)}
 
 function saveParticipationDisplay(input){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey);data.numericParticipation=input.checked;saveCurrentSubject();renderTasksPage(currentSubject,pageKey)}
 function ensureExamResultRosters(subject){const groups=subjectExamGroups(subject).filter(group=>!['performance','semester','halfYear','schoolYear'].includes(group.type)),pages=customPagesFor(subject),firstByPeriod=new Map();let changed=false;for(const group of groups){const resultsPage=group.pages.find(key=>pages.some(page=>page.key===key&&page.system==='tasks'&&page.gradeSystem!=='semester'));if(!resultsPage)continue;const periodId=group.halfYearId||'default',firstResultsPage=firstByPeriod.get(periodId);if(!firstResultsPage){firstByPeriod.set(periodId,resultsPage);continue}const data=customPageValues(subject,resultsPage);if(data.examRosterInitialized)continue;const names=data.students?.filter(student=>student.name?.trim())||[];if(!names.length){const sourceStudents=taskPageData(subject,firstResultsPage).students.filter(student=>student.name.trim());if(sourceStudents.length)data.students=sourceStudents.map(student=>({id:makeTaskId('student'),name:student.name,grades:{},rawScores:{}}))}data.examRosterInitialized=true;changed=true}if(changed&&subject===currentSubject)saveCurrentSubject()}
@@ -1962,11 +1959,13 @@ function ensureExamResultRosters(subject){const groups=subjectExamGroups(subject
 
 /* ==== noten/eigene-seiten.js ==== */
 /* Noten-Manager 9/12 – Seiten der Fächer aufbauen, Notenskalen je Seite */
+/* aufgebaut werden nur die Seiten der gewählten Klasse (und die gerade offene), nicht die aller Klassen des Fachs: das wären schnell über hundert */
 function buildCustomSubjectPanels(subject){
  ensureExamResultRosters(subject);
  const tabs=$('customTabs'),panels=$('customPanels');tabs.replaceChildren();panels.replaceChildren();
- const pages=customPagesFor(subject);
+ const pages=customPagesFor(subject),item=classesBySubject[subject]?.find(c=>c.id===currentClassId),eigene=item&&classroomSeitenDerKlasse(item,subjectStates[stateScope(subject)]?.customValues);
  for(const page of pages){
+  if(eigene&&!eigene.has(page.key)&&page.key!==activePage)continue;
   const performanceLabel=performancePageLabel(subject,page.key);if(performanceLabel){page.label=performanceLabel;page.title=performanceLabel;page.settingLabel=performanceLabel}
   const tab=document.createElement('button');tab.type='button';tab.className='page-tab';tab.setAttribute('role','tab');tab.dataset.customPage=page.key;tab.textContent=page.label;tab.title=page.basisLabel;tab.setAttribute('aria-selected',String(page.key===activePage));tab.addEventListener('click',()=>setPage(page.key));tabs.append(tab);
   if(page.system==='homework'){
@@ -2003,6 +2002,8 @@ function buildCustomSubjectPanels(subject){
  if(!pages.length){const empty=document.createElement('section');empty.className='panel empty-custom-panel';empty.setAttribute('role','tabpanel');empty.setAttribute('aria-label','Leere Berechnungsseite');panels.append(empty)}
  renderCustomSubjectPages(activePage);
 }
+/* Nach einem Wechsel von Klasse oder Fach: setPage baut die Seiten neu auf */
+function seitenVerwerfen(){cmKlassenarbeit.restore();$('customPanels').replaceChildren()}
 let pageReorderState=null,suppressPageTabClick=false;
 const customTabs=$('customTabs');
 function finishPageReorder(){
@@ -2027,23 +2028,24 @@ function classroomScaleRows(subject,key,tendencies){
  const text=taskBasisConfig(subject,key).base==='text',e=taskBasisThresholdEntries(subject,key,true).map((r,i,L)=>r.label==='6'&&!text?{...r,ratio:L[i-1].ratio}:r);
  return tendencies?e:e.filter(r=>/−$|^6$/.test(r.label)).map((r,i)=>({...r,label:String(i+1)}));
 }
-function renderCustomSubjectPages(onlyPage=null){
+/* Zeichnet eine Seite, ohne Angabe alle gezeigten (bei einer Klassenarbeit mehrere). Die verborgenen zeichnet setPage beim Öffnen */
+function renderCustomSubjectPages(onlyPage){
  const subject=subjects[currentSubject];if(!subject||(!subject.custom&&!builtInExtraPages[currentSubject]))return;
- for(const page of customPagesFor(currentSubject)){
-  if(onlyPage!==null&&page.key!==onlyPage)continue;
+ for(const panel of onlyPage?document.querySelectorAll(`[data-custom-panel="${CSS.escape(onlyPage)}"]`):classroomGezeigt('[data-custom-panel]')){const page=customPage(currentSubject,panel.dataset.customPanel);
+  if(!page)continue;
   if(page.system==='homework'){renderHomeworkPage(currentSubject,page.key);continue}
   if(page.system==='tasks'){if(page.gradeSystem==='semester')renderSemesterPage(currentSubject,page.key);else if(page.gradeSystem==='schoolYear')renderSchoolYearPage(currentSubject,page.key);else renderTasksPage(currentSubject,page.key);continue}
   const saved=customPageValues(currentSubject,page.key),total=Math.max(1,Math.floor(Number($(`custom-total-${page.key}`)?.value)||1)),pass=Math.min(1,Math.max(.005,(Number($(`custom-pass-${page.key}`)?.value)||page.defaultPass)/100)),allowHalf=page.base==='text'?!!saved.halfErrors:!!saved.halfPoints;
   let ratios,labels,indices,keys;
   if(page.system==='grades'){
    /* die Tabelle zeigt ganze Noten; „Als Tendenzen“ ändert nur die Ansicht */const tend=!!document.querySelector(`[data-scale-tendencies="${page.key}"]`)?.checked,scale=classroomScaleRows(currentSubject,page.key,tend);
-   labels=scale.map(row=>row.label);ratios=scale.map(row=>row.ratio);keys=scale.map(row=>row.key);indices=scale.map((row,i)=>tend?grades.indexOf(row.label):i*3);if(typeof subjectPassField==='function')subjectPassField(currentSubject,page,subjectScaleActive(currentSubject));
+   labels=scale.map(row=>row.label);ratios=scale.map(row=>row.ratio);keys=scale.map(row=>row.key);indices=scale.map((row,i)=>tend?grades.indexOf(row.label):i*3);if(typeof subjectPassField==='function')subjectPassField(currentSubject,page,notenSchluessel(currentSubject,page.key));
   }else if(page.base==='text'){
    labels=Array.from({length:16},(_,i)=>String(15-i));indices=labels.map((_,i)=>i);ratios=labels.map(value=>value==='15'?0:Number(value)>5?(15-Number(value))/10*pass:pass+(5-Number(value))*pass/5);keys=labels.map(value=>`grade:${value}`);
   }else{
    labels=Array.from({length:16},(_,i)=>String(15-i));indices=labels.map((_,i)=>i);ratios=labels.map((_,i)=>Math.max(0,Math.min(1,[95,90,85,80,75,70,65,60,55,50,45,40,34,27,20,20][i]/100+(pass-.45))));keys=labels.map(value=>`grade:${value}`);
   }
-  if(page.system==='gradePoints'&&typeof klausurScaleFor==='function'){const ks=klausurScaleFor(currentSubject,page);klausurPassField(currentSubject,page,!!ks);if(ks)ratios=ks}
+  if(page.system==='gradePoints'&&typeof klausurScaleFor==='function'){const ks=klausurScaleFor(currentSubject,page);klausurPassField(currentSubject,page,ks);if(ks)ratios=ks}
   const bands=[{label:'Sehr gut',start:2,color:'g1'},{label:'Gut',start:5,color:'g2'},{label:'Befriedigend',start:8,color:'g3'},{label:'Ausreichend',start:11,color:'g4'},{label:'Mangelhaft',start:14,color:'g5'},{label:'Ungenügend',start:15,color:'g6'}];if(page.system==='gradePoints'&&saved.gradeBands){labels=bands.map(band=>band.label);indices=bands.map(band=>band.start);keys=bands.map(band=>`band:${band.label}`);ratios=indices.map(index=>ratios[index])}
   const rows=$(`custom-rows-${page.key}`);if(!rows)continue;
   rows.innerHTML=labels.map((label,index)=>{
@@ -2132,13 +2134,14 @@ function renderLatinPoints(totalId,rowsId,limitId,defaultPassRatio,isNewFormat,t
  if(!$(tendencyId).checked)visible=[2,5,8,11,14,15].map((index,i)=>({...thresholds[index],key:i===3?'pass':`grade:${i+1}`,grade:String(i+1)}));
  rows.innerHTML=visible.map(({grade,pct,index,key},rowIndex)=>{const group=index<3?'g1':index<6?'g2':index<9?'g3':index<12?'g4':index<15?'g5':'g6',isSix=grade==='6',percentKey=isSix?'grade:6':key,shownRatio=manualRatio(page,percentKey,isSix?fail:pct),allowHalf=$(isNewFormat?'halfLatinFormat':'halfLatinPoints').checked,step=allowHalf?0.5:1,points=roundPointBoundary(total*shownRatio,allowHalf),previous=visible[rowIndex-1],previousRatio=previous?manualRatio(page,previous.key,previous.grade==='6'?fail:previous.pct):1,upper=isSix?Math.max(0,points-step):rowIndex===0?total:Math.max(points,roundPointBoundary(total*previousRatio,allowHalf)-step),pointText=isSix?`0–${formatPoints(upper)}`:`${formatPoints(points)}–${formatPoints(upper)}${points>total?' · nicht erreichbar':''}`,percentLow=isSix?0:shownRatio,percentHigh=isSix?shownRatio:previous?previousRatio:1;return `<tr><td>${pointText}</td><td><span class="grade ${group}">${grade}</span></td><td>${manualPercentRangeCell(page,percentKey,shownRatio,percentLow,percentHigh,isSix?'upper':'lower')}</td></tr>`}).join('');
 }
-function renderAll(activeOnly=false){
+/* Alles neu zeichnen: die eingebauten Notengrenzen und die offene Seite */
+function renderAll(){
  renderNormalPoints('pointCount','pointRows','pointsPassLimit',.5);
  renderNormalPoints('newFormatPointCount','newFormatPointRows','newFormatPassLimit',.45,true);
  renderWords();
  renderLatinPoints('latinPointCount','latinPointRows','latinPointsPassLimit',.4,false,'tendenciesLatinPoints');
  renderLatinPoints('latinNewFormatPointCount','latinNewFormatRows','latinNewFormatPassLimit',.5,true,'tendenciesLatinFormat');
- renderCustomSubjectPages(activeOnly?activePage:null);updateManualResetButtons();
+ updateManualResetButtons();if(subjects[currentSubject])setPage(activePage);
 }
 function updateManualBoundary(input){
  const row=input.closest('tr'),cell=row?.cells[0];if(!cell)return;
@@ -2203,7 +2206,7 @@ function docxTaskTable(title,pageKey='tasks',exportMode='raw',includeTendencies=
  const data=taskPageData(currentSubject,pageKey),system=taskGradeSystem(currentSubject,pageKey),tests=isTestsPage(currentSubject,pageKey),rawMode=taskBasisPages(currentSubject,pageKey).length>0&&exportMode==='raw',useTendencies=system==='grades'&&includeTendencies,headers=['Schüler:in',...data.tasks.map((task,index)=>`${formatTaskDate(task,index,system,tests)}\n${formatTaskResult(Number(task.weight)||0)} %`),system==='participation'?(tests?'Testmittel':'Quartals-\nmittel'):'Ergebnis'],count=headers.length,nameWidth=Math.round((count<=4?2700:2100)*9638/9000),otherWidth=Math.floor((9638-nameWidth)/(count-1)),widths=headers.map((_,index)=>index===0?nameWidth:index===count-1?9638-nameWidth-otherWidth*(count-2):otherWidth),grid=widths.map(value=>`<w:gridCol w:w="${value}"/>`).join(''),head=headers.map((value,index)=>docxCell(value,widths[index],{bold:true,size:18,color:'687674'})).join('');
  const rows=data.students.map(student=>{
   const completeResult=taskStudentResult(data,student,system==='participation');
-  const effectiveGrades=data.tasks.map(task=>{const raw=student.rawScores?.[task.id];const mapped=task.basisPage&&raw!==''&&raw!==undefined&&raw!==null?taskRawValue(currentSubject,task,raw,useTendencies):student.grades[task.id];const value=Number(mapped);return Number.isFinite(value)?(system==='grades'&&!useTendencies?roundSchoolGrade(value):value):null});
+  const effectiveGrades=data.tasks.map(task=>{const raw=student.rawScores?.[task.id];const mapped=task.basisPage&&raw!==''&&raw!==undefined&&raw!==null?taskRawValue(currentSubject,task,raw):student.grades[task.id];const value=Number(mapped);return Number.isFinite(value)?(system==='grades'&&!useTendencies?roundSchoolGrade(value):value):null});
   const result=completeResult===null?null:system==='grades'&&!useTendencies?effectiveGrades.reduce((sum,grade,index)=>sum+grade*Number(data.tasks[index].weight)/100,0):completeResult;
   const values=[student.name,...data.tasks.map((task,index)=>{
    const raw=student.rawScores?.[task.id],grade=student.grades[task.id];
@@ -2231,7 +2234,7 @@ function docxSemesterTable(title,pageKey){
  const caption=section.querySelector('.semester-status')?.textContent||'';
  return `<w:p><w:pPr><w:spacing w:after="90"/><w:keepNext/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="30"/></w:rPr><w:t>${xmlEscape(title)}</w:t></w:r></w:p>${caption?`<w:p><w:r><w:rPr><w:color w:val="687674"/></w:rPr><w:t>${xmlEscape(caption)}</w:t></w:r></w:p>`:''}<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar><w:tblBorders><w:top w:val="single" w:sz="6" w:color="DCE3DF"/><w:left w:val="single" w:sz="6" w:color="DCE3DF"/><w:bottom w:val="single" w:sz="6" w:color="DCE3DF"/><w:right w:val="single" w:sz="6" w:color="DCE3DF"/><w:insideH w:val="single" w:sz="5" w:color="DCE3DF"/><w:insideV w:val="single" w:sz="4" w:color="DCE3DF"/></w:tblBorders></w:tblPr><w:tblGrid>${grid}</w:tblGrid><w:tr><w:trPr><w:trHeight w:val="480" w:hRule="exact"/><w:tblHeader/></w:trPr>${head}</w:tr>${rows}${averages}</w:tbl>`;
 }
-function updateTaskExportOptions(){const selected=[...$('customExportOptions').querySelectorAll('[data-export-page]:checked')].map(input=>customPagesFor(currentSubject).find(page=>page.key===input.dataset.exportPage)).filter(Boolean),hasResults=selected.some(page=>page.system==='tasks'&&taskBasisPages(currentSubject,page.key).length>0);$('taskExportOptions').classList.toggle('hide',!hasResults);const useGrades=$('exportTaskGrades').checked;$('exportTaskTendenciesOption').classList.toggle('hide',!useGrades);$('exportTaskTendencies').disabled=!useGrades}
+function updateTaskExportOptions(){const selected=[...$('customExportOptions').querySelectorAll('[data-export-page]:checked')].map(input=>customPage(currentSubject,input.dataset.exportPage)).filter(Boolean),hasResults=selected.some(page=>page.system==='tasks'&&taskBasisPages(currentSubject,page.key).length>0);$('taskExportOptions').classList.toggle('hide',!hasResults);const useGrades=$('exportTaskGrades').checked;$('exportTaskTendenciesOption').classList.toggle('hide',!useGrades);$('exportTaskTendencies').disabled=!useGrades}
 function showExportDialog(){
  if(!subjects[currentSubject])return;
  $('exportPdf').checked=true;
@@ -2292,7 +2295,7 @@ function showExportDialog(){
 }
 function exportAppPdf(){
  const panels=[];
- if(subjects[currentSubject].custom){for(const input of $('customExportOptions').querySelectorAll('[data-export-page]:checked')){const key=input.dataset.exportPage,page=customPagesFor(currentSubject).find(p=>p.key===key);if(page?.system==='homework')renderHomeworkPage(currentSubject,key);else if(page?.gradeSystem==='semester')renderSemesterPage(currentSubject,key);else if(page?.gradeSystem==='schoolYear')renderSchoolYearPage(currentSubject,key);else if(page?.system==='tasks')renderTasksPage(currentSubject,key);const panel=document.querySelector(`[data-custom-panel="${CSS.escape(key)}"]`);if(panel)panels.push(panel)}}
+ if(subjects[currentSubject].custom){for(const input of $('customExportOptions').querySelectorAll('[data-export-page]:checked')){const panel=document.querySelector(`[data-custom-panel="${CSS.escape(input.dataset.exportPage)}"]`);if(panel)panels.push(panel)}}
  else{for(const [id,key] of [['exportNormalPoints','points'],['exportNormalNewFormat','new-format'],['exportWords','words'],['exportLatinPoints','latin-points'],['exportLatinFormat','latin-format']])if($(id).checked){const panel=$(key+'-panel');if(panel)panels.push(panel)}}
  if(!panels.length){alert('Bitte wähle mindestens eine Seite aus.');return}
  druckeSeiten(panels)
@@ -2346,7 +2349,10 @@ function druckeSeiten(panels){
 function updateExportFormat(){const pdf=$('exportPdf').checked;$('exportPdfHint').classList.toggle('hide',!pdf);if(pdf)$('taskExportOptions').classList.add('hide');else updateTaskExportOptions();if($('exportExcel').checked){$('taskExportOptions').classList.add('hide');$('blankRosterOptions')?.classList.add('hide')}}
 $('exportExcel').addEventListener('change',updateExportFormat);
 $('exportDocx').addEventListener('change',updateExportFormat);$('exportPdf').addEventListener('change',updateExportFormat);
-function openExport(){if($('exportExcel').checked){window.classroomExcelExport.exportSelected();return}if($('exportBlankRoster')?.checked){window.classroomExportBlankRoster();return}if($('exportPdf').checked){exportAppPdf();return}const isLatin=subjects[currentSubject].group==='latin',isCustom=!!subjects[currentSubject].custom,sections=[];if(isCustom){for(const input of $('customExportOptions').querySelectorAll('[data-export-page]:checked')){const page=customPagesFor(currentSubject).find(item=>item.key===input.dataset.exportPage);if(!page)continue;if(document.querySelector(`[data-custom-panel="${CSS.escape(page.key)}"]`)?.hasAttribute('data-quarter-summary'))sections.push(docxSemesterTable(`${subjects[currentSubject].label} · ${page.title}:`,page.key));else if(page.system==='homework')sections.push(docxHomeworkTable(`${subjects[currentSubject].label} · ${input.closest('label')?.querySelector('span')?.textContent||page.title}:`,page.key));else if(page.system==='tasks'&&(page.gradeSystem==='semester'||page.gradeSystem==='schoolYear'))sections.push(docxSemesterTable(`${subjects[currentSubject].label} · ${page.gradeSystem==='semester'?'Halbjahresnote':'Schuljahr'}:`,page.key));else if(page.system==='tasks')sections.push(docxTaskTable(`${subjects[currentSubject].label} · ${performancePageLabel(currentSubject,page.key)||page.title}:`,page.key,$('exportTaskGrades').checked?'grades':'raw',$('exportTaskTendencies').checked));else sections.push(docxAppTable(`${subjects[currentSubject].label} · ${page.title}:`,`custom-rows-${page.key}`,page.system==='grades'?'Note':'Notenpunkte',page.headers[0].toUpperCase(),page.headers[2].toUpperCase()))}}else if(isLatin){if($('exportWords').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'words')}:`,'wordRows','Note','FEHLER','ANTEIL DER WÖRTER'));if($('exportLatinPoints').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'latin-points')}:`,'latinPointRows','Note'));if($('exportLatinFormat').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'latin-format')}:`,'latinNewFormatRows','Note'))}else{if($('exportNormalPoints').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'points')}:`,'pointRows','Note'));if($('exportNormalNewFormat').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'new-format')}:`,'newFormatPointRows','Notenpunkte'))}if(!sections.length){alert('Bitte wähle mindestens eine Seite aus.');return}const content=sections.join('<w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>'),doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${content}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1134" w:bottom="1080" w:left="1134"/></w:sectPr></w:body></w:document>`,files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',doc]],url=URL.createObjectURL(makeZip(files)),link=document.createElement('a');link.href=url;link.download=docxPageTitle([...$('customExportOptions').querySelectorAll('[data-export-page]:checked')][0]?.dataset.exportPage,$('exportDialog').querySelector('form>p')?.textContent||'Bewertungen').replace(/[\\/:*?"<>|]/g,'-')+'.docx';link.click();$('exportDialog').close();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function openExport(){
+ /* Gezeichnet ist nur die offene Seite, die übrigen gewählten sind nach einem Klassenwechsel noch leer */
+ for(const input of $('customExportOptions').querySelectorAll('[data-export-page]:checked'))if(input.dataset.exportPage!==activePage||$('exportPdf').checked)renderCustomSubjectPages(input.dataset.exportPage);
+ if($('exportExcel').checked){window.classroomExcelExport.exportSelected();return}if($('exportBlankRoster')?.checked){window.classroomExportBlankRoster();return}if($('exportPdf').checked){exportAppPdf();return}const isLatin=subjects[currentSubject].group==='latin',isCustom=!!subjects[currentSubject].custom,sections=[];if(isCustom){for(const input of $('customExportOptions').querySelectorAll('[data-export-page]:checked')){const page=customPage(currentSubject,input.dataset.exportPage);if(!page)continue;if(document.querySelector(`[data-custom-panel="${CSS.escape(page.key)}"]`)?.hasAttribute('data-quarter-summary'))sections.push(docxSemesterTable(`${subjects[currentSubject].label} · ${page.title}:`,page.key));else if(page.system==='homework')sections.push(docxHomeworkTable(`${subjects[currentSubject].label} · ${input.closest('label')?.querySelector('span')?.textContent||page.title}:`,page.key));else if(page.system==='tasks'&&(page.gradeSystem==='semester'||page.gradeSystem==='schoolYear'))sections.push(docxSemesterTable(`${subjects[currentSubject].label} · ${page.gradeSystem==='semester'?'Halbjahresnote':'Schuljahr'}:`,page.key));else if(page.system==='tasks')sections.push(docxTaskTable(`${subjects[currentSubject].label} · ${performancePageLabel(currentSubject,page.key)||page.title}:`,page.key,$('exportTaskGrades').checked?'grades':'raw',$('exportTaskTendencies').checked));else sections.push(docxAppTable(`${subjects[currentSubject].label} · ${page.title}:`,`custom-rows-${page.key}`,page.system==='grades'?'Note':'Notenpunkte',page.headers[0].toUpperCase(),page.headers[2].toUpperCase()))}}else if(isLatin){if($('exportWords').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'words')}:`,'wordRows','Note','FEHLER','ANTEIL DER WÖRTER'));if($('exportLatinPoints').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'latin-points')}:`,'latinPointRows','Note'));if($('exportLatinFormat').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'latin-format')}:`,'latinNewFormatRows','Note'))}else{if($('exportNormalPoints').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'points')}:`,'pointRows','Note'));if($('exportNormalNewFormat').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'new-format')}:`,'newFormatPointRows','Notenpunkte'))}if(!sections.length){alert('Bitte wähle mindestens eine Seite aus.');return}const content=sections.join('<w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>'),doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${content}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1134" w:bottom="1080" w:left="1134"/></w:sectPr></w:body></w:document>`,files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',doc]],url=URL.createObjectURL(makeZip(files)),link=document.createElement('a');link.href=url;link.download=docxPageTitle([...$('customExportOptions').querySelectorAll('[data-export-page]:checked')][0]?.dataset.exportPage,$('exportDialog').querySelector('form>p')?.textContent||'Bewertungen').replace(/[\\/:*?"<>|]/g,'-')+'.docx';link.click();$('exportDialog').close();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function switchLatinTendencies(source){for(const id of ['tendenciesWords','tendenciesLatinPoints','tendenciesLatinFormat'])$(id).checked=$(source).checked;renderWords();renderLatinPoints('latinPointCount','latinPointRows','latinPointsPassLimit',.4,false,'tendenciesLatinPoints');renderLatinPoints('latinNewFormatPointCount','latinNewFormatRows','latinNewFormatPassLimit',.5,true,'tendenciesLatinFormat')}
 ;
 
@@ -2380,7 +2386,7 @@ document.addEventListener('change',event=>{const input=event.target;if(!input.ma
 document.addEventListener('click',event=>{const b=event.target.closest?.('[data-sy-display]');if(!b)return;const pageKey=b.closest('[data-custom-panel]')?.dataset.customPanel;if(!pageKey)return;const settings=customPageValues(currentSubject,pageKey);settings.yearDisplay=b.dataset.syDisplay;settings.tendencies=b.dataset.syDisplay==='tendency';saveCurrentSubject();renderSchoolYearPage(currentSubject,pageKey)});
 document.addEventListener('change',event=>{const input=event.target;if(!input.matches('[data-schoolyear-tendencies]'))return;const pageKey=input.closest('[data-custom-panel]')?.dataset.customPanel;if(!pageKey)return;const settings=customPageValues(currentSubject,pageKey);settings.tendencies=input.checked;saveCurrentSubject();renderSchoolYearPage(currentSubject,pageKey)});
 document.addEventListener('change',event=>{const input=event.target;if(!input.matches('[data-semester-weight]'))return;const pageKey=input.closest('[data-custom-panel]')?.dataset.customPanel;if(!pageKey)return;const settings=customPageValues(currentSubject,pageKey);settings.semesterWeights??={exam:25,tests:25,participation:50};const value=Math.max(0,Math.min(100,Math.round(Number(input.value)||0))),key=input.dataset.semesterWeight;settings.semesterWeights[key]=value;saveCurrentSubject();renderSemesterPage(currentSubject,pageKey)});
-document.addEventListener('change',event=>{const input=event.target;if(input.matches('[data-task-edit="basisPage"]')){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),task=data.tasks.find(item=>item.id===input.dataset.taskId);if(task){task.basisPage=input.value;task.basisPageEdited=true;task.maximum=taskBasisConfig(currentSubject,input.value).total;for(const student of data.students){const raw=student.rawScores[task.id];if(raw!==''&&raw!==undefined&&raw!==null)student.grades[task.id]=taskRawValue(currentSubject,task,raw,data.tendencies)}saveCurrentSubject();renderTasksPage(currentSubject,pageKey)}}else if(input.matches('[data-task-edit="maximum"]')){saveCurrentSubject();const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),task=data.tasks.find(item=>item.id===input.dataset.taskId);if(task){for(const student of data.students){const raw=student.rawScores[task.id];if(raw!==''&&raw!==undefined&&raw!==null)student.grades[task.id]=taskRawValue(currentSubject,task,raw,data.tendencies)}commitParticipationDates(currentSubject,pageKey);saveCurrentSubject();updateTaskResultsDisplay(currentSubject,pageKey)}}});
+document.addEventListener('change',event=>{const input=event.target;if(input.matches('[data-task-edit="basisPage"]')){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),task=data.tasks.find(item=>item.id===input.dataset.taskId);if(task){task.basisPage=input.value;task.basisPageEdited=true;task.maximum=taskBasisConfig(currentSubject,input.value).total;renderTasksPage(currentSubject,pageKey);saveCurrentSubject()}}else if(input.matches('[data-task-edit="maximum"]')){saveCurrentSubject();const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),task=data.tasks.find(item=>item.id===input.dataset.taskId);if(task){taskNotenBerechnen(currentSubject,pageKey);commitParticipationDates(currentSubject,pageKey);saveCurrentSubject();updateTaskResultsDisplay(currentSubject,pageKey)}}});
 document.addEventListener('click',event=>{const button=event.target.closest('[data-task-action]');if(!button)return;const pageKey=button.closest('[data-custom-panel]')?.dataset.customPanel||'tasks',action=button.dataset.taskAction;if(action==='add-task')addTask(currentSubject,pageKey);else if(action==='remove-task')removeTask(currentSubject,button.dataset.taskId,pageKey);else if(action==='add-student')addStudent(currentSubject,pageKey);else if(action==='remove-student')removeStudent(currentSubject,button.dataset.studentId,pageKey);else if(action==='paste-names')openPasteNamesDialog(pageKey);else if(action==='clear-students')clearStudentList(currentSubject,pageKey);else if(action==='clear-grades')clearTaskGrades(currentSubject,pageKey);else if(action==='notenspiegel')showNotenspiegel(currentSubject,pageKey)});
 document.addEventListener('click',async event=>{const button=event.target.closest('[data-homework-action]');if(!button)return;const pageKey=button.closest('[data-custom-panel]')?.dataset.customPanel;if(!pageKey)return;const data=homeworkPageData(currentSubject,pageKey),action=button.dataset.homeworkAction;if(action==='clear-entries'){if(!await classroomConfirm('Alle Hausaufgaben-Eingaben dieser Seite löschen? Namen und Spalten bleiben erhalten.'))return;for(const student of data.students){student.statuses??={};for(const assignment of data.assignments){student.statuses[assignment.id]='';if(student.classroomAbsenceHomework&&Object.hasOwn(student.classroomAbsenceHomework,assignment.id))student.classroomAbsenceHomework[assignment.id]=''}}saveCurrentSubject();renderHomeworkPage(currentSubject,pageKey);if(typeof classroomRosterSnapshot==='function'&&parent!==window)parent.postMessage({type:'classroom:rosters',snapshot:classroomRosterSnapshot()},'*')}else if(action==='add-assignment')addHomeworkAssignment(currentSubject,pageKey);else if(action==='remove-assignment'){const id=button.dataset.assignmentId;data.assignments=data.assignments.filter(item=>item.id!==id);for(const student of data.students)delete student.statuses[id];saveCurrentSubject();renderHomeworkPage(currentSubject,pageKey)}else if(action==='paste-names')openPasteNamesDialog(pageKey);else if(action==='add-student'){const student={id:makeTaskId('student'),name:'',statuses:{}};data.students.push(student);saveCurrentSubject();renderHomeworkPage(currentSubject,pageKey);document.querySelector(`[data-homework-name="${CSS.escape(student.id)}"]`)?.focus()}else if(action==='remove-student'){data.students=data.students.filter(student=>student.id!==button.dataset.studentId);saveCurrentSubject();renderHomeworkPage(currentSubject,pageKey)}});
 document.addEventListener('input',event=>{const input=event.target;if(input.matches('[data-homework-name]')){const data=homeworkPageData(currentSubject,input.closest('[data-custom-panel]').dataset.customPanel),student=data.students.find(item=>item.id===input.dataset.homeworkName);if(student){student.name=input.value;saveCurrentSubject()}}else if(input.matches('[data-homework-assignment-name]')){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=homeworkPageData(currentSubject,pageKey),assignment=data.assignments.find(item=>item.id===input.dataset.homeworkAssignmentName);if(assignment){assignment.name=input.value;saveCurrentSubject()}}});
@@ -2432,24 +2438,18 @@ $('wordCount').addEventListener('input',renderWords);$('errorLimit').addEventLis
 for(const id of ['latinPointCount','latinPointsPassLimit'])$(id).addEventListener('input',()=>renderLatinPoints('latinPointCount','latinPointRows','latinPointsPassLimit',.4,false,'tendenciesLatinPoints'));
 for(const id of ['latinNewFormatPointCount','latinNewFormatPassLimit'])$(id).addEventListener('input',()=>renderLatinPoints('latinNewFormatPointCount','latinNewFormatRows','latinNewFormatPassLimit',.5,true,'tendenciesLatinFormat'));
 $('halfLatinPoints').addEventListener('change',()=>renderLatinPoints('latinPointCount','latinPointRows','latinPointsPassLimit',.4,false,'tendenciesLatinPoints'));$('halfLatinFormat').addEventListener('change',()=>renderLatinPoints('latinNewFormatPointCount','latinNewFormatRows','latinNewFormatPassLimit',.5,true,'tendenciesLatinFormat'));$('tendenciesLatinPoints').addEventListener('change',()=>switchLatinTendencies('tendenciesLatinPoints'));$('tendenciesLatinFormat').addEventListener('change',()=>switchLatinTendencies('tendenciesLatinFormat'));
-Object.keys(manualPageConfig).forEach(page=>$(manualPageConfig[page].toggle).addEventListener('change',()=>{saveCurrentSubject();renderAll()}));
+Object.keys(manualPageConfig).forEach(page=>$(manualPageConfig[page].toggle).addEventListener('change',()=>{saveCurrentSubject();alleArbeitenBerechnen();renderAll()}));
 document.querySelectorAll('[data-manual-reset]').forEach(button=>button.addEventListener('click',()=>{
  const page=button.dataset.manualReset;
  if(manualPercentages[stateScope(currentSubject)])delete manualPercentages[stateScope(currentSubject)][page];
  $(manualPageConfig[page].toggle).checked=false;
- saveCurrentSubject();renderAll();
+ saveCurrentSubject();alleArbeitenBerechnen();renderAll();
 }));
 document.addEventListener('input',event=>{const input=event.target.closest('.manual-percent');if(input)handleManualPercentInput(input)});
 document.addEventListener('change',event=>{const input=event.target.closest('.manual-percent');if(input)handleManualPercentChange(input)});
 for(const group of Object.values(groups)) for(const id of group.inputs) for(const eventName of ['input','change']) $(id).addEventListener(eventName,()=>{if(subjects[currentSubject]&&group===groups[subjects[currentSubject].group])saveCurrentSubject()});
-if(currentSubject){
- restoreSubjectState(currentSubject);if(!subjects[currentSubject].custom)applyBuiltInPageVisibility(currentSubject);
- const initialLatin=subjects[currentSubject].group==='latin',initialCustom=!!subjects[currentSubject].custom,initialExtraPages=customPagesFor(currentSubject).length>0;$('addPageQuick').classList.remove('hide');$('normalTabs').classList.toggle('hide',initialLatin||initialCustom);$('latinTabs').classList.toggle('hide',!initialLatin);$('customTabs').classList.toggle('hide',!initialCustom&&!initialExtraPages);$('normalPanels').classList.toggle('hide',initialLatin||initialCustom);$('latinPanels').classList.toggle('hide',!initialLatin||initialCustom);$('customPanels').classList.toggle('hide',!initialCustom&&!initialExtraPages);if(initialCustom||initialExtraPages)buildCustomSubjectPanels(currentSubject);
- for(const id of Object.keys(subjects))$('subject-'+id).setAttribute('aria-selected',String(id===currentSubject));
- $('eyebrow').textContent=`Noten-Manager · ${subjects[currentSubject].label}`;
- $('intro').textContent='Noten berechnen · Klausuren, Tests und Mitarbeit verwalten · Halbjahre auswerten.';
- renderAll();setPage(activePage);updateEmptyAppState();
-}else updateEmptyAppState();
+/* gezeichnet und gerechnet wird erst in start.js */
+if(currentSubject)restoreSubjectState(currentSubject);
 ;
 
 /* ==== noten/classroom-link.js ==== */
@@ -2507,7 +2507,7 @@ const classroomTaskData=taskPageData,classroomHomeworkData=homeworkPageData;
 taskPageData=function(subject,key='tasks'){const data=classroomTaskData(subject,key);if(classroomCanonical&&subject===currentSubject)classroomCanonicalRoster(data,classroomSourceKey());classroomFillSharedNames(data,subject);return data};
 homeworkPageData=function(subject,key){const data=classroomHomeworkData(subject,key);if(classroomCanonical&&subject===currentSubject)classroomCanonicalRoster(data,classroomSourceKey());classroomFillSharedNames(data,subject);return data};
 function classroomRosterSnapshot(){
- if(subjects[currentSubject])saveCurrentSubject();const classes=[];
+ if(subjects[currentSubject])saveCurrentSubject();const classes=[],ansichten=window.classroomViewsSnap?.()||{};
  for(const [subjectId,items] of Object.entries(classesBySubject)){
   if(!subjects[subjectId])continue;
   for(const item of items){const sourceId=`${subjectId}::${item.id}`,state=subjectStates[`${subjectId}::class::${item.id}`],students=[];
@@ -2518,7 +2518,7 @@ function classroomRosterSnapshot(){
     const yearGroup=(item.examGroups||[]).find(g=>g.id===group.halfYearId);
     for(const key of (group.pages||[]).slice(0,yearGroup?.einQuartal?1:undefined)){if(!key)continue;const data=state?.customValues?.[key]||{};targets.push({key,quarterIndex:(group.pages||[]).indexOf(key),halfYearId:group.halfYearId,halfYearStart:yearGroup&&typeof classroomPeriodDate==='function'?classroomPeriodDate(yearGroup,'start')||'':'',quarterBoundary:yearGroup&&typeof classroomQuarterBoundary==='function'?classroomQuarterBoundary(yearGroup)||'':'',active:sourceId===classroomSourceKey()&&key===activePage,type:group.material?'material':group.type,label:[period,group.label,(group.type==='homework'&&(!subjectPageSource(subjectId)?.pageNames?.[key]||/^Hausaufgaben/.test(subjectPageSource(subjectId)?.pageNames?.[key]))?`${group.pages.indexOf(key)+1}. Quartal`:subjectPageSource(subjectId)?.pageNames?.[key])].filter(Boolean).filter((label,index,labels)=>index===0||String(label).trim().toLowerCase()!==String(labels[index-1]).trim().toLowerCase()).join(' · '),data});}
    }
-   const years=(item.examGroups||[]).filter(g=>g.type==='halfYear'),savedPage=sourceId===classroomSourceKey()?activePage:state?.page,owner=(item.examGroups||[]).find(g=>g.pages?.includes(savedPage)),yearId=sourceId===classroomSourceKey()?currentHalfYearId:owner?.halfYearId||years[0]?.id,quarter=Number(item.sharedQuarterSelection?.[yearId])||0;
+   const years=(item.examGroups||[]).filter(g=>g.type==='halfYear'),/* das zuletzt geöffnete Halbjahr */yearId=sourceId===classroomSourceKey()?currentHalfYearId:(years.find(y=>y.id===ansichten[sourceId]?.halfYearId)||years[0])?.id,quarter=Number(item.sharedQuarterSelection?.[yearId])||0;
    for(const target of targets)if(target.type==='performance')target.active=false;
    // Vorläufige Seiten nicht nur für das im Noten-Manager gewählte Quartal anbieten, sondern auch für das Quartal des heutigen Datums
    // (sonst fehlt z. B. im 2. Quartal die Hausaufgabenseite, solange im Noten-Manager noch das 1. Quartal ausgewählt ist).
@@ -2557,7 +2557,7 @@ function classroomApplyCentral(model){
    }
   }
  }
- if(changed){localStorage.setItem(storageKey,JSON.stringify(subjectStates));if(subjects[currentSubject]){renderAll();setPage(activePage)}}
+ if(changed){notenSpeichern();renderAll()}
  }finally{classroomApplying=false}
  return changed;
 }
@@ -2618,7 +2618,7 @@ function classroomRecordValue(payload){const __t0=performance.now(),__T={};
    if(!task){task={id:makeTaskId('homework-item'),name:'',date:payload.date};data.assignments.push(task);if(payload.initializeHomework&&value==='missing'){for(const pupil of data.students){pupil.statuses??={};pupil.statuses[task.id]=group.attendance?.[payload.date]?.[pupil.id]?'absent':'done'}}}student.statuses[task.id]=value;delete student.classroomAbsenceHomework?.[task.id];
   }
  }
- __T.vorher=Math.round(performance.now()-__t0);{const t=performance.now();const j=JSON.stringify({...subjectStates,[scope]:sourceState});__T.kb=Math.round(j.length/1024);localStorage.setItem(storageKey,j);__T.speichern=Math.round(performance.now()-t)}subjectStates[scope]=sourceState;const __tr=performance.now();if(payload.action==='undo')history.pop();else{history.push(before);if(history.length>50)history.shift()}classroomRecordHistory.set(historyKey,history);if(subject===currentSubject&&classId===currentClassId){if(classroomNotenHidden()){/* 9.92: Noten-Manager nicht sichtbar (Eintrag aus dem Unterrichts-Manager) – Neuzeichnen erst beim Wechsel */classroomDeferredRender.structure||=structureChanged;classroomDeferredRender.pending=true}else{if(structureChanged){buildCustomSubjectPanels(subject);}renderAll();setPage(activePage)}}__T.zeichnen=Math.round(performance.now()-__tr);__T.sichtbar=!classroomNotenHidden();__T.aktiv=subject===currentSubject&&classId===currentClassId;__T.gesamt=Math.round(performance.now()-__t0);return {timing:__T,canUndo:history.length>0,historyContext:{sourceClass:payload.sourceClass,date:payload.date,gradePage:payload.gradePage,homeworkPage:payload.homeworkPage,materialPage:payload.materialPage}};
+ __T.vorher=Math.round(performance.now()-__t0);{const t=performance.now();const j=JSON.stringify({...subjectStates,[scope]:sourceState});__T.kb=Math.round(j.length/1024);localStorage.setItem(storageKey,j);__T.speichern=Math.round(performance.now()-t)}subjectStates[scope]=sourceState;const __tr=performance.now();if(payload.action==='undo')history.pop();else{history.push(before);if(history.length>50)history.shift()}classroomRecordHistory.set(historyKey,history);if(subject===currentSubject&&classId===currentClassId){if(classroomNotenHidden()){/* 9.92: Noten-Manager nicht sichtbar (Eintrag aus dem Unterrichts-Manager) – Neuzeichnen erst beim Wechsel */classroomDeferredRender.structure||=structureChanged;classroomDeferredRender.pending=true}else{if(structureChanged)seitenVerwerfen();renderAll()}}__T.zeichnen=Math.round(performance.now()-__tr);__T.sichtbar=!classroomNotenHidden();__T.aktiv=subject===currentSubject&&classId===currentClassId;__T.gesamt=Math.round(performance.now()-__t0);return {timing:__T,canUndo:history.length>0,historyContext:{sourceClass:payload.sourceClass,date:payload.date,gradePage:payload.gradePage,homeworkPage:payload.homeworkPage,materialPage:payload.materialPage}};
 }
 function classroomStorageDump(){if(subjects[currentSubject])saveCurrentSubject();const result={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key.startsWith('notenrechner-'))result[key]=localStorage.getItem(key)}return result}
 /* 1.731: nach dem Einspielen eines Backups bis zum Neuladen nichts mehr speichern – sonst konnte der alte Stand,
@@ -2649,13 +2649,12 @@ document.addEventListener('change',event=>{
  }
  clearTimeout(classroomChangeTimer);classroomChangeTimer=setTimeout(()=>parent.postMessage({type:'classroom:rosters',snapshot:classroomRosterSnapshot()},'*'),120);
 });
-if(parent!==window)parent.postMessage({type:'classroom:noten-ready'},'*');
 async function classroomDeleteNamedStudent(subject,id,key){
  const group=classroomCentralGroup(classroomSourceKey()),data=customPageValues(subject,key),student=data.students?.find(s=>s.id===id),alias=classroomCanonical?.studentAliases?.[classroomSourceKey()+'::'+id],person=group?.students.find(s=>!s.deleted&&(s.id===(student?.classroomId||alias?.id||id)||student&&s.name.trim().toLowerCase()===student.name.trim().toLowerCase()));
  if(!await classroomConfirm('Diese Person aus der gemeinsamen Klassenliste und den Bewertungslisten entfernen?'))return;
  if(person){person.deleted=true;window.classroomAbitur.sichern();for(const state of Object.values(subjectStates))for(const page of Object.values(state?.customValues||{}))if(Array.isArray(page.students))page.students=page.students.filter(s=>s.classroomId!==person.id&&s.id!==person.id);saveCurrentSubject();parent.postMessage({type:'classroom:roster-delete',classId:group.id,studentIds:[person.id]},'*')}
  else{data.students=(data.students||[]).filter(s=>s.id!==id);saveCurrentSubject();if(parent!==window)parent.postMessage({type:'classroom:rosters',snapshot:classroomRosterSnapshot()},'*')}
- renderAll();setPage(activePage);
+ renderAll();
 }
 window.removeStudent=classroomDeleteNamedStudent;
 document.addEventListener('click',event=>{const button=event.target.closest('[data-homework-action="remove-student"],[data-task-action="remove-student"]');if(!button)return;event.preventDefault();event.stopImmediatePropagation();const key=button.closest('[data-custom-panel]')?.dataset.customPanel;if(key)classroomDeleteNamedStudent(currentSubject,button.dataset.studentId,key)},true);
@@ -2680,13 +2679,12 @@ document.addEventListener('change',event=>{
 // Einmalige Bereinigung: leere Namenszeilen ohne Eintragungen am Listenende früherer Importe entfernen.
 (()=>{const key='classroom-manager-empty-rows-cleanup-v1';try{if(localStorage.getItem(key))return}catch{return}
  let changed=false;for(const state of Object.values(subjectStates||{}))for(const data of Object.values(state?.customValues||{})){if(!Array.isArray(data?.students)||!data.students.some(s=>String(s?.name||'').trim()))continue;if(dropEmptyStudents(data))changed=true}
- try{if(changed)localStorage.setItem(storageKey,JSON.stringify(subjectStates));localStorage.setItem(key,'1')}catch{}
- if(changed&&typeof renderAll==='function')try{renderAll()}catch{}})();
+ try{if(changed)notenSpeichern();localStorage.setItem(key,'1')}catch{}})();
 
 /* 9.92: Eintragungen aus dem Unterrichts-Manager zeichnen den (verborgenen) Noten-Manager erst neu, wenn er wieder sichtbar wird. */
 const classroomDeferredRender={pending:false,structure:false};
 function classroomNotenHidden(){try{const f=window.frameElement;if(!f)return false;return f.hidden||getComputedStyle(f).display==='none'||(f.getClientRects().length===0)}catch{return false}}
-function classroomFlushDeferredRender(){if(!classroomDeferredRender.pending||classroomNotenHidden())return;const st=classroomDeferredRender.structure;classroomDeferredRender.pending=false;classroomDeferredRender.structure=false;try{if(st){buildCustomSubjectPanels(currentSubject);}renderAll();setPage(activePage)}catch(e){console.error(e)}}
+function classroomFlushDeferredRender(){if(!classroomDeferredRender.pending||classroomNotenHidden())return;const st=classroomDeferredRender.structure;classroomDeferredRender.pending=false;classroomDeferredRender.structure=false;try{if(st)seitenVerwerfen();renderAll()}catch(e){console.error(e)}}
 try{const f=window.frameElement;if(f)new MutationObserver(()=>setTimeout(classroomFlushDeferredRender,0)).observe(f,{attributes:true,attributeFilter:['hidden','class','style']});const pd=window.parent?.document;if(pd)new MutationObserver(()=>{if(classroomDeferredRender.pending)setTimeout(classroomFlushDeferredRender,0)}).observe(pd.documentElement,{attributes:true,attributeFilter:['class']})}catch{}
 window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTimeout(classroomFlushDeferredRender,0)});
 ;
@@ -2697,7 +2695,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
 (function(){
  const SEL='input[data-student-name],input[data-homework-name]';
  function apply(){for(const i of document.querySelectorAll(SEL)){if(!i.readOnly){i.readOnly=true;i.tabIndex=-1;i.title=i.value?i.value+' – Profil in der Schülerübersicht öffnen':''}}}
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(apply);else new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true});
+ classroomOnDomChange(apply);
  addEventListener('load',apply);apply();
  /* 1.947: Klick auf den Namen öffnet das Profil in der Schülerübersicht */
  const N=':is(input[data-student-name],input[data-homework-name])[readonly]',TH='[data-custom-panel] tbody tr>th:first-child';
@@ -2742,10 +2740,10 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
   {sel:'[data-task-action="clear-grades"],[data-homework-action="clear-entries"]',text:'Eingaben löschen',svg:()=>TR,title:'Alle Bewertungen dieser Seite löschen',cls:'pi-danger'},
   {sel:'.page-print-button,[data-page-print],.test-results-print',text:'Drucken',svg:()=>SVG,keepTitle:1}];
  const ALLSEL=RULES.map(r=>r.sel).join(',');
- function apply(){try{const els=document.querySelectorAll(ALLSEL);if(!els.length)return;
+ function apply(){try{/* nur Knöpfe, die noch kein Symbol haben */const els=[...document.getElementsByTagName('button')].filter(b=>!b.querySelector(':scope>svg')&&b.matches(ALLSEL));
   /* Reihenfolge wie früher: erst alle Treffer der ersten Regel, dann der zweiten … */
   for(const r of RULES)for(const b of els){if(!b.matches(r.sel)||b.querySelector(':scope>svg'))continue;if(b.textContent.trim()!==r.text)continue;b.innerHTML=r.svg()+'<span class="pi-lbl">'+r.text+'</span>';b.classList.add('pi-icon');if(r.cls)b.classList.add(r.cls);b.setAttribute('aria-label',r.text);if(r.keepTitle){if(!b.title)b.title=r.text}else b.title=r.title}}catch{}}
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(apply);else new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true});
+ classroomOnDomChange(apply);
  addEventListener('load',apply);apply();
 })();
 ;
@@ -2777,25 +2775,28 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
   /* im 2. und 4. Quartal zählt die Zeugnisnote ganz rechts */const title=titel||/(Halb|Ganz|Schul)jahresnote/.exec([...panel.querySelectorAll('tbody tr:first-child .qa-edit input')].at(-1)?.getAttribute('aria-label'))?.[0]||(panel.querySelector('.section-title h2')?.textContent||'').trim();
   const sub=(()=>{try{return [subjects[currentSubject]?.label,(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)?.label].filter(Boolean).join(' · ')}catch{return ''}})();
   const d=document.createElement('dialog');d.className='notenspiegel-dialog tr-ns-dialog';
-  const feld=classroomPunktefeld(d),kurve=vals.verlauf&&Object.assign(document.createElement('details'),{className:'ta-v',innerHTML:'<summary>Verlauf im Halbjahr</summary>'});if(kurve){const v=classroomMitarbeitVerlauf(vals.verlauf);kurve.append(v);/* Mitarbeit: ein Name zeigt die Kurve der Person statt der Tabelle */d.addEventListener('click',e=>{const n=e.target.closest('[data-ns-name]');if(!n)return;e.stopPropagation();kurve.open=true;v.waehlen(n.dataset.nsName);v.scrollIntoView({block:'nearest'})})}const fmt=(v,n)=>v.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
-  const render=()=>{const P=pts&&!asG,bins=P?Array.from({length:16},(_,i)=>15-i):[1,2,3,4,5,6];
-   const zaehlen=vals=>{const cnt=new Map(bins.map(b=>[b,0])),who=new Map(bins.map(b=>[b,[]]));vals.forEach((v,vi)=>{const g=pts?(P?Math.max(0,Math.min(15,Math.round(v))):p2g(Math.round(v))):(()=>{try{return roundSchoolGrade(v)}catch{return Math.round(v)}})();if(cnt.has(g)){cnt.set(g,cnt.get(g)+1);if(vals.names?.[vi])who.get(g).push([vals.names[vi],v])}});
-    const n=vals.length;return {vals,cnt,who,n,weak:P?bins.filter(b=>b<5).reduce((a,b)=>a+cnt.get(b),0):cnt.get(5)+cnt.get(6),avg:n?(pts&&!P?vals.map(v=>(17-v)/3):vals).reduce((a,b)=>a+b,0)/n:null}};
-   const R=(vals.vor?[vals.vor,vals]:[vals]).map(zaehlen),{n}=R.at(-1),mx=Math.max(1,...R.flatMap(r=>[...r.cnt.values()])),pfeil=f=>{const [a,b=a]=R.map(f);return '<b>'+(a===b?a:a+' → '+b)+'</b>'},cls=g=>{/* wie im Klausur-Notenspiegel: eine Farbe je Wert, nur 4 Punkte schraffiert */try{return P&&hat!=='off'?String(taskGradeClass(g,'gradePoints')):P?'notenspiegel-'+String(taskGradeClass(g,'gradePoints')).split(' ')[0]+(g===4?' grade-four-fail':''):'notenspiegel-'+String(taskGradeClass(g,'grades')).split(' ')[0]}catch{return ''}};
-   const prov=vals.prov||0,tippen=(b,q)=>(R[q].cnt.get(b)&&vals.names?' nsc-tap':'')+'" data-b="'+b+'" data-q="'+q+'"',saeule=(b,q)=>{const c=R[q].cnt.get(b);return '<div class="nsc-saeule'+(vals.vor?tippen(b,q):'"')+'>'+(c?'<i class="'+cls(b)+'" style="height:'+Math.max(4,c/mx*100)+'%"></i>':'')+'</div>'},zahl=c=>'<b class="'+(c?'':'z')+'">'+(c||'·')+'</b>';
-   d.innerHTML='<h2>Notenspiegel'+(title?' · '+esc(title):'')+'</h2>'+(sub?'<p class="ns-sub">'+esc(sub)+(vals.vor?' · '+classroomQuartalLegende([vals.vor.titel,vals.titel]):'')+'</p>':'')
-    +(pts?'<div class="tr-ns-tools">':'')+(pts?'<label class="toggle notenspiegel-mode-toggle tr-ns-mode" title="'+(P?'Notenpunkte einzeln – klicken, um als Noten (1–6) zusammenzufassen':'Zusammengefasst als Noten (1–6) – klicken für Notenpunkte')+'"><input type="checkbox" role="switch" aria-label="Notenspiegel als Noten zusammenfassen"'+(P?'':' checked')+'><span>Als Noten</span></label>':'')+(P?'<div class="mean-seg tr-ns-hs" role="radiogroup" title="Säulen: nur Farbe · Tendenz als Schraffur (wie die Notenpunkte-Felder)">'+[['off','Nur Farbe'],['hatch','Schraffur']].map(([v,l])=>'<button type="button" role="radio" data-nh="'+v+'" aria-checked="'+(v===hat)+'" title="'+l+'" aria-label="Säulen: '+l+'"><i class="hs-sw hs-'+v+'" aria-hidden="true"></i></button>').join('')+'</div>':'')+(pts?'</div>':'')
+  const feld=classroomPunktefeld(d),fmt=(v,n)=>v.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n}),schnitt=W=>W.length?W.reduce((a,v)=>a+v,0)/W.length:null;
+  /* Mitarbeit: Verlauf als weiteres Feld, erst beim Aufklappen gezeichnet; ein Name zeigt dort die Kurve der Person statt der Tabelle */
+  let kurve=null;if(vals.verlauf){let v=null;const verlauf=wer=>{if(v)v.waehlen(wer);else kurve.append(v=classroomMitarbeitVerlauf(vals.verlauf,wer,()=>{}))};kurve=document.createElement('details');kurve.className='ta-v';kurve.innerHTML='<summary>Verlauf im Halbjahr</summary>';kurve.addEventListener('toggle',()=>{if(!v)verlauf('')});
+   d.addEventListener('click',e=>{const n=e.target.closest('[data-ns-name]');if(!n)return;e.stopPropagation();verlauf(n.dataset.nsName);kurve.open=true;v.scrollIntoView({block:'nearest'})})}
+  /* je Quartal bzw. einmal: Verteilung wie auf den Karten; „Als Noten“ rechnet Notenpunkte in Noten 1–6 um, innerhalb einer Säule bleibt die beste Leistung vorn */
+  let P,R;const zaehlen=W=>({...classroomNsv.verteilung(W.map((v,i)=>[W.names?.[i]||'',v]).sort((a,b)=>pts?b[1]-a[1]:a[1]-b[1]).map(([n,v])=>[n,pts&&!P?p2g(Math.round(v)):v]),P),W,mean:schnitt(pts&&!P?W.map(v=>(17-v)/3):W)});
+  classroomNamenBlase(d,'.nsc-tap',({dataset:{nsC,nsQ}})=>[(vals.vor?R[nsQ].W.quartal+'. Quartal · ':'')+(P?nsC+' Punkte':'Note '+nsC),R[nsQ].wer.get(+nsC),vals.names],{rahmen:()=>d.querySelector('.nsc'),daneben(e){if(e.target.closest('.nsc'))feld.el.firstChild.click()}});
+  const render=()=>{P=pts&&!asG;R=(vals.vor?[vals.vor,vals]:[vals]).map(zaehlen);const {n,cats}=R.at(-1),mx=Math.max(1,...R.flatMap(r=>[...r.counts.values()])),prov=vals.prov||0,wert=f=>'<b>'+[...new Set(R.map(f))].join(' → ')+'</b>',cls=g=>{/* wie im Klausur-Notenspiegel: eine Farbe je Wert, nur 4 Punkte schraffiert */try{return P&&hat!=='off'?String(taskGradeClass(g,'gradePoints')):P?'notenspiegel-'+String(taskGradeClass(g,'gradePoints')).split(' ')[0]+(g===4?' grade-four-fail':''):'notenspiegel-'+String(taskGradeClass(g,'grades')).split(' ')[0]}catch{return ''}};
+   const art=(r,c,q)=>(!r.counts.get(c)?'z':vals.names?'nsc-tap':'')+'" data-ns-c="'+c+'" data-ns-q="'+q,saeule=(r,c)=>{const n=r.counts.get(c);return n?'<i class="'+cls(c)+'" style="height:'+Math.max(4,n/mx*100)+'%"></i>':''},zahl=(r,c)=>r.counts.get(c)||'·';
+   d.innerHTML='<h2>Notenspiegel'+(title?' · '+esc(title):'')+'</h2>'+(sub?'<p class="ns-sub">'+esc(sub)+(vals.vor?' · '+classroomQuartalLegende(R.map(r=>r.W.quartal)):'')+'</p>':'')
+    +(pts?'<div class="tr-ns-tools"><label class="toggle notenspiegel-mode-toggle tr-ns-mode" title="'+(P?'Notenpunkte einzeln – klicken, um als Noten (1–6) zusammenzufassen':'Zusammengefasst als Noten (1–6) – klicken für Notenpunkte')+'"><input type="checkbox" role="switch" aria-label="Notenspiegel als Noten zusammenfassen"'+(P?'':' checked')+'><span>Als Noten</span></label>'+(P?'<div class="mean-seg tr-ns-hs" role="radiogroup" title="Säulen: nur Farbe · Tendenz als Schraffur (wie die Notenpunkte-Felder)">'+[['off','Nur Farbe'],['hatch','Schraffur']].map(([v,l])=>'<button type="button" role="radio" data-nh="'+v+'" aria-checked="'+(v===hat)+'" title="'+l+'" aria-label="Säulen: '+l+'"><i class="hs-sw hs-'+v+'" aria-hidden="true"></i></button>').join('')+'</div>':'')+'</div>':'')
     +(!n?'<p class="tr-ns-empty">Noch keine Noten vorhanden.</p>':'<div class="nsc">'+(prov?'<div class="nsc-pv"><span class="nsc-pv-t">Vorläufig</span><span>'+(prov===n?'Noch keine Noten eingetragen – berechnete Gesamtwerte':prov+' von '+n+' ohne eingetragene Note – dort zählt der Gesamtwert')+'</span></div>':'')
-    +'<div class="nsc-cols '+(P?'p':'')+'" style="grid-template-columns:repeat('+bins.length+',1fr)">'+bins.map(b=>'<div class="nsc-col'+(vals.vor?'"':tippen(b,0))+'><div class="nsc-bar'+(vals.vor?' nsv-zwei':'')+'">'+R.map((_,q)=>saeule(b,q)).join('')+'</div><span>'+b+'</span>'+(vals.vor?'<span class="nsv-zahlen">'+['em','b'].map((t,q)=>'<'+t+' class="'+(R[q].cnt.get(b)?'':'z')+tippen(b,q)+'>'+(R[q].cnt.get(b)||'·')+'</'+t+'>').join('')+'</span>':zahl(R[0].cnt.get(b)))+'</div>').join('')+'</div>'
-    +'<div class="nsc-kpi"><span>'+(P?'Ø Notenpunkte':'Ø Note')+' '+pfeil(r=>fmt(r.avg,P?1:2))+(prov?' <small>vorläufig</small>':'')+'</span><span>Teilnehmende '+pfeil(r=>r.n)+'</span><span>'+(P?'unter 5 Punkten':'Note 5/6')+' '+pfeil(r=>r.weak)+(vals.vor?'':' ('+Math.round(R[0].weak/n*100)+' %)')+'</span></div></div>')+(n&&vals.names?'<div class="nsw-aktionen"><button type="button" class="nsw-tabelle" title="Alle Noten bildschirmfüllend zeigen">Alle Noten</button></div>':'');
+    +'<div class="nsc-cols '+(P?'p':'')+'" style="grid-template-columns:repeat('+cats.length+',1fr)">'+cats.map(c=>vals.vor?'<div class="nsc-col"><div class="nsc-bar nsv-zwei">'+R.map((r,q)=>'<div class="'+art(r,c,q)+'">'+saeule(r,c)+'</div>').join('')+'</div><span>'+c+'</span><span class="nsv-zahlen">'+R.map((r,q)=>'<b class="'+art(r,c,q)+'">'+zahl(r,c)+'</b>').join('')+'</span></div>'
+     :'<div class="nsc-col '+art(R[0],c,0)+'"><div class="nsc-bar">'+saeule(R[0],c)+'</div><span>'+c+'</span><b>'+zahl(R[0],c)+'</b></div>').join('')+'</div>'
+    +'<div class="nsc-kpi"><span>'+(P?'Ø Notenpunkte':'Ø Note')+' '+wert(r=>fmt(r.mean,P?1:2))+(prov?' <small>vorläufig</small>':'')+'</span><span>Teilnehmende '+wert(r=>r.n)+'</span><span>'+(P?'unter 5 Punkten':'Note 5/6')+' '+wert(r=>r.weak)+(vals.vor?'':' ('+Math.round(R[0].weak/n*100)+' %)')+'</span></div></div>')+(n&&vals.names?'<div class="nsw-aktionen"><button type="button" class="nsw-tabelle" title="Alle Noten bildschirmfüllend zeigen">Alle Noten</button></div>':'');
    d.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>{hat=b.dataset.nh;try{localStorage.setItem('classroom-ns-hatch-v1',hat)}catch{}render()});
-   const box=d.querySelector('.nsc');if(box)classroomNamenBlase(box,'.nsc-tap',({dataset:{b,q}})=>[(vals.vor?classroomQuartalName(R[q].vals.titel)+' · ':'')+(P?b+' Punkte':'Note '+b),R[q].who.get(+b).sort((x,y)=>pts?y[1]-x[1]:x[1]-y[1]).map(x=>x[0]),vals.names],{daneben:()=>feld.el.firstChild.click()});
-   box?.after(feld.el,...kurve?[kurve]:[]);feld.setzen(vals.names?R.map(({vals:W})=>({name:W.titel||title,gesamt:true,L:W.names.map((n,i)=>({n,v:(W.genau||W)[i]}))})):[],pts,vals.names);
+   d.querySelector('.nsc')?.after(feld.el,...kurve?[kurve]:[]);feld.setzen(vals.names?R.map(({W})=>({name:W.titel||title,personen:W.names.map((n,i)=>[n,(W.genau||W)[i]])})):[],pts,vals.names);
    const m=d.querySelector('.tr-ns-mode input');if(m)m.onchange=()=>{asG=m.checked;try{localStorage.setItem(NSK,String(asG))}catch{}render()}};
   render();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();/* kein Fokusring auf „Als Noten“ beim Öffnen */d.querySelector('.tr-ns-mode input')?.blur()};
  function addBtn(row2,cls,text,title,click){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.title=title;b.onclick=click;row2.append(b);return b}
  function groupButtons(){
-  for(const panel of document.querySelectorAll('[data-custom-panel]')){/* 11.08: erst die billigen Prüfungen, die Sichtbarkeit (erzwingt Layout) zuletzt */if(panel.closest('.exam-combined-page'))continue;/* 12.53: ausgeblendete Seiten (.hide = display:none) sofort überspringen – vorher wurde jede Seite bis in ihre Tabellen durchsucht */if(panel.classList.contains('hide'))continue;
+  for(const panel of classroomGezeigt('[data-custom-panel]')){/* 11.08: erst die billigen Prüfungen, die Sichtbarkeit (erzwingt Layout) zuletzt */if(panel.closest('.exam-combined-page'))continue;
    const sumPage=panel.hasAttribute('data-quarter-summary')||panel.classList.contains('tests-ov-reduced')||!!panel.querySelector(':scope>.section-title~.table-wrap table.semester-table, table.schoolyear-table');if(!sumPage||!vis(panel))continue;
    const t=panel.querySelector(':scope>.section-title');if(!t)continue;let row2=t.querySelector(':scope>.task-actions,:scope>.semester-table-tools');if(!row2){row2=document.createElement('div');row2.className='task-actions';t.append(row2)}
    if(!row2.querySelector(':scope>[data-student-overview]'))addBtn(row2,'student-overview-button tr-su','Schülerübersicht','Schülerübersicht: Bewertungen, Fehltage, Klassenliste bearbeiten',()=>parent.postMessage({type:'classroom:open-profile'},'*')).dataset.studentOverview='';
@@ -2806,9 +2807,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
  function progressTop(){for(const e of document.querySelectorAll('.exam-progress')){if(!vis(e))continue;const sc=e.closest('.fit-box');if(!sc)continue;const pt=parseFloat(getComputedStyle(sc).paddingTop)||0,want=Math.round(19-pt)+'px'/* 15.12: immer 19 px Abstand zum oberen Rand – wie zur Menüleiste in Normalstellung */;if(e.style.top!==want)e.style.top=want}}
  /* 10.53: Beim Öffnen eines Fensters keinen dicken Fokusrahmen auf dem ersten Knopf (×, Vergleichen …) – Tastatur bleibt bedienbar */
  try{const orig=HTMLDialogElement.prototype.showModal;if(!orig.__trBlur){const f=function(){const r=orig.apply(this,arguments);try{const a=document.activeElement;if(a&&a.tagName==='BUTTON'&&this.contains(a))a.blur()}catch{}return r};f.__trBlur=true;HTMLDialogElement.prototype.showModal=f}}catch{}
- function run(){try{groupButtons()}catch(e){console.warn(e)}try{progressTop()}catch{}}
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(run);else new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
- addEventListener('load',run);addEventListener('resize',run);run();
+ classroomOnDomChange(groupButtons);classroomOnDomChange(progressTop);addEventListener('resize',progressTop);
 })();
 ;
 
@@ -2831,7 +2830,6 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
  const nameOf=row=>(row.cells[0]?.querySelector('input')?.value||row.cells[0]?.textContent||'').trim();
  const locked=panel=>!!panel.closest('.exam-locked');
  const isOn=v=>v?.grammarOn===undefined?foci(v).length>0:!!v.grammarOn;
- let busy=false;
 
  /* ---------- Schwerpunkte festlegen ---------- */
  /* Ein-/Ausblenden über ein Symbol im Kopf von „Aufgaben“ (Daten bleiben erhalten) */
@@ -2946,10 +2944,8 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
 addEventListener('scroll',e=>{if(pop&&e.target instanceof Node&&pop.contains(e.target))return;closePop()},true);
 
  /* ---------- Ablauf ---------- */
- function run(){if(busy||isPhone())return;busy=true;try{for(const panel of document.querySelectorAll('.exam-combined-results[data-custom-panel]')){if(!panel.offsetParent)continue;const key=panel.dataset.customPanel;try{editor(panel,key);columns(panel,key)}catch(e){console.error(e)}}}finally{busy=false}}
- let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})};
- new MutationObserver(m=>{if(busy)return;if(m.some(x=>[...x.addedNodes,...x.removedNodes].some(n=>n.nodeType===1&&!n.closest?.('.gf-sec,.gf-pop')&&!(n.classList&&(n.classList.contains('gf-col')||n.classList.contains('gf-foot'))))))sched()}).observe(document.body,{childList:true,subtree:true});
- try{classroomHooks.add('renderAll','grammar-focus',{after:sched});classroomHooks.add('setPage','grammar-focus',{after:()=>{closePop();sched()}})}catch{}
+ function run(){if(isPhone())return;for(const panel of document.querySelectorAll('.exam-combined-results[data-custom-panel]')){if(!panel.offsetParent)continue;const key=panel.dataset.customPanel;editor(panel,key);columns(panel,key)}}
+ classroomOnDomChange(run);classroomHooks.add('setPage','grammar-focus',{after:closePop});
  window.classroomGrammarFocus={run};
 
  run();
@@ -3116,7 +3112,7 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
    const record=customSubjects.find(s=>s.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};persistCustomSubjects()}else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistExamGroups(currentSubject);persistClasses();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);const target=groups.find(g=>g.halfYearId===currentHalfYearId&&g.type!=='halfYear'&&classroomQuarterGroupVisible(g));setPage(target?(quarterly(target.type)?target.pages[selection()]:target.pages[0]):'empty-quarter');
   },async pending=>{if(pending.length>=total){alert('Mindestens ein Quartal muss erhalten bleiben.');return false}return !pending.length||await classroomConfirm('Die ausgewählten Quartale mit ihren Eintragungen und zugeordneten Rubriken löschen?')});
  };
- document.getElementById('addSharedQuarter').onclick=()=>{const h=holder(),index=count();h.sharedQuarterCounts??={};h.sharedQuarterCounts[currentHalfYearId]=index+1;remember(index);const others=syncQuarterCount(index+1);setPage('empty-quarter');if(others)quarterToast(`${index+1}. Quartal auch in ${others} weiteren Lerngruppe${others===1?'':'n'} angelegt`)};
+ document.getElementById('addSharedQuarter').onclick=()=>{const h=holder(),index=count();h.sharedQuarterCounts??={};h.sharedQuarterCounts[currentHalfYearId]=index+1;remember(index);const others=syncQuarterCount(index+1);setPage('empty-quarter');if(others)classroomToast(`${index+1}. Quartal auch in ${others} weiteren Lerngruppe${others===1?'':'n'} angelegt`)};
  /* 8.62: Ein neues Quartal gilt für alle Lerngruppen – jede bekommt im gleichen Halbjahr (1./2.) mindestens so viele Quartale. Seiten entstehen erst beim Öffnen; Noten werden nie kopiert. */
  function syncQuarterCount(total){
   const years=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear'),pos=years.findIndex(g=>g.id===currentHalfYearId);if(pos<0)return 0;let changed=0;
@@ -3128,7 +3124,6 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
   }
   if(changed)persistClasses();return changed;
  }
- function quarterToast(text){const t=document.createElement('div');t.className='quarter-sync-toast';t.setAttribute('role','status');t.textContent=text;t.style.cssText='position:fixed;left:50%;bottom:calc(24px + var(--sab,0px));transform:translateX(-50%);z-index:9999;background:var(--cm-zart);color:var(--cm-akzent);border:1px solid var(--cm-rand-hell);border-radius:18px;padding:9px 16px;font-size:14px;font-weight:500;box-shadow:0 6px 18px #1c2b4622;max-width:calc(100vw - 32px);text-align:center;transition:opacity .3s';document.body.append(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),400)},3200)}
 
  // Newly created categories open in the currently selected quarter as well.
  for(const name of ['addTests','addHomeworkTracker','confirmAddPerformance']){
@@ -3140,7 +3135,6 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
  const originalExam=confirmAddExam;confirmAddExam=function(...args){const index=selection(),before=new Set(subjectExamGroups(currentSubject).map(g=>g.id));originalExam(...args);for(const g of subjectExamGroups(currentSubject))if(!before.has(g.id)&&g.type!=='halfYear'&&!halfYearExam(g))enable(g,index,false);remember(index);refreshExamNavigation()};
  const originalSemester=addSemesterNote;addSemesterNote=function(...args){const index=selection(),before=new Set(subjectExamGroups(currentSubject).map(g=>g.id));originalSemester(...args);const group=subjectExamGroups(currentSubject).find(g=>g.type==='semester'&&g.pages.includes(activePage));enable(group,index,before.has(group?.id));remember(index);refreshExamNavigation()};
  document.addEventListener('click',event=>{const b=event.target.closest('#confirmAddExam,#addSemesterQuick');if(!b)return;event.preventDefault();event.stopImmediatePropagation();if(b.id==='confirmAddExam')confirmAddExam();else addSemesterNote()},true);
- refreshExamNavigation();
 })();
 
 /* 10.11: „Halbjahresnoten“ nicht mehr im Menü „＋ Hinzufügen“ – die Halbjahresnote wird am Ende der Quartalsnoten des 2. Quartals eingetragen.
@@ -4032,9 +4026,9 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   if(!Number.isInteger(grade)&&Math.abs(grade*2-Math.round(grade*2))<1e-8)return Math.floor(grade)+'-'+Math.ceil(grade);
   return Math.abs(grade*3-Math.round(grade*3))<1e-8?formatTaskScore(grade,'grades',false,true):formatTaskResult(grade);
  }
- function render(subject,key){/* 12.53: innerhalb eines Aufbaus jede Notenseite nur einmal lesen (vorher je Schüler:in und Spalte neu – bis zu 1500 Aufrufe) */const __tpd=new Map(),taskPageData=(s,k)=>{const id=s+'\u0000'+k;let d=__tpd.get(id);if(!d){d=window.taskPageData(s,k);__tpd.set(id,d)}return d};const semester=subjectExamGroups(subject).find(g=>g.type==='semester'&&g.pages.includes(key)),group=summaryGroup(subject,key)||semester,panel=document.querySelector(`[data-custom-panel="${CSS.escape(key)}"]`);if(!group||!panel)return;panel.dataset.quarterSummary='';panel.classList.remove('is-compact-view');const pointsMode=classUsesGradePoints(subject);const all=subjectExamGroups(subject).filter(g=>!g.material),holder=classesBySubject[subject]?.find(c=>c.id===currentClassId),letztes=classroomLetztesQuartal(group.halfYearId),index=semester?letztes:(holder?.sharedQuarterSelection?.[group.halfYearId]||0),settings=customPageValues(subject,key),columns=[],people=new Map(),normalize=n=>String(n||'').trim().toLowerCase();let oral=null;
+ /* panel: die Seite im Dokument oder ein Bereich abseits davon (abseits) */function render(subject,key,panel=document.querySelector(`[data-custom-panel="${CSS.escape(key)}"]`)){/* 12.53: innerhalb eines Aufbaus jede Notenseite nur einmal lesen (vorher je Schüler:in und Spalte neu – bis zu 1500 Aufrufe) */const __tpd=new Map(),taskPageData=(s,k)=>{const id=s+'\u0000'+k;let d=__tpd.get(id);if(!d){d=window.taskPageData(s,k);__tpd.set(id,d)}return d};const semester=subjectExamGroups(subject).find(g=>g.type==='semester'&&g.pages.includes(key)),group=summaryGroup(subject,key)||semester;if(!group||!panel)return;panel.dataset.quarterSummary='';panel.classList.remove('is-compact-view');const pointsMode=classUsesGradePoints(subject);const all=subjectExamGroups(subject).filter(g=>!g.material),holder=classesBySubject[subject]?.find(c=>c.id===currentClassId),letztes=classroomLetztesQuartal(group.halfYearId),index=semester?letztes:(holder?.sharedQuarterSelection?.[group.halfYearId]||0),settings=customPageValues(subject,key),columns=[],people=new Map(),normalize=n=>String(n||'').trim().toLowerCase();let oral=null;
  const register=s=>{if(s.name?.trim()&&!people.has(normalize(s.name)))people.set(normalize(s.name),s)};
- for(const g of all.filter(g=>g.halfYearId===group.halfYearId&&!['halfYear','semester','schoolYear','quarterSummary'].includes(g.type)&&(semester||!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g,index))).sort((a,b)=>(({performance:0,homework:1,tests:2}[a.type]??3)+(a.digital?.5:0))-(({performance:0,homework:1,tests:2}[b.type]??3)+(b.digital?.5:0)))){const keys=['performance','homework','tests'].includes(g.type)?[g.pages[index]].filter(Boolean):g.pages;const rubricPages=[];for(const page of keys){const homework=g.type==='homework',definition=customPagesFor(subject).find(p=>p.key===page);if(!homework&&definition?.system!=='tasks')continue;const data=homework?homeworkPageData(subject,page):taskPageData(subject,page);rubricPages.push({data,homework,page});data.students.forEach(register);if(g.type==='performance'&&!oral)oral={data,page};for(const task of (['performance','tests'].includes(g.type)?data.tasks:[])||[]){columns.push({examTask:!homework&&!['performance','tests'].includes(g.type),date:task.date||'',label:(homework?['HA',task.date?task.date.split('-').reverse().join('.'):task.name]:[g.type==='performance'?'MM':g.type==='tests'?(g.digital?'iPad':'Test'):g.label,['performance','tests'].includes(g.type)&&!g.digital?null:task.name,g.digital?null:task.date?task.date.split('-').reverse().join('.'):null,g.type==='performance'&&String(task.label||'').trim()?String(task.label).trim():null]).filter(Boolean).join(' · '),get(name){const s=data.students.find(p=>normalize(p.name)===name);if(!s)return {text:'—',cls:''};if(homework){const v=s.statuses?.[task.id]??'done';return {text:({done:'✓',missing:'✗',excused:'E',absent:'A','':'—'})[v]||'—',cls:v==='missing'?'quarter-summary-missing':''}}const v=s.grades?.[task.id],system=taskGradeSystem(subject,page);return v===''||v==null?{text:'—',cls:''}:{text:v==='x'?'A':formatTaskScore(Number(v),system,data.numericParticipation,data.tendencies),cls:v==='x'?'':taskGradeClass(Number(v),system)}}})}}
+ for(const g of all.filter(g=>g.halfYearId===group.halfYearId&&!['halfYear','semester','schoolYear','quarterSummary'].includes(g.type)&&(semester||!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g,index))).sort((a,b)=>(({performance:0,homework:1,tests:2}[a.type]??3)+(a.digital?.5:0))-(({performance:0,homework:1,tests:2}[b.type]??3)+(b.digital?.5:0)))){const keys=['performance','homework','tests'].includes(g.type)?[g.pages[index]].filter(Boolean):g.pages;const rubricPages=[];for(const page of keys){const homework=g.type==='homework',definition=customPage(subject,page);if(!homework&&definition?.system!=='tasks')continue;const data=homework?homeworkPageData(subject,page):taskPageData(subject,page);rubricPages.push({data,homework,page});data.students.forEach(register);if(g.type==='performance'&&!oral)oral={data,page};for(const task of (['performance','tests'].includes(g.type)?data.tasks:[])||[]){columns.push({examTask:!homework&&!['performance','tests'].includes(g.type),date:task.date||'',label:(homework?['HA',task.date?task.date.split('-').reverse().join('.'):task.name]:[g.type==='performance'?'MM':g.type==='tests'?(g.digital?'iPad':'Test'):g.label,['performance','tests'].includes(g.type)&&!g.digital?null:task.name,g.digital?null:task.date?task.date.split('-').reverse().join('.'):null,g.type==='performance'&&String(task.label||'').trim()?String(task.label).trim():null]).filter(Boolean).join(' · '),get(name){const s=data.students.find(p=>normalize(p.name)===name);if(!s)return {text:'—',cls:''};if(homework){const v=s.statuses?.[task.id]??'done';return {text:({done:'✓',missing:'✗',excused:'E',absent:'A','':'—'})[v]||'—',cls:v==='missing'?'quarter-summary-missing':''}}const v=s.grades?.[task.id],system=taskGradeSystem(subject,page);return v===''||v==null?{text:'—',cls:''}:{text:v==='x'?'A':formatTaskScore(Number(v),system,data.numericParticipation,data.tendencies),cls:v==='x'?'':taskGradeClass(Number(v),system)}}})}}
  if(rubricPages.length)columns.push({summary:true,exam:!['performance','homework','tests'].includes(g.type),weight:(()=>{const w=Number(g.examWeight);return Number.isFinite(w)&&w>0?w:1})(),label:g.type==='homework'?'HA · Fehlend':['performance','tests'].includes(g.type)?(g.type==='performance'?'MM':g.label)+' · Mittelwert':g.label,get(name){if(g.type==='homework'){let count=0;for(const {data} of rubricPages){const pupil=data.students.find(s=>normalize(s.name)===name);count+=(data.assignments||[]).filter(a=>pupil?.statuses?.[a.id]==='missing').length}const mail=rubricPages[0],pupil=mail?.data.students.find(s=>normalize(s.name)===name);return {text:String(count),cls:count>=3?'quarter-summary-missing':'',mailPage:count>=3&&pupil?mail.page:null,mailStudent:pupil?.id}}const results=rubricPages.map(({data,page})=>{const pupil=data.students.find(s=>normalize(s.name)===name);return pupil?taskStudentResult(data,pupil,['performance','tests'].includes(g.type)):null}).filter(v=>v!==null);if(!results.length)return {text:'—',cls:''};const system=pointsMode?'gradePoints':taskGradeSystem(subject,rubricPages[0].page),value=results.reduce((a,b)=>a+(pointsMode&&['performance','tests'].includes(g.type)?participationPoints(b):b),0)/results.length;/* Sek. I: Klassenarbeiten mit Tendenz. Sek. II: Klausuren als gerundete Notenpunkte (8,8 → 9). */const exam=!['performance','tests'].includes(g.type);if(exam&&system==='gradePoints'){const points=Math.max(0,Math.min(15,Math.floor(value+0.5+1e-9)));return {number:points,text:String(points),cls:taskGradeClass(points,system)}}return {number:value,text:system==='grades'&&exam?formatTaskMean(value,'grades',{meanDisplay:'tendency'}):system==='grades'&&value<1?formatTaskScore(value,system,false,true):formatTaskResult(value),cls:system==='grades'&&exam?taskMeanClass(value,'grades',{meanDisplay:'tendency'}):taskGradeClass(value,system)}}});
  }
  const materialPages=subjectExamGroups(subject).filter(g=>g.material&&g.halfYearId===group.halfYearId&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g,index))).map(g=>g.pages[index]).filter(Boolean).map(page=>homeworkPageData(subject,page));
@@ -4091,8 +4085,12 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   field.title=pointsMode?'Notenpunkte von 0 bis 15 eingeben':'Note eingeben, auch mit Tendenz: z. B. 2+ oder 3−';
   if(NBOK)field.title+=' – oder „nb“ für nicht bewertbar';
   field.onchange=()=>{if(NBOK&&NBX.test(field.value.trim())){field.setCustomValidity('');store[name]='nb';saveCurrentSubject();field.value='n. b.';color();after?.();return}const p=field.value.trim()?parseReviewGrade(field.value):null;if(field.value.trim()&&(!p||p.absence)){field.setCustomValidity('Bitte eine Note von 1 bis 6, auch mit Plus oder Minus, eingeben.');field.reportValidity();return}field.setCustomValidity('');store[name]=p?(pointsMode?participationPoints(p.value):Number(p.value)):'';saveCurrentSubject();after?.()};return field}
- function semesterRows(subject,semKey){render(subject,semKey);const out=new Map();const pn=document.querySelector('[data-custom-panel="'+CSS.escape(semKey)+'"]'),hc=[...(pn?.querySelector('table:not(.kn)')?.tHead?.rows[0]?.cells||[])],ex=hc.map((c,i)=>c.classList.contains('quarter-exam-column')?i:-1).filter(i=>i>=0);out.examLabels=ex.map(i=>hc[i].textContent.replace(/\s+/g,' ').trim());
-  for(const r of pn?.querySelectorAll('tbody tr')||[]){const nm=nrm(r.querySelector('th')?.textContent);const num=k=>r.dataset[k]!==undefined?Number(r.dataset[k]):null;out.set(nm,{q1:num('q1'),q2:num('q2'),q1c:r.dataset.q1c==='1',q2c:r.dataset.q2c==='1',other:num('other'),computed:num('computed'),final:num('finalValue'),partial:r.dataset.partial==='1',exams:ex.map(i=>r.cells[i]?.innerHTML||'—')})}return out}
+ /* dieselbe Tabelle nur zum Rechnen: Im Dokument ändert sich nichts, sonst liefen alle Bausteine der Seite mit */
+ const abseits=(subject,key)=>{const pn=document.createElement('section');render(subject,key,pn);return pn.querySelector('table')};
+ /* Quartalsnoten eines Quartals (0 oder 1), für „Auffällig“ und die eingeblendeten Spalten des anderen Quartals */
+ window.classroomQuartalstabelle=(key,quartal)=>{const wahl=classesBySubject[currentSubject].find(c=>c.id===currentClassId).sharedQuarterSelection??={},alt=wahl[currentHalfYearId];try{wahl[currentHalfYearId]=quartal;return abseits(currentSubject,key)}finally{wahl[currentHalfYearId]=alt}};
+ function semesterRows(subject,semKey){const t=abseits(subject,semKey),out=new Map(),hc=[...(t?.tHead.rows[0].cells||[])],ex=hc.map((c,i)=>c.classList.contains('quarter-exam-column')?i:-1).filter(i=>i>=0);out.examLabels=ex.map(i=>hc[i].textContent.replace(/\s+/g,' ').trim());
+  for(const r of t?.tBodies[0].rows||[]){const nm=nrm(r.querySelector('th')?.textContent);const num=k=>r.dataset[k]!==undefined?Number(r.dataset[k]):null;out.set(nm,{q1:num('q1'),q2:num('q2'),q1c:r.dataset.q1c==='1',q2c:r.dataset.q2c==='1',other:num('other'),computed:num('computed'),final:num('finalValue'),partial:r.dataset.partial==='1',exams:ex.map(i=>r.cells[i]?.innerHTML||'—')})}return out}
  function autoColumns(subject,key,group,index,panel,pointsMode,all){
   const einzeln=classroomLetztesQuartal(group.halfYearId)===0;if(index!==(einzeln?0:1))return;const years=all.filter(g=>g.type==='halfYear'),pos=years.findIndex(y=>y.id===group.halfYearId),sem=all.find(g=>g.type==='semester'&&g.halfYearId===group.halfYearId);if(!sem)return;
   const semKey=sem.pages[0],cur=semesterRows(subject,semKey),semStore=(customPageValues(subject,semKey).finalGrades??={}),school=all.find(g=>g.type==='schoolYear'),item=(classesBySubject[subject]||[]).find(c=>c.id===currentClassId),epoch=item?.epoch||'year',jahr=classroomJahr({...item,examGroups:all},group.halfYearId);
@@ -4133,13 +4131,11 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
    for(const t of tabs){const i=years.findIndex(y=>y.id===t.dataset.halfYearId),off=ep!=='year'&&i>=0&&(ep==='h1'?i>=1:i===0);if(t.classList.contains('is-epoch-off')!==off){t.classList.toggle('is-epoch-off',off);t.title=off?'Epochalfach – in diesem Halbjahr kein Unterricht':''}}
    for(const t of document.querySelectorAll('#halfYearTabs .page-tab:not([data-half-year-id])'))if(/^Schuljahr$/.test(t.textContent.trim())){const off=ep!=='year'||classUsesGradePoints(currentSubject);if(t.classList.contains('is-epoch-off')!==off)t.classList.toggle('is-epoch-off',off)}
    /* steht man auf dem ausgeblendeten Halbjahr: zum unterrichteten wechseln */if(ep!=='year'){const act=[...tabs].find(t=>t.getAttribute('aria-selected')==='true');if(act&&act.classList.contains('is-epoch-off')){const on=[...tabs].find(t=>!t.classList.contains('is-epoch-off'));if(on&&mark.last!==currentClassId+'|'+act.dataset.halfYearId){mark.last=currentClassId+'|'+act.dataset.halfYearId;setTimeout(()=>on.click(),0)}}}};
-  if(typeof classroomOnDomChange==='function')classroomOnDomChange(mark)}
+  classroomOnDomChange(mark)}
 /* 8.07: für das iPhone-Detailblatt (Halbjahresnote lesen, ohne die Seite zu wechseln) */
  window.classroomRenderSummary=(subject,key)=>render(subject,key);window.classroomSemesterRows=semesterRows;
  classroomHooks.add('renderTasksPage','quarter-summary: Quartals-/Halbjahresnoten',{intercept(subject,key){if(summaryGroup(subject,key)){render(subject,key);return {handled:true}}}});
  renderSemesterPage=function(subject,key){render(subject,key)};
- classroomHooks.add('setPage','quarter-summary: Notenseiten aufbauen',{after(value,[key]){if(summaryGroup(currentSubject,key))render(currentSubject,key)}});
- classroomHooks.add('buildCustomSubjectPanels','quarter-summary: aktive Notenseite',{after(value,[subject]){for(const g of subjectExamGroups(subject).filter(g=>['quarterSummary','semester'].includes(g.type)))for(const key of g.pages)if(key===activePage)render(subject,key)}});
  const tabs=document.createElement('nav');tabs.id='quarterSummaryTabs';tabs.className='page-tabs hide';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Quartalsnote auswählen');document.getElementById('semesterTabs').before(tabs);
  classroomHooks.add('refreshExamNavigation','quarter-summary: Reiter Quartalsnoten',{after(){if(summaryGroup(currentSubject,activePage)){const row=document.getElementById('pageNavGroup');if(row)row.classList.add('hide');document.getElementById('examPageTabs')?.classList.add('hide');document.getElementById('addPageQuick')?.classList.add('hide');document.getElementById('editPagesQuick')?.classList.add('hide')}else document.getElementById('pageNavGroup')?.classList.remove('hide');tabs.replaceChildren();const groups=subjectExamGroups(currentSubject).filter(g=>g.type==='quarterSummary'&&g.halfYearId===currentHalfYearId&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g)));tabs.classList.toggle('hide',!groups.length);button.classList.toggle('hide',groups.length>0);for(const group of groups){const tab=document.createElement('button');tab.type='button';tab.className='page-tab';tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(group.pages.includes(activePage)));tab.textContent=group.label==='Quartalsnote'?'Quartalsnoten':group.label;tab.onclick=()=>openExamGroup(group);tabs.append(tab)}}});
  const button=document.createElement('button');button.type='button';button.className='add-subject-button quick-add';button.textContent='＋ Quartalsnoten';document.getElementById('addExamQuick').after(button);
@@ -4163,7 +4159,6 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   for(const operation of operations){const target=panel.querySelector('table:not(.kn)')?.tBodies[0]?.rows[operation.row]?.querySelector('[data-quarter-review-field="'+operation.field+'"]');if(!target)continue;target.value=operation.text;target.dispatchEvent(new Event('change',{bubbles:true}))}
   const last=operations.at(-1),target=last&&panel.querySelector('table:not(.kn)')?.tBodies[0]?.rows[last.row]?.querySelector('[data-quarter-review-field="'+last.field+'"]');if(target){target.focus();target.select()}
  },true);
- if(subjects[currentSubject]){buildCustomSubjectPanels(currentSubject);refreshExamNavigation()}
 })();
 ;
 
@@ -4313,8 +4308,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   /* 1.751: Vorschläge übernehmen und Regeln als Symbole in der Leiste (nur bei offener Kopfnoten-Ansicht, orange) */
   const tg=panel.querySelector('.kn-toggle');if(isOn()&&tg){for(const [k,ic,t] of [['take',IW,'Vorschläge übernehmen: leere Felder mit den grauen Vorschlägen füllen'],['set',ISET,'Regeln für die Vorschläge: Grenzen und Gewichtung anpassen']]){if(panel.querySelector('.kn-act[data-a="'+k+'"]'))continue;const a=document.createElement('button');a.type='button';a.className='kn-act';a.dataset.a=k;a.innerHTML=ic;a.title=t;a.setAttribute('aria-label',t.split(':')[0]);a.onclick=()=>k==='set'?openRules():uebernehmen(panel,ctx());tg.after(a)}const at=panel.querySelector('.kn-act[data-a="take"]'),as=panel.querySelector('.kn-act[data-a="set"]');if(at&&as&&(tg.nextElementSibling!==as||as.nextElementSibling!==at)){tg.after(as);as.after(at)}{const bar=tg.parentElement,ok=!!(at&&as)&&[as,at].every(x=>x.parentElement===bar&&x.offsetParent)&&[tg,as,at].every(x=>Math.abs(x.offsetTop-tg.offsetTop)<4);if(bar){if(ok){/* Abstand messen statt columnGap lesen (Safari liefert teils „normal“) */bar.classList.remove('kn-grp');const g=Math.round(as.getBoundingClientRect().left-tg.getBoundingClientRect().right);bar.style.setProperty('--kn-g',(g>0&&g<40?g:10)+'px')}bar.classList.toggle('kn-grp',ok)}}}else panel.querySelectorAll('.kn-act').forEach(x=>x.remove());
   const b=panel.querySelector('.kn-toggle');b?.classList.toggle('on',isOn());b?.setAttribute('aria-pressed',isOn()?'true':'false');panel.classList.toggle('kn-mode',isOn());if(isOn()){const bx=panel.querySelector('.kn-box');if(!bx||bx.dataset.k!==c.key)render(panel,c)}}
- let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mo.disconnect();try{sync()}finally{watch()}})});const watch=()=>mo.observe(document.getElementById('customPanels')||document.body,{childList:true,subtree:true});
- sync();watch();
+ classroomOnDomChange(sync);sync();
  /* 1.911: Kopfnoten in der Notenbesprechung (Halbjahr im Überblick) – Vorschlag AV/SV und eigene Wahl, gleiche Ablage wie die Tabelle */
  window.classroomKopfnotenFor=({subject,classId,hy,name})=>{try{if(punkte(gruppe(subject,classId)))return null;const c={subject,classId,hy:hy||'',key:subject+'::'+classId+'::'+(hy||'')};const S=stats(c),r=S.rows.find(x=>norm(x.name)===norm(name));if(!r)return null;const m=(rd()[c.key]||{})[norm(name)]||{};return {sug:r.sug,hint:r.hint,why:r.why,sv:S.RU.sv,av_:m.av||'',sv_:m.sv||'',note:r.note||''}}catch{return null}};
  /* 1.978: nur die eingetragenen Buchstaben einer Klasse (ohne Vorschläge zu berechnen) – für Zeugnis-Check und Namensliste. Ergebnis: Funktion Name → {av_,sv_} oder null (Person nicht in der Klasse) */
@@ -4365,7 +4359,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  function decorate(){for(const box of document.querySelectorAll('.kn-box')){for(const th of box.querySelectorAll('table.kn thead th')){const t=th.textContent.trim();if((t==='AV'||t==='SV')&&!th.querySelector('.kni-btn')){th.innerHTML='<span class="kni-th">'+t+'<button type="button" class="kni-btn" data-kni="'+t.toLowerCase()+'" aria-label="Hinweise zum '+(t==='AV'?'Arbeits':'Sozial')+'verhalten" title="Hinweise zum '+(t==='AV'?'Arbeits':'Sozial')+'verhalten">'+INFO+'</button></span>'}}
   for(const o of box.querySelectorAll('select[data-kn] option'))if(o.value&&!o.title)o.title=short(o.value)}}
  document.addEventListener('click',e=>{const b=e.target.closest('.kni-btn');if(b){e.preventDefault();e.stopPropagation();open(b.dataset.kni)}},true);
- new MutationObserver(()=>decorate()).observe(document.documentElement,{childList:true,subtree:true});
+ classroomOnDomChange(decorate);
  /* für die Notenbesprechung (Schülerübersicht) und das Fenster „Rechtsgrundlagen“ */window.classroomKopfnotenInfo={STUFEN,AV,SV,get html(){return '<h4>Die Stufen A bis E</h4><p class="kni-q">Bezeichnung und Bedeutung legt der Erlass in Nr. 3.8.3 fest. Die Buchstaben sind eine schulinterne Kurzform.</p>'+stufen()+'<h4>Was die Stufen im Einzelnen bedeuten</h4>'+hinweis+'<h5>Arbeitsverhalten</h5>'+gesichtspunkte(AV)+'<h5>Sozialverhalten</h5>'+gesichtspunkte(SV)}};
 })();
 ;
@@ -4428,7 +4422,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   if(b.getAttribute('aria-pressed')!==String(an)){b.classList.toggle('on',an);b.setAttribute('aria-pressed',String(an))}
   if(an&&!s.panel.querySelector('.kf-mehr'))b.after(...A.knoepfe.map(([ic,titel,fn])=>{const x=knopf('kf-mehr',ic,titel,()=>{const s=seite();fn(zeilen(A,s),s)});x.dataset.ansicht=A.id;return x}));
   if(an&&!s.panel.querySelector('.kf-box')){s.panel.classList.add('kf-mode');zeichnen(A,s)}}
- let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;platz()})}).observe(document.getElementById('customPanels')||document.body,{childList:true,subtree:true});platz();
+ classroomOnDomChange(platz);platz();
 })();
 ;
 
@@ -4482,13 +4476,13 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
    const ok=await apply(g,{points:cb('points').checked,text:cb('text').checked},name);if(ok!==false)d.close()}}
  
  /* Knopf einsetzen, „Tendenzen“-Schalter in Klassenarbeiten ausblenden */
- function place(){const g=group();for(const bar of document.querySelectorAll('.task-actions')){const ov=bar.querySelector(':scope>.student-overview-button');let b=bar.querySelector(':scope>.exs-btn'),n=bar.querySelector(':scope>.nachschreib-button');
+ function place(){const g=group();for(const bar of classroomGezeigt('.task-actions')){const ov=bar.querySelector(':scope>.student-overview-button');let b=bar.querySelector(':scope>.exs-btn'),n=bar.querySelector(':scope>.nachschreib-button');
    if(!g||!ov){b?.remove();if(!bar.closest('.exam-overview-page'))n?.remove();bar.querySelectorAll(':scope>label.toggle.exs-hid').forEach(l=>{l.classList.remove('exs-hid')});continue}
    if(!b){b=document.createElement('button');b.type='button';b.className='exs-btn';b.title='Klassenarbeit bearbeiten: Name und Format';b.setAttribute('aria-label','Klassenarbeit bearbeiten');b.innerHTML=SL;b.onclick=open}
    if(b.previousElementSibling!==ov)ov.after(b);
    if(!n){n=document.createElement('button');n.type='button';n.className='nachschreib-button';n.textContent='Nachschreibtermine';n.title='Nachschreibtermine: wer diese Arbeit noch nachschreiben muss';n.onclick=()=>parent.classroomNachschreibtermine(currentSubject+'::'+currentClassId,group().id);bar.append(n)}
    for(const l of bar.querySelectorAll(':scope>label.toggle'))if(/^Tendenzen$/.test(l.textContent.trim()))l.classList.add('exs-hid')}}
- let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;place()})}).observe(document.documentElement,{childList:true,subtree:true});
+ classroomOnDomChange(place);
 })();
 ;
 
@@ -4502,8 +4496,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
    const cell=ins[0].closest('td'),cc=getComputedStyle(cell),extra=[...ins[0].parentElement.children].filter(e=>e!==ins[0]&&e.offsetWidth).reduce((a,e)=>a+e.offsetWidth+6,0);
    const col=Math.ceil(Math.min(340,iw+extra+parseFloat(cc.paddingLeft)+parseFloat(cc.paddingRight)+4));
    /* nur verbreitern, nie schmaler als bisher */const base=+t.dataset.nfBase||Math.round(cell.getBoundingClientRect().width);t.dataset.nfBase=base;const need=ins.some(i=>i.scrollWidth>i.clientWidth+1)||t.classList.contains('nf-on');if(!need)continue;const colF=Math.max(col,base);if(t.style.getPropertyValue('--nf-col')!==colF+'px'){t.style.setProperty('--nf-col',colF+'px');t.style.setProperty('--nf-in',iw+'px');t.classList.add('nf-on')}}};
- let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fit()})};
- new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});addEventListener('resize',go);document.addEventListener('input',e=>{if(e.target.closest?.('table.task-table td:first-child'))go()});
+ classroomOnDomChange(fit);addEventListener('resize',fit);document.addEventListener('input',e=>{if(e.target.closest?.('table.task-table td:first-child'))fit()});
 })();
 ;
 
@@ -4565,8 +4558,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
    if(!b){b=document.createElement('button');b.type='button';b.className='qw-btn';b.dataset.art=x.art.id;b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.onclick=()=>openMenu(b)}
    if(b.nextElementSibling!==nach)nach.before(b);nach=b;
    const [g1,g2,mode]=x.art.lesen(x.st),t=label(x),on=g1!==g2,ti=x.art.titel()+' '+x.art.fuer+' – '+(on?t+(mode==='pct'?' %':''):'gleich ('+t+')');if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',on);if(b.title!==ti){b.title=ti;b.setAttribute('aria-label',ti)}}}
- let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mo.disconnect();try{sync()}finally{watch()}})});const watch=()=>mo.observe(document.getElementById('customPanels')||document.body,{childList:true,subtree:true});
- sync();watch();
+ classroomOnDomChange(sync);sync();
 })();
 ;
 
@@ -4612,7 +4604,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   const head=table.tHead?.rows[0];if(!head)return;const ths=[...head.cells];if(ths.length<3)return;
   const open=isOpen(),sig=ths.map(c=>c.className.replace(/\bqso-\S+/g,'')+':'+(c.querySelector('.compact-heading-label')?.textContent||'')).join('|')+'|'+open+'|'+localStorage.getItem(FOLD)+'|'+table.tBodies[0]?.rows.length;
   if(!force&&table.dataset.qsoSig===sig){stick(table);return}
-  const cq=curQuarter(table),info=ths.map((th,i)=>i?classify(th):null);/* Kopfnoten gehören zum Block davor (Halbjahr bzw. Schuljahr) */info.forEach((x,i)=>{if(x?.g==='Kopfnoten')x.b1=info[i-1].b1});
+  const cq=curQuarter(table),info=ths.map((th,i)=>i?classify(th):null);/* Kopfnoten gehören zum Block davor (Halbjahr bzw. Schuljahr) */info.forEach((x,i)=>{if(x?.g==='Kopfnoten')x.b1=info[i-1].b1||'Halbjahr'});
   /* eingeklappt: das Vorquartal zeigt nur Ergebnisse – eine Gruppe „Ergebnis“, Ø mit Herkunft */
   if(!open)for(const x of info)if(x&&x.q==='prev'&&x.k==='r'){if(x.s==='Ø')x.s=(x.g==='Mündlich'?'MM':'Tests')+' Ø';x.g='Ergebnis'}
   const prevCount=info.filter(x=>x&&x.q==='prev'&&x.k!=='r').length;
@@ -4636,9 +4628,9 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   /* Kopf: Kurzbeschriftung + Bänder (Text nur per attr, nicht im DOM-Text) */
   ths.forEach((th,i)=>{const x=info[i];if(!x)return;const lab=th.querySelector('.compact-heading-label');if(lab){if(x.s)lab.dataset.short=x.s;else delete lab.dataset.short}
    let b1=th.querySelector(':scope>.qso-b1'),b2=th.querySelector(':scope>.qso-b2');if(!b1){b1=document.createElement('i');b1.className='qso-b1';b1.setAttribute('aria-hidden','true');th.prepend(b1)}if(!b2){b2=document.createElement('i');b2.className='qso-b2';b2.setAttribute('aria-hidden','true');b1.after(b2)}
-   const t1=x.vbs?(x.q==='hj'?x.b1:'Q'+((x.q==='prev'?Math.max(1,cq-1):cq)+(typeof classroomQOff==='function'?classroomQOff():0))):'',t2=x.vgs&&x.q!=='hj'&&!(x.q==='cur'&&fd[x.g]&&gCount[x.g])?x.g:'';if((b1.dataset.t||'')!==t1)b1.dataset.t=t1;if((b2.dataset.t||'')!==t2)b2.dataset.t=t2;
+   const t1=x.vbs?(x.q==='hj'?x.b1:'Q'+((x.q==='prev'?3-cq:cq)+(typeof classroomQOff==='function'?classroomQOff():0))):'',t2=x.vgs&&x.q!=='hj'&&!(x.q==='cur'&&fd[x.g]&&gCount[x.g])?x.g:'';if((b1.dataset.t||'')!==t1)b1.dataset.t=t1;if((b2.dataset.t||'')!==t2)b2.dataset.t=t2;
    let tg=th.querySelector(':scope>.qso-tg');const wantTg=x.q==='prev'&&x.vbs&&prevCount>0;
-   if(wantTg){if(!tg){tg=document.createElement('button');tg.type='button';tg.className='qso-tg';tg.onclick=e=>{e.stopPropagation();try{localStorage.setItem(OPEN,isOpen()?'0':'1')}catch{}for(const t of document.querySelectorAll('table.qso'))process(t,true)};b2.after(tg)}/* 1.766: Zähler-Chip „+11“ / „−11“ */fillTg(tg,!open,prevCount);const lbl=(open?'o':'c')+prevCount;if(tg.dataset.l!==lbl){tg.dataset.l=lbl;tg.setAttribute('aria-label',(prevCount===1?'1 Eintrag':prevCount+' Einträge')+' von Q'+Math.max(1,cq-1)+(open?' einklappen':' zeigen'));tg.title=tg.getAttribute('aria-label')}}else tg?.remove();
+   if(wantTg){if(!tg){tg=document.createElement('button');tg.type='button';tg.className='qso-tg';tg.onclick=e=>{e.stopPropagation();try{localStorage.setItem(OPEN,isOpen()?'0':'1')}catch{}for(const t of document.querySelectorAll('table.qso'))process(t,true)};b2.after(tg)}/* 1.766: Zähler-Chip „+11“ / „−11“ */fillTg(tg,!open,prevCount);const lbl=(open?'o':'c')+prevCount;if(tg.dataset.l!==lbl){tg.dataset.l=lbl;tg.setAttribute('aria-label',(prevCount===1?'1 Eintrag':prevCount+' Einträge')+' von Q'+(3-cq)+(open?' einklappen':' zeigen'));tg.title=tg.getAttribute('aria-label')}}else tg?.remove();
    /* 1.780: doppelte/übernommene Knöpfe (z. B. aus dem kopierten Vorquartal) entfernen – sonst standen Zahlen an falscher Stelle */for(const sel of ['.qso-gt','.qso-mt','.qso-tg']){const L=th.querySelectorAll(':scope>'+sel);for(let k=1;k<L.length;k++)L[k].remove();const one=L[0];if(one&&!one.onclick)one.remove()}
    let gt=th.querySelector(':scope>.qso-gt');const wantGt=!allF&&x.q==='cur'&&x.vgs&&gCount[x.g]>0;
    if(wantGt){if(!gt){gt=document.createElement('button');gt.type='button';gt.className='qso-gt';gt.onclick=e=>{e.stopPropagation();const f=folds(),g=gt.dataset.g;if(f[g])delete f[g];else f[g]=1;try{localStorage.setItem(FOLD,JSON.stringify(f))}catch{}for(const t of document.querySelectorAll('table.qso'))process(t,true)};b2.after(gt)}const fo=!!fd[x.g],n=gCount[x.g],lb=(fo?'c':'o')+n;gt.dataset.g=x.g;fillTg(gt,fo,n);if(gt.dataset.l!==lb){gt.dataset.l=lb;gt.setAttribute('aria-label',(n===1?'1 Einzelnote':n+' Einzelnoten')+' ('+x.g+')'+(fo?' zeigen':' einklappen – nur Ø'));gt.title=gt.getAttribute('aria-label')}}else gt?.remove();
@@ -4677,10 +4669,9 @@ const hs=[...table.tHead.rows[0].cells];const sIdx=hs.findLastIndex((c,i)=>info[
   const wrap=table.closest('.compact-table-wrap');if(wrap&&!wrap.classList.contains('qso-wrap'))wrap.classList.add('qso-wrap');
   let off=0;const rows=[head,...(table.tBodies[0]?.rows||[])];
   for(let j=idx.length-1;j>=0;j--){const i=idx[j],w=ths[i].offsetWidth;for(const row of rows){const c=row.cells[i];if(!c)continue;if(!c.classList.contains('qso-stk'))c.classList.add('qso-stk');if(c.classList.contains('qso-stk1')!==(j===0))c.classList.toggle('qso-stk1',j===0);const v=off+'px';if(c.style.right!==v)c.style.right=v}off+=w}}
- let q=0;/* verdeckte Seiten auslassen: beim Öffnen wird die Tabelle ohnehin neu aufgebaut */const run=()=>{for(const t of document.querySelectorAll('[data-custom-panel]:not(.hide) table.quarter-summary-table'))try{process(t)}catch(e){console.error(e)}};
- const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mo.disconnect();try{run()}finally{watch()}})});const watch=()=>mo.observe(document.getElementById('customPanels')||document.body,{childList:true,subtree:true,characterData:true});
+ const run=()=>{for(const t of classroomGezeigt('table.quarter-summary-table'))process(t)};
  /* neue Farbgestaltung: die Striche in den Bändern übernehmen die Farbe des Kopfes */for(const ty of ['resize','classroom-theme'])addEventListener(ty,()=>{for(const t of document.querySelectorAll('table.qso'))stick(t)});
- run();watch();
+ classroomOnDomChange(run);run();
 })();
 
 /* 1.855/1.856: Nach Eingabe einer Note (Enter/Ändern) wird die Tabelle neu aufgebaut – die Scrollposition (waagerecht und senkrecht, Tabelle, Seitenbereich und Fenster) bleibt jetzt erhalten */
@@ -4696,13 +4687,13 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
 (()=>{const ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="12.5" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2h2.5"/></svg>';
  const rows=table=>{const hs=[...table.tHead.rows[0].cells];const ci=hs.map((c,i)=>c.classList.contains('qa-edit')?i:-1).filter(i=>i>=0).at(-1);if(ci==null||ci<0)return null;const out=[];for(const r of table.tBodies[0]?.rows||[]){const th=r.querySelector('th');if(!th)continue;const n=[...th.childNodes].filter(x=>x.nodeType===3||!x.matches?.('button,.sn-mark,svg')).map(x=>x.textContent).join('').replace(/\s+/g,' ').trim();if(!n)continue;const v=(r.cells[ci]?.querySelector('input')?.value||'').trim().replace(/^n\.\s*b\.$/i,'n.b.');out.push([n,v,...[...r.querySelectorAll('.qa-kn select')].map(s=>s.value)])}return out};
  const WAND='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 10.5 20 20"/><path d="M7.5 2.5v2.5M2.5 7.5H5M3.9 3.9l1.8 1.8M11.1 3.9 9.3 5.7M3.9 11.1l1.8-1.8"/></svg>';
- const take=table=>{let n=0;for(const i of table.querySelectorAll('td.qa-edit input')){if(String(i.value||'').trim()||!String(i.placeholder||'').trim()||i.placeholder==='—')continue;i.value=i.placeholder;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));n++}const msg=n?n+' '+kindOf(table)+(n===1?'':'n')+' aus den Vorschlägen übernommen.':'Keine leeren Felder mit Vorschlag.';try{typeof quarterToast==='function'?quarterToast(msg):(window.classroomToast?.(msg)??alert(msg))}catch{}};
+ const take=table=>{let n=0;for(const i of table.querySelectorAll('td.qa-edit input')){if(String(i.value||'').trim()||!String(i.placeholder||'').trim()||i.placeholder==='—')continue;i.value=i.placeholder;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));n++}const msg=n?n+' '+kindOf(table)+(n===1?'':'n')+' aus den Vorschlägen übernommen.':'Keine leeren Felder mit Vorschlag.';classroomToast(msg);};
  const kindOf=table=>[...(table?.tHead?.rows[0]?.cells||[])].some(c=>/^Ganzjahr/.test(c.textContent.trim()))?'Ganzjahresnote':'Halbjahresnote';/* 1.985: merkt sich das Übertragene (uebertragen.js) */const uid=table=>currentSubject+'::'+currentClassId+'::'+(kindOf(table)==='Ganzjahresnote'?'gj':'hj')+'::'+(currentHalfYearId??'');const copy=async(table,only)=>{const K=kindOf(table);const A=rows(table)||[],R=A.filter(r=>!only||only.has(cmTransfer.norm(r[0]))),ok1=R.filter(r=>r[1]),/* Kopfnoten eingetragen: Note, AV und SV in einem Zug */kn=A.some(r=>r[2]||r[3]),zeilen=kn?R.filter(r=>r.slice(1).some(Boolean)):ok1,txt=classroomNotenText(kn?'kn':'zeugnis',zeilen,{punkte:classUsesGradePoints()}),miss=R.length-ok1.length,ohne=kn?R.filter(r=>!r[2]||!r[3]).length:0;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{try{const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}catch{}}
-  if(ok&&zeilen.length)window.cmTransfer?.mark(uid(table),only);const fehlt=[miss&&miss+' ohne Note',ohne&&ohne+' ohne vollständige Kopfnoten'].filter(Boolean).join(', '),msg=ok?(zeilen.length?ok1.length+' '+K+(ok1.length===1?'':'n')+(kn?' und die Kopfnoten':'')+' kopiert'+(fehlt?' ('+fehlt+')':'')+' – jetzt in '+classroomZiel('zeugnis')+' die Noteneingabe öffnen und das Lesezeichen „Noten eintragen“ antippen.':'Noch keine '+K+' eingetragen.'):'Kopieren nicht möglich.';try{typeof quarterToast==='function'?quarterToast(msg):(window.classroomToast?.(msg)??alert(msg))}catch{}if(ok&&zeilen.length)window.cmTransfer?.guide()};
+  if(ok&&zeilen.length)window.cmTransfer?.mark(uid(table),only);const fehlt=[miss&&miss+' ohne Note',ohne&&ohne+' ohne vollständige Kopfnoten'].filter(Boolean).join(', '),msg=ok?(zeilen.length?ok1.length+' '+K+(ok1.length===1?'':'n')+(kn?' und die Kopfnoten':'')+' kopiert'+(fehlt?' ('+fehlt+')':'')+' – jetzt in '+classroomZiel('zeugnis')+' die Noteneingabe öffnen und das Lesezeichen „Noten eintragen“ antippen.':'Noch keine '+K+' eingetragen.'):'Kopieren nicht möglich.';classroomToast(msg);if(ok&&zeilen.length)window.cmTransfer?.guide()};
  const place=()=>{for(const table of document.querySelectorAll('table.qso')){if(!table.offsetParent)continue;const panel=table.closest('section,.panel')||document;const has=!!table.querySelector('td.qa-edit input');let b=panel.querySelector('.qs-hj-copy');if(!has){b?.remove();panel.querySelector('.qs-hj-take')?.remove();continue}const pr=[...panel.querySelectorAll('.page-print-button')].find(x=>x.offsetParent);if(!pr)continue;if(!b){b=document.createElement('button');b.type='button';b.className='qs-hj-copy exam-untis';b.innerHTML=ICON;b.onclick=()=>{const t=b.closest('section,.panel')?.querySelector('table.qso')||document.querySelector('table.qso');if(!t)return;window.cmTransfer?cmTransfer.click(uid(t),only=>copy(t,only)):copy(t)}}window.cmTransfer?.attach(b,uid(table));{const K=kindOf(table),Z=classroomZiel('zeugnis'),T=K+'n kopieren: für '+Z+(Z==='ILE'?', samt Kopfnoten':'')+'. Dort mit dem Lesezeichen „Noten eintragen“ einfügen';if((b.dataset.utT??b.title)!==T){b.title=T;if(b.dataset.utT!==undefined)b.dataset.utT=T;b.setAttribute('aria-label',K+'n kopieren')}}if(b.nextElementSibling!==pr)pr.before(b);for(const k of ['width','height','minWidth','minHeight','borderRadius','borderColor'])b.style[k]=getComputedStyle(pr)[k]/* 1.923: „Vorschläge übernehmen“ – leere Halbjahresnoten mit dem grauen Vorschlag füllen (danach kopiert „Halbjahresnoten kopieren“ auch diese) */
    let w=panel.querySelector('.qs-hj-take');if(!w){w=document.createElement('button');w.type='button';w.className='qs-hj-take exam-untis';w.title='Vorschläge übernehmen: leere Zeugnisnoten mit den grauen Vorschlägen füllen';w.setAttribute('aria-label','Vorschläge übernehmen');w.innerHTML=WAND;w.onclick=()=>{const t=w.closest('section,.panel')?.querySelector('table.qso');if(t)take(t)}}
    if(w.nextElementSibling!==b)b.before(w);for(const k of ['width','height','minWidth','minHeight','borderRadius','borderColor'])w.style[k]=b.style[k]}};
- let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{place()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});addEventListener('load',place)})();
+ classroomOnDomChange(place)})();
 ;
 
 /* ==== noten/compact-view.js ==== */
@@ -4734,8 +4725,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  for(const row of table.rows)for(const cell of row.cells){cell.removeAttribute('style');cell.removeAttribute('width');if(cell.parentElement.parentElement.tagName==='THEAD'){const text=[...cell.querySelectorAll('.compact-cell-value')].map(n=>n.textContent);let label=q1Labels.get(cell)||(text.length?text.join(' · '):cell.textContent.replace(/\s+/g,' ').trim());if(!q1Labels.has(cell)){if(source.classList.contains('participation-task-table')){const date=label.match(/\b\d{2}\.\d{2}\.\d{4}\b/);if(date){const extra=[...cell.querySelectorAll('.task-label-input')].map(n=>n.textContent.trim()).find(v=>v&&v!=='—');label=date[0]+(extra?' · '+extra:'')}}else if(source.classList.contains('task-table')&&!source.classList.contains('participation-task-table')&&cell.classList.contains('task-assessment-column'))label='Aufgabe '+(++taskIndex);}/* 10.03: sind Spalten des anderen Quartals eingeblendet, tragen auch die eigenen „Q1 · …“ bzw. „Q2 · …“ */if(cell.classList.contains('tests-half-cell'))label='Testmittel Q1+Q2';else if(cell.cellIndex>0&&!q1Labels.has(cell)&&q1Labels.size&&!/^Q[12] · /.test(label)){label=(q1Labels.next?'Q1 · ':'Q2 · ')+label}cell.replaceChildren();const span=document.createElement('span');span.className='compact-heading-label';span.textContent=label;if(cell.cellIndex>0){const face=document.createElement('div');face.className='compact-slanted-heading';face.append(span);cell.append(face)}else cell.append(span);cell.title=label}else{cell.className=cell.className.replace(/task-(?:assessment|student|partial-grade)-cell/g,'')}}
  wrap.__sig=sig;wrap.append(table);legend(panel);if(old)old.replaceWith(wrap);else panel.append(wrap);classroomKopfAnpassen(table);
  }
- function sync(){for(const panel of document.querySelectorAll('.panel')){if(panel.hasAttribute('data-quarter-summary')){legend(panel);continue;}if(!panel.querySelector('.table-wrap:not(.compact-table-wrap) table'))continue;const key=panel.dataset.customPanel||panel.id;/* 1.778: bei Klassenarbeiten/Klausuren keine Kompaktansicht – dort gibt es „Zeilen schmal“ und die Ergebnis-Übersicht */if(panel.classList.contains('exam-combined-results')||panel.closest('.exam-combined-page')){panel.querySelector('label.compact-view-toggle')?.remove();if(panel.classList.contains('is-compact-view')){panel.classList.remove('is-compact-view');panel.querySelector('.compact-table-wrap')?.remove()}continue}let toggle=panel.querySelector('[data-compact-toggle]');if(!toggle){const label=document.createElement('label');label.className='toggle compact-view-toggle';toggle=document.createElement('input');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.dataset.compactToggle='';const caption=document.createElement('span');caption.textContent='Kompaktansicht';label.append(toggle,caption);if(!label.title)label.title='Kompaktansicht: alle Spalten schmal';toggle.setAttribute('aria-label','Kompaktansicht');const heading=panel.querySelector('.section-title');if(heading){let display=heading.querySelector('.oral-display-actions');if(!display){display=document.createElement('div');display.className='oral-display-actions';heading.append(display)}display.append(label)}else panel.prepend(label);toggle.onchange=()=>{if(toggle.checked)enabled.add(key);else enabled.delete(key);panel.classList.toggle('is-compact-view',toggle.checked);if(toggle.checked)build(panel);else panel.querySelector('.compact-table-wrap')?.remove()}}toggle.checked=enabled.has(key);panel.classList.toggle('is-compact-view',toggle.checked);if(toggle.checked)build(panel)}}
- let queued=false;const observer=new MutationObserver(records=>{if(records.every(r=>r.target.closest?.('.compact-table-wrap,.compact-view-toggle,.compact-view-legend')))return;if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;observer.disconnect();sync();watch()})});function watch(){observer.observe(document.querySelector('main')||document.body,{childList:true,subtree:true})}sync();watch();
+ function sync(){for(const panel of classroomGezeigt('.panel')){if(panel.hasAttribute('data-quarter-summary')){legend(panel);continue;}if(!panel.querySelector('.table-wrap:not(.compact-table-wrap) table'))continue;const key=panel.dataset.customPanel||panel.id;/* 1.778: bei Klassenarbeiten/Klausuren keine Kompaktansicht – dort gibt es „Zeilen schmal“ und die Ergebnis-Übersicht */if(panel.classList.contains('exam-combined-results')||panel.closest('.exam-combined-page')){panel.querySelector('label.compact-view-toggle')?.remove();if(panel.classList.contains('is-compact-view')){panel.classList.remove('is-compact-view');panel.querySelector('.compact-table-wrap')?.remove()}continue}let toggle=panel.querySelector('[data-compact-toggle]');if(!toggle){const label=document.createElement('label');label.className='toggle compact-view-toggle';toggle=document.createElement('input');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.dataset.compactToggle='';const caption=document.createElement('span');caption.textContent='Kompaktansicht';label.append(toggle,caption);if(!label.title)label.title='Kompaktansicht: alle Spalten schmal';toggle.setAttribute('aria-label','Kompaktansicht');const heading=panel.querySelector('.section-title');if(heading){let display=heading.querySelector('.oral-display-actions');if(!display){display=document.createElement('div');display.className='oral-display-actions';heading.append(display)}display.append(label)}else panel.prepend(label);toggle.onchange=()=>{if(toggle.checked)enabled.add(key);else enabled.delete(key);panel.classList.toggle('is-compact-view',toggle.checked);if(toggle.checked)build(panel);else panel.querySelector('.compact-table-wrap')?.remove()}}toggle.checked=enabled.has(key);panel.classList.toggle('is-compact-view',toggle.checked);if(toggle.checked)build(panel)}}
+ classroomOnDomChange(sync);sync();
 })();
 ;
 
@@ -4755,8 +4746,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
     Fortschritt und Live-Notenspiegel kleben dabei nicht (position: relative), damit nichts verrutscht. */
  function fit(panel){/* 1.836: die Ergebnistabelle – nicht die Notengrenzen-Tabelle darüber */const t=panel.querySelector('table.test-detail-results')||[...panel.querySelectorAll('.table-wrap>table')].find(x=>!x.closest('.ng-box')),tb=t&&t.tBodies[0];if(!tb)return;const tw=t.closest('.table-wrap'),n=tb.rows.length||1,pr=panel.querySelector('.exam-progress'),prOn=!!(pr&&!pr.hidden&&pr.offsetParent),sc=scOf(panel),ns=panel.querySelector('.nsl'),doc=sc===document.scrollingElement;
   const R=el=>el.getBoundingClientRect(),ch=doc?innerHeight:sc.clientHeight;
-  const blockTop=prOn?R(pr).top:R(tw).top,fixed=(R(tw).top-blockTop)+(tw.offsetHeight-tb.offsetHeight);
-  const h=Math.max(20,Math.min(40,Math.floor((ch-2*G-fixed)/n*100)/100));panel.style.setProperty('--rc-h',h+'px');
+  /* Kopf und Fuß der Tabelle ändern ihre Höhe mit: rechnen, bis der Wert steht */
+  for(let i=0,h;i<5;i++){const fest=(prOn?R(tw).top-R(pr).top:0)+tw.offsetHeight-tb.offsetHeight,neu=Math.max(20,Math.min(40,Math.floor((ch-2*G-fest)/n*100)/100));if(neu===h)break;h=neu;panel.style.setProperty('--rc-h',h+'px')}
   /* Rand unter der Tabelle = G. 1.729: mit einem Abstandhalter statt Innenabstand – Safari zählt den Innenabstand
      eines Scrollbereichs nicht mit, dann lag die Tabelle unten an und oben schaute die Menüleiste hervor. */
   const host=doc?document.body:sc;if(host.__rcPB==null)host.__rcPB=host.style.paddingBottom||'';host.style.paddingBottom='0px';if(panel.__rcPB==null)panel.__rcPB=[panel.style.paddingBottom||'',panel.style.marginBottom||''];panel.style.paddingBottom='0px';panel.style.marginBottom='0px';
@@ -4772,11 +4763,10 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
      if(i.checked)requestAnimationFrame(()=>requestAnimationFrame(()=>{const sc=scOf(panel);if(sc===document.scrollingElement)scrollTo(0,1e7);else sc.scrollTop=1e7}))}}
    /* 1.836: nur einhängen, nicht ständig umsortieren (die Reihenfolge macht CSS „order“) – sonst schoben sich dieser Knopf und der Umschalter „+/−“ endlos gegenseitig weg */if(cv){if(lab.parentElement!==cv.parentElement)cv.after(lab)}else if(lab.parentElement!==acts||acts.firstElementChild!==lab)acts.prepend(lab);const i=lab.querySelector('input');i.checked=v;lab.title=v?'Zeilen wieder normal hoch':'Zeilen schmal: alle Schüler ohne Scrollen';i.setAttribute('aria-label',lab.title);
    if(panel.classList.contains('is-row-compact')!==v)apply(panel,v);else if(v)fit(panel)}}
- let q=false;const mo=new MutationObserver(rs=>{if(rs.every(r=>r.target.closest?.('label.row-compact-toggle')||[...r.addedNodes,...r.removedNodes].every(n=>n.classList?.contains('rc-spacer')||n.classList?.contains('rb-pad'))))return;if(q)return;q=true;requestAnimationFrame(()=>{q=false;mo.disconnect();sync();watch()})});
- function watch(){mo.observe(document.querySelector('main')||document.body,{childList:true,subtree:true})}
+ classroomOnDomChange(sync);
  addEventListener('resize',()=>{if(on())document.querySelectorAll('.is-row-compact').forEach(fit)});
  /* Fortschritt ein-/ausblenden → neu einpassen */document.addEventListener('click',e=>{if(on()&&e.target.closest?.('.exam-progress-btn'))setTimeout(()=>document.querySelectorAll('.is-row-compact').forEach(fit),60)});
- sync();watch();
+ sync();
 })();
 ;
 
@@ -4832,9 +4822,9 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  const HALF=/Halbjahr|Klassenarbeit|Klausur|Schuljahr|∑|Zeugnis/i;
  function kindOf(key){try{const g=subjectExamGroups(currentSubject).find(g=>(g.pages||[]).includes(key));return g?(g.material?'material':g.type):null}catch{return null}}
  function quarterOf(key,kind){try{if(kind==='quarterSummary'){const h=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId);return Number(h?.sharedQuarterSelection?.[currentHalfYearId])||0}const g=subjectExamGroups(currentSubject).find(g=>(g.pages||[]).includes(key));const i=g.pages.indexOf(key);return i>=0?i%2:0}catch{return 0}}
- let apply=function(){
+ function applyCompact(){
   if(document.documentElement.classList.contains('ph-lite'))return;
-  for(const t of document.querySelectorAll('table.compact-entry-table')){const panel=t.closest('[data-custom-panel]');if(!panel)continue;const key=panel.dataset.customPanel,kind=kindOf(key);
+  for(const t of classroomGezeigt('table.compact-entry-table')){const panel=t.closest('[data-custom-panel]');if(!panel)continue;const key=panel.dataset.customPanel,kind=kindOf(key);
    const sig=key+'|'+kind;
    for(const lab of t.querySelectorAll('thead th .compact-heading-label')){if(lab.dataset.qpSig===sig+'|'+lab.textContent)continue;
     const th=lab.closest('th');let txt=lab.textContent.trim(),qp='';
@@ -4848,14 +4838,13 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  /* 10.08: auch in der normalen Ansicht – kleines „Q1“/„Q2“ über jedem Spaltenkopf eines Quartals (per CSS, Text unverändert).
     Eingeblendete Spalten des anderen Quartals bekommen ihr eigenes Kürzel statt „1. Quartal“/„2. Quartal“. */
  function applyNormal(){
-  for(const t of document.querySelectorAll('[data-custom-panel] table:not(.compact-entry-table)')){const panel=t.closest('[data-custom-panel]'),key=panel.dataset.customPanel,kind=kindOf(key);const row=t.tHead?.rows[0];if(!row)continue;
+  for(const t of classroomGezeigt('[data-custom-panel] table:not(.compact-entry-table)')){const panel=t.closest('[data-custom-panel]'),key=panel.dataset.customPanel,kind=kindOf(key);const row=t.tHead?.rows[0];if(!row)continue;
    const on=QUARTERLY.has(kind)&&kind!=='quarterSummary',q=quarterOf(key,kind)+1;
    for(const th of row.cells){let tag='';
     if(on&&th.classList.contains('tests-half-cell'))tag='Q1 + Q2';/* 10.11: Plättchen wie Q1/Q2 */
     else if(on&&th.cellIndex>0&&!th.matches('.task-add-column,.task-space-column,.task-spacer-column')){
      if(th.hasAttribute('data-previous-quarter-cell'))tag='Q'+(q-1>0?q-1:1);else if(th.hasAttribute('data-next-quarter-cell'))tag='Q'+(q+1);else tag='Q'+q}
     if((th.dataset.qtag||'')!==tag){if(tag)th.dataset.qtag=tag;else delete th.dataset.qtag}}}}
- const _apply=apply;apply=function(){_apply();applyNormal()};
  /* 10.10: Höhe des Scrollbereichs so, dass die Tabelle (nach unten gescrollt) vom oberen Rand bis zur Legende reicht – kein verschenkter Platz */
  /* 10.12: Scrollbereich reicht immer bis zum unteren Bildschirmrand – egal wie weit die Seite gescrollt ist (oben Kopf, unten Mittelwert-Zeile fest) */
  function sizeWraps(){if(document.documentElement.classList.contains('ph-lite'))return;
@@ -4867,9 +4856,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
    if(fr&&fb.scrollTop===0&&w.scrollHeight>w.clientHeight){const over=fb.scrollHeight-fb.clientHeight;if(over>0&&h-over>=MIN)w.style.maxHeight=(h-over)+'px'}}}
  addEventListener('scroll',e=>{if(e.target?.classList?.contains?.('table-wrap'))return;requestAnimationFrame(sizeWraps)},{passive:true,capture:true});
  addEventListener('resize',()=>requestAnimationFrame(sizeWraps));window.classroomSizeWraps=sizeWraps;
- const _apply2=apply;apply=function(){_apply2();sizeWraps()};
- let planned=false;const run=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;try{apply()}catch(e){console.warn(e)}})};
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(run);else new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});run();
+ classroomOnDomChange(applyCompact);classroomOnDomChange(applyNormal);classroomOnDomChange(sizeWraps);
 })();
 ;
 
@@ -4883,7 +4870,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  const cfg=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY)||'{}');return {...DEF,...s,show:{...DEF.show,...(s.show||{})}}}catch{return structuredClone(DEF)}};
  const saveCfg=c=>{try{localStorage.setItem(SKEY,JSON.stringify(c))}catch{}};
  const ANLASS=[['trend','Abwärtstrend'],['tests','Tests in Folge'],['mm','Mitarbeit in Folge'],['ha','Hausaufgaben'],['near','Knapp vor 5'],['days','Lange ohne mündliche Note'],['abs','Fehltage mit Muster']];
- classroomEinstellungen('hinweise',3,()=>{const c=cfg(),neu=c=>{saveCfg(c);cntSig='';scheduleCount();refreshPill()},ab=(k,lab,mn,mx,st,einheit)=>({lab,t:'step',mn,mx,st,einheit,wert:c[k],setzen:v=>neu({...c,[k]:v})});
+ classroomEinstellungen('hinweise',3,()=>{const c=cfg(),neu=c=>{saveCfg(c);cntStand='';scheduleCount();refreshPill()},ab=(k,lab,mn,mx,st,einheit)=>({lab,t:'step',mn,mx,st,einheit,wert:c[k],setzen:v=>neu({...c,[k]:v})});
   return [{t:'Frühwarnung „Auffällig“ ab',zeilen:[ab('trend','Abwärtstrend',.1,3,.1,'Noten'),ab('ha','Fehlende Hausaufgaben',1,20,1),ab('near','Knapp vor 5',3,6,.1),ab('days','Ohne mündliche Note',1,99,1,'Tage')]},
    {t:'Frühwarnung zeigt',zeilen:ANLASS.map(([k,lab])=>({lab,t:'an',wert:!!c.show[k],setzen:v=>neu({...c,show:{...c.show,[k]:+v}})}))}]});
  const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -4904,16 +4891,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
   for(const row of t.tBodies[0]?.rows||[]){if(row.cells.length<2)continue;const name=(row.cells[0].querySelector('input')?.value||row.cells[0].textContent).replace(/\s+/g,' ').trim();if(!name)continue;const r=out[name]??={name,q:[{},{}]};
    heads.forEach((h,i)=>{if(!i)return;const c=row.cells[i];if(!c)return;const tx=String(c.querySelector('input')?.value??c.textContent).replace(/\s+/g,'').trim(),v=num(tx);if(v===null)return;
     if(h.base==='sonstige mitarbeit'){r.q[h.q].somi=v;r.q[h.q].somiT=tx}else if(h.base==='ha · fehlend')r.q[h.q].ha=v;else if(h.base==='halbjahr ∑'){r.hj=v;r.hjT=tx}else if(/^(klassenarbeit|klausur)$/.test(h.base)){r.ka=v;r.kaT=tx}})}}
- function summaryTable(key){return document.querySelector(`[data-custom-panel="${CSS.escape(key)}"] table`)}
- function collectRows(){const sum=sumGroup();if(!sum?.pages?.[0])return null;const key=sum.pages[0],s=sel(),out={};const phone=document.documentElement.classList.contains('ph-lite');
-  const vis=summaryTable(key);const hasHist=!!vis?.querySelector('th.previous-quarter-history-cell');
-  if(phone||(activePage===key&&(hasHist||s===0))){readTable(vis,s,out);return out}
-  const h=holder();if(!h)return null;h.sharedQuarterSelection??={};const old=h.sharedQuarterSelection[currentHalfYearId];
-  /* 1.782: sichtbare Seite nicht neu aufbauen – in einer unsichtbaren Kopie rechnen (sonst baute sich z. B. beim Kopfnoten-Schalter die Menüleiste neu auf) */
-  const live=document.querySelector('[data-custom-panel="'+CSS.escape(key)+'"]');let twin=null;if(live&&live.offsetParent){twin=live.cloneNode(true);twin.style.cssText+=';position:absolute!important;left:-99999px!important;top:0!important;visibility:hidden!important;pointer-events:none!important';live.setAttribute('data-custom-panel',key+'--ew');live.after(twin)}
-  try{for(const q of s>=1?[0,1]:[0]){h.sharedQuarterSelection[currentHalfYearId]=q;renderTasksPage(currentSubject,key);readTable(twin?twin.querySelector('table:not(.kn)'):summaryTable(key),q,out)}}
-  finally{h.sharedQuarterSelection[currentHalfYearId]=old;if(twin){twin.remove();live.setAttribute('data-custom-panel',key)}else if(activePage===key)renderTasksPage(currentSubject,key)}
-  return out}
+ const summaryTable=key=>document.querySelector(`[data-custom-panel="${CSS.escape(key)}"] table`);
+ function collectRows(){const key=sumGroup()?.pages?.[0];if(!key)return null;const out={};for(const q of sel()>=1?[0,1]:[0])readTable(classroomQuartalstabelle(key,q),q,out);return out}
  /* letzte mündliche Note je Name (beide Quartale des Halbjahres); auch für den fairen Würfel */
  function oralLast(){const res=new Map();try{const perf=subjectExamGroups(currentSubject).find(g=>g.type==='performance'&&g.halfYearId===currentHalfYearId);for(const key of (perf?.pages||[]).filter(Boolean)){const d=taskPageData(currentSubject,key);
    for(const st of d.students||[]){for(const tk of d.tasks||[]){const v=st.grades?.[tk.id];if(v===''||v==null||!tk.date)continue;const k=norm(st.name),cur=res.get(k)||{};if(String(v).toLowerCase()==='x'){if(tk.date===today())cur.absentToday=true}else if(!cur.date||tk.date>cur.date)cur.date=tk.date;res.set(k,cur)}}}}catch{}return res}
@@ -4977,21 +4956,20 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
   const box=prBtn?.parentElement||panel.querySelector('.section-title .oral-display-actions')||panel.querySelector('.section-title');if(!box)return;const have=panel.querySelector('.ew-btn');if(have){if(have.parentElement===box)return;have.remove()}
   const b=document.createElement('button');b.type='button';b.className='ew-btn';b.title='Auffällig – Frühwarnliste: Abwärtstrend, Hausaufgaben, knapp vor 5, lange ohne mündliche Note';b.innerHTML='<span aria-hidden="true">⚠︎</span><span class="ew-lbl">Auffällig</span>';b.setAttribute('aria-label','Auffällig');b.onclick=open;
   const pr=prBtn&&prBtn.parentElement===box?prBtn:box.querySelector('.page-print-button,.test-results-print');pr?pr.before(b):box.append(b)}
- /* 10.52: neutral wie die anderen Knöpfe; orange mit Zahl nur, wenn jemand auffällig ist.
-    Gezählt wird nur, wenn sich Klasse/Fach/Halbjahr oder die Daten ändern – nicht während einer Eingabe. */
- let cntSig='',cntN=0,cntT=null;
+ /* 10.52: neutral wie die anderen Knöpfe; orange mit Zahl nur, wenn jemand auffällig ist. Gezählt wird kurz nach der letzten Änderung und nur,
+    wenn sich die Daten der Klasse geändert haben, nie während einer Eingabe. */
+ let cntOrt='',cntStand='',cntN=0,cntT=0;const ort=()=>[currentSubject,currentClassId,currentHalfYearId].join('|'),stand=()=>ort()+JSON.stringify(subjectStates[stateScope(currentSubject)]?.customValues);
  function paintCount(){const b=document.querySelector('.ew-btn');if(!b)return;b.classList.toggle('ew-hot',cntN>0);let n=b.querySelector('.ew-n');if(cntN>0){if(!n){n=document.createElement('span');n.className='ew-n';n.setAttribute('aria-hidden','true');b.append(n)}if(n.textContent!==String(cntN))n.textContent=String(cntN)}else n?.remove();const t='Auffällig'+(cntN?' ('+cntN+')':'');if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
- function scheduleCount(){if(!document.querySelector('.ew-btn'))return;let sig='';try{sig=[currentSubject,currentClassId,currentHalfYearId,/* 12.53: reiner Seitenwechsel (aktive/letzte Seite) ist keine Datenänderung – sonst wurde nach jedem Wechsel alles neu gezählt */(localStorage.getItem(storageKey)||'').replace(/"(?:activePage|lastPage)":"[^"]*"/g,'').length].join('|')}catch{}if(sig===cntSig){paintCount();return}
-  clearTimeout(cntT);cntT=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest?.('[data-custom-panel]')&&a.matches('input,textarea,select')){scheduleCount();return}
-   let n=0;try{const rows=collectRows();n=rows?analyze(rows).count:0}catch{n=0}cntSig=sig;cntN=n;paintCount()},900)}
+ function scheduleCount(){if(!document.querySelector('.ew-btn'))return;if(cntOrt===ort())paintCount();
+  clearTimeout(cntT);cntT=setTimeout(()=>{const a=document.activeElement;if(a?.matches('input,textarea,select')&&a.closest('[data-custom-panel]')){scheduleCount();return}
+   if(stand()===cntStand)return;const rows=collectRows();cntN=rows?analyze(rows).count:0;cntOrt=ort();cntStand=stand();paintCount()},900)}
  /* iPhone: Hinweis in der Hinweiszeile (Zahl aus der sichtbaren Quartalsnoten-Tabelle) */
  function refreshPill(){if(!document.documentElement.classList.contains('ph-lite'))return;const flags=document.querySelector('.pl-bar .pl-flags');if(!flags)return;let n=0;
   try{const sum=sumGroup();if(sum&&activePage===sum.pages[0]){const rows={};readTable(summaryTable(sum.pages[0]),sel(),rows);n=analyze(rows).count}}catch{}
   let p=flags.querySelector('[data-ew-pill]');if(!n){if(p)p.remove();flags.hidden=!flags.children.length;return}
   if(!p){p=document.createElement('button');p.type='button';p.dataset.ewPill='1';p.className='ew-pill';p.onclick=e=>{e.stopPropagation();open()};flags.append(p)}
   const html=`<b>${n}</b> Auffällig`;if(p.innerHTML!==html)p.innerHTML=html;if(flags.hidden)flags.hidden=false;const r3=flags.closest('.pl-row3');if(r3?.hidden)r3.hidden=false}
- let q=false;const run=()=>{if(q)return;q=true;setTimeout(()=>{q=false;try{placeButton();refreshPill();scheduleCount()}catch(e){console.warn(e)}},120)};
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(run);else new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
+ classroomOnDomChange(placeButton);classroomOnDomChange(refreshPill);classroomOnDomChange(scheduleCount);
 })();
 ;
 
@@ -5075,7 +5053,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
     else{st=k.date===t?'heute':'Korrektur offen';cls=k.date===t?'plan':'warn';todo=k.date===t?'Bald':'Korrektur'}
     out.push({s,c,k,st,cls,todo,cl:String(c.label||c.name||''),sub:subjLabel(s)})}}
   return out.sort((a,b)=>(a.k.date||'9999')<(b.k.date||'9999')?-1:(a.k.date||'9999')>(b.k.date||'9999')?1:a.cl.localeCompare(b.cl,'de',{numeric:true}))}
- function openKa(x){try{document.querySelector('.pl-dlg')?.close()}catch{}try{if(x.s!==currentSubject)setSubject(x.s);if(x.c.id!==currentClassId)selectClass(x.c.id);const g=subjectExamGroups(currentSubject).find(g=>g.id===x.k.gid);if(g&&typeof currentHalfYearId!=='undefined'&&g.halfYearId&&g.halfYearId!==currentHalfYearId&&typeof setHalfYear==='function')setHalfYear(g.halfYearId);setPage((g?.pages||[])[0]||x.k.key)}catch(e){console.warn(e)}}
+ function openKa(x){try{document.querySelector('.pl-dlg')?.close()}catch{}try{if(x.s!==currentSubject)setSubject(x.s);if(x.c.id!==currentClassId)selectClass(x.c.id);setPage(subjectExamGroups(currentSubject).find(g=>g.id===x.k.gid)?.pages?.[0]||x.k.key)}catch(e){console.warn(e)}}
  /* 1.640: fehlende Klassenarbeiten als Warnung – die Lehrkraft gibt je Klasse an, wie viele Arbeiten im Halbjahr geschrieben werden (0 = keine) */
  const SOK='classroom-ka-soll-v2',sollGet=()=>{try{return JSON.parse(localStorage.getItem(SOK)||'{}')||{}}catch{return {}}},sollPut=o=>{try{localStorage.setItem(SOK,JSON.stringify(o))}catch{}};
  function missing(){const L=kaList(),S=sollGet(),out=[],ask=[],all=[];for(const s of Object.keys(typeof classesBySubject!=='undefined'?classesBySubject:{}))for(const c of classes(s)){const D=data(s,c.id);if(!D?.found||ruht(c,D))continue;
@@ -5275,8 +5253,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
   for(const c of C)if(!c.__sqRO){c.__sqRO=1;new ResizeObserver(()=>{raf||(raf=requestAnimationFrame(scan))}).observe(c.querySelector('.tp-btn')||c)}}};
  const splitHead=()=>{for(const h of document.querySelectorAll('.task-results-heading')){if(!h.offsetParent)continue;const v=h.querySelector(':scope>.oral-display-actions'),t=h.querySelector(':scope>.task-actions');if(!v||!t){h.classList.remove('tp-split');continue}h.classList.remove('tp-split');if(Math.abs(v.getBoundingClientRect().top-t.getBoundingClientRect().top)>4)h.classList.add('tp-split')}};
  let raf=0;const scan=()=>{raf=0;try{splitHead();square();for(const i of document.querySelectorAll('input.task-name-input'))if(isExamName(i)&&i.closest('.exam-task-card')?.offsetParent)paint(i)}catch(e){console.error("task-prompt",e)}};
- new MutationObserver(m=>{if(m.some(x=>!(x.target.closest&&x.target.closest('.tp-btn,.tp-dlg'))))raf||(raf=requestAnimationFrame(scan))}).observe(document.body,{childList:true,subtree:true});
- setTimeout(scan,500);document.addEventListener('input',e=>{if(e.target?.matches?.('input.task-name-input'))raf||(raf=requestAnimationFrame(scan))},true);addEventListener('resize',()=>{raf||(raf=requestAnimationFrame(scan))});
+ classroomOnDomChange(scan);document.addEventListener('input',e=>{if(e.target?.matches?.('input.task-name-input'))raf||(raf=requestAnimationFrame(scan))},true);addEventListener('resize',()=>{raf||(raf=requestAnimationFrame(scan))});
 })();
 ;
 
@@ -5308,7 +5285,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  let planned=false;const run=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;try{fit()}catch(e){console.warn(e)}})};
  addEventListener('resize',run);
  window.visualViewport?.addEventListener('resize',run);
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(run);else new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
+ classroomOnDomChange(fit);
  /* class/hidden-Wechsel lösen keinen childList-Change aus */
  new MutationObserver(run).observe(document.querySelector('main')||document.body,{attributes:true,attributeFilter:['class','hidden'],subtree:true});
  /* Seitenwechsel: Fläche wieder oben beginnen */
@@ -5372,12 +5349,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
   const want=new Set();for(let e=title.nextElementSibling;e&&e!==holder;e=e.nextElementSibling){if(!e.querySelector('table,button,select'))want.add(e)}
   for(const e of old)if(!want.has(e))e.classList.remove('fs-hide');
   for(const e of want)if(!e.classList.contains('fs-hide'))e.classList.add('fs-hide')}
- let planned=false;const run=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;try{place()}catch(e){console.warn(e)}})};
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(run);else new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
- function changed(){root.classList.toggle('fs-view',isOn());run();setTimeout(()=>{dispatchEvent(new Event('resize'))},60)}
+ classroomOnDomChange(place);
+ function changed(){root.classList.toggle('fs-view',isOn());place();setTimeout(()=>{dispatchEvent(new Event('resize'))},60)}
  addEventListener('keydown',e=>{if(e.key==='Escape'&&pseudo&&!document.querySelector('dialog[open]')){e.preventDefault();setPseudo(false)}});
  document.addEventListener('fullscreenchange',changed);document.addEventListener('webkitfullscreenchange',changed);
- addEventListener('resize',run);run();setTimeout(run,800);
+ addEventListener('resize',place);setTimeout(place,800);
  
 })();
 ;
@@ -7544,9 +7520,10 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 
   LT.dlg.querySelector('[data-back]')?.addEventListener('click',back);LT.dlg.querySelector('[data-x]').onclick=()=>LT.dlg.close();if(!LT.dlg.open)LT.dlg.showModal()}
  /* Im Noten-Manager: bei Tests aus einem iPad-Test oder einer Lerneinheit „i“ an den Namen und „iPad-Abgaben“ im Kopf */
- function findTaskByPage(key){try{for(const pg of customPagesFor(currentSubject)){const d=taskPageData(currentSubject,pg.key);for(const tk of d?.tasks||[])if(tk.testDetail?.pageKey===key)return tk}}catch{}return null}
+ const klassenTests=()=>subjectExamGroups(currentSubject).filter(g=>g.type==='tests').flatMap(g=>(g.pages||[]).filter(Boolean).flatMap(pg=>(taskPageData(currentSubject,pg)?.tasks||[]).map(tk=>({pg,tk}))));
+ function findTaskByPage(key){return klassenTests().find(x=>x.tk.testDetail?.pageKey===key)?.tk||null}
  /* 12.68: vom iPad-Test zur angelegten Testseite (Notengrenzen, Ergebnisse) */
- function taskOfVt(t){try{for(const pg of customPagesFor(currentSubject)){const d=taskPageData(currentSubject,pg.key);for(const tk of d?.tasks||[])if(tk.testDetail?.vtId===t.id&&tk.testDetail?.pageKey&&customPagesFor(currentSubject).some(p=>p.key===tk.testDetail.pageKey))return Object.assign(tk,{_pg:pg.key})}}catch{}return null}
+ function taskOfVt(t){const x=klassenTests().find(({tk})=>tk.testDetail?.vtId===t.id&&customPage(currentSubject,tk.testDetail.pageKey));return x?Object.assign(x.tk,{_pg:x.pg}):null}
  /* 12.69: zur Notentabelle „Tests“ – die Spalte dieses Tests hervorheben und hinrollen */
  function showTaskCol(pageKey,taskId){setPage(pageKey);scrollTo(0,0);let n=0;const go=()=>{const pn=[...document.querySelectorAll('[data-custom-panel]')].find(x=>x.offsetParent&&x.dataset.customPanel===pageKey)||document;const h=pn.querySelector('[data-task-id="'+CSS.escape(taskId)+'"]');const th=h&&h.closest('th,td');if(!th){if(++n<20)setTimeout(go,100);return}
   const tb=th.closest('table'),ci=th.cellIndex;document.querySelectorAll('.vt-colhl').forEach(x=>x.classList.remove('vt-colhl','vt-colhl-t','vt-colhl-b'));const rows=[...tb.rows];rows.forEach((tr,i)=>{const c=tr.cells[ci];if(c){c.classList.add('vt-colhl');if(i===0)c.classList.add('vt-colhl-t');if(i===rows.length-1)c.classList.add('vt-colhl-b')}});
@@ -7583,9 +7560,9 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
    const tx=src==='lerneinheit'?'Antworten ansehen':'iPad-Auswertung · '+names.size+'/'+(roster().length||names.size)+' abgegeben';if(src!=='lerneinheit'){const h='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg><span>'+LT.esc(tx)+'</span>';if(b.dataset.h!==tx){b.dataset.h=tx;b.innerHTML=h}}else if(b.textContent!==tx)b.textContent=tx}
   for(const tr of pn.querySelectorAll('.test-detail-results tbody tr')){const td=tr.cells[0];if(!td||td.querySelector('.vx-i'))continue;const n=td.textContent.trim();if(!names.has(n))continue;const b=document.createElement('button');b.type='button';b.className='vx-i';b.textContent='i';b.title='Abgabe von '+n+' ansehen';b.onclick=e=>{e.stopPropagation();open(n)};td.append(b)}}
  /* 1.836: „Alle iPad-Tests“ auch auf den Notenseiten (Tests-Übersicht und Testseiten) – rechts in der Aktionsleiste */
- function allBtn(){if(currentSubject!=='latein'&&!LT.classTests().length)return;const hosts=[...document.querySelectorAll('.test-detail-panel .test-toolbar>.tt-right')];for(const pn of document.querySelectorAll('[data-custom-panel]')){try{if(typeof isTestsPage==='function'&&isTestsPage(currentSubject,pn.dataset.customPanel)){const h=pn.querySelector(':scope>.section-title>.task-actions,.task-results-heading>.task-actions');if(h)hosts.push(h)}}catch{}}
-  for(const h of hosts){if(h.querySelector('.vt-allbtn'))continue;const b=document.createElement('button');b.type='button';b.className='vt-allbtn pi-icon';b.title='Alle iPad-Tests';b.setAttribute('aria-label','Alle iPad-Tests');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>';b.onclick=()=>LT.openManager(true);h.append(b)}}
- {let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{try{allBtn()}catch(e){console.error(e)}decorateTests()},250)}).observe(document.body,{childList:true,subtree:true})}
+ function allBtn(){const hosts=[...classroomGezeigt('.test-detail-panel .test-toolbar>.tt-right'),...classroomGezeigt('[data-custom-panel]').filter(pn=>isTestsPage(currentSubject,pn.dataset.customPanel)).map(pn=>pn.querySelector(':scope>.section-title>.task-actions,.task-results-heading>.task-actions'))].filter(h=>h&&!h.querySelector('.vt-allbtn'));
+  if(!hosts.length||currentSubject!=='latein'&&!LT.classTests().length)return;for(const h of hosts){const b=document.createElement('button');b.type='button';b.className='vt-allbtn pi-icon';b.title='Alle iPad-Tests';b.setAttribute('aria-label','Alle iPad-Tests');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>';b.onclick=()=>LT.openManager(true);h.append(b)}}
+ classroomOnDomChange(allBtn);classroomOnDomChange(decorateTests);
  function scoreOf(t,sub){const res=LT.gradeAll(t,sub);let pts=0;res.forEach((r,i)=>{for(const part of ['lemma','meaning']){const x=r[part];if(!x.max)continue;pts+=sub.over?.[i+':'+part]??(x.q?x.s:x.p)}});
   const tot=(LT.itemsOf(t,sub)||[]).reduce((a,it)=>a+LT.maxOf(it),0)||1,r=pts/tot*100;let sign=LT.SIGNS[6];const RT=LT.ratiosFor(t);for(const k of ['1','2','3','4','5'])if(r+1e-9>=RT[k]){sign=LT.SIGNS[k];break}return {pts:Math.round(pts*2)/2,tot,sign}}
  /* 14.70: eingesammelte Ergebnisse direkt per AirDrop an den Mac (nur iPhone/iPad) */LT.SENDB=(k,id)=>matchMedia('(pointer:coarse)').matches&&parent!==window&&parent.classroomResultsExport?'<button type="button" class="vt-btn vt-send" title="Eingesammelte Abgaben per AirDrop an Mac oder iPad senden" data-send="'+k+'" data-sid="'+LT.esc(id)+'"><svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5.5 15.5a8 8 0 1 1 13 0\"/><path d=\"M8.5 13.5a4 4 0 1 1 7 0\"/><path d=\"M12 13l-4 8h8z\"/></svg> AirDrop</button>':'';document.addEventListener('click',e=>{const b=e.target.closest?.('[data-send]');if(b)parent.classroomResultsExport({[b.dataset.send]:b.dataset.sid})});
@@ -9072,9 +9049,8 @@ function seatMapHtml(t,big){if(vtSeatOff())return big?'':'<div class="vt-card vt
   if(pageKey&&!dialog.querySelector('[data-export-page="'+CSS.escape(pageKey)+'"]')){const row=document.createElement('label');row.className='export-option';const input=document.createElement('input');input.type='checkbox';input.dataset.exportPage=pageKey;input.checked=true;const span=document.createElement('span');span.textContent=(panel.querySelector('h2')?.textContent||'Aktuelle Seite')+(panel.querySelector('.test-detail-topic input')?.value?' · '+panel.querySelector('.test-detail-topic input').value:'');row.append(input,span);document.getElementById('customExportOptions').append(row)}
   document.getElementById('confirmExport').textContent='Drucken / Exportieren';updateTaskExportOptions();updateExportFormat();
  }
- function add(){for(const panel of document.querySelectorAll('.panel')){/* Klassenarbeit und Test drucken aus der Leiste ihrer Ergebnisse */if(panel.matches('.exam-combined-page,.test-detail-panel')){panel.querySelector(':scope > .section-title [data-page-print]')?.remove();continue}if(!panel.querySelector('table:not(.kn)'))continue;const heading=panel.querySelector('.section-title');if(!heading)continue;/* Ansicht (links, rund) füllen die übrigen Module */if(!heading.querySelector('.oral-display-actions')){const display=document.createElement('div');display.className='oral-display-actions';heading.append(display)}/* gehört zu den Aktionen (rechts, eckig); fehlt die Leiste, wird sie angelegt */let home=heading.querySelector(':scope>:is(.task-actions,.semester-table-tools,.custom-heading-controls)');if(!home){home=document.createElement('div');home.className='task-actions';heading.append(home)}const existing=panel.querySelector('[data-page-print]');if(existing){if(existing.parentElement!==home)home.append(existing);continue}const b=document.createElement('button');b.type='button';b.className='page-print-button';b.dataset.pagePrint='';b.textContent='Drucken';b.onclick=()=>printPage(panel);home.append(b)}}
- /* 9.75: über den gemeinsamen Beobachter (gebündelt einmal je Bild statt bei jeder Einzeländerung) */
- if(typeof classroomOnDomChange==='function'){add();classroomOnDomChange(add)}else{const observer=new MutationObserver(()=>{observer.disconnect();add();watch()});function watch(){observer.observe(document.querySelector('main')||document.body,{childList:true,subtree:true})}add();watch()}
+ function add(){for(const panel of classroomGezeigt('.panel')){/* Klassenarbeit und Test drucken aus der Leiste ihrer Ergebnisse */if(panel.matches('.exam-combined-page,.test-detail-panel')){panel.querySelector(':scope > .section-title [data-page-print]')?.remove();continue}if(!panel.querySelector('table:not(.kn)'))continue;const heading=panel.querySelector('.section-title');if(!heading)continue;/* Ansicht (links, rund) füllen die übrigen Module */if(!heading.querySelector('.oral-display-actions')){const display=document.createElement('div');display.className='oral-display-actions';heading.append(display)}/* gehört zu den Aktionen (rechts, eckig); fehlt die Leiste, wird sie angelegt */let home=heading.querySelector(':scope>:is(.task-actions,.semester-table-tools,.custom-heading-controls)');if(!home){home=document.createElement('div');home.className='task-actions';heading.append(home)}const existing=panel.querySelector('[data-page-print]');if(existing){if(existing.parentElement!==home)home.append(existing);continue}const b=document.createElement('button');b.type='button';b.className='page-print-button';b.dataset.pagePrint='';b.textContent='Drucken';b.onclick=()=>printPage(panel);home.append(b)}}
+ add();classroomOnDomChange(add);
 })();
 ;
 
@@ -9168,34 +9144,47 @@ function seatMapHtml(t,big){if(vtSeatOff())return big?'':'<div class="vt-card vt
   if(quarterly(match.type))return atQuarter(match);
   return visible(match,target.quarter)?(match.pages.includes(match.lastPage)?match.lastPage:match.pages[0])||fallback():fallback();
  }
- function restoreView(){let view=views[scope()];const synthetic=!view;if(synthetic){if(!currentSubject||!currentClassId)return;view={subject:currentSubject,classId:currentClassId,page:activePage,halfYearId:currentHalfYearId,quarter:Number(holder()?.sharedQuarterSelection?.[currentHalfYearId])||0}}try{const target=currentPeriodTarget(view);if(synthetic&&!target)return;if(target){const page=pageForPeriod(view,target);view={...view,halfYearId:target.yearId,quarter:target.quarter,page};views[scope()]=view}}catch(error){window.classroomLogError?.(String(error?.message||error),'Startansicht')}const groups=subjectExamGroups(currentSubject),year=groups.find(g=>g.type==='halfYear'&&g.id===view.halfYearId),owner=groups.find(g=>g.pages?.includes(view.page));if(year)currentHalfYearId=year.id;else if(owner?.halfYearId)currentHalfYearId=owner.halfYearId;const h=holder();if(h&&Number.isInteger(view.quarter)){h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=view.quarter;persistClasses()}if(view.page==='empty-quarter'||view.page==='exam-overview'||view.page==='klausuren-abitur'||owner||customPagesFor(currentSubject).some(p=>p.key===view.page))activePage=view.page;}
+ function restoreView(){let view=views[scope()];const synthetic=!view;if(synthetic){if(!currentSubject||!currentClassId)return;view={subject:currentSubject,classId:currentClassId,page:activePage,halfYearId:currentHalfYearId,quarter:Number(holder()?.sharedQuarterSelection?.[currentHalfYearId])||0}}try{const target=currentPeriodTarget(view);if(synthetic&&!target)return;if(target){const page=pageForPeriod(view,target);view={...view,halfYearId:target.yearId,quarter:target.quarter,page};views[scope()]=view}}catch(error){window.classroomLogError?.(String(error?.message||error),'Startansicht')}const groups=subjectExamGroups(currentSubject),year=groups.find(g=>g.type==='halfYear'&&g.id===view.halfYearId),owner=groups.find(g=>g.pages?.includes(view.page));if(year)currentHalfYearId=year.id;else if(owner?.halfYearId)currentHalfYearId=owner.halfYearId;const h=holder();if(h&&Number.isInteger(view.quarter)){h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=view.quarter;persistClasses()}if(view.page==='empty-quarter'||view.page==='exam-overview'||view.page==='klausuren-abitur'||owner||customPage(currentSubject,view.page))activePage=view.page;}
  /* 1.981: 2. Halbjahr für viele Klassen anlegen – die gemerkte Ansicht der anderen Klassen bleibt, wie sie war */
  window.classroomViewsSnap=()=>JSON.parse(JSON.stringify(views));window.classroomViewsBack=old=>{const me=scope();for(const k of Object.keys(views))if(k!==me)delete views[k];for(const [k,v] of Object.entries(old||{}))if(k!==me)views[k]=v;remember()};
- const previousRestore=restoreSubjectState;restoreSubjectState=function(...args){const result=previousRestore(...args);restoreView();return result};
+ /* Zielseite beim Wechsel (rubrikMerken): sie steht fest, bevor gezeichnet wird */let ziel=null;
+ const previousRestore=restoreSubjectState;restoreSubjectState=function(...args){previousRestore(...args);restoreView();if(!ziel)return;const seite=ziel;ziel=null;ensureHalfYearStructure(currentSubject);activePage=seite()??activePage};
  classroomHooks.add('setPage','navigation-state: Ansicht merken',{after(){remember()}});
- /* 1.977: gewünschte Seite, wenn eine Klasse sie nicht hat – die nächste Klasse zeigt sie wieder */let wish=null;/* 1.982: gilt auch beim Wechsel des Fachs – vorher öffnete sich dort die zuletzt im anderen Fach benutzte Seite */const carryOver=function(change,bySubject){
+ /* Beim Wechsel von Klasse oder Fach bleibt die Rubrik: merkt sich die offene Seite und gibt eine Funktion zurück, die in der neuen Klasse die passende nennt (ohne Angabe: deren zuletzt offene).
+    wish: gewünschte Seite, wenn eine Klasse sie nicht hat – die nächste Klasse zeigt sie wieder */
+ let wish=null;function rubrikMerken(bySubject){
   let oldGroups=subjectExamGroups(currentSubject),selected=oldGroups.find(g=>g.pages?.includes(activePage)),years=oldGroups.filter(g=>g.type==='halfYear'),yearIndex=years.findIndex(g=>g.id===selected?.halfYearId),quarter=Number(holder()?.sharedQuarterSelection?.[currentHalfYearId])||0,siblings=oldGroups.filter(g=>g.type===selected?.type&&g.halfYearId===selected?.halfYearId),position=siblings.indexOf(selected),label=selected?.label;
-  /* 1.977: Klassenarbeits-Übersicht bleibt beim Klassenwechsel offen; fehlt die Seite in der neuen Klasse, öffnet sich die Mündliche Mitarbeit statt einer leeren Seite */const carry=wish&&wish.classId===currentClassId&&wish.subject===currentSubject&&wish.page===activePage?wish:null;wish=null;if(carry)({selected,yearIndex,position,label}=carry);const wasOverview=carry?carry.wasOverview:activePage==='exam-overview',wasEmpty=activePage==='empty-quarter',oldYears=years.findIndex(g=>g.id===currentHalfYearId);
-  const oralPage=()=>{const pg=oralKey();if(selected||wasOverview)wish={classId:currentClassId,subject:currentSubject,page:pg,selected,yearIndex,position,label,wasOverview};return pg};
-  const oralKey=()=>{const o=subjectExamGroups(currentSubject).find(g=>g.type==='performance'&&!g.digital&&!g.material&&(g.halfYearId??null)===(currentHalfYearId??null)),pg=o?.pages?.[quarter];return pg&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(o,quarter))?pg:'empty-quarter'};
-  const openOverview=()=>{setPage('exam-overview');const tab=document.querySelector('.exam-overview-tab');if(!tab||tab.closest('.hide'))setPage(oralPage())};
-  const isExam=selected&&!['performance','homework','tests','halfYear','semester','schoolYear','quarterSummary'].includes(selected.type)&&!selected.digital;
-  const vorher=activePage;remember();const result=change();if(bySubject&&(!holder()||(!selected&&!wasOverview)))return result;
-  if(wasOverview){const gs=subjectExamGroups(currentSubject),ys=gs.filter(g=>g.type==='halfYear'),y=ys[Math.max(0,oldYears)]||ys[0];if(y)currentHalfYearId=y.id;const h=holder();if(h&&currentHalfYearId){h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=quarter;persistClasses()}openOverview();remember();return result}
-  if(!carry&&vorher===window.classroomAbiturSeite){setPage(window.classroomAbitur.gilt(holder())?vorher:oralPage());remember();return result}
-  if(!selected){const h=holder();if(h&&currentHalfYearId){h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=quarter;persistClasses();setPage('empty-quarter')}remember();return result;}
-  const groups=subjectExamGroups(currentSubject),targetYears=groups.filter(g=>g.type==='halfYear'),year=targetYears[Math.max(0,yearIndex)]||targetYears[0],candidates=groups.filter(g=>g.type===selected.type&&(!year||g.halfYearId===year.id)),target=candidates.find(g=>g.label===label)||candidates[Math.max(0,position)]||candidates[0];
-  if(target){currentHalfYearId=target.halfYearId||currentHalfYearId;const h=holder();if(h){h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=quarter;persistClasses()}if(['performance','homework','tests'].includes(target.type)){const page=target.pages[quarter];setPage(page&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(target,quarter))?page:oralPage())}else{const matching=candidates.find(g=>(g.enabledQuarters||[g.quarterIndex??0]).includes(quarter));if(matching)openExamGroup(matching);else if(isExam)openOverview();else setPage(oralPage())}}else if(isExam)openOverview();else if(!wasEmpty)setPage(oralPage())
-  remember();return result;
- };
- const previousSelect=selectClass;selectClass=function(id){return id===currentClassId?previousSelect(id):carryOver(()=>previousSelect(id))};
- const previousSubject=setSubject;setSubject=function(subject,...rest){return subject===currentSubject||!currentClassId?previousSubject(subject,...rest):carryOver(()=>previousSubject(subject,...rest),true)};
- if(views[scope()]){
-  restoreView();setPage(activePage);
- }else if(currentSubject&&currentClassId){
-  const groups=subjectExamGroups(currentSubject),oral=groups.find(g=>g.type==='performance'&&g.halfYearId===currentHalfYearId)||groups.find(g=>g.type==='performance');if(oral)openExamGroup(oral);restoreView();setPage(activePage);
+  /* Die Übersicht der Klassenarbeiten bleibt offen; fehlt eine Seite in der neuen Klasse, öffnet sich die Mündliche Mitarbeit statt einer leeren Seite */
+  const carry=wish&&wish.classId===currentClassId&&wish.subject===currentSubject&&wish.page===activePage?wish:null;wish=null;if(carry)({selected,yearIndex,position,label}=carry);
+  const wasOverview=carry?carry.wasOverview:activePage==='exam-overview',wasEmpty=activePage==='empty-quarter',oldYears=years.findIndex(g=>g.id===currentHalfYearId),wasAbitur=!carry&&activePage===window.classroomAbiturSeite;
+  const isExam=selected&&!classroomNonExamTypes.includes(selected.type)&&!selected.digital;
+  const visible=group=>!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(group,quarter);
+  const quartal=()=>{const h=holder();if(h&&currentHalfYearId){h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=quarter;persistClasses()}};
+  const oralPage=()=>{const o=subjectExamGroups(currentSubject).find(g=>g.type==='performance'&&!g.digital&&!g.material&&(g.halfYearId??null)===(currentHalfYearId??null)),page=o?.pages?.[quarter]&&visible(o)?o.pages[quarter]:'empty-quarter';if(selected||wasOverview)wish={classId:currentClassId,subject:currentSubject,page,selected,yearIndex,position,label,wasOverview};return page};
+  const overview=()=>cmKlassenarbeit.exams().length?'exam-overview':oralPage();
+  remember();
+  return ()=>{
+   if(bySubject&&(!holder()||(!selected&&!wasOverview)))return;
+   const groups=subjectExamGroups(currentSubject),targetYears=groups.filter(g=>g.type==='halfYear');
+   if(wasOverview){currentHalfYearId=(targetYears[Math.max(0,oldYears)]||targetYears[0])?.id??currentHalfYearId;quartal();return overview()}
+   if(wasAbitur)return window.classroomAbitur.gilt(holder())?window.classroomAbiturSeite:oralPage();
+   if(!selected){if(!holder()||!currentHalfYearId)return;quartal();return 'empty-quarter'}
+   const year=targetYears[Math.max(0,yearIndex)]||targetYears[0],candidates=groups.filter(g=>g.type===selected.type&&(!year||g.halfYearId===year.id)),target=candidates.find(g=>g.label===label)||candidates[Math.max(0,position)]||candidates[0];
+   if(!target)return isExam?overview():wasEmpty?undefined:oralPage();
+   currentHalfYearId=target.halfYearId||currentHalfYearId;quartal();
+   if(['performance','homework','tests'].includes(target.type))return target.pages[quarter]&&visible(target)?target.pages[quarter]:oralPage();
+   const matching=candidates.find(g=>(g.enabledQuarters||[g.quarterIndex??0]).includes(quarter));if(matching)return matching.pages?.includes(matching.lastPage)?matching.lastPage:matching.pages?.[0];
+   return isExam?overview():oralPage();
+  };
  }
- remember();window.addEventListener('pagehide',remember);
+ const previousSelect=selectClass;selectClass=function(id){if(id!==currentClassId)ziel=rubrikMerken();return previousSelect(id)};
+ const previousSubject=setSubject;setSubject=function(subject){if(subjects[subject]&&subject!==currentSubject&&currentClassId)ziel=rubrikMerken(true);return previousSubject(subject)};
+ /* Beim Start die zuletzt offene Seite, in einer noch nie geöffneten Klasse die Mündliche Mitarbeit */
+ window.classroomStartansicht=()=>{
+  const neu=currentClassId&&!views[scope()];if(neu)remember();fachAnzeigen();if(!neu)return;
+  const groups=subjectExamGroups(currentSubject),oral=groups.find(g=>g.type==='performance'&&g.halfYearId===currentHalfYearId)||groups.find(g=>g.type==='performance');if(oral)openExamGroup(oral);
+ };
+ window.addEventListener('pagehide',remember);
 })();
 ;
 
@@ -9235,6 +9224,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
   tx=css=>css.replace(/([;{\s])color:\s*(?:#2f5f9b\b|rgb\(47, 95, 155\))/gi,'$1color:'+p.knopf).replace(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/gi,(match,r,g,b)=>{const hex='#'+[r,g,b].map(value=>Number(value).toString(16).padStart(2,'0')).join('');return expanded[hex]||match}).replace(/#[\da-f]{3,8}\b/gi,color=>expanded[color.toLowerCase()]||color);const namen={'--cm-aktiv':p.aktiv,'--cm-aktiv-grund':p.aktivGrund,'--cm-aktiv-rand':p.aktivRand,'--cm-aktiv-text':p.aktivText,'--cm-aktiv-satt':p.aktivSatt,'--cm-akzent':p.accent,'--cm-knopf':p.knopf,'--cm-knopf-rand':p.knopfRand,'--cm-rot':p.rot,'--cm-rot-rand':p.rotRand,'--cm-akzent-dunkel':p.dark,'--cm-grund':p.bg,'--cm-zart':p.pale,'--cm-reiter':p.tabs,'--cm-linie':p.line,'--cm-rand':p.border,'--cm-text':p.ink,'--cm-text-hell':p.muted,'--cm-rand-hell':p.randHell,'--cm-rand-stark':p.randStark,'--cm-text-satt':p.satt,'--cm-text-mittel':p.mittel,'--cm-text-matt':p.matt,'--cm-text-blass':p.blass,'--cm-text-blasser':p.blasser,'--cm-text-zart':p.zart,'--cm-text-hauch':p.hauch,'--cm-akzent-matt':p.akzentMatt,'--cm-akzent-hell':p.akzentHell,'--cm-flaeche':p.flaeche,'--cm-flaeche-stark':p.flaecheStark,'--cm-punkt':p.punkt,'--cm-schleier':p.schleier,/* Linie unter der Kopfzeile nur, wenn sich der Hintergrund darunter von ihr unterscheidet */'--cm-kopflinie':/^#fff(fff)?$/i.test(p.bg)?'transparent':p.line,'--cm-pfeil-grau':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23${p.pfeil.slice(1)}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,'--cm-haken':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${p.accent.slice(1)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")`,'--cm-pfeil':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${p.knopf.slice(1)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,'--cm-akzent-20':p.accent+'20','--cm-akzent-30':p.accent+'30','--cm-akzent-55':p.accent+'55','--cm-rand-55':p.border+'55','--cm-text-20':p.ink+'20','--cm-text-30':p.ink+'30'};window.classroomFarbnamen=':root{'+Object.entries(namen).map(([k,v])=>k+':'+v).join(';')+'}';rootCss=`\n${window.classroomFarbnamen}:root{--green:${p.accent};--primary:${p.accent};--primary-hover:${p.dark};--bg:${p.bg};--bg-color:${p.bg};--pale:${p.pale};--line:${p.line};--border-color:${p.line};--ink:${p.ink};--text-main:${p.ink};--muted:${p.muted}}`;
   davor();txCss=tx(originalCss);style.textContent=txCss+rootCss;document.querySelectorAll('style[id^=classroomThemeStyleX]').forEach(x=>x.remove());
   if(style.nextElementSibling)document.head.append(style);document.documentElement.dataset.theme=name;
+  for(const blatt of document.querySelectorAll('[data-farbe]'))blatt.media=blatt.dataset.farbe===name?'all':'not all';
   document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===name)));
   /* für Stellen, die eine Farbe aus der Seite auslesen und übernehmen */dispatchEvent(new Event('classroom-theme'));
  }
@@ -9297,7 +9287,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  function sign(v,points){if(points){const p=Math.floor(participationPoints(v)+1e-6);return p>=13?'++':p===12?'++/+':p===11?'+':p>=9?'+/o':p===8?'o':p>=6?'o/−':p===5?'−':p>=3?'−/--':p===2?'--':p===1?'--/---':'---'}const a=Math.max(1,Math.min(6,Math.floor(v))),b=Math.max(1,Math.min(6,Math.ceil(v)));return a===b?symbols[a-1]:symbols[a-1]+'/'+symbols[b-1]}
  function score(data,student,participation,points){if(!student||!data.tasks?.length)return null;const tasks=data.tasks;if(tasks.some(t=>!Number.isFinite(Number(t.weight))||Number(t.weight)<0)||Math.abs(tasks.reduce((a,t)=>a+Number(t.weight),0)-100)>.01)return null;const entered=tasks.filter(t=>numeric(student.grades?.[t.id])&&(!t.basisPage||numeric(student.rawScores?.[t.id])));if(!participation&&entered.length!==tasks.length)return null;const weight=entered.reduce((a,t)=>a+Number(t.weight),0);if(!weight)return null;return entered.reduce((a,t)=>a+(participation&&points?participationPoints(student.grades[t.id]):Number(student.grades[t.id]))*Number(t.weight),0)/(participation?weight:100)}
  /* 1.842: Namensindex gilt nur für einen Durchlauf – nach dem Umbenennen fanden die Übersichten (Schülerübersicht, Quartals-/Halbjahresübersicht, Export) die Person sonst bis zum Neuladen nicht mehr unter dem neuen Namen */let nameIndex=new WeakMap();
- function collect(all,only=null){(window.classroomSaveOnce||saveCurrentSubject)();nameIndex=new WeakMap();const sheets=new Map(),used=new Set();
+ function collect(all,only=null){classroomSaveOnce();nameIndex=new WeakMap();const sheets=new Map(),used=new Set();
  for(const [subject,classes] of Object.entries(classesBySubject))for(const item of classes){if(!all&&(subject!==currentSubject||item.id!==currentClassId))continue;if(only&&!only.has(subject+'::'+item.id))continue;const state=subjectStates[`${subject}::class::${item.id}`],values=state?.customValues||{},groups=item.examGroups||[],points=classGradingSystem(item)==='gradePoints',system=points?'Notenpunkte':'Noten',classKey=subject+'::'+item.id,sheet=sheets.get(classKey)||{classKey,label:item.label,name:item.label.replace(/^klasse\s*/i,''),subjectLabel:subjects[subject]?.label||subject,rows:[],width:1};sheet.points=points;sheets.set(classKey,sheet);
  const years=groups.filter(g=>g.type==='halfYear');if(!years.length)years.push({id:null,label:''});
  for(const year of years){const content=groups.filter(g=>(g.halfYearId||null)===year.id&&!['halfYear','semester','schoolYear','quarterSummary'].includes(g.type)),summaryGroup=groups.find(g=>g.type==='quarterSummary'&&(g.halfYearId||null)===year.id),settings=values[summaryGroup?.pages?.[0]]||{},semester=groups.find(g=>g.type==='semester'&&(g.halfYearId||null)===year.id),semesterSettings=values[semester?.pages?.[0]]||{},count=year.einQuartal?1:Math.max(0,...content.filter(g=>['performance','homework','tests'].includes(g.type)).map(g=>g.pages?.length||0),...content.map(g=>Number(g.quarterIndex)+1||1));
@@ -9348,7 +9338,7 @@ dialog.querySelector('[data-theme-close]').onclick=()=>dialog.close();dialog.add
  function exportSelected(){
   try{const sheets=[],used=new Set();for(const option of document.querySelectorAll('#customExportOptions [data-export-page]:checked')){
    const key=option.dataset.exportPage,panel=document.querySelector('[data-custom-panel="'+CSS.escape(key)+'"]');if(!panel)continue;
-   const table=panel.querySelector('table:not(.compact-entry-table)')||panel.querySelector('table:not(.kn)');if(!table)continue;
+   const table=panel.querySelector('table:not(.compact-entry-table,.ng-plain)')||panel.querySelector('table:not(.kn)');/* .ng-plain: die Notengrenzen, zur Anzeige in zwei Hälften geteilt */if(!table)continue;
    const omit=c=>c.matches('.task-add-column,.task-space-column'),text=c=>{if(c.tagName==='TH'){const date=c.querySelector('input[type=date]'),name=c.querySelector('.task-name-input'),weight=c.querySelector('.task-weight-control input');if(date||name)return [name?.value,date?.value?.split('-').reverse().join('.'),weight?weight.value+' %':''].filter(Boolean).join(' · ')}const field=c.querySelector('input:not([type=checkbox]):not([type=radio]),select,textarea');if(field)return field.tagName==='SELECT'?field.selectedOptions[0]?.textContent||'':field.value||'—';const clone=c.cloneNode(true);clone.querySelectorAll('button,.toggle,.task-weight-menu').forEach(n=>n.remove());return clone.textContent.trim().replace(/\s+/g,' ')};
    const title=docxPageTitle(key,panel.querySelector('h2')?.textContent||'Bewertungen'),rows=[{kind:'title',cells:[cell(title)]}],header=table.tHead?.rows[0];if(header)rows.push({kind:'header',cells:[...header.cells].filter(c=>!omit(c)).map(c=>cell(text(c)))});
    for(const tr of classroomDataOrder(table.tBodies[0]?.rows)){rows.push({kind:'data',cells:[...tr.cells].filter(c=>!omit(c)).map((c,i)=>{const value=text(c),number=value.replace(',','.'),g=[c,...c.querySelectorAll('*')].map(n=>[...n.classList].find(v=>/^g[1-6]$/.test(v))).find(Boolean);return cell(i>0&&/^-?\d+(?:[.,]\d+)?$/.test(value)?Number(number):value,g?Number(g.slice(1)):null)})})}
@@ -9395,7 +9385,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
     Gespeichert genau dort, wo die Quartals- bzw. Halbjahresübersicht sie ablegt (Fach kurz als aktuelles Fach, danach zurück). */
  function inClass(key,fn){const [subject,classId]=String(key||'').split('::');if(!subjects[subject]||!(classesBySubject[subject]||[]).some(c=>c.id===classId))throw new Error('Fach nicht gefunden');saveCurrentSubject();const s0=currentSubject,c0=currentClassId,sw=s0!==subject||c0!==classId;let r;
   if(sw){currentSubject=subject;currentClassId=classId}try{r=fn(subject)}finally{if(sw){currentSubject=s0;currentClassId=c0}}
-  if(r?.changed){try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}if(!sw){try{saveCurrentSubject();renderAll(true);setPage(activePage)}catch(e){console.warn(e)}}}return r}
+  if(r?.changed){try{notenSpeichern()}catch{}if(!sw){try{saveCurrentSubject();renderAll()}catch(e){console.warn(e)}}}return r}
  function selfNames(half){const subject=currentSubject,item=(classesBySubject[subject]||[]).find(c=>c.id===currentClassId),groups=subjectExamGroups(subject),lc=n=>String(n||'').trim().toLowerCase();
   const hys=groups.filter(g=>g.type==='halfYear'),hy=hys.find(g=>String(g.label||'').trim()===String(half||'').trim())||hys.at(-1)||{id:null},hid=hy.id??null,same=g=>(g.halfYearId??null)===hid;
   const q=Number(item?.sharedQuarterSelection?.[hid])||0,perf=groups.find(g=>g.type==='performance'&&!g.digital&&!g.material&&same(g)&&g.pages?.[q]),oral=perf?taskPageData(subject,perf.pages[q]):null;
@@ -9457,7 +9447,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
    if(!activeClassesBySubject[subject]&&list[0])activeClassesBySubject[subject]=list[0].id;
   }
   persistClasses();
-  try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}
+  try{notenSpeichern()}catch{}
   try{localStorage.setItem('notenrechner-period-dates','{}')}catch{}
   return {ok:true};
  }
@@ -9535,7 +9525,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
     if(jahr){const st=values[jahr.schul.pages?.[0]]||{},hj=y=>{const x=bl.find(x=>x.title.includes(y.label)),i=x?x.header.findIndex(h=>/^Halbjahresnote/.test(h.label)&&h.summary):-1;return i<0?null:val(x.cells[i])},a=hj(jahr.erst),b=hj(year),g=classroomJahrMix(st,a,b),z=v=>v.toLocaleString('de-DE',{maximumFractionDigits:2});if(g!==null){gj[name]=g;gjAus[name]=a===null?'nur 2. Hj.':'1. Hj. '+z(a)+' · 2. Hj. '+z(b)+' · '+classroomJahrGewicht(st).map(z).join(':')+(classroomJahrBesser(a,b,g)?' · ↗ im Zweifel '+classroomJahrBesser(a,b,g):'')}}}}catch(e){console.warn('heute half',e)}
   /* 1.922: gleiche Testnamen in mehreren Quartalen unterscheiden – „Test 1 (Q1)“ */{const c={};for(const t of tests)c[t.name]=(c[t.name]||0)+1;for(const t of tests)if(c[t.name]>1&&t.name)t.name+=' (Q'+(t.q+1)+')'}
   return {found:true,subject,subjectLabel:subjects?.[subject]?.label||subject,classLabel:item.label||'',halfLabel:year.label||'',hid:year.id??null,/* im 2. Halbjahr der Sek. I: berechnete Ganzjahresnoten, sonst null */gj,gjAus,/* 1.972: Halbjahr dieser Lerngruppe hat noch nicht begonnen (z. B. „Epochal (2. Hj.)“ im 1. Halbjahr) */notStarted:item.epoch==='h2'?/* 1.982: Epochalfach im 2. Halbjahr – bis zu dessen Beginn nicht begonnen, auch wenn der Beginn noch nicht eingetragen ist (dann voraussichtlicher Beginn) */(()=>{const s2=years[1]||(/^\s*2\./.test(years[0]?.label||'')?years[0]:null),st=s2?startOf(s2):'';if(st)return st>today;const s=+today.slice(5,7)>=8?+today.slice(0,4)+1:+today.slice(0,4);let b='';try{b=window.classroomHalfYearNext?.suggestStart?.()||''}catch{}return today<(b.slice(0,4)===String(s)?b:s+'-02-01')})():!!(startOf(year)&&startOf(year)>today),/* 1.975: Personen mit einer Quartalsnote „n. b.“ */nbq:(()=>{const o=new Set();for(const g of content)for(const k of g.pages||[]){const d=values[k];if(g.type==='performance')for(const st of d?.students||[])if(st.quarterReview?.teacher==='nb')o.add(normalize(st.name));if(g.type==='quarterSummary')for(const [n,r] of Object.entries(d?.reviews||{}))if(r?.teacher==='nb')o.add(normalize(n))}return [...o]})(),/* 1.960: eingetragene Halbjahresnoten (Zeugnis-Check) */fin:(()=>{try{const sem=groups.find(g=>g.type==='semester'&&(g.halfYearId??null)===(year.id??null)),F=sem?(values[sem.pages?.[0]]?.finalGrades||{}):{},o={};for(const [k,v] of Object.entries(F)){if(v==='nb'){o[k]='nb';continue}if(v!==''&&v!=null&&Number.isFinite(Number(v)))o[k]=Number(v)}return o}catch{return null}})(),halfStart:startOf(year),nextStart:later[0]||'',points,names:[...studs.values()],tests,mm,hw,ka,half,somi,quartal}}
- /* 14.95: zwischengespeichert, solange sich die Daten nicht ändern (für die Zahl am Knopf „Auffällig“) */const hdMemo=new Map();let hdStand=[];window.classroomHeuteData=key=>{const stand=[localStorage.getItem('notenrechner-fachwahl-states-v1'),localStorage.getItem('notenrechner-klassen-v1'),new Date().toDateString()];if(stand.some((x,i)=>x!==hdStand[i])){hdMemo.clear();hdStand=stand}if(!hdMemo.has(key)){(window.classroomSaveOnce||saveCurrentSubject)();hdMemo.set(key,heuteData(key))}return hdMemo.get(key)};
+ /* 14.95: zwischengespeichert, solange sich die Daten nicht ändern (für die Zahl am Knopf „Auffällig“) */const hdMemo=new Map();let hdStand=[];window.classroomHeuteData=key=>{const stand=[localStorage.getItem('notenrechner-fachwahl-states-v1'),localStorage.getItem('notenrechner-klassen-v1'),new Date().toDateString()];if(stand.some((x,i)=>x!==hdStand[i])){hdMemo.clear();hdStand=stand}if(!hdMemo.has(key)){classroomSaveOnce();hdMemo.set(key,heuteData(key))}return hdMemo.get(key)};
  /* 14.93: Glocke – 2 Monate vor Halbjahresende einmal auf gefährdete Leistungen hinweisen (bis „Erledigt“) */
  const riskWin=()=>{let pd={};try{pd=JSON.parse(localStorage.getItem('notenrechner-period-dates')||'{}')||{}}catch{}const now=new Date(),t=new Date(now.getTime()-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   const L=Object.entries(pd).map(([k,v])=>({k,s:v?.start||''})).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.s)).sort((a,b)=>a.s<b.s?-1:1);let cur=null;for(const x of L)if(x.s<=t)cur=x;if(!cur)return null;
@@ -9556,12 +9546,12 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
      else if(B&&!dry){B.name=keepName;B.classroomId=survivorId;B.id=survivorId}
      if(A&&!dry){A.name=keepName;A.classroomId=survivorId;A.id=survivorId}}
     for(const [k,v] of Object.entries(d)){if(k==='students'||k==='tasks'||!v||typeof v!=='object'||Array.isArray(v))continue;for(const key of Object.keys(v)){if(N(key)!==N(dropName))continue;const tk=Object.keys(v).find(x=>N(x)===N(keepName))??(key===key.toLowerCase()?N(keepName):keepName);if(!empty(v[tk])&&!empty(v[key])&&JSON.stringify(v[tk])!==JSON.stringify(v[key]))res.conflicts.push({subject:label,page:pname(pg),task:k==='finalGrades'?'Halbjahresnote':k});else if(empty(v[tk])&&!dry)v[tk]=v[key];if(!dry)delete v[key]}}}}
-  if(!dry){try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}try{hdMemo?.clear?.()}catch{}try{buildCustomSubjectPanels(currentSubject)}catch{}}
+  if(!dry){try{notenSpeichern()}catch{}try{hdMemo?.clear?.()}catch{}try{buildCustomSubjectPanels(currentSubject)}catch{}}
   return res}
  /* 1.981: Umbenennen – Noten, die in den Übersichten unter dem Namen stehen (Halbjahres-/Schuljahresnote, Quartalsnoten übernommener Personen), mitnehmen */
  function renameKeys({srcs=[],from,to}){const N=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' '),a=N(from),b=N(to),empty=v=>v===undefined||v===null||v===''||(typeof v==='object'&&!Object.keys(v).length);let n=0;if(!a||!b||a===b)return {n};try{saveCurrentSubject()}catch{}
   for(const src of srcs){const [s,c]=String(src).split('::'),st=subjectStates?.[s+'::class::'+c];for(const d of Object.values(st?.customValues||{})){if(!d||typeof d!=='object')continue;for(const [k,v] of Object.entries(d)){if(k==='students'||k==='tasks'||!v||typeof v!=='object'||Array.isArray(v))continue;for(const key of Object.keys(v)){if(N(key)!==a)continue;const tk=Object.keys(v).find(x=>N(x)===b)??(key===key.toLowerCase()?b:to);if(empty(v[tk]))v[tk]=v[key];delete v[key];n++}}}}
-  if(n){try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}try{hdMemo?.clear?.()}catch{}try{buildCustomSubjectPanels(currentSubject);setPage(activePage)}catch{}}return {n}}
+  if(n){try{notenSpeichern()}catch{}try{hdMemo?.clear?.()}catch{}try{buildCustomSubjectPanels(currentSubject);setPage(activePage)}catch{}}return {n}}
  window.addEventListener('message',event=>{
   const msg=event.data;if(event.source!==parent||!msg?.id)return;
   try{
@@ -9595,7 +9585,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
  /* Fachvorgabe für Tests (Zahnrad am Fach → Reiter „Tests“): gilt für Tests mit Bewertungszeichen in allen Klassen, auch in der Oberstufe.
     Tests mit useSubject folgen der Vorgabe; ältere Tests behalten ihre eigenen Werte. */
  const defaultsOf=subject=>{const d=(typeof subjectStates!=='undefined'&&subjectStates?.__testDefaults?.[subject])||{};const pass=Number(d.pass);return {pass:Number.isFinite(pass)&&pass>0&&pass<=100?pass:50,halfPoints:d.halfPoints!==false,manual:!!d.manual&&!!d.ratios,ratios:d.ratios||null}};
- const eff=c=>{if(!c||c.system!=='participation'||!c.useSubject)return c;const d=defaultsOf(currentSubject);return {...c,pass:d.pass,halfPoints:d.halfPoints,manual:false,subjectRatios:d.manual?d.ratios:null}};
+ const eff=(c,subject=currentSubject)=>{if(!c||c.system!=='participation'||!c.useSubject)return c;const d=defaultsOf(subject);return {...c,pass:d.pass,halfPoints:d.halfPoints,manual:false,subjectRatios:d.manual?d.ratios:null}};
  function find(key){if(!key)return;for(const group of subjectExamGroups(currentSubject).filter(g=>g.type==='tests'))for(const pageKey of group.pages||[]){if(!pageKey)continue;const data=customPageValues(currentSubject,pageKey),task=data.tasks?.find(t=>t.testDetail?.pageKey===key);if(task)return {group,pageKey,data,task,config:task.testDetail}}}
  function thresholds(config){config=eff(config);const pass=Number(config.pass)/100;if(config.subjectRatios&&config.system==='participation')return [1,2,3,4,5,6].map(v=>({label:String(v),value:v,ratio:v===6?0:Math.max(0,Math.min(1,Number(config.subjectRatios[v])/100||0))}));if(config.system==='gradePoints')return [95,90,85,80,75,70,65,60,55,50,45,40,34,27,20,0].map((p,i)=>({label:String(15-i),value:15-i,ratio:i===15?0:Math.max(0,Math.min(1,p/100+pass-.45))}));const tendencies=config.system!=='participation'&&config.tendencies,indices=tendencies?Array.from({length:16},(_,i)=>i):[2,5,8,11,14,15],all=Array.from({length:16},(_,i)=>i<=11?pass+(11-i)*(1-pass)/12:pass*[.75,.625,.5,.5][i-12]);return indices.map((i,n)=>({label:tendencies?grades[i]:String(n+1),value:tendencies?taskGradeOptions(true)[i].value:n+1,ratio:i===15?0:all[i]}))}
  const step=c=>eff(c).halfPoints?.5:1;
@@ -9611,6 +9601,11 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
  function result(raw,config){config=eff(config);if(raw===''||raw==null)return null;const entries=thresholds(config);if(config.manual){const low=lowers(config),points=pts(raw,config);const i=low.findIndex(l=>points+1e-8>=l);return entries[i>=0?i:entries.length-1].value}const ratio=pts(raw,config)/Number(config.total);return entries.find(e=>ratio+1e-10>=e.ratio)?.value??entries.at(-1).value}
  function variant(config,student,task){return config.abGroups?{...config,...config.variants?.[student.testGroups?.[task.id]||'A']}:config}
  function synchronize(record){const {data,task,config}=record;if(config.direct)return;/* 10.10: Bewertungen direkt – nichts aus Rohpunkten berechnen */for(const student of data.students||[]){student.rawScores??={};student.grades??={};const value=result(student.rawScores[task.id],variant(config,student,task));student.grades[task.id]=value===null?'':String(config.system==='gradePoints'?pointsParticipation(value):value)}}
+ /* Noten aller Tests einer Seite aus ihren Rohpunkten (alleArbeitenBerechnen) */
+ window.classroomTestsBerechnen=(subject,key)=>{const data=customPageValues(subject,key);for(const task of data.tasks||[])if(task.testDetail)synchronize({data,task,config:task.testDetail})};
+ /* schreibt die Fachvorgabe fest in den Test; zurückgegebene behalten so die bisherige (subject-settings.js) */
+ const vorgabeFesthalten=(config,subject)=>{const e=eff(config,subject);for(const c of [config,...Object.values(config.variants||{})]){c.pass=e.pass;c.halfPoints=e.halfPoints}config.useSubject=false;return e};
+ window.classroomTestFesthalten=(config,subject)=>{config.subjectRatios=vorgabeFesthalten(config,subject).subjectRatios};
  // 9.26: Tendenzen aus → Note bleibt ganz, die Farbe zeigt aber die Tendenz (oberes Drittel der Notenstufe wie „+“, unteres wie „−“),
  // damit der Dreifachschalter (Aus | Nur Farbe | Schraffur) auch dann etwas zeigt.
  function shade(raw,c,value){if(value===null||raw===''||raw==null||!c||c.system!=='grades'||c.tendencies)return value;const v=Math.round(Number(value));if(!(v>=1&&v<=5))return value;const low=lowers(c),st=step(c),i=v-1,lo=Number(low[i]),hi=i===0?Number(c.total)+st:Number(low[i-1]);if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi-lo<=st)return value;const pos=(pts(raw,c)-lo)/(hi-lo);return pos>=2/3-1e-9?v-1/3:pos<1/3-1e-9?v+1/3:v}
@@ -9728,7 +9723,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
  // Gemeinsames „Manuell“ und Zurücksetzen für den Regler.
  const autoRatios=()=>{const m=merged(config.abGroups?'A':''),out={};thresholds({...m,manual:false}).forEach((e,i,a)=>{if(i<a.length-1)out[e.label]=Math.round(e.ratio*1000)/10});return out};
  const allConfigs=()=>config.abGroups?[config,config.variants.A,config.variants.B]:[config];
- const setManual=on=>{if(on){const ratios=autoRatios();if(config.system==='participation'&&config.useSubject){const e=eff(config);for(const c of allConfigs()){c.pass=e.pass;c.halfPoints=e.halfPoints}config.useSubject=false}config.manualRatios=ratios}else delete config.manualRatios;for(const c of allConfigs())c.manual=on;synchronize(record);saveCurrentSubject();render(record)};
+ const setManual=on=>{if(on){const ratios=autoRatios();if(config.system==='participation'&&config.useSubject)vorgabeFesthalten(config);config.manualRatios=ratios}else delete config.manualRatios;for(const c of allConfigs())c.manual=on;synchronize(record);saveCurrentSubject();render(record)};
  panel.querySelectorAll('[data-tsl-mode]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-checked')==='true')return;setManual(b.dataset.tslMode==='manual')});
 
  }
@@ -9803,7 +9798,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
 // oben bleibt der verborgene Schraffur-Schalter, „Zurückgegeben“ rückt ganz nach rechts.
 /* 9.57: Test – „Kompaktansicht“ aus der Kopfzeile in die Zeile „Ergebnisse“, links neben den Markierungs-Schalter (wie bei Klassenarbeiten) */
 (()=>{function place(){for(const panel of document.querySelectorAll('.test-detail-panel')){const cv=panel.querySelector('.test-detail-head label.compact-view-toggle');const head=panel.querySelector('.test-results-head');if(!cv||!head)continue;const seg=head.querySelector('.hatch-seg')||head.querySelector('.test-results-print');if(!seg)continue;if(cv.nextElementSibling!==seg){cv.classList.add('cv-in-results');seg.before(cv)}}}
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(place);place()})();
+ classroomOnDomChange(place);place()})();
 ;
 
 /* ==== noten/ala-notes.js ==== */
@@ -9898,7 +9893,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  const rename=document.createElement('button');rename.type='button';rename.className='rename-row-button hide';rename.textContent='✎';rename.title='Klausuren verwalten';rename.setAttribute('aria-label','Klausuren verwalten');document.getElementById('examPageTabs').before(rename);rename.onclick=()=>{const groups=KA.exams();openRenameRow('Klausuren verwalten',groups.map(g=>({label:'',value:g.label,save:name=>g.label=name})),()=>{persistExamGroups(currentSubject);restore();refreshExamNavigation();combine()})};
  KA.excluded=new Set(['halfYear','schoolYear','performance','homework','tests','quarterSummary','semester']);
  KA.exams=()=>subjectExamGroups(currentSubject).filter(g=>!KA.excluded.has(g.type)&&g.halfYearId===currentHalfYearId&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g)));
- KA.resultKey=g=>g.pages.find(k=>customPagesFor(currentSubject).some(p=>p.key===k&&p.system==='tasks'))||g.pages.at(-1);
+ KA.resultKey=g=>g.pages.find(k=>customPage(currentSubject,k)?.system==='tasks')||g.pages.at(-1);
  // Thema als Eingabefeld neben Datum (statt „＋ Thema“ in der Buttonleiste).
  window.classroomRefreshExamTopic=()=>{if(!KA.combined)return;const group=KA.exams().find(g=>g.id===KA.combined.dataset.examCombined),title=KA.combined.querySelector('[data-exam-combined-title]');if(!group||!title)return;const topic=customPageValues(currentSubject,KA.resultKey(group)).examTopic?.trim()||'';title.textContent=group.label;const field=KA.combined.querySelector('[data-exam-topic-field]');if(field&&document.activeElement!==field&&field.value!==topic){field.value=topic;field.dispatchEvent(new Event('input'))}};
  KA.OVERVIEW='exam-overview';KA.overviewRoot=null;
@@ -9914,7 +9909,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="12.5" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2h2.5"/></svg>';
   /* 1.985: merkt sich das Übertragene (uebertragen.js) */const uid=currentSubject+'::'+currentClassId+'::ka::'+group.id,T=window.cmTransfer;T?.attach(b,uid);const copy=async only=>{const g=(()=>{try{return subjectExamGroups(currentSubject).find(x=>x.id===group.id)||group}catch{return group}})(),R=untisRows(g).filter(r=>!only||only.has(T.norm(r[0]))),pts=classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints',zusatz=/* 1.839: Prüfungsart und Bemerkung für WebUntis (nur Sek I) *//* Sek II wird in IServ eingetragen, nicht in WebUntis – dort keine Prüfungsart/Bemerkung */(/* 1.843: alle Klassenarbeiten – ältere Klassen haben teils einen anderen Typ als „exam“ */!(window.classroomNonExamTypes||['performance','homework','tests','halfYear','semester','schoolYear','quarterSummary']).includes(g.type)&&!g.digital&&!pts?'# Prüfungsart: KSA Sek. 1\n'+(()=>{/* Nummer innerhalb des Halbjahres */try{const L=subjectExamGroups(currentSubject).filter(x=>!(window.classroomNonExamTypes||['performance','homework','tests','halfYear','semester','schoolYear','quarterSummary']).includes(x.type)&&(x.halfYearId||null)===(g.halfYearId||null)),n=L.findIndex(x=>x.id===g.id)+1;return n>0?'# Bemerkung: Klassenarbeit Nr. '+n+'\n':''}catch{return ''}})():''),txt=classroomNotenText('ka',R.filter(r=>r[1]!==''),{zusatz}),n=R.filter(r=>r[1]!=='').length,miss=R.length-n;
    let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{try{const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}catch{}}
-   if(ok&&n)T?.mark(uid,only);const msg=ok?n+(n===1?' Note':' Noten')+' kopiert'+(miss?' ('+miss+' ohne Note)':'')+' – jetzt in '+classroomZiel('ka')+' die Noteneingabe öffnen und das Lesezeichen „Noten eintragen“ antippen.':'Kopieren nicht möglich.';try{typeof quarterToast==='function'?quarterToast(msg):alert(msg)}catch{}/* beim ersten Mal die Anleitung mit dem Lesezeichen öffnen */if(ok&&n)T?.guide()};
+   if(ok&&n)T?.mark(uid,only);const msg=ok?n+(n===1?' Note':' Noten')+' kopiert'+(miss?' ('+miss+' ohne Note)':'')+' – jetzt in '+classroomZiel('ka')+' die Noteneingabe öffnen und das Lesezeichen „Noten eintragen“ antippen.':'Kopieren nicht möglich.';classroomToast(msg);/* beim ersten Mal die Anleitung mit dem Lesezeichen öffnen */if(ok&&n)T?.guide()};
   b.onclick=()=>T?T.click(uid,copy):copy(null);return b}
  KA.examPlural=()=>{const item=classesBySubject[currentSubject]?.find(c=>c.id===currentClassId);return classGradingSystem(item)==='gradePoints'?'Klausuren':'Klassenarbeiten'};
  function restore(){KA.overviewRoot?.remove();KA.overviewRoot=null;for(const {panel,parent,next} of locations){if(parent.isConnected){parent.insertBefore(panel,next?.parentElement===parent?next:null)}}locations=[];KA.combined?.remove();KA.combined=null}
@@ -9931,7 +9926,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  const fmtD=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'.'+m[2]+'.'+m[1]:''};
  function lockControl(getG,getRoot){const lab=document.createElement('label');lab.className='toggle exam-lock';lab.title='Zurückgegebene Arbeit sperren, damit nichts mehr versehentlich geändert wird.';lab.innerHTML='<input type="checkbox" role="switch"><span><span class="lk-c">🔒</span><span class="lk-o">🔓</span><span class="exam-lock-text"> Zurückgegeben</span></span>';const inp=lab.querySelector('input');inp.checked=!!getG().locked;
   /* 9.95: immer die aktuelle Gruppe (nach Speichern/Neuaufbau kann die beim Anlegen gemerkte veraltet sein – dann sperrte sich die Arbeit nach der ersten Eingabe wieder) */
-  const set=v=>{const old=getG(),fresh=(()=>{try{return subjectExamGroups(currentSubject).find(x=>x.id===old?.id)}catch{return null}})();for(const g of new Set([old,fresh].filter(Boolean))){g.locked=v;g.lockedAt=v?new Date().toISOString().slice(0,10):''};persistExamGroups(currentSubject);saveCurrentSubject();inp.checked=v;examLockRefresh()};
+  const set=v=>{const old=getG(),fresh=(()=>{try{return subjectExamGroups(currentSubject).find(x=>x.id===old?.id)}catch{return null}})();for(const g of new Set([old,fresh].filter(Boolean))){g.locked=v;g.lockedAt=v?new Date().toISOString().slice(0,10):''};persistExamGroups(currentSubject);saveCurrentSubject();inp.checked=v;examLockRefresh();if(!v)schluesselNachEntsperren(getG())};
   inp.onchange=()=>set(inp.checked);lab._unlock=()=>set(false);return lab}
  function examLockRefresh(){if(!KA.combined)return;const g=subjectExamGroups(currentSubject).find(x=>x.id===KA.combined.dataset.examCombined);if(!g)return;const ctl=KA.combined.querySelector('.exam-lock');if(ctl)ctl.querySelector('input').checked=!!g.locked;lockApply(KA.combined,!!g.locked,fmtD(g.lockedAt),()=>{ctl?._unlock?.()});}
  /* 2.040: Reste der früheren Unterschriften-Häkchen entfernen */
@@ -9959,7 +9954,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  function nsTitle(subject,pageKey){const t=document.getElementById('notenspiegelTitle');if(!t)return;let label=null;const f=window.classroomNsTask;
   if(f&&f.pageKey===pageKey){const task=(taskPageData(subject,pageKey).tasks||[]).find(x=>x.id===f.taskId);label='Test – '+(task?.name||'Test')}
   else if(typeof isTestsPage==='function'&&isTestsPage(subject,pageKey)){const rest=t.textContent.split(' – ').slice(1).join(' – ');label='Tests'+(rest?' – '+rest:'')}
-  else{const g=subjectExamGroups(subject).find(g=>!['tests','performance','homework','halfYear','schoolYear','semester','quarterSummary'].includes(g.type)&&g.pages?.includes(pageKey));if(g){const rk=g.pages.find(k=>customPagesFor(subject).some(p=>p.key===k&&p.system==='tasks'))||g.pages.at(-1),topic=(customPageValues(subject,rk).examTopic||'').trim(),kind=KA.examPlural()==='Klausuren'?'Klausur':'Klassenarbeit';label=kind+' – '+(topic||g.label)}}
+  else{const g=subjectExamGroups(subject).find(g=>!['tests','performance','homework','halfYear','schoolYear','semester','quarterSummary'].includes(g.type)&&g.pages?.includes(pageKey));if(g){const rk=g.pages.find(k=>customPage(subject,k)?.system==='tasks')||g.pages.at(-1),topic=(customPageValues(subject,rk).examTopic||'').trim(),kind=KA.examPlural()==='Klausuren'?'Klausur':'Klassenarbeit';label=kind+' – '+(topic||g.label)}}
   if(label){t.textContent='Notenspiegel · '+label;t.title=label}else t.removeAttribute('title');t.classList.add('ns-title');
   let sub=document.getElementById('notenspiegelSub');if(!sub){sub=document.createElement('p');sub.id='notenspiegelSub';sub.className='ns-sub';t.after(sub)}const cls=(classesBySubject[subject]||[]).find(c=>c.id===currentClassId)?.label||'';sub.textContent=[subjects[subject]?.label,cls].filter(Boolean).join(' · ')}
  /* Einzahl bei genau einer Arbeit: „Klausur“/„Klassenarbeit“/„Test“, ab der zweiten Mehrzahl. */
@@ -9971,7 +9966,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  function wOf(g){const w=Number(g?.examWeight);return Number.isFinite(w)&&w>0?w:1}
  function overview(){if(activePage!==KA.OVERVIEW||KA.overviewRoot)return;const groups=KA.exams(),host=document.getElementById('customPanels');if(!host)return;
   const plural=KA.examPlural(),singular=plural==='Klausuren'?'Klausur':'Klassenarbeit',headWord=groups.length===1?singular:plural,year=subjectExamGroups(currentSubject).find(g=>g.type==='halfYear'&&g.id===currentHalfYearId);
-  const cols=groups.map(g=>{const key=KA.resultKey(g),data=customPagesFor(currentSubject).some(p=>p.key===key)?taskPageData(currentSubject,key):null,system=taskGradeSystem(currentSubject,key);return {g,key,data,system,topic:(data&&customPageValues(currentSubject,key).examTopic||'').trim()}});
+  const cols=groups.map(g=>{const key=KA.resultKey(g),data=customPage(currentSubject,key)?taskPageData(currentSubject,key):null,system=taskGradeSystem(currentSubject,key);return {g,key,data,system,topic:(data&&customPageValues(currentSubject,key).examTopic||'').trim()}});
   const students=[],seen=new Set();for(const c of cols)for(const st of c.data?.students||[]){const name=(st.name||'').trim();if(!name)continue;const id=st.classroomId||st.id||name;if(seen.has(id))continue;seen.add(id);students.push({id,name})}
   const find=(c,stu)=>(c.data?.students||[]).find(x=>(x.classroomId||x.id||(x.name||'').trim())===stu.id||(x.name||'').trim()===stu.name);
   const points=cols.some(c=>c.system==='gradePoints');
@@ -10070,20 +10065,20 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
    if(!key){sum.innerHTML='<span class="ng-title">Notengrenzen · '+htmlEscape(det.dataset.ngCaption)+'</span>';continue}
    let b,saved;try{b=taskBasisConfig(currentSubject,key);saved=customPageValues(currentSubject,key)}catch{continue}
    let pv=b.pass;if(saved.manual&&b.system!=='gradePoints')try{const e4=taskBasisThresholdEntries(currentSubject,key,true).find(e=>e.label==='4−');if(e4)pv=e4.ratio}catch{}
-   const err=b.base==='text',pass=String(Math.round(pv*1000)/10).replace('.',','),fv=(typeof subjectScaleActive==='function'&&b.system==='grades'&&subjectScaleActive(currentSubject))||(typeof klausurActive==='function'&&b.system==='gradePoints'&&klausurActive(currentSubject));
-   const info=(err?b.total+' Wörter · ausreichend bis '+pass+' % Fehler':b.total+' Punkte · '+(b.system==='gradePoints'?'bestanden ab 5 P':'ausreichend ab '+pass+' %'))+(saved.manual?' · manuell':fv?' · Fachvorgabe':'');
+   const err=b.base==='text',pass=String(Math.round(pv*1000)/10).replace('.',','),fv=b.system==='grades'?subjectScaleActive(currentSubject):klausurActive(currentSubject),fest=saved.festerSchluessel!==undefined;
+   const info=(err?b.total+' Wörter · ausreichend bis '+pass+' % Fehler':b.total+' Punkte · '+(b.system==='gradePoints'?'bestanden ab 5 P':'ausreichend ab '+pass+' %'))+(saved.manual?' · manuell':fest?' · wie zurückgegeben':fv?' · Fachvorgabe':'');
    const cap=ngCap(key,det.dataset.ngCaption);sum.innerHTML='<span class="ng-title">Notengrenzen'+(cap?' · '+htmlEscape(cap):'')+'</span><span class="ng-info">'+htmlEscape(info)+'</span>';
    const ngKey='exam:'+key;if(!det.dataset.ngInit){det.dataset.ngInit='1';if(st[ngKey]!==undefined)det.open=!!st[ngKey];det.addEventListener('toggle',()=>{let s2={};try{s2=JSON.parse(localStorage.getItem('classroom-ng-open-v1')||'{}')}catch{}s2[ngKey]=det.open;try{localStorage.setItem('classroom-ng-open-v1',JSON.stringify(s2))}catch{}})}
-   ngMode(det,panel,key,b,saved,fv);ngSlider(panel,key,b,saved);ngSplit(panel,key)}}
- function ngMode(det,panel,key,b,saved,fv){det.querySelectorAll('.ng-badge,.ng-mode').forEach(x=>x.remove());const manual=!!saved.manual;
+   ngMode(det,panel,key,b,saved,fv,fest);ngSlider(panel,key,b,saved);ngSplit(panel,key)}}
+ function ngMode(det,panel,key,b,saved,fv,fest){det.querySelectorAll('.ng-badge,.ng-mode').forEach(x=>x.remove());const manual=!!saved.manual;
   const cb=[...panel.querySelectorAll('input[type=checkbox]')].find(i=>/Manuell/.test(i.closest('label')?.textContent||''));const reset=panel.querySelector('.manual-reset,[data-manual-reset],[data-custom-manual-reset]')||[...panel.querySelectorAll('button')].find(x=>x.textContent.trim()==='↺');
   cb?.closest('label')?.classList.add('ng-hide');reset?.classList.add('ng-hide');panel.querySelectorAll('.subject-scale-hint').forEach(x=>x.classList.add('ng-hide'));
   const subj=subjects[currentSubject]?.label||'',badge=document.createElement('div');badge.className='ng-badge'+(manual?' is-own':'');
-  badge.innerHTML='<span>Grenzen: <b>'+(manual?'eigene Werte':fv?'Fachvorgabe '+htmlEscape(subj):'automatisch berechnet')+'</b></span><div class="ng-wahl"></div>';
+  badge.innerHTML='<span>Grenzen: <b>'+(manual?'eigene Werte':fest?'wie zurückgegeben':fv?'Fachvorgabe '+htmlEscape(subj):'automatisch berechnet')+'</b></span><div class="ng-wahl"></div>';
   const seg=document.createElement('div');seg.className='mean-seg ng-mode';seg.setAttribute('role','radiogroup');seg.innerHTML='<button type="button" role="radio" aria-checked="'+(!manual)+'" data-m="0">Automatisch</button><button type="button" role="radio" aria-checked="'+manual+'" data-m="1">Manuell</button>';
   seg.onclick=async e=>{const t=e.target.closest('[data-m]');if(!t||t.getAttribute('aria-checked')==='true')return;
    // 9.23: Wechsel zu „Automatisch“ verwirft die eigenen Grenzen – nur nach Rückfrage 
-   if(t.dataset.m==='0'&&manual){if(!(await classroomConfirm('Deine eigenen Notengrenzen werden verworfen und wieder '+(fv?'aus der Fachvorgabe übernommen':'automatisch berechnet')+'. Fortfahren?')))return;reset?.click();setTimeout(()=>{const c2=[...panel.querySelectorAll('input[type=checkbox]')].find(i=>/Manuell/.test(i.closest('label')?.textContent||''));if(c2?.checked)c2.click()},0);return}
+   if(t.dataset.m==='0'&&manual){if(!(await classroomConfirm('Deine eigenen Notengrenzen werden verworfen und wieder '+(fest?'die vom Tag der Rückgabe':fv?'aus der Fachvorgabe übernommen':'automatisch berechnet')+'. Fortfahren?')))return;reset?.click();setTimeout(()=>{const c2=[...panel.querySelectorAll('input[type=checkbox]')].find(i=>/Manuell/.test(i.closest('label')?.textContent||''));if(c2?.checked)c2.click()},0);return}
    if(cb&&cb.checked!==(t.dataset.m==='1'))cb.click()};
   badge.lastElementChild.append(seg);(panel.querySelector('.custom-entry')||panel.firstElementChild)?.before(badge);const ent=panel.querySelector('.custom-entry'),opts=panel.querySelector('.options-stack');if(ent&&opts){opts.closest('.section-title')?.classList.add('ng-st-hidden');ent.classList.add('ng-entry-row');ent.append(opts);const iw=ent.querySelector('.input-wrap');if(iw)requestAnimationFrame(()=>{const h=iw.getBoundingClientRect().height;if(h)ent.style.setProperty('--ng-ih',h+'px')})}}
  function ngSlider(panel,key,b,saved){panel.querySelector('.ng-slider')?.remove();let entries;try{entries=taskBasisThresholdEntries(currentSubject,key,true)}catch{return}if(!entries?.length)return;
@@ -10136,18 +10131,16 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  classroomHooks.add('renderCustomSubjectPages','exam-overview: Notengrenzen und Sperre',{after(){if(KA.combined){enhanceScales();KA.examLockRefresh();setTimeout(KA.examLockRefresh,0)}}});
  classroomHooks.add('refreshExamNavigation','exam-overview: Reiter Klassenarbeiten',{after(){KA.navigation();queueMicrotask(()=>{if(!KA.combined)KA.combine();KA.overview()})}});
  classroomHooks.add('setPage','exam-overview: Klassenarbeitsseiten',{before(){KA.restore()},after(){KA.navigation();KA.combine(true);KA.overview()}});
- classroomHooks.add('renderAll','exam-overview: Klassenarbeitsseiten',{before(){KA.restore()},after(){KA.navigation();KA.combine();KA.overview()}});
  classroomHooks.add('buildCustomSubjectPanels','exam-overview: Seiten zurücklegen',{before(){KA.restore()}});
  /* 10.65: Fächervergleich – Ergebnisse aller Klassenarbeiten/Klausuren einer Klasse (Fach + Klasse), ohne Neuzeichnen */
  window.classroomExamValues=(subject,classId)=>{const s0=currentSubject,c0=currentClassId;try{currentSubject=subject;currentClassId=classId;
    const all=subjectExamGroups(subject),hy=id=>all.find(g=>g.type==='halfYear'&&g.id===id)?.label||'';
-   return all.filter(g=>!KA.excluded.has(g.type)).map(g=>{const key=KA.resultKey(g),data=customPagesFor(subject).some(p=>p.key===key)?taskPageData(subject,key):null,system=taskGradeSystem(subject,key);const values={};
+   return all.filter(g=>!KA.excluded.has(g.type)).map(g=>{const key=KA.resultKey(g),data=customPage(subject,key)?taskPageData(subject,key):null,system=taskGradeSystem(subject,key);const values={};
      for(const st of data?.students||[]){const name=(st.name||'').trim();if(!name)continue;try{const v=taskStudentResult(data,st,false);if(v!==null&&Number.isFinite(Number(v)))values[name]=Number(v)}catch{}}
      /* 13.86: Teilnoten je Aufgabe (z. B. Übersetzung, Begleitaufgaben) */const parts=(data?.tasks||[]).length>1?data.tasks.map(t=>{const v={};for(const st of data.students||[]){const name=(st.name||'').trim(),x=Number(st.grades?.[t.id]);if(name&&st.grades?.[t.id]!==''&&st.grades?.[t.id]!=null&&Number.isFinite(x))v[name]=x}return {id:t.id,label:t.name||'Aufgabe',values:v}}).filter(x=>Object.keys(x.values).length):[];
      /* Aufgaben mit Punkten bzw. Fehlern, bei mehreren auch direkt eingetragene Teilnoten */const zahl=(o,id)=>{const m={};for(const st of data.students||[]){const n=(st.name||'').trim(),x=st[o]?.[id];if(n&&x!==''&&x!=null&&Number.isFinite(Number(x)))m[n]=Number(x)}return m},tasks=(data?.tasks||[]).filter((t,_,T)=>t.basisPage||T.length>1).map(t=>{const b=t.basisPage?taskBasisConfig(subject,t.basisPage):{};return {id:t.id,label:t.name||'Aufgabe',max:Number(t.maximum)||b.total,err:b.base==='text',raw:zahl('rawScores',t.id),grades:zahl('grades',t.id)}});
      return {id:g.id,label:g.label||'',date:g.examDate||'',topic:(data&&customPageValues(subject,key).examTopic||'').trim(),halfYear:hy(g.halfYearId),system,values,parts,tasks}})}
   finally{currentSubject=s0;currentClassId=c0}};
- KA.navigation();KA.combine();KA.overview();
 })();
 
 (()=>{
@@ -10272,26 +10265,23 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
 })();
 ;
 
-/* ==== noten/previous-quarter.js ==== */
-// Read-only comparison with the first quarter; current-quarter calculations stay separate.
+/* ==== noten/anderes-quartal.js ==== */
+/* Schalter „1. Quartal“ bzw. „2. Quartal“ in der oberen Zeile: blendet die Eintragungen des anderen Quartals in derselben Tabelle ein, das 1. Quartal links,
+   das 2. rechts. Nur zum Vergleich, die Berechnungen des gezeigten Quartals bleiben unverändert. */
 (()=>{
- const quarterly=new Set(['performance','homework','tests']);
- let refreshing=false,pending=false;
- const originalTableStyles=new WeakMap();
- function clearInline(root=document){root.querySelectorAll('[data-previous-quarter-cell]').forEach(e=>e.remove());root.querySelectorAll('.previous-quarter-inline').forEach(table=>{table.classList.remove('previous-quarter-inline');const old=originalTableStyles.get(table);if(old===null)table.removeAttribute('style');else if(old!==undefined)table.setAttribute('style',old);originalTableStyles.delete(table)})}
-
- function context(){
-  const holder=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)||subjectPageSource(currentSubject);
-  if(Number(holder?.sharedQuarterSelection?.[currentHalfYearId])!==1)return null;
-  const groups=subjectExamGroups(currentSubject),group=groups.find(g=>g.pages.includes(activePage));
-  if(!group||['halfYear','schoolYear','semester'].includes(group.type))return null;
-  /* 9.85: Klassenarbeiten und Klausuren gelten fürs ganze Halbjahr – „1. Quartal“ würde nur dieselben Werte noch einmal zeigen */if(!quarterly.has(group.type)&&group.type!=='quarterSummary')return null;/* Halbjahresnote enthält Q1 und Q2 bereits – kein Vergleichsschalter. */
-  const panel=document.querySelector(`[data-custom-panel="${CSS.escape(activePage)}"]`);
-  const root=panel?.closest('[data-exam-combined]')||panel;
-  if(!root||root.classList.contains('hide'))return null;
-  return {holder,groups,group,root,key:['classroom-previous-quarter',currentSubject,currentClassId,currentHalfYearId,group.type,!!group.material].join(':')};
- }
- function readonlyTable(table){
+ const TABELLEN=['previous-quarter-inline','next-quarter-inline'],MERKMALE=['data-previous-quarter-cell','data-next-quarter-cell'],urstil=new WeakMap();
+ function leeren(){for(const e of document.querySelectorAll(MERKMALE.map(m=>'['+m+']')))e.remove();
+  for(const t of document.querySelectorAll(TABELLEN.map(k=>'.'+k))){t.classList.remove(...TABELLEN);const alt=urstil.get(t);if(alt===null)t.removeAttribute('style');else if(alt!==undefined)t.setAttribute('style',alt);urstil.delete(t)}}
+ /* Die gezeigte Seite und das andere Quartal (q: 0 oder 1). Klassenarbeiten und Halbjahresnoten gelten fürs ganze Halbjahr, dort gibt es nichts zu vergleichen.
+    Die Karten (iPhone, Seitenleiste) nutzen die Spalten des 1. Quartals, das 2. gibt es dort nicht. */
+ function seite(){
+  const wahl=(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId)||subjectPageSource(currentSubject))?.sharedQuarterSelection,jetzt=Number(wahl?.[currentHalfYearId]);
+  if(jetzt!==1&&(jetzt!==0||classroomLetztesQuartal()===0||document.documentElement.matches('.ph-lite,.cm-quick')))return null;
+  const group=subjectExamGroups(currentSubject).find(g=>g.pages.includes(activePage));if(!['performance','homework','tests','quarterSummary'].includes(group?.type))return null;
+  const root=document.querySelector(`[data-custom-panel="${CSS.escape(activePage)}"]`);if(!root||root.classList.contains('hide'))return null;
+  return {wahl,group,root,q:1-jetzt,key:['classroom-'+(jetzt?'previous':'next')+'-quarter',currentSubject,currentClassId,currentHalfYearId,group.type,!!group.material].join(':')}}
+ /* Tabelle ohne Eingabefelder und Schalter */
+ function kopie(table){
   const clone=table.cloneNode(true);
   clone.querySelectorAll('th .mean-seg:not(.seg-toggle)').forEach(seg=>seg.closest('th')?.classList.add('pq-mean-col'));/* 9.27: Mittelwert-Spalte merken – sie bekommt einen eigenen Schalter */
   clone.querySelectorAll('button,.toggle,.test-mean-slider,.mean-seg,.task-weight-toggle').forEach(e=>e.remove());
@@ -10307,123 +10297,53 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
    input.replaceWith(span);
   });
   clone.querySelectorAll('*').forEach(e=>{e.removeAttribute('id');for(const a of [...e.attributes])if(a.name.startsWith('data-')||a.name.startsWith('on')||['tabindex','contenteditable'].includes(a.name))e.removeAttribute(a.name)});
-  clone.removeAttribute('id');
-  clone.querySelectorAll('colgroup,.task-add-column,.task-spacer-column,.task-space-column').forEach(e=>e.remove());
+  clone.querySelectorAll('.task-add-column,.task-spacer-column,.task-space-column').forEach(e=>e.remove());
   clone.querySelectorAll('tbody td').forEach(cell=>{if(cell.cellIndex>0&&!cell.querySelector('.previous-quarter-value,.hw-ro')){const value=cell.querySelector('.task-end-grade, .compact-cell-value, span');if(value)value.classList.add('previous-quarter-value')}});
-  const columns=clone.querySelector('tr')?.children.length||1;
-  const widths=document.createElement('colgroup');for(let i=0;i<columns;i++){const col=document.createElement('col');col.style.width=(i===0?230:160)+'px';widths.append(col)}clone.prepend(widths);
-  clone.style.setProperty('width',(230+(columns-1)*160)+'px','important');
-  return clone;
- }
- function fill(box,c){
-  box.replaceChildren();
-  const title=document.createElement('h3');title.textContent='1. Quartal – bisherige Eintragungen';box.append(title);
-  const matching=quarterly.has(c.group.type)?c.groups.filter(g=>g.id===c.group.id):c.group.type==='quarterSummary'||c.group.type==='semester'?c.groups.filter(g=>g.halfYearId===currentHalfYearId&&!['halfYear','schoolYear','semester','quarterSummary'].includes(g.type)&&classroomQuarterGroupVisible(g,0)):c.groups.filter(g=>g.halfYearId===currentHalfYearId&&!['halfYear','schoolYear','semester','quarterSummary','performance','homework','tests'].includes(g.type)&&classroomQuarterGroupVisible(g,0));
-  const old=c.holder.sharedQuarterSelection[currentHalfYearId];
-  let kept=false;
-  try{
-   c.holder.sharedQuarterSelection[currentHalfYearId]=0;
-   if(['quarterSummary','semester'].includes(c.group.type)){
-    const summary=c.groups.find(g=>g.type==='quarterSummary'&&g.halfYearId===currentHalfYearId);
-    if(summary){const key=summary.pages[0];/* 1.782: sichtbare Seite nicht neu aufbauen (die Menüleiste baute sich beim Einblenden von Q1 zweimal neu auf) – Q1 in einer unsichtbaren Kopie berechnen */const live=document.querySelector(`[data-custom-panel="${CSS.escape(key)}"]`);let twin=null;if(live&&live.offsetParent&&key===c.group.pages[0]){twin=live.cloneNode(true);twin.setAttribute('data-pq-twin','');twin.style.cssText+=';position:absolute!important;left:-99999px!important;top:0!important;visibility:hidden!important;pointer-events:none!important';live.setAttribute('data-custom-panel',key+'--pq');live.after(twin);kept=true}try{renderTasksPage(currentSubject,key);const table=(twin||document).querySelector(twin?'table':`[data-custom-panel="${CSS.escape(key)}"] table`);if(table)box.append(readonlyTable(table))}finally{if(twin){twin.remove();live.setAttribute('data-custom-panel',key)}}return;}
-   }
-   for(const g of matching){
-    const keys=quarterly.has(g.type)?[g.pages[0]]:g.pages;
-    for(const key of keys){
-     if(!key)continue;
-     const definition=customPagesFor(currentSubject).find(p=>p.key===key);
-     if(g.type==='homework')renderHomeworkPage(currentSubject,key);
-     else if(definition?.system==='tasks')renderTasksPage(currentSubject,key);
-     else continue;
-     const source=document.querySelector(`[data-custom-panel="${CSS.escape(key)}"]`);if(!source)continue;
-     const heading=document.createElement('h4');heading.textContent=g.label;box.append(heading);
-     for(const table of source.querySelectorAll('table')){const wrap=document.createElement('div');wrap.className='previous-quarter-table';const ro=readonlyTable(table);ro._pqKey=key;wrap.append(ro);box.append(wrap)}
-     if(g.type==='performance'&&['quarterSummary','semester'].includes(c.group.type)){
-      const students=customPageValues(currentSubject,key).students||[];
-      const reviews=document.createElement('table');reviews.className='task-table';
-      reviews.innerHTML='<thead><tr><th>Schüler:in</th><th>Selbsteinschätzung · Q1</th><th>Quartalsnote · Q1</th></tr></thead>';
-      const body=document.createElement('tbody');
-      for(const student of students){const row=document.createElement('tr');for(const value of [student.name,student.quarterReview?.self,student.quarterReview?.teacher]){const cell=document.createElement('td');cell.textContent=value===undefined||value===null||value===''?'—':(value===student.name?String(value):value==='na'?'k. A.':classUsesGradePoints()?formatTaskResult(participationPoints(Number(value))):formatTaskScore(Number(value),'grades',false,true));row.append(cell)}body.append(row)}
-      reviews.append(body);const wrap=document.createElement('div');wrap.className='previous-quarter-table';wrap.append(reviews);box.append(wrap);
-     }
-
-    }
-   }
-  }finally{
-   c.holder.sharedQuarterSelection[currentHalfYearId]=old;
-   if(c.group.type==='quarterSummary'&&!kept)renderTasksPage(currentSubject,c.group.pages[0]);
-
-  }
-  if(!box.querySelector('table:not(.kn)')){const empty=document.createElement('p');empty.textContent='Für diese Rubrik liegen im 1. Quartal keine Eintragungen vor.';box.append(empty)}
- }
- // Schalter „1. Quartal“ in der oberen Zeile bei den Anzeige-Schaltern (vor „Drucken“; hatching.js ordnet ihn vor „Schraffuren“ ein).
- // 9.27: Schalter der Vergleichsspalte stellt die Darstellung des 1. Quartals um (nur Anzeige)
- document.addEventListener('click',e=>{const b=e.target.closest?.('.pq-mean-seg [data-pq-mean],.pq-mean-seg [data-pq-rounded]');if(!b)return;e.preventDefault();e.stopPropagation();const key=b.closest('.pq-mean-seg').dataset.pqKey,d=taskPageData(currentSubject,key);if(b.dataset.pqMean!==undefined)d.meanDisplay=b.dataset.pqMean;else d.resultRounded=b.dataset.pqRounded==='1';saveCurrentSubject();const c=context();if(c)merge(c)},true);
- function placeButton(c,button){
-  const print=c.root.querySelector('.section-title .page-print-button'),row1=print?.closest('.section-title')?.querySelector(':scope>.oral-display-actions');
-  if(row1){if(button.parentElement!==row1)row1.append(button)}else if(print)print.before(button);else (c.root.querySelector('.section-title')||c.root).append(button);
- }
- function refresh(){
-  if(refreshing)return;refreshing=true;
-  try{
-   const c=context();
-   document.querySelectorAll('[data-previous-quarter-button]').forEach(b=>{if(!c||b.dataset.previousQuarterButton!==c.key)b.remove()});
-   document.querySelectorAll('[data-previous-quarter-box]').forEach(b=>{if(!c||b.dataset.previousQuarterBox!==c.key)b.remove()});
-   if(!c){clearInline();return;}
-   
-   let button=c.root.querySelector('[data-previous-quarter-button]');
-   if(!button){button=document.createElement('label');button.className='toggle previous-quarter-toggle';button.dataset.previousQuarterButton=c.key;button.title='Eintragungen aus dem 1. Quartal zum Vergleich ein- oder ausblenden. Die aktuellen Berechnungen bleiben unverändert.';
-    const input=document.createElement('input');input.type='checkbox';input.setAttribute('role','switch');const caption=document.createElement('span');caption.textContent='1. Quartal';caption.dataset.q='Q1';button.append(input,caption);input.setAttribute('aria-label','1. Quartal ein- oder ausblenden');
-    placeButton(c,button);
-    input.addEventListener('change',()=>{const open=input.checked;localStorage.setItem(c.key,String(open));show(c,button,open)});
-    show(c,button,localStorage.getItem(c.key)==='true');
-   }else if(button.getAttribute('aria-expanded')==='true'&&!c.root.querySelector('[data-previous-quarter-cell]')){merge(c);}
-  }finally{refreshing=false}
- }
- function merge(c){
-  clearInline(c.root);
-  let target=c.root.querySelector('table:not(.kn)');if(!target)return;
-  const reference=target.querySelector('tbody td:not(:first-child) .compact-cell-value,tbody td:not(:first-child)>span')||target.querySelector('tbody .task-grade-input,tbody select,tbody .task-end-grade');
-  const referenceStyle=reference?getComputedStyle(reference):null;
-  const fieldStyle=referenceStyle?Object.fromEntries(['width','min-width','max-width','height','min-height','font-size','font-family','font-weight','border-radius','line-height','padding','margin','border','display','align-items','justify-content','box-sizing'].map(name=>[name,referenceStyle.getPropertyValue(name)])):{};
-  const referenceCell=reference?.closest('td');
-  const cellStyle=referenceCell?Object.fromEntries(['width','min-width','max-width','padding','border-left','border-right'].map(name=>[name,getComputedStyle(referenceCell).getPropertyValue(name)])):null;
-  const comparisonButton=c.root.querySelector('[data-previous-quarter-button]');
-  const history=document.createElement('div');fill(history,c);
-  if(comparisonButton&&!comparisonButton.isConnected)placeButton(c,comparisonButton);
-  target=c.root.querySelector('table:not(.kn)');if(!target)return;
-  const tables=[...history.querySelectorAll('table')];
-  const normalize=value=>String(value||'').trim().toLowerCase();
-  const nameOf=row=>normalize(row.cells[0]?.querySelector('input')?.value||row.cells[0]?.textContent);
-  const sources=tables.map(table=>({key:table._pqKey,head:table.tHead?.rows[0],rows:new Map([...table.tBodies[0]?.rows||[]].map(row=>[nameOf(row),row]))})).filter(item=>item.head);
-  const count=sources.reduce((n,item)=>n+[...item.head.cells].slice(1).filter(c=>!c.classList.contains('quarter-exam-column')).length,0);if(!count){const note=document.createElement('p');note.className='task-score-note previous-quarter-empty';note.dataset.previousQuarterCell='';note.textContent=history.querySelector('p')?.textContent||'Für diese Rubrik liegen im 1. Quartal keine Eintragungen vor.';(target.closest('.table-wrap')||target).before(note);return}
-  originalTableStyles.set(target,target.getAttribute('style'));target.classList.add('previous-quarter-inline');
-  const colgroup=target.querySelector('colgroup');if(colgroup){const before=colgroup.children[1]||null;for(let i=0;i<count;i++){const col=document.createElement('col');col.dataset.previousQuarterCell='';col.style.width=cellStyle?.width||'46px';colgroup.insertBefore(col,before)}}
-  const add=(row,isHead=false)=>{
-   const before=row.cells[1]||null,name=nameOf(row);
-   for(const source of sources){const from=isHead?source.head:source.rows.get(name);
-    for(let i=1;i<source.head.cells.length;i++){
-     if(source.head.cells[i]?.classList.contains('quarter-exam-column'))continue;/* Klassenarbeiten/Klausuren gehören zum Halbjahr, nie zu einem Quartal – nicht als „Q1 · …“ wiederholen. */
-     const cell=from?.cells[i]?.cloneNode(true)||document.createElement(isHead?'th':'td');
-     cell.dataset.previousQuarterCell='';cell.classList.add('previous-quarter-history-cell');/* 1.758: Quartalsnote des Vorquartals fett wie die Ergebnis-Spalten */if(/^Quartalsnote/.test((source.head.cells[i]?.textContent||'').trim()))cell.classList.add('pq-qn');
-     if(cellStyle)for(const property of isHead?['width','min-width','max-width']:['width','min-width','max-width','padding','border-left','border-right'])cell.style.setProperty(property,cellStyle[property],'important');/* Kopfzellen erhalten keine Seitenränder, sonst erscheint eine zusätzliche senkrechte Linie. */
-     for(const field of cell.querySelectorAll('.previous-quarter-value'))for(const [name,value] of Object.entries(fieldStyle)){field.style.setProperty(name,value,'important');if(name==='height')field.style.setProperty('min-height',value,'important')}
-     if(cell.classList.contains('pq-qn'))for(const field of cell.querySelectorAll('.previous-quarter-value'))field.style.setProperty('font-weight','700','important');
-     if(target.matches('.compact-entry-table,.quarter-summary-table'))for(const field of cell.querySelectorAll('.previous-quarter-value'))field.style.setProperty('width','auto','important');
-     if(!from)cell.textContent='—';
-     if(isHead){const caption=cell.querySelector('.compact-heading-label');if(caption)caption.textContent='Q1 · '+caption.textContent;else{const label=document.createElement('small');label.className='previous-quarter-label';label.textContent='1. Quartal';cell.prepend(label)}}
-     if(isHead&&source.key&&cell.classList.contains('pq-mean-col'))try{const d=taskPageData(currentSubject,source.key),sys=taskGradeSystem(currentSubject,source.key),w=document.createElement('div');w.innerHTML=taskMeanControl(sys,d).replace(/data-mean-display=/g,'data-pq-mean=').replace(/data-result-rounded=/g,'data-pq-rounded=');const seg=w.firstElementChild;if(seg){seg.classList.add('pq-mean-seg');seg.dataset.pqKey=source.key;cell.append(seg)}}catch(e){console.error(e)}
-     row.insertBefore(cell,before);
-    }
-   }
-  };
-  if(target.tHead?.rows[0])add(target.tHead.rows[0],true);
-  for(const row of [...target.tBodies[0]?.rows||[]])add(row);
-  const currentColumns=target.tHead?.rows[0]?.cells.length||count+1;
-  target.style.setProperty('min-width',target.matches('.compact-entry-table,.quarter-summary-table')?'0px':(230+count*130+(currentColumns-count-1)*160)+'px','important');
-
-  if(c.group.type==='tests')window.classroomTestsHalfColumn?.(target,'data-previous-quarter-cell');/* 10.04 */
- }
+  return clone}
+ function tabellen({wahl,group,q}){
+  if(group.type==='quarterSummary')return [kopie(classroomQuartalstabelle(group.pages[0],q))];
+  const key=group.pages[q],alt=wahl[currentHalfYearId];if(!key)return [];
+  try{wahl[currentHalfYearId]=q;(group.type==='homework'?renderHomeworkPage:renderTasksPage)(currentSubject,key)}finally{wahl[currentHalfYearId]=alt}
+  return [...document.querySelectorAll(`[data-custom-panel="${CSS.escape(key)}"] table`)].map(t=>Object.assign(kopie(t),{_pqKey:key}))}
+ const stil=(el,namen)=>{if(!el)return null;const cs=getComputedStyle(el);return Object.fromEntries(namen.map(n=>[n,cs.getPropertyValue(n)]))};
+ function einblenden(c){
+  leeren();const {root,group,q}=c,merkmal=MERKMALE[q],target=root.querySelector('table:not(.kn)');if(!target)return;
+  const muster=target.querySelector('tbody td:not(:first-child) .compact-cell-value,tbody td:not(:first-child)>span')||target.querySelector('tbody .task-grade-input,tbody select,tbody .task-end-grade'),
+   feld=stil(muster,['width','min-width','max-width','height','min-height','font-size','font-family','font-weight','border-radius','line-height','padding','margin','border','display','align-items','justify-content','box-sizing'])||{},
+   zelle=stil(muster?.closest('td'),['width','min-width','max-width','padding','border-left','border-right']),schmal=target.matches('.compact-entry-table,.quarter-summary-table'),
+   name=z=>(z.cells[0]?.querySelector('input')?.value||z.cells[0]?.textContent||'').trim().toLowerCase(),
+   quellen=tabellen(c).filter(t=>t.tHead?.rows[0]).map(t=>({key:t._pqKey,kopf:t.tHead.rows[0],zeilen:new Map([...t.tBodies[0]?.rows||[]].map(z=>[name(z),z]))})),
+   /* Klassenarbeiten und Klausuren gehören zum Halbjahr, nie zu einem Quartal */spalten=quellen.flatMap(s=>[...s.kopf.cells].map((th,i)=>({s,th,i})).filter(x=>x.i&&!x.th.classList.contains('quarter-exam-column')));
+  if(!spalten.length){const p=document.createElement('p');p.className='task-score-note previous-quarter-empty';p.setAttribute(merkmal,'');p.textContent='Für diese Rubrik liegen im '+(q?'2. Quartal noch':'1. Quartal')+' keine Eintragungen vor.';(target.closest('.table-wrap')||target).before(p);return}
+  urstil.set(target,target.getAttribute('style'));target.classList.add(TABELLEN[q]);
+  const cols=target.querySelector('colgroup'),vorn=cols&&!q&&cols.children[1]||null;if(cols)for(let i=0;i<spalten.length;i++){const col=document.createElement('col');col.setAttribute(merkmal,'');col.style.width=zelle?.width||'46px';cols.insertBefore(col,vorn)}
+  const add=(row,kopf)=>{const vor=!q&&row.cells[1]||null,n=name(row);
+   for(const {s,th,i} of spalten){const von=kopf?s.kopf:s.zeilen.get(n),cell=von?.cells[i]?.cloneNode(true)||document.createElement(kopf?'th':'td');
+    cell.setAttribute(merkmal,'');cell.classList.add('previous-quarter-history-cell');
+    /* Quartalsnote des Vorquartals fett wie die Ergebnis-Spalten */const fett=!q&&/^Quartalsnote/.test(th.textContent.trim());if(fett)cell.classList.add('pq-qn');
+    /* Kopfzellen erhalten keine Seitenränder, sonst erscheint eine zusätzliche senkrechte Linie */if(zelle)for(const p of kopf?['width','min-width','max-width']:Object.keys(zelle))cell.style.setProperty(p,zelle[p],'important');
+    for(const w of cell.querySelectorAll('.previous-quarter-value'))for(const [p,v] of Object.entries({...feld,...(fett&&{'font-weight':'700'}),...(schmal&&{width:'auto'})}))w.style.setProperty(p,v,'important');
+    if(!von)cell.textContent='—';
+    if(kopf){const l=cell.querySelector('.compact-heading-label');if(l)l.textContent='Q'+(q+1)+' · '+l.textContent;else{const k=document.createElement('small');k.className='previous-quarter-label';k.textContent=(q+1)+'. Quartal';cell.prepend(k)}
+     /* die Mittelwert-Spalte hat ihren eigenen Schalter */if(s.key&&cell.classList.contains('pq-mean-col')){const w=document.createElement('div');w.innerHTML=taskMeanControl(taskGradeSystem(currentSubject,s.key),taskPageData(currentSubject,s.key)).replace(/data-mean-display=/g,'data-pq-mean=').replace(/data-result-rounded=/g,'data-pq-rounded=');const seg=w.firstElementChild;if(seg){seg.classList.add('pq-mean-seg');seg.dataset.pqKey=s.key;cell.append(seg)}}}
+    row.insertBefore(cell,vor)}};
+  const erste=target.tHead?.rows[0];if(erste)add(erste,true);for(const row of [...target.tBodies[0]?.rows||[]])add(row);
+  target.style.setProperty('min-width',schmal?'0px':(230+spalten.length*130+((erste?.cells.length||spalten.length+1)-spalten.length-1)*160)+'px','important');
+  if(group.type==='tests')halbjahrSpalte(target,merkmal)}
+ const zeigen=(c,knopf,an)=>{knopf.querySelector('input').checked=an;knopf.setAttribute('aria-expanded',String(an));if(an)einblenden(c);else leeren()};
+ function abgleichen(){const c=seite();
+  for(const b of document.querySelectorAll('[data-quarter-button]'))if(b.dataset.quarterButton!==c?.key)b.remove();
+  if(!c||[...document.querySelectorAll([...TABELLEN,'previous-quarter-empty'].map(k=>'.'+k))].some(e=>!c.root.contains(e)))leeren();if(!c)return;
+  let knopf=c.root.querySelector('[data-quarter-button]');
+  if(knopf){if(knopf.getAttribute('aria-expanded')==='true'&&!c.root.querySelector('['+MERKMALE[c.q]+']'))einblenden(c);return}
+  knopf=document.createElement('label');knopf.className='toggle previous-quarter-toggle';knopf.dataset.quarterButton=c.key;const wort=(c.q+1)+'. Quartal';
+  knopf.title='Eintragungen aus dem '+wort+' zum Vergleich ein- oder ausblenden. Die aktuellen Berechnungen bleiben unverändert.';
+  const input=document.createElement('input'),text=document.createElement('span');input.type='checkbox';input.setAttribute('role','switch');input.setAttribute('aria-label',wort+' ein- oder ausblenden');text.textContent=wort;text.dataset.q='Q'+(c.q+1);knopf.append(input,text);
+  const drucken=c.root.querySelector('.section-title .page-print-button'),zeile=drucken?.closest('.section-title').querySelector(':scope>.oral-display-actions');
+  if(zeile)zeile.append(knopf);else if(drucken)drucken.before(knopf);else (c.root.querySelector('.section-title')||c.root).append(knopf);
+  input.onchange=()=>{localStorage.setItem(c.key,String(input.checked));zeigen(c,knopf,input.checked)};zeigen(c,knopf,localStorage.getItem(c.key)==='true')}
+ /* der Schalter der eingeblendeten Mittelwert-Spalte stellt die Darstellung des anderen Quartals um (nur Anzeige) */
+ document.addEventListener('click',e=>{const b=e.target.closest?.('.pq-mean-seg [data-pq-mean],.pq-mean-seg [data-pq-rounded]');if(!b)return;e.preventDefault();e.stopPropagation();const d=taskPageData(currentSubject,b.closest('.pq-mean-seg').dataset.pqKey);if(b.dataset.pqMean!==undefined)d.meanDisplay=b.dataset.pqMean;else d.resultRounded=b.dataset.pqRounded==='1';saveCurrentSubject();const c=seite();if(c)einblenden(c)},true);
 
  /* 10.04: Tests – bei eingeblendetem anderen Quartal ganz rechts „Testmittel Q1+Q2“ (Mittel der beiden Quartals-Testmittel; fehlt eines, zählt das vorhandene). Nur Anzeige.
     10.06: mit eigenem Schalter Gerundet | Tendenz | Dezimal (je Klasse gemerkt). */
@@ -10432,7 +10352,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  function paintHalf(root=document){const ctx=window.__testsHalfCtx;if(!ctx)return;const m=hmode(ctx.d),d={...ctx.d,meanDisplay:m};
   for(const sp of root.querySelectorAll('.tests-half-cell [data-v]')){const v=Number(sp.dataset.v);sp.textContent=formatTaskMean(v,ctx.sys,d);if(sp.classList.contains('task-end-grade'))sp.className='task-end-grade '+(taskMeanClass(v,ctx.sys,d)||'')}
   for(const b of root.querySelectorAll('.tests-half-cell [data-half-mean]')){const on=b.dataset.halfMean===m;b.setAttribute('aria-checked',String(on))}}
- if(!window.__testsHalfClick){window.__testsHalfClick=true;document.addEventListener('click',e=>{const b=e.target.closest?.('.tests-half-cell [data-half-mean]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();try{localStorage.setItem(HKEY(),b.dataset.halfMean)}catch{}paintHalf()},true)}
+ document.addEventListener('click',e=>{const b=e.target.closest?.('.tests-half-cell [data-half-mean]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();try{localStorage.setItem(HKEY(),b.dataset.halfMean)}catch{}paintHalf()},true);
  /* 14.86: Notenspiegel – bei eingeblendetem anderen Quartal Umschalter „Q2 | Q1 + Q2“ (Start: Q1 + Q2); Werte wie die Spalte „Testmittel Q1 + Q2“ */
  window.classroomNsHalf=function(subject,pageKey){const desc=document.getElementById('notenspiegelDescription'),ttl=document.getElementById('notenspiegelTitle');
   let seg=document.getElementById('nsHalfSeg');const off=()=>{seg?.remove();const HQ=' – Q1 + Q2';if(ttl&&ttl.textContent.endsWith(HQ)&&ttl.dataset.q)ttl.textContent=ttl.textContent.slice(0,-HQ.length)+ttl.dataset.q;return null};
@@ -10450,7 +10370,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   const values=names.map(n=>{const v=pages.map(p=>{const s=p.by.get(n);if(!s||!p.d.tasks?.length)return null;try{return taskStudentResult(p.d,s,p.sys==='participation')}catch{return null}}).filter(x=>x!==null&&Number.isFinite(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null});
   return {values:values.filter(v=>v!==null),people:own.map((st,i)=>({n:st.name,v:values[i]})).filter(x=>x.v!==null),meanDisplay:hmode(taskPageData(currentSubject,pageKey))}};
  {const d=document.getElementById('notenspiegelDialog');d?.addEventListener('close',()=>{window.__nsHalfOn=true;})}
- window.classroomTestsHalfColumn=function(target,attr){try{
+ function halbjahrSpalte(target,attr){try{
   const g=subjectExamGroups(currentSubject).find(x=>x.type==='tests'&&x.halfYearId===currentHalfYearId);if(!g||!g.pages?.[0]||!g.pages?.[1]||!target.tHead?.rows[0])return;
   const norm=v=>String(v||'').trim().toLowerCase(),pages=[g.pages[0],g.pages[1]].map(k=>{const d=taskPageData(currentSubject,k),sys=taskGradeSystem(currentSubject,k);return {d,sys,by:new Map((d.students||[]).map(s=>[norm(s.name),s]))}});
   const cur=pages[Number(classesBySubject[currentSubject].find(c=>c.id===currentClassId)?.sharedQuarterSelection?.[currentHalfYearId])===1?1:0];window.__testsHalfCtx={sys:cur.sys,d:cur.d};
@@ -10463,178 +10383,9 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
    if(v===null)td.innerHTML='<span class="task-end-grade">—</span>';else{all.push(v);const sp=document.createElement('span');sp.className='task-end-grade';sp.dataset.v=String(v);td.append(sp)}row.append(td)}
   const fr=target.tFoot?.rows[0];if(fr){const td=mk('td');if(all.length){const sp=document.createElement('span');sp.dataset.v=String(all.reduce((a,b)=>a+b,0)/all.length);td.append(sp)}else td.textContent='—';fr.append(td)}
   paintHalf(target);
- }catch(e){console.warn('Testmittel Q1+Q2',e)}};
- function show(c,button,open){
-  const input=button.querySelector('input');if(input)input.checked=open;button.setAttribute('aria-expanded',String(open));
-  c.root.querySelector('[data-previous-quarter-box]')?.remove();clearInline(c.root);
-  if(open)merge(c);
- }
- classroomHooks.add('setPage','previous-quarter: Vergleichsschalter',{after(){refresh()}});
- /* 10.95: gemeinsamer Beobachter */if(typeof classroomOnDomChange==='function')classroomOnDomChange(()=>{if(!refreshing)refresh()});else new MutationObserver(()=>{if(pending||refreshing)return;pending=true;requestAnimationFrame(()=>{pending=false;refresh()})}).observe(document.body,{childList:true,subtree:true});
- refresh();
-})();
-;
-
-/* ==== noten/next-quarter.js ==== */
-/* 9.102: Gegenstück zu previous-quarter.js – im 1. Quartal blendet „2. Quartal“ die Eintragungen des 2. Quartals rechts ein (nur Anzeige).
-   Erzeugt aus previous-quarter.js; Klassen für Aussehen/Sortierung werden geteilt, Aufräum-Merkmale sind eigene (data-next-quarter-…). */
-(()=>{
- const quarterly=new Set(['performance','homework','tests']);
- let refreshing=false,pending=false;
- const originalTableStyles=new WeakMap();
- function clearInline(root=document){root.querySelectorAll('[data-next-quarter-cell]').forEach(e=>e.remove());root.querySelectorAll('.next-quarter-inline').forEach(table=>{table.classList.remove('next-quarter-inline');const old=originalTableStyles.get(table);if(old===null)table.removeAttribute('style');else if(old!==undefined)table.setAttribute('style',old);originalTableStyles.delete(table)})}
-
- function context(){
-  if(document.documentElement.matches('.ph-lite,.cm-quick'))return null;/* Karten (iPhone, Seitenleiste) nutzen die Verlaufsspalten als „1. Quartal“ */
-  const holder=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)||subjectPageSource(currentSubject);
-  if(Number(holder?.sharedQuarterSelection?.[currentHalfYearId])!==0||classroomLetztesQuartal()===0)return null;
-  const groups=subjectExamGroups(currentSubject),group=groups.find(g=>g.pages.includes(activePage));
-  if(!group||['halfYear','schoolYear','semester'].includes(group.type))return null;
-  /* 9.85: Klassenarbeiten und Klausuren gelten fürs ganze Halbjahr – „1. Quartal“ würde nur dieselben Werte noch einmal zeigen */if(!quarterly.has(group.type)&&group.type!=='quarterSummary')return null;/* Halbjahresnote enthält Q1 und Q2 bereits – kein Vergleichsschalter. */
-  const panel=document.querySelector(`[data-custom-panel="${CSS.escape(activePage)}"]`);
-  const root=panel?.closest('[data-exam-combined]')||panel;
-  if(!root||root.classList.contains('hide'))return null;
-  return {holder,groups,group,root,key:['classroom-next-quarter',currentSubject,currentClassId,currentHalfYearId,group.type,!!group.material].join(':')};
- }
- function readonlyTable(table){
-  const clone=table.cloneNode(true);
-  clone.querySelectorAll('th .mean-seg:not(.seg-toggle)').forEach(seg=>seg.closest('th')?.classList.add('pq-mean-col'));/* 9.27: Mittelwert-Spalte merken – sie bekommt einen eigenen Schalter */
-  clone.querySelectorAll('button,.toggle,.test-mean-slider,.mean-seg,.task-weight-toggle').forEach(e=>e.remove());
-  clone.querySelectorAll('input.tov-hidden,input[type=hidden],input[hidden]').forEach(e=>e.remove());/* 10.01: ausgeblendete Felder (gesperrter Test) nicht als Kästen zeigen */
-  clone.querySelectorAll('input,select,textarea').forEach(input=>{
-   const span=document.createElement('span');span.className=input.className;
-   if(input.closest('tbody td')&&!input.closest('.task-student-cell')&&!input.matches('select[data-homework-status]'))span.classList.add('previous-quarter-value');
-   span.textContent=input.tagName==='SELECT'?input.selectedOptions[0]?.textContent||'—':input.value||'—';
-   if(input.closest('.task-weight-control')&&input.value!==''&&Number.isFinite(Number(input.value)))span.textContent=(Math.trunc((Number(input.value)+1e-10)*100)/100).toLocaleString('de-DE',{maximumFractionDigits:2});
-   if(input.type==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(input.value))span.textContent=input.value.split('-').reverse().join('.');
-   if(input.classList.contains('task-label-input'))span.textContent=input.value.trim();
-   /* 13.42: Hausaufgaben/Material im Vorquartal als Symbol wie im aktuellen Quartal */if(input.matches('select[data-homework-status]')){const v=input.value||'none',S={done:'✓',missing:'✗',excused:'E',absent:'A',none:'–'};span.className='hw-symbol hw-ro hw-st-'+v+(input.classList.contains('homework-warning')?' is-warning':'');span.textContent=S[v]||'–';span.title=input.selectedOptions[0]?.textContent||''}
-   input.replaceWith(span);
-  });
-  clone.querySelectorAll('*').forEach(e=>{e.removeAttribute('id');for(const a of [...e.attributes])if(a.name.startsWith('data-')||a.name.startsWith('on')||['tabindex','contenteditable'].includes(a.name))e.removeAttribute(a.name)});
-  clone.removeAttribute('id');
-  clone.querySelectorAll('colgroup,.task-add-column,.task-spacer-column,.task-space-column').forEach(e=>e.remove());
-  clone.querySelectorAll('tbody td').forEach(cell=>{if(cell.cellIndex>0&&!cell.querySelector('.previous-quarter-value,.hw-ro')){const value=cell.querySelector('.task-end-grade, .compact-cell-value, span');if(value)value.classList.add('previous-quarter-value')}});
-  const columns=clone.querySelector('tr')?.children.length||1;
-  const widths=document.createElement('colgroup');for(let i=0;i<columns;i++){const col=document.createElement('col');col.style.width=(i===0?230:160)+'px';widths.append(col)}clone.prepend(widths);
-  clone.style.setProperty('width',(230+(columns-1)*160)+'px','important');
-  return clone;
- }
- function fill(box,c){
-  box.replaceChildren();
-  const title=document.createElement('h3');title.textContent='2. Quartal – Eintragungen';box.append(title);
-  const matching=quarterly.has(c.group.type)?c.groups.filter(g=>g.id===c.group.id):c.group.type==='quarterSummary'||c.group.type==='semester'?c.groups.filter(g=>g.halfYearId===currentHalfYearId&&!['halfYear','schoolYear','semester','quarterSummary'].includes(g.type)&&classroomQuarterGroupVisible(g,1)):c.groups.filter(g=>g.halfYearId===currentHalfYearId&&!['halfYear','schoolYear','semester','quarterSummary','performance','homework','tests'].includes(g.type)&&classroomQuarterGroupVisible(g,1));
-  const old=c.holder.sharedQuarterSelection[currentHalfYearId];
-  try{
-   c.holder.sharedQuarterSelection[currentHalfYearId]=1;
-   if(['quarterSummary','semester'].includes(c.group.type)){
-    const summary=c.groups.find(g=>g.type==='quarterSummary'&&g.halfYearId===currentHalfYearId);
-    if(summary){const key=summary.pages[0];renderTasksPage(currentSubject,key);const table=document.querySelector(`[data-custom-panel="${CSS.escape(key)}"] table`);if(table)box.append(readonlyTable(table));return;}
-   }
-   for(const g of matching){
-    const keys=quarterly.has(g.type)?[g.pages[1]]:g.pages;
-    for(const key of keys){
-     if(!key)continue;
-     const definition=customPagesFor(currentSubject).find(p=>p.key===key);
-     if(g.type==='homework')renderHomeworkPage(currentSubject,key);
-     else if(definition?.system==='tasks')renderTasksPage(currentSubject,key);
-     else continue;
-     const source=document.querySelector(`[data-custom-panel="${CSS.escape(key)}"]`);if(!source)continue;
-     const heading=document.createElement('h4');heading.textContent=g.label;box.append(heading);
-     for(const table of source.querySelectorAll('table')){const wrap=document.createElement('div');wrap.className='previous-quarter-table';const ro=readonlyTable(table);ro._pqKey=key;wrap.append(ro);box.append(wrap)}
-     if(g.type==='performance'&&['quarterSummary','semester'].includes(c.group.type)){
-      const students=customPageValues(currentSubject,key).students||[];
-      const reviews=document.createElement('table');reviews.className='task-table';
-      reviews.innerHTML='<thead><tr><th>Schüler:in</th><th>Selbsteinschätzung · Q2</th><th>Quartalsnote · Q2</th></tr></thead>';
-      const body=document.createElement('tbody');
-      for(const student of students){const row=document.createElement('tr');for(const value of [student.name,student.quarterReview?.self,student.quarterReview?.teacher]){const cell=document.createElement('td');cell.textContent=value===undefined||value===null||value===''?'—':(value===student.name?String(value):value==='na'?'k. A.':classUsesGradePoints()?formatTaskResult(participationPoints(Number(value))):formatTaskScore(Number(value),'grades',false,true));row.append(cell)}body.append(row)}
-      reviews.append(body);const wrap=document.createElement('div');wrap.className='previous-quarter-table';wrap.append(reviews);box.append(wrap);
-     }
-
-    }
-   }
-  }finally{
-   c.holder.sharedQuarterSelection[currentHalfYearId]=old;
-   if(c.group.type==='quarterSummary')renderTasksPage(currentSubject,c.group.pages[0]);
-
-  }
-  if(!box.querySelector('table:not(.kn)')){const empty=document.createElement('p');empty.textContent='Für diese Rubrik liegen im 2. Quartal noch keine Eintragungen vor.';box.append(empty)}
- }
- // Schalter „1. Quartal“ in der oberen Zeile bei den Anzeige-Schaltern (vor „Drucken“; hatching.js ordnet ihn vor „Schraffuren“ ein).
- // 9.27: Schalter der Vergleichsspalte stellt die Darstellung des 1. Quartals um (nur Anzeige)
- document.addEventListener('click',e=>{const b=e.target.closest?.('.pq-mean-seg [data-pq-mean],.pq-mean-seg [data-pq-rounded]');if(!b)return;e.preventDefault();e.stopPropagation();const key=b.closest('.pq-mean-seg').dataset.pqKey,d=taskPageData(currentSubject,key);if(b.dataset.pqMean!==undefined)d.meanDisplay=b.dataset.pqMean;else d.resultRounded=b.dataset.pqRounded==='1';saveCurrentSubject();const c=context();if(c)merge(c)},true);
- function placeButton(c,button){
-  const print=c.root.querySelector('.section-title .page-print-button'),row1=print?.closest('.section-title')?.querySelector(':scope>.oral-display-actions');
-  if(row1){if(button.parentElement!==row1)row1.append(button)}else if(print)print.before(button);else (c.root.querySelector('.section-title')||c.root).append(button);
- }
- function refresh(){
-  if(refreshing)return;refreshing=true;
-  try{
-   const c=context();
-   document.querySelectorAll('[data-next-quarter-button]').forEach(b=>{if(!c||b.dataset.nextQuarterButton!==c.key)b.remove()});
-   document.querySelectorAll('[data-next-quarter-box]').forEach(b=>{if(!c||b.dataset.nextQuarterBox!==c.key)b.remove()});
-   if(!c){clearInline();return;}
-   
-   let button=c.root.querySelector('[data-next-quarter-button]');
-   if(!button){button=document.createElement('label');button.className='toggle previous-quarter-toggle';button.dataset.nextQuarterButton=c.key;button.title='Eintragungen aus dem 2. Quartal rechts ein- oder ausblenden. Die Berechnungen des 1. Quartals bleiben unverändert.';
-    const input=document.createElement('input');input.type='checkbox';input.setAttribute('role','switch');const caption=document.createElement('span');caption.textContent='2. Quartal';caption.dataset.q='Q2';button.append(input,caption);input.setAttribute('aria-label','2. Quartal ein- oder ausblenden');
-    placeButton(c,button);
-    input.addEventListener('change',()=>{const open=input.checked;localStorage.setItem(c.key,String(open));show(c,button,open)});
-    show(c,button,localStorage.getItem(c.key)==='true');
-   }else if(button.getAttribute('aria-expanded')==='true'&&!c.root.querySelector('[data-next-quarter-cell]')){merge(c);}
-  }finally{refreshing=false}
- }
- function merge(c){
-  clearInline(c.root);
-  let target=c.root.querySelector('table:not(.kn)');if(!target)return;
-  const reference=target.querySelector('tbody td:not(:first-child) .compact-cell-value,tbody td:not(:first-child)>span')||target.querySelector('tbody .task-grade-input,tbody select,tbody .task-end-grade');
-  const referenceStyle=reference?getComputedStyle(reference):null;
-  const fieldStyle=referenceStyle?Object.fromEntries(['width','min-width','max-width','height','min-height','font-size','font-family','font-weight','border-radius','line-height','padding','margin','border','display','align-items','justify-content','box-sizing'].map(name=>[name,referenceStyle.getPropertyValue(name)])):{};
-  const referenceCell=reference?.closest('td');
-  const cellStyle=referenceCell?Object.fromEntries(['width','min-width','max-width','padding','border-left','border-right'].map(name=>[name,getComputedStyle(referenceCell).getPropertyValue(name)])):null;
-  const comparisonButton=c.root.querySelector('[data-next-quarter-button]');
-  const history=document.createElement('div');fill(history,c);
-  if(comparisonButton&&!comparisonButton.isConnected)placeButton(c,comparisonButton);
-  target=c.root.querySelector('table:not(.kn)');if(!target)return;
-  const tables=[...history.querySelectorAll('table')];
-  const normalize=value=>String(value||'').trim().toLowerCase();
-  const nameOf=row=>normalize(row.cells[0]?.querySelector('input')?.value||row.cells[0]?.textContent);
-  const sources=tables.map(table=>({key:table._pqKey,head:table.tHead?.rows[0],rows:new Map([...table.tBodies[0]?.rows||[]].map(row=>[nameOf(row),row]))})).filter(item=>item.head);
-  const count=sources.reduce((n,item)=>n+[...item.head.cells].slice(1).filter(c=>!c.classList.contains('quarter-exam-column')).length,0);if(!count){const note=document.createElement('p');note.className='task-score-note previous-quarter-empty';note.dataset.nextQuarterCell='';note.textContent=history.querySelector('p')?.textContent||'Für diese Rubrik liegen im 2. Quartal noch keine Eintragungen vor.';(target.closest('.table-wrap')||target).before(note);return}
-  originalTableStyles.set(target,target.getAttribute('style'));target.classList.add('next-quarter-inline');
-  const colgroup=target.querySelector('colgroup');if(colgroup){const before=null;for(let i=0;i<count;i++){const col=document.createElement('col');col.dataset.nextQuarterCell='';col.style.width=cellStyle?.width||'46px';colgroup.insertBefore(col,before)}}
-  const add=(row,isHead=false)=>{
-   const before=null,name=nameOf(row);/* rechts anhängen */
-   for(const source of sources){const from=isHead?source.head:source.rows.get(name);
-    for(let i=1;i<source.head.cells.length;i++){
-     if(source.head.cells[i]?.classList.contains('quarter-exam-column'))continue;/* Klassenarbeiten/Klausuren gehören zum Halbjahr, nie zu einem Quartal – nicht als „Q1 · …“ wiederholen. */
-     const cell=from?.cells[i]?.cloneNode(true)||document.createElement(isHead?'th':'td');
-     cell.dataset.nextQuarterCell='';cell.classList.add('previous-quarter-history-cell');
-     if(cellStyle)for(const property of isHead?['width','min-width','max-width']:['width','min-width','max-width','padding','border-left','border-right'])cell.style.setProperty(property,cellStyle[property],'important');/* Kopfzellen erhalten keine Seitenränder, sonst erscheint eine zusätzliche senkrechte Linie. */
-     for(const field of cell.querySelectorAll('.previous-quarter-value'))for(const [name,value] of Object.entries(fieldStyle)){field.style.setProperty(name,value,'important');if(name==='height')field.style.setProperty('min-height',value,'important')}
-     if(target.matches('.compact-entry-table,.quarter-summary-table'))for(const field of cell.querySelectorAll('.previous-quarter-value'))field.style.setProperty('width','auto','important');
-     if(!from)cell.textContent='—';
-     if(isHead){const caption=cell.querySelector('.compact-heading-label');if(caption)caption.textContent='Q2 · '+caption.textContent;else{const label=document.createElement('small');label.className='previous-quarter-label';label.textContent='2. Quartal';cell.prepend(label)}}
-     if(isHead&&source.key&&cell.classList.contains('pq-mean-col'))try{const d=taskPageData(currentSubject,source.key),sys=taskGradeSystem(currentSubject,source.key),w=document.createElement('div');w.innerHTML=taskMeanControl(sys,d).replace(/data-mean-display=/g,'data-pq-mean=').replace(/data-result-rounded=/g,'data-pq-rounded=');const seg=w.firstElementChild;if(seg){seg.classList.add('pq-mean-seg');seg.dataset.pqKey=source.key;cell.append(seg)}}catch(e){console.error(e)}
-     row.insertBefore(cell,before);
-    }
-   }
-  };
-  if(target.tHead?.rows[0])add(target.tHead.rows[0],true);
-  for(const row of [...target.tBodies[0]?.rows||[]])add(row);
-  const currentColumns=target.tHead?.rows[0]?.cells.length||count+1;
-  target.style.setProperty('min-width',target.matches('.compact-entry-table,.quarter-summary-table')?'0px':(230+count*130+(currentColumns-count-1)*160)+'px','important');
-
-  if(c.group.type==='tests')window.classroomTestsHalfColumn?.(target,'data-next-quarter-cell');/* 10.04 */
- }
- function show(c,button,open){
-  const input=button.querySelector('input');if(input)input.checked=open;button.setAttribute('aria-expanded',String(open));
-  c.root.querySelector('[data-next-quarter-box]')?.remove();clearInline(c.root);
-  if(open)merge(c);
- }
- classroomHooks.add('setPage','next-quarter: Schalter 2. Quartal',{after(){refresh()}});
- /* 10.95: gemeinsamer Beobachter */if(typeof classroomOnDomChange==='function')classroomOnDomChange(()=>{if(!refreshing)refresh()});else new MutationObserver(()=>{if(pending||refreshing)return;pending=true;requestAnimationFrame(()=>{pending=false;refresh()})}).observe(document.body,{childList:true,subtree:true});
- refresh();
+ }catch(e){console.warn('Testmittel Q1+Q2',e)}}
+ classroomHooks.add('setPage','anderes-quartal: Vergleichsschalter',{after:abgleichen});
+ classroomOnDomChange(abgleichen);abgleichen();
 })();
 ;
 
@@ -10690,9 +10441,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
 (()=>{
  const off=()=>typeof classroomQOff==='function'?classroomQOff():0;
  function apply(){const hy2=off()===2;if(document.documentElement.classList.contains('cm-hy2')!==hy2)document.documentElement.classList.toggle('cm-hy2',hy2)}
- let raf=0;const later=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;try{apply()}catch{}})};
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(later);else new MutationObserver(later).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
- later();
+ classroomOnDomChange(apply);
 })();
 ;
 
@@ -10717,7 +10466,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  /* Bestand: Tendenzen einmalig auf ganze Note setzen (über den normalen Speicherweg) */
  const seen=new WeakSet();
  function scan(){if(pts())return;for(const f of document.querySelectorAll(SEL)){if(seen.has(f))continue;seen.add(f);cur=f;const v=f.value.trim();if(v&&!/^n\.?\s*b\.?$/i.test(v)&&check(v)===null){const m=v.replace(/[−–—]/g,'-').match(/^([1-6])\s*[+-]$/);if(m){f.value=m[1];f.dispatchEvent(new Event('change',{bubbles:true}))}}mark(f)}}
- let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{scan()}catch{}})}).observe(document.documentElement,{childList:true,subtree:true});
+ classroomOnDomChange(scan);
 })();
 ;
 
@@ -10780,10 +10529,10 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  function repairAll(){
   let changed=false;
   try{for(const [subject,items] of Object.entries(classesBySubject||{}))for(const item of items||[])if(repairClass(subject,item))changed=true}catch(error){console.warn('Strukturprüfung übersprungen',error);return false}
-  if(changed){try{persistClasses()}catch{}try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}try{if(subjects[currentSubject]){buildCustomSubjectPanels(currentSubject);refreshExamNavigation()}}catch{}}
+  if(changed){try{persistClasses()}catch{}try{notenSpeichern()}catch{}}
   return changed;
  }
- window.classroomRepairStructure=()=>{log.length=0;const changed=repairAll();return {changed,log:[...log]}};
+ window.classroomRepairStructure=()=>{log.length=0;const changed=repairAll();if(changed&&subjects[currentSubject]){buildCustomSubjectPanels(currentSubject);refreshExamNavigation()}return {changed,log:[...log]}};
  repairAll();
 })();
 ;
@@ -10797,7 +10546,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  const filled=v=>v!==''&&v!==null&&v!==undefined;
  const entries=s=>Object.values(s.grades||{}).some(filled)||Object.values(s.rawScores||{}).some(filled)||Object.values(s.statuses||{}).some(v=>filled(v)&&v!=='done')||filled(s.quarterReview?.teacher);
  const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
- function pageLabel(subject,key){try{const p=customPagesFor(subject).find(p=>p.key===key);return p?.label||key}catch{return key}}
+ function pageLabel(subject,key){try{const p=customPage(subject,key);return p?.label||key}catch{return key}}
  const STATUS={missing:'fehlt',excused:'entschuldigt',absent:'abwesend'};
  function pageEntries(data){
   const list=[];
@@ -10816,7 +10565,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  function removePage({subject,klasse,key}){
   if(!run().pages.some(p=>p.subject===subject&&p.klasse===klasse&&p.key===key))throw new Error('Diese Seite gibt es nicht mehr oder sie wird wieder benutzt.');
   delete subjectStates[`${subject}::class::${klasse}`].customValues[key];
-  localStorage.setItem(storageKey,JSON.stringify(subjectStates));
+  notenSpeichern();
  }
  function run(){
   const fixed=[],hints=[],pages=[];
@@ -10859,7 +10608,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  const info=v=>states.find(s=>s[0]===v)||states[4];
  let pop=null,current=null;
  function close(){pop?.remove();pop=null;current?.focus?.();current=null}
- function sync(select){const btn=select.previousElementSibling;if(!btn?.classList.contains('hw-symbol'))return;const [v,sym,label]=info(select.value);btn.textContent=sym;btn.dataset.status=v||'none';btn.classList.toggle('is-warning',select.classList.contains('homework-warning'));btn.title=label;btn.setAttribute('aria-label',(select.getAttribute('aria-label')||'Status')+': '+label);/* 1.625: „nachgereicht“ (in „Heute“ abgehakt) – fehlt weiterhin, kleines grünes Häkchen */const nach=v==='missing'&&nachOf(select);btn.classList.toggle('hw-nach',nach);if(nach){btn.title='Fehlt – nachgereicht';btn.setAttribute('aria-label',(select.getAttribute('aria-label')||'Status')+': Fehlt, nachgereicht')}}
+ function sync(select){const btn=select.previousElementSibling;if(!btn?.classList.contains('hw-symbol'))return;const [v,sym,label]=info(select.value);if(btn.textContent!==sym)btn.textContent=sym;btn.dataset.status=v||'none';btn.classList.toggle('is-warning',select.classList.contains('homework-warning'));btn.title=label;btn.setAttribute('aria-label',(select.getAttribute('aria-label')||'Status')+': '+label);/* 1.625: „nachgereicht“ (in „Heute“ abgehakt) – fehlt weiterhin, kleines grünes Häkchen */const nach=v==='missing'&&nachOf(select);btn.classList.toggle('hw-nach',nach);if(nach){btn.title='Fehlt – nachgereicht';btn.setAttribute('aria-label',(select.getAttribute('aria-label')||'Status')+': Fehlt, nachgereicht')}}
  function nachOf(select){try{const o=JSON.parse(localStorage.getItem('classroom-ha-nach-v1')||'{}')||{},m=/ für (.+)$/.exec(select.getAttribute('aria-label')||''),e=o[currentSubject+'::'+currentClassId+'|'+select.dataset.assignmentId];return !!(m&&e&&e[m[1]])}catch{return false}}
  window.classroomHomeworkNachRefresh=()=>{for(const sel of document.querySelectorAll('select[data-homework-status]'))sync(sel)};
  function open(btn,select){
@@ -10889,7 +10638,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
 /* ==== hatching.js ==== */
 // Shared display preference; assessment values remain unchanged.
 (()=>{
- const key='classroom-manager-hatching-v1';let enabled=localStorage.getItem(key)!=='off',queued=false;
+ const key='classroom-manager-hatching-v1';let enabled=localStorage.getItem(key)!=='off';
  const SEL='td span,td input,td select,td button,.cell,.classroom-rating-choice,.qs-big,.qs-edit input,.qs-sq i,.qs-val i,.qs-q1chip i,.qs-chip i,.qd-val';
  /* auch von den iPhone-Karten direkt aufrufbar (8.15) */
  function unstripe(root){try{window.cmDarkRaw?.(root)}catch{}for(const el of root.querySelectorAll(SEL)){const fill=getComputedStyle(el).backgroundImage;if(!fill.includes('gradient')||el.classList.contains('grade-four-fail'))continue;/* 4 Notenpunkte bleiben immer schraffiert. */el.classList.remove('classroom-unstriped');const base=getComputedStyle(el).backgroundColor,color=base&&!/rgba\(0, 0, 0, 0\)|transparent/.test(base)?base:fill.match(/rgba?\([^)]+\)|#[\da-f]{3,8}/i)?.[0];/* Ohne Schraffur gilt die Grundfarbe der Note (z. B. 2+ grün-gelb wie 2). */if(color){if(el.style.getPropertyValue('--unstriped-color')!==color)el.style.setProperty('--unstriped-color',color);if(!el.classList.contains('classroom-unstriped'))el.classList.add('classroom-unstriped')}}}
@@ -10901,7 +10650,6 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  window.classroomColorsOff={get:()=>colorsOff,set:v=>{v=!!v;try{localStorage.setItem(CKEY,v?'on':'off')}catch{}if(colorsOff!==v){colorsOff=v;apply()}}};
  const gradCache=new WeakMap();
  function apply(){
-  observer.disconnect();try{
   if(!enabled)unstripe(document);
   document.documentElement.classList.toggle('hatching-off',!enabled);
   document.documentElement.classList.toggle('colors-off',colorsOff);if(colorsOff)decolor(document);
@@ -10923,14 +10671,13 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
    if(!any){const sig=scope.getElementsByTagName('*').length+':'+scope.textContent.length+':'+(scope.className||''),c=gradCache.get(scope);if(c&&c.sig===sig)any=c.any;else{for(const el of scope.querySelectorAll('td span,td input,td select,td button,.cell,.classroom-rating-choice')){if(getComputedStyle(el).backgroundImage.includes('gradient')){any=true;break}}gradCache.set(scope,{sig,any})}}
    /* 8.45: Auf Seiten mit Noten bleibt der Schalter immer sichtbar (einheitliche Kopfzeile); ohne Schraffur-Werte ist er nur ausgegraut.
       Seiten ohne Noten (Hausaufgaben, Material) zeigen ihn nicht. */
-   let hw=!!scope.querySelector('[data-homework-status]');try{const k=scope.dataset?.customPanel;if(k&&typeof customPagesFor==='function'&&typeof currentSubject!=='undefined'&&customPagesFor(currentSubject).some(pg=>pg.key===k&&pg.system==='homework'))hw=true}catch{}const gradePage=!hw;const hide=!gradePage;if(label.hidden!==hide)label.hidden=hide;
+   let hw=!!scope.querySelector('[data-homework-status]');try{const k=scope.dataset?.customPanel;if(k&&typeof customPagesFor==='function'&&typeof currentSubject!=='undefined'&&customPage(currentSubject,k)?.system==='homework')hw=true}catch{}const gradePage=!hw;const hide=!gradePage;if(label.hidden!==hide)label.hidden=hide;
    const none=gradePage&&!any;if((label.dataset.hatchNone==='1')!==none){if(none)label.dataset.hatchNone='1';else delete label.dataset.hatchNone}}
-  try{window.classroomHatchSegPlace?.()}catch(e){console.error(e)}
+  window.classroomHatchSegPlace?.();
   for(const label of document.querySelectorAll('[data-hatching-toggle]')){const seg=label.previousElementSibling;if(!seg?.classList.contains('hatch-seg'))continue;const none=label.dataset.hatchNone==='1'&&!colorsOff;
    for(const b of seg.querySelectorAll('[data-hatch]:not([data-hatch="white"])')){if(b.disabled!==none){b.disabled=none;if(none){b.dataset.tipOrig=b.title;b.title='Erst möglich, wenn es Tendenzen oder eine 4 gibt'}else if(b.dataset.tipOrig!==undefined){b.title=b.dataset.tipOrig;delete b.dataset.tipOrig}}}}
-  }catch(e){console.error(e)}finally{observer.observe(document.body,{childList:true,subtree:true})}
  }
- /* 1.756: höchstens alle 200 ms prüfen – beim Aufbau einer Seite kamen sonst Dutzende Durchläufe hintereinander */let lastRun=0;const run=()=>{queued=false;lastRun=performance.now();apply()};const observer=new MutationObserver(()=>{if(queued)return;queued=true;const wait=200-(performance.now()-lastRun);if(wait>0)setTimeout(()=>requestAnimationFrame(run),wait);else requestAnimationFrame(run)});
+ classroomOnDomChange(apply);
  window.addEventListener('storage',e=>{if(e.key===key){enabled=e.newValue!=='off';apply()}});window.addEventListener('storage',e=>{if(e.key===CKEY){colorsOff=e.newValue==='on';apply();window.classroomHatchSync?.()}});apply();
 })();
 /* 1.883: Dunkler Modus – die App wird per Filter invertiert; Notenfarben wurden dadurch trüb (3 oliv wie 2, 4 braun wie 3, 5/6 grell).
@@ -10988,7 +10735,7 @@ function classroomSelectTestQuarter(){const holder=classesBySubject[currentSubje
  function warning(subject,key){
   const group=subjectExamGroups(subject).find(g=>!excluded.has(g.type)&&!g.material&&g.pages.includes(key));
   if(!group)return null;
-  const results=group.pages.find(k=>customPagesFor(subject).some(p=>p.key===k&&p.system==='tasks'))||group.pages.at(-1);
+  const results=group.pages.find(k=>customPage(subject,k)?.system==='tasks')||group.pages.at(-1);
   if(results!==key)return null;
   const data=taskPageData(subject,key),points=taskGradeSystem(subject,key)==='gradePoints';
   const stats=examFailureStats(data.students.filter(s=>s.name?.trim()).map(s=>taskStudentResult(data,s)),points);
@@ -11041,8 +10788,9 @@ function subjectScaleRows(config,error,tendencies){
  if(tendencies)return grades.map((label,index)=>({label,index,value:subjectGradeValue(index),key:'fk:'+label,ratio:index===15?last:subjectBoundary(config,basis,label)/100})).filter(r=>r.label!=='1+'||config.plus);
  return subjectWholeIndex().map((index,k)=>({label:String(k+1),index,value:k+1,key:'fk:w'+(k+1),ratio:k===5?last:subjectBoundary(config,basis,(k+1)+'−')/100}));
 }
-function subjectScaleFor(subject,error,tendencies){return subjectScaleActive(subject)?subjectScaleRows(subjectGradeSettings(subject),error,tendencies):null;}
-function subjectPassFraction(subject,error){return subjectBoundary(subjectGradeSettings(subject),error?'errors':'points','4−')/100;}
+function subjectPassFraction(config,error){return subjectBoundary(config,error?'errors':'points','4−')/100;}
+/* Der Notenschlüssel für die Skala einer Arbeit: der des Fachs, nach der Rückgabe der damalige (schluesselFesthalten). null: allgemein berechnet */
+function notenSchluessel(subject,key){const fest=customPageValues(subject,key).festerSchluessel;return fest!==undefined?fest:subjectScaleActive(subject)?subjectGradeSettings(subject):null}
 
 /* Halbjahresgewichtung: bindende Vorgabe für die Halbjahresnote. */
 function applySubjectSettings(subject,pageKey,saved){
@@ -11055,23 +10803,24 @@ function applySubjectSettings(subject,pageKey,saved){
 function subjectFinalWeightsLocked(subject){return subjectScaleActive(subject)||(typeof klausurActive==='function'&&klausurActive(subject)&&!!klausurSaved(subject));}
 
 /* Klassenarbeitsseite: Fachvorgabe ersetzt die automatische Berechnung, Schalter bleiben bedienbar. */
-function subjectPassField(subject,page,scale){
+function subjectPassField(subject,page,config){
  const input=document.getElementById('custom-pass-'+page.key);if(!input)return;const section=input.closest('[data-custom-panel]');let hint=section?.querySelector('.subject-scale-hint');
- if(scale){if(!input.disabled)input.dataset.subjectOriginal=input.value;input.disabled=true;input.value=String(subjectRound(subjectPassFraction(subject,page.base==='text')*100));input.title='Fachspezifisch festgelegt: Einstellungs-Symbol im Fenster „Fächer verwalten“';
+ if(config){if(!input.disabled)input.dataset.subjectOriginal=input.value;input.disabled=true;input.value=String(subjectRound(subjectPassFraction(config,page.base==='text')*100));input.title='Fachspezifisch festgelegt: Einstellungs-Symbol im Fenster „Fächer verwalten“';
   if(!hint&&section){hint=document.createElement('p');hint.className='subject-scale-hint';section.querySelector('.custom-entry')?.after(hint)}if(hint)hint.textContent='Es gelten die fachspezifischen Notengrenzen von '+subjects[subject].label+'. Änderungen über das Einstellungs-Symbol im Fenster „Fächer verwalten“.';}
  else{if(input.disabled&&input.dataset.subjectOriginal!==undefined){input.value=input.dataset.subjectOriginal;delete input.dataset.subjectOriginal}input.disabled=false;input.removeAttribute('title');hint?.remove();}
 }
+/* 11.54: Alternative Lateinarbeit bringt ihren eigenen Notenschlüssel mit */
+const skalaVomFach=(subject,key)=>customPageValues(subject,key).alaParts?null:notenSchluessel(subject,key);
 const subjectOriginalTaskBasisConfig=taskBasisConfig;
-taskBasisConfig=function(subject,key){const b=subjectOriginalTaskBasisConfig(subject,key);/* 11.54: Alternative Lateinarbeit bringt ihren eigenen Notenschlüssel mit */let own=false;try{own=!!customPageValues(subject,key)?.alaParts}catch{}if(!own&&b.system==='grades'&&subjectScaleActive(subject))b.pass=subjectPassFraction(subject,b.base==='text');return b;};
+taskBasisConfig=function(subject,key){const b=subjectOriginalTaskBasisConfig(subject,key),config=b.system==='grades'&&skalaVomFach(subject,key);if(config)b.pass=subjectPassFraction(config,b.base==='text');return b};
 const subjectOriginalThresholdEntries=taskBasisThresholdEntries;
 taskBasisThresholdEntries=function(subject,key,tendencies){
- const b=taskBasisConfig(subject,key);if(b.system!=='grades')return subjectOriginalThresholdEntries(subject,key,tendencies);
- let own=false;try{own=!!customPageValues(subject,key)?.alaParts}catch{}const scale=own?null:subjectScaleFor(subject,b.base==='text',!!tendencies);if(!scale)return subjectOriginalThresholdEntries(subject,key,tendencies);
- return scale.map(r=>{const stored=Number(b.manualPercentages?.[r.key]);return {...r,ratio:Number.isFinite(stored)?Math.min(100,Math.max(0,stored))/100:r.ratio}});
+ const b=taskBasisConfig(subject,key),config=b.system==='grades'&&skalaVomFach(subject,key);if(!config)return subjectOriginalThresholdEntries(subject,key,tendencies);
+ return subjectScaleRows(config,b.base==='text',!!tendencies).map(r=>{const stored=Number(b.manualPercentages?.[r.key]);return {...r,ratio:Number.isFinite(stored)?Math.min(100,Math.max(0,stored))/100:r.ratio}});
 };
 const subjectOriginalTaskRawValue=taskRawValue;
-taskRawValue=function(subject,task,raw,tendencies){
- const b=taskBasisConfig(subject,task.basisPage);let own=false;try{own=!!customPageValues(subject,task.basisPage)?.alaParts}catch{}if(own||b.system!=='grades'||!subjectScaleActive(subject))return subjectOriginalTaskRawValue(subject,task,raw,tendencies);
+taskRawValue=function(subject,task,raw){
+ const b=taskBasisConfig(subject,task.basisPage);if(b.system!=='grades'||!skalaVomFach(subject,task.basisPage))return subjectOriginalTaskRawValue(subject,task,raw);
  if(raw===''||raw==null||!Number.isFinite(Number(raw)))return null;
  const fraction=Number(raw)/Math.max(1,Number(task.maximum)||b.total),rows=taskBasisThresholdEntries(subject,task.basisPage,b.tendencies),error=b.base==='text';
  return (rows.find(r=>error?fraction<=r.ratio+1e-12:fraction>=r.ratio-1e-12)||rows.at(-1)).value;
@@ -11080,41 +10829,58 @@ taskRawValue=function(subject,task,raw,tendencies){
 /* Klassenarbeiten rechnen immer mit Tendenzen – so entsteht die Note aus den Tendenzen der Teilnoten. Früher ohne Tendenzen angelegte Arbeiten werden einmalig umgestellt:
    eigene ganze Grenzen bleiben, jeder Notenbereich wird in drei gleiche Teile geteilt; die Seite der Arbeit zeigt weiter ganze Noten */
 window.classroomTendenzGrenzen=(subject,pageKey,data)=>{
- const skalen=classUsesSchoolGrades(subject)?taskBasisPages(subject,pageKey).filter(p=>customPagesFor(subject).some(x=>x.key===p.key)):[];if(!skalen.length)return false;
+ const skalen=classUsesSchoolGrades(subject)?taskBasisPages(subject,pageKey).filter(p=>customPage(subject,p.key)):[];if(!skalen.length)return;
  data.tendencies=true;let neu=false;
  for(const p of skalen){const b=customPageValues(subject,p.key);if(b.tendencies)continue;
   const W=Object.keys(b.manualPercentages||{}).length?taskBasisThresholdEntries(subject,p.key,false).map(r=>r.ratio):null;b.tendencies=neu=true;
-  if(W)b.manualPercentages=Object.fromEntries(taskBasisThresholdEntries(subject,p.key,true).filter(r=>r.label!=='6').map(r=>{const i=Number(r.label[0])-1,z=r.label[1],von=i?W[i-1]:p.base==='text'?0:1,v=z==='−'?W[i]:von+(W[i]-von)*(z==='+'?1:2)/3;return [r.key,Math.round(v*1e14)/1e12]}));
-  for(const t of data.tasks)if(t.basisPage===p.key)for(const st of data.students){const raw=st.rawScores[t.id];if(raw!==''&&raw!=null)st.grades[t.id]=taskRawValue(subject,t,raw)}}
- if(neu&&data.meanDisplay==='tendency')data.meanDisplay='rounded';return neu};
-/* beim Start alle Klassen – Übersichten lesen die Noten, ohne die Arbeit zu öffnen */
-document.addEventListener('DOMContentLoaded',()=>{if(!Object.values(subjectStates).some(s=>Object.entries(s?.customValues||{}).some(([k,b])=>/^(points|text)-grades/.test(k)&&!b?.tendencies)))return;
- const s0=currentSubject,c0=currentClassId;
- try{for(const [subject,liste] of Object.entries(classesBySubject))if(subjects[subject])for(const c of liste||[]){currentSubject=subject;currentClassId=c.id;for(const g of subjectExamGroups(subject))if(!classroomNonExamTypes.includes(g.type))for(const k of g.pages||[])if(/^tasks/.test(k))taskPageData(subject,k)}}catch(e){console.error(e)}finally{currentSubject=s0;currentClassId=c0}
- try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}renderAll(true)});
+  if(W)b.manualPercentages=Object.fromEntries(taskBasisThresholdEntries(subject,p.key,true).filter(r=>r.label!=='6').map(r=>{const i=Number(r.label[0])-1,z=r.label[1],von=i?W[i-1]:p.base==='text'?0:1,v=z==='−'?W[i]:von+(W[i]-von)*(z==='+'?1:2)/3;return [r.key,Math.round(v*1e14)/1e12]}))}
+ if(neu&&data.meanDisplay==='tendency')data.meanDisplay='rounded'};
 
 /* Klausuren (Oberstufe, Notenpunkte): Fachvorgabe mit KMK-Standard (4 Punkte ab 40 %, 1 Punkt ab 20 %).
    Gilt für alle Fächer in Klassen mit Notenpunkten; einzeln gespeicherte Prozentwerte einer Berechnungsseite haben Vorrang. */
 function klausurKMK(){return [95,90,85,80,75,70,65,60,55,50,45,40,33,27,20]}
 function klausurDefaults(){const points={},errors={};klausurKMK().forEach((v,i)=>points[String(15-i)]=v);for(let p=15;p>=1;p--)errors[String(p)]=subjectRound(p>5?(15-p)/10*15:15+(5-p)*15/5);return {version:1,points,errors,other:50,exams:50,weightMode:'percent',ratioOther:1,ratioExams:1}}
 function klausurSaved(subject){return subjectStates.__klausurSettings?.[subject]||null}
-function klausurSettings(subject){const d=klausurDefaults(),c=klausurSaved(subject);return c?{...d,...c,points:{...d.points,...(c.points||{})},errors:{...d.errors,...(c.errors||{})}}:d}
+function klausurSettings(c){const d=klausurDefaults();return c?{...d,...c,points:{...d.points,...(c.points||{})},errors:{...d.errors,...(c.errors||{})}}:d}
 function klausurActive(subject){try{return classUsesGradePoints(subject)}catch{return false}}
-function klausurRatios(subject,error){const c=klausurSettings(subject),b=error?'errors':'points';return Array.from({length:16},(_,i)=>{const label=String(15-i);if(i===15)return error?1:0;return Math.max(0,Math.min(1,Number(c[b][label])/100))})}
+function klausurRatios(saved,error){const c=klausurSettings(saved),b=error?'errors':'points';return Array.from({length:16},(_,i)=>{const label=String(15-i);if(i===15)return error?1:0;return Math.max(0,Math.min(1,Number(c[b][label])/100))})}
 {
  const prevEntries=taskBasisThresholdEntries;
  taskBasisThresholdEntries=function(subject,key,tendencies){const b=taskBasisConfig(subject,key);if(b.system!=='gradePoints'||!klausurActive(subject))return prevEntries(subject,key,tendencies);
-  const ratios=klausurRatios(subject,b.base==='text');return ratios.map((r,i)=>{const label=String(15-i),k='grade:'+label,stored=Number(b.manualPercentages?.[k]);return {label,key:k,ratio:Number.isFinite(stored)?Math.min(100,Math.max(0,stored))/100:r}})};
+  return klausurScaleFor(subject,{key,base:b.base}).map((r,i)=>{const label=String(15-i),k='grade:'+label,stored=Number(b.manualPercentages?.[k]);return {label,key:k,ratio:Number.isFinite(stored)?Math.min(100,Math.max(0,stored))/100:r}})};
  const prevConfig=taskBasisConfig;
- taskBasisConfig=function(subject,key){const b=prevConfig(subject,key);if(b.system==='gradePoints'&&klausurActive(subject))b.pass=klausurRatios(subject,b.base==='text')[10];return b};
+ taskBasisConfig=function(subject,key){const b=prevConfig(subject,key);if(b.system==='gradePoints'&&klausurActive(subject))b.pass=klausurScaleFor(subject,{key,base:b.base})[10];return b};
 }
-/* Berechnungsseite (Notenpunkte): Fachvorgabe anzeigen, Feld „Grenze“ wie bei Klassenarbeiten sperren. */
-function klausurScaleFor(subject,page){if(!klausurActive(subject))return null;return klausurRatios(subject,page.base==='text')}
-function klausurPassField(subject,page,on){
+/* Die Grenzen einer Klausur: die des Fachs, nach der Rückgabe die damaligen (schluesselFesthalten) */
+function klausurScaleFor(subject,page){if(!klausurActive(subject))return null;const fest=customPageValues(subject,page.key).festerSchluessel;return klausurRatios(fest!==undefined?fest:klausurSaved(subject),page.base==='text')}
+/* Berechnungsseite (Notenpunkte): Feld „Grenze“ wie bei Klassenarbeiten sperren */
+function klausurPassField(subject,page,ratios){
  const input=document.getElementById('custom-pass-'+page.key);if(!input)return;const section=input.closest('[data-custom-panel]');let hint=section?.querySelector('.subject-scale-hint');
- if(on){if(!input.disabled)input.dataset.subjectOriginal=input.value;input.disabled=true;input.value=String(subjectRound(klausurRatios(subject,page.base==='text')[10]*100));input.title='Fachvorgabe für Klausuren: Einstellungen → Bewertungsgrenzen → Klausuren';
+ if(ratios){if(!input.disabled)input.dataset.subjectOriginal=input.value;input.disabled=true;input.value=String(subjectRound(ratios[10]*100));input.title='Fachvorgabe für Klausuren: Einstellungen → Bewertungsgrenzen → Klausuren';
   if(!hint&&section){hint=document.createElement('p');hint.className='subject-scale-hint';section.querySelector('.custom-entry')?.after(hint)}if(hint)hint.textContent='Es gelten die Notengrenzen für Klausuren von '+subjects[subject].label+(klausurSaved(subject)?'':' (KMK-Standard: 4 Punkte ab 40 %)')+'. Änderungen über das Einstellungen → Bewertungsgrenzen → Klausuren.';}
  else{if(input.disabled&&input.dataset.subjectOriginal!==undefined){input.value=input.dataset.subjectOriginal;delete input.dataset.subjectOriginal}input.disabled=false;input.removeAttribute('title');hint?.remove()}
+}
+
+/* Schutz für Zurückgegebenes: Bevor sich die Vorgaben eines Fachs ändern, hält jede gesperrte Arbeit den bisherigen Schlüssel an ihren Skalen fest, jeder gesperrte Test die bisherige Testvorgabe.
+   So bleiben ihre Noten in allen Klassen, wie sie zurückgegeben wurden. Gibt zurück, wie viele das betrifft */
+const gleicheGrenzen=(a,b)=>JSON.stringify(a)===JSON.stringify(b),grenzenSekI=c=>c&&[!!c.plus,...['points','errors'].flatMap(basis=>grades.slice(0,15).map(label=>subjectBoundary(c,basis,label)))],grenzenSekII=c=>[klausurRatios(c,false),klausurRatios(c,true)];
+function schluesselFesthalten(subject,{noten,klausur,tests}){
+ const alt={noten:subjectGradeSettings(subject),klausur:klausurSaved(subject),tests:subjectStates.__testDefaults?.[subject]};let n=0;
+ const testsAnders=['pass','halfPoints','manual','ratios'].some(k=>!gleicheGrenzen(alt.tests?.[k],tests[k]));
+ for(const klasse of classesBySubject[subject]||[]){
+  const werte=subjectStates[`${subject}::class::${klasse.id}`]?.customValues;if(!werte)continue;const punkte=classGradingSystem(klasse)==='gradePoints';
+  if(punkte?!gleicheGrenzen(grenzenSekII(alt.klausur),grenzenSekII(klausur)):!gleicheGrenzen(grenzenSekI(alt.noten),grenzenSekI(noten)))
+   for(const g of klasse.examGroups||[]){if(!g.locked)continue;const skalen=(g.pages||[]).filter(k=>!/^tasks/.test(k)).map(k=>werte[k]??={}).filter(w=>w.festerSchluessel===undefined);for(const w of skalen)w.festerSchluessel=structuredClone(punkte?alt.klausur:alt.noten);if(skalen.length)n++}
+  if(testsAnders)for(const seite of Object.values(werte))for(const {testDetail:t} of seite?.tasks||[])if(t?.locked&&t.useSubject&&t.system==='participation'){classroomTestFesthalten(t,subject);n++}
+ }
+ return n;
+}
+/* Beim Entsperren: Gilt für die Arbeit noch ein früherer Schlüssel, entscheidet die Lehrkraft */
+async function schluesselNachEntsperren(group){
+ const punkte=classUsesGradePoints(),skalen=(group.pages||[]).filter(k=>!/^tasks/.test(k)).map(k=>customPageValues(currentSubject,k)).filter(w=>w.festerSchluessel!==undefined);if(!skalen.length)return;
+ const wieHeute=skalen.every(w=>punkte?gleicheGrenzen(grenzenSekII(w.festerSchluessel),grenzenSekII(klausurSaved(currentSubject))):gleicheGrenzen(grenzenSekI(w.festerSchluessel),grenzenSekI(subjectGradeSettings(currentSubject))));
+ if(!wieHeute&&!await classroomConfirm('Der Notenschlüssel des Fachs hat sich seit der Rückgabe geändert. Welcher soll für diese Arbeit gelten?',{ok:'Der neue',cancel:'Der bisherige'}))return;
+ for(const w of skalen)delete w.festerSchluessel;saveCurrentSubject();renderCustomSubjectPages();
 }
 
 /* Zahnrad im Fenster „Fächer verwalten“ – identisch zum Zahnrad der Navigation. */
@@ -11176,7 +10942,7 @@ function openSubjectGradeSettings(subject,ende){
  function captureTests(){const p=Number(field('testPass').value);if(field('testPass').value!==''&&p>0&&p<=100)tests.pass=p;if(tests.manual){tests.ratios??={};for(const i of d.querySelectorAll('[data-test-ratio]'))if(i.value!==''&&Number.isFinite(Number(i.value)))tests.ratios[i.dataset.testRatio]=Number(i.value)}}
  function readTests(){captureTests();if(ow&&!(Number(ow.participation)>=0&&Number(ow.tests)>=0&&Math.abs(Number(ow.participation)+Number(ow.tests)-100)<.001))return 'Tests: Mündliche Mitarbeit und Tests müssen zusammen 100 % ergeben.';const p=Number(tests.pass);if(!(p>0&&p<=100))return 'Bitte eine Grenze für ausreichend zwischen 1 und 100 % eingeben.';if(tests.manual){let prev=101;for(let v=1;v<=5;v++){const x=Number(tests.ratios?.[v]);if(!Number.isFinite(x)||x<0||x>100||x>=prev)return 'Bitte die Prozentgrenzen der Zeichen absteigend eingeben; „'+SYMBOLS[v-1]+'“ passt nicht.';prev=x}}return ''}
  // Reiter „Klausuren“ (Oberstufe): eigener Zustand, gespeichert unter __klausurSettings.
- const klausurPrior=klausurSaved(subject),kcfg=structuredClone(klausurSettings(subject));let kbasis=kcfg.mode==='direct'?'direct':kcfg.mode==='errors'?'errors':'points',klausurDirty=false,kErrAxis=null;kcfg.other2??=kcfg.other;kcfg.ratioOther2??=kcfg.ratioOther;kcfg.ratioExams2??=kcfg.ratioExams;
+ const klausurPrior=klausurSaved(subject),kcfg=structuredClone(klausurSettings(klausurPrior));let kbasis=kcfg.mode==='direct'?'direct':kcfg.mode==='errors'?'errors':'points',klausurDirty=false,kErrAxis=null;kcfg.other2??=kcfg.other;kcfg.ratioOther2??=kcfg.ratioOther;kcfg.ratioExams2??=kcfg.ratioExams;
  const K_COLORS=['#5fcf91','#b9e08f','#fff36b','#f6d36b','#e6877d','#c8635e'],K_HANDLES=['13','10','7','4','1'],K_LABELS=['13 | 12','10 | 9','7 | 6','4 | 3','1 | 0'],K_POINTS=60,K_WORDS=100;
  const kB=()=>kbasis==='direct'?'points':kbasis;function kVal(label){return Number(kcfg[kB()][label])}
  function kAxis(){if(kbasis!=='errors')return 100;if(kErrAxis===null)kErrAxis=Math.min(100,Math.max(20,Math.ceil(kVal('1')*1.5/10)*10));return kErrAxis}
@@ -11298,13 +11064,16 @@ d.querySelector('[data-cancel]').onclick=()=>d.close();d.onclose=()=>{d.remove()
  function saveSettings(){capture();const testError=readTests();if(testError){showKind('tests');showError(testError);return}const kError=kValidate();if(kError){showKind('klausuren');showError(kError);return}
   for(const b of ['points','errors']){const error=b==='errors',labels=grades.slice(0,15);let previous=error?-1:101;for(const label of labels){if(label==='1+'&&!config.plus)continue;const v=subjectBoundary(config,b,label);if(v<0||v>100||(error?v<previous:v>previous)){basis=b;render();showError('Bitte die Prozentgrenzen ('+(error?'Fehler':'Rohpunkte')+') in absteigender Notenreihenfolge eingeben; Note '+label+' passt nicht.');return}previous=v}}
   if(!readWeights()){showError(field('ratio').checked?'Bitte ein gültiges Verhältnis eingeben.':'Die Gewichtungen müssen zusammen 100 % ergeben.');return}
-  subjectStates.__subjectSettings??={};const before=subjectStates.__subjectSettings[subject];if(prior||examsDirty)subjectStates.__subjectSettings[subject]=config;subjectStates.__testDefaults??={};const beforeTests=subjectStates.__testDefaults[subject];if(klausurPrior||klausurDirty){subjectStates.__klausurSettings??={};subjectStates.__klausurSettings[subject]=kcfg}subjectStates.__testDefaults[subject]={pass:Number(tests.pass),halfPoints:!!tests.halfPoints,manual:!!tests.manual,ratios:tests.manual?tests.ratios:null,mode:tests.mode||'points',...(ow?{otherWeights:{participation:Number(ow.participation),tests:Number(ow.tests),...((digDirty||digQ||tests.otherWeights?.digital!=null||priorOW?.digital!=null)?{digital:Number(dig)}:{})}}:{})};subjectStates.__examEntryMode??={};subjectStates.__examEntryMode[subject]=emode;
-  try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch(error){if(before)subjectStates.__subjectSettings[subject]=before;else delete subjectStates.__subjectSettings[subject];if(beforeTests)subjectStates.__testDefaults[subject]=beforeTests;else delete subjectStates.__testDefaults[subject];showError('Speichern nicht möglich: Der Browser-Speicher ist voll oder gesperrt. Bitte ein Backup anlegen und ältere Daten bereinigen.');return}
+  const neueTests={pass:Number(tests.pass),halfPoints:!!tests.halfPoints,manual:!!tests.manual,ratios:tests.manual?tests.ratios:null,mode:tests.mode||'points',...(ow?{otherWeights:{participation:Number(ow.participation),tests:Number(ow.tests),...((digDirty||digQ||tests.otherWeights?.digital!=null||priorOW?.digital!=null)?{digital:Number(dig)}:{})}}:{})},noten=prior||examsDirty?config:null,klausur=klausurPrior||klausurDirty?kcfg:null,geschuetzt=schluesselFesthalten(subject,{noten,klausur,tests:neueTests});
+  subjectStates.__subjectSettings??={};const before=subjectStates.__subjectSettings[subject];if(noten)subjectStates.__subjectSettings[subject]=noten;subjectStates.__testDefaults??={};const beforeTests=subjectStates.__testDefaults[subject];if(klausur){subjectStates.__klausurSettings??={};subjectStates.__klausurSettings[subject]=klausur}subjectStates.__testDefaults[subject]=neueTests;subjectStates.__examEntryMode??={};subjectStates.__examEntryMode[subject]=emode;
+  try{notenSpeichern()}catch(error){if(before)subjectStates.__subjectSettings[subject]=before;else delete subjectStates.__subjectSettings[subject];if(beforeTests)subjectStates.__testDefaults[subject]=beforeTests;else delete subjectStates.__testDefaults[subject];showError('Speichern nicht möglich: Der Browser-Speicher ist voll oder gesperrt. Bitte ein Backup anlegen und ältere Daten bereinigen.');return}
   d.close();
-  try{if(typeof renderCustomSubjectPages==='function')renderCustomSubjectPages();if(subject===currentSubject&&typeof activePage!=='undefined'&&typeof setPage==='function'&&(subjectExamGroups(subject).some(g=>(g.type==='semester'||g.type==='tests'||g.type==='quarterSummary')&&g.pages?.includes(activePage))||(customPageValues?.(subject,activePage)?.tasks||[]).length===1&&document.querySelector('.test-defaults-badge')))setPage(activePage)}catch(error){console.error(error)}}
+  alleArbeitenBerechnen();saveCurrentSubject();
+  /* die Seite einer Arbeit bleibt aufgeklappt, wie sie ist, jede andere wird neu aufgebaut */
+  if(subject===currentSubject){if(cmKlassenarbeit.combined)renderCustomSubjectPages();else setPage(activePage)}
+  if(geschuetzt)classroomToast(geschuetzt===1?'Eine zurückgegebene Arbeit behält ihre Noten.':geschuetzt+' zurückgegebene Arbeiten behalten ihre Noten.')}
  render();showKind('exams');d.showModal();try{d.querySelector(':focus')?.blur()}catch{}
- // „1+“ auf gleicher Höhe wie die Gewichtungsfelder: Zeilenhöhe der Felder übernehmen.
- requestAnimationFrame(()=>{renderExamSlider();const row=null,plus=null;if(row&&plus){plus.style.minHeight=row.getBoundingClientRect().height+'px';plus.style.alignItems='center';const dy=row.getBoundingClientRect().top-plus.getBoundingClientRect().top;if(Math.abs(dy)>.5&&getComputedStyle(d.querySelector('.subject-settings-top')).gridTemplateColumns.split(' ').length>1)plus.style.marginTop=(parseFloat(getComputedStyle(plus).marginTop)||0)+dy+'px'}});
+ requestAnimationFrame(renderExamSlider);
 }
 /* 9.65: Fachvorgabe „Direkt“ – neue Klausuren starten mit „Notenpunkte direkt“; zweite Gewichtungszeile (bei 2 Klausuren) */
 (()=>{const dlgE=document.getElementById('addExamDialog'),fs=document.getElementById('addExamUpperMode');
@@ -11735,7 +11504,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
 /* ==== noten/mean-head.js ==== */
 /* 9.27: Kopf der Mittelwert-Spalten einheitlich:
    – Quartalsmittel / Testmittel / Durchschnitt (Klassenarbeiten): Bezeichnung auf 1/3, Darstellungs-Schalter (2 | 2− | 2,3) auf 2/3 der Höhe.
-   – Vergleichsspalte „1. Quartal · Testmittel“: beide Wörter als Paar oben, darunter ihr eigener Schalter (previous-quarter.js).
+   – Vergleichsspalte „1. Quartal · Testmittel“: beide Wörter als Paar oben, darunter ihr eigener Schalter (anderes-quartal.js).
    – „Neue Spalte“ (Datum, Test, Klassenarbeit, Aufgabe): überall derselbe runde ＋-Knopf mit kleiner Beschriftung. */
 (()=>{
  function stack(th,top,bottom){if(th.querySelector(':scope>.mh-stack'))return;const s=document.createElement('div');s.className='mh-stack';const t=document.createElement('div');t.className='mh-top';for(const n of top)if(n)t.append(n);s.append(t);if(bottom)s.append(bottom);th.append(s);th.classList.add('mh-host')}
@@ -11744,17 +11513,17 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   for(const th of document.querySelectorAll('th.task-result-heading:not(.mh-host):not(.pq-mean-col)')){const seg=th.querySelector(':scope>.mean-seg:not(.seg-toggle)'),label=th.querySelector(':scope>span');if(!seg||!label)continue;stack(th,[label],seg)}
   // Durchschnitt (Klassenarbeiten-Übersicht)
   for(const seg of document.querySelectorAll('.ov-mean-seg')){const th=seg.closest('th');if(!th||th.classList.contains('mh-host'))continue;const top=th.querySelector(':scope>.exam-ov-top'),row=th.querySelector(':scope>.exam-ov-segrow');if(!top||!row)continue;stack(th,[top],row)}
-  // Vergleichsspalte 1. Quartal (Schalter wird von previous-quarter.js angehängt)
+  // Vergleichsspalte 1. Quartal (Schalter wird von anderes-quartal.js angehängt)
   for(const th of document.querySelectorAll('th.pq-mean-col:not(.mh-host)')){const seg=th.querySelector(':scope>.pq-mean-seg');if(!seg)continue;/* 9.57: „Testmittel“ oben, „1. Quartal“ direkt darunter als Untertitel */stack(th,[th.querySelector(':scope>span'),th.querySelector(':scope>.previous-quarter-label')],seg);th.classList.add('mh-pq')}
   // 9.40: Aufgaben-Spalten der Klassenarbeit/Klausur mit fester Breite – lange Aufgabentitel werden abgeschnitten (…)
   for(const th of document.querySelectorAll('.exam-combined-page table.task-table thead th.task-assessment-column')){const tn=[...th.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(!tn)continue;const sp=document.createElement('span');sp.className='task-head-label';sp.textContent=tn.textContent.trim();th.title=sp.textContent;tn.replaceWith(sp)}
   // Mündliche Mitarbeit und Tests: Verlauf der ganzen Klasse als Kurven (Hauptseite: schueler/verlauf.js)
-  for(const bar of document.querySelectorAll('[data-custom-panel] .section-title>.task-actions:not(:has(>.vl-open))')){const page=bar.closest('[data-custom-panel]').dataset.customPanel;if(!subjectExamGroups(currentSubject).some(g=>(g.type==='performance'||g.type==='tests'&&!g.digital)&&g.pages?.includes(page)))continue;
+  for(const bar of classroomGezeigt('[data-custom-panel] .section-title>.task-actions')){if(bar.querySelector(':scope>.vl-open'))continue;const page=bar.closest('[data-custom-panel]').dataset.customPanel;if(!subjectExamGroups(currentSubject).some(g=>(g.type==='performance'||g.type==='tests'&&!g.digital)&&g.pages?.includes(page)))continue;
    const v=document.createElement('button');v.type='button';v.className='vl-open';v.textContent='Verlauf';v.onclick=()=>parent.postMessage({type:'classroom:open-verlauf',ref:currentSubject+'::'+currentClassId,page},'*');bar.append(v)}
   // Mündliche Mitarbeit, Hausaufgaben, Material: neues Datum
-  for(const pn of document.querySelectorAll('[data-custom-panel]')){const key=pn.dataset.customPanel;let mm=false;try{mm=subjectExamGroups(currentSubject).some(g=>g.type==='performance'&&g.pages?.includes(key))}catch{}/* 12.24: auch Hausaufgaben und Material */const hw=!!pn.querySelector('thead th.task-add-column [data-homework-action="add-assignment"]');if(!mm&&!hw)continue;const ab=pn.querySelector('thead th.task-add-column .task-add-button');if(!ab)continue;if(!pn.classList.contains('mm-add-big'))pn.classList.add('mm-add-big');/* 9.29: Schalter „Zeichen | Noten“ entfällt bei der mündlichen Mitarbeit – Einträge immer als Zeichen */if(mm)try{const d=taskPageData(currentSubject,key);if(d?.numericParticipation){d.numericParticipation=false;saveCurrentSubject();setTimeout(()=>renderTasksPage(currentSubject,key),0)}}catch{}window.classroomPlusKnopf(ab,'Datum')}
+  for(const pn of classroomGezeigt('[data-custom-panel]')){const key=pn.dataset.customPanel,mm=subjectExamGroups(currentSubject).some(g=>g.type==='performance'&&g.pages?.includes(key));/* 12.24: auch Hausaufgaben und Material */const hw=!!pn.querySelector('thead th.task-add-column [data-homework-action="add-assignment"]');if(!mm&&!hw)continue;const ab=pn.querySelector('thead th.task-add-column .task-add-button');if(!ab)continue;if(!pn.classList.contains('mm-add-big'))pn.classList.add('mm-add-big');/* 9.29: Schalter „Zeichen | Noten“ entfällt bei der mündlichen Mitarbeit – Einträge immer als Zeichen */if(mm)try{const d=taskPageData(currentSubject,key);if(d?.numericParticipation){d.numericParticipation=false;saveCurrentSubject();setTimeout(()=>renderTasksPage(currentSubject,key),0)}}catch{}window.classroomPlusKnopf(ab,'Datum')}
  }
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(layout);layout();
+ classroomOnDomChange(layout);layout();
 })();
 ;
 
@@ -11826,12 +11595,12 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   pop.querySelector('[data-ok]').onclick=()=>{const e2=num(f.value),p2=num(p.value);if(e2===null||p2===null||p2===0){(e2===null?f:p).focus();return}s.sr={errors:e2,pages:p2};done()};
   pop.querySelector('[data-del]')?.addEventListener('click',()=>{delete s.sr;done()});pop.querySelector('.sr-copy').onclick=async ev=>{ev.preventDefault();const t=pop.querySelector('.sr-why-t').textContent;try{await navigator.clipboard.writeText(t);window.classroomToast?.('Begründung kopiert.')}catch{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{document.execCommand('copy');window.classroomToast?.('Begründung kopiert.')}catch{}ta.remove()}};
   pop.addEventListener('keydown',ev=>{if(ev.key==='Enter')pop.querySelector('[data-ok]').click();if(ev.key==='Escape')closePop()});f.focus();f.select()},true);
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(decorate);decorate();
+ classroomOnDomChange(decorate);decorate();
  /* 1.943: Dunkler Modus – das „−1“ in der Endnote läge unter zwei Farbfiltern und würde blass. Darum eine Kopie außerhalb des Notenfelds genau darüber legen (nur ein Filter, kräftiges Rot) */
  function srOut(){const dark=document.documentElement.classList.contains('cm-dark-grades');for(const o of [...document.querySelectorAll('.sr-minus-out')])if(!dark||!o._src||!o._src.isConnected||!o._src.offsetParent){if(o._src)o._src._out=null;o.remove()}
   if(!dark)return;for(const s of document.querySelectorAll('.task-end-grade .sr-minus')){if(!s.offsetParent)continue;const td=s.closest('td');if(!td)continue;let o=s._out;if(!o||!o.isConnected||o.parentElement!==td){o=document.createElement('span');o.className='sr-minus-out';o.setAttribute('aria-hidden','true');o._src=s;s._out=o;td.append(o)}if(o.textContent!==s.textContent)o.textContent=s.textContent;if(getComputedStyle(td).position==='static')td.style.position='relative';const fs=getComputedStyle(s).fontSize;if(o.style.fontSize!==fs)o.style.fontSize=fs;const a=s.getBoundingClientRect(),b=td.getBoundingClientRect(),L=Math.round(a.left-b.left)+'px',T=Math.round(a.top-b.top-1)+'px';if(o.style.left!==L)o.style.left=L;if(o.style.top!==T)o.style.top=T}}
  let srT=0;const srPlan=()=>{cancelAnimationFrame(srT);srT=requestAnimationFrame(srOut)};
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(srPlan);new MutationObserver(srPlan).observe(document.documentElement,{attributes:true,attributeFilter:['class']});addEventListener('resize',srPlan);setTimeout(srPlan,600);
+ classroomOnDomChange(srOut);new MutationObserver(srPlan).observe(document.documentElement,{attributes:true,attributeFilter:['class']});addEventListener('resize',srPlan);setTimeout(srPlan,600);
 })();
 ;
 
@@ -11936,7 +11705,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  window.classroomEmptyStart=()=>{const empty=!Object.values(classesBySubject||{}).some(v=>v?.length);if(card.hidden!==!empty)card.hidden=!empty;document.documentElement.classList.toggle('ys-is-empty',empty)};
  // Später im Jahr: Knopf neben „＋ Klasse“
  {const add=document.getElementById('addClassQuick');if(add){const b=document.createElement('button');b.type='button';b.className='add-subject-button quick-add ys-quick';b.textContent='＋ Aus Listen';b.title='Weitere Lerngruppen aus den Klassen-/Kurslisten anlegen';b.onclick=()=>window.classroomYearSetup();add.after(b)}}
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(()=>window.classroomEmptyStart());window.classroomEmptyStart();
+ classroomOnDomChange(()=>window.classroomEmptyStart());window.classroomEmptyStart();
 })();
 ;
 
@@ -12008,11 +11777,11 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const fmt=v=>String(Math.round(Number(v)*10)/10).replace('.',',');
  function facts(subject){
   const upper=typeof classUsesGradePoints==='function'&&classUsesGradePoints(subject);
-  if(upper){const k=klausurSettings(subject),o2=Number.isFinite(Number(k.other2))?Number(k.other2):k.other,w=k.weightMode==='ratio'?`Sonstige Mitarbeit : Klausur = ${fmt(k.ratioOther)} : ${fmt(k.ratioExams)}`+(o2!==k.other?` (bei 2 Klausuren ${fmt(k.ratioOther2)} : ${fmt(k.ratioExams2)})`:''):`Sonstige Mitarbeit ${fmt(k.other)} % · Klausur ${fmt(100-k.other)} %`+(o2!==k.other?` (bei 2 Klausuren ${fmt(o2)} % · ${fmt(100-o2)} %)`:'');return {what:'Klausur',w,pass:k.mode==='direct'?'direkte Bewertung (ohne Rohpunkte)':k.mode==='errors'?`5 Notenpunkte bis ${fmt(k.errors['5'])} % Fehler`:`5 Notenpunkte ab ${fmt(k.points['5'])} %`}}
+  if(upper){const k=klausurSettings(klausurSaved(subject)),o2=Number.isFinite(Number(k.other2))?Number(k.other2):k.other,w=k.weightMode==='ratio'?`Sonstige Mitarbeit : Klausur = ${fmt(k.ratioOther)} : ${fmt(k.ratioExams)}`+(o2!==k.other?` (bei 2 Klausuren ${fmt(k.ratioOther2)} : ${fmt(k.ratioExams2)})`:''):`Sonstige Mitarbeit ${fmt(k.other)} % · Klausur ${fmt(100-k.other)} %`+(o2!==k.other?` (bei 2 Klausuren ${fmt(o2)} % · ${fmt(100-o2)} %)`:'');return {what:'Klausur',w,pass:k.mode==='direct'?'direkte Bewertung (ohne Rohpunkte)':k.mode==='errors'?`5 Notenpunkte bis ${fmt(k.errors['5'])} % Fehler`:`5 Notenpunkte ab ${fmt(k.points['5'])} %`}}
   const c=subjectGradeSettings(subject)||{other:50,exams:50,weightMode:'percent',ratioOther:1,ratioExams:1};
   const w=c.weightMode==='ratio'?`Sonstige Mitarbeit : Klassenarbeit = ${fmt(c.ratioOther)} : ${fmt(c.ratioExams)}`:`Sonstige Mitarbeit ${fmt(c.other)} % · Klassenarbeit ${fmt(c.exams??100-c.other)} %`;
-  const p=subjectScaleActive(subject)?subjectPassFraction(subject,false)*100:subjectDefaultPass().points*100;
-  const m=(typeof subjectStates!=='undefined'&&subjectStates.__examEntryMode?.[subject])||'points';if(m==='direct')return {what:'Klassenarbeit',w,pass:'direkte Bewertung mit Noten (ohne Rohpunkte)'};if(m==='errors'){const e=subjectScaleActive(subject)?subjectPassFraction(subject,true)*100:subjectDefaultPass().errors*100;return {what:'Klassenarbeit',w,pass:`ausreichend bis ${fmt(e)} % Fehler`}}
+  const p=subjectScaleActive(subject)?subjectPassFraction(c,false)*100:subjectDefaultPass().points*100;
+  const m=(typeof subjectStates!=='undefined'&&subjectStates.__examEntryMode?.[subject])||'points';if(m==='direct')return {what:'Klassenarbeit',w,pass:'direkte Bewertung mit Noten (ohne Rohpunkte)'};if(m==='errors'){const e=subjectScaleActive(subject)?subjectPassFraction(c,true)*100:subjectDefaultPass().errors*100;return {what:'Klassenarbeit',w,pass:`ausreichend bis ${fmt(e)} % Fehler`}}
   return {what:'Klassenarbeit',w,pass:`ausreichend ab ${fmt(p)} % der Rohpunkte`}}
  function show(subject){
   let f;try{f=facts(subject)}catch(e){console.warn('Fachvorgaben-Hinweis',e);return}
@@ -12367,8 +12136,8 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  @media (max-width:540px){.cr-head{flex-wrap:wrap}.cr-head>div{flex:1 1 100%}.cr-head-btns{width:100%;justify-content:flex-end}.cr-top{flex-wrap:wrap}}
  .cr-row-split{justify-content:space-between}.cr-row-split>span{display:flex;gap:8px}
  .cr-status{min-height:1.2em;margin:0 18px 6px;font-size:13px;color:#2c7a4b}.cr-empty{color:var(--cm-text-hell)}`;TOP.head.append(st)}
- placeBell();refresh();
- if(typeof classroomOnDomChange==='function'){let t=0;classroomOnDomChange(()=>{clearTimeout(t);t=setTimeout(refresh,600)})}
+ placeBell();
+ {let t=0;classroomOnDomChange(()=>{clearTimeout(t);t=setTimeout(refresh,600)})}
  setInterval(refresh,60000);
  window.classroomReminders={state,refresh};
 })();
@@ -12515,7 +12284,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-psort]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.classList.contains('ps-off')){hint(b,'Noch '+(b.closest('[data-open]')?.dataset.open||'')+' offen – erst möglich, wenn alle Noten da sind');return}if(b.dataset.psort===get())setRev(!rev());else{set(b.dataset.psort);setRev(false)}run()},true);
  /* nach dem Verlassen eines Feldes der Tabelle umsortieren */
  document.addEventListener('focusout',e=>{const t=e.target.closest?.('table');if(!t||t.contains(e.relatedTarget))return;setTimeout(run,0)},true);
- let t=0;if(typeof classroomOnDomChange==='function')classroomOnDomChange(()=>{clearTimeout(t);t=setTimeout(run,60)});run();
+ classroomOnDomChange(run);run();
 })();
 ;
 
@@ -12593,19 +12362,21 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   let g=w.querySelector('.tr-ns-hs');if(!g){g=document.createElement('div');g.className='mean-seg tr-ns-hs';g.setAttribute('role','radiogroup');g.title='Säulen: nur Farbe · Tendenz als Schraffur (wie die Notenpunkte-Felder)';g.innerHTML=[['off','Nur Farbe'],['hatch','Schraffur']].map(([v,l])=>'<button type="button" role="radio" data-nh="'+v+'" title="'+l+'" aria-label="Säulen: '+l+'"><i class="hs-sw hs-'+v+'" aria-hidden="true"></i></button>').join('');w.append(g);
    g.addEventListener('click',e=>{const b=e.target.closest('[data-nh]');if(!b)return;e.preventDefault();try{localStorage.setItem('classroom-ns-hatch-v1',b.dataset.nh)}catch{}last='';build()})}
   const on=(()=>{try{return localStorage.getItem('classroom-ns-hatch-v1')!=='off'}catch{return true}})();g.querySelectorAll('[data-nh]').forEach(b=>b.setAttribute('aria-checked',String((b.dataset.nh==='hatch')===on)));const hid=!(points||tend)||lab.style.display==='none';if(g.hidden!==hid)g.hidden=hid;w.style.display=lab.style.display==='none'?'none':''}
- /* Namen als Knöpfe: Antippen zeigt die Person in der Notentabelle (notenspiegel-wege.js) */
- window.classroomNamenKnoepfe=(namen,kurz)=>namen.map((n,i)=>'<button type="button" data-ns-name="'+esc(n)+'" title="'+esc(n)+' in der Tabelle zeigen">'+esc(kurz[i])+'</button>').join(' ');
+ /* Namen als Knöpfe: Antippen zeigt die Person in der Notenübersicht (notenspiegel-wege.js), bei der Mitarbeit ihre Kurve */
+ window.classroomNamenKnoepfe=(namen,kurz)=>namen.map((n,i)=>'<button type="button" data-ns-name="'+esc(n)+'" title="'+esc(n)+'">'+esc(kurz[i])+'</button>').join(' ');
  /* Säule oder Punkt antippen (iPad) oder mit der Maus darauf zeigen: wer hat diese Note? Antippen außerhalb schließt. Der Datenschutzmodus gilt nur für den Hintergrund, hier stehen immer die Namen.
-    daten(Element) → [Überschrift, Namen, alle Namen der Klasse, antippbar (sonst nur Text)]; rahmen(Element) = worin die Blase steht; daneben(Ereignis) = Klick auf den Hintergrund */
- window.classroomNamenBlase=(box,auswahl,daten,{rahmen=()=>box,daneben}={})=>{let tip=null,fest=null,an=null;
-  const d=box.closest('dialog'),aus=()=>{if(tip)tip.hidden=true;fest=null;an?.classList.remove('on');an=null};
-  const zeigen=el=>{const [titel,L,alle,antippbar=true]=daten(el),R=rahmen(el);aus();if(!L?.length)return;if(!tip){tip=document.createElement('div');tip.className='nsc-tip'}R.append(tip);an=el;
-   tip.innerHTML='<b>'+esc(titel)+' · '+L.length+'</b><span>'+(antippbar?classroomNamenKnoepfe(L,classroomShortNames(L,alle)):esc(classroomShortNames(L,alle).join(', ')))+'</span>';tip.hidden=false;el.classList.add('on');
-   const B=R.getBoundingClientRect(),E=el.getBoundingClientRect(),U=(el.closest('.nsc-col,.nsv-col')||el).getBoundingClientRect();tip.style.left='0';tip.style.maxWidth=Math.min(420,B.width-16)+'px';tip.style.left=Math.max(8,Math.min(B.width-tip.offsetWidth-8,E.left-B.left+E.width/2-tip.offsetWidth/2))+'px';/* darunter, damit das Element antippbar bleibt; am unteren Rand darüber */tip.style.top=(U.bottom+tip.offsetHeight>d.getBoundingClientRect().bottom?U.top-tip.offsetHeight:U.bottom)-B.top+'px'};
+    daten(Element) → [Überschrift, Namen, alle Namen der Klasse, antippbar (sonst nur Text)]; rahmen(Element) = worin die Blase steht (position:relative); daneben(Ereignis) = Klick auf den Hintergrund.
+    Die Blase merkt sich in .zu das Element, zu dem sie gehört. */
+ window.classroomNamenBlase=(box,auswahl,daten,{rahmen=()=>box,daneben}={})=>{const d=box.closest('dialog'),tip=document.createElement('div');let an=null,fest=false;tip.className='nsc-tip';
+  const aus=()=>{if(!an)return;tip.hidden=true;an.classList.remove('on');an=null;fest=false};
+  const zeigen=el=>{const [titel,L,alle,antippbar=true]=daten(el);aus();if(!L?.length)return;
+   /* erst alles messen, dann ändern: So rechnet der Browser die Anordnung nur einmal neu */const R=rahmen(el),B=R.getBoundingClientRect(),/* nicht breiter als die eigene Karte */G=(el.closest('.nsv-card')||R).getBoundingClientRect(),E=el.getBoundingClientRect(),U=(el.closest('.nsc-col,.nsv-col')||el).getBoundingClientRect(),unten=d.getBoundingClientRect().bottom;
+   tip.innerHTML='<b>'+esc(titel)+' · '+L.length+'</b><span>'+(antippbar?classroomNamenKnoepfe(L,classroomShortNames(L,alle)):esc(classroomShortNames(L,alle).join(', ')))+'</span>';tip.style.left='0';tip.style.maxWidth=Math.min(420,G.width-16)+'px';tip.hidden=false;if(tip.parentNode!==R)R.append(tip);an=tip.zu=el;el.classList.add('on');
+   const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(G.left+8,Math.min(G.right-w-8,E.left+(E.width-w)/2))-B.left+'px';/* darunter, damit das Element antippbar bleibt; am unteren Rand darüber */tip.style.top=(U.bottom+h>unten?U.top-h:U.bottom)-B.top+R.scrollTop+'px'};
   /* nur die Säule selbst und die Zahlen darunter; die freie Fläche darüber gehört zum Hintergrund */const treffer=e=>e.target.matches('.nsc-col,.nsc-bar,.nsv-col,.nsv-b,.nsv-zwei>div')?null:e.target.closest(auswahl);
   box.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||fest)return;const el=treffer(e);if(!el){if(!e.target.closest('.nsc-tip'))aus()}else if(el!==an)zeigen(el)});
   box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!fest)aus()});
-  box.addEventListener('click',e=>{if(e.target.closest('.nsc-tip')){if(e.target.closest('button'))aus();return}const el=treffer(e),zu=!el||fest===el,offen=fest;aus();if(!el&&!offen)daneben?.(e);if(!zu){zeigen(el);fest=el}});
+  box.addEventListener('click',e=>{if(e.target.closest('.nsc-tip')){if(e.target.closest('button'))aus();return}const el=treffer(e),offen=fest,dasselbe=fest&&an===el;aus();if(el&&!dasselbe){zeigen(el);fest=!!an}else if(!el&&!offen)daneben?.(e)});
   d.addEventListener('pointerdown',e=>{if(fest&&!box.contains(e.target))aus()});d.addEventListener('close',aus)};
  /* 14.88/14.90: Vornamen; doppelte Vornamen in der ganzen Klasse (all) bekommen den ersten Buchstaben des Nachnamens – auch für den Live-Notenspiegel */
  window.classroomShortNames=(list,all=[])=>{const sp=n=>{const [l,f]=String(n).split(',').map(x=>x.trim());return f?{f,l}:{f:l,l:''}},fc={};for(const o of [...new Set([...all,...list])].map(sp))fc[o.f.toLowerCase()]=(fc[o.f.toLowerCase()]||0)+1;return list.map(sp).map(o=>fc[o.f.toLowerCase()]>1&&o.l?o.f+' '+o.l[0]+'.':o.f)};
@@ -12617,63 +12388,80 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
 /* ==== noten/teilaufgaben.js ==== */
 /* Punktediagramm zum Notenspiegel: je Zeile ein Notenstrich mit einem Punkt pro Person (antippen zeigt die Namen), gestrichelt der Durchschnitt.
    Erste Zeile sind die Gesamtnoten, bei Klassenarbeiten und Klausuren mit mehreren Aufgaben folgt eine Zeile je Aufgabe („Teilaufgaben im Vergleich“):
-   Zeigt auf einen Blick, welche Aufgabe schwerfiel. Bewegt sich mit, wenn Notengrenzen verschoben werden. */
+   Zeigt auf einen Blick, welche Aufgabe schwerfiel. Bewegt sich mit, wenn Notengrenzen verschoben werden.
+   Eine Zeile ist {name, personen:[[Name, Wert]], aufgabe}; aufgabe = „Teilaufgaben“ oder bei der mündlichen Mitarbeit „Stunden“. Nur sie zeigen ihren Schnitt, der Gesamtschnitt steht schon beim Notenspiegel. */
 (()=>{
  const stufe=(v,pts)=>pts?{value:Math.round(v),label:Math.round(v)+' Punkte'}:taskGradeOptions(true).reduce((b,o)=>Math.abs(o.value-v)<Math.abs(b.value-v)?o:b);
- /* Zeilen {name, L:[{n,v}]} → HTML und die Namen zu jedem Punktestapel (für classroomNamenBlase). gesamt: erste Zeile ohne eigenen Schnitt, der steht schon beim Notenspiegel */
- window.classroomPunktediagramm=(T,pts,alle)=>{const note=v=>pts?(17-v)/3:v,pos=v=>((note(v)-2/3)/(16/3)*100).toFixed(1)+'%',F=classroomNotenfarben(),zahl=v=>v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:pts?1:2}),stapel=[],nur=T.length===1?' ta-nur':'';
-  const html=T.map(({name,gesamt,L})=>{const avg=L.reduce((a,x)=>a+x.v,0)/L.length,schwach=L.filter(x=>pts?x.v<5:x.v>=4.5).length,S=new Map();for(const x of L){const o=stufe(x.v,pts);S.set(o.value,[...(S.get(o.value)||[]),x.n]);S.label=(S.label||new Map()).set(o.value,o.label)}
-   return '<div class="ta-z'+nur+'"><div><b>'+htmlEscape(name)+'</b>'+(gesamt?'':'<small>'+schwach+' von '+L.length+(pts?' unter 5 Punkten':' mit 5 oder 6')+'</small>')+'</div><div class="ta-s">'
-    +[...S].map(([v,N])=>'<span data-p="'+(stapel.push([(pts?'':'Note ')+S.label.get(v),N,alle])-1)+'" style="left:'+pos(v)+'">'+N.map((_,i)=>'<u style="bottom:'+(i%5*8)+'px;left:'+(Math.floor(i/5)*8-(Math.ceil(N.length/5)-1)*4)+'px"></u>').join('')+'</span>').join('')
-    +'<i style="background:linear-gradient(90deg,'+[1,2,3,4,5,6].map(g=>F[g].bg+' '+((g-2/3)/(16/3)*100).toFixed(0)+'%').join(',')+')"></i><em style="left:'+pos(avg)+'"></em></div>'+(gesamt?'<span></span>':'<span class="task-end-grade '+taskGradeClass(avg,pts?'gradePoints':'grades')+'">'+zahl(avg)+'</span>')+'</div>'}).join('')
+ const mitte=g=>((g-2/3)/(16/3)*100).toFixed(1)+'%',verlauf=()=>{const F=classroomNotenfarben();return 'linear-gradient(90deg,'+[1,2,3,4,5,6].map(g=>F[g].bg+' '+mitte(g)).join(',')+')'};
+ /* Zeilen → HTML und zu jedem Punktestapel (data-ns-p) [Überschrift, Namen] für classroomNamenBlase */
+ window.classroomPunktediagramm=(zeilen,pts)=>{const pos=v=>mitte(pts?(17-v)/3:v),stapel=[],strich='<i style="background:'+verlauf()+'"></i>',nur=zeilen.length===1?' ta-nur':'';
+  const html=zeilen.map(({name,personen,aufgabe})=>{const W=personen.map(([,v])=>+v),avg=W.reduce((a,v)=>a+v,0)/W.length,schwach=W.filter(v=>pts?v<5:v>=4.5).length,S=new Map();
+   personen.forEach(([n],i)=>{const o=stufe(W[i],pts);(S.get(o.value)||S.set(o.value,{label:o.label,namen:[]}).get(o.value)).namen.push(n)});
+   return '<div class="ta-z'+nur+'"><div><b>'+htmlEscape(name)+'</b>'+(aufgabe?'<small>'+schwach+' von '+W.length+(pts?' unter 5 Punkten':' mit 5 oder 6')+'</small>':'')+'</div><div class="ta-s">'
+    +[...S].map(([v,{label,namen}])=>'<span data-ns-p="'+(stapel.push([(pts?'':'Note ')+label,namen])-1)+'" style="left:'+pos(v)+'">'+namen.map((_,i)=>'<u style="bottom:'+i%5*8+'px;left:'+(Math.floor(i/5)*8-(Math.ceil(namen.length/5)-1)*4)+'px"></u>').join('')+'</span>').join('')
+    +strich+'<em style="left:'+pos(avg)+'"></em></div>'+(aufgabe?'<span class="task-end-grade '+taskGradeClass(avg,pts?'gradePoints':'grades')+'">'+avg.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:pts?1:2})+'</span>':'<span></span>')+'</div>'}).join('')
    +'<div class="ta-z ta-m'+nur+'"><span></span><div>'+(pts?[15,12,9,6,3,0]:[1,2,3,4,5,6]).map(v=>'<small style="left:'+pos(v)+'">'+v+'</small>').join('')+'</div><span></span></div>';
   return {html,stapel}};
- /* eine Zeile je Aufgabe, wenn es mehrere gibt */
- window.classroomAufgabenZeilen=(subject,pageKey)=>{const D=taskPageData(subject,pageKey);return isTestsPage(subject,pageKey)||D.tasks.length<2?[]:D.tasks.map(t=>({name:t.name||'Aufgabe',L:D.students.map(s=>({n:s.name.trim(),v:s.grades[t.id]})).filter(x=>x.v!==''&&x.v!=null&&Number.isFinite(+x.v)).map(x=>({n:x.n,v:+x.v}))})).filter(t=>t.L.length)};
- /* aufklappbares Feld im großen Notenspiegel; setzen(Zeilen,Notenpunkte?,alle Namen) */
- window.classroomPunktefeld=dlg=>{const el=document.createElement('details');let stapel=[];el.className='ta-v';el.innerHTML='<summary></summary><div></div>';dlg.append(el);classroomNamenBlase(el,'[data-p]',({dataset:{p}})=>stapel[p]);
-  return {el,setzen(T,pts,alle){el.hidden=!T.length;if(!T.length)return;const D=classroomPunktediagramm(T,pts,alle);stapel=D.stapel;el.firstChild.textContent=T.some(t=>!t.gesamt)?'Teilaufgaben im Vergleich':T.length>1?'Quartale im Vergleich':'Verteilung als Punkte';el.lastChild.innerHTML=D.html}}};
+ /* eine Zeile je Aufgabe bzw. bewerteter Stunde, wenn es mehrere gibt */
+ window.classroomAufgabenZeilen=(subject,pageKey)=>{const D=taskPageData(subject,pageKey),stunden=taskGradeSystem(subject,pageKey)==='participation';return isTestsPage(subject,pageKey)||D.tasks.length<2?[]:D.tasks.map(t=>({name:stunden&&t.date?classroomNsv.dateDe(t.date).slice(0,6)+(t.label?.trim()?' · '+t.label.trim():''):t.name||'Aufgabe',aufgabe:stunden?'Stunden':'Teilaufgaben',personen:D.students.map(s=>[s.name.trim(),s.grades[t.id]]).filter(([,v])=>v!==''&&v!=null&&Number.isFinite(+v))})).filter(z=>z.personen.length)};
+ /* aufklappbares Feld im großen Notenspiegel; setzen(Zeilen, Notenpunkte?, alle Namen). Gezeichnet wird nur, solange es offen ist: Der Live-Notenspiegel rechnet bei jeder Eingabe neu */
+ window.classroomPunktefeld=dlg=>{const el=document.createElement('details');let stand,stapel;el.className='ta-v';el.innerHTML='<summary></summary><div></div>';dlg.append(el);
+  const zeichnen=()=>{if(!el.open)return;const D=classroomPunktediagramm(stand.zeilen,stand.pts);stapel=D.stapel;el.lastChild.innerHTML=D.html};el.addEventListener('toggle',zeichnen);
+  classroomNamenBlase(el,'[data-ns-p]',({dataset:{nsP}})=>[...stapel[nsP],stand.namen]);
+  return {el,setzen(zeilen,pts,namen){stand={zeilen,pts,namen};const art=zeilen.at(-1)?.aufgabe||zeilen.length>1&&'Quartale';el.hidden=!zeilen.length;el.firstChild.textContent=art?art+' im Vergleich':'Verteilung als Punkte';if(zeilen.length)zeichnen()}}};
  const dlg=document.getElementById('notenspiegelDialog'),feld=classroomPunktefeld(dlg);dlg.querySelector('.table-wrap').after(feld.el);dlg.addEventListener('close',()=>{feld.el.open=false});/* jedes Mal eingeklappt */
- classroomHooks.add('renderNotenspiegelTable','Punktediagramm',{after(_,[subject,pageKey]){const P=window.__nsPersonen||[];
-  feld.setzen(P.length?[{name:'Gesamtnote',gesamt:true,L:P},...(window.classroomNsTask?[]:classroomAufgabenZeilen(subject,pageKey))]:[],taskGradeSystem(subject,pageKey)==='gradePoints',window.__nsAll)}});
+ classroomHooks.add('renderNotenspiegelTable','Punktediagramm',{after(_,[subject,pageKey]){const personen=window.__nsPersonen||[];
+  feld.setzen(personen.length?[{name:'Gesamtnote',personen},...(window.classroomNsTask?[]:classroomAufgabenZeilen(subject,pageKey))]:[],taskGradeSystem(subject,pageKey)==='gradePoints',window.__nsAll)}});
 })();
 ;
 
 /* ==== noten/mitarbeit-verlauf.js ==== */
 /* Verlauf der mündlichen Mitarbeit einer Klasse über das Halbjahr als Kurven (Notenspiegel „Mitarbeit“, Karte und großes Fenster): Durchschnitt der Klasse, dahinter alle Personen.
-   waehlen(Name) hebt eine Person hervor wie in der Schülerübersicht: ihre Bewertungen als Kurve mit Punkten, der Durchschnitt gestrichelt; noch einmal derselbe Name nimmt sie zurück.
-   Kurvenfeld und Trefferprüfung aus schueler/noten-details.js und schueler/verlauf.js. */
+   Mit gewählter Person wie in der Schülerübersicht: ihre Bewertungen als Kurve mit Punkten, der Durchschnitt gestrichelt. waehlen(Name) wechselt die Person, noch einmal derselbe Name nimmt sie zurück;
+   geaendert(Name) meldet den Wechsel. Kurvenfeld und Trefferprüfung aus schueler/noten-details.js und schueler/verlauf.js. */
 (()=>{
- window.classroomMitarbeitVerlauf=(key,geaendert)=>{const D=classroomHeuteData(key),K=parent.cmNotenkarten.kurve,el=document.createElement('div');el.className='mv';
-  const T=D.mm.map(t=>({...t,noten:new Map(Object.entries(t.grades).filter(([,v])=>v!==''&&Number.isFinite(+v)).map(([n,v])=>[n.trim(),+v]))})).filter(t=>t.noten.size),n=T.length,namen=[...new Set(T.flatMap(t=>[...t.noten.keys()]))],grenze=T.findIndex(t=>t.q!==T[0].q),werte=x=>T.map(t=>t.noten.get(x)??null),klasse=T.map(t=>K.schnitt([...t.noten.values()]));
-  let wer='',F,tip=null,fest=false;
-  const zeichnen=()=>{if(!n){el.innerHTML='<p class="nsv-empty">In diesem Halbjahr gibt es noch keine einzelnen Bewertungen.</p>';return}const W=werte(wer);tip=null;fest=false;
-   el.innerHTML=K.feld(T.map(t=>t.date),namen.filter(x=>x!==wer).map(x=>K.linie(werte(x),'class="vl-alle" data-kurve="'+htmlEscape(x)+'"')).join('')+K.linie(klasse,'class="mv-fest'+(wer?' kl':'')+'"')+(wer?K.linie(W,'class="mv-fest"'):''),
-    /* Beginn des 2. Quartals */(grenze>0?'<em class="mv-q" style="left:'+(K.kx(grenze-1,n)+K.kx(grenze,n))/2+'%"></em>':'')+W.map((g,i)=>g===null?'':'<b style="left:'+K.kx(i,n)+'%;top:'+K.ky(g)+'%"></b>').join(''),5)
-    +'<div class="mv-leg">'+(wer?'<span><u></u><b>'+htmlEscape(wer)+'</b>'+(W.some(g=>g!==null)?'':' (keine einzelnen Bewertungen)')+'</span>':'')+'<span><u'+(wer?' class="kl"':'')+'></u>Durchschnitt der Klasse</span><span><u class="vor"></u>'+(wer?'übrige':'einzelne Personen')+'</span></div>';F=el.firstChild};
-  /* Kurve darunter: die Maus zeigt den Namen der nächsten; ein Klick hält ihn fest (liegen mehrere aufeinander, alle Namen), damit er sich antippen lässt */
-  const aus=()=>{tip?.remove();tip=null;fest=false;F.querySelectorAll('.an').forEach(k=>k.classList.remove('an'))};
-  const zeigen=(e,alle)=>{const B=F.getBoundingClientRect(),x=e.clientX-B.left,y=e.clientY-B.top,L=K.bei(F,x,y).slice(0,alle?undefined:1);aus();if(!L.length)return;for(const k of L){k.classList.add('an');k.parentNode.append(k)}const N=L.map(k=>k.dataset.kurve);
-   tip=document.createElement('div');tip.className='nsc-tip';tip.innerHTML='<span>'+classroomNamenKnoepfe(N,classroomShortNames(N,namen))+'</span>';F.append(tip);tip.style.left=Math.max(-40,Math.min(B.width-tip.offsetWidth,x-tip.offsetWidth/2))+'px';tip.style.top=y+8+'px'};
-  el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!fest&&n&&!e.target.closest('.nsc-tip'))e.target.closest('.dg-kv')?zeigen(e):aus()});
-  el.addEventListener('pointerleave',()=>{if(!fest&&n)aus()});
-  el.addEventListener('click',e=>{if(!e.target.closest('.dg-kv')||e.target.closest('.nsc-tip'))return;zeigen(e,true);fest=!!tip});
-  el.waehlen=x=>{wer=x===wer?'':x;zeichnen();geaendert?.(wer)};zeichnen();return el};
+ window.classroomMitarbeitVerlauf=(key,wer,geaendert)=>{const K=parent.cmNotenkarten.kurve,el=document.createElement('div');el.className='mv';
+  const T=classroomHeuteData(key).mm.map(t=>({date:t.date,q:t.q,noten:new Map(Object.entries(t.grades).filter(([,v])=>v!==''&&Number.isFinite(+v)).map(([n,v])=>[n.trim(),+v]))})).filter(t=>t.noten.size),n=T.length;
+  if(!n){el.innerHTML='<p class="nsv-empty">In diesem Halbjahr gibt es noch keine einzelnen Bewertungen.</p>';el.waehlen=()=>{};return el}
+  const namen=[...new Set(T.flatMap(t=>[...t.noten.keys()]))],werte=x=>T.map(t=>t.noten.get(x)??null),klasse=T.map(t=>K.schnitt([...t.noten.values()])),grenze=T.findIndex(t=>t.q!==T[0].q);
+  let F,tip,an='',fest=false,breite=0;
+  const zeichnen=()=>{const W=werte(wer);an='';fest=false;
+   el.innerHTML=K.feld(T.map(t=>t.date),namen.filter(x=>x!==wer).map(x=>K.linie(werte(x),'class="vl-alle" data-kurve="'+htmlEscape(x)+'"')).join('')+K.linie(klasse,'class="mv-fest'+(wer?' kl':'')+'"')+(wer?K.linie(W,'class="mv-fest"'):'')+K.linie([],'class="mv-fest mv-an"'),
+    /* Beginn des 2. Quartals */(grenze>0?'<em class="mv-q" style="left:'+(K.kx(grenze-1,n)+K.kx(grenze,n))/2+'%"></em>':'')+W.map((g,i)=>g===null?'':'<b style="left:'+K.kx(i,n)+'%;top:'+K.ky(g)+'%"></b>').join('')+'<div class="nsc-tip" hidden></div>',5)
+    +'<div class="mv-leg">'+(wer?'<span><u></u><b>'+htmlEscape(wer)+'</b>'+(W.some(g=>g!==null)?'':' (keine einzelnen Bewertungen)')+'</span>':'')+'<span><u'+(wer?' class="kl"':'')+'></u>Durchschnitt der Klasse</span><span><u class="vor"></u>'+(wer?'übrige':'einzelne Personen')+'</span></div>';F=el.firstChild;tip=F.querySelector('.nsc-tip')};
+  /* Die Maus zeigt den Namen der nächsten Kurve; ein Klick hält ihn fest (liegen mehrere aufeinander, alle Namen), damit er sich antippen lässt.
+     Neu geschrieben wird nur, wenn die Maus zu einer anderen Kurve kommt, sonst wandert bloß die Blase mit */
+  const hervorheben=punkte=>F.querySelector('.mv-an').setAttribute('points',punkte),aus=()=>{if(!an)return;an='';fest=false;tip.hidden=true;hervorheben('')};
+  const zeigen=(e,alle)=>{const B=F.getBoundingClientRect(),x=e.clientX-B.left,y=e.clientY-B.top,L=K.bei(F,x,y).slice(0,alle?undefined:1),N=L.map(k=>k.dataset.kurve),neu=N.join('\n');if(!neu){aus();return}
+   if(neu!==an){an=neu;hervorheben(L[0].getAttribute('points'));tip.innerHTML='<span>'+classroomNamenKnoepfe(N,classroomShortNames(N,namen))+'</span>';tip.hidden=false;breite=tip.offsetWidth}
+   tip.style.translate=Math.max(-40,Math.min(B.width-breite,x-breite/2))+'px '+(y+8)+'px'};
+  el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!fest&&!e.target.closest('.nsc-tip'))e.target.closest('.dg-kv')?zeigen(e):aus()});
+  el.addEventListener('pointerleave',()=>{if(!fest)aus()});
+  el.addEventListener('click',e=>{if(!e.target.closest('.dg-kv')||e.target.closest('.nsc-tip'))return;zeigen(e,true);fest=!!an});
+  el.waehlen=x=>{wer=x===wer?'':x;zeichnen();geaendert(wer)};zeichnen();return el};
 })();
 ;
 
 /* ==== noten/notenspiegel-karten.js ==== */
-/* Karten mit kleinem Notenspiegel (Notenspiegel-Übersicht, Vergleich, Liste am iPhone): Säule oder Punkt zeigt die Namen, ein Klick auf den Hintergrund blendet darunter das Punktediagramm ein, bei der Mitarbeit der Verlaufsknopf oder ein Name die Kurven.
-   karte(i) liefert die Daten der i-ten Karte des Fensters (aus notenspiegel-compare.js). */
+/* Karten mit kleinem Notenspiegel (Notenspiegel-Übersicht, Vergleich, Abitur, Liste am iPhone): Säule oder Punkt zeigt die Namen, ein Klick auf den Hintergrund blendet darunter das Punktediagramm ein,
+   bei der Mitarbeit der Verlaufsknopf oder ein Name die Kurven.
+   karte(i) liefert die Daten der i-ten Karte des Fensters (aus notenspiegel-compare.js); die Rückgabe ist nach jedem Neuzeichnen des Fensters aufzurufen. */
 (()=>{
- window.classroomNotenspiegelKarten=(d,karte)=>{const offen=new Set(),kurven=new Map()/* Karte → gewählte Person */;const stapel=new WeakMap(),von=el=>karte([...d.querySelectorAll('.nsv-card')].indexOf(el));
-  const punkte=(k,a)=>{const T=typeof a.halbjahr==='number'?classroomNsv.inCtx(a.subject,a.classId,()=>classroomAufgabenZeilen(a.subject,a.pageKey)):[],zeile=(name,x)=>({name,gesamt:true,L:x.personen.map(([n,v])=>({n,v:+v}))}),D=classroomPunktediagramm([...(a.vor?[zeile(a.vor.name,a.vor),zeile(a.name,a)]:[zeile('Gesamtnote',a)]),...T],a.scale==='points',a.personen.map(([n])=>n)),f=document.createElement('div');f.className='nsv-punkte';f.innerHTML=D.html;stapel.set(k,D.stapel);k.append(f)},
-   verlauf=(k,a)=>{const f=document.createElement('div'),wer=kurven.get(a),v=classroomMitarbeitVerlauf(a.subject+'::'+a.classId,x=>kurven.set(a,x));kurven.set(a,wer||'');f.className='nsv-kurve';f.append(v);k.querySelector('.nsv-kpi').after(f);if(wer)v.waehlen(wer);return v};
-  classroomNamenBlase(d,'.nsv-card .nsc-tap,.nsv-card [data-p]',el=>{const k=el.closest('.nsv-card'),g=von(k),a=el.dataset.q==='0'?g.vor:g,alle=a.personen.map(([n])=>n);/* für Tests gibt es keine Übersicht: Namen nur zeigen */
-   return [...(el.dataset.p?stapel.get(k)[el.dataset.p].slice(0,2):[(g.vor?classroomQuartalName(a.name)+' · ':'')+(a.scale==='points'?el.dataset.c+' Punkte':(a.symbols?'':'Note ')+classroomNsv.label(a,+el.dataset.c)),a.wer.get(+el.dataset.c)]),alle,!a.taskId]},{rahmen:el=>el.closest('.nsv-card'),
-   daneben(e){const k=e.target.closest('.nsv-card'),a=k&&!e.target.closest('button,.nsv-kurve')&&von(k);if(!a)return;const f=k.querySelector('.nsv-punkte');if(f){f.remove();offen.delete(a)}else{punkte(k,a);offen.add(a)}}});
-  d.addEventListener('click',e=>{const v=e.target.closest('[data-verlauf]');if(v){const k=v.closest('.nsv-card');const f=k.querySelector('.nsv-kurve');if(f){f.remove();kurven.delete(von(k))}else verlauf(k,von(k));return}const n=e.target.closest('.nsv-card [data-ns-name]');if(!n)return;e.stopPropagation();const k=n.closest('.nsv-card'),a=von(k),name=n.dataset.nsName;if(a.mitarbeit){const m=k.querySelector('.mv')||verlauf(k,a);m.waehlen(name);m.scrollIntoView({block:'nearest'})}else classroomNotenTabelle(a,name)});
-  /* nach dem Neuzeichnen: Punktediagramme und Kurven wieder einblenden */return ()=>d.querySelectorAll('.nsv-card').forEach(k=>{const a=von(k);if(offen.has(a))punkte(k,a);if(kurven.has(a))verlauf(k,a)})};
+ window.classroomNotenspiegelKarten=(d,karte)=>{const punkte=new Set(),kurven=new Map()/* Karte → gewählte Person */,stapel=new WeakMap(),von=k=>karte([...d.querySelectorAll('.nsv-card')].indexOf(k)),namen=a=>a.personen.map(([n])=>n);
+  /* ein Feld unter den Säulen ein- und ausblenden; solange eines offen ist, stehen die Säulen der ganzen Reihe oben */
+  const richten=k=>k.parentElement.classList.toggle('nsv-offen',!!k.parentElement.querySelector('.nsv-punkte,.nsv-kurve')),
+   weg=(k,klasse)=>{const f=k.querySelector('.'+klasse);f?.remove();richten(k);return !!f},
+   neu=(k,klasse,nach)=>{const f=document.createElement('div');f.className=klasse;nach.after(f);richten(k);return f};
+  const punkteZeigen=(k,a)=>{const D=classroomPunktediagramm([...a.vor?[a.vor,a]:[{name:'Gesamtnote',personen:a.personen}],...a.halbjahr===undefined?[]:classroomNsv.inCtx(a.subject,a.classId,()=>classroomAufgabenZeilen(a.subject,a.pageKey))],a.scale==='points');neu(k,'nsv-punkte',k.lastElementChild).innerHTML=D.html;stapel.set(k,D.stapel);punkte.add(a)},
+   kurveZeigen=(k,a,wer='')=>{const v=classroomMitarbeitVerlauf(a.subject+'::'+a.classId,wer,x=>kurven.set(a,x));neu(k,'nsv-kurve',k.querySelector('.nsv-kpi')).append(v);kurven.set(a,wer);return v};
+  classroomNamenBlase(d,'.nsv-card .nsc-tap,[data-ns-p]',el=>{const k=el.closest('.nsv-card'),g=von(k),{nsP,nsC,nsQ}=el.dataset,a=[g.vor||g,g][nsQ]||g;
+   /* ohne eigene Notenübersicht (Tests, Abitur) stehen die Namen nur da */return [...nsP?stapel.get(k)[nsP]:[(g.vor?a.mitarbeit+'. Quartal · ':'')+(a.scale==='points'?nsC+' Punkte':(a.symbols?'':'Note ')+classroomNsv.label(a,+nsC)),a.wer.get(+nsC)],namen(a),!!a.pageKey&&!a.taskId]},{rahmen:el=>el.closest('.nsv-card').parentElement,
+   daneben(e){const k=e.target.closest('.nsv-klick');if(!k||e.target.closest('button,.nsv-kurve'))return;const a=von(k);if(weg(k,'nsv-punkte'))punkte.delete(a);else punkteZeigen(k,a)}});
+  d.addEventListener('click',e=>{const knopf=e.target.closest('[data-verlauf],[data-ns-name]');if(!knopf)return;const k=(knopf.closest('.nsc-tip')?.zu||knopf).closest('.nsv-card'),a=von(k),name=knopf.dataset.nsName;
+   if(!name){if(weg(k,'nsv-kurve'))kurven.delete(a);else kurveZeigen(k,a);return}
+   e.stopPropagation();if(!a.mitarbeit){classroomNotenTabelle(a,name);return}
+   let v=k.querySelector('.mv');if(v)v.waehlen(name);else v=kurveZeigen(k,a,name);v.scrollIntoView({block:'nearest'})});
+  return ()=>d.querySelectorAll('.nsv-card').forEach(k=>{const a=von(k);if(!a)return;k.classList.add('nsv-klick');if(kurven.has(a))kurveZeigen(k,a,kurven.get(a));if(punkte.has(a))punkteZeigen(k,a)})};
 })();
 ;
 
@@ -12767,17 +12555,15 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
     mit anderen Klassen: Ausgang zuerst, dann nach Datum. Der Ausgang bleibt Bezug für den Ø-Unterschied. */
  function orderSel(sel){const ref=sel[0],kind=x=>x.taskId?'test':'exam',same=sel.every(x=>norm(x.classLabel)===norm(ref.classLabel)),byDate=(a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||String(a.name).localeCompare(String(b.name),'de',{numeric:true});
   return same?[...sel].sort((a,b)=>(kind(a)===kind(ref)?0:1)-(kind(b)===kind(ref)?0:1)||byDate(a,b)):[ref,...sel.slice(1).sort(byDate)]}
- /* it.vor (Mitarbeit): das 1. Quartal steht blass neben dem 2. */
- function card(it,ref,mx,knoepfe=''){if(it.vor)return karteZwei(it,mx,knoepfe);const pct=asPct;const cols=it.cats.map(c=>{const n=it.counts.get(c)||0,v=pct?(it.n?n/it.n:0):n;return `<div class="nsv-col${n?' nsc-tap':''}" data-c="${c}"><div class="nsv-b">${n?`<i class="task-end-grade ${esc(taskGradeClass(c,it.system))}" style="height:${Math.max(3,v/mx*100)}%"></i>`:''}</div><span>${esc(label(it,c))}</span><b class="${n?'':'z'}">${n?(pct?Math.round(n/it.n*100)+(NARROW.matches&&it.scale==='points'?'':'%'):n):'·'}</b></div>`}).join('');
-  const isRef=it===ref,diff=ref&&!isRef&&it.mean!==null&&ref.mean!==null?it.mean-ref.mean:null,better=diff===null?null:(it.scale==='points'?diff>0:diff<0);
-  const delta=diff===null||Math.abs(diff)<.005?'':`<span class="nsv-d ${better?'up':'dn'}">${diff>0?'+':'−'}${comma(Math.abs(diff),it.scale==='points'?1:2)} zu ${esc(it.classLabel===ref.classLabel?ref.name:ref.classLabel)}</span>`;
-  return `<div class="nsv-card${isRef?' ref':''}"><div class="nsv-h">${knoepfe}<b>${esc(it.name)} · ${esc(it.classLabel)}</b><small>${esc(it.subjectLabel)}${it.topic?' · '+esc(it.topic):''}${it.date?' · '+dateDe(it.date):''}${isRef?' · Bezug':''}</small></div><div class="nsv-cols${it.scale==='points'?' p':''}" style="grid-template-columns:repeat(${it.cats.length},1fr)">${cols}</div><div class="nsv-kpi"><span>Ø <b>${comma(it.mean,it.scale==='points'?1:2)}</b></span><span>n <b>${it.n}</b></span><span>${it.scale==='points'?'unter 5 P.':'Note 5/6'} <b>${it.weak}</b> (${it.n?Math.round(it.weak/it.n*100):0} %)</span>${delta}</div></div>`}
- function karteZwei(it,mx,knoepfe){const Q=[it.vor,it],teil=it=>asPct?n=>n/it.n:n=>n,punkte=it.scale==='points',pfeil=(f,g=Q.map(f))=>g[0]===g[1]?g[0]:g.join(' → ');
-  const cols=it.cats.map(c=>`<div class="nsv-col"><div class="nsv-b nsv-zwei">${Q.map((x,i)=>{const n=x.counts.get(c);return `<div class="${n?'nsc-tap':''}" data-c="${c}" data-q="${i}">${n?`<i class="task-end-grade ${esc(taskGradeClass(c,x.system))}" style="height:${Math.max(3,teil(x)(n)/mx*100)}%"></i>`:''}</div>`}).join('')}</div><span>${esc(label(it,c))}</span><span class="nsv-zahlen">${Q.map((x,i)=>{const n=x.counts.get(c),t=i?'b':'em';return `<${t} class="${n?'nsc-tap':'z'}" data-c="${c}" data-q="${i}">${n||'·'}</${t}>`}).join('')}</span></div>`).join('');
-  return `<div class="nsv-card"><div class="nsv-h">${knoepfe}<b>Mitarbeit · ${esc(it.classLabel)}</b><small>${esc(it.subjectLabel)} · ${quartalLegende(Q.map(x=>x.name))}</small></div><div class="nsv-cols${punkte?' p':''}" style="grid-template-columns:repeat(${it.cats.length},1fr)">${cols}</div><div class="nsv-kpi"><span>Ø <b>${pfeil(x=>comma(x.mean,punkte?1:2))}</b></span><span>n <b>${pfeil(x=>x.n)}</b></span><span>${punkte?'unter 5 P.':'Note 5/6'} <b>${pfeil(x=>x.weak)}</b></span></div></div>`}
- const quartal=window.classroomQuartalName=n=>n.replace('Mitarbeit ','');
- const quartalLegende=window.classroomQuartalLegende=namen=>namen.map((n,i)=>`<span class="nsv-q${i?'':' vor'}">${'Q'+parseInt(quartal(n))}</span>`).join('');
- /* eine einzelne Karte ohne Bezug (abitur.js) */window.classroomSpiegelKarte=(it,mx)=>card(it,null,mx);
+ /* Legende „Q1 Q2“ der Mitarbeit: das frühere Quartal blass */
+ const quartale=window.classroomQuartalLegende=nummern=>nummern.map((n,i)=>`<span class="nsv-q${i?'':' vor'}">Q${n}</span>`).join('');
+ /* it.vor (Mitarbeit): das Quartal davor steht blass daneben. data-ns-c = Note, data-ns-q = Stelle in [vor, it] (notenspiegel-karten.js) */
+ function card(it,ref,mx,knoepfe=''){const Q=it.vor?[it.vor,it]:[it],punkte=it.scale==='points',isRef=it===ref,diff=ref&&!isRef&&it.mean!==null&&ref.mean!==null?it.mean-ref.mean:null;
+  const saeule=(x,c)=>{const n=x.counts.get(c);return n?`<i class="task-end-grade ${esc(taskGradeClass(c,x.system))}" style="height:${Math.max(3,(asPct?n/x.n:n)/mx*100)}%"></i>`:''},zahl=(x,c)=>{const n=x.counts.get(c);return !n?'·':asPct?Math.round(n/x.n*100)+(NARROW.matches&&punkte?'':'%'):n},art=(x,c,q)=>`${x.counts.get(c)?'nsc-tap':'z'}" data-ns-c="${c}" data-ns-q="${q}`,wert=f=>[...new Set(Q.map(f))].join(' → ');
+  const cols=it.cats.map(c=>it.vor?`<div class="nsv-col"><div class="nsv-b nsv-zwei">${Q.map((x,q)=>`<div class="${art(x,c,q)}">${saeule(x,c)}</div>`).join('')}</div><span>${esc(label(it,c))}</span><span class="nsv-zahlen">${Q.map((x,q)=>`<b class="${art(x,c,q)}">${zahl(x,c)}</b>`).join('')}</span></div>`
+   :`<div class="nsv-col ${art(it,c,0)}"><div class="nsv-b">${saeule(it,c)}</div><span>${esc(label(it,c))}</span><b>${zahl(it,c)}</b></div>`).join('');
+  const delta=diff===null||Math.abs(diff)<.005?'':`<span class="nsv-d ${(punkte?diff>0:diff<0)?'up':'dn'}">${diff>0?'+':'−'}${comma(Math.abs(diff),punkte?1:2)} zu ${esc(it.classLabel===ref.classLabel?ref.name:ref.classLabel)}</span>`;
+  return `<div class="nsv-card${isRef?' ref':''}"><div class="nsv-h">${knoepfe}<b>${it.vor?'Mitarbeit':esc(it.name)} · ${esc(it.classLabel)}</b><small>${esc(it.subjectLabel)}${it.vor?' · '+quartale(Q.map(x=>x.mitarbeit)):''}${it.topic?' · '+esc(it.topic):''}${it.date?' · '+dateDe(it.date):''}${isRef?' · Bezug':''}</small></div><div class="nsv-cols${punkte?' p':''}" style="grid-template-columns:repeat(${it.cats.length},1fr)">${cols}</div><div class="nsv-kpi"><span>Ø <b>${wert(x=>comma(x.mean,punkte?1:2))}</b></span><span>n <b>${wert(x=>x.n)}</b></span><span>${punkte?'unter 5 P.':'Note 5/6'} <b>${wert(x=>x.weak)}</b>${it.vor?'':` (${it.n?Math.round(it.weak/it.n*100):0} %)`}</span>${delta}</div></div>`}
  function showCompare(sel,opts={}){const ref=sel[0];sel=orderSel(sel);const d=document.createElement('dialog');d.className='nsv-dialog nsv-cmp';document.body.append(d);d.addEventListener('close',()=>d.remove());const nachmalen=classroomNotenspiegelKarten(d,i=>sel[i]);
   function render(){const mx=Math.max(1e-9,...sel.flatMap(it=>[...it.counts.values()].map(n=>asPct?(it.n?n/it.n:0):n)));const cols=sel.length<=2?2:sel.length<=4?2:3;
    d.innerHTML=`<div class="nsv-top"><h2>Notenspiegel im Vergleich</h2><div class="mean-seg nsv-seg" role="radiogroup" aria-label="Darstellung"><button type="button" role="radio" data-m="n" aria-checked="${!asPct}">Anzahl</button><button type="button" role="radio" data-m="p" aria-checked="${asPct}">Prozent</button></div><button type="button" data-back>Auswahl ändern</button><button type="button" data-print>Drucken</button><button type="button" class="nsv-pri" data-x>Schließen</button></div><div class="nsv-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${sel.map(it=>card(it,ref,mx)).join('')}</div>`;
@@ -12827,11 +12613,11 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    +liste('Stärkste',L.slice(0,k).map(zeile).join(''))+liste('Schwächste',L.slice(L.length-k).reverse().map(zeile).join(''))
    +(vergleich?liste('Am meisten verbessert'+art,S.filter(p=>p.sprung>=ab).slice(0,2).map(weg).join(''))+liste('Am meisten verschlechtert'+art,S.filter(p=>p.sprung<=-ab).slice(-2).reverse().map(weg).join('')):'')+'</div></div>'}
  function lerngruppen(){const out=[];for(const [subject,klassen] of Object.entries(classesBySubject))for(const c of klassen){const D=classroomHeuteData(subject+'::'+c.id);
-   if(D.found&&!D.notStarted)out.push({D,subject,subjectLabel:D.subjectLabel,classId:c.id,classLabel:D.classLabel,pageKey:c.examGroups.find(g=>g.type==='semester'&&g.halfYearId===D.hid)?.pages[0],halbjahr:D.halfLabel,date:''})}
+   if(D.found&&!D.notStarted)out.push({D,subject,subjectLabel:D.subjectLabel,classId:c.id,classLabel:D.classLabel,pageKey:c.examGroups.find(g=>g.type==='semester'&&g.halfYearId===D.hid)?.pages[0],zeitraum:D.halfLabel,date:''})}
   return out}
- /* sonstige Mitarbeit des laufenden Halbjahrs, eine Karte je Klasse: beide Quartale nebeneinander (vor = 1. Quartal) */
- function mitarbeit(){return lerngruppen().flatMap(({D,...basis})=>{const [q1,q2]=[0,1].map(q=>{const P=D.names.map(n=>[n,D.quartal[n]?.[q]]).filter(([,v])=>Number.isFinite(v)),name='Mitarbeit '+(/^[24]/.test(D.halfLabel)?q+3:q+1)+'. Quartal';
-   return {...verteilung(P,D.points),...basis,name,topic:'',mitarbeit:true}});
+ /* sonstige Mitarbeit des laufenden Halbjahrs, eine Karte je Klasse: beide Quartale nebeneinander (vor = 1. Quartal; mitarbeit = Nummer des Quartals) */
+ function mitarbeit(){return lerngruppen().flatMap(({D,...basis})=>{const [q1,q2]=[0,1].map(q=>{const nr=(/^[24]/.test(D.halfLabel)?3:1)+q;
+   return {...verteilung(D.names.map(n=>[n,D.quartal[n]?.[q]]).filter(([,v])=>Number.isFinite(v)),D.points),...basis,name:'Mitarbeit '+nr+'. Quartal',topic:'',mitarbeit:nr}});
    return q1.n&&q2.n?[{...q2,vor:q1}]:[q1,q2].filter(a=>a.n)})}
  /* Zeugnisnoten des laufenden Halbjahrs (ab dem 2. Halbjahr der Sek. I Ganzjahresnoten): eingetragene Note, sonst der errechnete Zwischenstand */
  function zeugnis(){const out=[];for(const {D,...basis} of lerngruppen()){
@@ -12841,12 +12627,18 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  /* nach Klasse: Jahrgang 5 bis 13, darin Klasse, Fach und Datum (Kurse wie „EK1e28“ über das Abiturjahr); nach Note: bestes Ergebnis zuerst */
  const jahrgang=a=>parent.classroomJahrgang(a.classLabel)||99,nachKlasse=(a,b)=>jahrgang(a)-jahrgang(b)||a.classLabel.localeCompare(b.classLabel,'de',{numeric:true})||a.subjectLabel.localeCompare(b.subjectLabel,'de')||a.date.localeCompare(b.date);
  const klassenrang=A=>A.reduce((x,a)=>x+rang(a),0)/A.length;
- window.classroomArbeitenHalbjahr=(rollen,start,zu)=>{Object.assign(wahl,start);const hj=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear').findIndex(g=>g.id===currentHalfYearId),arbeiten=collect('exam').filter(a=>a.halbjahr===hj).sort(nachKlasse),d=document.createElement('dialog');
-  d.className='nsv-dialog nsv-cmp nsh';/* zu: danach aufrufen (zurück zu den Konferenzen), außer ein Notenspiegel wird groß geöffnet */d.addEventListener('close',()=>{d.remove();if(!gross)zu?.()});let karten,gross=false;const noten={},nachmalen=classroomNotenspiegelKarten(d,i=>karten[i]);
-  const malen=()=>{const quelle={mitarbeit,zeugnis}[wahl.ansicht],A=(quelle?noten[wahl.ansicht]??=quelle().sort(nachKlasse):arbeiten).filter(a=>wahl.umfang==='alle'||a.subject===currentSubject&&(wahl.umfang==='fach'||a.classId===currentClassId)),K=Object.values(Object.groupBy(A,a=>a.subject+'|'+a.classId)),nachNote=wahl.folge==='note',ueberblick=wahl.ansicht==='ueberblick',n=ueberblick?K.length:A.length,einzeln=A.flatMap(a=>a.vor?[a.vor,a]:[a]),max=Math.max(getPct()?0:1,...einzeln.flatMap(a=>[...a.counts.values()].map(n=>getPct()?n/a.n:n)));
-   if(nachNote){A.sort((a,b)=>rang(a)-rang(b));K.sort((a,b)=>klassenrang(a)-klassenrang(b))}if(wahl.umgekehrt){A.reverse();K.reverse()}karten=ueberblick?[]:A;d.style.setProperty('--karten',Math.min(n,wahl.spalten==='auto'?4:wahl.spalten));
-   const x=d.querySelector(':scope>.cm-x');d.innerHTML='<div class="nsv-top"><h2>'+ANSICHT.find(([v])=>v===wahl.ansicht)[1]+' · '+(quelle&&A.length?esc(A[0].halbjahr):hj+1+'. Halbjahr')+'</h2>'+schalter('umfang',UMFANG,'Klassen')+schalter('ansicht',ANSICHT,'Ansicht')+(n>1?schalter('folge',SORTE,'Sortieren'):'')+(n>2?schalter('spalten',BREITE,'Spalten'):'')+/* daraus macht ui-dialogs.js das ✕ */'<button type="button" class="cm-xh" data-zu hidden>Schließen</button></div>'+(!A.length?'<p class="nsv-empty">Noch keine Ergebnisse.</p>':(n>1?kopf(einzeln,quelle?'Noten':'Arbeiten'):'')+'<div class="nsv-grid" style="grid-template-columns:repeat('+(n>2&&wahl.spalten==='auto'?'auto-fill,minmax(min(330px,100%)':Math.min(n,wahl.spalten==='auto'?2:wahl.spalten)+',minmax(0')+',1fr))">'+(ueberblick?K.map(klasse):A.map(a=>card(a,null,max,a.pageKey?knoepfe(a):''))).join('')+'</div>');if(x)d.prepend(x);nachmalen()};
-  d.addEventListener('click',e=>{if(e.target.closest('[data-zu]')){d.close();return}const kn=e.target.closest('.nsh-kn button');if(kn&&!('verlauf' in kn.dataset)){const k=kn.closest('.nsv-card'),a=karten[[...k.parentElement.children].indexOf(k)];if('tabelle' in kn.dataset)classroomNotenTabelle(a);else{gross=true;classroomNotenspiegelGross(a,d.scrollTop,zu);d.close()}return}const b=e.target.closest('[data-umfang],[data-ansicht],[data-spalten],[data-folge]');if(b){/* zweiter Klick auf dieselbe Sortierung kehrt sie um */if(b.dataset.folge)wahl.umgekehrt=b.dataset.folge===wahl.folge&&!wahl.umgekehrt;Object.assign(wahl,b.dataset);localStorage.setItem(SPALTEN,wahl.spalten);localStorage.setItem(FOLGE,wahl.folge);malen();d.querySelector('[aria-checked=true]').focus()}});
+ /* rollen: Rollstand beim Zurückkommen; zu: danach aufrufen (zurück zu den Konferenzen), außer ein Notenspiegel wird groß geöffnet */
+ window.classroomArbeitenHalbjahr=(rollen,start,zu)=>{Object.assign(wahl,start);const hj=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear').findIndex(g=>g.id===currentHalfYearId),d=document.createElement('dialog');let karten,gross=false;
+  /* jede Ansicht wird erst geholt, wenn sie gebraucht wird, und dann behalten */const arbeiten=()=>collect('exam').filter(a=>a.halbjahr===hj),QUELLE={mitarbeit,spiegel:arbeiten,zeugnis,ueberblick:arbeiten},geholt=new Map(),holen=f=>geholt.get(f)||geholt.set(f,f().sort(nachKlasse)).get(f);
+  const nachmalen=classroomNotenspiegelKarten(d,i=>karten[i]);d.className='nsv-dialog nsv-cmp nsh';d.addEventListener('close',()=>{d.remove();if(!gross)zu?.()});
+  const malen=()=>{const quelle=QUELLE[wahl.ansicht],ueberblick=wahl.ansicht==='ueberblick',A=holen(quelle).filter(a=>wahl.umfang==='alle'||a.subject===currentSubject&&(wahl.umfang==='fach'||a.classId===currentClassId)),K=ueberblick?Object.values(Object.groupBy(A,a=>a.subject+'|'+a.classId)):[],n=ueberblick?K.length:A.length,einzeln=A.flatMap(a=>a.vor?[a.vor,a]:[a]);
+   if(wahl.folge==='note'){A.sort((a,b)=>rang(a)-rang(b));K.sort((a,b)=>klassenrang(a)-klassenrang(b))}if(wahl.umgekehrt){A.reverse();K.reverse()}karten=ueberblick?[]:A;d.style.setProperty('--karten',Math.min(n,wahl.spalten==='auto'?4:wahl.spalten));
+   const max=Math.max(getPct()?0:1,...einzeln.flatMap(a=>[...a.counts.values()].map(x=>getPct()?x/a.n:x))),spalten=n>2&&wahl.spalten==='auto'?'auto-fill,minmax(min(330px,100%)':Math.min(n,wahl.spalten==='auto'?2:wahl.spalten)+',minmax(0',x=d.querySelector(':scope>.cm-x');
+   d.innerHTML='<div class="nsv-top"><h2>'+ANSICHT.find(([v])=>v===wahl.ansicht)[1]+' · '+esc(A[0]?.zeitraum||hj+1+'. Halbjahr')+'</h2>'+schalter('umfang',UMFANG,'Klassen')+schalter('ansicht',ANSICHT,'Ansicht')+(n>1?schalter('folge',SORTE,'Sortieren'):'')+(n>2?schalter('spalten',BREITE,'Spalten'):'')+/* daraus macht ui-dialogs.js das ✕ */'<button type="button" class="cm-xh" data-zu hidden>Schließen</button></div>'
+    +(!n?'<p class="nsv-empty">Noch keine Ergebnisse.</p>':(n>1?kopf(einzeln,quelle===arbeiten?'Arbeiten':'Noten'):'')+'<div class="nsv-grid" style="grid-template-columns:repeat('+spalten+',1fr))">'+(ueberblick?K.map(klasse):A.map(a=>card(a,null,max,a.pageKey?knoepfe(a):''))).join('')+'</div>');if(x)d.prepend(x);nachmalen()};
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-zu],[data-tabelle],[data-gross],.nsv-top [role=radio]');if(!b)return;if('zu' in b.dataset){d.close();return}
+   const k=b.closest('.nsv-card');if(k){const a=karten[[...k.parentElement.children].indexOf(k)];if('tabelle' in b.dataset)classroomNotenTabelle(a);else{gross=true;classroomNotenspiegelGross(a,d.scrollTop,zu);d.close()}return}
+   const art=Object.keys(wahl).find(x=>x in b.dataset),wert=b.dataset[art];/* zweiter Klick auf dieselbe Sortierung kehrt sie um */if(art==='folge')wahl.umgekehrt=wert===wahl.folge&&!wahl.umgekehrt;wahl[art]=wert;localStorage.setItem(SPALTEN,wahl.spalten);localStorage.setItem(FOLGE,wahl.folge);malen();d.querySelector('[data-'+art+'][aria-checked=true]').focus()});
   malen();document.body.append(d);d.showModal();if(rollen)d.scrollTop=rollen};
 })();
 ;
@@ -12860,7 +12652,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const klasse=()=>classesBySubject[currentSubject].find(c=>c.id===currentClassId);
  function gehen(z){if(z.subject!==currentSubject)setSubject(z.subject);selectClass(z.classId);if(z.quartal!==undefined){currentHalfYearId=z.halbjahr;klasse().sharedQuarterSelection[z.halbjahr]=z.quartal}setPage(z.pageKey)}
  /* Mitarbeit eines Quartals: dieselben gerundeten Noten wie auf der Karte */
- function mitarbeit(panel,a){const werte=x=>{const W=x.personen.map(([,v])=>x.scale==='points'?Math.round(v):roundSchoolGrade(v));W.names=x.personen.map(([n])=>n);W.titel=x.name;W.genau=x.personen.map(([,v])=>+v);return W},W=werte(a);W.verlauf=a.subject+'::'+a.classId;if(a.vor)W.vor=werte(a.vor);classroomNotenspiegelSeite(panel,W,a.vor?'Mitarbeit':a.name)}
+ function mitarbeit(panel,a){const werte=x=>{const W=x.personen.map(([,v])=>x.scale==='points'?Math.round(v):roundSchoolGrade(v));return Object.assign(W,{names:x.personen.map(([n])=>n),genau:x.personen.map(([,v])=>+v),titel:x.name,quartal:x.mitarbeit})},W=werte(a);W.verlauf=a.subject+'::'+a.classId;if(a.vor)W.vor=werte(a.vor);classroomNotenspiegelSeite(panel,W,a.vor?'Mitarbeit':a.name)}
  /* Der Knopf der Seite entsteht erst nach dem Aufbau */
  async function spiegel(a){for(let i=0;i<60;i++){const b=[...document.querySelectorAll('.notenspiegel-button')].find(x=>x.offsetParent);if(b){if(a?.mitarbeit)mitarbeit(b.closest('.panel'),a);else b.click();break}await new Promise(requestAnimationFrame)}
   const d=document.querySelector('.notenspiegel-dialog[open]');if(!d||!uebersicht)return;const b=document.createElement('button');b.type='button';b.className='nsw-zurueck';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle Notenspiegel';b.onclick=()=>d.close();d.prepend(b);
@@ -12871,7 +12663,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const arbeit=()=>classroomExamContext(),halbjahr=()=>[...document.querySelectorAll('[data-quarter-summary]')].some(p=>p.offsetParent);
  const zeigen=person=>{if(arbeit())classroomErgebnisse(person);else if(halbjahr())classroomKonferenzAnsicht([currentSubject+'::'+currentClassId],{person});else return false;return true};
  /* dasselbe von einer Karte aus: Arbeiten brauchen dafür kurz ihre Seite, danach geht es zurück */
- window.classroomNotenTabelle=async(a,person='')=>{if(typeof a.halbjahr!=='number'){classroomKonferenzAnsicht([a.subject+'::'+a.classId],{person});return}
+ window.classroomNotenTabelle=async(a,person='')=>{if(a.halbjahr===undefined){classroomKonferenzAnsicht([a.subject+'::'+a.classId],{person});return}
   const von=hier();gehen(a);for(let i=0;i<60&&!arbeit();i++)await new Promise(requestAnimationFrame);classroomErgebnisse(person,()=>gehen(von))};
  document.addEventListener('click',e=>{if(e.target.closest('.nsw-tabelle')){zeigen('');return}
   const n=e.target.closest('[data-ns-name]');if(!n||zeigen(n.dataset.nsName))return;
@@ -12954,7 +12746,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  let t=0;const soon=(ms=250)=>{clearTimeout(t);t=setTimeout(()=>refresh(),ms)};
  document.addEventListener('input',e=>{if(on()&&e.target.closest?.('.task-table'))soon(300)});
  document.addEventListener('change',e=>{if(on()&&e.target.closest?.('[data-custom-panel]'))soon(60)});
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(()=>{if(on())soon(400)});
+ classroomOnDomChange(()=>{if(on())soon(400)});
  addEventListener('resize',()=>{const p=panel();if(p&&box?.isConnected)layout(p)});
  dialog.addEventListener('close',()=>{if(on())soon(50)});
  setInterval(()=>{if(on()&&(!box||!box.isConnected||box.parentElement!==panel()?.querySelector('.task-table')?.closest('.table-wrap')?.parentElement))refresh()},1500);
@@ -13000,7 +12792,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  function gewichtet(aufgaben,teile){if(!aufgaben?.length||Math.abs(summe(aufgaben)-100)>.01)return null;let v=0;for(const t of aufgaben){const x=zahl(teile?.[t.id]);if(x===null)return null;v+=x*t.gewicht/100}return v}
  const summe=aufgaben=>aufgaben.reduce((n,t)=>n+(Number(t.gewicht)||0),0);
  /* Statistik: nur Personen im Abitur, fehlende Noten zählen nicht */
- const werteVon=(D,id)=>D.personen.filter(p=>!p.weg).map(p=>id==='abi'?p.abi:p.punkte[id]).filter(v=>v!=null);
+ const ergebnisse=(D,id)=>D.personen.filter(p=>!p.weg).map(p=>[p.name,id==='abi'?p.abi:p.punkte[id]]).filter(([,v])=>v!=null),werteVon=(D,id)=>ergebnisse(D,id).map(([,v])=>v);
  function statistik(D){const schnitte=D.spalten.map(c=>mittel(werteVon(D,c.id))),da=schnitte.filter(v=>v!==null),abi=werteVon(D,'abi');return {schnitte,klausuren:mittel(da),n:da.length,abi:mittel(abi),nAbi:abi.length}}
  const kopfzeilen=D=>[1,2,3,4].map(sem=>({sem,spalten:D.spalten.filter(c=>c.sem===sem)})).filter(x=>x.spalten.length);
  const chip=v=>v==null?'–':'<span class="task-end-grade '+taskGradeClass(v,SYS)+'">'+v+'</span>';
@@ -13047,9 +12839,9 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   cmTransfer.attach(wurzel.querySelector('[data-ab=kopie]'),transferId());wurzel.eigenerDruck=()=>drucken(D);wurzel.onclick=e=>klick(e,D);wurzel.onchange=e=>aendern(e,D);wurzel.querySelector('.table-wrap').scrollLeft=links;
   for(const panel of host.querySelectorAll('[data-custom-panel]'))panel.classList.add('hide');if(neu)host.append(wurzel);host.classList.remove('hide')}
  const kurzname=(D,id)=>{if(id==='abi')return 'Abitur';const c=D.spalten.find(x=>x.id===id),L=D.spalten.filter(x=>x.sem===c.sem);return c.sem+'. Sem.'+(L.length>1?' · '+(L.indexOf(c)+1):'')};
- const verteilung=(D,id)=>{const w=werteVon(D,id);return Array.from({length:16},(_,i)=>w.filter(v=>v===i).length)};
- function spiegelKarte(D,item,id){const w=werteVon(D,id),V=verteilung(D,id),c=D.spalten.find(x=>x.id===id),A=item.abitur?.arbeit;
-  return window.classroomSpiegelKarte({cats:V.map((_,i)=>i),counts:new Map(V.entries()),n:w.length,mean:mittel(w),weak:w.filter(v=>v<5).length,scale:'points',system:SYS,name:c?.name||'Abitur',classLabel:item.label,subjectLabel:subjects[currentSubject].label,topic:c?c.thema:A?.thema,date:c?c.datum:A?.datum},Math.max(1,...V))}
+ /* Daten einer Klausur für die Karte (notenspiegel-compare.js) */
+ function spiegelDaten(D,item,id){const c=D.spalten.find(x=>x.id===id),A=item.abitur?.arbeit;
+  return {...classroomNsv.verteilung(ergebnisse(D,id),true),name:c?.name||'Abitur',classLabel:item.label,subjectLabel:subjects[currentSubject].label,topic:c?c.thema:A?.thema,date:c?c.datum:A?.datum}}
  function klick(e,D){const b=e.target.closest('button[data-ab]');if(!b)return;const c=D.spalten.find(x=>x.id===b.dataset.c);
   ({neu:()=>spalteFenster(D),stift:()=>{stift=!stift;zeichnen()},kopie:()=>cmTransfer.click(transferId(),kopieren),'abi-kopf':()=>arbeitFenster(D),spiegel:()=>spiegelFenster(D),spalte:()=>c.seite?setPage(c.seite):spalteFenster(D,c)})[b.dataset.ab]()}
  function aendern(e,D){const t=e.target,p=D.personen.find(x=>x.id===t.dataset.p),art=t.dataset.ab;
@@ -13063,9 +12855,9 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  /* ---------- Fenster ---------- */
  function fenster(titel,inhalt){const d=document.createElement('dialog');d.className='classroom-dialog ab-dialog';d.innerHTML='<h2>'+esc(titel)+'</h2>'+inhalt;document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();return d}
  /* Notenspiegel: oben je Semester die Klausuren und das Abitur zur Wahl; geöffnet mit dem neuesten Ergebnis */
- function spiegelFenster(D){const d=fenster('Notenspiegel','<div class="ab-inhalt"></div><div class="dialog-actions"><button type="button" data-ab-zu>Schließen</button></div>'),box=d.querySelector('.ab-inhalt'),alle=[...D.spalten.map(c=>c.id),'abi'];
+ function spiegelFenster(D){const d=fenster('Notenspiegel','<div class="ab-inhalt"></div><div class="dialog-actions"><button type="button" data-ab-zu>Schließen</button></div>'),box=d.querySelector('.ab-inhalt'),alle=[...D.spalten.map(c=>c.id),'abi'];let karte;const nachmalen=classroomNotenspiegelKarten(d,()=>karte);
   const kachel=(id,name,wahl)=>{const w=werteVon(D,id);return '<button type="button" role="radio" data-c="'+esc(id)+'" aria-checked="'+(id===wahl)+'"'+(w.length?'':' disabled')+'><b>'+esc(name)+'</b><small>'+(w.length?'Ø '+komma(mittel(w)):'offen')+'</small></button>'};
-  const malen=wahl=>{box.innerHTML='<div class="ab-wahl" role="radiogroup" aria-label="Klausur wählen">'+kopfzeilen(D).map(x=>'<div><span>'+x.sem+'. Semester</span>'+x.spalten.map(c=>kachel(c.id,c.name,wahl)).join('')+'</div>').join('')+'<div><span>Prüfung</span>'+kachel('abi','Abitur',wahl)+'</div></div>'+spiegelKarte(D,kurs(),wahl)};
+  const malen=wahl=>{karte=spiegelDaten(D,kurs(),wahl);box.innerHTML='<div class="ab-wahl" role="radiogroup" aria-label="Klausur wählen">'+kopfzeilen(D).map(x=>'<div><span>'+x.sem+'. Semester</span>'+x.spalten.map(c=>kachel(c.id,c.name,wahl)).join('')+'</div>').join('')+'<div><span>Prüfung</span>'+kachel('abi','Abitur',wahl)+'</div></div>'+classroomNsv.card(karte,null,Math.max(1,...karte.counts.values()));nachmalen()};
   box.onclick=e=>{const b=e.target.closest('[data-c]');if(b)malen(b.dataset.c)};d.querySelector('[data-ab-zu]').onclick=()=>d.close();malen(alle.filter(id=>werteVon(D,id).length).at(-1)||'abi')}
  /* Klausur aus einem früheren Semester: Bezeichnung, Semester, Datum, Thema */
  function spalteFenster(D,c){const d=fenster(c?'Klausur bearbeiten':'Frühere Klausur nachtragen','<form><div class="ab-raster"><label>Bezeichnung<input data-f="name" required maxlength="40" value="'+esc(c?.name||'Klausur')+'"></label><label>Semester<select data-f="sem">'+[1,2,3,4].filter(s=>s<=(versatz(kurs())||4)).map(s=>'<option value="'+s+'"'+(s===(c?.sem||1)?' selected':'')+'>'+s+'. Semester</option>').join('')+'</select></label><label>Datum<input type="date" data-f="datum" value="'+esc(c?.datum||'')+'"></label><label class="ab-breit">Thema<input data-f="thema" maxlength="120" placeholder="optional" value="'+esc(c?.thema||'')+'"></label></div><div class="dialog-actions">'+(c?'<button type="button" class="ab-loeschen" data-weg>Entfernen</button>':'')+'<button type="button" data-ab-zu>Abbrechen</button><button class="primary">'+(c?'Speichern':'Nachtragen')+'</button></div></form>'),f=d.querySelector('form');
@@ -13096,14 +12888,12 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   const inhalt='<table class="blatt-tab ab-d"><thead><tr><th rowspan="2">Schüler:in</th>'+K.map(x=>'<th colspan="'+x.spalten.length+'">'+x.sem+'. Semester</th>').join('')+'<th rowspan="2">Abitur<br><small>'+datum(A?.datum)+'</small></th></tr><tr>'+D.spalten.map(c=>'<th>'+esc(c.name)+'<br><small>'+datum(c.datum)+'</small></th>').join('')+'</tr></thead><tbody>'
    +D.personen.map(p=>'<tr'+(p.weg?' class="weg"':'')+'><td>'+esc(p.name)+(p.weg?' <small>nicht im Abi</small>':'')+'</td>'+[...D.spalten.map(c=>p.punkte[c.id]),p.abi].map(v=>'<td>'+chip(v)+'</td>').join('')+'</tr>').join('')
    +'<tr class="fuss"><td>Schnitt</td>'+[...S.schnitte,S.abi].map(v=>'<td>'+komma(v)+'</td>').join('')+'</tr><tr><td>gewertet</td>'+alle.map(id=>'<td>'+werteVon(D,id).length+'</td>').join('')+'</tr></tbody></table>'
-   +'<div class="ab-block"><h2>Notenspiegel</h2><table class="blatt-tab ab-v"><thead><tr><th>Punkte</th>'+Array.from({length:16},(_,i)=>'<th>'+(15-i)+'</th>').join('')+'</tr></thead><tbody>'+alle.map(id=>'<tr><td>'+esc(kurzname(D,id))+'</td>'+verteilung(D,id).reverse().map(n=>'<td>'+(n||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+   +'<div class="ab-block"><h2>Notenspiegel</h2><table class="blatt-tab ab-v"><thead><tr><th>Punkte</th>'+Array.from({length:16},(_,i)=>'<th>'+(15-i)+'</th>').join('')+'</tr></thead><tbody>'+alle.map(id=>'<tr><td>'+esc(kurzname(D,id))+'</td>'+[...classroomNsv.verteilung(ergebnisse(D,id),true).counts.values()].map(n=>'<td>'+(n||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   classroomDruck({titel:NAME,zeile:[item.label,subjects[currentSubject].label,'Ø Klausuren '+komma(S.klausuren),'Ø Abitur '+komma(S.abi)],inhalt,klasse:document.documentElement.className,css:classroomNotenCss()+'.ab-d{table-layout:fixed}.ab-d th:first-child{width:52mm}.ab-d tr+tr th:first-child{width:auto;padding-left:6px;text-align:center}.ab-d td:first-child{white-space:nowrap}.ab-d td{height:25px}.ab-d .task-end-grade{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:19px;border-radius:5px;font-size:13px}.ab-d small{font-weight:400}.ab-d .weg{color:var(--cm-text-blass)}.ab-d .weg .task-end-grade{opacity:.45}.ab-d .fuss td{border-top:2px solid var(--cm-rand);font-weight:700}.ab-block{break-inside:avoid}.ab-v{table-layout:fixed}.ab-v th:first-child{width:24mm}.ab-v td{height:24px;padding:1px}'})}
 
  /* ---------- Einbau ---------- */
  classroomHooks.add('refreshExamNavigation','abitur: Reiter neben den Halbjahren',{after(){/* am iPhone nicht, dort nur bewerten und nachsehen */if(document.documentElement.classList.contains('is-phone')||!gilt(kurs()))return;const b=document.createElement('button');b.type='button';b.className='page-tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(activePage===SEITE));b.textContent=NAME;b.onclick=()=>setPage(SEITE);document.getElementById('halfYearTabs').append(b)}});
  classroomHooks.add('setPage','abitur: Seite zeigen',{before(){stift=false},after(){zeichnen()}});
- classroomHooks.add('renderAll','abitur: Seite zeigen',{after(){zeichnen()}});
- refreshExamNavigation();zeichnen();
 })();
 ;
 
@@ -13149,7 +12939,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    if(g){if(g.halfYearId&&g.halfYearId!==currentHalfYearId)currentHalfYearId=g.halfYearId;if(g.type==='tests'||g.type==='performance'){const q=g.pages.indexOf(it.pageKey);const h=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId);if(h&&q>=0){h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=q;try{persistClasses()}catch{}}}
     else if(typeof openExamGroup==='function'){try{openExamGroup(g)}catch{}}}
    let key=it.pageKey;if(it.taskId){try{const t=customPageValues(currentSubject,it.pageKey)?.tasks?.find(x=>x.id===it.taskId);if(t?.testDetail?.pageKey)key=t.testDetail.pageKey}catch{}}
-   try{renderAll()}catch{}setPage(key)}catch(e){console.warn('Notenspiegel → Seite',e)}},120)}
+   setPage(key)}catch(e){console.warn('Notenspiegel → Seite',e)}},120)}
  /* ---------- Auswahl zum Vergleichen ---------- */
  let pick=null;
  function openPick(keep){const n=N();if(!n)return;const own=ownItems(),label=className(),subject=currentSubject;
@@ -13246,7 +13036,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   dice.onclick=e=>{e.stopPropagation();if(long){long=false;return}pickRandom(bar)}}
  function place(){for(const bar of document.querySelectorAll('.pl-bar'))try{arrange(bar)}catch(e){console.warn(e)}}
  addEventListener('resize',()=>requestAnimationFrame(place));
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(place);place();
+ classroomOnDomChange(place);place();
 
 })();
 ;
@@ -13362,7 +13152,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  /* ---------- Einstieg: Knopf „Organisation“ neben „＋ Test“ ---------- */
  function placeBtn(){const ref=document.getElementById('addExamQuick');if(!ref||document.getElementById('orgaQuick'))return;const b=document.createElement('button');b.type='button';b.id='orgaQuick';b.className='add-subject-button quick-add orga-quick';b.textContent='Organisation';b.title='Geld einsammeln, Zettel abhaken – Listen für die ganze Klasse';b.onclick=open;ref.after(b);
   const sync=()=>{b.hidden=ref.classList.contains('hide')&&!currentClassId};new MutationObserver(sync).observe(ref,{attributes:true,attributeFilter:['class']});sync()}
- placeBtn();if(typeof classroomOnDomChange==='function')classroomOnDomChange(placeBtn);
+ placeBtn();classroomOnDomChange(placeBtn);
 
 })();
 ;
@@ -13383,7 +13173,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    if(!find(panel,/^Import/,true))td.querySelector('[data-empty-import]').remove();
   }
  }
- /* 10.95: gemeinsamer Beobachter */if(typeof classroomOnDomChange==='function')classroomOnDomChange(upgrade);else{let q=false;new MutationObserver(()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;upgrade()})}).observe(document.body,{childList:true,subtree:true})}upgrade();
+ classroomOnDomChange(upgrade);upgrade();
 })();
 
 /* Rohpunkte/Fehler bei Klassenarbeiten: neutrale Felder wie bei Tests (Rahmen, ohne Pfeile) – die Farbe zeigt die Teilnote daneben.
@@ -13396,7 +13186,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   if(v>max){input.value=(input.dataset.prevRaw||'').replace(/\./g,',');return}input.dataset.prevRaw=t;
   const half=step<1,decimal=t.includes('.');const more=!decimal&&((v>0&&v*10<=max)||(half&&v+step<=max));if(!more)done(input)});
  document.addEventListener('focusin',e=>{const input=e.target.closest?.('input.task-raw-score');if(input)input.dataset.prevRaw=input.value});
- /* 1.776: Rohwerte mit Komma (5,5); „,5“ bzw. „.5“ = 0,5. Gespeichert wird mit Punkt (saveTaskRaw), angezeigt mit Komma */const showComma=i=>{const v=i.value,n=v.replace(/\./g,',').replace(/^\s*,/,'0,');if(n===v)return;const pos=(i.selectionStart??v.length)+(n.length-v.length);i.value=n;try{if(document.activeElement===i)i.setSelectionRange(pos,pos)}catch{}};document.addEventListener('input',e=>{const i=e.target;if(i?.matches?.('input.task-raw-score'))showComma(i)},true);{let q=0;const sweep=()=>{q=0;for(const i of document.querySelectorAll('input.task-raw-score'))if(/\./.test(i.value))showComma(i)};new MutationObserver(()=>{q||(q=requestAnimationFrame(sweep))}).observe(document.body,{childList:true,subtree:true});setTimeout(sweep,300)}
+ /* 1.776: Rohwerte mit Komma (5,5); „,5“ bzw. „.5“ = 0,5. Gespeichert wird mit Punkt (saveTaskRaw), angezeigt mit Komma */const showComma=i=>{const v=i.value,n=v.replace(/\./g,',').replace(/^\s*,/,'0,');if(n===v)return;const pos=(i.selectionStart??v.length)+(n.length-v.length);i.value=n;try{if(document.activeElement===i)i.setSelectionRange(pos,pos)}catch{}};document.addEventListener('input',e=>{const i=e.target;if(i?.matches?.('input.task-raw-score'))showComma(i)},true);classroomOnDomChange(()=>{for(const i of document.querySelectorAll('input.task-raw-score'))if(i.value.includes('.'))showComma(i)});
 })();
 
 /* 1.850: Klassenarbeiten/Klausuren – Namensspalte so breit wie der längste Name (Namen stehen in Eingabefeldern, daher gemessen) */
@@ -13404,8 +13194,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const run=()=>{for(const t of document.querySelectorAll('.exam-combined-results table.task-table')){if(!t.getClientRects().length)continue;const ins=[...t.querySelectorAll('tbody td:first-child input[data-student-name]')];if(!ins.length)continue;const cs=getComputedStyle(ins[0]);cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
   const w=Math.ceil(Math.max(...ins.map(i=>cv.measureText(i.value||i.placeholder||'').width)));const s2=t.dataset.nw;const need=Math.min(380,Math.max(160,w+parseFloat(cs.paddingLeft||0)+parseFloat(cs.paddingRight||0)+84));if(String(need)===s2)continue;t.dataset.nw=String(need);
   for(const c of t.querySelectorAll(':scope>*>tr>:first-child'))c.style.setProperty('min-width',need+'px','important')}};
- let planned=false;const go=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;try{run()}catch{}})};
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(go);else new MutationObserver(go).observe(document.body,{childList:true,subtree:true});document.addEventListener('input',e=>{if(e.target.matches?.('input[data-student-name]')){const t=e.target.closest('table');if(t)delete t.dataset.nw;go()}},true);go()})();
+ classroomOnDomChange(run);document.addEventListener('input',e=>{if(e.target.matches?.('input[data-student-name]')){const t=e.target.closest('table');if(t)delete t.dataset.nw;run()}},true)})();
 ;
 
 /* ==== noten/iphone-karten.js ==== */
@@ -13932,7 +13721,7 @@ return}
   pop.style.left=left+'px';pop.style.top=y+'px'}
  /* Themen (rechtsgrundlagen.js) je Leiste */
  const recht=ta=>ta.closest('.exam-combined-results,.exam-overview-page')?(classUsesGradePoints(currentSubject)?'klausur klausurVersaeumt':'klassenarbeit arbeitVersaeumt elternbrief'):ta.querySelector('.kn-toggle')?'ganzjahr kopfnoten':subjectExamGroups(currentSubject).some(g=>g.type==='homework'&&g.pages?.includes(activePage))?'hausaufgaben':'';
- function ensure(){/* 1.799: auch Halbjahres-/Schuljahresnote (Werkzeuge in .semester-table-tools) *//* 1.847: Ergebnis-Leiste einzelner Tests/Klassenarbeiten */for(const ta of document.querySelectorAll('section.panel .section-title>:is(.task-actions,.semester-table-tools), section.panel .test-toolbar>.tt-right')){let b=ta.querySelector(':scope>.nl-info');
+ function ensure(){/* 1.799: auch Halbjahres-/Schuljahresnote (Werkzeuge in .semester-table-tools) *//* 1.847: Ergebnis-Leiste einzelner Tests/Klassenarbeiten */for(const ta of classroomGezeigt('section.panel .section-title>:is(.task-actions,.semester-table-tools), section.panel .test-toolbar>.tt-right')){let b=ta.querySelector(':scope>.nl-info');
    if(!b){b=document.createElement('button');b.type='button';b.className='nl-info';b.innerHTML=INFO;b.setAttribute('aria-label','Legende');b.title='Legende: was die Symbole dieser Leiste bedeuten';b.setAttribute('aria-expanded','false');b.dataset.buttonHelp='true';
     b.addEventListener('click',e=>{e.stopPropagation();if(owner===b)close();else open(b)})}
    if(!b.parentElement)ta.append(b);
@@ -13940,8 +13729,7 @@ return}
  document.addEventListener('pointerdown',e=>{if(pop&&!pop.contains(e.target)&&!e.target.closest?.('.nl-info'))close()},true);
  document.addEventListener('keydown',e=>{if(pop&&e.key==='Escape')close()});
  addEventListener('resize',close);addEventListener('scroll',e=>{if(pop&&!pop.contains(e.target))close()},true);
- let planned=false;const run=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;try{ensure()}catch(e){console.warn(e)}})};
- if(typeof classroomOnDomChange==='function')classroomOnDomChange(run);else new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
+ classroomOnDomChange(ensure);
 })();
 ;
 
@@ -13953,13 +13741,13 @@ return}
  const TIP='Erst möglich, wenn es Zwischenwerte gibt';
  const redrawn={};
  function guard(){if(typeof taskPageData!=='function'||typeof formatTaskMean!=='function')return;
-  for(const pn of document.querySelectorAll('[data-custom-panel]')){const segs=[...pn.querySelectorAll('.mean-seg:not(.ov-mean-seg)')].filter(x=>x.querySelector(':scope>[data-mean-display],:scope>[data-result-rounded]'));if(!segs.length)continue;const key=pn.dataset.customPanel;let data,system;
+  for(const pn of classroomGezeigt('[data-custom-panel]')){const segs=[...pn.querySelectorAll('.mean-seg:not(.ov-mean-seg)')].filter(x=>x.querySelector(':scope>[data-mean-display],:scope>[data-result-rounded]'));if(!segs.length)continue;const key=pn.dataset.customPanel;let data,system;
    try{data=taskPageData(currentSubject,key);system=taskGradeSystem(currentSubject,key)}catch{continue}if(!data?.students)continue;
    let vals=[];try{vals=data.students.map(st=>taskStudentResult(data,st,system==='participation')).filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v)))}catch{continue}
    const f=d=>v=>{try{return String(formatTaskMean(v,system,{...data,...d}))}catch{return ''}};
    /* 8.47: Ergebnisspalte veraltet (z. B. nach dem Ausschalten der Tendenzen in den Notengrenzen)? Dann die Seite neu zeichnen. */
    try{const rows=classroomDataOrder(pn.querySelectorAll('.task-table tbody tr'));let stale=false;data.students.forEach((st,i)=>{if(stale)return;const chip=rows[i]?.querySelector('.task-end-grade');if(!chip)return;const r=taskStudentResult(data,st,system==='participation');const want=r===null?'—':String(formatTaskMean(r,system,data));/* 9.96: Abzug-Marke (Sprachrichtigkeit „−1“) und Zusätze nicht mitvergleichen – sonst galt die Spalte als veraltet und die Seite wurde bei jeder Eingabe neu gezeichnet (Feld verlor den Cursor) */const c=chip.cloneNode(true);c.querySelectorAll('.sr-minus,sup,.semester-partial').forEach(x=>x.remove());if(c.textContent.trim()!==want.trim())stale=true});
-    /* während einer Eingabe in dieser Tabelle nie neu zeichnen – erst nach dem Verlassen des Felds */if(stale&&pn.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea')){stale=false;document.activeElement.addEventListener('blur',()=>setTimeout(schedule,0),{once:true})}if(stale){const sig=currentSubject+'|'+JSON.stringify(vals)+'|'+(data.meanDisplay||'')+'|'+!!data.resultRounded;if(redrawn[key]!==sig&&typeof renderTasksPage==='function'){redrawn[key]=sig;setTimeout(()=>{try{renderTasksPage(currentSubject,key)}catch(e){console.error(e)}},0)}}}catch{}
+    /* während einer Eingabe in dieser Tabelle nie neu zeichnen – erst nach dem Verlassen des Felds */if(stale&&pn.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea')){stale=false;document.activeElement.addEventListener('blur',()=>setTimeout(guard,0),{once:true})}if(stale){const sig=currentSubject+'|'+JSON.stringify(vals)+'|'+(data.meanDisplay||'')+'|'+!!data.resultRounded;if(redrawn[key]!==sig&&typeof renderTasksPage==='function'){redrawn[key]=sig;setTimeout(()=>{try{renderTasksPage(currentSubject,key)}catch(e){console.error(e)}},0)}}}catch{}
    for(const seg of segs){const upper=!!seg.querySelector('[data-result-rounded]');const a=upper?f({resultRounded:false}):f({meanDisplay:'decimal'}),b=upper?f({resultRounded:true}):f({meanDisplay:'rounded'});
     const lock=vals.length>0&&vals.every(v=>a(v)===b(v));
     for(const btn of seg.querySelectorAll(':scope>[data-mean-display],:scope>[data-result-rounded]')){const isRound=upper?btn.dataset.resultRounded==='1':btn.dataset.meanDisplay==='rounded';
@@ -13969,11 +13757,7 @@ return}
     seg.classList.toggle('mean-seg-locked',lock);
    }}}
  /* 8.40: Schraffur-Schalter der Tests-Übersicht steht wieder in der Kopfzeile (zwischen Kompaktansicht und Drucken) */
- let planned=false;const schedule=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;guard()})};
- 
- new MutationObserver(list=>{if(list.some(m=>m.type==='characterData'||[...m.addedNodes].some(n=>n.nodeType!==1||!n.closest?.('.mean-seg'))))schedule()}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
- document.addEventListener('input',schedule,true);document.addEventListener('change',schedule,true);
- schedule();
+ classroomOnDomChange(guard);
 })();
 ;
 
@@ -14035,7 +13819,7 @@ return}
  function schedule(){if(planned)return;planned=true;setTimeout(()=>{planned=false;ensure()},30)}
  /* 8.81: Schnellansicht am Mac/iPad (vom Unterrichts-Manager gesteuert): Karten wie auf dem iPhone, danach zurück zur vorigen Seite */
  let qvPrev=null;window.classroomQuickViewSet=on=>{on=!!on;if(on===(window.classroomQuickView===true))return;if(on){qvPrev=activePage;window.classroomQuickView=true;document.documentElement.classList.add('cm-quick');done.clear();tries=0;ensure()}
-  else{window.classroomQuickView=false;document.documentElement.classList.remove('cm-quick');ensure();if(qvPrev&&qvPrev!==activePage){try{setPage(qvPrev)}catch{}}qvPrev=null;try{renderAll?.(true)}catch{}}};
+  else{window.classroomQuickView=false;document.documentElement.classList.remove('cm-quick');ensure();setPage(qvPrev||activePage);qvPrev=null}};
  // Kopfzeile über den Karten: Halbjahr · Tendenzen (Aus/Farbe/Schraffur) · Stand
  /* Tendenzen-Schalter: nutzt den vorhandenen Dreifachschalter der Seite (gleiche Einstellung wie am Mac/iPad) */
  const ls=k=>{try{return localStorage.getItem(k)}catch{return null}};
@@ -14116,7 +13900,7 @@ return}
   for(const s of bars.querySelectorAll(':scope>.qs-sect')){const l=s.querySelector('.qs-sh-l span')?.textContent.trim();if(!l)continue;const ve=s.querySelector(':scope>.qs-sh .qs-val i')||s.querySelector(':scope>.qs-row>.qs-val i');/* 8.93: Wert steht seit 8.88 auch in der Kästchen-Zeile */const v=(ve?.textContent||'').trim()||'—';parts.push((short[l]||l)+' '+v)}
   for(const s of bars.querySelectorAll('.qs-sub .qs-sect')){if(!/Hausaufgaben/.test(s.querySelector('.qs-sh-l')?.textContent||''))continue;const vv=[...s.querySelectorAll('.qs-val')].find(e=>e.offsetParent||e.getClientRects().length);const n=((vv?.innerText||'').match(/\d+/g)||['0']).pop();parts.splice(parts.length?1:0,0,n==='0'?'HA ✓':'HA ✕'+n);break}
   return parts.join(' · ')}
- function apply(){for(const b of document.querySelectorAll('.pl-fold')){const t=PH?(on?'Karten ausklappen':'Karten wieder einklappen'):on?'Karten wieder ganz zeigen':'Karten verkleinern',pr=String(PH?!on:on);if(PH&&!b.dataset.ica){b.dataset.ica='1';b.innerHTML=ICA}if(b.getAttribute('aria-pressed')!==pr)b.setAttribute('aria-pressed',pr);if(b.title!==t)b.title=t;if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
+ function apply(){for(const b of document.querySelectorAll('.pl-fold')){const t=PH?(on?'Karten ausklappen':'Karten wieder einklappen'):on?'Karten wieder ganz zeigen':'Karten verkleinern',pr=String(PH?!on:on);if(!b.dataset.ica){b.dataset.ica='1';if(PH)b.innerHTML=ICA}if(b.getAttribute('aria-pressed')!==pr)b.setAttribute('aria-pressed',pr);if(b.title!==t)b.title=t;if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
   /* 9.75: Kurzzeilen aller eingeklappten Karten in einem Durchgang berechnen (einmal kurz aufklappen statt je Karte → nur ein Layout) */
   const all=cards(),fold=new Map(all.map(c=>[c,on?!open.has(nameOf(c)):quick()&&closed.has(nameOf(c))])),texts=new Map();
   if(on)keepScroll(()=>{const need=all.filter(c=>fold.get(c)),was=need.filter(c=>c.classList.contains('qs-folded'));for(const c of was)c.classList.remove('qs-folded');for(const c of need)texts.set(c,summary(c));for(const c of was)c.classList.add('qs-folded')})
@@ -14132,8 +13916,7 @@ return}
   if(c.classList.contains('qs-folded')){e.preventDefault();e.stopImmediatePropagation();open.add(nameOf(c));keepScroll(apply,c)}
   else if(e.target.closest('.qs-top')){e.preventDefault();e.stopImmediatePropagation();open.delete(nameOf(c));keepScroll(apply,c)}},true);
  document.addEventListener('classroom-cards-mean-lock',()=>apply());
- classroomOnDomChange(()=>{if((on||quick())&&cards().some(c=>!c.classList.contains('qs-folded')&&!c.classList.contains('qs-unfolded')))apply()});/* 9.14: gemeinsamer Beobachter */
- const t=setInterval(()=>{if(document.querySelector('.pl-fold')){apply();clearInterval(t)}},500);setTimeout(()=>clearInterval(t),20000);
+ classroomOnDomChange(()=>{if(document.querySelector('.pl-fold:not([data-ica])')||(on||quick())&&cards().some(c=>!c.classList.contains('qs-folded')&&!c.classList.contains('qs-unfolded')))apply()});
 })();
 
 /* 8.82: Karte einer Person anspringen und kurz hervorheben (Schnellansicht am Mac/iPad) */
@@ -14162,7 +13945,7 @@ return}
  const get=(name,sc)=>txt(all()[key(name,sc)]);
  function set(name,text,sc){const a=all(),k=key(name,sc);text=String(text||'').trim().slice(0,500);if(text)a[k]={t:text,n:String(name||'').trim(),...(sc?{s:sc}:{})};else delete a[k];
   try{Object.keys(a).length?localStorage.setItem(KEY,JSON.stringify(a)):localStorage.removeItem(KEY)}catch{}
-  document.dispatchEvent(new CustomEvent('classroom-student-note',{detail:{name}}));schedule()}
+  document.dispatchEvent(new CustomEvent('classroom-student-note',{detail:{name}}));marks()}
  /* Notizen der aktuellen Klasse (Fach + Klasse) mit Anzeigenamen */
  function list(sc){const pre=base()+(sc?sc+'|':'');const out=[];for(const [k,v] of Object.entries(all())){if(!k.startsWith(pre))continue;if(!sc&&k.slice(pre.length).includes('|'))continue;const t=txt(v);if(!t)continue;let n=v&&v.n;if(!n){const nk=k.slice(pre.length);n=[...document.querySelectorAll('[data-quarter-summary] tbody th[scope=row],.qs-name')].map(e=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim()).find(x=>norm(x)===nk)||nk.replace(/(^|[\s,-])\S/g,c=>c.toUpperCase())}out.push({name:n,text:t})}return out.sort((a,b)=>a.name.localeCompare(b.name,'de'))}
  /* 1.811: eigenes Notizfenster (mehrzeilig, Zeichenzähler, Löschen) – liefert den neuen Text oder null */
@@ -14177,19 +13960,18 @@ return}
   d.addEventListener('click',e=>{if(e.target===d)done(null)});document.body.append(d);d.showModal();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)})}
  /* 1.845: optional mit Bereich (z. B. „d:2026-12-14“ = Notiz einer Unterrichtsstunde aus dem Sitzplan) */window.classroomStudentNotes={get:(n,sc)=>get(n,sc),set:(n,t,sc)=>set(n,t,sc),list:()=>list(),openList:()=>openList(),edit:noteEdit};
  // Mac/iPad: Symbol in der Quartalsübersicht (Name-Zelle bleibt textlich unverändert, das Symbol hat keinen Text)
- let planned=false;const schedule=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;marks()})};
  /* 1.810: auch in den Tabellen der Seiten (Klassenarbeiten, Tests …) neben dem Namen */
  const bind=(b,name,sc)=>{b._nm=name;b._sc=sc;if(!b._sn){b._sn=1;b.onclick=async e=>{e.stopPropagation();e.preventDefault();const n=b._nm,s=b._sc;const v=await noteEdit(n,get(n,s),s?pageTitle()||'nur diese Seite':'');if(v!==null&&v!==undefined)set(n,v,s)}}};
  const paint=(b,note)=>{const has=!!note;if(b.classList.contains('has-note')!==has)b.classList.toggle('has-note',has);const t=has?'Notiz: '+note:'Notiz hinzufügen';if(b.title!==t){b.title=t;b.setAttribute('aria-label',t)}};
- function pageMarks(){const sc=pageScope();for(const cell of document.querySelectorAll('table.task-table tbody .task-student-cell')){const inp=cell.querySelector(':scope>input[data-student-name]');const name=(inp?.value||'').trim();let b=cell.querySelector(':scope>.sn-mark');
+ function pageMarks(){const sc=pageScope();for(const cell of classroomGezeigt('table.task-table tbody .task-student-cell')){const inp=cell.querySelector(':scope>input[data-student-name]');const name=(inp?.value||'').trim();let b=cell.querySelector(':scope>.sn-mark');
   if(!name){b?.remove();continue}if(!b){b=document.createElement('button');b.type='button';b.className='sn-mark sn-pg';inp.after(b)}bind(b,name,sc);paint(b,get(name,sc))}}
- function marks(){pageMarks();for(const th of document.querySelectorAll('[data-quarter-summary] tbody th[scope=row]')){
+ function marks(){pageMarks();for(const th of classroomGezeigt('[data-quarter-summary] tbody th[scope=row]')){
   const name=[...th.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(!name)continue;
   const note=get(name);let b=th.querySelector(':scope>.sn-mark');
   if(!b){b=document.createElement('button');b.type='button';b.className='sn-mark';th.append(b)}
   if(!b._sn){b._sn=1;b.onclick=async e=>{e.stopPropagation();e.preventDefault();const v=await noteEdit(name,get(name));if(v!==null&&v!==undefined)set(name,v)}}
   const has=!!note;if(b.classList.contains('has-note')!==has)b.classList.toggle('has-note',has);const t=has?'Notiz: '+note:'Notiz hinzufügen';if(b.title!==t){b.title=t;b.setAttribute('aria-label',t)}}}
- new MutationObserver(list=>{if(list.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&!n.classList?.contains('sn-mark'))))schedule()}).observe(document.documentElement,{childList:true,subtree:true});
+ classroomOnDomChange(marks);
  /* 8.17: Hinweis „📝 2 Notizen in dieser Klasse“ über den Seiten (Mac/iPad; auf dem iPhone als Hinweis über den Karten) */
  let banner=null,bSig='';
  function updateBanner(){const host=document.getElementById('customPanels');if(!host)return;const sc=pageScope(),l=list(sc),sig=sc+'|'+(typeof currentSubject==='string'?currentSubject:'')+'|'+(typeof currentClassId==='string'?currentClassId:'')+'|'+l.map(x=>x.name+':'+x.text).join('|');if(sig===bSig&&banner?.isConnected)return;bSig=sig;
@@ -14204,17 +13986,16 @@ return}
  new MutationObserver(()=>{requestAnimationFrame(updateBanner)}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  document.addEventListener('classroom-student-note',()=>requestAnimationFrame(updateBanner));
  if(typeof classroomHooks!=='undefined'){try{classroomHooks.add('refreshExamNavigation','student-notes: Hinweis',{after(){requestAnimationFrame(updateBanner)}})}catch{}}
- addEventListener('storage',e=>{if(e.key===KEY){schedule();updateBanner()}});schedule();setTimeout(updateBanner,800);
+ addEventListener('storage',e=>{if(e.key===KEY){marks();updateBanner()}});setTimeout(updateBanner,800);
 })();
 /* 1.898: Notiz-Symbol direkt hinter dem Namen (in Klassenarbeiten, Tests usw. stand es am rechten Rand der Namensspalte) –
    das schreibgeschützte Namensfeld ist so breit wie der Name */
-(()=>{const cv=document.createElement('canvas').getContext('2d');let q=0;
- /* erst alle Felder messen, dann alle setzen */const fit=()=>{q=0;const neu=[];for(const i of document.querySelectorAll('.task-student-cell>input[readonly]')){if(!i.offsetParent||!i.nextElementSibling?.classList.contains('sn-mark'))continue;const cs=getComputedStyle(i),fn=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily,k=i.value+'|'+fn;if(i._fitK===k)continue;i._fitK=k;cv.font=fn;
+(()=>{const cv=document.createElement('canvas').getContext('2d');
+ /* erst alle Felder messen, dann alle setzen */const fit=()=>{const neu=[];for(const i of document.querySelectorAll('.task-student-cell>input[readonly]')){if(!i.offsetParent||!i.nextElementSibling?.classList.contains('sn-mark'))continue;const cs=getComputedStyle(i),fn=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily,k=i.value+'|'+fn;if(i._fitK===k)continue;i._fitK=k;cv.font=fn;
    const pad=['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((a,p)=>a+(parseFloat(cs[p])||0),0);
    neu.push([i,Math.ceil(cv.measureText(i.value||i.placeholder||'').width+pad+2)])}
   for(const [i,breit] of neu)for(const [k,v] of [['width',breit+'px'],['flex','0 1 auto'],['min-width','0'],['max-width','calc(100% - 28px)']])i.style.setProperty(k,v,'important')};
- const go=()=>{if(!q)q=requestAnimationFrame(fit)};
- new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',go);go()})();
+ classroomOnDomChange(fit);addEventListener('resize',fit)})();
 ;
 
 /* ==== no-contacts.js ==== */
@@ -14268,9 +14049,6 @@ return}
  Storage.prototype.removeItem=function(k){if(this===window.localStorage)last.delete(k);return natRm.call(this,k)};
  Storage.prototype.clear=function(){if(this===window.localStorage)last.clear();return natClr.call(this)};
  window.addEventListener('storage',e=>{if(e.storageArea!==localStorage)return;if(e.key==null)last.clear();else last.delete(e.key)});
- 
- /* Lesende Auswertungen (Heute, fehlende Klassenarbeiten, Excel-Sammlung) sichern vorher den aktuellen Stand – innerhalb eines Durchlaufs genügt das einmal */
- let once=false;window.classroomSaveOnce=()=>{if(once)return;once=true;queueMicrotask(()=>{once=false});try{saveCurrentSubject()}catch(e){console.error(e)}};
 })();
 ;
 
@@ -14323,7 +14101,7 @@ return}
      const has=(data.students||[]).some(s=>s.rawScores?.[id]!=null&&s.rawScores[id]!=='');
      if(has&&!(await classroomConfirm('Für diese Aufgabe sind schon Werte eingetragen. Sie werden ab jetzt als '+(base==='direct'?'Noten':base==='text'?'Fehler':'Rohpunkte')+' gewertet.\n\nFortfahren?'))){sel.value=t?.basisPage||'';return}
      assign(pageKey,id,base)},true)}}}
- let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;enhance()})}).observe(document.documentElement,{childList:true,subtree:true});
+ classroomOnDomChange(enhance);
 })();
 ;
 
@@ -14404,4 +14182,13 @@ return}
  /* „＋ Halbjahr“ öffnet die Auswahl (vor dem bisherigen Klick-Handler) */
  window.addEventListener('click',e=>{const b=e.target.closest?.('#addHalfYearQuick');if(!b)return;if(years(currentSubject).length!==1)return;e.preventDefault();e.stopImmediatePropagation();dialog()},true);
 })();
+;
+
+/* ==== noten/start.js ==== */
+/* Der Start des Noten-Managers, als letzter Baustein. Erst jetzt gelten alle Regeln, nach denen Noten entstehen, etwa der Notenschlüssel des Fachs:
+   Vorher gerechnete Arbeiten bekämen Noten nach dem allgemeinen Schlüssel */
+if(parent!==window)parent.postMessage({type:'classroom:noten-ready'},'*');/* die Antwort kommt erst nach dem Zeichnen an */
+alleArbeitenBerechnen();
+if(currentSubject)classroomStartansicht();else updateEmptyAppState();
+classroomDomGeaendert();
 ;
