@@ -230,8 +230,8 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .task-results-heading .task-tendency-toggle input { position:relative; top:4px }
   .clear-students-button { display:inline-flex; align-items:center; min-height:38px; padding:7px 12px; border:1px solid #d8a6a1; border-radius:10px; background:#fff; color:#a33b32; font:inherit; font-weight:650 }
   .clear-students-button:hover { background:#fffaf2 }
-  .notenspiegel-button,.nachschreib-button { display:inline-flex; align-items:center; min-height:38px; padding:7px 12px; border:1px solid var(--cm-rand); border-radius:10px; background:#fff; color:var(--cm-knopf); font:inherit; font-weight:650 }
-  .notenspiegel-button:hover,.nachschreib-button:hover { background:var(--pale) }
+  .notenspiegel-button,.nachschreib-button,.nsh-knopf { display:inline-flex; align-items:center; min-height:38px; padding:7px 12px; border:1px solid var(--cm-rand); border-radius:10px; background:#fff; color:var(--cm-knopf); font:inherit; font-weight:650 }
+  .notenspiegel-button:hover,.nachschreib-button:hover,.nsh-knopf:hover { background:var(--pale) }
   .notenspiegel-dialog { width:min(820px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:clamp(20px,3vw,30px); border:1px solid var(--line); border-radius:18px; color:var(--ink); box-shadow:0 18px 60px #1c2b4630 }
   .notenspiegel-dialog::backdrop { background:var(--cm-schleier,rgba(28,43,70,.36)); backdrop-filter:blur(2px) }
   .notenspiegel-dialog h2 { margin:0 0 4px; font-size:22px }

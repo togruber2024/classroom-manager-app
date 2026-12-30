@@ -736,7 +736,7 @@ document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[ty
  /* Seitenmenü: zuerst die Themen zur geöffneten Seite, darunter alle übrigen; Aussehen wie die Einstellungen (.es-…) */
  const oeffnen=window.classroomRecht=themen=>{const hier=themen.split(' '),knoepfe=T=>'<div class="es-bereiche">'+T.map(t=>'<button type="button" data-thema="'+t+'">'+R.themen[t][0]+'</button>').join('')+'</div>',d=document.createElement('dialog');d.className='es-dlg recht-dlg';d.tabIndex=-1;d.setAttribute('aria-label','Rechtsgrundlagen');
   d.innerHTML='<nav class="es-nav"><h2>Rechtsgrundlagen</h2><h3>Zu dieser Seite</h3>'+knoepfe(hier)+'<h3>Weitere Themen</h3>'+knoepfe(Object.keys(THEMEN).filter(t=>!hier.includes(t)))+'</nav><button type="button" class="es-rund es-zu" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><main class="es-inhalt"></main>';
-  const zeigen=t=>{const [titel,punkte,app]=R.themen[t],main=d.querySelector('main');main.innerHTML='<header><h3>'+titel+'</h3><p>Niedersachsen</p></header>'+html(punkte,app)+fuss();main.scrollTop=0;for(const b of d.querySelectorAll('[data-thema]')){b.toggleAttribute('aria-current',b.dataset.thema===t);if(b.dataset.thema===t)b.scrollIntoView({block:'nearest',inline:'nearest'})}};
+  const zeigen=t=>{const [titel,punkte,app]=R.themen[t],main=d.querySelector('main');main.innerHTML='<header><h3>'+titel+'</h3><p>Niedersachsen</p></header>'+html(punkte,app)+(t==='kopfnoten'?'<div class="recht-stufen">'+(window.classroomKopfnotenInfo||window.classroomNotes.contentWindow.classroomKopfnotenInfo).html+'</div>':'')+fuss();main.scrollTop=0;for(const b of d.querySelectorAll('[data-thema]')){b.toggleAttribute('aria-current',b.dataset.thema===t);if(b.dataset.thema===t)b.scrollIntoView({block:'nearest',inline:'nearest'})}};
   d.onclick=e=>{const b=e.target.closest('[data-thema]');if(b)zeigen(b.dataset.thema);else if(e.target===d||e.target.closest('[data-zu]'))d.close()};d.onclose=()=>d.remove();zeigen(hier[0]);document.body.append(d);d.showModal();d.focus()};
 })();
 ;
@@ -2720,6 +2720,8 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
  const FO='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="piFoGrad" gradientUnits="userSpaceOnUse" x1="2" x2="22" y1="0" y2="0"><stop offset="0" stop-color="#e6877d"/><stop offset=".3" stop-color="#f6d36b"/><stop offset=".52" stop-color="#fff36b"/><stop offset=".76" stop-color="#b9e08f"/><stop offset="1" stop-color="#5fcf91"/></linearGradient></defs><rect x="2" y="9" width="20" height="6" rx="3" fill="var(--cm-flaeche)"/><rect x="2" y="9" width="12" height="6" rx="3" fill="url(#piFoGrad)"/><rect x="11.6" y="5.2" width="4.8" height="13.6" rx="2.4" fill="#fff" stroke="var(--cm-akzent-hell)" stroke-width="1.1"/></svg>';
  /* 13.88: Elternsprechtag – zwei Sprechblasen */
  const EST='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v4A2.5 2.5 0 0 1 13.5 12H9l-3.5 3v-3A2.5 2.5 0 0 1 3 9.5z"/><path d="M18 8h.5A2.5 2.5 0 0 1 21 10.5v4a2.5 2.5 0 0 1-2.5 2.5V20L15 17h-3.5A2.5 2.5 0 0 1 9 14.5V14"/></svg>';
+ /* Alle Klassen – gestapelte Blätter, vorn ein Notenspiegel */
+ const AK='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><rect x="3" y="7" width="14" height="14" rx="2.4"/><path d="M7 17.5v-3M10 17.5V11M13 17.5V13"/></svg>';
  /* Nachschreibtermine – Kalenderblatt mit Plus */
  const NT='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>';
  const OV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M12 4.5v15"/></svg>';
@@ -2733,6 +2735,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
   {sel:'.vl-open',text:'Verlauf',svg:()=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4v16H21"/><path d="M7 15l4-6 4 4 5-7"/></svg>',title:'Verlauf: Schüler:innen vergleichen'},
   {sel:'[data-est]',text:'Elternsprechtag',svg:()=>EST,title:'Elternsprechtag: Termine aus IServ einfügen – je Gespräch alle Bewertungen, Fehltage und Notizen'},
   {sel:'[data-student-overview]',text:'Schülerübersicht',svg:()=>SO,title:'Schülerübersicht: Bewertungen, Fehltage, Klassenliste bearbeiten'},
+  {sel:'.nsh-knopf',text:'Alle Klassen',svg:()=>AK,keepTitle:1},
   {sel:'.nachschreib-button',text:'Nachschreibtermine',svg:()=>NT,keepTitle:1},
   {sel:'[data-task-action="clear-grades"],[data-homework-action="clear-entries"]',text:'Eingaben löschen',svg:()=>TR,title:'Alle Bewertungen dieser Seite löschen',cls:'pi-danger'},
   {sel:'.page-print-button,[data-page-print],.test-results-print',text:'Drucken',svg:()=>SVG,keepTitle:1}];
@@ -2783,7 +2786,7 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
     +'<div class="nsc-kpi"><span>'+(P?'Ø Notenpunkte':'Ø Note')+' <b>'+fmt(avg,P?1:2)+'</b>'+(prov?' <small>vorläufig</small>':'')+'</span><span>Teilnehmende <b>'+n+'</b></span><span>'+(P?'unter 5 Punkten':'Note 5/6')+' <b>'+weak+'</b> ('+Math.round(weak/n*100)+' %)</span></div></div>');
    d.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>{hat=b.dataset.nh;try{localStorage.setItem('classroom-ns-hatch-v1',hat)}catch{}render()});/* 1.795: Säule antippen/überfahren – wer hat diesen Wert (beste zuerst); der Datenschutzmodus gilt hier nicht */const box=d.querySelector('.nsc');if(box){let tip=null,pin=null;const hideT=()=>{if(tip)tip.hidden=true;pin=null;box.querySelectorAll('.nsc-col.on').forEach(c=>c.classList.remove('on'))};
     const showT=col=>{const b=Number(col.dataset.b),L=(who.get(b)||[]).slice().sort((x,y)=>pts?y[1]-x[1]:x[1]-y[1]).map(x=>x[0]);if(!L.length)return hideT();if(!tip){tip=document.createElement('div');tip.className='nsc-tip';box.append(tip)}const sn=window.classroomShortNames?window.classroomShortNames(L,vals.names||[]):L;
-     tip.innerHTML='<b>'+(P?b+' Punkte':'Note '+b)+' · '+L.length+'</b><span>'+esc(sn.join(', '))+'</span>';tip.hidden=false;box.querySelectorAll('.nsc-col.on').forEach(c=>c.classList.remove('on'));col.classList.add('on');const bb=box.getBoundingClientRect(),cb=col.getBoundingClientRect(),w=Math.min(300,bb.width-16);tip.style.maxWidth=w+'px';const tw=Math.min(w,tip.offsetWidth);tip.style.left=Math.max(8,Math.min(bb.width-tw-8,cb.left-bb.left+cb.width/2-tw/2))+'px';tip.style.top=(cb.top-bb.top+8)+'px'};
+     tip.innerHTML='<b>'+(P?b+' Punkte':'Note '+b)+' · '+L.length+'</b><span>'+classroomNamenKnoepfe(L,sn)+'</span>';tip.hidden=false;box.querySelectorAll('.nsc-col.on').forEach(c=>c.classList.remove('on'));col.classList.add('on');const bb=box.getBoundingClientRect(),cb=col.getBoundingClientRect(),w=Math.min(420,bb.width-16);tip.style.maxWidth=w+'px';const tw=Math.min(w,tip.offsetWidth);tip.style.left=Math.max(8,Math.min(bb.width-tw-8,cb.left-bb.left+cb.width/2-tw/2))+'px';tip.style.top=(cb.bottom-bb.top)+'px';tip.scrollIntoView({block:'nearest'})};
     box.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||pin)return;const c=e.target.closest('.nsc-tap');if(c)showT(c)});box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pin)hideT()});
     box.addEventListener('click',e=>{const c=e.target.closest('.nsc-tap');if(!c){hideT();return}if(pin===c){hideT();return}showT(c);pin=c})}
    const m=d.querySelector('.tr-ns-mode input');if(m)m.onchange=()=>{asG=m.checked;try{localStorage.setItem(NSK,String(asG))}catch{}render()}};
@@ -2795,7 +2798,8 @@ window.addEventListener('resize',()=>{if(classroomDeferredRender.pending)setTime
    const t=panel.querySelector(':scope>.section-title');if(!t)continue;let row2=t.querySelector(':scope>.task-actions,:scope>.semester-table-tools');if(!row2){row2=document.createElement('div');row2.className='task-actions';t.append(row2)}
    if(!row2.querySelector(':scope>[data-student-overview]'))addBtn(row2,'student-overview-button tr-su','Schülerübersicht','Schülerübersicht: Bewertungen, Fehltage, Klassenliste bearbeiten',()=>parent.postMessage({type:'classroom:open-profile'},'*')).dataset.studentOverview='';
    /* 13.86: Elternsprechtag – Termine aus IServ einfügen, Übersicht aller Bewertungen je Gespräch */if(!row2.querySelector(':scope>[data-est]'))addBtn(row2,'student-overview-button tr-est','Elternsprechtag','Elternsprechtag: Termine aus IServ einfügen – je Gespräch alle Bewertungen, Fehltage und Notizen',()=>parent.postMessage({type:'classroom:open-est'},'*')).dataset.est='';
-   if(!row2.querySelector(':scope>.notenspiegel-button'))addBtn(row2,'notenspiegel-button tr-ns','Notenspiegel','Notenspiegel der Endnoten dieser Seite',()=>nsOpen(panel))}}
+   if(!row2.querySelector(':scope>.notenspiegel-button'))addBtn(row2,'notenspiegel-button tr-ns','Notenspiegel','Notenspiegel der Endnoten dieser Seite',()=>nsOpen(panel));
+   if(!panel.classList.contains('tests-ov-reduced')&&!row2.querySelector(':scope>.nsh-knopf'))addBtn(row2,'nsh-knopf','Alle Klassen','Alle Klassen: Notenspiegel der Zeugnisnoten und Arbeiten, Überblick',()=>classroomArbeitenHalbjahr(0,{umfang:'alle',ansicht:'zeugnis'}))}}
  /* Fortschritt: knapp unter dem oberen Rand des Fensters (15.11) */
  function progressTop(){for(const e of document.querySelectorAll('.exam-progress')){if(!vis(e))continue;const sc=e.closest('.fit-box');if(!sc)continue;const pt=parseFloat(getComputedStyle(sc).paddingTop)||0,want=Math.round(19-pt)+'px'/* 15.12: immer 19 px Abstand zum oberen Rand – wie zur Menüleiste in Normalstellung */;if(e.style.top!==want)e.style.top=want}}
  /* 10.53: Beim Öffnen eines Fensters keinen dicken Fokusrahmen auf dem ersten Knopf (×, Vergleichen …) – Tastatur bleibt bedienbar */
@@ -4346,10 +4350,12 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  const CHEV='<svg class="kni-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
  const X='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
  const short=l=>{const s=STUFEN.find(x=>x[0]===l);return s?l+' – '+s[1]:''};
+ const stufen=()=>'<div class="kni-st">'+STUFEN.map(s=>'<div><b class="kni-l">'+s[0]+'</b><span><strong>'+esc(s[1])+'</strong><small>'+esc(s[2])+'</small></span></div>').join('')+'</div>';
+ const hinweis='<p class="kni-q"><b>Schulinterne Orientierung, nicht Teil des Erlasses.</b> Der Erlass nennt nur die Gesichtspunkte. Die Beschreibungen zu A bis E sind Beispiele einer anderen Schule. Es gelten die Kriterien deiner Schule.</p>';
+ const gesichtspunkte=G=>G.map(g=>'<details class="kni-g"><summary>'+esc(g[0])+CHEV+'</summary>'+g[1].map((t,i)=>'<div class="kni-r"><b class="kni-l">'+L[i]+'</b><span>'+t.split('|').map(esc).join('<br>')+'</span></div>').join('')+'</details>').join('');
  function open(kind){document.querySelector('.kni-ov')?.remove();const ov=document.createElement('div');ov.className='kni-ov';
   const draw=k=>{const G=k==='sv'?SV:AV;ov.innerHTML='<div class="kni" role="dialog" aria-label="Arbeits- und Sozialverhalten"><div class="kni-head"><h3>'+(k==='sv'?'Sozialverhalten':'Arbeitsverhalten')+'</h3><div class="kni-seg"><button type="button" data-k="av" aria-pressed="'+(k==='av')+'">AV</button><button type="button" data-k="sv" aria-pressed="'+(k==='sv')+'">SV</button></div><button type="button" class="kni-x" aria-label="Schließen">'+X+'</button></div><div class="kni-body">'
-   +'<h4>Stufen nach dem Zeugniserlass '+classroomRechtKnopf('kopfnoten')+'</h4><div class="kni-st">'+STUFEN.map(s=>'<div><b class="kni-l">'+s[0]+'</b><span><strong>'+esc(s[1])+'</strong><small>'+esc(s[2])+'</small></span></div>').join('')+'</div>'
-   +'<h4>Gesichtspunkte</h4><p class="kni-q">Die Gesichtspunkte nennt der Erlass. Die Beschreibungen zu A bis E sind Beispiele einer anderen Schule und nicht amtlich. Es gelten die Kriterien deiner Schule.</p>'+G.map(g=>'<details class="kni-g"><summary>'+esc(g[0])+CHEV+'</summary>'+g[1].map((t,i)=>'<div class="kni-r"><b class="kni-l">'+L[i]+'</b><span>'+t.split('|').map(esc).join('<br>')+'</span></div>').join('')+'</details>').join('')
+   +'<h4>Stufen nach dem Zeugniserlass '+classroomRechtKnopf('kopfnoten')+'</h4>'+stufen()+'<h4>Gesichtspunkte</h4>'+hinweis+gesichtspunkte(G)
    +'</div></div>'};
   draw(kind);document.body.append(ov);
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.kni-x')){ov.remove();return}const b=e.target.closest('[data-k]');if(b)draw(b.dataset.k)});
@@ -4358,7 +4364,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   for(const o of box.querySelectorAll('select[data-kn] option'))if(o.value&&!o.title)o.title=short(o.value)}}
  document.addEventListener('click',e=>{const b=e.target.closest('.kni-btn');if(b){e.preventDefault();e.stopPropagation();open(b.dataset.kni)}},true);
  new MutationObserver(()=>decorate()).observe(document.documentElement,{childList:true,subtree:true});
- /* 1.912: für die Notenbesprechung (Schülerübersicht) */window.classroomKopfnotenInfo={STUFEN,AV,SV};
+ /* für die Notenbesprechung (Schülerübersicht) und das Fenster „Rechtsgrundlagen“ */window.classroomKopfnotenInfo={STUFEN,AV,SV,get html(){return '<h4>Die Stufen A bis E</h4><p class="kni-q">Bezeichnung und Bedeutung legt der Erlass in Nr. 3.8.3 fest. Die Buchstaben sind eine schulinterne Kurzform.</p>'+stufen()+'<h4>Was die Stufen im Einzelnen bedeuten</h4>'+hinweis+'<h5>Arbeitsverhalten</h5>'+gesichtspunkte(AV)+'<h5>Sozialverhalten</h5>'+gesichtspunkte(SV)}};
 })();
 ;
 
@@ -4790,6 +4796,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  const hint=()=>{const t=target();if(!t)return 'gefunden';if(t.value!=='')return '↵ zum Ändern';if(t.tagName==='SELECT'||cur.closest('.participation-task-table,.homework-table'))return '↵ zum Eintragen';return (cur.closest('.qso')?'Note':'Punkte')+' tippen oder ↵'};
  const clear=()=>{cur?.classList.remove('cm-find');cur=null};
  const show=(t,hit)=>{if(!chip){chip=document.createElement('div');chip.className='cm-find-chip';document.body.append(chip)}chip.innerHTML='';chip.append(t);const i=document.createElement('i');i.textContent=hit?hint():'kein Treffer';chip.append(i);chip.classList.remove('off');clearTimeout(chip._t);chip._t=setTimeout(()=>chip.classList.add('off'),1600)};
+ const markieren=r=>{clear();if(r){cur=r;r.classList.add('cm-find');r.scrollIntoView({block:'center',behavior:'smooth'})}};
+ window.classroomZeileZeigen=name=>markieren(rows().find(r=>norm(nameOf(r)).startsWith(norm(name))));
  document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
   const a=document.activeElement;if(a&&a.matches('input,textarea,select,[contenteditable],[contenteditable] *'))return;
@@ -4804,7 +4812,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
   clearTimeout(tm);tm=setTimeout(()=>{buf=''},1500);
   const q=norm(buf);if(!q){clear();return}
   const hit=rows().find(r=>keys(nameOf(r)).some(k=>k.startsWith(q)));
-  clear();if(hit){cur=hit;hit.classList.add('cm-find');hit.scrollIntoView({block:'center',behavior:'smooth'})}
+  markieren(hit);
   show(buf,!!hit);
  });
  document.addEventListener('pointerdown',e=>{if(cur&&!cur.contains(e.target))clear()},true);
@@ -9994,7 +10002,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   const fail=v=>points?Math.round(v)<5:roundSchoolGrade(v)>=5;
   const wList=cols.map(c=>wOf(c.g)),wInfo=wList.some(w=>w!==wList[0])?'gewichtet '+wList.map(w=>String(w).replace('.',',')).join(' : '):'';const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'.'+m[2]+'.'+m[1]:''};
   const root=document.createElement('section');root.className='panel exam-overview-page';
-  const head='<div class="section-title exam-overview-head"><h2>'+headWord+(year?' · '+htmlEscape(year.label):'')+'</h2>'+(cols.length?'<div class="task-actions"><button type="button" class="student-overview-button" data-student-overview>Schülerübersicht</button><button type="button" class="notenspiegel-button" title="Notenspiegel: alle '+plural+' nebeneinander">Notenspiegel</button><button type="button" class="nachschreib-button" title="Nachschreibtermine: wer in dieser Klasse noch eine Arbeit nachschreiben muss">Nachschreibtermine</button></div>':'<div class="exam-overview-actions"><button type="button" class="exam-overview-add">＋ '+singular+'</button></div>')+'</div>';
+  const head='<div class="section-title exam-overview-head"><h2>'+headWord+(year?' · '+htmlEscape(year.label):'')+'</h2>'+(cols.length?'<div class="task-actions"><button type="button" class="student-overview-button" data-student-overview>Schülerübersicht</button><button type="button" class="notenspiegel-button" title="Notenspiegel und Halbjahresübersicht: diese Klasse, dein Fach oder alle Klassen">Notenspiegel</button><button type="button" class="nachschreib-button" title="Nachschreibtermine: wer in dieser Klasse noch eine Arbeit nachschreiben muss">Nachschreibtermine</button></div>':'<div class="exam-overview-actions"><button type="button" class="exam-overview-add">＋ '+singular+'</button></div>')+'</div>';
   if(!cols.length){root.innerHTML=head+'<p class="empty-roster">Noch keine '+plural+' in diesem Halbjahr.</p>'}
   else{/* 1.619: Kopf wie bei den Tests – Name mit Schloss, Datum · Thema, darunter Gewicht und „−“ in einer Zeile, dann „Öffnen“ */const th=cols.map((c,i)=>{const d=fmtDate(String(c.g.lockedAt||'').slice(0,10)),rm='<button type="button" class="exam-ov-remove" data-ov-remove="'+i+'" title="'+htmlEscape(c.g.label)+' entfernen" aria-label="'+htmlEscape(c.g.label)+' entfernen">−</button>';
    return '<th><span class="exam-ov-top"><span class="exam-ov-name">'+htmlEscape(c.g.label)+(c.g.locked?'<span class="exam-ov-lock" title="'+(d?'Zurückgegeben am '+d+' – gesperrt':'Zurückgegeben – gesperrt')+'">🔒</span>':'')+'</span></span>'/* 1.619: Datum und Thema je in einer eigenen Zeile */+'<span class="exam-ov-meta exam-ov-date">'+(fmtDate(c.g.examDate)||'—')+(cols.length>1?'':rm)+'</span><span class="exam-ov-meta exam-ov-topic" title="'+htmlEscape(c.topic||'')+'">'+htmlEscape(String(c.topic||'').replace(/\s*[([{].*$/,'').replace(/\s*[:–—]\s.*$/,'').trim()||c.topic||'')+'</span>'
@@ -10009,20 +10017,11 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   root.querySelectorAll('[data-ov-weight]').forEach(inp=>inp.onchange=()=>{const v=Number(String(inp.value).replace(',','.'));if(!Number.isFinite(v)||v<=0){inp.value=wOf(cols[Number(inp.dataset.ovWeight)].g);return}const g=cols[Number(inp.dataset.ovWeight)].g;g.examWeight=Math.round(v*2)/2;persistExamGroups(currentSubject);saveCurrentSubject();KA.overviewRoot?.remove();KA.overviewRoot=null;overview()});
   const plus=root.querySelector('.exam-ov-plus');if(plus)window.classroomPlusKnopf(plus,singular);root.querySelectorAll('.exam-overview-add,.exam-ov-plus').forEach(b=>b.onclick=()=>document.getElementById('addExamQuick')?.click());if(cols.length){
    root.querySelector('[data-student-overview]').onclick=()=>parent.postMessage({type:'classroom:open-profile'},'*');
-   root.querySelector('.notenspiegel-button').onclick=()=>spiegel(headWord,cols.map(c=>({name:c.g.label,datum:fmtDate(c.g.examDate),thema:c.topic,punkte:c.system==='gradePoints',werte:students.map(stu=>[stu.name,value(c,stu)]).filter(x=>x[1]!==null),schnitt:(V=>V.reduce((a,b)=>a+b,0)/V.length)(students.map(stu=>shown(c,value(c,stu))).filter(v=>v!==null))})));
+   root.querySelector('.notenspiegel-button').onclick=()=>classroomArbeitenHalbjahr();
    root.querySelector('.nachschreib-button').onclick=()=>parent.classroomNachschreibtermine(currentSubject+'::'+currentClassId)}
 
   for(const panel of host.querySelectorAll('[data-custom-panel]'))panel.classList.add('hide');host.append(root);host.classList.remove('hide');KA.overviewRoot=root;
   const pages=document.getElementById('examPageTabs');pages?.classList.add('hide');document.getElementById('pageNavGroup')?.classList.add('hide');document.getElementById('addPageQuick')?.classList.add('hide');document.getElementById('editPagesQuick')?.classList.add('hide')}
- /* Notenspiegel aller Arbeiten nebeneinander; gleich hohe Säulen bedeuten gleich viele Arbeiten */
- function spiegel(titel,arbeiten){const punkte=arbeiten.some(a=>a.punkte);
-  for(const a of arbeiten){a.stufen=(a.punkte?Array.from({length:16},(_,i)=>15-i):[1,2,3,4,5,6]).map(note=>({note,namen:a.werte.filter(x=>(a.punkte?Math.round(x[1]):roundSchoolGrade(x[1]))===note).map(x=>x[0])}))}
-  const max=Math.max(1,...arbeiten.flatMap(a=>a.stufen.map(s=>s.namen.length)));
-  const karte=a=>{const n=a.werte.length,schwach=a.stufen.filter(s=>a.punkte?s.note<5:s.note>4).reduce((x,s)=>x+s.namen.length,0),system=a.punkte?'gradePoints':'grades',hi=schwach/n>(a.punkte?.5:.3)?' hi':'';
-   return '<section class="nsv-karte"><h3>'+htmlEscape(a.name)+'</h3><p>'+htmlEscape([a.datum,a.thema].filter(Boolean).join(' · ')||'—')+'</p>'+(!n?'<p class="tr-ns-empty">Noch keine Ergebnisse.</p>':'<div class="nsc-cols'+(a.punkte?' p':'')+'" style="grid-template-columns:repeat('+a.stufen.length+',1fr)">'+a.stufen.map(({note,namen})=>'<div class="nsc-col" title="'+htmlEscape((a.punkte?note+' Punkte: ':'Note '+note+': ')+(namen.join('; ')||'niemand'))+'"><div class="nsc-bar">'+(namen.length?'<i class="notenspiegel-'+taskGradeClass(note,system).split(' ')[0]+(a.punkte&&note===4?' grade-four-fail':'')+'" style="height:'+Math.max(4,namen.length/max*100)+'%"></i>':'')+'</div><span>'+note+'</span><b'+(namen.length?'':' class="z"')+'>'+(namen.length||'·')+'</b></div>').join('')+'</div><div class="nsc-kpi"><span>'+(a.punkte?'Ø Punkte':'Ø Note')+' <b>'+a.schnitt.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+'</b></span><span>Arbeiten <b>'+n+'</b></span><span>'+(a.punkte?'unter 5 Punkten':'Note 5/6')+' <b>'+schwach+'</b> <small class="nsc-pct'+hi+'">('+Math.round(schwach/n*100)+' %)</small></span></div>')+'</section>'};
-  const d=document.createElement('dialog');d.className='notenspiegel-dialog nsv-dialog';d.style.setProperty('--spalten',Math.min(arbeiten.length,punkte||arbeiten.length===4?2:3));
-  d.innerHTML='<h2>Notenspiegel · '+htmlEscape(titel)+'</h2><p class="ns-sub">'+htmlEscape([subjects[currentSubject]?.label,(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)?.label].filter(Boolean).join(' · '))+'</p><div class="nsv">'+arbeiten.map(karte).join('')+'</div>';
-  d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
  // Detailseite: Aufgaben als Karten über der Tabelle (Name, Skala, Gewicht, entfernen); Kopfzeile zeigt nur noch Name und Gewicht.
  function cardify(panel){if(!panel||!KA.combined||!KA.combined.contains(panel))return;const table=panel.querySelector('.task-table');if(!table)return;
   const editors=[...table.querySelectorAll('thead .task-header-editor')];if(!editors.length)return;panel.querySelectorAll('.exam-task-cards').forEach(x=>x.remove());
@@ -12608,19 +12607,21 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   let g=w.querySelector('.tr-ns-hs');if(!g){g=document.createElement('div');g.className='mean-seg tr-ns-hs';g.setAttribute('role','radiogroup');g.title='Säulen: nur Farbe · Tendenz als Schraffur (wie die Notenpunkte-Felder)';g.innerHTML=[['off','Nur Farbe'],['hatch','Schraffur']].map(([v,l])=>'<button type="button" role="radio" data-nh="'+v+'" title="'+l+'" aria-label="Säulen: '+l+'"><i class="hs-sw hs-'+v+'" aria-hidden="true"></i></button>').join('');w.append(g);
    g.addEventListener('click',e=>{const b=e.target.closest('[data-nh]');if(!b)return;e.preventDefault();try{localStorage.setItem('classroom-ns-hatch-v1',b.dataset.nh)}catch{}last='';build()})}
   const on=(()=>{try{return localStorage.getItem('classroom-ns-hatch-v1')!=='off'}catch{return true}})();g.querySelectorAll('[data-nh]').forEach(b=>b.setAttribute('aria-checked',String((b.dataset.nh==='hatch')===on)));const hid=!(points||tend)||lab.style.display==='none';if(g.hidden!==hid)g.hidden=hid;w.style.display=lab.style.display==='none'?'none':''}
+ /* Namen als Knöpfe: Antippen zeigt die Person in der Notentabelle (notenspiegel-wege.js) */
+ window.classroomNamenKnoepfe=(namen,kurz)=>namen.map((n,i)=>'<button type="button" data-ns-name="'+esc(n)+'" title="'+esc(n)+' in der Tabelle zeigen">'+esc(kurz[i])+'</button>').join(' ');
  /* 14.87: Säule antippen (iPad) oder mit der Maus darauf zeigen – wer hat diese Note, beste zuerst. Antippen außerhalb schließt. */
  /* 14.88/14.90: Vornamen; doppelte Vornamen in der ganzen Klasse (all) bekommen den ersten Buchstaben des Nachnamens – auch für den Live-Notenspiegel */
  window.classroomShortNames=(list,all=[])=>{const sp=n=>{const [l,f]=String(n).split(',').map(x=>x.trim());return f?{f,l}:{f:l,l:''}},fc={};for(const o of [...new Set([...all,...list])].map(sp))fc[o.f.toLowerCase()]=(fc[o.f.toLowerCase()]||0)+1;return list.map(sp).map(o=>fc[o.f.toLowerCase()]>1&&o.l?o.f+' '+o.l[0]+'.':o.f)};
  const short=list=>window.classroomShortNames(list,[...(window.__nsAll||[]),...(box.__nn||[]).flat()]);
- let tip=null,pinned=null,reveal=false;const hide=()=>{if(tip)tip.hidden=true;pinned=null;box.querySelectorAll('.nsc-col.on').forEach(c=>c.classList.remove('on'))};
+ let tip=null,pinned=null;const hide=()=>{if(tip)tip.hidden=true;pinned=null;box.querySelectorAll('.nsc-col.on').forEach(c=>c.classList.remove('on'))};
  const show=col=>{const i=Number(col.dataset.ri),L=box.__nn?.[i];if(!L||!L.length)return hide();if(!tip||!tip.isConnected){tip=document.createElement('div');tip.className='nsc-tip';box.append(tip)}
-  const priv=document.documentElement.classList.contains('classroom-privacy');/* 1.795: Datenschutz gilt nur für den Hintergrund – im Notenspiegel-Fenster immer die Namen */tip.innerHTML='<b>'+esc(box.__lab[i])+' · '+L.length+'</b><span>'+(false&&priv&&!reveal?'Namen im Datenschutzmodus ausgeblendet</span><button type="button" class="nsc-rv" data-reveal>Namen hier zeigen</button>':esc(short(L).join(', '))+'</span>');tip.hidden=false;
+  /* 1.795: Datenschutz gilt nur für den Hintergrund – im Notenspiegel-Fenster immer die Namen */tip.innerHTML='<b>'+esc(box.__lab[i])+' · '+L.length+'</b><span>'+classroomNamenKnoepfe(L,short(L))+'</span>';tip.hidden=false;
   box.querySelectorAll('.nsc-col.on').forEach(c=>c.classList.toggle('on',c===col));col.classList.add('on');
-  const bb=box.getBoundingClientRect(),cb=col.getBoundingClientRect(),w=Math.min(300,bb.width-16);tip.style.width='auto';tip.style.maxWidth=w+'px';const tw=Math.min(w,tip.offsetWidth);let x=cb.left-bb.left+cb.width/2-tw/2;x=Math.max(8,Math.min(bb.width-tw-8,x));tip.style.left=x+'px';tip.style.top=(cb.top-bb.top+8)+'px'};
+  const bb=box.getBoundingClientRect(),cb=col.getBoundingClientRect(),w=Math.min(420,bb.width-16);tip.style.width='auto';tip.style.maxWidth=w+'px';const tw=Math.min(w,tip.offsetWidth);let x=cb.left-bb.left+cb.width/2-tw/2;x=Math.max(8,Math.min(bb.width-tw-8,x));tip.style.left=x+'px';/* unter der Säule, damit sie antippbar bleibt */tip.style.top=(cb.bottom-bb.top)+'px';tip.scrollIntoView({block:'nearest'})};
  box.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||pinned)return;const c=e.target.closest('.nsc-tap');if(c)show(c)});
  box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pinned)hide()});
- box.addEventListener('click',e=>{if(e.target.closest('[data-reveal]')){e.preventDefault();e.stopPropagation();reveal=true;const on=box.querySelector('.nsc-col.on');if(on){show(on);pinned=on}return}if(e.target.closest('.nsc-tip'))return;const c=e.target.closest('.nsc-tap');if(!c){hide();return}if(pinned===c){hide();return}show(c);pinned=c});
- document.addEventListener('pointerdown',e=>{if(pinned&&!box.contains(e.target))hide()},true);dialog?.addEventListener('close',()=>{hide();reveal=false});
+ box.addEventListener('click',e=>{if(e.target.closest('.nsc-tip'))return;const c=e.target.closest('.nsc-tap');if(!c){hide();return}if(pinned===c){hide();return}show(c);pinned=c});
+ document.addEventListener('pointerdown',e=>{if(pinned&&!box.contains(e.target))hide()},true);dialog?.addEventListener('close',hide);
  new MutationObserver(()=>{last='';build()}).observe(table,{childList:true,subtree:true,characterData:true});build();
 })();
 ;
@@ -12638,26 +12639,30 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const dateDe=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.split('-').reverse().join('.'):'';
  const comma=(v,d)=>v===null||!Number.isFinite(v)?'—':v.toFixed(d).replace('.',',');
  function inCtx(subject,classId,fn){const s=currentSubject,c=currentClassId;try{currentSubject=subject;currentClassId=classId;return fn()}finally{currentSubject=s;currentClassId=c}}
+ /* Verteilung, Schnitt und Anteil unter 4 (bzw. 5 Punkten) für [[Name, Wert]] */
+ function verteilung(personen,pointRows){
+  const cats=pointRows?Array.from({length:16},(_,i)=>15-i):[1,2,3,4,5,6];
+  const values=personen.map(([,v])=>pointRows?Math.round(v):roundSchoolGrade(v)/* 14.82: Tests wie die Tabelle */).map(v=>Math.max(Math.min(...cats),Math.min(Math.max(...cats),v)));
+  const counts=new Map(cats.map(c=>[c,0]));for(const v of values)counts.set(v,(counts.get(v)||0)+1);
+  const n=values.length,mean=n?values.reduce((a,b)=>a+b,0)/n:null,weak=pointRows?values.filter(v=>v<5).length:values.filter(v=>v>=5).length;
+  return {cats,counts,personen,n,mean,weak,scale:pointRows?'points':'grades',system:pointRows?'gradePoints':'grades'}}
  // Verteilung einer Seite (bei Tests: einer Testspalte) – wie renderNotenspiegelTable
  function stats(subject,pageKey,taskId){
   const d0=taskPageData(subject,pageKey),data=taskId?{...d0,tasks:(d0.tasks||[]).filter(t=>t.id===taskId).map(t=>({...t,weight:100}))}:d0;if(!data.tasks?.length)return null;
   const system=taskGradeSystem(subject,pageKey),participation=system==='participation',pointRows=system==='gradePoints';
   if(system==='semester')return null;
-  const cats=pointRows?Array.from({length:16},(_,i)=>15-i):[1,2,3,4,5,6];
-  const values=(data.students||[]).filter(s=>String(s.name||'').trim()).map(s=>taskStudentResult(data,s,participation)).filter(v=>v!==null&&Number.isFinite(Number(v))).map(v=>pointRows?Math.round(v):roundSchoolGrade(v)/* 14.82: Tests wie die Tabelle */).map(v=>Math.max(Math.min(...cats),Math.min(Math.max(...cats),v)));
-  const counts=new Map(cats.map(c=>[c,0]));for(const v of values)counts.set(v,(counts.get(v)||0)+1);
-  const n=values.length,mean=n?values.reduce((a,b)=>a+b,0)/n:null,weak=pointRows?values.filter(v=>v<5).length:values.filter(v=>v>=5).length;
+  const personen=(data.students||[]).filter(s=>String(s.name||'').trim()).map(s=>[s.name.trim(),taskStudentResult(data,s,participation)]).filter(([,v])=>v!==null&&Number.isFinite(Number(v)));
   const symbols=participation&&!data.numericParticipation;
-  return {cats,counts,n,mean,weak,scale:pointRows?'points':'grades',system:pointRows?'gradePoints':'grades',symbols};
+  return {...verteilung(personen,pointRows),symbols};
  }
  function label(it,c){return it.scale==='points'?String(c):it.symbols&&typeof participationLabel==='function'?participationLabel(c,false):String(c)}
  // Alle Arbeiten bzw. Tests aller Klassen
  function collect(kind){const out=[];try{saveCurrentSubject()}catch{}
   for(const [subject,classes] of Object.entries(classesBySubject||{}))for(const item of classes||[])inCtx(subject,item.id,()=>{
-   const groups=subjectExamGroups(subject)||[],base={subject,subjectLabel:subjects[subject]?.label||subject,classId:item.id,classLabel:item.label};
+   const groups=subjectExamGroups(subject)||[],halbjahre=groups.filter(g=>g.type==='halfYear'),base={subject,subjectLabel:subjects[subject]?.label||subject,classId:item.id,classLabel:item.label};
    if(kind==='exam'){for(const g of groups.filter(g=>!window.classroomNonExamTypes.includes(g.type))){/* Ergebnisseite = Seite mit den meisten Ergebnissen (Berechnungsseiten haben keine) */let key=null,st=null;for(const k of g.pages||[]){let x=null;try{if(customPageValues(subject,k)?.tasks?.length)x=stats(subject,k,null)}catch{}if(x&&x.n&&(!st||x.n>=st.n)){st=x;key=k}}if(!st)continue;
      let topic='';try{topic=String(customPageValues(subject,key)?.examTopic||'').trim()}catch{}
-     out.push({...base,...st,topic,id:subject+'|'+item.id+'|'+key,pageKey:key,name:g.label||'Arbeit',date:g.examDate||'',locked:!!g.locked,lockable:true})}}
+     out.push({...base,...st,topic,id:subject+'|'+item.id+'|'+key,pageKey:key,name:g.label||'Arbeit',halbjahr:halbjahre.findIndex(h=>h.id===g.halfYearId),gewicht:Number(g.examWeight)||1,date:g.examDate||'',locked:!!g.locked,lockable:true})}}
    else for(const g of groups.filter(g=>g.type==='tests'))for(const key of (g.pages||[]).filter(Boolean)){let data;try{data=customPageValues(subject,key)}catch{continue}
      for(const t of data?.tasks||[]){let st=null;try{st=stats(subject,key,t.id)}catch{}if(!st||!st.n)continue;
       out.push({...base,...st,id:subject+'|'+item.id+'|'+key+'|'+t.id,pageKey:key,taskId:t.id,name:t.name||'Test',q:(g.pages||[]).indexOf(key),date:t.date||'',locked:!!t.testDetail?.locked,lockable:!!t.testDetail})}}
@@ -12727,12 +12732,70 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   const ref=sel[0];
   classroomDruck({rahmen:true,titel:'Notenspiegel im Vergleich',zeile:[ref.classLabel,ref.subjectLabel,ref.name],kopfzusatz:links,css:`${css}body{background:#fff!important}.nsv-top{display:none!important}.nsv-dialog{position:static;box-shadow:none;border:0;padding:0;max-height:none;width:auto}.nsv-card{break-inside:avoid}.nsv-b{height:${sel.length>4?90:110}px!important}`,inhalt:`<div class="nsv-dialog nsv-cmp">${d.innerHTML}</div>`},400)}
 
- window.classroomNsv={collect,stats,showCompare,card:(it,ref,mx)=>card(it,ref,mx),setPct:v=>{asPct=v},getPct:()=>asPct,meanTxt,spark,label,norm,dateDe,comma,esc};
+ window.classroomNsv={collect,stats,verteilung,showCompare,card:(it,ref,mx)=>card(it,ref,mx),setPct:v=>{asPct=v},getPct:()=>asPct,meanTxt,spark,label,norm,dateDe,comma,esc};
  /* ---------- Knopf ---------- */
  const btn=document.createElement('button');btn.type='button';btn.id='compareNotenspiegel';btn.textContent='Vergleichen';btn.title='Diesen Notenspiegel mit anderen Klassen oder Fächern vergleichen';btn.onclick=()=>openPicker();printBtn.before(btn);
  // Nur bei Klassenarbeiten/Klausuren und Tests (nicht bei Mitarbeit/Hausaufgaben)
  new MutationObserver(()=>{if(!dlgNs.open)return;try{const c=notenspiegelContext;const sys=taskGradeSystem(c.subject,c.pageKey);btn.hidden=!(isTestsPage(c.subject,c.pageKey)||sys==='gradePoints'||sys==='grades')}catch{btn.hidden=false}}).observe(dlgNs,{attributes:true,attributeFilter:['open']});
 
+})();
+;
+
+/* ==== noten/arbeiten-halbjahr.js ==== */
+/* Klassenarbeiten und Klausuren eines Halbjahrs: Notenspiegel nebeneinander oder Überblick (stärkste und schwächste Leistungen), dazu der Notenspiegel der Zeugnisnoten,
+   wahlweise für die geöffnete Klasse, das Fach oder alle Klassen. Karten und Zahlen kommen aus notenspiegel-compare.js.
+   Noten und Notenpunkte stehen nebeneinander, werden aber nie miteinander verrechnet. */
+(()=>{
+ const {collect,verteilung,card,comma,esc}=classroomNsv,SPALTEN='classroom-arbeiten-spalten-v1',wahl={umfang:'klasse',ansicht:'spiegel',spalten:localStorage.getItem(SPALTEN)||'auto'};
+ const UMFANG=[['klasse','Diese Klasse'],['fach','Dieses Fach'],['alle','Alle']],ANSICHT=[['spiegel','Notenspiegel'],['zeugnis','Zeugnisnoten'],['ueberblick','Überblick']],BREITE=[['auto','Auto'],['2','2'],['3','3'],['4','4']];
+ const schalter=(art,L,name)=>'<div class="mean-seg nsv-seg" role="radiogroup" aria-label="'+name+'">'+L.map(([v,t])=>'<button type="button" role="radio" data-'+art+'="'+v+'" aria-checked="'+(wahl[art]===v)+'">'+t+'</button>').join('')+'</div>';
+ const kurz=t=>String(t).replace(/^Klasse\s+/,''),tendenz=v=>taskGradeOptions(true).reduce((b,o)=>Math.abs(o.value-v)<Math.abs(b.value-v)?o:b);
+ const note=(v,a)=>{const o=a.scale==='points'?{value:Math.round(v),label:comma(v,1)}:tendenz(v);return '<span class="task-end-grade '+taskGradeClass(o.value,a.system)+'">'+esc(o.label)+'</span>'};
+ /* nur für die Reihenfolge der Arbeiten: Notenpunkte auf die Notenskala umgelegt */
+ const rang=a=>a.scale==='points'?(17-a.mean)/3:a.mean;
+ function kopf(A,was){const S=[...A].sort((a,b)=>rang(a)-rang(b)),feld=(t,a)=>'<div><small>'+t+'</small><b>'+esc(kurz(a.classLabel))+' · Ø '+comma(a.mean,1)+(a.scale==='points'?' P.':'')+'</b><span>'+esc(a.subjectLabel+' · '+a.name)+'</span></div>',n=A.reduce((x,a)=>x+a.n,0),schwach=A.reduce((x,a)=>x+a.weak,0),mittel=(art,einheit)=>{const X=A.filter(a=>a.scale===art),m=X.reduce((x,a)=>x+a.n,0);return m?'Ø '+comma(X.reduce((x,a)=>x+a.mean*a.n,0)/m,art==='points'?1:2)+einheit+' · ':''};
+  return '<div class="nsh-kopf"><div><small>Insgesamt</small><b>'+n+' '+was+'</b><span>'+mittel('grades','')+mittel('points',' P.')+Math.round(schwach/n*100)+' % schlechter als 4</span></div>'+feld('Bestes Ergebnis',S[0])+feld('Schwächstes Ergebnis',S.at(-1))+'</div>'}
+ /* eine Karte je Klasse: Schnitt der Arbeiten je Person (gewichtet wie in der Übersicht), größte Veränderung von der ersten zur letzten Arbeit */
+ function klasse(A){const a=A[0],punkte=a.scale==='points',P=new Map();
+  for(const x of A)for(const [name,v] of x.personen){const p=P.get(name)||P.set(name,{name,summe:0,gewicht:0,werte:[]}).get(name);p.summe+=v*x.gewicht;p.gewicht+=x.gewicht;p.werte.push(v)}
+  const besser=punkte?-1:1,L=[...P.values()].map(p=>({...p,schnitt:p.summe/p.gewicht,sprung:besser*(p.werte[0]-p.werte.at(-1))})).sort((x,y)=>besser*(x.schnitt-y.schnitt)||x.name.localeCompare(y.name,'de')),k=Math.min(3,Math.floor(L.length/2)),ab=punkte?2:.7;
+  const zeile=p=>'<div class="nsh-zeile"><span>'+esc(p.name)+'</span>'+note(p.schnitt,a)+'</div>',weg=p=>'<div class="nsh-zeile"><span>'+esc(p.name)+'</span>'+note(p.werte[0],a)+'<i>→</i>'+note(p.werte.at(-1),a)+'</div>';
+  const S=[...L].sort((x,y)=>y.sprung-x.sprung),liste=(t,X)=>'<div><h4>'+t+'</h4>'+(X||'<div class="nsh-zeile"><span>niemand</span></div>')+'</div>',n=A.reduce((x,i)=>x+i.n,0),schwach=A.reduce((x,i)=>x+i.weak,0);
+  return '<div class="nsv-card"><div class="nsv-h"><b>'+esc(a.classLabel)+' · '+esc(a.subjectLabel)+'</b><small>'+A.length+(A.length===1?' Arbeit':' Arbeiten')+' · Ø '+A.map(x=>comma(x.mean,1)).join(' → ')+(punkte?' Punkte · unter 5 P. ':' · Note 5/6 ')+Math.round(schwach/n*100)+'\u00a0%</small></div><div class="nsh-listen">'
+   +liste('Stärkste',L.slice(0,k).map(zeile).join(''))+liste('Schwächste',L.slice(L.length-k).reverse().map(zeile).join(''))
+   +(A.length>1?liste('Am meisten verbessert',S.filter(p=>p.sprung>=ab).slice(0,2).map(weg).join(''))+liste('Am meisten verschlechtert',S.filter(p=>p.sprung<=-ab).slice(-2).reverse().map(weg).join('')):'')+'</div></div>'}
+ /* Zeugnisnoten des laufenden Halbjahrs (ab dem 2. Halbjahr der Sek. I Ganzjahresnoten): eingetragene Note, sonst der errechnete Zwischenstand */
+ function zeugnis(){const out=[];for(const [subject,klassen] of Object.entries(classesBySubject))for(const c of klassen){const D=classroomHeuteData(subject+'::'+c.id);if(!D.found||D.notStarted)continue;
+   const fin=D.fin||{},rechnung=D.gj||D.half,eigen=n=>fin[n.trim().toLowerCase()],P=D.names.map(n=>[n,eigen(n)??rechnung[n]]).filter(([,v])=>Number.isFinite(v)),da=P.filter(([n])=>eigen(n)!==undefined).length;
+   if(P.length)out.push({...verteilung(P,D.points),subject,subjectLabel:D.subjectLabel,classId:c.id,classLabel:D.classLabel,name:!da?'Zwischenstand':D.gj?'Ganzjahresnote':'Halbjahresnote',pageKey:c.examGroups.find(g=>g.type==='semester'&&g.halfYearId===D.hid)?.pages[0],halbjahr:D.halfLabel,date:'',topic:da===P.length?'alle eingetragen':da?da+' von '+P.length+' eingetragen, sonst errechnet':'errechnet'})}
+  return out}
+ const ordnen=L=>L.sort((a,b)=>a.subjectLabel.localeCompare(b.subjectLabel,'de')||a.classLabel.localeCompare(b.classLabel,'de',{numeric:true})||a.date.localeCompare(b.date));
+ window.classroomArbeitenHalbjahr=(rollen,start)=>{Object.assign(wahl,start);const hj=subjectExamGroups(currentSubject).filter(g=>g.type==='halfYear').findIndex(g=>g.id===currentHalfYearId),arbeiten=ordnen(collect('exam').filter(a=>a.halbjahr===hj)),d=document.createElement('dialog');
+  d.className='nsv-dialog nsv-cmp nsh';d.addEventListener('close',()=>d.remove());let zeugnisse,karten;
+  /* Karten: Notenspiegel antippen öffnet ihn groß (notenspiegel-wege.js) */
+  const malen=()=>{const zn=wahl.ansicht==='zeugnis',A=(zn?zeugnisse??=ordnen(zeugnis()):arbeiten).filter(a=>wahl.umfang==='alle'||a.subject===currentSubject&&(wahl.umfang==='fach'||a.classId===currentClassId)),K=Object.values(Object.groupBy(A,a=>a.subject+'|'+a.classId)),ueberblick=wahl.ansicht==='ueberblick',n=ueberblick?K.length:A.length,max=Math.max(1,...A.flatMap(a=>[...a.counts.values()]));karten=ueberblick?[]:A;
+   d.innerHTML='<div class="nsv-top"><h2>'+(zn?'Zeugnisnoten':classUsesGradePoints()?'Klausuren':'Klassenarbeiten')+' · '+(zn&&A.length?esc(A[0].halbjahr):hj+1+'. Halbjahr')+'</h2>'+schalter('umfang',UMFANG,'Klassen')+schalter('ansicht',ANSICHT,'Ansicht')+(n>2?'<span class="nsh-name">Spalten</span>'+schalter('spalten',BREITE,'Spalten'):'')+'</div>'+(!A.length?'<p class="nsv-empty">Noch keine Ergebnisse.</p>':(n>1&&(zn||ueberblick)?kopf(A,zn?'Noten':'Arbeiten'):'')+'<div class="nsv-grid'+(ueberblick?'':' nsh-tippen')+'" style="grid-template-columns:repeat('+(n>2&&wahl.spalten==='auto'?'auto-fill,minmax(min(330px,100%)':Math.min(n,wahl.spalten==='auto'?2:wahl.spalten)+',minmax(0')+',1fr))">'+(ueberblick?K.map(klasse):A.map(a=>card(a,null,max))).join('')+'</div>')};
+  d.addEventListener('click',e=>{const k=e.target.closest('.nsv-card'),a=k&&karten[[...k.parentElement.children].indexOf(k)];if(a?.pageKey){classroomNotenspiegelGross(a,d.scrollTop);d.close();return}const b=e.target.closest('[data-umfang],[data-ansicht],[data-spalten]');if(b){Object.assign(wahl,b.dataset);localStorage.setItem(SPALTEN,wahl.spalten);malen();d.querySelector('[aria-checked=true]').focus()}});
+  malen();document.body.append(d);d.showModal();if(rollen)d.scrollTop=rollen};
+})();
+;
+
+/* ==== noten/notenspiegel-wege.js ==== */
+/* Wege rund um den Notenspiegel: Halbjahresübersicht (arbeiten-halbjahr.js) → großer Notenspiegel → Person in der Notentabelle und jeweils zurück.
+   Der große Notenspiegel ist der gewohnte der jeweiligen Seite; dafür wird kurz in die Klasse gewechselt. Aus der Tabelle führt „‹ Notenspiegel“ in der Leiste (classroom-link.js). */
+(()=>{
+ /* woher der große Notenspiegel kam (Seite und Rollstand), sonst null; zurTabelle: er schließt gerade, um eine Person zu zeigen */
+ let uebersicht=null,zurTabelle=false;
+ const klasse=()=>classesBySubject[currentSubject].find(c=>c.id===currentClassId);
+ function gehen(z){if(z.subject!==currentSubject)setSubject(z.subject);selectClass(z.classId);if(z.halbjahr)currentHalfYearId=z.halbjahr;if(z.quartal!==undefined)klasse().sharedQuarterSelection[z.halbjahr]=z.quartal;setPage(z.pageKey)}
+ /* Der Knopf der Seite entsteht erst nach dem Aufbau */
+ async function spiegel(){for(let i=0;i<60;i++){const b=[...document.querySelectorAll('.notenspiegel-button')].find(x=>x.offsetParent);if(b){b.click();break}await new Promise(requestAnimationFrame)}
+  const d=document.querySelector('.notenspiegel-dialog[open]');if(!d||!uebersicht)return;const b=document.createElement('button');b.type='button';b.className='nsw-zurueck';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle Notenspiegel';b.onclick=()=>d.close();d.prepend(b);
+  d.addEventListener('close',()=>{b.remove();if(zurTabelle)return;const u=uebersicht;uebersicht=null;gehen(u);classroomArbeitenHalbjahr(u.rollen)},{once:true})}
+ window.classroomNotenspiegelGross=(a,rollen)=>{const von={subject:currentSubject,classId:currentClassId,halbjahr:currentHalfYearId,quartal:klasse().sharedQuarterSelection?.[currentHalfYearId],pageKey:activePage,rollen};gehen(a);uebersicht=von;spiegel()};
+ document.addEventListener('click',e=>{const n=e.target.closest('[data-ns-name]');if(!n)return;zurTabelle=true;n.closest('dialog').close();classroomZeileZeigen(n.dataset.nsName);parent.classroomRueckweg('Notenspiegel',()=>{zurTabelle=false;spiegel()})});
+ /* andere Seite: der Weg zur Übersicht gilt nicht mehr */
+ classroomHooks.add('setPage','Notenspiegel: Weg zurück',{after(){zurTabelle=false;uebersicht=null}});
 })();
 ;
 
@@ -13759,7 +13822,7 @@ return}
  const vis=e=>!!e&&e.offsetParent!==null&&e.getClientRects().length>0;
  /* kurze Erklärung, eine Zeile */
  /* Zweite Zeile (Variante „zwei Zeilen“) */
- const SUB=[['.previous-quarter-toggle','Berechnung bleibt unverändert'],['.ps-seg','alphabetisch oder nach Note'],['.hatch-seg','aus · Farbe · Schraffur'],['.seg-toggle','Bewertungszeichen oder Noten'],['.compact-view-toggle','alle Spalten schmal'],['.row-compact-toggle','alle Schüler ohne Scrollen'],['.fs-btn','Tabelle samt Kopfleiste'],['.tr-est','Termine aus IServ, Gesprächsnotizen'],['.student-overview-button','Bewertungen, Fehltage, Klassenliste'],['.vl-open','als Kurven, bis zu vier im Vergleich'],['.nachschreib-button','wer noch fehlt, Termin festlegen'],['.nl-recht','was Erlass und Schulgesetz dazu sagen'],['.notenspiegel-button','Verteilung der Noten'],['.qs-hj-copy',()=>{const z=classroomZiel('zeugnis');return 'für '+z+(z==='ILE'?', samt Kopfnoten':'')}],['.qs-hj-take','leere Felder mit dem grauen Vorschlag füllen'],['.qw-btn[data-art=quartale]','für die sonstige Mitarbeit im Halbjahr'],['.qw-btn[data-art=halbjahre]','für die Ganzjahresnote'],['.kn-toggle','Arbeits- und Sozialverhalten'],['.page-print-button','Seite drucken, als PDF oder Excel'],['.ew-btn','Abwärtstrend, Hausaufgaben, knapp vor 5'],['.exam-brief','wer durch die Arbeit gefährdet ist'],['.exam-untis',()=>'für '+classroomZiel('ka')],['.cm-pin-pg','oben über die Nadel schnell erreichbar'],['.clear-students-button','alle Bewertungen dieser Seite'],['.vt-allbtn','alle iPad-Tests dieser Klasse auf einen Blick']];
+ const SUB=[['.previous-quarter-toggle','Berechnung bleibt unverändert'],['.ps-seg','alphabetisch oder nach Note'],['.hatch-seg','aus · Farbe · Schraffur'],['.seg-toggle','Bewertungszeichen oder Noten'],['.compact-view-toggle','alle Spalten schmal'],['.row-compact-toggle','alle Schüler ohne Scrollen'],['.fs-btn','Tabelle samt Kopfleiste'],['.tr-est','Termine aus IServ, Gesprächsnotizen'],['.student-overview-button','Bewertungen, Fehltage, Klassenliste'],['.vl-open','als Kurven, bis zu vier im Vergleich'],['.nsh-knopf','Zeugnisnoten und Arbeiten nebeneinander'],['.nachschreib-button','wer noch fehlt, Termin festlegen'],['.nl-recht','was Erlass und Schulgesetz dazu sagen'],['.notenspiegel-button','Verteilung der Noten'],['.qs-hj-copy',()=>{const z=classroomZiel('zeugnis');return 'für '+z+(z==='ILE'?', samt Kopfnoten':'')}],['.qs-hj-take','leere Felder mit dem grauen Vorschlag füllen'],['.qw-btn[data-art=quartale]','für die sonstige Mitarbeit im Halbjahr'],['.qw-btn[data-art=halbjahre]','für die Ganzjahresnote'],['.kn-toggle','Arbeits- und Sozialverhalten'],['.page-print-button','Seite drucken, als PDF oder Excel'],['.ew-btn','Abwärtstrend, Hausaufgaben, knapp vor 5'],['.exam-brief','wer durch die Arbeit gefährdet ist'],['.exam-untis',()=>'für '+classroomZiel('ka')],['.cm-pin-pg','oben über die Nadel schnell erreichbar'],['.clear-students-button','alle Bewertungen dieser Seite'],['.vt-allbtn','alle iPad-Tests dieser Klasse auf einen Blick']];
  const text=(L,c)=>{const v=L.find(([sel])=>c.matches(sel))?.[1];return typeof v==='function'?v(c):v};
  const SHORT=[['.previous-quarter-toggle',c=>(c.querySelector('span')?.textContent.trim()||'Anderes Quartal')+' ein-/ausblenden'],['.ps-seg','Sortieren'],['.hatch-seg','Farbmarkierung: aus · Farbe · Schraffur'],['.seg-toggle','Anzeige: Zeichen oder Noten'],
   ['.compact-view-toggle','Spalten schmal (Kompaktansicht)'],['.row-compact-toggle','Zeilen schmal'],['.fs-btn','Vollbild'],['.tr-est','Elternsprechtag'],['.student-overview-button','Schülerübersicht'],['.vl-open','Verlauf'],['.notenspiegel-button','Notenspiegel'],['.page-print-button','Drucken und Exportieren'],

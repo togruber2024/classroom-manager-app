@@ -531,7 +531,7 @@ html .student-overview:not(.so-zmode) .so-zdruck,html .so-zmode :is([data-so-edi
 .student-overview::backdrop{background:var(--cm-schleier,rgba(28,43,70,.36))}
 .so-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#fff;border-bottom:1px solid var(--cm-linie)}
 .so-head h2{margin:0;font-size:18px}
-:is(.so-head .so-back,.compact-navigation-bar .cn-zurueck){display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;border-radius:10px;border:1px solid var(--cm-akzent);background:var(--cm-akzent);color:#fff;font:inherit;font-weight:600;cursor:pointer;flex:none;margin-right:-4px}
+:is(.so-head .so-back,.compact-navigation-bar .cn-zurueck){display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;border-radius:999px;border:1px solid var(--cm-rand);background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer;flex:none;margin-right:-4px}
 .so-head .so-back[hidden]{display:none}
 .compact-navigation-bar .cn-zurueck{height:34px;padding:0 14px 0 8px;margin:0 0 0 auto}
 .cn-zurueck~.school-year{margin-left:0}

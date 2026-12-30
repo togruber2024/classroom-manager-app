@@ -33,7 +33,7 @@ button.pi-icon .pi-lbl,body[data-module] label.row-compact-toggle span{position:
 :is(.exam-progress-btn,.sr-toggle,.gf-tgl){--platz:21}
 .cm-ro-open{--platz:22}
 :is(.qw-btn,.notenspiegel-button){--platz:23}
-.nachschreib-button{--platz:24}
+:is(.nachschreib-button,.nsh-knopf){--platz:24}
 .cm-pin-pg{--platz:60}
 .ew-btn{--platz:61}
 .exam-brief{--platz:62;position:relative}
@@ -106,7 +106,7 @@ body[data-module] .tr-ns-tools label.tr-ns-mode:not(#_):not(#__){margin:0!import
 .tr-ns-hs[hidden]{display:none!important}
 .tr-ns-hs button{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:0 8px!important}
 .tr-ns-empty{margin:18px 0 6px!important}
-html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>:is(.student-overview-button,.vl-open,.exam-progress-btn,.cm-ro-open,.notenspiegel-button,.nachschreib-button,.page-print-button,.test-results-print,.ew-btn,.clear-students-button,.vt-allbtn):not(#_):not(#__):not(#___){width:34px;min-width:34px;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center}
+html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>:is(.student-overview-button,.vl-open,.exam-progress-btn,.cm-ro-open,.notenspiegel-button,.nachschreib-button,.nsh-knopf,.page-print-button,.test-results-print,.ew-btn,.clear-students-button,.vt-allbtn):not(#_):not(#__):not(#___){width:34px;min-width:34px;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px;box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center}
 html:not(.ph-lite) body[data-module=noten] .panel :is(.fs-btn,label.compact-view-toggle,label.row-compact-toggle):not(#_):not(#__):not(#___):not(#____):not(#_____){width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:999px;box-sizing:border-box}
 :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>.vt-allbtn:not(#_){margin-left:0;border:1px solid var(--cm-rand);background:#fff;color:var(--cm-knopf);cursor:pointer}
 :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right):has(>.vt-allbtn)>.student-overview-button:not(.tr-est):not(#_):not(#__):not(#___):not(#____){margin-left:auto}
@@ -333,17 +333,6 @@ html body .task-actions.kn-grp>.kn-act:hover:not(#_):not(#__):not(#___),html bod
 .kni-x:hover{background:var(--cm-reiter)}
 .kni-body{overflow:auto;padding:6px 18px 18px}
 .kni-body h4{margin:14px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--cm-text-hell)}
-.kni-l{flex:0 0 26px;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;border:1px solid var(--cm-linie);color:var(--cm-knopf);font-weight:800;font-size:13px}
-.kni-st>div{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
-.kni-st strong{display:block;font-weight:650}
-.kni-st small{display:block;color:var(--cm-text-hell);font-size:13px}
-.kni-q{margin:0 0 10px;color:var(--cm-text-hell);font-size:14px;line-height:1.45}
-.kni-g{border:1px solid var(--cm-linie);border-radius:12px;margin:0 0 8px;background:#fff}
-.kni-g>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-weight:650;cursor:pointer;color:var(--cm-text)}
-.kni-g>summary::-webkit-details-marker{display:none}
-.kni-g[open]>summary .kni-chev{transform:rotate(180deg)}
-.kni-chev{color:var(--cm-knopf);transition:transform .15s}
-.kni-r{display:flex;gap:10px;align-items:flex-start;padding:7px 14px;border-top:1px solid var(--cm-linie)}
 
 /* ===== noten/exam-settings.js ===== */
 html body[data-module=noten] .task-actions>label.toggle.exs-hid:not(#_):not(#__):not(#___):not(#____){display:none!important}
@@ -2547,7 +2536,12 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
 .nsc-tip b{display:block;font-weight:700;color:var(--cm-knopf);margin-bottom:2px}
 .nsc-tip span{color:var(--cm-text-mittel)}
 .nsc-tip[hidden]{display:none}
-.nsc-tip .nsc-rv{display:block;margin-top:6px;padding:5px 10px;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.nsc-tip button{margin:0;padding:3px 6px;border:0;border-radius:8px;background:none;color:var(--cm-knopf);font:inherit;cursor:pointer}
+.nsc-tip button:hover{background:var(--cm-zart)}
+/* notenspiegel-wege.js: Aussehen wie „Zurück zu …“ in der Leiste */
+.nsw-zurueck{display:inline-flex;align-items:center;gap:6px;height:34px;margin-bottom:12px;padding:0 14px 0 8px;border:1px solid var(--cm-rand);border-radius:999px;background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer}
+.nsw-zurueck:hover{background:var(--cm-zart)}
+.nsw-zurueck svg{width:18px;height:18px}
 .nsc-cols{display:grid;gap:6px;align-items:end;padding:10px 6px 4px;border:1px solid var(--cm-reiter);border-radius:14px;background:#fff}
 .nsc-cols.p{gap:3px}
 .nsc-col{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center;cursor:default}
@@ -2630,6 +2624,30 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
 .nsv-kpi .up{background:#e5f5ea;border-color:#a7e3bd;color:#1d6b3a}
 .nsv-kpi .dn{background:#fdeceb;border-color:var(--cm-rot-rand);color:#a5281b}
 .nsv-dialog[open]{margin:auto}
+/* ===== noten/arbeiten-halbjahr.js ===== */
+.nsh .nsv-top h2{flex:0 0 100%}
+.nsh{width:min(1800px,calc(100vw - 24px))}
+.nsh .nsv-card{display:flex;flex-direction:column;container-type:inline-size}
+.nsh .nsv-cols{margin-top:auto}
+.nsh-name{margin-left:6px;color:var(--cm-text-hell);font-size:14px}
+.nsh-kopf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.nsh-kopf>div{padding:12px 14px;border:1px solid var(--cm-linie);border-radius:14px;background:var(--cm-grund)}
+.nsh-kopf small,.nsh-kopf span{display:block;color:var(--cm-text-hell);font-size:13px}
+.nsh-kopf b{display:block;margin:2px 0;font-size:18px}
+.nsh-listen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin-top:8px}
+.nsh-listen h4{margin:0 0 2px;color:var(--cm-text-hell);font-size:13px;font-weight:600}
+.nsh-zeile{display:flex;align-items:center;gap:8px;min-height:32px;font-size:15px}
+.nsh-zeile>span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nsh-zeile .task-end-grade{flex:none;width:46px;min-width:0;height:26px;padding:0;font-size:14px;line-height:26px;text-align:center}
+.nsh-zeile i{flex:none;color:var(--cm-text-hell);font-style:normal}
+.nsh-tippen>.nsv-card{cursor:pointer}
+.nsh-tippen>.nsv-card:hover{border-color:var(--cm-rand);background:var(--cm-zart)}
+/* schmale Karten bei drei und vier Spalten */
+@container (max-width:380px){
+  .nsh-listen{grid-template-columns:minmax(0,1fr)}
+  .nsh .nsv-cols.p :is(span,b){font-size:10px}
+  .nsh .nsv-kpi span{padding:3px 7px;font-size:12px}
+}
 @media (max-width:560px){
   .nsv-cols.p .nsv-col b,.nsv-cols.p .nsv-col span{font-size:9px}
   .nsv-b{height:90px}
@@ -2686,18 +2704,6 @@ html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) 
 .nsl .nsc-kpi b{font-size:14px}
 .nsc-kpi .nsc-pct{font-size:12px;color:var(--cm-text-hell);font-weight:600}
 .nsc-kpi .nsc-pct.hi,.nsc-kpi b.nsc-hi{color:var(--cm-rot);font-weight:800}
-/* Notenspiegel aller Arbeiten nebeneinander */
-.nsv-dialog{width:min(calc(var(--spalten)*430px + 60px),calc(100vw - 32px))}
-.nsv{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,1fr));gap:14px}
-.nsv-karte{padding:14px;border:1px solid var(--cm-linie);border-radius:14px;background:#fff}
-.nsv-karte h3{margin:0;font-size:16px}
-.nsv-karte>p{margin:2px 0 10px;overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
-.nsv-karte .nsc-cols{padding:6px 2px 2px;border:0}
-.nsv-karte .nsc-kpi span{padding:4px 9px;font-size:13px}
-.nsv-karte .nsc-kpi b{font-size:14px}
-@media (max-width:760px){
-  .nsv{grid-template-columns:1fr}
-}
 .nsl-narrow .nsl-sub{display:none}
 .nsl-narrow .nsc-kpi span{font-size:13px;padding:3px 8px}
 .is-compact-view .nsl{display:none}
