@@ -1381,6 +1381,7 @@ html body .le-del:not(#_):hover,html body .le-delall:not(#_):hover{background:#f
 .vt-note{padding:10px 12px;border-radius:10px;background:#e5f5ea;color:#1d6b3a;font-size:14px}
 .vt-bookact{flex-wrap:wrap;justify-content:flex-start}
 .vt-dialog button.vt-delbook:not(#_){color:var(--cm-rot);border-color:var(--cm-rot-rand);background:#fff}
+.vt-dialog [data-stift][aria-pressed=true]:not(#_){color:var(--cm-aktiv-text);border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund)}
 .vt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .vt-chips span{padding:2px 9px;border-radius:999px;background:var(--cm-zart);color:var(--cm-text-mittel);font-size:13px}
 .vt-chks{display:flex;flex-wrap:wrap;gap:8px}
@@ -1505,7 +1506,8 @@ button.vt-tp:not([disabled]):hover{background:var(--cm-grund)}
 }
 /* Wörter einer Lektion wie im Vokabelheft, auf breiten Bildschirmen zweispaltig */
 .vt-wl{columns:2 420px;column-gap:32px;margin-top:8px}
-.vt-wl button{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:14px;width:100%;padding:8px 0;border:0;border-bottom:1px solid var(--cm-reiter);border-radius:0;background:none;color:var(--cm-text);font:inherit;font-size:15px;line-height:1.35;text-align:left;break-inside:avoid;cursor:pointer}
+.vt-wl>:is(div,button){display:grid;grid-template-columns:1fr 1fr 17px;align-items:center;gap:14px;width:100%;padding:8px 0;border:0;border-bottom:1px solid var(--cm-reiter);border-radius:0;background:none;color:var(--cm-text);font:inherit;font-size:15px;line-height:1.35;text-align:left;break-inside:avoid}
+.vt-wl button{cursor:pointer}
 .vt-wl button:hover{box-shadow:-8px 0 var(--cm-zart),8px 0 var(--cm-zart)}
 .vt-wl span:first-child{color:var(--cm-text-hell)}
 .vt-wl b{color:var(--cm-text)}
