@@ -60,7 +60,7 @@
 .vw-done .no{color:var(--cm-text-hell)}
 .vw-done .no em{background:var(--cm-flaeche);color:var(--cm-text-hell)}
 .vw-dots i.g{background:#1f8a4c}
-.vw-ban{grid-column:1/-1;order:-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--cm-zart);border:1px solid var(--cm-rand-hell);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+.vw-ban{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--cm-zart);border:1px solid var(--cm-rand-hell);border-radius:12px;padding:8px 12px;margin:0 0 10px}
 .vw-ban>span{flex:1;min-width:200px}
 .vw-ban .vt-btn:not(#_){width:auto!important;flex:none}
 .vw-prev{max-height:50vh;overflow:auto;border:1px solid var(--cm-reiter);border-radius:12px}

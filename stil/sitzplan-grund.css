@@ -131,7 +131,6 @@ h1 {
 
 .room-header {
  display: flex;
- flex-wrap: wrap;
  justify-content: space-between;
  align-items: center;
  gap: 10px;
@@ -146,6 +145,10 @@ h1 {
 
 .room-header h2 {
  margin: 0;
+ min-width: 0;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
 }
 
 .random-student-status {

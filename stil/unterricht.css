@@ -28,8 +28,8 @@ html.cm-unterricht #einView{display:grid;align-self:stretch;width:100%;min-width
 .ein-libta button{min-height:36px;height:36px!important;font-size:14px!important;padding:0 12px!important;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cm-text-hauch);border-radius:10px;background:#fff;color:var(--cm-knopf);cursor:pointer}
 .ein-libta button svg{width:16px;height:16px}
 .ein-libta .ein-libdone{background:var(--cm-akzent);color:#fff;border-color:var(--cm-akzent)}
-.ein-libta .ein-libup{width:36px;padding:0!important;justify-content:center}
-.ein-libta .ein-libup svg{width:18px;height:18px}
+.ein-libta .ein-libed{width:36px;padding:0!important;justify-content:center}
+.ein-libta .ein-libed svg{width:18px;height:18px}
 
 .ein-top .ein-pen{width:42px;height:42px}
 .ein-top+.ein-qrow{margin-bottom:8px}
@@ -347,7 +347,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 #einOrd .od-rh b{font-size:16px}
 #einOrd .od-rh small{margin-left:auto;color:var(--cm-text-blass);white-space:nowrap}
 #einOrd .od-chg{font-style:normal;background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text);border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
-#einOrd .od-list .od-c{border:0;border-radius:0;margin:0;border-bottom:1px solid var(--cm-zart);padding:5px 12px}
+#einOrd .od-list .od-c{border:0;border-radius:0;margin:0;border-bottom:1px solid var(--cm-zart);gap:10px;padding:5px 14px}
 #einOrd .od-list .od-c:last-of-type{border-bottom:0}
 #einOrd .od-c.sel{background:var(--cm-grund)}
 #einOrd .od-list .od-p{background:var(--cm-grund)}
@@ -396,9 +396,6 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 #einParts .pp label+label{border-top:1px solid var(--cm-linie)}
 #einParts .pp .pa{background:var(--cm-flaeche)}
 #einParts .pp small{margin-left:auto;color:var(--cm-text-hell);font-size:14px}
-#einParts .pj{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:14px}
-#einParts .pj label{display:flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid var(--cm-linie);border-radius:10px;cursor:pointer}
-#einParts .pj small{display:block;color:var(--cm-text-hell)}
 #einParts .pri:disabled{opacity:.45;cursor:default}
 #einParts .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 

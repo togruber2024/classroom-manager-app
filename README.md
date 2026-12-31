@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 31.12.2026 · Version 2.093
+Stand: 31.12.2026 · Version 2.094
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -14,6 +14,10 @@ dem Home-Bildschirm, am Mac im Dock. Alternativ Classroom-Manager.html per Doppe
 Alle Eingaben und importierten Dateien werden lokal im Browser verarbeitet – ohne Cloud, ohne Konto.
 Startansicht: War die App vor weniger als zwei Stunden in Benutzung, öffnet sie den zuletzt
 benutzten Manager, sonst den Unterrichts-Manager.
+Bereiche: Hinter dem Zahnrad unter „Bereiche“ lassen sich Sitzplan, Unterricht und Latein ein- und ausschalten;
+„Noten“ ist immer da. Auf neuen Geräten sind Unterricht und Latein zuerst aus. Ausblenden löscht nichts.
+Pontes-Bibliothek: Mit „Latein“ erscheint darunter „Importieren …“; danach steht dort, was geladen ist (Lernvokabular,
+Wiederholungsvokabular, Grammatik, lateinische Texte), und „Exportieren …“ gibt es an Kollegen weiter.
 Kopfzeile: Unterrichts-Manager und Noten-Manager (Umschalter in der Mitte), rechts „?“ (Hilfe),
 „Rückgängig“ und „Backup“. Die Versionsnummer steht neben dem Titel.
 Datenschutz (Augen-Symbol neben „?“): Vorführmodus – Namen werden unscharf, Bewertungen unleserlich und in
@@ -2373,3 +2377,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.091: 2. Halbjahr: beide Halbjahre in Schülerübersicht und Notenbesprechung, Quartal je Klasse nach Datum, schneller geöffnet
 2.092: Kopfnoten in den Farben der Noten, Konferenz führt zur Schülerübersicht, Konferenztermine drucken, schnellerer Start
 2.093: Sitzplan steht am Mac beim Öffnen bei 100 %, neues Symbol für Tischanordnung speichern
+2.094: Bereiche in den Einstellungen ein- und ausschalten, Latein-Tests und Pontes-Bibliothek ohne Unterrichts-Manager
