@@ -120,7 +120,7 @@ html:not(.ph-lite) body[data-module=sitzplan] .container{column-gap:24px}
 @media (min-width:951px){
   html.cm-side-right body[data-module=sitzplan] .container{grid-template-columns:minmax(0,1fr) 360px}
   html.cm-side-right body[data-module=sitzplan] .container>.panel{grid-column:2;grid-row:1}
-  html.cm-side-right body[data-module=sitzplan] .container>:not(.panel){grid-column:1;grid-row:1}
+  html.cm-side-right body[data-module=sitzplan] .container>:not(.panel,.sp-side-handle){grid-column:1;grid-row:1}
   html.cm-side-right body[data-module=sitzplan] .container.sidebar-collapsed:not(#_){grid-template-columns:minmax(0,1fr) 0px!important}
   html.cm-side-right body[data-module=sitzplan] .container.sidebar-collapsed>.panel{transform:translateX(calc(100% + 40px))}
   html.cm-side-right body[data-module=sitzplan] .container.sidebar-hidden:not(#_){grid-template-columns:minmax(0,1fr)!important}
@@ -491,7 +491,7 @@ html.sp-side-sized body[data-module=sitzplan] .container:not(.sidebar-collapsed)
 html.sp-side-sized.cm-side-right body[data-module=sitzplan] .container:not(.sidebar-collapsed):not(.sidebar-hidden):not(#_){grid-template-columns:minmax(0,1fr) var(--sp-side-w)!important}
 /* 12.43: kein Zoom mehr – breiter heißt nur breiter */html.sp-side-dragging body[data-module=sitzplan] .container{transition:none}
 html.sp-side-dragging,html.sp-side-dragging *{cursor:col-resize!important;user-select:none!important;-webkit-user-select:none!important}
-.sp-side-handle{position:absolute;z-index:30;width:24px;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center;outline:none}
+.sp-side-handle{position:absolute;grid-column:2;left:-24px;z-index:30;width:24px;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center;outline:none}
 .sp-side-handle[hidden]{display:none}
 .sp-side-pill{width:10px;height:56px;border-radius:6px;background:#fff;border:1px solid var(--cm-rand-hell);box-shadow:0 1px 3px #233d6022;display:flex;align-items:center;justify-content:center;color:var(--cm-akzent-hell);font-size:14px;line-height:1;transition:background .15s,border-color .15s,color .15s}
 .sp-side-handle:hover .sp-side-pill,.sp-side-handle:focus-visible .sp-side-pill{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}

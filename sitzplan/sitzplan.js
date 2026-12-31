@@ -4576,15 +4576,10 @@ async function clearNames(){
  /* Griff */
  const h=document.createElement('div');h.className='sp-side-handle';h.setAttribute('role','separator');h.setAttribute('aria-orientation','vertical');h.setAttribute('aria-label','Seitenmenü breiter oder schmaler ziehen');h.title='Ziehen: Seitenmenü breiter oder schmaler · Doppelklick: Standardbreite';
  h.innerHTML='<span class="sp-side-pill" aria-hidden="true">⋮</span><span class="sp-side-line" aria-hidden="true"></span><span class="sp-side-badge" aria-hidden="true"></span>';
- function place(on){const c=cont(),p=panel();if(!on||!c||!p){h.hidden=true;return}
-  if(h.parentElement!==c)c.append(h);h.hidden=false;
-  /* 10.79: Lage aus dem Spaltenraster statt aus dem Seitenmenü – das Menü ist gezoomt, und Safari liefert für gezoomte
-     Elemente verschobene Koordinaten (Griff saß dann im Menü statt im Spalt). */
-  const cs=getComputedStyle(c),cr=c.getBoundingClientRect(),gap=parseFloat(cs.columnGap)||20,first=parseFloat(cs.gridTemplateColumns)||0;
-  const x=parseFloat(cs.paddingLeft)+(parseFloat(cs.borderLeftWidth)||0)+first+gap/2;
-  const top=Math.max(cr.top+parseFloat(cs.paddingTop),0)-cr.top,bottom=Math.min(cr.bottom-parseFloat(cs.paddingBottom),innerHeight)-cr.top;
-  const s=h.style,L=Math.round(x-12)+'px',T=Math.round(top)+'px',H=Math.max(60,Math.round(bottom-top))+'px';
-  if(s.left!==L)s.left=L;if(s.top!==T)s.top=T;if(s.height!==H)s.height=H}
+ /* Waagerecht hängt der Griff über das Spaltenraster am Spalt (stil/sitzplan.css) und wandert bei jeder Änderung mit; hier geht es nur um den sichtbaren Teil der Höhe */
+ function place(on){const c=cont();h.hidden=!on;if(!on)return;if(h.parentElement!==c)c.append(h);
+  const cs=getComputedStyle(c),cr=c.getBoundingClientRect(),top=Math.max(cr.top+parseFloat(cs.paddingTop),0)-cr.top,bottom=Math.min(cr.bottom-parseFloat(cs.paddingBottom),innerHeight)-cr.top;
+  const s=h.style,T=Math.round(top)+'px',H=Math.max(60,Math.round(bottom-top))+'px';if(s.top!==T)s.top=T;if(s.height!==H)s.height=H}
  const badge=h.querySelector('.sp-side-badge');
  let drag=null;
  h.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();drag={x:e.clientX,w:clampW(width),id:e.pointerId};try{h.setPointerCapture(e.pointerId)}catch{}root.classList.add('sp-side-dragging');badge.textContent=drag.w+' px'});
@@ -4598,7 +4593,7 @@ async function clearNames(){
  h.tabIndex=0;
  let planned=false;const run=()=>{if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;try{apply()}catch(e){console.warn(e)}})};
  addEventListener('resize',run);addEventListener('scroll',run,true);
- /* 12.20: nach dem Seitentausch steht das Spaltenraster erst etwas später fest – Griff sonst mitten im Sitzplan */new MutationObserver(()=>{run();setTimeout(run,150);setTimeout(run,500)}).observe(root,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(run).observe(root,{attributes:true,attributeFilter:['class']});
  const watch=()=>{const c=cont();if(c&&!c.__spSide){c.__spSide=true;new MutationObserver(run).observe(c,{attributes:true,attributeFilter:['class']});new ResizeObserver(run).observe(c)}};
  new MutationObserver(()=>{watch();run()}).observe(document.body,{childList:true});watch();
  addEventListener('load',run);run();setTimeout(run,700);
