@@ -381,7 +381,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  window.addEventListener('unhandledrejection',e=>{const r=e.reason;window.classroomLogError(r&&r.message||r,'Promise')});
 })();
 /* Eigene Dialoge im Stil der App statt der grauen Browserfenster.
-   classroomAlert(text) · classroomConfirm(text, {ok, cancel, danger}) · classroomPrompt(text, vorgabe)
+   classroomAlert(text) · classroomConfirm(text, {ok, cancel, danger}) · classroomPrompt(text, vorgabe) · classroomPrompt(text, '', {felder: [[Name, vorgabe], …]})
    liefern jeweils ein Promise. window.alert wird auf den eigenen Hinweisdialog umgeleitet. */
 (()=>{
  if(window.classroomConfirm)return;
@@ -394,17 +394,17 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
    /* 13.16: erster Absatz = Überschrift, der Rest = Erklärung (einheitlicher Dialog-Stil) */
    {/* 1.929: Eingabe-Fenster – Doppelpunkt am Titel weg, „(zum Beispiel …)“ wird Platzhalter im Feld */var ph='';if(kind==='prompt'){text=String(text??'').trim().replace(/\s*\((?:zum Beispiel|z\.\s?B\.)\s*([^)]+)\)/i,(m,x)=>{ph='z. B. '+x.trim();return ''}).replace(/\s*:\s*$/,'')}const T=String(text??'').trim(),i=T.indexOf('\n\n');let h='',b=T;if(i>0&&i<=160){h=T.slice(0,i).trim();b=T.slice(i+2).trim()}else if(kind!=='alert'&&T.length<=110&&!T.includes('\n')){h=T;b=''}else if(kind==='alert'){h='Hinweis'}
     if(h){const h2=document.createElement('h2');h2.textContent=h;d.append(h2)}if(b){const p=document.createElement('p');p.className='ui-dialog-text';p.textContent=b;d.append(p)}}
-   let input=null;if(kind==='prompt'){input=document.createElement('input');input.type='text';input.autocomplete='off';input.value=opts.value??'';if(ph&&!opts.placeholder)input.placeholder=ph;if(opts.placeholder)input.placeholder=opts.placeholder;input.setAttribute('aria-label',String(text||'Eingabe'));d.append(input)}
+   const felder=kind!=='prompt'?[]:(opts.felder||[[String(text||'Eingabe'),opts.value]]).map(([name,wert])=>{const i=document.createElement('input');i.type='text';i.autocomplete='off';i.value=wert??'';i.placeholder=opts.placeholder||ph;i.setAttribute('aria-label',name);if(opts.felder){const l=document.createElement('label');l.append(name,i);d.append(l)}else d.append(i);return i}),input=felder[0];
    const actions=document.createElement('div');actions.className='ui-dialog-actions';d.append(actions);
    const [defOk,defDanger]=kind==='confirm'?okLabel(text):kind==='prompt'?['Speichern',false]:['OK',false];
    const ok=document.createElement('button');ok.type='button';ok.textContent=opts.ok||defOk;ok.className=(opts.danger??defDanger)?'ui-danger':'ui-primary';
    let cancel=null;if(kind!=='alert'){cancel=document.createElement('button');cancel.type='button';cancel.textContent=opts.cancel||'Abbrechen';actions.append(cancel)}
    actions.append(ok);
    let done=false;const finish=value=>{if(done)return;done=true;try{d.close()}catch{}d.remove();resolve(value)};
-   ok.onclick=()=>finish(kind==='prompt'?input.value:kind==='confirm'?true:undefined);
+   ok.onclick=()=>finish(opts.felder?felder.map(i=>i.value.trim()):kind==='prompt'?input.value:kind==='confirm'?true:undefined);
    if(cancel)cancel.onclick=()=>finish(kind==='prompt'?null:false);
    d.addEventListener('cancel',e=>{e.preventDefault();finish(kind==='prompt'?null:kind==='confirm'?false:undefined)});
-   d.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target===input||kind==='alert')){e.preventDefault();ok.click()}});
+   d.addEventListener('keydown',e=>{if(e.key==='Enter'&&(felder.includes(e.target)||kind==='alert')){e.preventDefault();ok.click()}});
    (document.body||document.documentElement).append(d);
    try{d.showModal()}catch{d.setAttribute('open','')}
    setTimeout(()=>{if(input){input.focus();input.select()}else (cancel&&(opts.danger??defDanger)?cancel:ok).focus()},0);
@@ -566,6 +566,28 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  addEventListener('resize',()=>document.querySelectorAll('dialog[open]').forEach(bald))})();
 /* Suchfelder: Klick auf das ✕ am rechten Rand (stil/gemeinsam.css) leert das Feld */
 document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[type=search]:not(:placeholder-shown,.student-finder-input)')||e.clientX<f.getBoundingClientRect().right-34)return;f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));f.focus()},true);
+;
+
+/* ==== vokabel-korrektur.js ==== */
+/* Eigene Korrekturen am Vokabular der Pontes-Bibliothek, angeboten im Wörterbuch (Unterricht) und unter „Bibliothek verwalten“ (Noten).
+   Gemerkt wird je altem Wortlaut der neue mit Zeitpunkt. So gilt eine Korrektur in jeder Lektion, in der der Eintrag so steht, auch nach erneutem Einlesen und auf den anderen Geräten */
+window.classroomVokabeln=(()=>{
+ const KEY='classroom-vokabel-korrekturen-v1',lesen=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},worte=e=>[e.lemma,e.info,e.meaning].map(x=>String(x||'').trim()),text=w=>w.join(' | '),ohne=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ /* berichtigt die Einträge einer Bibliothek und meldet, ob sich etwas geändert hat. Von mehreren Korrekturen hintereinander zählt die letzte; was dadurch doppelt dasteht, fällt weg */
+ function anwenden(lib,K=lesen(KEY)||{}){let neu=false;
+  const ziel=w=>{let z=K[text(w)];while(z&&K[text(z.w)]?.ts>z.ts)z=K[text(z.w)];return z&&text(z.w)!==text(w)?z.w:null};
+  for(const L of Object.values(lib.lessons))for(const s of L.sections||[]){let hier=false;const E=(s.entries||[]).map(e=>{const z=ziel(worte(e));if(!z)return e;hier=true;return {...e,lemma:z[0],info:z[1],meaning:z[2]}});
+   if(hier){const T=E.map(e=>text(worte(e)));s.entries=E.filter((e,i)=>T.indexOf(T[i])===i);neu=true}}
+  return neu}
+ async function berichtigen(e,danach){const alt=worte(e),w=await classroomPrompt('Vokabel berichtigen\n\nGilt in allen Lektionen, nach dem nächsten Abgleich auch auf deinen anderen Geräten.','',{felder:[['Latein',alt[0]],['Stammformen, Genitiv und Geschlecht',alt[1]],['Deutsch',alt[2]]]});
+  if(!w?.[0]||!w[2]||text(w)===text(alt))return;
+  /* dasselbe Wort mit derselben Bedeutung steht oft mehrmals da, mit mehr oder weniger Stammformen: überall ändert sich, was gleich lautet */
+  const K=lesen(KEY)||{},ts=Date.now(),B=['classroom-vocab-library-v1','classroom-vocab-library-wh-v1'].map(k=>[k,lesen(k)]).filter(([,lib])=>lib?.lessons);
+  for(const [,lib] of B)for(const L of Object.values(lib.lessons))for(const e of (L.sections||[]).flatMap(s=>s.entries||[])){const x=worte(e);if(ohne(x[0])!==ohne(alt[0])||x[2]!==alt[2])continue;
+   const neu=x.map((t,i)=>t===alt[i]?w[i]:t);if(text(neu)!==text(x))K[text(x)]={w:neu,ts}}
+  localStorage.setItem(KEY,JSON.stringify(K));for(const [k,lib] of B)if(anwenden(lib,K)){lib.updated=ts;localStorage.setItem(k,JSON.stringify(lib))}
+  danach()}
+ return {anwenden,berichtigen,STIFT:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>'}})();
 ;
 
 /* ==== hooks.js ==== */
@@ -2870,7 +2892,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  const key='classroom-manager-theme-v1';
  /* Reihenfolge wie im Menü: Schwarz, Grau, Studio, Blau, dann die Grüntöne, Rosé, Lila und Regenbogen */
  const palettes={
- /* harte Gegensätze: schwarze Linien und Schrift auf Weiß */black:{label:'Schwarz',accent:'#000000',dark:'#262626',bg:'#ffffff',pale:'#efefef',tabs:'#e8e8e8',line:'#000000',border:'#000000',ink:'#000000',muted:'#1f1f1f',randHell:'#000000',randStark:'#000000',satt:'#000000',mittel:'#000000',matt:'#1f1f1f',blass:'#1f1f1f',blasser:'#4d4d4d',zart:'#595959',hauch:'#737373',akzentMatt:'#000000',akzentHell:'#595959',flaeche:'#d9d9d9',flaecheStark:'#8c8c8c',punkt:'#a6a6a6',schleier:'rgba(0,0,0,.4)'},
+ /* harte Gegensätze: schwarze Linien und Schrift auf Weiß */black:{label:'Schwarz',accent:'#000000',dark:'#262626',bg:'#ffffff',pale:'#efefef',tabs:'#e8e8e8',line:'#000000',border:'#000000',ink:'#000000',muted:'#1f1f1f',randHell:'#000000',randStark:'#000000',satt:'#000000',mittel:'#000000',matt:'#1f1f1f',blass:'#1f1f1f',blasser:'#4d4d4d',zart:'#595959',hauch:'#737373',akzentMatt:'#000000',akzentHell:'#595959',flaeche:'#d9d9d9',flaecheStark:'#8c8c8c',punkt:'#a6a6a6',schleier:'rgba(0,0,0,.4)',/* weiße Felder auf weißem Fenster */feldRand:'#000000'},
  grey:{label:'Grau',accent:'#58616d',dark:'#424a55',bg:'#f7f8f9',pale:'#eceff2',tabs:'#e7eaee',line:'#dce0e5',border:'#b1bac5',ink:'#293039',muted:'#69737e'},
  /* graues Gehäuse, weiße Tasten mit schwarzer Schrift (Kanten der Tasten: stil/gemeinsam.css); Orange tragen nur Hauptknöpfe und Ausgewähltes, Rot nur das Löschen; aktiv ist hier Schwarz statt Orange */studio:{label:'Studio',accent:'#d9420b',dark:'#b23405',bg:'#e6e5e1',pale:'#dedcd7',tabs:'#d6d4ce',line:'#cfccc5',border:'#a9a69e',ink:'#1d1d1b',muted:'#66645e',aktiv:'#1d1d1b',aktivGrund:'#cfccc5',aktivRand:'#1d1d1b',aktivText:'#1d1d1b',aktivSatt:'#1d1d1b',knopf:'#1d1d1b',knopfRand:'#a9a69e',rot:'#b0122b',rotRand:'#cf5c6c'},
  blue:{label:'Blau',accent:'#2f5f9b',dark:'#244c80',bg:'#f6f8fc',pale:'#eaf0fa',tabs:'#e7edf6',line:'#dce3ef',border:'#a8bdd8',ink:'#243247',muted:'#66758a',randHell:'#c9d6e8',randStark:'#9caec8',satt:'#33445c',mittel:'#46566c',matt:'#55657a',blass:'#7d8aa0',blasser:'#8a97a9',zart:'#9aa6b6',hauch:'#b8c3d2',akzentMatt:'#5b78a3',akzentHell:'#8aa0bd',flaeche:'#dce3ef',flaecheStark:'#c9d6e8',punkt:'#a8bdd8',pfeil:'#718096'},
@@ -2883,12 +2905,12 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  /* Zwischentöne: Blau und Schwarz haben eigene, die übrigen werden aus ihren Grundfarben gemischt (t = Anteil der zweiten Farbe) */
  const misch=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
  const mitZwischentoenen=p=>{const hell=(f,t)=>misch(f,'#ffffff',t),text=t=>misch(p.ink,p.muted,t);
-  return {randHell:hell(p.border,.35),randStark:misch(p.border,p.muted,.2),satt:text(.25),mittel:text(.5),matt:text(.75),blass:hell(p.muted,.15),blasser:hell(p.muted,.25),zart:hell(p.muted,.35),hauch:hell(p.muted,.55),akzentMatt:hell(p.knopf||p.accent,.25),akzentHell:hell(p.accent,.5),flaeche:p.line,flaecheStark:hell(p.border,.35),punkt:p.border,pfeil:p.muted,schleier:'rgba(28,43,70,.36)',aktiv:'#e8790c',aktivGrund:'#fff4e0',aktivRand:'#e8a23a',aktivText:'#c2410c',aktivSatt:'#b3560c',knopf:p.accent,knopfRand:p.accent,rot:'#b42318',rotRand:'#efb4b4',...p}};
+  return {randHell:hell(p.border,.35),randStark:misch(p.border,p.muted,.2),satt:text(.25),mittel:text(.5),matt:text(.75),blass:hell(p.muted,.15),blasser:hell(p.muted,.25),zart:hell(p.muted,.35),hauch:hell(p.muted,.55),akzentMatt:hell(p.knopf||p.accent,.25),akzentHell:hell(p.accent,.5),flaeche:p.line,flaecheStark:hell(p.border,.35),punkt:p.border,pfeil:p.muted,schleier:'rgba(28,43,70,.36)',feldRand:'#ffffff',aktiv:'#e8790c',aktivGrund:'#fff4e0',aktivRand:'#e8a23a',aktivText:'#c2410c',aktivSatt:'#b3560c',knopf:p.accent,knopfRand:p.accent,rot:'#b42318',rotRand:'#efb4b4',...p}};
  let current='blue';try{current=localStorage.getItem(key)||'blue'}catch{}/* frühere Farben */{const neu={lavender:'purple',bordeaux:'rose',olive:'studio'}[current];if(neu){current=neu;try{localStorage.setItem(key,neu)}catch{}}}if(!palettes[current])current='blue';
  function apply(name){
   if(!palettes[name])return;current=name;const p=mitZwischentoenen(palettes[name]);
   let style=document.getElementById('classroomThemeStyle');if(!style){style=document.createElement('style');style.id='classroomThemeStyle';document.head.append(style)}
-  const namen={'--cm-aktiv':p.aktiv,'--cm-aktiv-grund':p.aktivGrund,'--cm-aktiv-rand':p.aktivRand,'--cm-aktiv-text':p.aktivText,'--cm-aktiv-satt':p.aktivSatt,'--cm-akzent':p.accent,'--cm-knopf':p.knopf,'--cm-knopf-rand':p.knopfRand,'--cm-rot':p.rot,'--cm-rot-rand':p.rotRand,'--cm-akzent-dunkel':p.dark,'--cm-grund':p.bg,'--cm-zart':p.pale,'--cm-reiter':p.tabs,'--cm-linie':p.line,'--cm-rand':p.border,'--cm-text':p.ink,'--cm-text-hell':p.muted,'--cm-rand-hell':p.randHell,'--cm-rand-stark':p.randStark,'--cm-text-satt':p.satt,'--cm-text-mittel':p.mittel,'--cm-text-matt':p.matt,'--cm-text-blass':p.blass,'--cm-text-blasser':p.blasser,'--cm-text-zart':p.zart,'--cm-text-hauch':p.hauch,'--cm-akzent-matt':p.akzentMatt,'--cm-akzent-hell':p.akzentHell,'--cm-flaeche':p.flaeche,'--cm-flaeche-stark':p.flaecheStark,'--cm-punkt':p.punkt,'--cm-schleier':p.schleier,/* Linie unter der Kopfzeile nur, wenn sich der Hintergrund darunter von ihr unterscheidet */'--cm-kopflinie':/^#fff(fff)?$/i.test(p.bg)?'transparent':p.line,'--cm-pfeil-grau':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23${p.pfeil.slice(1)}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,'--cm-haken':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${p.accent.slice(1)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")`,'--cm-pfeil':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${p.knopf.slice(1)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,'--cm-akzent-20':p.accent+'20','--cm-akzent-30':p.accent+'30','--cm-akzent-55':p.accent+'55','--cm-rand-55':p.border+'55','--cm-text-20':p.ink+'20','--cm-text-30':p.ink+'30'};window.classroomFarbnamen=':root{'+Object.entries(namen).map(([k,v])=>k+':'+v).join(';')+'}';style.textContent=window.classroomFarbnamen;
+  const namen={'--cm-aktiv':p.aktiv,'--cm-aktiv-grund':p.aktivGrund,'--cm-aktiv-rand':p.aktivRand,'--cm-aktiv-text':p.aktivText,'--cm-aktiv-satt':p.aktivSatt,'--cm-akzent':p.accent,'--cm-knopf':p.knopf,'--cm-knopf-rand':p.knopfRand,'--cm-rot':p.rot,'--cm-rot-rand':p.rotRand,'--cm-akzent-dunkel':p.dark,'--cm-grund':p.bg,'--cm-zart':p.pale,'--cm-reiter':p.tabs,'--cm-linie':p.line,'--cm-rand':p.border,'--cm-text':p.ink,'--cm-text-hell':p.muted,'--cm-rand-hell':p.randHell,'--cm-rand-stark':p.randStark,'--cm-text-satt':p.satt,'--cm-text-mittel':p.mittel,'--cm-text-matt':p.matt,'--cm-text-blass':p.blass,'--cm-text-blasser':p.blasser,'--cm-text-zart':p.zart,'--cm-text-hauch':p.hauch,'--cm-akzent-matt':p.akzentMatt,'--cm-akzent-hell':p.akzentHell,'--cm-flaeche':p.flaeche,'--cm-flaeche-stark':p.flaecheStark,'--cm-punkt':p.punkt,'--cm-schleier':p.schleier,'--cm-feldrand':p.feldRand,/* Linie unter der Kopfzeile nur, wenn sich der Hintergrund darunter von ihr unterscheidet */'--cm-kopflinie':/^#fff(fff)?$/i.test(p.bg)?'transparent':p.line,'--cm-pfeil-grau':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23${p.pfeil.slice(1)}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,'--cm-haken':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${p.accent.slice(1)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")`,'--cm-pfeil':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${p.knopf.slice(1)}' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,'--cm-akzent-20':p.accent+'20','--cm-akzent-30':p.accent+'30','--cm-akzent-55':p.accent+'55','--cm-rand-55':p.border+'55','--cm-text-20':p.ink+'20','--cm-text-30':p.ink+'30'};window.classroomFarbnamen=':root{'+Object.entries(namen).map(([k,v])=>k+':'+v).join(';')+'}';style.textContent=window.classroomFarbnamen;
   document.documentElement.dataset.theme=name;
   for(const blatt of document.querySelectorAll('[data-farbe]'))blatt.media=blatt.dataset.farbe===name?'all':'not all';
   document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===name)));
@@ -3426,6 +3448,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   // Keep existing, detailed hints such as the active layout-picker return action.
   if(button.title&&!button.dataset.buttonHelp)return button.title;
   if(button.matches('[role=tab],.subject-tab,.page-tab'))return '„'+text+'“ öffnen.';
+  /* Zeile der Einstellungen: ohne Wert und Erklärung */if(button.matches('.es-z'))return '„'+button.querySelector('.es-lab').firstChild.textContent+'“ öffnen.';
   if(button.matches('.classroom-rating-choice')){/* 10.82: Zeichen sind Grafiken – Text aus data-rating-symbol */const sym=(button.dataset.ratingSymbol||text||'').trim();return !sym||sym==='∅'?'Die mündliche Bewertung für diese Person und dieses Datum leeren.':'Die mündliche Mitarbeit mit „'+sym+'“ bewerten.'}
   if(button.matches('[data-zoom-fit]'))return 'Den Sitzplan in Breite und Höhe einpassen.';
   if(button.matches('[data-zoom-voll]'))return 'Die ursprüngliche Ansicht zeigen: 100 %, alle Reihen gleich hoch.';
@@ -5899,13 +5922,15 @@ async function clearNames(){
  const plain=s=>[...String(s||'')].map(pc).join('');
  const order=k=>{try{return UN.NF()?.classroomVocabPdf?.lessonOrder?.(k)}catch{}const n=parseFloat(k);return Number.isFinite(n)?n:999};
  const lab=k=>/^\d+$/.test(String(k))?'L '+k:String(k);
- let IDX=null,SIG='';
- function index(){let raw='';try{raw=(localStorage.getItem(KEYS.main)||'').length+'|'+(localStorage.getItem(KEYS.wh)||'').length}catch{}if(IDX&&SIG===raw)return IDX;SIG=raw;
+ let IDX=null,SIG=[];
+ function index(){const roh=Object.values(KEYS).map(k=>localStorage.getItem(k));if(IDX&&roh.every((x,i)=>x===SIG[i]))return IDX;SIG=roh;
   const out=[],seen=new Map();
-  for(const src of ['main','wh']){let v=null;try{v=JSON.parse(localStorage.getItem(KEYS[src])||'null')}catch{}if(!v?.lessons)continue;
+  for(const bib of roh){let v=null;try{v=JSON.parse(bib)}catch{}if(!v?.lessons)continue;
    for(const [k,L] of Object.entries(v.lessons))for(const sec of L.sections||[])for(const e of sec.entries||[]){const lemma=String(e.lemma||'').trim(),meaning=String(e.meaning||'').trim();if(!lemma||!meaning)continue;
-    const id=plain(lemma)+'|'+plain(meaning),o=order(k),prev=seen.get(id);if(prev){if(o<prev.o){prev.o=o;prev.k=k}continue}
-    const x={lemma,info:String(e.info||'').trim(),meaning,k,o,pl:plain(lemma),pi:plain(e.info||''),pm:plain(meaning)};seen.set(id,x);out.push(x)}}
+    const id=plain(lemma)+'|'+plain(meaning),o=order(k),formen=[o,String(e.info||'').trim()],da=seen.get(id);if(da){da.formen.push(formen);if(o<da.o){da.o=o;da.k=k}continue}
+    const x={lemma,meaning,k,o,formen:[formen],pl:plain(lemma),pm:plain(meaning)};seen.set(id,x);out.push(x)}}
+  /* Angaben je Lektion, sie werden im Lauf des Buchs vollständiger; ohne Längenzeichen nur, wenn es keine anderen gibt */
+  for(const x of out){const lang=x.formen.filter(f=>/[āēīōūȳ]/.test(f[1]));x.formen=(lang.length?lang:x.formen).sort((a,b)=>a[0]-b[0]);x.pi=plain(x.formen.map(f=>f[1]).join(' '))}
   return IDX=out}
  const toks=s=>{const r=[];const re=/[a-zäöüß]+/g;let m;while((m=re.exec(s)))r.push({t:m[0],i:m.index});return r};
  function latRank(x,q){let best=99;for(const [s,w] of [[x.pl,0],[x.pi,2]])for(const t of toks(s)){if(t.t===q)best=Math.min(best,w);else if(t.t.startsWith(q))best=Math.min(best,w+1);else if(q.length>=3&&t.t.includes(q))best=Math.min(best,w+4)}return best}
@@ -5918,8 +5943,10 @@ async function clearNames(){
   const lim=limit!=null?order(limit):Infinity,pool=all.filter(x=>x.o<=lim);
   const lat=pool.map(x=>[latRank(x,q),x]).filter(a=>a[0]<99).sort((a,b)=>a[0]-b[0]||a[1].o-b[1].o||a[1].pl.localeCompare(b[1].pl)).slice(0,25).map(a=>a[1]);
   const de=q.length<2?[]:pool.map(x=>[deRank(x,q),x]).filter(a=>a[0]<99).sort((a,b)=>a[0]-b[0]||a[1].o-b[1].o).slice(0,25).map(a=>a[1]);
-  const card=(x,mode)=>'<div class="wb-e"><div class="wb-l"><span class="wb-lem">'+(mode==='la'?mark(x.lemma,x.pl,q):esc(x.lemma))+'</span>'+(x.info?'<span class="wb-inf">'+(mode==='la'?mark(x.info,x.pi,q):esc(x.info))+'</span>':'')+'<span class="wb-les">'+esc(lab(x.k))+'</span></div><div class="wb-m">'+(mode==='de'?mark(x.meaning,x.pm,q):esc(x.meaning))+'</div></div>';
-  res.innerHTML=(lat.length?'<h4>Latein → Deutsch</h4>'+lat.map(x=>card(x,'la')).join(''):'')+(de.length?'<h4>Deutsch → Latein</h4>'+de.map(x=>card(x,'de')).join(''):'')+(!lat.length&&!de.length?'<p class="wb-empty">Kein Treffer'+(limit!=null?' bis '+esc(lab(limit))+' – „alle Lektionen“ probieren?':'')+'.</p>':'')}
+  const angaben=x=>(x.formen.findLast(f=>f[0]<=lim)||x.formen[0])[1];
+  const card=(x,mode,info=angaben(x))=>'<div class="wb-e"><div><div class="wb-l"><span class="wb-lem">'+(mode==='la'?mark(x.lemma,x.pl,q):esc(x.lemma))+'</span>'+(info?'<span class="wb-inf">'+(mode==='la'?mark(info,plain(info),q):esc(info))+'</span>':'')+'<span class="wb-les">'+esc(lab(x.k))+'</span></div><div class="wb-m">'+(mode==='de'?mark(x.meaning,x.pm,q):esc(x.meaning))+'</div></div><button type="button" class="wb-ed" title="Berichtigen" aria-label="„'+esc(x.lemma)+'“ berichtigen">'+classroomVokabeln.STIFT+'</button></div>';
+  res.innerHTML=(lat.length?'<h4>Latein → Deutsch</h4>'+lat.map(x=>card(x,'la')).join(''):'')+(de.length?'<h4>Deutsch → Latein</h4>'+de.map(x=>card(x,'de')).join(''):'')+(!lat.length&&!de.length?'<p class="wb-empty">Kein Treffer'+(limit!=null?' bis '+esc(lab(limit))+' – „alle Lektionen“ probieren?':'')+'.</p>':'');
+  res.querySelectorAll('.wb-ed').forEach((b,i)=>b.onclick=()=>{const x=[...lat,...de][i];classroomVokabeln.berichtigen({...x,info:angaben(x)},render)})}
  UN.wbOeffnen=()=>{/* zuerst nur bis zur aktuellen Lektion der Klasse */const s=/^l:(.+)$/.exec(UN.rd(UN.STAND)[UN.cx.key]||'')?.[1]||null;limit=s;if(!dlg){dlg=document.createElement('dialog');dlg.className='wb-dlg';document.body.append(dlg);dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()})}
   dlg.innerHTML='<div class="wb-hd"><h3>Wörterbuch Latein ⇄ Deutsch</h3><button type="button" class="wb-x" aria-label="Schließen">✕</button></div><label class="wb-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="text" enterkeyhint="search" placeholder="z. B. mittere, misi oder schicken" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Wort suchen"></label>'
    +'<div class="wb-chips">'+(s?'<button type="button" class="wb-c on" data-lim="'+esc(s)+'">bis '+esc(lab(s).replace(/^L /,'Lektion '))+'</button>':'')+'<button type="button" class="wb-c'+(s?'':' on')+'" data-lim="">alle Lektionen</button></div><div class="wb-res"></div>';

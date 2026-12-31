@@ -7,9 +7,9 @@ dialog.cm-sheet:not(#_):not(#__):not(#___) form{background:transparent!important
 @media print{
   dialog.cm-sheet:not(#_):not(#__):not(#___){background:#fff!important;box-shadow:none!important;border-radius:0!important}
 }
-/* 1.922: Fenster-Druck ohne Grau und Schatten */ .cm-sh-bar{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:14px;min-height:54px;margin-bottom:14px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--cm-linie);border-radius:18px 18px 0 0;position:relative;z-index:3}
+/* 1.922: Fenster-Druck ohne Grau und Schatten */ .cm-sh-bar{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:14px;min-height:54px;margin-bottom:14px;background:#fff;border-bottom:1px solid var(--cm-linie);border-radius:18px 18px 0 0;position:relative;z-index:3}
 .cm-sh-title{text-align:center;min-width:0}
-.cm-sh-title>small{display:block;margin-top:1px;font-size:12.5px;line-height:1.25;color:var(--cm-text-hell)}
+.cm-sh-title>small{display:block;margin-top:1px;overflow:hidden;font-size:12.5px;line-height:1.25;text-overflow:ellipsis;white-space:nowrap;color:var(--cm-text-hell)}
 .cm-sh-title>h2:not(#_):not(#__):not(#___),.cm-sh-title>h3:not(#_):not(#__):not(#___){max-width:none;width:auto!important;margin:0;padding:0!important;font-size:15px!important;line-height:1.25!important;font-weight:650!important;white-space:normal;overflow-wrap:break-word;text-wrap:balance}
 /* 1.927: lange Titel umbrechen statt abschneiden */ .cm-sh-cancel{justify-self:start;border:0!important;background:none!important;color:var(--cm-knopf)!important;font:inherit!important;font-size:15px!important;padding:6px 2px!important;min-height:0!important;box-shadow:none!important;cursor:pointer;width:auto!important}
 .cm-sh-ok{justify-self:end;border:0!important;background:var(--cm-akzent)!important;color:#fff!important;font:inherit!important;font-size:14px!important;padding:7px 14px!important;border-radius:10px!important;min-height:0!important;width:auto!important;box-shadow:none!important;cursor:pointer;white-space:nowrap}
@@ -26,7 +26,7 @@ dialog .cm-sh-r>.cmd-x:not(#_){position:static;margin-right:-10px}
 .cm-sh-hidden:not(#_):not(#__):not(#___):not(#____){display:none!important}
 dialog.cm-sheet:not(#_):not(#__):not(#___) :is(h2,h3)+p,dialog.cm-sheet:not(#_):not(#__):not(#___) .cm-sh-bar+p{color:var(--cm-text-hell)!important}
 dialog.cm-sheet:not(#_):not(#__):not(#___) :is(label[for],legend,.cm-feldname){display:block;font-size:12px!important;font-weight:500!important;letter-spacing:.04em;text-transform:uppercase;color:var(--cm-text-hell)!important;margin:14px 12px 6px;padding:0!important}
-dialog.cm-sheet:not(#_):not(#__):not(#___) :is(input:not([type]),input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],input[type=password],input[type=search],select,textarea):not(.cm-keep){background-color:#fff!important;border:1px solid #fff!important;border-radius:12px!important;min-height:44px;box-shadow:none!important;padding-left:14px!important}
+dialog.cm-sheet:not(#_):not(#__):not(#___) :is(input:not([type]),input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],input[type=password],input[type=search],select,textarea):not(.cm-keep){background-color:#fff!important;border:1px solid var(--cm-feldrand,#fff)!important;border-radius:12px!important;min-height:44px;box-shadow:none!important;padding-left:14px!important}
 dialog.cm-sheet:not(#_):not(#__):not(#___) textarea:not(.cm-keep){padding-top:11px!important}
 /* 1.917: Eingabefelder in einem eigenen Rahmen mit Symbol (z. B. Suche im Wörterbuch) – der Rahmen gehört der Hülle, das Feld bleibt rahmenlos */
 dialog.cm-sheet:not(#_):not(#__):not(#___) :is(div,label,span,form):has(>svg)>input:is(:not([type]),[type=text],[type=search]):is(*,:focus,:focus-visible){background:transparent!important;border-color:transparent!important;border-radius:0!important;box-shadow:none!important;min-height:0;padding-left:revert!important}
@@ -90,6 +90,8 @@ html,body{touch-action:pan-x pan-y}
 .ui-dialog .ui-dialog-text{margin:0;white-space:pre-line;color:var(--cm-text-mittel);font-size:15px;line-height:1.5}
 .ui-dialog input{box-sizing:border-box;width:100%;min-height:38px;margin-top:14px;padding:7px 11px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-text);font:inherit}
 .ui-dialog input:focus{outline:2px solid var(--cm-akzent);outline-offset:1px}
+.ui-dialog label{display:block;margin-top:14px;font-size:14px;color:var(--cm-text-hell)}
+.ui-dialog label input{margin-top:4px;font-size:16px}
 .ui-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:20px}
 .ui-dialog-actions button{min-height:38px;padding:8px 16px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:15px;cursor:pointer}
 .ui-dialog-actions button:hover{background:var(--cm-grund)}

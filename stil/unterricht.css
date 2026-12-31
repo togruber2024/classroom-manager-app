@@ -631,7 +631,9 @@ html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20p
 .wb-c{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:0;background:var(--cm-grund);color:var(--cm-text-hell);cursor:pointer}
 .wb-c.on{background:var(--cm-zart);color:var(--cm-akzent);font-weight:600}
 .wb-res h4{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--cm-text-hell)}
-.wb-e{border:1px solid var(--cm-reiter);border-radius:12px;padding:9px 12px;margin-bottom:7px}
+.wb-e{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border:1px solid var(--cm-reiter);border-radius:12px;padding:9px 12px;margin-bottom:7px}
+.wb-ed{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);cursor:pointer}
+.wb-ed:hover{background:var(--cm-zart)}
 .wb-l{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .wb-lem{font-weight:700;font-size:16px}
 .wb-inf{color:var(--cm-text-mittel);font-size:14px}
