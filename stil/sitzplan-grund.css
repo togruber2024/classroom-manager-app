@@ -3,7 +3,6 @@
 body {
 
  margin: 0;
- padding: 10px 20px 20px;
 }
 
 h1 {
@@ -24,11 +23,9 @@ h1 {
 }
 
 .container {
- max-width: none;
  margin: 0 auto;
  display: grid;
  grid-template-columns: 360px 1fr;
- gap: 20px;
 }
 
 @media (max-width: 950px) {
@@ -39,19 +36,12 @@ h1 {
 
 .panel {
  background: var(--card-bg);
- border: 1px solid var(--border-color);
- border-radius: 10px;
- padding: 20px;
- box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+ border: 1px solid var(--cm-linie);
 }
 
 .panel h2 {
- font-size: 18px;
  margin-top: 18px;
- border-top: 2px solid var(--border-color);
- padding-top: 8px;
  padding-bottom: 0;
- color: var(--cm-text-satt);
 }
 
 .panel h2:first-child {
@@ -59,8 +49,6 @@ h1 {
 }
 
 .class-selector-box {
-
- border-radius: 8px;
  margin-bottom: 20px;
 }
 
@@ -69,11 +57,8 @@ h1 {
  margin-bottom: 5px;
  width: 100%;
  padding: 8px;
- border: 1px solid var(--border-color);
- border-radius: 6px;
  box-sizing: border-box;
  font-size: 14px;
- background: white;
 }
 
 .checkbox-label {
@@ -90,13 +75,9 @@ h1 {
 }
 
 .btn {
- background-color: var(--primary);
+ background-color: var(--cm-akzent);
  color: white;
- border: none;
- padding: 10px 15px;
- border-radius: 6px;
  cursor: pointer;
- font-weight: 600;
  width: 100%;
  font-size: 15px;
  transition: background 0.2s;
@@ -104,11 +85,7 @@ h1 {
 }
 
 .btn:hover {
- background-color: var(--primary-hover);
-}
-
-.btn-secondary {
- background-color: var(--cm-text-hell);
+ background-color: var(--cm-akzent-dunkel);
 }
 
 .class-action-button {
@@ -118,11 +95,6 @@ h1 {
  align-items: center;
  justify-content: center;
  min-width: 0;
- margin-top: 5px;
-}
-
-.class-delete-button {
- background-color: var(--danger);
 }
 
 .list-actions {
@@ -135,29 +107,14 @@ h1 {
  box-sizing: border-box;
  flex: 1 1 0;
  min-width: 0;
- width: 100%;
  margin: 0;
- padding: 6px;
  font-size: 13px;
- border-radius: 6px;
-}
-
-.list-clear-button {
- background-color: var(--danger);
-}
-.btn-secondary:hover {
- background-color: var(--cm-text-mittel);
 }
 
 .btn-delete {
- background-color: var(--danger);
- color: white;
- border: none;
  width: 22px;
  height: 22px;
- border-radius: 4px;
  cursor: pointer;
- font-weight: bold;
  font-size: 14px;
  display: flex;
  align-items: center;
@@ -166,17 +123,10 @@ h1 {
  transition: background 0.2s;
 }
 
-.btn-delete:hover {
- background-color: var(--danger-hover);
-}
-
 .grid-container {
  background: var(--card-bg);
- border: 1px solid var(--border-color);
- border-radius: 10px;
- padding: 20px;
+ border: 1px solid var(--cm-linie);
  overflow-x: auto;
- box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
 .room-header {
@@ -191,7 +141,6 @@ h1 {
 .random-student-action .btn {
  width: auto;
  margin: 0;
- padding: 8px 12px;
  font-size: 14px;
 }
 
@@ -219,7 +168,6 @@ h1 {
  box-sizing: border-box;
  height: 40px;
  margin: 0;
- padding: 6px 4px;
  font-size: 13px;
 }
 
@@ -236,35 +184,18 @@ h1 {
  grid-column: 6 / span 2;
  grid-row: 11;
  align-self: center;
- width: 100%;
  box-sizing: border-box;
  height: 40px;
  margin: 0;
- padding: 5px 3px;
  font-size: 13px;
 }
 
-.btn-grid-reset {
- background-color: var(--danger);
-}
-
-.btn-grid-reset:hover {
- background-color: var(--danger-hover);
-}
-
 .room-grid {
- display: grid;
- grid-template-columns: 35px repeat(10, 75px);
- grid-template-rows: repeat(11, 45px) auto 45px;
- gap: 5px;
  margin-top: 15px;
 }
 
 .student-search {
  display: grid;
- grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
- gap: 4px;
- max-width: 900px;
  margin: 10px 0 4px;
  font-size: 14px;
 }
@@ -277,11 +208,6 @@ h1 {
  align-items: center;
  gap: 8px;
  min-width: 0;
-}
-
-@media (max-width: 650px) {
- .student-search { grid-template-columns: 1fr; }
- .student-search .random-student-action { grid-column: 1; }
 }
 
 .placement-status:not([hidden]) {
@@ -368,23 +294,8 @@ h1 {
  background-repeat: no-repeat;
 }
 
-.cell.tisch {
- background: var(--cm-zart);
- border: 2px solid #38bdf8;
- color: var(--cm-knopf);
-}
-
 .cell.pult {
- background: #fdeceb;
- border: 2px solid #fe6250;
- color: #9b1c13;
  font-weight: bold;
-}
-
-.cell.besetzt {
- background: #dcfce7;
- border: 2px solid #4ade80;
- color: #1d6b3a;
 }
 
 .cell.gruppenfarbe {
@@ -394,33 +305,19 @@ h1 {
 }
 
 .cell.random-selected {
- background: var(--cm-rot-rand);
- border: 3px solid #f04438;
- color: #9b1c13;
- box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
  opacity: 1 !important;
  z-index: 2;
 }
 
 .tabs {
  display: flex;
- gap: 5px;
  margin-bottom: 15px;
 }
 
 .tab-btn {
- background: var(--cm-reiter);
  border: none;
  padding: 6px 10px;
- border-radius: 6px;
  cursor: pointer;
- font-size: 12px;
- font-weight: 600;
-}
-
-.tab-btn.active {
- background: var(--primary);
- color: white;
 }
 
 .tab-content {
@@ -439,14 +336,10 @@ table.data-table {
 }
 
 table.data-table th, table.data-table td {
- border: 1px solid var(--border-color);
+ border: 1px solid var(--cm-linie);
  padding: 4px;
  text-align: left;
  vertical-align: middle;
-}
-
-table.data-table th {
- background: var(--cm-grund);
 }
 
 table.data-table .student-centered-cell {
@@ -462,8 +355,6 @@ table.data-table input {
  padding: 3px;
  font-size: 13px;
  box-sizing: border-box;
- border: 1px solid var(--cm-rand-hell);
- border-radius: 4px;
 }
 
 .info-text {
@@ -490,13 +381,10 @@ table.data-table input {
  flex-wrap: wrap;
  margin: 8px 0 14px;
 }
-.layout-view-header h3 { margin: 0; color: var(--cm-text-satt); }
-.layout-view-header .btn { width: auto; margin: 0; }
+.layout-view-header h3 { margin: 0; }
 .layout-view .layout-preset { min-height: 170px; padding: 14px 10px; font-size: 15px; }
 .layout-view .layout-preset svg { max-width: 230px; height: auto; }
 .layout-view .layout-preset-count { font-size: 13px; }
-.layout-view .layout-apply-button { max-width: 420px; }
-#roomGrid[hidden] { display: none; }
 
 .layout-saved-card {
  display: flex;
@@ -540,7 +428,7 @@ table.data-table input {
  align-items: center;
  gap: 5px;
  padding: 6px;
- border: 1px solid var(--border-color);
+ border: 1px solid var(--cm-linie);
  border-radius: 6px;
 }
 
@@ -553,7 +441,6 @@ table.data-table input {
 .layout-manager-item .btn {
  width: auto;
  margin: 0;
- padding: 5px 7px;
  font-size: 11px;
  white-space: nowrap;
 }
@@ -570,18 +457,17 @@ table.data-table input {
  gap: 4px;
  min-width: 0;
  padding: 8px 5px;
- border: 2px solid var(--border-color);
+ border: 2px solid var(--cm-linie);
  border-radius: 8px;
  background: #fff;
- color: var(--text-main);
+ color: var(--cm-text);
  font: inherit;
  font-size: 13px;
- font-weight: 600;
  cursor: pointer;
 }
 
 .layout-preset:hover, .layout-preset[aria-pressed="true"] {
- border-color: var(--primary);
+ border-color: var(--cm-akzent);
  background: var(--cm-zart);
 }
 

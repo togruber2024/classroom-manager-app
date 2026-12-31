@@ -65,7 +65,7 @@
 .vw-ban .vt-btn:not(#_){width:auto!important;flex:none}
 .vw-prev{max-height:50vh;overflow:auto;border:1px solid var(--cm-reiter);border-radius:12px}
 .vw-prev table{width:100%;border-collapse:collapse;font-size:15px}
-.vw-prev th{position:sticky;top:0;background:var(--cm-grund);color:var(--cm-text-hell);font-size:12px;text-align:left;padding:7px 8px}
+.vw-prev th{position:sticky;top:0;color:var(--cm-text-hell);font-size:12px;text-align:left;padding:7px 8px}
 .vw-prev td{border-top:1px solid var(--cm-zart);padding:5px 8px;vertical-align:middle}
 .vw-prev input{width:100%;border:1px solid var(--cm-linie);border-radius:8px;padding:5px 8px;font:inherit}
 .vw-prev td small{display:block;color:var(--cm-text-blasser);font-size:12px;margin-top:2px}
@@ -146,7 +146,7 @@
 .ki-mus{color:var(--cm-text-hell);font-size:14px;margin:2px 0 6px}
 .ki-grp{padding:8px 0 4px;border-top:1px solid var(--cm-zart)}
 .ki-row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:4px 0;align-items:center}
-.ki-tx{font-size:15px}
+.ki-tx{font-size:15px;margin-bottom:2px}
 .ki-tx small{color:var(--cm-text-hell)}
 .ki-v{font-size:14px;color:var(--cm-text-satt)}
 .ki-b{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 7px;margin-right:6px}
@@ -154,15 +154,13 @@
 .ki-b.no{background:#fdeceb;color:var(--cm-rot)}
 .ki-w{color:var(--cm-knopf);font-size:13px;margin-left:4px}
 .ki-act{display:flex;gap:6px;justify-content:flex-end}
-.ki-tx{margin-bottom:2px}
 .ki-act button{min-height:32px;padding:0 10px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:13px;cursor:pointer}
 .ki-act .ki-ok{border-color:#9fd3b4;color:#1f7a45;background:#e5f5ea}
 .ki-foot{display:flex;gap:8px;align-items:center}
 .ki-empty{color:var(--cm-text-hell);margin:0}
-.kx-hint .rck{color:#1f8a4c;font-style:normal;font-weight:800}
 .kx-hint .rf{color:#d92d20;font-style:normal;font-weight:700;font-family:Georgia,serif}
 .kx-hint .rom{display:inline-block;width:16px;height:12px;background:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2012%27%3E%3Cpath%20d=%27M1.6%206.4L4.6%209.9L10.2%201.8H14.4V4.6%27%20fill=%27none%27%20stroke=%27%23d92d20%27%20stroke-width=%271.4%27%20stroke-linejoin=%27round%27%20stroke-linecap=%27round%27/%3E%3C/svg%3E) no-repeat center/contain;vertical-align:-1px;margin:0 5px 0 0}
-.kx-c .rck{color:#1f8a4c;font-style:normal;font-weight:800;margin:0 4px 0 0}
+.kx-c .rck{margin:0 4px 0 0}
 .kx-c .rf{color:#d92d20;font-style:normal;font-weight:700;margin:0 5px 0 1px;font-family:Georgia,serif}
 .kx-c .rom{display:inline-block;width:16px;height:12px;background:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2012%27%3E%3Cpath%20d=%27M1.6%206.4L4.6%209.9L10.2%201.8H14.4V4.6%27%20fill=%27none%27%20stroke=%27%23d92d20%27%20stroke-width=%271.4%27%20stroke-linejoin=%27round%27%20stroke-linecap=%27round%27/%3E%3C/svg%3E) no-repeat center/contain;vertical-align:-1px;margin:0 5px 0 0}
 .ki-cnt{display:inline-block;min-width:18px;background:var(--cm-aktiv);color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-left:6px;line-height:18px;text-align:center}
@@ -281,8 +279,7 @@
 .fa-lat{font-family:Georgia,serif;margin:6px 0 2px 70px}
 .fa-sp .ki-mus,.fa-sp .gf-nl{margin-left:70px}
 .fa-n.fa-ns{width:auto;padding:0 7px;white-space:nowrap;justify-self:start}
-.fa-sp .gf-nl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.fa-sp .gf-nl{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fa-sp .gf-nl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .fa-sp .gf-nl button{background:#fdeceb!important;border:1px solid var(--cm-rot-rand)!important;color:#7a2a24!important;border-radius:8px!important;padding:1px 7px!important;font:inherit;font-size:13px!important;min-height:0!important;line-height:1.5;cursor:pointer;box-shadow:none!important}
 .fa-sp .gf-nl button.on{border-color:var(--cm-aktiv)!important;box-shadow:0 0 0 1px var(--cm-aktiv)!important}
 .fa-ans{margin:6px 0 2px 70px;padding:7px 10px;border-radius:10px;background:var(--cm-grund);border:1px solid var(--cm-reiter);font-size:14px}
