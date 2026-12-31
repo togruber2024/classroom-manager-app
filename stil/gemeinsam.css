@@ -9,16 +9,23 @@ dialog.cm-sheet:not(#_):not(#__):not(#___) form{background:transparent!important
 }
 /* 1.922: Fenster-Druck ohne Grau und Schatten */ .cm-sh-bar{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:14px;min-height:54px;margin-bottom:14px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--cm-linie);border-radius:18px 18px 0 0;position:relative;z-index:3}
 .cm-sh-title{text-align:center;min-width:0}
+.cm-sh-title>small{display:block;margin-top:1px;font-size:12.5px;line-height:1.25;color:var(--cm-text-hell)}
 .cm-sh-title>h2:not(#_):not(#__):not(#___),.cm-sh-title>h3:not(#_):not(#__):not(#___){max-width:none;width:auto!important;margin:0;padding:0!important;font-size:15px!important;line-height:1.25!important;font-weight:650!important;white-space:normal;overflow-wrap:break-word;text-wrap:balance}
 /* 1.927: lange Titel umbrechen statt abschneiden */ .cm-sh-cancel{justify-self:start;border:0!important;background:none!important;color:var(--cm-knopf)!important;font:inherit!important;font-size:15px!important;padding:6px 2px!important;min-height:0!important;box-shadow:none!important;cursor:pointer;width:auto!important}
 .cm-sh-ok{justify-self:end;border:0!important;background:var(--cm-akzent)!important;color:#fff!important;font:inherit!important;font-size:14px!important;padding:7px 14px!important;border-radius:10px!important;min-height:0!important;width:auto!important;box-shadow:none!important;cursor:pointer;white-space:nowrap}
 .cm-sh-ok.cm-sh-danger{background:#c0392b!important}
+/* classroomLeiste: der Weiter-Knopf und das ✕ rechts, die Leiste bleibt beim Rollen stehen */
+.cm-sh-r{justify-self:end;display:flex;align-items:center;gap:12px}
+dialog .cm-sh-r>.cmd-x:not(#_){position:static;margin-right:-10px}
+@media (max-width:600px){dialog .cm-sh-r>.cmd-x:not(#_){margin-right:-4px}}
+.cm-sh-bar:has(>.cm-sh-r){position:sticky;top:0;z-index:6}
 .cm-sh-ok:disabled{opacity:.45;cursor:default}
+/* der Pfeil beginnt auf der Höhe des Inhalts */.cm-sh-cancel>.gi{margin-left:-7px}
 .cm-sh-cancel:hover{text-decoration:underline}
 .cm-sh-ok:hover:not(:disabled){filter:brightness(1.08)}
 .cm-sh-hidden:not(#_):not(#__):not(#___):not(#____){display:none!important}
 dialog.cm-sheet:not(#_):not(#__):not(#___) :is(h2,h3)+p,dialog.cm-sheet:not(#_):not(#__):not(#___) .cm-sh-bar+p{color:var(--cm-text-hell)!important}
-dialog.cm-sheet:not(#_):not(#__):not(#___) label[for],dialog.cm-sheet:not(#_):not(#__):not(#___) legend{display:block;font-size:12px!important;font-weight:500!important;letter-spacing:.04em;text-transform:uppercase;color:var(--cm-text-hell)!important;margin:14px 12px 6px;padding:0!important}
+dialog.cm-sheet:not(#_):not(#__):not(#___) :is(label[for],legend,.cm-feldname){display:block;font-size:12px!important;font-weight:500!important;letter-spacing:.04em;text-transform:uppercase;color:var(--cm-text-hell)!important;margin:14px 12px 6px;padding:0!important}
 dialog.cm-sheet:not(#_):not(#__):not(#___) :is(input:not([type]),input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],input[type=password],input[type=search],select,textarea):not(.cm-keep){background-color:#fff!important;border:1px solid #fff!important;border-radius:12px!important;min-height:44px;box-shadow:none!important;padding-left:14px!important}
 dialog.cm-sheet:not(#_):not(#__):not(#___) textarea:not(.cm-keep){padding-top:11px!important}
 /* 1.917: Eingabefelder in einem eigenen Rahmen mit Symbol (z. B. Suche im Wörterbuch) – der Rahmen gehört der Hülle, das Feld bleibt rahmenlos */
@@ -40,7 +47,7 @@ dialog.cm-sheet:not(#_):not(#__):not(#___) fieldset>label:only-of-type>input[typ
 dialog.cm-sheet fieldset>label:only-of-type>input[type=checkbox]:checked::after{left:20px}
 dialog.cm-sheet:not(#_):not(#__):not(#___) fieldset>label:has(>:disabled){opacity:.5}
 dialog.cm-sheet:not(#_):not(#__):not(#___) :is(button[aria-label="Schließen"],button[title="Schließen"]):not(.cm-sh-cancel){background-color:var(--cm-reiter)!important}
-dialog.cm-sheet:not(#_):not(#__):not(#___) :is(.dialog-actions,.ui-dialog-actions,.hb-actions):not(.cm-sh-hidden){background:transparent!important;border-top:0}
+dialog.cm-sheet:not(.vt-dialog):not(#_):not(#__):not(#___) :is(.dialog-actions,.ui-dialog-actions,.hb-actions):not(.cm-sh-hidden){background:transparent!important;border-top:0}
 /* 1.927: Export-Dialog – versteckte Teile bleiben versteckt, Seitenauswahl als Liste, Vorlagen-Felder gestaltet */
 dialog.cm-sheet:not(#_):not(#__):not(#___) [hidden]:not(#_):not(#__):not(#___):not(#____){display:none!important}
 dialog.cm-sheet:not(#_):not(#__):not(#___) .export-options:not(.hide):not(#_){display:block!important;background:#fff!important;border:0;border-radius:12px!important;padding:0!important;margin:0 0 14px!important;overflow:hidden}
@@ -126,7 +133,7 @@ dialog.cm-hasx>.cm-x:not(#_):not(#__){position:sticky;top:calc(12px - var(--cmx-
 /* 15.98: in Fenstern mit Flex-Spalte (z. B. Abgabe eines Schülers) rechts statt links */
 dialog.cm-hasx.cm-xcol>.cm-x:not(#_):not(#__){align-self:flex-end;flex:none}
 dialog.cm-hasx .cm-xh{display:none!important}
-html body dialog.vt-dialog:not(:has(>form.lu2)):not(#_){padding-top:22px!important}
+html body dialog.vt-dialog:not(:has(>form.lu2,.cm-sh-r)):not(#_){padding-top:22px!important}
 
 /* ===== hatching.js ===== */
 [data-hatching-toggle][hidden]{display:none!important}

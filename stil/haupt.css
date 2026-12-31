@@ -2270,7 +2270,6 @@ button.es-z:hover{background:var(--cm-grund)}
 .kf-dlg details{flex:none}
 .kf-dlg summary{padding:4px 2px;color:var(--cm-knopf);cursor:pointer}
 .kf-dlg details .kf-tag{margin-top:10px}
-@media(max-width:540px){.kf-dlg .sp-ft:has(.kf-falsch){flex-wrap:wrap}.kf-dlg .sp-ft .kf-falsch{flex:1 0 100%}}
 .wk-kf{display:flex;flex-direction:column;gap:4px}
 .wk-kf button{padding:5px 8px;border:1px solid var(--cm-knopf-rand);border-radius:9px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:13px;line-height:1.3;text-align:left;cursor:pointer}
 .wk-kf small{display:block;color:var(--cm-text-mittel);font-size:12px}

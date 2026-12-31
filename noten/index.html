@@ -6,12 +6,12 @@ addEventListener('error',e=>{const t=e.target;if(fehlt||document.readyState==='c
 addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}})})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f6f8fc">
-<link rel="icon" type="image/svg+xml" href="../icon-klein.svg?v=2094">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2094">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2094">
+<link rel="icon" type="image/svg+xml" href="../icon-klein.svg?v=2095">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2095">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2095">
 <title>Classroom-Manager · Noten</title>
-<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2094">
-<link rel="stylesheet" data-farben href="../design.css?v=2094"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2094"><link rel="stylesheet" data-farben data-farbe="studio" media="not all" href="../stil/farbe-studio.css?v=2094"><link rel="stylesheet" data-farben data-farbe="rainbow" media="not all" href="../stil/farbe-rainbow.css?v=2094"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2094"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2094"><link rel="stylesheet" data-farben href="../stil/notenkarten.css?v=2094"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2094">
+<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2095">
+<link rel="stylesheet" data-farben href="../design.css?v=2095"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2095"><link rel="stylesheet" data-farben data-farbe="studio" media="not all" href="../stil/farbe-studio.css?v=2095"><link rel="stylesheet" data-farben data-farbe="rainbow" media="not all" href="../stil/farbe-rainbow.css?v=2095"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2095"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2095"><link rel="stylesheet" data-farben href="../stil/notenkarten.css?v=2095"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2095">
 </head>
 <body data-module="noten">
 <main>
@@ -147,21 +147,8 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
   <dialog class="add-page-dialog" id="addExamDialog" aria-labelledby="addExamTitle">
     <form method="dialog" id="addExamForm">
       <h2 id="addExamTitle">Klausur erstellen</h2>
-      <p>Lege neue, unabhängige Bereiche für diese Klausur an.</p>
       <label for="addExamName">Name</label><input id="addExamName" type="text" maxlength="40" autocomplete="off">
-      <fieldset class="new-subject-options hide" id="addExamUpperMode"><legend>Bewertung</legend><label class="exam-mode-opt"><input type="radio" name="upperExamMode" value="raw" checked><span>Rohpunkte → Notenpunkte<small>Punkte je Aufgabe vergeben, die Umrechnung erfolgt über die Notengrenzen.</small></span></label><label class="exam-mode-opt"><input type="radio" name="upperExamMode" value="text"><span>Fehler → Notenpunkte<small>Fehler zählen (z. B. Übersetzung), die Umrechnung erfolgt über die Fehlergrenzen.</small></span></label><label class="exam-mode-opt"><input type="radio" name="upperExamMode" value="direct"><span>Notenpunkte direkt<small>Jede Aufgabe direkt mit Notenpunkten bewerten – ohne Rohpunkte oder Fehler.</small></span></label></fieldset>
-      <fieldset class="new-subject-options" id="addExamFormat"><legend>Format</legend>
-        <label><input id="addExamPoints" type="checkbox"> Rohpunkte</label>
-        <label><input id="addExamText" type="checkbox"> Fehler</label>
-        <label title="Aufgaben direkt mit Noten bewerten – ohne Rohpunkte oder Fehler"><input id="addExamDirect" type="checkbox"> Direkt</label>
-      </fieldset>
-      <p class="cm-hint">Rohpunkte und Fehler sind kombinierbar.</p>
-      <fieldset class="new-subject-options" id="addExamTaskSystemGroup"><legend>Notensystem</legend>
-        <div id="addExamTaskSystems"><label><input id="addExamGrades" name="addExamSystem" type="checkbox" value="grades"> Noten</label><label><input id="addExamGradePoints" name="addExamSystem" type="checkbox" value="gradePoints"> Notenpunkte</label></div>
-      </fieldset>
-      <fieldset class="new-subject-options" id="addExamResults"><legend>Ergebnisse</legend>
-        <label><input id="addExamTasks" type="checkbox"> Ergebnisse</label>
-      </fieldset>
+      <div id="addExamMode"></div>
       <div class="form-error" id="addExamError" aria-live="polite"></div>
       <div class="dialog-actions"><button id="cancelAddExam" type="button">Abbrechen</button><button id="confirmAddExam" class="primary" type="button">Klausur erstellen</button></div>
     </form>
@@ -240,6 +227,6 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
   </dialog>
 </main>
 <script data-keep>/* Beispieldaten nur laden, wenn es noch keine Klassen gibt (erster Start) oder in der Demo; data-keep: bleibt in der Auslieferung vor noten.js */{let demo;try{demo=window.top.cmDemo}catch{}if(demo||localStorage.getItem('notenrechner-klassen-v1')===null)document.write('<script src="beispieldaten.js"><\/script>')}</script>
-<script src="noten.js?v=2094"></script>
+<script src="noten.js?v=2095"></script>
 </body>
 </html>

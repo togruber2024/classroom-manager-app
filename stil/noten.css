@@ -69,23 +69,23 @@ body .ew-dialog .ew-x:not(#_):not(#__):not(#___){min-width:34px;min-height:34px;
   html:not(.ph-lite) body[data-module=noten] .panel>.section-title:has(>.oral-display-actions)>:is(.task-actions,.semester-table-tools,.custom-heading-controls):not(#_):not(#__){order:2;flex:0 1 auto;width:auto;margin-left:auto}
   html:not(.ph-lite) body[data-module=noten] .panel>.section-title:has(>.oral-display-actions)>.task-actions:not(:has(>:not([hidden]):not([style*="display: none"]))):not(#_):not(#__){display:none!important}
 }
-/* 1.800: Klassenarbeit – Tabelle nutzt die ganze Breite und passt sich an (iPad hochkant schmaler: Spalten mit Mindestbreiten, Teilnoten umbrechen); nicht bei eingeschaltetem Live-Notenspiegel */
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .table-wrap:has(>.task-table){width:auto;max-width:100%}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table:not(#_):not(#__){width:100%!important}
+/* 1.800: Klassenarbeit – Tabelle nutzt die ganze Breite und passt sich an (iPad hochkant schmaler: Spalten mit Mindestbreiten, Teilnoten umbrechen); nicht, wenn der Live-Notenspiegel daneben steht */
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) .table-wrap:has(>.task-table){width:auto;max-width:100%}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table:not(#_):not(#__){width:100%!important}
 
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table thead th.task-assessment-column:not(#_):not(#__),html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table td.task-feld:not(#_):not(#__){width:auto!important;min-width:70px;max-width:none}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table td > :is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__):not(#___){width:100%!important;min-width:54px!important;max-width:120px}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__) th:not(:first-child){min-width:70px!important}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table thead th:not(:first-child):not(#_):not(#__)>span:is(.task-head-label,.exam-th-weight){display:block;width:0;min-width:100%;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table thead th:not(:first-child):not(#_):not(#__){width:auto!important;max-width:none!important}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table :is(td,th).task-partial-grade-cell:not(#_):not(#__):not(#___){min-width:64px!important;padding-left:6px!important;padding-right:6px}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__):not(#___) :is(td,th):first-child{min-width:164px!important}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table thead th.task-partial-grade-cell:not(#_):not(#__):not(#___){white-space:normal!important;overflow-wrap:anywhere}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table td.task-partial-grade-cell>.task-partial-grade:not(#_):not(#__){white-space:normal;max-width:100%}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table :is(td,th):first-child,html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table :is(td,th):first-child *{white-space:normal!important}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table :is(th.task-assessment-column,td.task-feld):not(#_):not(#__):not(#___){padding-left:6px!important;padding-right:6px!important}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) table.task-table :is(td,th):last-child:not(.gf-col):not(#_):not(#__):not(#___){padding-left:6px!important;padding-right:6px!important}
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__):not(#___) td:first-child input:not([type=checkbox]){width:100%!important;max-width:none;text-overflow:ellipsis}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table thead th.task-assessment-column:not(#_):not(#__),html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table td.task-feld:not(#_):not(#__){width:auto!important;min-width:70px;max-width:none}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table td > :is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__):not(#___){width:100%!important;min-width:54px!important;max-width:120px}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) .task-table:not(#_):not(#__) th:not(:first-child){min-width:70px!important}
+html:not(.ph-lite) body .exam-combined-page table.task-table thead th:not(:first-child):not(#_):not(#__)>span:is(.task-head-label,.exam-th-weight){display:block;width:0;min-width:100%;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table thead th:not(:first-child,.sr-th):not(#_):not(#__){width:auto!important;max-width:none!important}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table :is(td,th).task-partial-grade-cell:not(#_):not(#__):not(#___){min-width:64px!important;padding-left:6px!important;padding-right:6px}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) .task-table:not(#_):not(#__):not(#___) :is(td,th):first-child{min-width:164px!important}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table thead th.task-partial-grade-cell:not(#_):not(#__):not(#___){white-space:normal!important;overflow-wrap:anywhere}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table td.task-partial-grade-cell>.task-partial-grade:not(#_):not(#__){white-space:normal;max-width:100%}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) .task-table :is(td,th):first-child,html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) .task-table :is(td,th):first-child *{white-space:normal!important}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table :is(th.task-assessment-column,td.task-feld):not(#_):not(#__):not(#___){padding-left:6px!important;padding-right:6px!important}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) table.task-table :is(td,th):last-child:not(.gf-col):not(#_):not(#__):not(#___){padding-left:6px!important;padding-right:6px!important}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) .task-table:not(#_):not(#__):not(#___) td:first-child input:not([type=checkbox]){width:100%!important;max-width:none;text-overflow:ellipsis}
 /* 1.798: Überschrift allein in der ersten Zeile, darunter die Leiste – runde Ansichts-Schalter links, eckige Funktionen rechts; passt es nicht, rechts in eine weitere Zeile */
 html:not(.ph-lite):not(.is-phone) body .section-title:not(.ng-st-hidden):has(>.oral-display-actions):not(#_):not(#__):not(#___):not(#____){display:flex!important;flex-wrap:wrap;row-gap:14px!important;column-gap:10px!important;align-items:center}
 html:not(.ph-lite):not(.is-phone) body .section-title:has(>.oral-display-actions)>:is(h2,.exam-heading-title):not(#_):not(#__):not(#___):not(#____){flex:1 0 100%!important;width:100%;max-width:none;order:0;margin:0}
@@ -325,9 +325,6 @@ html body .task-actions.kn-grp>.kn-act:hover:not(#_):not(#__):not(#___),html bod
 /* ===== noten/exam-settings.js ===== */
 html body[data-module=noten] .task-actions>label.toggle.exs-hid:not(#_):not(#__):not(#___):not(#____){display:none!important}
 html body .task-actions>.exs-btn:not(#_){display:inline-grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf)}
-.exs-dlg form{position:relative}
-.exs-x{position:absolute;top:0;right:0;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--cm-zart);color:var(--cm-text-hell);cursor:pointer}
-.exs-dlg h2{padding-right:44px}
 
 /* ===== noten/name-fit.js ===== */
 html:not(.ph-lite) body table.task-table.nf-on:not(#_):not(#__):not(#___) :is(td,th):first-child{min-width:var(--nf-col)!important;width:var(--nf-col)!important;max-width:none}
@@ -653,12 +650,35 @@ html body .task-results-heading.tp-split:not(#_):not(#__):not(#___)>.task-action
 /* 15.03: keine leere dritte Rasterzeile (alte Regel für das Namensfeld gab 3 feste Zeilen vor) */
 html body .exam-task-card-list .exam-task-card.task-header-editor{grid-template-rows:none}
 /* 15.03: Speicherfeld nie als (leere) Zeile im Raster */.exam-task-card>textarea.tp-store:not(#_){display:none}
-/* 1.772: Aufgabenkarten einzeilig (1.773: nur bei kurzen Namen, siehe tp-long) – Name, Gewicht, Bewertungsart, „−“ am Ende; zu schmal → bricht um (Name oben) */
-html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___){display:flex!important;padding:10px;flex:1 1 460px;min-width:300px}
+/* 1.772: Aufgabenkarten einzeilig (1.773: nur bei kurzen Namen, siehe tp-long) – Name, Gewicht, Bewertungsart, „−“ am Ende; zu schmal: Name oben, alles andere darunter */
+html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___){display:flex!important;padding:10px;flex:1 1 calc(100%/var(--n) - 12px)}
+/* so viele Aufgaben stehen nebeneinander, dass alle gleich breit sind (nie 2 + 1 oder 3 + 1); reicht die Breite nicht, untereinander */
+.exam-task-cards{container:aufgaben/inline-size}
+.exam-task-card-list{--n:1}
+@container aufgaben (min-width:612px){
+  .exam-task-card-list:where(:has(>:nth-child(2)):not(:has(>:is(:nth-child(3),:nth-child(5)):last-child))){--n:2}
+}
+@container aufgaben (min-width:924px){
+  .exam-task-card-list:where(:has(>:nth-child(3):last-child,>:nth-child(5))){--n:3}
+}
+@container aufgaben (min-width:1236px){
+  .exam-task-card-list:where(:has(>:nth-child(4):last-child)){--n:4}
+}
+@container aufgaben (min-width:1548px){
+  .exam-task-card-list:where(:has(>:nth-child(5):last-child)){--n:5}
+}
 html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___)>.tp-btn{order:1;flex:1 1 180px;min-width:140px;width:auto;max-width:none;height:40px}
 html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___)>.task-weight-control{order:2;flex:none;width:auto!important;max-width:none}
-html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___)>select.task-basis-select{order:3;flex:1 1 170px;min-width:150px;max-width:260px;width:auto!important}
+html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___)>select.task-basis-select{order:3;flex:1 1 100px;min-width:0;width:auto!important}
 html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___)>.task-remove{order:4;flex:none;margin:0 0 0 auto;align-self:center}
+.exam-task-card-list>.exam-task-card{container:aufgabe/inline-size}
+@container aufgabe (max-width:517px){
+  html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___):has(>select.task-basis-select:not([hidden]))>.tp-btn{flex-basis:100%}
+}
+@container aufgabe (max-width:339px){
+  html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___)>.tp-btn{flex-basis:100%}
+  html body .exam-task-card-list:not(.tp-long) .exam-task-card.task-header-editor:not(#_):not(#__):not(#___)>select.task-basis-select{padding:0 26px 0 10px!important;background-position:right 7px center!important}
+}
 /* 1.772: Tabellenkopf der Arbeit flacher */html body .exam-combined-results .task-table thead th:not(#_):not(#__){padding-top:6px!important;padding-bottom:6px!important;line-height:1.2;vertical-align:middle}
 /* Aufgabenkopf: Name und Gewicht mit gleichem Abstand zum Rand und untereinander */
 html body .exam-combined-results .task-table thead th>br{display:none}
@@ -760,9 +780,7 @@ dialog:has(>form.ft-wiz){width:min(860px,calc(100vw - 24px))!important}
 .ft-wmix{margin-bottom:6px}
 .ft-wiz .ft-st{display:none}
 .ft-wiz .ft-st.on{display:block}
-.ft-dots{display:flex;gap:6px;margin:2px 0 14px}
-.ft-dots i{width:34px;height:5px;border-radius:4px;background:var(--cm-reiter)}
-.ft-dots i.d{background:var(--cm-akzent)}
+.ft-lz{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ft-q{margin:6px 0 4px;font-size:20px}
 .ft-qs{margin:0 0 6px}
 .ft-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
@@ -910,10 +928,6 @@ html body .vx-head.vx-ipad:not(#_):hover{background:#d96d00}
 @keyframes vtHint{
   0%,100%{box-shadow:0 0 0 0 #2f5f9b80}
   60%{box-shadow:0 0 0 7px #2f5f9b00}
-}
-@media (max-width:600px){
-  html body .vt-dialog .dialog-actions>button.vt-afterm:not(#_):not(#__):not(#___){flex:1 1 calc(50% - 8px)!important;order:8;min-width:0;white-space:nowrap}
-  html body .vt-dialog .dialog-actions:has(>.vt-afterm)::after{content:"";order:7;flex:0 0 100%;height:0;margin:-4px 0}
 }
 label.vt-dl{position:relative;display:inline-block;cursor:pointer;color:var(--cm-knopf);text-decoration:underline dotted;text-underline-offset:3px}
 .vt-dl input[data-tdate]:not(#_){position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-height:0;padding:0;margin:0;border:0}
@@ -1343,7 +1357,7 @@ html body .le-del:not(#_):hover,html body .le-delall:not(#_):hover{background:#f
 .vt-warn{color:var(--cm-rot);font-size:14px;margin:8px}
 .vt-done{color:#1f7a45;font-weight:600}
 .vt-dialog .vt-tab td,.vt-dialog .vt-tab th{text-align:left}
-.vt-dialog .vt-tab td.vt-c{text-align:center}
+.vt-dialog .vt-tab .vt-c{text-align:center}
 .vt-dialog label.vt-sec:not(#_){display:flex;flex-direction:row;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--cm-linie);border-radius:12px;cursor:pointer;margin:0;font-weight:400}
 .vt-dialog .vt-sec input:not(#_){width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none}
 .vt-lesgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
@@ -1352,9 +1366,6 @@ html body .le-del:not(#_):hover,html body .le-delall:not(#_):hover{background:#f
 .vt-les small{font-size:12px;color:var(--cm-text-hell)}
 .vt-les.on{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .vt-les.on small{color:var(--cm-linie)}
-.vt-tabs{position:relative;z-index:1;align-items:flex-end}
-.vt-dialog .vt-tabb:not(#_){min-height:40px;height:40px;padding:0 18px;margin:0;border:1px solid var(--cm-linie);border-radius:10px 10px 0 0;background:var(--cm-reiter);color:var(--cm-text-hell);font:inherit;font-size:15px;font-weight:650;cursor:pointer;box-shadow:none}
-.vt-dialog .vt-tabb.on:not(#_){background:#fff;color:var(--cm-akzent);border-bottom-color:#fff;height:41px}
 .vt-dialog .vt-folder p{margin:0}
 .vt-folder{display:flex;flex-direction:column;gap:14px;border:1px solid var(--cm-linie);border-radius:12px;padding:16px;background:#fff}
 .vt-prwrap{position:relative;display:inline-flex}
@@ -1376,7 +1387,7 @@ html body .le-del:not(#_):hover,html body .le-delall:not(#_):hover{background:#f
 .vt-dialog label.vt-chk:not(#_){display:inline-flex;flex-direction:row;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--cm-linie);border-radius:10px;font-weight:500;margin:0;background:#fff}
 .vt-dialog .vt-chk input:not(#_){width:18px;height:18px;min-height:0;margin:0}
 .vt-dialog label.vt-chk.vt-new:not(#_){color:var(--cm-text-blasser);border-style:dashed}
-.vt-focus{flex-wrap:wrap}
+.vt-focus{flex-wrap:wrap;align-self:flex-start}
 .vt-focus small{color:var(--cm-text-blasser);font-weight:500}
 .vt-opts{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
 .vt-opts label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--cm-text-hell)}
@@ -1562,16 +1573,12 @@ html body .le-del:not(#_):hover,html body .le-delall:not(#_):hover{background:#f
 .vs-ft{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .vs-ft .vt-btn{width:auto}
 .vs-ft .vt-pri{margin-left:auto}
-.vt-dbrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.vt-dbrow>h2{flex:1 1 240px}
-.vt-dbbtns{display:flex;gap:8px;flex-wrap:wrap}
-.vt-dbbtns .vt-btn{width:auto}
 dialog:has(.vt-dbform){width:min(560px,94vw)!important;max-width:560px!important}
 dialog label.vt-dbchk:not(#_),dialog label.vt-dbopt:not(#_){display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;margin:0 0 8px!important;padding:12px 14px!important;border:1.5px solid var(--rahmen,var(--cm-linie))!important;border-radius:14px!important;background:var(--fuellung,#fff);cursor:pointer;text-align:left}
 .vt-dbchk:has(>:checked){--rahmen:var(--cm-rand);--fuellung:var(--cm-grund)}
 .vt-dbopt:has(>:checked){--rahmen:var(--cm-akzent);--fuellung:var(--cm-zart)}
-.vt-dbform .dbi{width:38px;height:38px;border-radius:10px;background:var(--cm-zart);color:var(--cm-knopf);display:inline-flex;align-items:center;justify-content:center;flex:none}
-.vt-dbform .dbi svg{width:20px;height:20px}
+.dbi{width:38px;height:38px;border-radius:10px;background:var(--cm-zart);color:var(--cm-knopf);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dbi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .vt-dbform .dbt{flex:1 1 auto;min-width:0;display:block}
 .vt-dbform .dbt b{display:block}
 .vt-dbform .dbt small{display:block;color:var(--cm-text-hell);font-size:14px;margin-top:1px}
@@ -1593,9 +1600,8 @@ html body .vt-minebtn:not(#_) svg{width:18px;height:18px}
 html body .vt-minebtn .vt-mine-b{margin-left:4px}
 .vt-mine-b{flex:none;padding:3px 10px;border-radius:999px;background:var(--cm-aktiv-rand);color:#fff;font-size:13px;font-weight:700}
 .vt-homecap{font-size:13px;font-weight:700;color:var(--cm-text-hell);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 -4px}
-.vt-lhead{display:flex;align-items:center;gap:14px}
-.vt-lhead h2{margin:0}
-.vt-dialog:has(.vt-lhead){--x-mitte:12px}
+.vt-dialog:has(.cm-sh-r){padding-top:0}
+.vt-dialog .cm-sh-bar{margin:0 -24px;padding:0 24px}
 .vt-kbh{margin:14px 0 8px;font-size:16px;color:var(--cm-knopf)}
 .vt-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 @media(max-width:900px){.vt-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1617,6 +1623,7 @@ html body .vt-minebtn .vt-mine-b{margin-left:4px}
 .vt-guide h3 i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--cm-akzent);color:#fff;font-size:14px;flex:none}
 .vt-guide ol,.vt-guide ul{margin:0;padding-left:22px;line-height:1.5}
 .vt-guide li{margin:3px 0}
+.vt-guide li>.vt-btn{margin:6px 0 2px}
 .vt-guide code{margin:6px 0;padding:6px 10px}
 .vt-bothqr{width:100%!important;gap:8px;min-height:44px;font-size:15px}
 /* 11.02: rechte Spalte mit gleichmäßigen Abständen */.vt-aus-side{display:flex;flex-direction:column;gap:12px}
@@ -1653,11 +1660,17 @@ html body .vt-minebtn .vt-mine-b{margin-left:4px}
 .le-via{display:inline-block;font-size:11px;font-weight:700;color:var(--cm-knopf);background:var(--cm-zart);border-radius:8px;padding:0 6px;margin-left:2px}
 @media (max-width:600px){
   .vt-dialog{width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;padding:14px 12px 0!important}
+  .vt-dialog:has(.cm-sh-r){padding-top:0!important}
+  .vt-dialog .cm-sh-bar{margin:0 -12px;padding:0 12px}
   .vt-dialog form{gap:10px}
   .vt-dialog h2{font-size:18px;line-height:1.25;overflow-wrap:anywhere}
   .vt-dialog .vt-top{gap:8px}
   .vt-dialog .vt-foot,.vt-dialog .dialog-actions{bottom:0;z-index:5;background:#fff;margin:0 -12px;padding:10px 12px calc(10px + var(--sab,0px));border-top:1px solid var(--cm-reiter);display:flex;flex-wrap:wrap;gap:8px}
   .vt-dialog .vt-foot>.vt-sub{display:none}
+  /* Symbol und Text in einer Zeile, die Knöpfe darunter */
+  .vt-li:has(>.dbi){flex-wrap:wrap}
+  .vt-li>.dbi+.vt-lit{flex-basis:calc(100% - 48px)}
+  .vt-li>.dbi~button{flex:1}
   .vt-dialog .vt-foot .vt-row{gap:8px;width:100%}
   .vt-dialog .vt-foot button,.vt-dialog .dialog-actions button{flex:1 1 calc(50% - 4px);min-height:40px;padding:6px 8px;font-size:14px}
   .vt-dialog .dialog-actions>span[style*="flex:1"]{display:none}
@@ -1700,7 +1713,7 @@ html body .vt-minebtn .vt-mine-b{margin-left:4px}
   .vt-abgr{order:1;margin-top:10px}
   .vt-abg .vt-abgr{flex-direction:row;flex-wrap:nowrap}
   .vt-abg .vt-abgr>button{flex:1 1 0!important;width:auto!important;min-width:0;min-height:46px;padding:6px 8px;justify-content:center;white-space:nowrap}
-  .vt-phhide,.vt-dialog .dialog-actions:has(>.vt-phmore)>[data-make]:not(.primary):not(.vt-phhide)~x{display:none!important}
+  .vt-phhide{display:none!important}
   .vt-dialog .dialog-actions{position:sticky}
   .vt-dialog .dialog-actions>.vt-phmore{display:block;flex:0 0 46px;font-size:20px}
   .vt-dialog .dialog-actions:has(>.vt-phmore)>button:not(.vt-phmore):not(.vt-phhide):not(.primary){flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1896,12 +1909,11 @@ body .test-results-head>.cv-in-results+.hatch-seg.hs-results:not(#_):not(#__){ma
   html body .panel>.section-title.test-detail-head>.oral-display-actions:not(#_):not(#__):not(#___){flex:none;margin-left:0!important}
 }
 
-/* ===== noten/test-create.js ===== */
-.test-create-dialog .tc-tiles label{display:flex;align-items:center;gap:10px;margin:6px 0;padding:9px 12px;border:1px solid var(--cm-linie);border-radius:12px;background:#fff;cursor:pointer}
-.test-create-dialog .tc-tiles label:has(>:checked){border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);box-shadow:0 0 0 2px #f6c27a55}
-.test-create-dialog .tc-tiles label span{display:flex;flex-direction:column}
-.test-create-dialog .tc-tiles label b{font-weight:700;color:var(--cm-text)}
-.test-create-dialog .tc-tiles label small{color:var(--cm-text-hell);font-size:13px}
+/* ===== „Test erstellen“ und „Klassenarbeit erstellen“ (Kacheln: seiten.js, noten-tests.css) ===== */
+.add-page-dialog:has(.eingabe){width:min(520px,calc(100vw - 32px))}
+.add-page-dialog:has(.eingabe) input[type=text]{margin:0}
+.eingabe~.form-error:empty,:has(>.eingabe)~.form-error:empty{display:none}
+.test-create-dialog .sp-z{margin-top:12px}
 
 /* ===== noten/arbeit-*.js, arbeiten-uebersicht.js ===== */
 .exam-untis{display:inline-flex;align-items:center;justify-content:center;height:40px;width:42px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font-size:14px;letter-spacing:.01em;flex:none}
@@ -1965,7 +1977,6 @@ body .exam-task-card-list .exam-task-card.task-header-editor:not(#_){margin:0;fl
 select.task-basis-select[hidden]{display:none}
 .ng-hide{display:none!important}
 .exam-task-cards-single{display:none}
-body .exam-combined-page table.exam-add-in-head th.task-add-column:not(#_){display:table-cell;vertical-align:middle}
 .ng-badge{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:10px 0 12px;padding:8px 8px 8px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-zart);font-size:14px;color:var(--cm-akzent-dunkel)}
 .ng-badge b{color:var(--cm-knopf)}
 .ng-badge.is-own{background:#fff4e0;border-color:#efcf9c;color:#8a5a12}
@@ -2010,7 +2021,8 @@ body .exam-head .exam-combined-topic input{max-width:260px;min-width:160px}
 .ng-entry-row>.options-stack{align-self:flex-end;flex-direction:row;align-items:center;gap:14px;height:var(--ng-ih,36px);margin:0;padding:0}
 .ng-entry-row>.options-stack>label{margin:0!important}
 .exam-combined-page .section-title input[type=text],.exam-combined-page .section-title input[type=date],.test-detail-date input[type=date]{height:40px!important}
-table.viele-zeilen:not(.exam-add-in-head) .task-add-column,table.viele-zeilen .task-space-column{display:none!important}
+/* gesperrt braucht die Tabelle keine Spalte für „+ Aufgabe“ */
+.exam-combined-page .task-table .task-space-column,.exam-locked .task-table .task-add-column{display:none!important}
 .exam-progress-btn{height:40px;padding:0 15px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font-size:14px}
 /* 1.708/1.709: Rand über dem Fortschritt unscharf – nur solange er oben klebt (sonst bleiben Knöpfe darüber scharf) */
 .exam-progress.ep-stuck::before{content:"";position:absolute;left:-1px;right:-1px;bottom:100%;height:48px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(255,255,255,.45);pointer-events:none}
@@ -2069,7 +2081,7 @@ details.exam-calculation-section .ng-info{margin-left:auto;font-weight:500;font-
   body .section-title.exam-head>.exam-head-actions,body .test-detail-head>.oral-display-actions{justify-self:end}
 }
 /* 1.895: ＋ Aufgabe im Tabellenkopf als kleiner runder Knopf, die Spalte schmal */
-body .exam-combined-page table.exam-add-in-head th.task-add-column:not(#_):not(#__),body table.exam-add-in-head td.task-add-column:not(#_):not(#__){width:68px!important;min-width:68px!important;max-width:68px!important;padding:4px!important}
+body .exam-combined-page .task-table :is(th,td).task-add-column:not(#_):not(#__){width:68px!important;min-width:68px!important;max-width:68px!important;padding:4px!important;vertical-align:middle}
 
 /* ===== noten/previous-quarter.js ===== */
 .ns-half-seg{display:inline-flex;margin:2px 0 10px}
@@ -2215,10 +2227,6 @@ body .subject-grade-dialog .sg-card .subject-test-slider:not(#_){margin:12px 0 0
 
 .k-direct-hint{margin:6px 0 14px;padding:10px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-zart);color:var(--cm-akzent-dunkel);font-size:15px}
 .k-direct-hint[hidden],.k-scale-area[hidden]{display:none!important}
-#addExamUpperMode.mode-collapsed{display:none}
-.exam-mode-summary{margin:4px 0 10px;padding:10px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-zart);color:var(--cm-akzent-dunkel);font-size:15px}
-.exam-mode-summary[hidden]{display:none}
-.exam-mode-summary .link-button{border:0;background:none;padding:0;color:var(--cm-knopf);text-decoration:underline;font:inherit;cursor:pointer}
 
 /* ===== noten/navigation-bridge.js ===== */
 body[data-module=noten] main{padding-top:0}
@@ -2267,13 +2275,12 @@ html body .plus-knopf:not(#_):not(#__){display:inline-flex!important;flex-direct
 .plus-knopf svg{width:30px;height:30px;padding:6px;border:1px solid var(--cm-linie);border-radius:50%;background:#fff}
 .plus-knopf span{font-size:12px;font-weight:500;line-height:1;letter-spacing:0;text-transform:none;white-space:nowrap}
 .plus-knopf:hover svg{background:var(--cm-grund);border-color:var(--cm-akzent-hell)}
-.exam-task-card-list>.plus-knopf:not(#_):not(#__){flex:none;margin:0;align-self:center}
-.exam-locked [data-task-action="add-task"]{visibility:hidden}
 .exam-overview-table .exam-ov-addcol:not(#_){width:92px;min-width:92px;padding:6px 4px;vertical-align:middle}
 body :is(.mm-add-big,.tests-ov-reduced) table :is(th,td).task-add-column:not(#_):not(#__){width:68px!important;vertical-align:middle;min-width:68px!important;max-width:68px;padding:6px 4px!important}
 
 /* ===== noten/language-deduct.js ===== */
-th.sr-th{color:#8a5a12;text-align:center}
+/* so breit wie ihr Inhalt, der übrige Platz gehört den Aufgaben */
+th.sr-th{width:1px;color:#8a5a12;text-align:center}
 th.sr-th small{display:block;font-weight:500;text-transform:none;letter-spacing:0;font-size:.85em}
 td.sr-td{text-align:center;white-space:nowrap}
 .sr-add{width:30px;height:30px;padding:0;display:inline-grid;place-items:center;box-sizing:border-box;border:1px dashed var(--cm-rand);border-radius:8px;background:#fff;color:var(--cm-text-blasser);font:inherit;font-size:13px;cursor:pointer}
@@ -2323,11 +2330,10 @@ html.ys-is-empty .ys-quick{display:none}
 .ys-card p{color:var(--cm-text-hell);margin:0 0 20px}
 .ys-start{height:44px;padding:0 22px;border:0;border-radius:10px;background:var(--cm-akzent);color:#fff}
 .ys-restore{display:block;margin:14px auto 0;border:0;background:none;color:var(--cm-knopf);font-size:14px;text-decoration:underline}
-.ys-dialog{width:min(860px,calc(100vw - 32px));max-height:calc(100dvh - 40px);padding:0}
+.ys-dialog{width:min(860px,calc(100vw - 32px));max-height:calc(100dvh - 40px);padding:0;color:var(--cm-text)}
 .ys-dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 40px);margin:0}
-.ys-head{padding:20px 24px 8px}
-.ys-head h2{margin:0 0 10px}
-.ys-steps{display:flex;gap:6px;list-style:none;padding:0;margin:0}
+.ys-dialog .cm-sh-bar{padding:0 24px}
+.ys-steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 24px 8px}
 .ys-steps li{flex:1;text-align:center;padding:6px 8px;border-radius:10px;background:var(--cm-grund);color:var(--cm-text-blasser);font-size:14px;font-weight:650}
 .ys-steps li.on{background:var(--cm-akzent);color:#fff}
 .ys-steps li.done{background:var(--cm-zart);color:var(--cm-knopf)}
@@ -2338,8 +2344,8 @@ html.ys-is-empty .ys-quick{display:none}
 .ys-chip input{display:none}
 .ys-chip.on{background:var(--cm-zart);border-color:var(--cm-rand);color:var(--cm-akzent);font-weight:650}
 .ys-add{display:flex;gap:8px;margin-top:14px}
-.ys-add input{flex:1;max-width:280px;height:38px;border:1px solid var(--cm-linie);border-radius:10px;padding:0 10px;font:inherit}
-.ys-add button{height:38px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer}
+.ys-add input{flex:1;max-width:280px;border:1px solid var(--cm-linie);border-radius:10px;padding:0 10px;font:inherit}
+.ys-add button{padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer}
 .ys-drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px;border:2px dashed var(--cm-rand);border-radius:14px;cursor:pointer;color:var(--cm-text-hell)}
 .ys-drop.over{background:var(--cm-zart)}
 .ys-drop input{display:none}
@@ -2371,16 +2377,15 @@ html.ys-is-empty .ys-quick{display:none}
 .ys-table tr.ys-sec td{background:var(--cm-grund);font-weight:700;color:var(--cm-knopf);font-size:13px}
 .ys-sum{margin:10px 0 0}
 .ys-err{color:var(--cm-rot);padding:0 24px;margin:6px 0 0;min-height:1.2em}
-.ys-dialog .dialog-actions{gap:10px;padding:12px 24px 20px}
-.ys-dialog .dialog-actions button{height:40px;padding:0 16px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer}
-.ys-dialog .dialog-actions .primary{background:var(--cm-akzent);color:#fff;border-color:var(--cm-akzent)}
 @media (max-width:640px){
+  .ys-dialog .cm-sh-bar,.ys-body{padding-inline:16px}
+  .ys-steps{gap:3px;margin-inline:16px}
+  .ys-steps li{padding:6px 0;font-size:12.5px}
   .ys-table th:nth-child(4),.ys-table td:nth-child(4){display:none}
 }
 
 /* ===== noten/kurs-klassen.js ===== */
 .kk{width:min(1010px,calc(100vw - 32px))}
-.kk .ys-head p{margin:0;color:var(--cm-text-hell)}
 .kk-z{display:flex;align-items:center;gap:12px;margin-top:12px}
 .kk-z[hidden]{display:none}
 .kk-z>b{flex:0 0 74px;font-weight:600}
@@ -2403,9 +2408,9 @@ html.ys-is-empty .ys-quick{display:none}
 .kk-karte .kk-hier{outline:3px solid var(--cm-aktiv-rand);outline-offset:-1px}
 .kk-nur [data-p][aria-pressed=false]{display:none}
 .kk .dialog-actions [data-nur][aria-pressed=true]{border-color:var(--cm-aktiv-rand);background:#fff4e2;color:#b4540a}
-.kk .dialog-actions{align-items:center;flex-wrap:wrap}
+.kk .dialog-actions{align-items:center;flex-wrap:wrap;gap:10px;padding:12px 24px 20px}
+.kk .dialog-actions button{height:40px;padding:0 16px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer}
 .kk .dialog-actions b{flex:1 1 200px;font-weight:600}
-.kk .dialog-actions .primary:disabled{opacity:.45;cursor:default}
 
 /* ===== noten/exam-defaults-hint.js ===== */
 .exam-defaults-hint{max-width:460px}
@@ -2628,29 +2633,32 @@ dialog.nsv-dialog{border:0;border-radius:18px;padding:24px 26px;box-shadow:0 20p
 }
 
 /* ===== noten/notenspiegel-live.js ===== */
-/* 1.773: schmalere Spalten bei eingeschaltetem Live-Notenspiegel */
-html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) :is(th,td):first-child:not(#_):not(#__){width:auto!important;min-width:170px;max-width:none;overflow:hidden;text-overflow:ellipsis}
-html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) th.task-assessment-column:not(#_):not(#__),html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) td.task-feld:not(#_):not(#__){width:118px!important;min-width:118px;max-width:118px;padding-left:6px!important;padding-right:6px!important}
-html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) td>:is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__):not(#___){width:100px!important;min-width:100px!important;max-width:100px;padding-left:4px!important;padding-right:4px}
-html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) th.task-assessment-column:not(#_):not(#__):not(#___),html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) td.task-feld:not(#_):not(#__):not(#___){width:96px!important;min-width:96px!important;max-width:96px!important;padding-left:4px!important;padding-right:4px!important}
-html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) td>:is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__):not(#___):not(#____){width:84px!important;min-width:84px!important;max-width:84px!important}
-html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) .task-partial-grade-cell:not(#_):not(#__):not(#___){width:64px!important;min-width:64px!important;max-width:64px!important}
-html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) :is(th,td).task-add-column:not(#_):not(#__):not(#___){width:72px!important;min-width:72px!important;max-width:72px!important;padding-left:4px!important;padding-right:4px!important}
-html body [data-custom-panel].nsl-on.nsl-tight table.task-table:not(.compact-entry-table) :is(th,td).task-space-column{display:none}
-html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) .task-partial-grade-cell:not(#_):not(#__){width:84px!important;min-width:84px!important;max-width:84px!important;padding-left:4px!important;padding-right:4px!important}
-html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) .task-head-label:not(#_){max-width:106px}
+/* schmalere Spalten, solange der Live-Notenspiegel neben der Tabelle steht (nsl-neben); darüber behält sie ihre normalen */
+html body [data-custom-panel].nsl-neben table.task-table:not(.compact-entry-table) :is(th,td):first-child:not(#_):not(#__){width:auto!important;min-width:170px;max-width:none;overflow:hidden;text-overflow:ellipsis}
+html body [data-custom-panel].nsl-neben table.task-table:not(.compact-entry-table) th.task-assessment-column:not(#_):not(#__),html body [data-custom-panel].nsl-neben table.task-table:not(.compact-entry-table) td.task-feld:not(#_):not(#__){width:118px!important;min-width:118px;max-width:118px;padding-left:6px!important;padding-right:6px!important}
+html body [data-custom-panel].nsl-neben table.task-table:not(.compact-entry-table) td>:is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__):not(#___){width:100px!important;min-width:100px!important;max-width:100px;padding-left:4px!important;padding-right:4px}
+html body [data-custom-panel].nsl-neben.nsl-tight table.task-table:not(.compact-entry-table) th.task-assessment-column:not(#_):not(#__):not(#___),html body [data-custom-panel].nsl-neben.nsl-tight table.task-table:not(.compact-entry-table) td.task-feld:not(#_):not(#__):not(#___){width:96px!important;min-width:96px!important;max-width:96px!important;padding-left:4px!important;padding-right:4px!important}
+html body [data-custom-panel].nsl-neben.nsl-tight table.task-table:not(.compact-entry-table) td>:is(input.task-raw-score,input.task-grade-input,select):not(#_):not(#__):not(#___):not(#____){width:84px!important;min-width:84px!important;max-width:84px!important}
+html body [data-custom-panel].nsl-neben.nsl-tight table.task-table:not(.compact-entry-table) .task-partial-grade-cell:not(#_):not(#__):not(#___){width:72px!important;min-width:72px!important;max-width:72px!important}
+html body [data-custom-panel].nsl-neben.nsl-tight table.task-table:not(.compact-entry-table) :is(th,td).task-add-column:not(#_):not(#__):not(#___){width:72px!important;min-width:72px!important;max-width:72px!important;padding-left:4px!important;padding-right:4px!important}
+html body [data-custom-panel].nsl-neben.nsl-tight table.task-table:not(.compact-entry-table) :is(th,td).task-space-column{display:none}
+html body [data-custom-panel].nsl-neben table.task-table:not(.compact-entry-table) .task-partial-grade-cell:not(#_):not(#__){width:84px!important;min-width:84px!important;max-width:84px!important;padding-left:4px!important;padding-right:4px!important}
 .nsl-tip{position:absolute;z-index:5;max-width:280px;padding:8px 12px;border-radius:12px;background:#fff;color:var(--cm-text);border:1px solid var(--cm-linie);font-size:13px;line-height:1.45;box-shadow:0 8px 22px #1c2b4622;pointer-events:none}
 .nsl-tip b{display:block;font-weight:700;color:var(--cm-knopf);margin-bottom:2px}
 .nsl-tip span{color:var(--cm-text-mittel)}
 .nsl-tip[hidden]{display:none}
-.nsl{float:right;position:sticky;top:0;z-index:4;width:420px;max-width:100%;margin:0 0 12px 18px;padding:12px 14px 12px;border:1px solid var(--cm-linie);border-radius:14px;background:#fff;box-shadow:0 4px 14px #1c2b4612;cursor:pointer}
+.nsl{float:right;position:sticky;top:0;z-index:4;width:420px;max-width:100%;margin:0 0 12px 18px;scroll-margin:19px;padding:12px 14px 12px;border:1px solid var(--cm-linie);border-radius:14px;background:#fff;box-shadow:0 4px 14px #1c2b4612;cursor:pointer}
 .nsl:hover{border-color:var(--cm-rand)}
 .nsl.nsl-stack{float:none;position:relative;width:auto;max-width:640px;margin:0 0 12px}
 .nsl-head{display:flex;align-items:center;gap:8px;margin-bottom:2px}
-.nsl-head b{font-size:15px}
+.nsl-head b{font-size:15px;white-space:nowrap}
 .nsl-sub{color:var(--cm-text-hell);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .nsl-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#2c7a4b;box-shadow:0 0 0 3px #2c7a4b33}
-.nsl-x{margin-left:auto;flex:none;width:30px;height:30px;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;color:var(--cm-knopf);font-size:13px}
+.nsl-kn{margin-left:auto;flex:none;display:flex;gap:6px}
+html body .nsl-kn>button:not([hidden]):not(#_):not(#__){display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--cm-linie);border-radius:9px;background:#fff;color:var(--cm-knopf);line-height:0}
+html body .nsl-kn>.nsl-x:not(#_):not(#__):not(#___){border-radius:50%}
+/* der Knopf zeigt die andere Lage: Feld rechts oder Feld oben */
+.nsl-stack .nsl-oben,.nsl:not(.nsl-stack) .nsl-rechts{display:none}
 .nsl .nsc-cols{border:0;padding:6px 2px 2px}
 .nsl .nsc-bar{height:120px}
 .nsl .nsc-kpi{margin:8px 0 0}
@@ -2661,8 +2669,6 @@ html body [data-custom-panel].nsl-on table.task-table:not(.compact-entry-table) 
 .nsl-narrow .nsl-sub{display:none}
 .nsl-narrow .nsc-kpi span{font-size:13px;padding:3px 8px}
 .is-compact-view .nsl{display:none}
-/* 1.877: ✕ exakt mittig */ html body .nsl-x:not(#_):not(#__){display:inline-grid;place-items:center;padding:0;line-height:0}
-html body .nsl-x svg{display:block}
 
 /* ===== noten/phone-notenspiegel.js ===== */
 .pl-bar .pl-row.plx:not(#_){display:grid;align-items:center;column-gap:8px;margin-top:8px;justify-content:stretch}
@@ -2812,7 +2818,7 @@ body .exam-combined-page .task-table:not(#_) thead th:first-child,body table.tes
 body .exam-combined-page .task-table:not(#_) td:first-child,body .exam-combined-page .task-table:not(#_) th:first-child{width:300px;min-width:240px}
 body table.test-detail-results:not(#_) td:first-child,body table.test-detail-results:not(#_) th:first-child{min-width:200px;text-align:left}
 /* 1.850: Klassenarbeiten/Klausuren – Namensspalte nur so breit wie die Namen, der Rest gleichmäßig für Aufgaben und Ergebnis */
-html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-on) .task-table:not(#_):not(#__):not(#___):not(#____) :is(td,th):first-child,body .exam-combined-results table.task-table:not(#_):not(#__):not(#___):not(#____)>*>tr>:first-child{width:1%!important;max-width:none;white-space:nowrap}
+html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) .task-table:not(#_):not(#__):not(#___):not(#____) :is(td,th):first-child,body .exam-combined-results table.task-table:not(#_):not(#__):not(#___):not(#____)>*>tr>:first-child{width:1%!important;max-width:none;white-space:nowrap}
 body .exam-combined-page .task-table:not(#_) th:not(:first-child),body table.test-detail-results:not(#_) th:not(:first-child){min-width:96px;padding-left:12px;padding-right:12px}
 .exam-combined-page .table-wrap:has(>.task-table),.test-detail-panel .table-wrap:has(>.test-detail-results),.exam-overview-page .table-wrap{width:fit-content;max-width:100%}
 
@@ -3244,10 +3250,6 @@ html.ph-lite .sn-banner{display:none}
 }
 html.classroom-privacy .sn-mark,html.classroom-privacy .sn-banner{display:none!important}
 html.classroom-privacy .sn-item :is(b,p){color:transparent!important;text-shadow:0 0 7px rgba(36,51,71,.75)}
-
-/* ===== noten/task-add.js ===== */
-.ta-dlg .ta-s{display:block;font-size:13px;color:var(--cm-text-blass);margin-top:1px}
-.ta-dlg fieldset label>span{display:block}
 
 /* ===== noten/half-year-next.js ===== */
 .hy-next .hy-intro{margin:0 0 12px;color:var(--cm-text-matt);font-size:14px;line-height:1.45}

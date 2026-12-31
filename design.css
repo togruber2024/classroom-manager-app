@@ -427,9 +427,6 @@ body[data-module=sitzplan] .classroom-aligned-symbol .classroom-symbol-slash{mar
 
 body[data-module=sitzplan] .classroom-grade-buttons{grid-template-columns:repeat(5,minmax(0,1fr))}
 
-.test-create-dialog fieldset{border:1px solid var(--cm-linie);border-radius:12px}
-body[data-module=noten] .test-create-dialog input[type=radio]{width:20px;height:20px;min-width:20px;flex:none;margin:0;appearance:auto;min-height:20px;padding:0}
-
 .test-detail-settings{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0}
 .test-detail-settings>label{display:grid;gap:6px}.test-detail-settings input[type=number]{max-width:130px}.test-detail-results td,.test-detail-results th{padding:10px;border:1px solid var(--cm-linie)}
 .test-detail-results input{width:110px;max-width:100%}.test-detail-results .task-end-grade{align-items:center;min-height:30px}
@@ -514,15 +511,6 @@ body[data-module=noten] table.previous-quarter-inline .previous-quarter-history-
 
 /* Random selection stays visible over assessment and group colours. */
 body[data-module=sitzplan] .room-grid .cell.random-selected{outline:3px solid var(--cm-akzent);outline-offset:2px;box-shadow:0 0 0 5px var(--cm-akzent-30)!important}
-
-/* Compact test creation: keep choices readable without oversized spacing. */
-body[data-module=noten] .test-create-dialog{padding:20px 24px}
-body[data-module=noten] .test-create-dialog h2{margin-bottom:6px}
-body[data-module=noten] .test-create-dialog form>p{margin:6px 0 12px}
-body[data-module=noten] .test-create-dialog form>label{margin:8px 0}
-body[data-module=noten] .test-create-dialog fieldset{margin:10px 0 0;padding:6px 12px 8px;min-width:0}
-body[data-module=noten] .test-create-dialog fieldset label{display:flex;align-items:center;gap:10px;margin:4px 0;line-height:1.3;min-height:26px}
-body[data-module=noten] .test-create-dialog .dialog-actions{margin-top:12px}
 
 
 .test-rating-symbol{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1;font-weight:700}
@@ -899,17 +887,10 @@ dialog:has(.mit-zwei){width:min(720px,calc(100vw - 32px));max-width:calc(100vw -
 /* 9.46: schräge Spaltenköpfe – zu lange Bezeichnungen enden an der Oberkante des Kopfbandes statt darüber hinauszuragen. */
 body[data-module=noten] .compact-slanted-heading:not(#_){overflow:hidden}
 
-/* 9.48: „Klausur erstellen“ – Bewertungsart mit Erklärzeile */
-#addExamUpperMode .exam-mode-opt{display:flex!important;align-items:flex-start;gap:10px}
-#addExamUpperMode .exam-mode-opt input{margin-top:4px;flex:none}
-#addExamUpperMode .exam-mode-opt small{display:block;margin-top:1px;color:var(--cm-text-hell);font-size:13px;line-height:1.35;font-weight:400}
-
 /* 9.56: „Geschlecht“ steckt jetzt in der Schülerübersicht (Knopf im Kopf) – nicht mehr in der Knopfzeile der Bewertungsseiten. */
 body[data-module=noten] [data-gender-roster]:not(#_){display:none}
 /* 9.58: ohne „Geschlecht“ übernimmt „＋ Schüler:in“ den Abstand – Schülerübersicht und ＋ Schüler:in bleiben links */
 body[data-module=noten] .task-actions>:is([data-task-action="add-student"],[data-homework-action="add-student"]){margin-right:auto}
-/* 9.67: Bewertungsart als runde Auswahlknöpfe */
-#addExamUpperMode input[type=radio]:not(#_){border-radius:50%!important}
 /* 9.87: iPad/iPhone – Seite positionsfest: kein seitliches Verschieben der ganzen Seite (breite Tabellen scrollen in ihrem eigenen Rahmen) und kein Gummiband-Nachfedern; normales Scrollen nach unten bleibt. */
 @media (pointer:coarse){html{overflow-x:clip;overscroll-behavior:none}body{overflow-x:clip;overscroll-behavior:none}.table-wrap{max-width:100%;overscroll-behavior-x:contain}}
 
