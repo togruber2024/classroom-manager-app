@@ -49,8 +49,8 @@ html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab)>*{grid-column:1!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) :has(>.kn-lab)>.hj-p{display:none!important}
 html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____) .kn-pair{justify-content:flex-end}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav small{order:5;flex:1 1 40%}
-html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav .so-dia{order:6}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav small{order:5;flex:1 1 0}
+html body dialog:not(#_):not(#__):not(#___):not(#____):not(#_____).student-overview .so-nav :is(.so-hj,.so-dia){order:6}
 }
 /* Schalter „Balken | Ring“ (dia-knoepfe.js) */
 .so-dia{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--cm-zart)}

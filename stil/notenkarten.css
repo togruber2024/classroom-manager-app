@@ -223,6 +223,12 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .ec-um{cursor:pointer}
 .tendenz .ec-um .est-v{outline:2px dashed var(--cm-akzent);outline-offset:1px}
 .ec-h .ec-mt{display:none;margin-left:auto;color:var(--cm-aktiv-text);font-size:13px;font-weight:600}
+/* „Ganzjahr“ vor der Note oben, auf schmalen Karten nur in der letzten Zeile */
+.ec-jahr{display:none}
+@media (min-width:701px){
+  .ec-h .ec-jahr{display:inline;margin-left:auto;font-size:13px}
+  .ec-jahr+.ec-big{margin-left:0}
+}
 .tendenz .ec-h .ec-mt{display:inline}
 .ec-mt+.ec-big{margin-left:0}
 :not(.tendenz)>.ec:not(.tendenz) .ec-mt+.ec-big{margin-left:auto}

@@ -214,10 +214,10 @@
 .cm-up-menu small{color:var(--cm-text-hell);font-size:12px}
 
 /* ===== schueler/ (Schülerübersicht, Notenbesprechung, Zeugnis-Check) ===== */
-.so-qseg{display:inline-flex;margin-left:auto;background:var(--cm-grund);border-radius:8px;padding:2px;height:27px;box-sizing:border-box}
-.so-qseg[hidden]{display:none}
-.so-qseg button:not(#_):not(#__){width:auto;min-width:0;white-space:nowrap;border:0;box-shadow:none!important;background:none;padding:0 10px;border-radius:6px;font:inherit;font-size:13px;color:var(--cm-text-mittel);cursor:pointer;min-height:0;height:23px}
-.so-qseg button[aria-pressed=true]:not(#_):not(#__){background:var(--cm-akzent);color:#fff}
+.so-hj{display:inline-flex;margin-left:auto;gap:2px;padding:3px;border-radius:10px;background:var(--cm-zart)}
+.so-hj+.so-dia{margin-left:0}
+.so-hj button:not(#_):not(#__){width:auto;height:28px;min-height:0;padding:0 10px;border:0;border-radius:8px;background:none;font:inherit;font-size:13px;color:var(--cm-text-mittel);white-space:nowrap}
+.so-hj button[aria-pressed=true]:not(#_):not(#__){background:var(--cm-akzent);color:#fff}
 html body .ec-split .ec-r.ec-sp:not(#_):not(#__):not(#___){display:grid;grid-template-columns:96px minmax(0,1fr) auto!important}
 html body .ec-split .ec-r.ec-sp.ec-sp2:not(#_):not(#__):not(#___){grid-template-columns:128px minmax(0,1fr) 58px 13px 128px minmax(0,1fr) 58px!important}
 html body .ec-split .ec-r.ec-sp>*:not(#_):not(#__):not(#___){grid-column:auto;order:0;grid-row:1}
@@ -238,8 +238,8 @@ html body .ec-split .ec-r.ec-sp2.ec-spt>:nth-child(6):not(#_):not(#__):not(#___)
 .so-rv-cols::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:1px dashed var(--cm-rand-hell)}
 .ec-split .ec-kap>.ec-b,.ec-split .ec-kap>.ec-ø{opacity:.4;filter:saturate(.65)}
 .so-set .ec-split .ec-pale,.so-set .ec-split .ec-kap>.ec-b,.so-set .ec-split .ec-kap>.ec-ø{opacity:1;filter:none}
-html body .so-cards.so-both:not(#_):not(#__){display:flex;flex-direction:column;align-items:stretch;gap:14px;max-width:none!important}
-html body .so-cards.so-both>.so-cw:not(#_):not(#__){width:auto;max-width:none;flex:none}
+html body .so-talk .so-cards:not(#_):not(#__){display:flex;flex-direction:column;align-items:stretch;gap:14px;max-width:none!important}
+html body .so-talk .so-cards>.so-cw:not(#_):not(#__){width:auto;max-width:none;flex:none}
 html body .ec-split .ec-r.ec-spk:not(#_):not(#__):not(#___){display:grid;grid-template-columns:96px minmax(0,1fr) auto!important}
 html body .ec-split .ec-r.ec-spk>*:not(#_):not(#__):not(#___){grid-column:auto;order:0;grid-row:1}
 html body .ec-split .ec-r.ec-spk.ec-spkw:not(#_):not(#__):not(#___):not(#____){grid-template-columns:128px minmax(0,1fr) auto!important}
@@ -327,7 +327,7 @@ details.kn-dd.kn-on>summary{font-weight:600;color:var(--cm-text)}
 
 
 @media print{
-  .so-dia{display:none!important}
+  .so-dia,.so-hj{display:none!important}
 }
 dialog.so-talk.so-narrow .so-body:not(#_):not(#__){grid-template-columns:minmax(0,1fr)!important;position:relative}
 dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:absolute;z-index:20;left:0;top:0;bottom:0;width:300px;box-shadow:12px 0 30px #1c2b4633}
@@ -639,7 +639,6 @@ dialog.so-talk:not(.so-tl-off) .so-list{display:flex}
 .so-talk .so-list .so-done.so-done-na{color:var(--cm-text-blass)}
 .so-talk .so-list .so-done.so-done-no{color:var(--cm-linie)}
 .so-talk .so-list li button>span{flex:0 1 auto}
-.so-talk .ec-qg{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:flex-start}
 .so-list b.so-gr.so-calc{box-shadow:inset 0 0 0 99px rgba(255,255,255,.55);color:var(--cm-text-hell)}
 html.classroom-dark .so-list b.so-gr.so-calc{box-shadow:inset 0 0 0 99px rgba(255,255,255,.3)!important;color:var(--cm-text-satt)}
 .student-overview.so-tl-off .so-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -689,6 +688,7 @@ html body dialog.student-overview .so-list>.so-sort>button:not(#_){flex:1 1 auto
 .sy-table th,.sy-table td{padding:6px 10px;border-top:1px solid var(--cm-linie);text-align:left}
 .sy-table thead th{position:sticky;top:0;background:var(--cm-grund);border-top:0;color:var(--cm-text-hell);font-size:13px}
 .ui-dialog .sy-table input[type=text]{width:120px;min-height:30px;margin:0;padding:3px 8px}
+.ui-dialog .sy-table input[type=text]:disabled{opacity:.4}
 .ui-dialog .sy-table input[type=checkbox],.ui-dialog .sy-pw-opt input{width:16px;height:16px;min-height:0;margin:0}
 .sy-pw-opt{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px}
 

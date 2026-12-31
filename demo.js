@@ -338,7 +338,7 @@
  /* am iPhone fehlen Themen und Punkte, die es dort nicht gibt */const LISTE=()=>Object.values(THEMEN).flat().filter(t=>!(t[4]?.handy===false&&HANDY())),punkte=t=>t[3].filter(p=>!(p[2]&&HANDY()));
  /* „Das Wichtigste zuerst“: Nummern der Themen, auch in der Broschüre */const WICHTIG=[1,2,11,12,13,24,27,32,29,42],AUSWAHL=()=>WICHTIG.map(nr=>LISTE().find(t=>t[0]===nr)).filter(Boolean);
  /* offene Fenster schließen, zurück zum Sitzplan */function raeumen(){for(const w of [A(),S(),N()])w?.document.querySelectorAll('dialog[open]').forEach(x=>x.close());A().document.querySelector('.cmpv [data-close]')?.click();A().document.querySelector('[data-view=sitzplan]').click()}
- const N=d.noten;async function noten(...tabs){await d.tipp(A,'[data-view=noten]');await warte(500);for(const t of tabs){if(!TAB(t)(await finde(N,w=>w?.document?.querySelector('.page-tab')&&w))){const k=N().document.querySelector('.path-toggle');if(k)await d.tipp(N,()=>k)}await d.tipp(N,TAB(t));await warte(350)}}
+ const N=d.noten;async function noten(...tabs){await d.tipp(A,'[data-view=noten]');await warte(500);await finde(N,w=>w?.document?.querySelector('.page-tab'));for(const t of tabs){await d.tipp(N,TAB(t));await warte(350)}}
  /* Klassenarbeit im Diagramm: zwischen Tendenz und Note wechseln */
  async function tendenz(){for(const t of [1,0]){await d.tipp(A,'.dg-wi [data-tend="'+t+'"]');await warte(1300)}}
  /* erfundene Lateinreihe für den Bereich Unterricht */

@@ -2160,14 +2160,6 @@ body[data-module=noten] table.next-quarter-inline .previous-quarter-history-cell
 body[data-module=noten] table.next-quarter-inline .previous-quarter-history-cell .task-date-input{width:114px;font-size:14px}
 body[data-module=noten] table.compact-entry-table.next-quarter-inline th.previous-quarter-history-cell{background:transparent!important;border:0!important;border-bottom:1px solid var(--line,var(--cm-linie))!important;padding:0!important;overflow:visible}
 
-/* ===== noten/q-offset.js ===== */
-html.cm-hy2 .compact-heading-label:not([data-short])[data-qp="Q1 · "]::before{content:"Q3 · "}
-html.cm-hy2 .compact-heading-label:not([data-short])[data-qp="Q2 · "]::before{content:"Q4 · "}
-html.cm-hy2:not(.ph-lite) body[data-module=noten] table:not(.compact-entry-table) th[data-qtag="Q1"]::before{content:"Q3"}
-html.cm-hy2:not(.ph-lite) body[data-module=noten] table:not(.compact-entry-table) th[data-qtag="Q2"]::before{content:"Q4"}
-html.cm-hy2:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span[data-q="Q1"]::after,html.cm-hy2:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span[data-q="Q1"]::before{content:"Q3"}
-html.cm-hy2:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span[data-q="Q2"]::after,html.cm-hy2:not(.ph-lite) body[data-module=noten] label.previous-quarter-toggle:not(#_):not(#__) span[data-q="Q2"]::before{content:"Q4"}
-
 /* ===== noten/hj-whole.js ===== */
 html body .hjw-4m:not(#_):not(#__):not(#___){color:var(--cm-rot)!important;background:#fdeceb!important;border:2px solid #d9534f!important;box-shadow:none!important}
 
