@@ -2930,7 +2930,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  // iPhone: ohne Spaltenbuchstaben und Reihennummern – mehr Platz für die Tische.
  const PH=matchMedia('(max-width:540px) and (orientation:portrait), (max-height:500px) and (pointer:coarse) and (orientation:landscape)'),hw=()=>PH.matches?0:35,hh=()=>PH.matches?0:45;
  const PZL=20,PZR=20;
-/* beim Öffnen ist der Plan eingepasst */ let scale=1,fit=true,/* Höhe der leeren Reihen */leerHoehe=45,rotated=false,fullBarW=0;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
+/* beim Öffnen steht der Plan am Mac und PC bei 100 %, auf dem iPad ist er eingepasst */ const tablet=classroomDevice.touch();let scale=1,fit=tablet,/* Höhe der leeren Reihen */leerHoehe=45,rotated=false,fullBarW=0;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
  const min=.1,max=1.5;
  /* Leiste über dem Plan: links die Ansicht (runde Knöpfe und Umschalter), rechts Spalte, Bearbeiten und Legende (Aufteilung: stil/sitzplan.css) */
  const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
@@ -3042,13 +3042,15 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  grid.addEventListener('gesturechange',e=>{if(griff?.art==='trackpad')ziehen(e.scale,e.clientX,e.clientY)});
  grid.addEventListener('gestureend',()=>{if(griff?.art==='trackpad')griff=null});
  grid.addEventListener('wheel',e=>{if(!e.ctrlKey||handy())return;e.preventDefault();if(griff?.art!=='rad')greifen(e.clientX,e.clientY,'rad');clearTimeout(radEnde);radEnde=setTimeout(()=>{griff=null},200);ziehen(griff.faktor*Math.exp(-Math.max(-30,Math.min(30,e.deltaY))/100),e.clientX,e.clientY)},{passive:false});
+ /* im Vollbild eingepasst, danach wieder wie vorher */
+ let vorher=null;window.classroomPlanVollbild=an=>{if(an===!!vorher)return;if(an){vorher={fit,scale,leerHoehe};fit=true}else{({fit,scale,leerHoehe}=vorher);vorher=null}update()};
  rotate.onclick=()=>{rotated=!rotated;if(typeof quickClose==='function')quickClose();update()};
  classroomHooks.add('initGrid','plan-zoom: Zoom aufbauen',{after(){build()}});build();
  new MutationObserver(()=>update()).observe(grid,{attributes:true,attributeFilter:['hidden']});
  document.getElementById('classroomEditRoom')?.addEventListener('change',update);
  groesse.observe(grid);document.addEventListener('fullscreenchange',update);addEventListener('resize',()=>{if(fit)update()});
  // Beim Drehen des iPads wieder einpassen.
- matchMedia('(orientation: portrait)').addEventListener('change',()=>{fit=true;update()});PH.addEventListener?.('change',()=>update());{let was=null;new MutationObserver(()=>{const c=document.documentElement.classList,now=c.contains('ph-lite');if(now!==was){was=now;update()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
+ matchMedia('(orientation: portrait)').addEventListener('change',()=>{if(tablet)fit=true;update()});PH.addEventListener?.('change',()=>update());{let was=null;new MutationObserver(()=>{const c=document.documentElement.classList,now=c.contains('ph-lite');if(now!==was){was=now;update()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
 })();
 /* 13.10: Vollbild-Knopf auch im Sitzplan – rechts neben der Perspektive, wie im Noten-Manager.
    Echtes Vollbild für den Sitzplan-Bereich; wo der Browser das nicht erlaubt (iPad-App), legt sich der Bereich über die ganze App. */
@@ -3082,7 +3084,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  let sideWas=null;
  function side(on){const b=document.querySelector('.classroom-sidebar-toggle');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
   if(on){if(sideWas===null){sideWas=open;if(open)b.click()}}else if(sideWas!==null){const w=sideWas;sideWas=null;if(w&&!open)b.click()}}
- function changed(){const on=isOn();root.classList.toggle('sp-fs-view',on);side(on);place();setTimeout(()=>dispatchEvent(new Event('resize')),60)}
+ function changed(){const on=isOn();root.classList.toggle('sp-fs-view',on);classroomPlanVollbild(on);side(on);place();setTimeout(()=>dispatchEvent(new Event('resize')),60)}
  addEventListener('keydown',e=>{if(e.key==='Escape'&&pseudo&&!document.querySelector('dialog[open]')){e.preventDefault();setPseudo(false)}});
  document.addEventListener('fullscreenchange',changed);document.addEventListener('webkitfullscreenchange',changed);
  addEventListener('resize',place);setTimeout(place,0);setTimeout(place,800);
@@ -4001,7 +4003,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
     more.querySelector('.plan-actions-more-toggle').onclick=e=>{e.stopPropagation();const open=!more.classList.contains('open');closeMenu();if(open){more.classList.add('open');menuOpen=true;e.currentTarget.setAttribute('aria-expanded','true');const r=e.currentTarget.getBoundingClientRect(),m=more.querySelector('.plan-actions-menu');m.style.position='fixed';m.style.right=Math.max(8,innerWidth-r.right)+'px';m.style.left='auto';const h=m.offsetHeight;m.style.top=(r.top-h-6>8?r.top-h-6:r.bottom+6)+'px';m.style.bottom='auto'}};
    }
    const menu=more.querySelector('.plan-actions-menu');
-   for(const b of [save,reset].filter(Boolean)){b.removeAttribute('role');if(b===reset&&!/…$/.test(label(b)))b.textContent='Einträge des Tages löschen …';/* 10.67: Symbole – Ablage (speichern) und Radiergummi (zurücksetzen) */if(!b.querySelector(':scope>.pa-mi-ic'))b.insertAdjacentHTML('afterbegin','<svg class="pa-mi-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(b===reset?'<path d="M14.5 4.5 20 10l-8.5 8.5H7L4 15.5z"/><path d="m9.5 9.5 5.5 5.5"/><path d="M11.5 18.5H20"/>':'<path d="M12 3.5v9"/><path d="m8.5 9 3.5 3.5L15.5 9"/><path d="M4 13.5v4.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5"/><path d="M4 13.5h4l1 2h6l1-2h4"/>')+'</svg>')}
+   for(const b of [save,reset].filter(Boolean)){b.removeAttribute('role');if(b===reset&&!/…$/.test(label(b)))b.textContent='Einträge des Tages löschen …';/* Tische mit Haken (speichern) und Radiergummi (zurücksetzen) */if(!b.querySelector(':scope>.pa-mi-ic'))b.insertAdjacentHTML('afterbegin','<svg class="pa-mi-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(b===reset?'<path d="M14.5 4.5 20 10l-8.5 8.5H7L4 15.5z"/><path d="m9.5 9.5 5.5 5.5"/><path d="M11.5 18.5H20"/>':'<rect x="3" y="4.6" width="7.6" height="5.6" rx="1.3"/><rect x="13.4" y="4.6" width="7.6" height="5.6" rx="1.3"/><rect x="3" y="13.8" width="7.6" height="5.6" rx="1.3"/><path d="m13.7 17 2.4 2.4 4.9-5"/>')+'</svg>')}
    /* 10.83: nur als Symbole (Name als Infotext) */
    for(const b of [save,reset,clr].filter(Boolean)){b.classList.add('pa-tool');const t=label(b).replace(/\s+/g,' ').trim();if(t&&b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t);if(!b.title)b.title=t;}
    menu.onclick=()=>closeMenu();

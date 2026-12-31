@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 31.12.2026 · Version 2.092
+Stand: 31.12.2026 · Version 2.093
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2372,3 +2372,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.090: Punktediagramm: auch die Gesamtnote mit Schnitt und Zahl der schwachen Noten
 2.091: 2. Halbjahr: beide Halbjahre in Schülerübersicht und Notenbesprechung, Quartal je Klasse nach Datum, schneller geöffnet
 2.092: Kopfnoten in den Farben der Noten, Konferenz führt zur Schülerübersicht, Konferenztermine drucken, schnellerer Start
+2.093: Sitzplan steht am Mac beim Öffnen bei 100 %, neues Symbol für Tischanordnung speichern
