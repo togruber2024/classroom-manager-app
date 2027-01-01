@@ -6,12 +6,12 @@ addEventListener('error',e=>{const t=e.target;if(fehlt||document.readyState==='c
 addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}})})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f6f8fc">
-<link rel="icon" type="image/svg+xml" href="../icon-klein.svg?v=2100">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2100">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2100">
+<link rel="icon" type="image/svg+xml" href="../icon-klein.svg?v=2101">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2101">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2101">
 <title>Classroom-Manager · Noten</title>
-<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2100">
-<link rel="stylesheet" data-farben href="../design.css?v=2100"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2100"><link rel="stylesheet" data-farben data-farbe="studio" media="not all" href="../stil/farbe-studio.css?v=2100"><link rel="stylesheet" data-farben data-farbe="rainbow" media="not all" href="../stil/farbe-rainbow.css?v=2100"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2100"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2100"><link rel="stylesheet" data-farben href="../stil/notenkarten.css?v=2100"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2100">
+<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2101">
+<link rel="stylesheet" data-farben href="../design.css?v=2101"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2101"><link rel="stylesheet" data-farben data-farbe="studio" media="not all" href="../stil/farbe-studio.css?v=2101"><link rel="stylesheet" data-farben data-farbe="rainbow" media="not all" href="../stil/farbe-rainbow.css?v=2101"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2101"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2101"><link rel="stylesheet" data-farben href="../stil/notenkarten.css?v=2101"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2101">
 </head>
 <body data-module="noten">
 <main>
@@ -221,12 +221,12 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
     <form method="dialog">
       <h2 id="notenspiegelTitle">Notenspiegel</h2>
       <p id="notenspiegelDescription"></p>
-      <div class="tr-ns-tools"><label class="toggle notenspiegel-mode-toggle"><input type="checkbox" role="switch"><span></span></label><div class="ns-knoepfe pi-skip"><button id="nsLiveButton" type="button" title="Den Notenspiegel live neben der Ergebnistabelle zeigen; er aktualisiert sich beim Eintragen.">Live-Notenspiegel</button><button id="compareNotenspiegel" type="button" title="Diesen Notenspiegel mit anderen Klassen oder Fächern vergleichen">Vergleichen</button><button class="nsw-tabelle" type="button" title="Alle Noten bildschirmfüllend zeigen">Alle Noten</button><button id="printNotenspiegel" type="button" title="Notenspiegel ohne Namen drucken">Drucken</button></div></div>
+      <div class="tr-ns-tools"><label class="toggle notenspiegel-mode-toggle"><input type="checkbox" role="switch"><span></span></label><div class="mean-seg ns-art" role="radiogroup" aria-label="Ansicht"><button type="button" role="radio" data-art="">Zeichen</button><button type="button" role="radio" data-art="noten">Noten</button><button type="button" role="radio" data-art="prozent">Prozent</button></div><div class="ns-knoepfe pi-skip"><button id="nsLiveButton" type="button" title="Den Notenspiegel live neben der Ergebnistabelle zeigen; er aktualisiert sich beim Eintragen.">Live-Notenspiegel</button><button id="compareNotenspiegel" type="button" title="Diesen Notenspiegel mit anderen Klassen oder Fächern vergleichen">Vergleichen</button><button class="nsw-tabelle" type="button" title="Alle Noten bildschirmfüllend zeigen">Alle Noten</button><button id="printNotenspiegel" type="button" title="Notenspiegel ohne Namen drucken">Drucken</button></div></div>
       <div class="table-wrap"><table class="notenspiegel-table" id="notenspiegelTable"></table></div>
     </form>
   </dialog>
 </main>
 <script data-keep>/* Beispieldaten nur laden, wenn es noch keine Klassen gibt (erster Start) oder in der Demo; data-keep: bleibt in der Auslieferung vor noten.js */{let demo;try{demo=window.top.cmDemo}catch{}if(demo||localStorage.getItem('notenrechner-klassen-v1')===null)document.write('<script src="beispieldaten.js"><\/script>')}</script>
-<script src="noten.js?v=2100"></script>
+<script src="noten.js?v=2101"></script>
 </body>
 </html>

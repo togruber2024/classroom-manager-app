@@ -95,14 +95,14 @@ html:not(.ph-lite):not(.is-phone) body .section-title:has(>.oral-display-actions
 .tr-ns-dialog p.ns-sub{margin:2px 0 14px;color:var(--cm-text-hell)}
 /* Leiste beider Notenspiegel-Fenster: links die Ansicht, rechts die Knöpfe */
 .tr-ns-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 16px}
-.tr-ns-hs{margin:0!important}
+.tr-ns-tools>.mean-seg{margin:0!important}
 .ns-knoepfe{display:flex;gap:8px;margin-left:auto}
 .ns-knoepfe>button:not(#_){display:inline-flex;align-items:center;justify-content:center;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);cursor:pointer}
 .ns-knoepfe>button:hover:not(#_){background:var(--cm-grund)}
 .ns-knoepfe>.nl-info[aria-expanded=true]:not(#_){background:var(--cm-zart)}
 .ns-knoepfe>button[hidden]:not(#_){display:none}
 .ns-knoepfe svg{width:20px;height:20px}
-.tr-ns-hs[hidden]{display:none!important}
+.tr-ns-tools>.mean-seg[hidden],.ns-art>[hidden]{display:none!important}
 .tr-ns-hs button{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:0 8px!important}
 .tr-ns-empty{margin:18px 0 6px!important}
 html:not(.ph-lite) body[data-module=noten] :is(.panel>.section-title>:is(.task-actions,.semester-table-tools,.custom-heading-controls),.test-toolbar>.tt-right)>:is(.student-overview-button,.vl-open,.exam-progress-btn,.cm-ro-open,.notenspiegel-button,.nachschreib-button,.nsh-knopf,.page-print-button,.test-results-print,.ew-btn,.clear-students-button,.vt-allbtn):not(#_):not(#__):not(#___){width:34px;min-width:34px;height:34px!important;min-height:34px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center}
@@ -460,11 +460,9 @@ html body table.qso td.qso-hj:not(.qa-edit,.qa-kn):not(#_):not(#__){background-c
 table.qso th.qso-cur.qso-alt .qso-b2{background:var(--cm-flaeche)}
 table.qso th.qso-prev.qso-alt .qso-b2{background:var(--cm-reiter)!important}
 table.qso th.qso-hj .qso-b2{background:var(--cm-flaeche)}
-/* Zeilenlinie über der festen Namensspalte, sonst scheinen dort die senkrechten Linien der verschobenen Spalten durch */
-table.qso tbody>tr>:first-child::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:var(--cm-linie);pointer-events:none}
 table.qso .qso-stk{position:sticky!important;z-index:2}
 /* Zusammengelegte Rahmen wandern nicht mit: Linien der festen Spalten selbst ziehen, sonst scheint in den Fugen die Tabelle darunter durch */
-table.qso td.qso-stk::before{content:"";position:absolute;inset:-1px 0 0 -1px;border-left:inherit;box-shadow:inset 0 1px var(--cm-linie);pointer-events:none}
+table.qso :is(td.qso-stk,tbody>tr>:first-child)::before{content:"";position:absolute;inset:-1px 0 0 -1px;border-left:inherit;box-shadow:inset 0 1px var(--cm-linie);pointer-events:none}
 table.qso td.qso-stk.qso-gs::before{left:-2px}
 table.qso th.qso-stk{z-index:4}
 table.qso th.qso-stk1{z-index:5}
@@ -474,7 +472,7 @@ table.qso td.qso-stk1{box-shadow:-8px 0 10px -6px rgba(35,61,96,.35)!important;b
 @media print{
   table.qso .qso-b1,table.qso .qso-b2,table.qso .qso-tg,table.qso .qso-gt,table.qso .qso-mt{display:none!important}
   table.qso .qso-stk{position:static!important;box-shadow:none!important}
-  table.qso td.qso-stk::before{content:none}
+  table.qso :is(td.qso-stk,tbody>tr>:first-child)::before{content:none}
 }
 /* 1.852: berechnete Durchschnitte des laufenden Quartals (Ø mündlich, Ø Tests, SoMi-Ergebnis) blass wie die übrigen berechneten Werte */
 html body table.qso td.qso-cur.qso-r:not(#_):not(#__)>span{opacity:.5;font-weight:500}
@@ -1848,9 +1846,16 @@ body .test-detail-results button.test-ab-toggle:not(#_){font-weight:700!importan
 .ng-box .ng-info{margin-left:auto;font-weight:500;font-size:14px;color:var(--cm-text-hell);text-align:right}
 .ng-box .ng-inner{padding:4px 18px 16px}
 .ng-box .test-variant-card{border:0;background:transparent;box-shadow:none!important;padding:0}
+.ng-box .ng-intern{padding:10px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:#fff}
+.ng-intern p{flex:1 1 260px;margin:0;font-size:14px;color:var(--cm-text-hell)}
+/* beide Regler genau untereinander */.ng-intern .tsl{margin-inline:-15px}
 
 .tsl-card .test-scale-head .test-detail-settings{gap:10px 18px;margin:0}
 .tsl-card{margin-bottom:14px}
+/* interne Rechnung: die Note klein am rechten Rand des Zeichens (100 px breit); in den schmalen Spalten ist dafür kein Platz */
+td:has(>.test-note){position:relative}
+.test-note{position:absolute;right:calc(50% - 43px);top:50%;transform:translateY(-50%);font-size:11px;font-weight:600;line-height:1;color:var(--cm-text);opacity:.75;pointer-events:none}
+.is-compact-view .test-note{display:none}
 .tests-ov-reduced .task-results-heading .task-actions,.tests-ov-reduced .task-participation-display,.tests-ov-reduced .task-results-heading .oral-display-actions>.seg-toggle,.tests-ov-reduced [data-hatching-toggle],.tests-ov-reduced .hatch-seg{display:none!important}
 .test-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 12px}
 .test-toolbar>div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -1907,7 +1912,7 @@ body .test-detail-head label.test-detail-topic:not(#_),body .test-detail-head la
 .tsl-tag b{font-size:13px;font-weight:800}
 .tsl-tag small{font-size:11px;font-weight:650;opacity:.75}
 .tsl-lab{position:absolute;top:42px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--cm-text);white-space:nowrap;pointer-events:none}
-.tsl-ends{display:flex;justify-content:space-between;margin:0 4px;font-size:13px;color:var(--cm-text-hell)}
+.tsl-ends{display:flex;justify-content:space-between;margin:0 16px;font-size:13px;color:var(--cm-text-hell)}
 .tsl.is-locked{opacity:.55}
 .tsl.is-locked .tsl-handle{cursor:not-allowed}
 .test-defaults-badge{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:4px 0 14px;padding:8px 8px 8px 14px;border:1px solid var(--cm-linie);border-radius:12px;background:var(--cm-zart);font-size:14px;color:var(--cm-akzent-dunkel)}
@@ -1957,6 +1962,7 @@ html body .exam-overview-back:not(#_):not(#__):not(#___){width:auto;min-width:0;
 .exam-locked input.task-raw-score:is(:disabled,.lock-ro),.exam-locked input.test-raw-input:is(:disabled,.lock-ro),.exam-locked .exam-head input:is(:disabled,.lock-ro){background:var(--cm-grund)!important;color:var(--cm-text-hell)!important}
 .exam-locked input.task-grade-input:is(:disabled,.lock-ro){opacity:1;color:var(--cm-text)!important;-webkit-text-fill-color:var(--cm-text)}
 .exam-locked :is(.task-remove,[data-task-action="remove-task"],[data-task-action="add-student"],[data-task-action="add-task"],[data-task-action="clear-grades"],[data-assessment-import],[data-tproxy="add-student"],[data-tproxy="import"],[data-tclear],.test-defaults-badge button,.ng-mode button,.tsl-mode button,.tsl-handle,.test-ab-toggle,.exam-task-card button,.exam-task-card select,.exam-task-card input){opacity:.45!important;pointer-events:none}
+.exam-locked :is([data-regel],.exam-failure-warning button){display:none}
 .exam-ov-lock{margin-left:4px;font-size:.9em}
 
 .exam-combined-page input.task-grade-input::-webkit-inner-spin-button,.exam-combined-page input.task-grade-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -2068,21 +2074,29 @@ details.ng-unused{display:none}
 .ng-basis-row select{height:38px;padding:0 12px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;font:inherit;font-weight:500}
 .exam-calculation-section .section-title>.oral-display-actions{display:none!important}
 .ng-slider .tsl-track{margin:78px 16px 44px}
-.ng-slider.is-locked{opacity:.75}
+.ng-slider.is-locked>:is(.tsl-track,.tsl-ends){opacity:.75}
 .ng-slider.is-locked .tsl-handle{width:3px;margin-left:-1.5px;border-radius:0;box-shadow:none;background:linear-gradient(#fff,#fff) center/3px 22px no-repeat;cursor:not-allowed}
 .ng-slider .tsl-handle.is-anchor::after{content:"🔒";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px}
 .ng-slider .tsl-handle.is-active{box-shadow:0 0 0 5px #2f5f9b2e,0 2px 6px #233d6033}
 .ng-slider .tsl-ghost{position:absolute;top:50%;width:20px;height:30px;margin:-15px 0 0 -10px;border:2px dashed var(--cm-akzent-hell);border-radius:12px;pointer-events:none;background:#ffffff80}
-.ng-live{display:flex;align-items:center;gap:18px;margin:4px 0 6px;padding:8px 12px;border:1px solid var(--cm-reiter);border-radius:12px;background:var(--cm-grund)}
-.ng-live-t{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--cm-text-hell);font-weight:700;width:96px}
-.ng-live-bars{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
-.ng-live-bars>div{display:grid;grid-template-columns:auto auto;align-items:end;column-gap:5px;font-size:13px}
-.ng-live-bars i{grid-row:1/3;width:12px;border-radius:4px 4px 0 0;display:block}
-.ng-live-bars b{font-size:15px}
-.ng-live-bars span{grid-column:2;color:var(--cm-text-hell);font-size:12px}
-.ng-live-bars em{font-style:normal;font-size:12px;font-weight:800;margin-left:2px}
-.ng-live-bars em.up{color:#1f8a4c}
-.ng-live-bars em.dn{color:#c0504a}
+.ng-live{container-type:inline-size;margin:4px -6px 14px;padding:12px 16px 10px;border:1px solid var(--cm-linie);border-radius:12px;background:#fff}
+.ng-live-kopf{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-height:38px}
+.ng-live-kopf>b{margin-right:auto}
+.ng-live-kopf>.mean-seg{margin:0!important}
+.ng-live-kopf>span{font-size:14px;color:var(--cm-text-hell)}
+.ng-live-kopf>span b{color:var(--cm-text)}
+.ng-live-kopf small{font-size:inherit}
+/* schmal (hochkant) bleibt die Zeile in der Vorschau einzeilig */@container (max-width:680px){.ng-live-kopf:has(>.mean-seg)>b,.ng-live-kopf:has(>.mean-seg) small{display:none}.ng-live-kopf>.mean-seg{margin-right:auto!important}}
+.ng-live-kopf>.zu-viel,.ng-live-kopf>.zu-viel b{color:var(--cm-rot)}
+.ng-live-kopf>button,.exam-failure-warning button{height:36px;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ng-live-kopf>:is([data-regel=start],[data-regel=ok]){border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
+.exam-failure-warning button{float:right;margin:-6px -6px -6px 14px}
+.ng-live .nsc-cols{padding:8px 0 0;border:0;cursor:default}
+.ng-live i{position:relative;background:currentColor}
+/* beim Ziehen: was dazukommt, ist schraffiert, was wegfällt, nur noch umrandet */
+.ng-live :is(.zu,.weg)::before{content:"";position:absolute;inset:0 0 auto;box-sizing:border-box;height:var(--teil);border-radius:6px 6px 0 0}
+.ng-live .zu::before{background:repeating-linear-gradient(135deg,#ffffffb3 0 4px,transparent 4px 9px)}
+.ng-live .weg::before{border:2px dashed color-mix(in srgb,currentColor 72%,var(--cm-text));border-bottom:0;background:#fff}
 details.exam-calculation-section.ng-box>summary{display:flex;align-items:center;gap:10px}
 details.exam-calculation-section .ng-info{margin-left:auto;font-weight:500;font-size:14px;color:var(--cm-text-hell)}
 .ng-two{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
@@ -2191,14 +2205,13 @@ body[data-module=noten] .homework-table select[data-homework-status]:not(.hw-sym
 .subject-grade-dialog .sts-lab{position:absolute;top:42px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;color:var(--cm-text);white-space:nowrap;letter-spacing:.04em}
 .subject-grade-dialog .sts-ends{display:flex;justify-content:space-between;margin:0 0 8px;font-size:13px;color:var(--cm-text-hell)}
 .subject-grade-dialog .sts-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.subject-grade-dialog .sts-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--cm-text-hell);font-weight:700}
-.subject-grade-dialog .sts-legend b{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:4px;vertical-align:-1px}
 .subject-grade-dialog [data-ks-kmk],.subject-grade-dialog [data-sts-reset]{height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;cursor:pointer}
 .subject-grade-dialog .sg-intro{margin:0 0 12px;color:var(--cm-text-hell);font-size:15px}
 .subject-grade-dialog .sg-card{margin:0 0 12px;padding:14px 16px;border:1px solid var(--cm-linie);border-radius:14px;background:var(--cm-grund)}
 .subject-grade-dialog .sg-card.sg-inline{padding-top:10px;padding-bottom:10px}
 .subject-grade-dialog .sg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
 .subject-grade-dialog .sg-head h3{margin:0;font-size:16px;font-weight:700}
+.subject-grade-dialog .sg-head>.toggle{margin:0}
 .subject-grade-dialog .sg-head+*:not([hidden]){margin-top:12px}
 .subject-grade-dialog .sg-card>*:not(.sg-head){margin-top:12px}
 .subject-grade-dialog .sg-card>[hidden],.subject-grade-dialog .sg-off,.subject-grade-dialog .sg-card>.e-hide{display:none!important}
@@ -2224,15 +2237,13 @@ body .subject-grade-dialog input.sg-num:not(#_){box-sizing:border-box;width:64px
   .subject-grade-dialog .sg-kgrid>.sg-kh{grid-column:1/-1;font-weight:650}
   .subject-grade-dialog .sg-kgrid>.sg-sep{display:none}
 }
-.subject-grade-dialog .sg-pills{display:flex;flex-wrap:wrap;gap:8px}
+.subject-grade-dialog .sg-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .subject-grade-dialog .sg-pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:999px;background:#fff;font-weight:600;cursor:pointer}
 .subject-grade-dialog .sg-pill:has(>:checked){background:var(--cm-zart);border-color:var(--cm-rand);color:var(--cm-akzent-dunkel)}
 .subject-grade-dialog .sg-pill input{width:16px;height:16px;margin:0;accent-color:var(--cm-akzent)}
 .subject-grade-dialog .sg-pill.is-disabled{opacity:.45}
 .subject-grade-dialog .sg-direct{margin:12px 0 0;padding:10px 14px;border:1px dashed var(--cm-rand-hell);border-radius:10px;background:#fff;color:var(--cm-text-matt);font-size:14px}
 body .subject-grade-dialog .sg-card .subject-test-slider:not(#_){margin:12px 0 0;padding:0 6px;border:0;background:none}
-.subject-grade-dialog .sg-card .subject-test-slider>p,.subject-grade-dialog .sg-card .sts-legend{display:none}
-.subject-grade-dialog .sg-card .sts-foot:not(:has(button:not([hidden]))){display:none}
 .subject-grade-dialog .sg-tbl{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);cursor:pointer}
 .subject-grade-dialog .sg-tbl svg{width:20px;height:20px}
 .subject-grade-dialog .sg-tbl[aria-pressed=true]{background:var(--cm-zart);border-color:var(--cm-rand)}
@@ -2464,7 +2475,7 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
 /* auch niedrige Säulen sicher treffen */
 .nsc-tap i{position:relative}
 .nsc-tap i::after{content:'';position:absolute;inset:-10px 0 0}
-:is(.nsc-cols,.nsv-cols) .on i{box-shadow:0 0 0 3px var(--cm-akzent-55)}
+:is(.nsc-cols,.nsv-cols,.nsp) .on i{box-shadow:0 0 0 3px var(--cm-akzent-55)}
 .nsc-tip{position:absolute;z-index:3;padding:8px 12px;border-radius:12px;background:#fff;color:var(--cm-text);border:1px solid var(--cm-linie);font-size:13px;line-height:1.45;box-shadow:0 8px 22px #1c2b4622}
 .nsc-tip b{display:block;font-weight:700;color:var(--cm-knopf);margin-bottom:2px}
 .nsc-tip span{color:var(--cm-text-mittel)}
@@ -2480,6 +2491,24 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
 .nsc-cols{cursor:pointer;display:grid;gap:6px;align-items:end;padding:10px 6px 4px;border:1px solid var(--cm-reiter);border-radius:14px;background:#fff}
 .nsc-cols.p{gap:3px}
 .nsc-col{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+/* ein Test in Prozent */
+.nsp{cursor:pointer;padding:22px 18px 10px;border:1px solid var(--cm-reiter);border-radius:14px;background:#fff;font-size:12px;line-height:1.2;color:var(--cm-text-blass)}
+.nsp-feld{position:relative;height:190px;border-bottom:1px solid var(--cm-linie);background:linear-gradient(var(--cm-reiter) 1px,transparent 1px) 0 0/100% calc(100%/var(--n))}
+.nsp-feld svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--cm-akzent);stroke:none}
+.nsp-feld polygon{opacity:.1}
+.nsp-feld polyline{fill:none;stroke:var(--cm-akzent);stroke-width:2;stroke-opacity:.75;vector-effect:non-scaling-stroke}
+.nsp-s{position:absolute;bottom:0;width:calc(100%/101);padding:0 .7px;display:flex;flex-direction:column;gap:2px}
+.nsp-s::after{content:'';position:absolute;inset:-10px var(--r) 0 var(--l)}
+.nsp-s i{flex:1;border-radius:2px;box-shadow:inset 0 0 0 .5px #24334b2e}
+.nsp-mw{position:absolute;inset:0 auto;border-left:2px dashed var(--cm-text-hell);pointer-events:none}
+.nsp-mw small{position:absolute;top:-17px;left:-2px;font-size:12px;font-weight:700;color:var(--cm-text-hell);white-space:nowrap}
+.nsp-mw.links small{left:auto;right:0}
+.nsp-grenzen,.nsp-achse{position:relative;height:34px;margin-top:5px}
+.nsp-grenzen>div{position:absolute;text-align:center}
+.nsp-grenzen i{display:block;height:8px;margin:0 .75px 5px}
+.nsp-grenzen span{font-size:13px;font-weight:700;color:var(--cm-text)}
+.nsp-achse{height:15px}
+.nsp-achse span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .nsc-bar{width:100%;height:150px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--cm-linie);margin-bottom:5px}
 .nsc-bar i{display:block;width:70%;max-width:46px;border-radius:6px 6px 0 0;padding:0;min-height:4px}
 .nsc-col b{font-size:15px;color:var(--cm-text);line-height:1.2;margin-top:2px}
@@ -2496,6 +2525,8 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
   .nsc-bar{height:110px}
   .nsc-cols.p .nsc-col b{font-size:12px}
   .nsc-cols.p .nsc-col span{font-size:11px}
+  .nsp-s{width:4px;padding:0}
+  .nsp-achse span:nth-child(even){display:none}
 }
 
 /* ===== noten/notenspiegel-compare.js ===== */
