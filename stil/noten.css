@@ -2084,9 +2084,23 @@ details.ng-unused{display:none}
 .ng-slider .tsl-ghost{position:absolute;top:50%;width:20px;height:30px;margin:-15px 0 0 -10px;border:2px dashed var(--cm-akzent-hell);border-radius:12px;pointer-events:none;background:#ffffff80}
 .ng-live{container-type:inline-size;margin:4px -6px 14px;padding:12px 16px 10px;border:1px solid var(--cm-linie);border-radius:12px;background:#fff}
 .ng-live-kopf{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-height:38px}
-.ng-live-kopf>b{margin-right:auto}
+.ng-live-kopf>b{margin-right:auto;white-space:nowrap}
 .ng-live-kopf>.mean-seg{margin:0!important}
 /* schmal (hochkant) bleibt die Zeile in der Vorschau einzeilig */@container (max-width:720px){.ng-live-kopf:has(>.mean-seg)>b{display:none}.ng-live-kopf>.mean-seg{margin-right:auto!important}}
+/* welche Aufgaben nachgeben: Knopf in der Vorschau und Fenster mit dem Notenspiegel je Aufgabe */
+.ng-live-kopf>[data-regel=wahl]{min-width:0;max-width:260px;padding-right:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff no-repeat right 11px center/15px var(--cm-pfeil)}
+@container (min-width:560px){.ng-live-kopf:has([data-regel=wahl]){flex-wrap:nowrap}}
+@container (max-width:900px){.ng-live-kopf:has([data-regel=wahl])>b{display:none}.ng-live-kopf:has([data-regel=wahl])>.mean-seg{margin-right:auto!important}}
+.ng-aufgaben{width:min(40px + var(--n)*260px,calc(100vw - 32px))}
+.ng-aufgaben .vw-g{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.ng-aufgaben .vw-c{gap:10px}
+.ng-aufgaben .vw-c>b{flex:1;padding-right:30px}
+.ng-aufgaben .vw-c::after{content:"";position:absolute;top:12px;right:12px;box-sizing:border-box;width:22px;height:22px;border:1.5px solid var(--cm-rand);border-radius:7px;background:#fff}
+.ng-aufgaben .vw-c:has(:checked)::after{border-color:var(--cm-akzent);background:#fff no-repeat center/18px var(--cm-haken)}
+.ng-aufgaben .vw-c>span{font-size:14px;color:var(--cm-text-hell)}
+.ng-aufgaben .vw-c>.zu-viel{color:var(--cm-rot)}
+.ng-aufgaben .nsc-bar{gap:5px;height:46px;margin:0}
+.ng-aufgaben .nsc-bar i{flex:1;max-width:none;min-height:0;border-radius:4px 4px 0 0}
 .ng-live-kopf>button,.exam-failure-warning button{height:36px;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .ng-live-kopf>:is([data-regel=start],[data-regel=ok]){border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
 .exam-failure-warning{padding:12px 16px;border:1px solid #efc088;border-radius:10px;background:#fff1df;color:#93430b;font-weight:600}
@@ -2097,6 +2111,7 @@ details.ng-unused{display:none}
 .ng-live :is(.zu,.weg)::before{content:"";position:absolute;inset:0 0 auto;box-sizing:border-box;height:var(--teil);border-radius:6px 6px 0 0}
 .ng-live .zu::before{background:repeating-linear-gradient(135deg,#ffffffb3 0 4px,transparent 4px 9px)}
 .ng-live .weg::before{border:2px dashed color-mix(in srgb,currentColor 72%,var(--cm-text));border-bottom:0;background:#fff}
+/* im Dunkelmodus kehrt ein Filter die Säule um, aus Schwarz wird dort der Grund */html.cm-dark-grades .ng-live .weg::before{background:#000}
 details.exam-calculation-section.ng-box>summary{display:flex;align-items:center;gap:10px}
 details.exam-calculation-section .ng-info{margin-left:auto;font-weight:500;font-size:14px;color:var(--cm-text-hell)}
 .ng-two{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
