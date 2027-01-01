@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 01.01.2027 · Version 2.105
+Stand: 01.01.2027 · Version 2.106
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2389,3 +2389,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.103: Zu viele 5 und 6 rot und mit Knopf in allen Notenspiegeln, Live-Notenspiegel in den Notengrenzen immer da und mit Durchschnitt, Regel für die ganze Arbeit, Durchschnitt in Punkten und Fehlern, Konferenz: Wischen und Pfeiltasten
 2.104: iPad drehen: Konferenzansicht und offene Fenster passen sich jedes Mal an
 2.105: Auf 30 % anpassen zeigt immer sofort die Vorschau mit den neuesten Ergebnissen
+2.106: Notengrenzen: Schieber bleibt nach dem Eintragen und in der Vorschau über der Tabelle, Vorschau hochkant einzeilig, Demo angepasst

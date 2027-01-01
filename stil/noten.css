@@ -2086,7 +2086,7 @@ details.ng-unused{display:none}
 .ng-live-kopf{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-height:38px}
 .ng-live-kopf>b{margin-right:auto}
 .ng-live-kopf>.mean-seg{margin:0!important}
-/* schmal (hochkant) bleibt die Zeile in der Vorschau einzeilig */@container (max-width:640px){.ng-live-kopf:has(>.mean-seg)>b{display:none}.ng-live-kopf>.mean-seg{margin-right:auto!important}}
+/* schmal (hochkant) bleibt die Zeile in der Vorschau einzeilig */@container (max-width:720px){.ng-live-kopf:has(>.mean-seg)>b{display:none}.ng-live-kopf>.mean-seg{margin-right:auto!important}}
 .ng-live-kopf>button,.exam-failure-warning button{height:36px;padding:0 14px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .ng-live-kopf>:is([data-regel=start],[data-regel=ok]){border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
 .exam-failure-warning{padding:12px 16px;border:1px solid #efc088;border-radius:10px;background:#fff1df;color:#93430b;font-weight:600}
@@ -2500,6 +2500,7 @@ body .test-results-head>.ps-seg+.hatch-seg.hs-results:not(#_):not(#__):not(#___)
 .nsc-pv-t{flex:none;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--cm-akzent);color:#fff;font-size:13px}
 .nsc-prov .nsc-bar i{-webkit-mask:repeating-linear-gradient(135deg,#000 0 6px,rgba(0,0,0,.5) 6px 10px);mask:repeating-linear-gradient(135deg,#000 0 6px,rgba(0,0,0,.5) 6px 10px)}
 .nsc-kpi small{color:var(--cm-text-blass);font-size:12px}
+.nsc-kpi>small{align-self:center}
 .nsc-kpi{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
 .nsc-kpi span{border:1px solid var(--cm-linie);border-radius:10px;padding:6px 12px;font-size:14px;background:var(--cm-grund);color:var(--cm-text-satt)}
 .nsc-kpi b{font-size:15px;color:var(--cm-text)}
