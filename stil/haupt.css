@@ -66,10 +66,12 @@
 .classroom-backup-dialog .backup-last{font-size:14px;color:var(--cm-text-hell);margin:2px 0 14px}
 .classroom-backup-dialog .backup-last.is-due{color:var(--cm-aktiv-satt);font-weight:600}
 .classroom-backup-dialog .backup-safari{margin:-6px 0 14px;padding:8px 12px;border-radius:10px;background:#fff4e0;color:#7a3f00;font-size:13px;line-height:1.4}
-.classroom-safari-hint{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 22px 0;padding:9px 14px;border:1px solid #efcf9c;border-radius:12px;background:#fff4e0;color:#7a3f00;font-size:14px;line-height:1.4}
-.classroom-safari-hint button{flex:none;border:1px solid #d4ac7d;border-radius:10px;background:#fff;color:#8a4a0c;padding:6px 12px;font:inherit;cursor:pointer}
+.cm-hinweiszeile{display:flex;align-items:center;gap:12px;margin:10px 12px 0;padding:9px 14px;border:1px solid #efcf9c;border-radius:12px;background:#fff4e0;color:#7a3f00;font-size:14px;line-height:1.4}
+.cm-hinweiszeile span{flex:1}
+.cm-hinweiszeile .es-rund{position:static;flex:none;width:32px;height:32px;background:none;color:inherit;cursor:pointer}
+.cm-hinweiszeile button:not(.es-rund){flex:none;border:1px solid #d4ac7d;border-radius:10px;background:#fff;color:#8a4a0c;padding:6px 12px;font:inherit;cursor:pointer}
 @media(max-width:600px){
-  .classroom-safari-hint{margin:8px 12px 0;flex-direction:column;align-items:stretch}
+  .cm-hinweiszeile{margin:8px 12px 0;flex-direction:column;align-items:stretch}
 }
 
 /* ===== backup-location.js ===== */
@@ -2460,7 +2462,29 @@ textarea.cr-text{display:block;box-sizing:border-box;width:calc(100% - 36px);mar
 .vt-givem{position:fixed;z-index:2147483001;width:280px;background:#fff;border:1px solid var(--cm-linie);border-radius:12px;box-shadow:0 14px 34px #1d2b4033;padding:6px;display:flex;flex-direction:column;gap:2px;font:15px/1.35 -apple-system,system-ui,sans-serif}
 .vt-givem button{display:flex;align-items:center;gap:10px;padding:10px;border:0;border-radius:9px;background:none;text-align:left;font:inherit;color:var(--cm-knopf);font-weight:600;cursor:pointer}
 .vt-givem button:hover{background:var(--cm-zart)}
+.vt-givem small{display:block;color:var(--cm-text-hell);font-size:13px;font-weight:400}
 .vt-givem svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Übung über IServ geben: Link und Datei nebeneinander */
+.sp-dlg.isv{width:min(860px,calc(100vw - 24px));max-height:92dvh}
+.isv-w{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.isv-w section{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:12px;padding:16px;border:1px solid var(--cm-rand);border-radius:14px;background:#fff}
+.isv-w h3{display:flex;align-items:center;gap:10px;margin:0;font-size:17px}
+.isv-w h3 i{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--cm-zart);color:var(--cm-knopf)}
+:is(.isv-w h3,.isv .sp-f) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.isv-w h3 small{margin-left:auto;padding:4px 11px;border-radius:999px;background:var(--cm-zart);color:var(--cm-knopf);font-size:13px;font-weight:600}
+.isv-w ol{margin:0;padding-left:22px}
+.isv-w li+li{margin-top:4px}
+.isv-m{margin:0;padding:12px 14px;border-radius:12px;background:var(--cm-grund);color:var(--cm-text-mittel);font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.isv-w section>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.isv :is(section,.sp-f) button{height:40px;padding:0 6px;white-space:nowrap;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.isv section button.pri{border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
+.isv-m b{display:block;margin-bottom:8px;color:var(--cm-text)}
+.isv .sp-f{padding:14px 16px;border-radius:14px}
+.isv .sp-f button{flex:none;padding:0 14px}
+.isv .sp-f b{font-weight:600}
+.sp-dlg.isv:not(:has(section+section)){width:min(540px,calc(100vw - 24px))}
+.isv-w:not(:has(section+section)){grid-template-columns:1fr}
+@media(max-width:700px){.isv-w{grid-template-columns:1fr}.isv-w section+section{margin-top:14px}.isv .sp-f{flex-wrap:wrap}.isv .sp-f button{flex:1 0 100%}}
 .vt-giveqr{position:absolute;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;font:15px/1.4 -apple-system,system-ui,sans-serif;color:var(--cm-text)}
 .vt-giveqr svg.q{width:min(56vh,80vw,460px);height:auto}
 .vt-giveqr .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:999px;border:1px solid var(--cm-linie);background:#fff;color:var(--cm-knopf);display:grid;place-items:center;cursor:pointer}

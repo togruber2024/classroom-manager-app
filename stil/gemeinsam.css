@@ -202,7 +202,7 @@ html.colors-off body .room-grid .cell.classroom-seat-assessed.classroom-colorles
 .recht-stufen{margin-top:20px}
 .recht-stufen h4:not(#_){margin:22px 0 6px;padding:0;color:var(--cm-text);font-size:17px}
 .recht-stufen h5{margin:14px 0 8px;font-size:15px}
-.recht-pflege{margin-top:16px;padding:14px;border:1px solid var(--cm-linie);border-radius:12px}
+.recht-pflege{margin-top:16px;scroll-margin-bottom:16px;padding:14px;border:1px solid var(--cm-linie);border-radius:12px}
 .recht-pflege h4,.recht-pflege p{margin:0 0 6px}
 .recht-pflege>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .rp-a{display:grid;grid-template-columns:22px 1fr;gap:4px 12px;padding:12px 14px;border:1px solid var(--cm-rand);border-radius:12px;background:#fff}
