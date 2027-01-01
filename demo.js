@@ -17,7 +17,8 @@
 
  /* Ablauf: jeder Schritt wartet hier – für Pause, Vorspulen und Abbruch */
  let lauf=0,abbruch=false,laeuft=Promise.resolve(),pause=false,schnell=false;class Stopp extends Error{}
- async function warte(ms){const ende=performance.now()+(schnell?Math.min(ms,30):ms);for(;;){if(abbruch)throw new Stopp;if(!pause&&(performance.now()>=ende||schnell&&ms>30))return;await new Promise(r=>setTimeout(r,30))}}
+ /* im Schnelldurchlauf nur, bis die App gespeichert und neu gezeichnet hat */const fertig=()=>{try{return !A().eval('classroomRPC.size')&&!S().eval('quickPending')}catch{return true}};
+ async function warte(ms){const t0=performance.now();let ruhig=0;for(;;){if(abbruch)throw new Stopp;const t=performance.now()-t0;ruhig=fertig()?ruhig+1:0;if(!pause&&(schnell?t>3000||t>=ms/10&&(ms<400||ruhig>2):t>=ms))return;await new Promise(r=>setTimeout(r,30))}}
  async function finde(w,s){for(let i=0;i<120;i++){const e=typeof s==='function'?s(w()):[...(w()?.document?.querySelectorAll(s)||[])].find(e=>e.getClientRects().length);if(e)return e;await new Promise(r=>setTimeout(r,40));await warte(0)}throw new Error('Nicht gefunden: '+s)}
  const mitte=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
  /* wohin der Punkt zeigt: in breiten Zeilen auf den Text am Anfang statt in die leere Mitte */function ort(e){let [x,y]=mitte(e),w=e.ownerDocument.defaultView;const q=e.getBoundingClientRect();if(q.width>360)x=q.left+110;while(w!==window&&w.frameElement){const r=w.frameElement.getBoundingClientRect(),z=w===app()?Z:1;x=x*z+r.left;y=y*z+r.top;w=w===app()?window:w.parent}const b=buehne.getBoundingClientRect();return [x-b.left,y-b.top]}
@@ -163,7 +164,7 @@
    ['Am Platz steht auf Wunsch die Zahl der Noten, der <b>Durchschnitt</b> oder der Trend.',async()=>{for(const k of ['count','avg','trend']){await d.tipp(S,`[data-si=${k}]`);await warte(1500)}await d.tipp(S,'[data-si=trend]')}],
    ['Die Spalte daneben zeigt auch die <b>Noten der Klasse</b>.',async()=>{await d.tipp(S,'[data-col=notes]');await warte(2200);await d.tipp(S,'[data-col=set]')}],
    ['Die Pfeile drehen den Plan in die Sicht der <b>Klasse</b>, das Pult steht dann oben.',async()=>{await d.tipp(S,'#classroomRotateButton');await warte(1900);await d.tipp(S,'#classroomRotateButton');await warte(600)}],
-   ['<b>Vollbild</b> und Zoom machen den Plan groß genug fürs Smartboard.',async()=>{await d.tipp(S,'.sp-fs-btn');await warte(2200);await d.tipp(S,'.sp-fs-btn');await warte(500)}]],{handy:false,neu:true}],
+   ['<b>Vollbild</b> und Zoom machen den Plan groß genug fürs Smartboard.',()=>vollbild(S,'.sp-fs-btn')]],{handy:false,neu:true}],
   [17,'Werkzeuge','Zufallsauswahl, Suchen, Reihen rollen',[
    ['Der <b>Würfel</b> wählt jemanden zufällig aus, nur unter den Anwesenden.',async()=>{await d.tipp(S,'#randomStudentButton');await warte(1300);await d.tipp(S,'#randomStudentButton');await warte(1300)}],
    ['Die <b>Lupe</b> findet einen Namen schon beim Tippen.',async()=>{await d.tipp(S,'#studentSearchToggle');await d.schreib(S,'.student-finder-input','Hann');await warte(1600)}],
@@ -187,7 +188,7 @@
    ['Jede Notenseite hat dieselbe <b>Leiste</b>. „1–6“ sortiert nach Note.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await d.tipp(N,'[data-psort=grade]');await warte(1700)}],
    ['Farben: <b>aus</b>, nur Farbe oder Schraffur für Tendenzen.',async()=>{for(const h of ['white','off','hatch']){await d.tipp(N,`[data-hatch=${h}]`);await warte(1100)}}],
    ['<b>Kompakt</b> zeigt viele Termine auf einmal.',async()=>{await d.tipp(N,'.compact-view-toggle');await warte(2000);await d.tipp(N,'.compact-view-toggle');await warte(500)}],
-   ['Das <b>Vollbild</b> gibt der Tabelle den ganzen Platz.',async()=>{await d.tipp(N,'.fs-btn');await warte(2000);await d.tipp(N,'.fs-btn');await warte(500)}],
+   ['Das <b>Vollbild</b> gibt der Tabelle den ganzen Platz.',()=>vollbild(N,'.fs-btn')],
    ['Das <b>i</b> erklärt jeden Knopf der Leiste.',async()=>{await d.tipp(N,'.nl-info');await warte(2400);await d.tipp(N,'.nl-pop h4 button')}]],{handy:false,neu:true}],
   [21,'Mündliche Mitarbeit','Verlauf über das ganze Halbjahr',[
    ['Was du im Sitzplan bewertest, steht hier von selbst mit <b>Datum</b>.',async()=>{await noten('2. Quartal','Mündliche Mitarbeit');await warte(1500)}],
@@ -329,11 +330,11 @@
  'Material und iPad':[
   [45,'Unterricht und Reihen','Material je Klasse',[
    ['Unter <b>Unterricht</b> stehen die Reihen der gewählten Klasse.',async()=>{await d.tipp(A,'[data-view=unterricht]');await reihe();await warte(1700)}],
-   ['Eine <b>Einheit</b> antippen: Rechts erscheint ihr Material.',async()=>{await d.tipp(S,'[data-u=demo-thermen]');await warte(900);await d.tipp(S,'[data-u=demo-forum]');await warte(900)}],
+   ['Eine <b>Einheit</b> antippen: Rechts erscheint ihr Material.',async()=>{await d.tipp(S,'[data-sel="u:demo-thermen"]');await warte(900);await d.tipp(S,'[data-sel="u:demo-forum"]');await warte(900)}],
    ['Das <b>Auge</b> zeigt sie so, wie die Klasse sie auf dem iPad sieht.',async()=>{await d.tipp(S,'[data-do=pl]');await warte(2600)}],
    ['<b>Verteilen</b> geht per QR-Code, Link oder Datei.',async()=>{await d.tipp(A,'.cmpv [data-close]');await d.tipp(S,'[data-do=qr]');await warte(2600)}]],{handy:false,neu:true}],
   [46,'Lerneinheit für die Klasse','So arbeiten die Schülerinnen und Schüler',[
-   ['Eine Einheit besteht aus kurzen <b>Stationen</b>. Fortschritt und Zeit stehen oben.',async()=>{await d.tipp(A,'[data-view=unterricht]');await reihe();await d.tipp(S,'[data-u=demo-forum]');await d.tipp(S,'[data-do=pl]');await finde(E,'.step');await warte(1900)}],
+   ['Eine Einheit besteht aus kurzen <b>Stationen</b>. Fortschritt und Zeit stehen oben.',async()=>{await d.tipp(A,'[data-view=unterricht]');await reihe();await d.tipp(S,'[data-sel="u:demo-forum"]');await d.tipp(S,'[data-do=pl]');await finde(E,'.step');await warte(1900)}],
    ['<b>Zuordnen</b>: Karte antippen oder ziehen, dann prüfen.',async()=>{await d.tipp(E,'.step[data-s=s0]');for(const [c,z] of [[0,0],[1,1],[2,2],[3,1]]){await d.tipp(E,`.chip[data-c="${c}"]`);await d.tipp(E,`.col[data-col="${z}"]`)}await d.tipp(E,'[data-chk]');await warte(1700)}],
    ['<b>Zeitstrahl</b>: Ereignisse an die richtige Stelle setzen.',async()=>{await d.tipp(E,'[data-nextst]');await warte(700);for(const [c,x] of [[0,.047],[1,.756],[2,.879]]){await d.tipp(E,`.chip[data-c="${c}"]`);await d.stelle(E,'.tlbar',x,.5)}await d.tipp(E,'[data-chk]');await warte(1700)}],
    ['<b>Klimadiagramm</b>: Säulen und Punkte auf die richtige Höhe ziehen.',async()=>{await d.tipp(E,'[data-nextst]');await warte(900);const G='[data-kd]';await d.stelle(E,G,.793,.101);await d.stelle(E,G,.858,.337);await d.tipp(E,'[data-md=T]');await d.stelle(E,G,.793,.733);await d.stelle(E,G,.858,.775);await d.tipp(E,'[data-chk]');await warte(2000)}],
@@ -348,12 +349,13 @@
   for(const [i,{name}] of n.classroomProbelauf(key).rows.entries())for(const [field,value] of [['final',String(Math.ceil(half[name]-.5))],['av','ABCDE'[Math.max(1,Math.round(half[name]+(i%3-1)*.8))-1]],['sv','CCBCB'[i%5]]])await A().classroomCall(A().document.getElementById('view-noten'),'classroom:review-set',{key,half:halfLabel,name,field,value})}
  /* Klassenarbeit im Diagramm: zwischen Tendenz und Note wechseln */
  async function tendenz(){for(const t of [1,0]){await d.tipp(A,'.dg-wi [data-tend="'+t+'"]');await warte(1300)}}
+ /* an und wieder aus; im Schnelldurchlauf kommt das Vollbild nicht mit */async function vollbild(w,knopf){if(schnell)return;await d.tipp(w,knopf);await warte(2100);await d.tipp(w,knopf);await warte(500)}
  /* erfundene Lateinreihe für den Bereich Unterricht */
- async function reihe(){const E=(id,title,hero,...st)=>({type:'classroom-lerneinheit',id:'demo-'+id,v:1,title,img:{},order:[],def:{v:1,meta:{kicker:'Latein · Klasse 7',title,hero,short:title,sub:'Latein · Klasse 7',subject:'latein-2',jg:7,unitTitle:title,unitSub:'Leben im alten Rom'},steps:st.map(([t,d,min,w,o],i)=>({k:'s'+i,key:'s'+i,t,d,min,w,o})),gloss:{},pairs:[],chk:[],pdf:[],cols:st.map((s,i)=>['s'+i,s[0]]),vt:[]}}),
+ async function reihe(){const E=(id,title,hero,...st)=>({type:'classroom-lerneinheit',id:'demo-'+id,v:1,title,img:{},order:[],def:{v:1,meta:{kicker:'Latein · Klasse 7',title,hero,short:title,sub:'Latein · Klasse 7',subject:'latein',jg:7,unitTitle:title,unitSub:'Leben im alten Rom'},steps:st.map(([t,d,min,w,o],i)=>({k:'s'+i,key:'s'+i,t,d,min,w,o})),gloss:{},pairs:[],chk:[],pdf:[],cols:st.map((s,i)=>['s'+i,s[0]]),vt:[]}}),
    L=[E('forum','Auf dem Forum Romanum','Das Forum war der Mittelpunkt Roms: Hier wurde gehandelt, gestritten und gebetet.',['Orte zuordnen','Karten zuordnen',3,'sorter',{h:'Was geschah wo?',task:'Ordne jede Tätigkeit dem passenden Ort zu.',cats:['Tempel','Basilika','Laden'],items:[['den Göttern opfern',0],['vor Gericht streiten',1],['Brot kaufen',2],['Geschäfte abschließen',1]],done:'Auf dem Forum lag alles nah beieinander.'}],['Zeitstrahl','Ereignisse einordnen',3,'timeline',{h:'Wann war das?',from:-800,to:200,items:[['Gründung Roms (Sage)',-753],['Caesar wird ermordet',-44],['Untergang Pompejis',79]]}],['Klima in Rom','Klimadiagramm zeichnen',5,'kdb',{h:'Zeichne die fehlenden Monate',ort:'Rom',T:[8,9,11,14,18,22,25,25,21,17,12,9],N:[67,73,58,81,53,34,19,37,73,113,115,81],fix:[0,1,2,3,4,5,6,7,8,9],table:'November: 12 °C, 115 mm · Dezember: 9 °C, 81 mm'}],['Quiz','2 Fragen',2,'quiz',{qs:[['Was ist ein Forum?',['ein Marktplatz','ein Schiff','ein Gebirge'],0,''],['Wo wurde Recht gesprochen?',['in der Basilika','im Laden','im Bad'],0,'']]}]),
     E('thermen','Ein Tag in den Thermen','Baden, Sport und Gespräche: Die Thermen waren ein Treffpunkt für alle.',['Der Badegang','Reihenfolge antippen',3,'seqTask',{h:'In welcher Reihenfolge?',h2:'Ein Besuch in den Thermen',task:'Bringe die Stationen in die richtige Reihenfolge.',items:[['1','Umkleideraum',''],['2','Warmbad',''],['3','Kaltbad','']],done:'Vom Warmen ins Kalte.'}]),
     E('schule','Schule im alten Rom','Lesen, Schreiben, Rechnen: So lernten römische Kinder.',['Quiz','1 Frage',2,'quiz',{qs:[['Worauf schrieben die Kinder?',['auf Wachstafeln','auf Papier'],0,'']]}])],W=S();
-  await W.cmUnterricht.B().reiheSave({type:'classroom-reihe',id:'demo-rom',title:'Leben im alten Rom',n:1,entries:L.map(u=>({t:u.title,u:u.id})),units:Object.fromEntries(L.map(u=>[u.id,u]))},{subject:'latein-2',jg:7});W.cmUnterricht.data=null;await W.cmUnterricht.render()}
+  await W.cmUnterricht.B().reiheSave({type:'classroom-reihe',id:'demo-rom',title:'Leben im alten Rom',n:1,entries:L.map(u=>({t:u.title,u:u.id})),units:Object.fromEntries(L.map(u=>[u.id,u]))},{subject:'latein',jg:7});W.cmUnterricht.data=null;await W.cmUnterricht.render()}
  async function zu(){const x=[...S().document.querySelectorAll('.classroom-quick .cq-x')].find(e=>e.getClientRects().length);if(x)await d.tipp(S,()=>x)}
 
  /* App im Rahmen frisch starten: Beispielklasse im Sitzplan, Fenster zu */

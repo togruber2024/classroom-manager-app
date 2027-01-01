@@ -181,6 +181,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
   return n}
  let relaying=false;
  window.__cmOutside=from=>{if(relaying)return 0;relaying=true;let n=0;try{n+=closeHere(null,true);if(window.parent===window)for(const f of document.querySelectorAll('iframe')){try{if(f.contentWindow!==from)n+=f.contentWindow.__cmOutside?.(window)||0}catch{}}}finally{relaying=false}return n};
+ /* nach dem Drehen des iPads stimmt ihr Ort nicht mehr */let breite=innerWidth;addEventListener('resize',()=>{if(innerWidth===breite)return;breite=innerWidth;closeHere(null,true)});
  let swallow=0;
  addEventListener('pointerdown',e=>{if(!e.isTrusted)return;let n=closeHere(e.target,false),f0=0;
   try{if(window.parent!==window)f0+=window.parent.__cmOutside?.(window)||0;else for(const f of document.querySelectorAll('iframe'))try{f0+=f.contentWindow.__cmOutside?.(window)||0}catch{}}catch{}
@@ -458,7 +459,9 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   +'html.classroom-privacy '+T+' tbody td:not(:first-child) :is(input,select)::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}'
   +'html.classroom-privacy .test-rating-symbol svg,html.classroom-privacy '+T+' tbody td:not(:first-child) svg{opacity:0!important}'
   +'html.classroom-privacy .room-grid .cell{background-image:none!important}html.classroom-privacy .room-grid .cell::after,html.classroom-privacy .room-grid .cell::before{display:none!important}'
-  +'html.classroom-privacy .room-grid .cell.besetzt{pointer-events:none!important}';
+  +'html.classroom-privacy .room-grid .cell.besetzt{pointer-events:none!important}'
+  /* Konferenz- und Ergebnisfenster, Kopfnoten, Verlauf: als Ganzes unscharf */
+  +'html.classroom-privacy :is(.cm-ro table,.kn-box table,.vl-body){filter:blur(7px) grayscale(1);pointer-events:none;user-select:none}';
   // Zufallsfarben: Muster aus Zeilen- und Spaltenposition, je Einschalten neu gemischt.
   for(let r=0;r<7;r++)for(let c=0;c<4;c++)rules+='html.classroom-privacy '+T+' tbody tr:nth-child(7n+'+(r+1)+') td:nth-child(4n+'+(c+1)+'):not(:first-child) '+CELL+',html.classroom-privacy '+T+' tbody tr:nth-child(7n+'+(r+1)+') td:nth-child(4n+'+(c+1)+'):not(:first-child) .task-end-grade{background-color:'+pick()+'!important}';
   // Sitzplan: jeder besetzte Tisch eine Zufallsfarbe (aus Reihe, Spalte und Mischwert), unabhängig von Bewertung, Hausaufgaben-Rahmen und Hinweisen;
@@ -2459,7 +2462,7 @@ const quickGrade=document.getElementById('classroomQuickGrade'),quickHomework=do
 ['++','++/+','+','+/o','o','o/-','-','-/--','--','--/---','---',''].map((symbol,i)=>({symbol,i})).filter(({symbol})=>symbol&&symbol!=='--/---').forEach(({symbol,i})=>{
  const button=document.createElement('button');button.type='button';button.value=symbol?String(1+i/2):'';button.dataset.ratingSymbol=symbol;
  
- const main=document.createElement('span');if(symbol){main.className='classroom-aligned-symbol';main.setAttribute('aria-hidden','true');for(const char of symbol){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 32');svg.setAttribute('class','classroom-symbol-glyph'+(char==='/'?' classroom-symbol-slash':char==='+'||char==='-'?' classroom-symbol-sign':''));svg.innerHTML=char==='o'?'<circle cx="12" cy="16" r="8" stroke-width="4"/>':char==='+'?'<path d="M2 16h20M12 6v20"/>':char==='-'?'<path d="M4 16h16"/>':'<path d="M7 28L17 4"/>';main.append(svg)}}else main.textContent=symbol||'∅';button.append(main);
+ const main=document.createElement('span');if(symbol){main.className='classroom-aligned-symbol';main.setAttribute('aria-hidden','true');for(const char of symbol==='---'?'!':symbol){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',char==='!'?'0 0 24 24':'0 0 24 32');svg.setAttribute('class','classroom-symbol-glyph'+(char==='/'?' classroom-symbol-slash':char==='+'||char==='-'?' classroom-symbol-sign':char==='!'?' classroom-symbol-warn':''));svg.innerHTML=char==='!'?'<path d="M12 4l9 16H3zM12 10v4M12 17v.5"/>':char==='o'?'<circle cx="12" cy="16" r="8" stroke-width="4"/>':char==='+'?'<path d="M2 16h20M12 6v20"/>':char==='-'?'<path d="M4 16h16"/>':'<path d="M7 28L17 4"/>';main.append(svg)}}else main.textContent=symbol||'∅';button.append(main);
  if(symbol){const palette=['','#b8e9ce','#e0f2ce','#fffbb8','#ffedb8','#fbcbc7','#e1a9ac'],grade=Number(button.value),low=Math.floor(grade),high=Math.ceil(grade);button.classList.add('classroom-rating-choice');button.style.setProperty('--rating-fill',low===high?palette[low]:`repeating-linear-gradient(135deg,${palette[low]} 0 9px,${palette[high]} 9px 18px)`)}
 
  button.setAttribute('aria-label',symbol||'Bewertung entfernen');button.setAttribute('aria-pressed','false');
@@ -2688,45 +2691,6 @@ window.addEventListener('message',event=>{const d=event.data;if(event.source!==p
 (()=>{const h=document.getElementById('classroomQuickName');if(!h)return;h.title='Schülerübersicht öffnen';h.setAttribute('role','button');h.tabIndex=0;
  const go=()=>{try{const p=quickPerson,g=classroomCurrentGroup();if(!p)return;quickClose();parent.classroomOpenStudentOverview?.({classId:g?.id||null,studentId:p.id})}catch(err){console.warn(err)}};
  h.addEventListener('click',e=>{e.stopPropagation();go()});h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
-})();
-;
-
-/* ==== sitzplan/av-quick.js ==== */
-/* 1.869: Schnellauswahl im Sitzplan
-   – „AV“ statt „---“: ein Tipp zeigt A–E (Arbeitsverhalten), ein Tipp auf einen Buchstaben speichert den Eintrag
-     mit Datum im Schülerprofil (classroom-av-v1, je Fach::Klasse und Name) und schließt das Fenster.
-   – „---“ per langem Druck (0,5 s) auf „--“; die „---“-Kachel bleibt unsichtbar im Raster, damit das Speichern wie bisher läuft. */
-(()=>{
- const KEY='classroom-av-v1',LET=['A','B','C','D','E'];
- const grid=document.getElementById('classroomQuickGrade');if(!grid)return;
- const legend=grid.querySelector('legend'),legendText=legend?.textContent||'';
- const triple=grid.querySelector('button[data-rating-symbol="---"]'),dbl=grid.querySelector('button[data-rating-symbol="--"]');
- if(triple)triple.classList.add('qe-hidden-choice');
- const av=document.createElement('button');av.type='button';av.value='__av';av.className='qe-av-tile';av.textContent='AV';av.title='Arbeitsverhalten';av.setAttribute('aria-label','Arbeitsverhalten eintragen');grid.append(av);
- const letters=LET.map(x=>{const b=document.createElement('button');b.type='button';b.value='__av'+x;b.className='qe-av-letter kn-'+x;b.textContent=x;b.dataset.av=x;b.setAttribute('aria-label','Arbeitsverhalten '+x);b.title=x+' – '+({A:'verdient besondere Anerkennung',B:'entspricht den Erwartungen in vollem Umfang',C:'entspricht den Erwartungen',D:'entspricht den Erwartungen mit Einschränkungen',E:'entspricht nicht den Erwartungen'})[x];grid.append(b);return b});
- const mode=on=>{if(on){const t=grid.querySelector('.classroom-rating-choice')?.getBoundingClientRect(),r=av.getBoundingClientRect();if(t)grid.style.setProperty('--qe-avh',Math.round(r.bottom-t.top)+'px')}grid.classList.toggle('qe-av-mode',on);if(legend)legend.textContent=on?'Arbeitsverhalten':legendText};
- av.addEventListener('click',e=>{e.stopPropagation();if(!quickPerson)return;mode(true)});
- new MutationObserver(()=>{if(classroomQuick.hidden)mode(false)}).observe(classroomQuick,{attributes:true,attributeFilter:['hidden']});
- const rd=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}};
- for(const b of letters)b.addEventListener('click',e=>{e.stopPropagation();const src=lessonSource(),p=quickPerson;if(!p||!src)return;
-  const o=rd(),s=o[src.id]||(o[src.id]={}),k=String(p.name||'').trim().toLowerCase(),L=s[k]||(s[k]=[]);
-  L.push({d:classroomDate.value,v:b.dataset.av,s:src.subject||'',c:src.label||''});
-  try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}
-  try{parent.postMessage({type:'classroom:av-saved'},'*')}catch{}
-  window.classroomToast?.('AV '+b.dataset.av+' gespeichert');mode(false);quickClose()});
- /* langer Druck auf „--“ → „---“ */
- if(dbl&&triple){let timer=0,long=false,skip=false,bubble=null;
-  /* 1.871: Vorschau-Blase über dem Finger (wie die iPhone-Tastatur) + Hinweis in der Überschrift */
-  const dash='<svg viewBox="0 0 24 32" width="22" height="30" aria-hidden="true"><path d="M3 16h18" stroke="var(--cm-text)" stroke-width="4" stroke-linecap="round"/></svg>';
-  const reset=()=>{clearTimeout(timer);timer=0;bubble?.remove();bubble=null;if(legend&&!grid.classList.contains('qe-av-mode'))legend.textContent=legendText;legend?.classList.remove('qe-hint')};
-  dbl.addEventListener('pointerdown',()=>{long=false;reset();timer=setTimeout(()=>{long=true;const r=dbl.getBoundingClientRect();bubble=document.createElement('div');bubble.className='qe-bubble';{const sym=triple.querySelector('.classroom-aligned-symbol');if(sym)bubble.append(sym.cloneNode(true));else bubble.innerHTML=dash+dash+dash;const cs=getComputedStyle(dbl);bubble.style.fontSize=cs.fontSize;bubble.style.fontWeight=cs.fontWeight;bubble.style.color='var(--cm-text)'}bubble.style.width=r.width+'px';bubble.style.height=r.height+'px';bubble.style.borderRadius=getComputedStyle(dbl).borderRadius;document.body.append(bubble);const w=bubble.offsetWidth,h=bubble.offsetHeight;bubble.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';bubble.style.top=Math.max(6,r.top-h-10)+'px';if(legend){legend.textContent='Loslassen setzt ---';legend.classList.add('qe-hint')}try{navigator.vibrate?.(15)}catch{}},500)});
-  dbl.addEventListener('pointerup',e=>{clearTimeout(timer);if(long){e.preventDefault();skip=true;long=false;reset();quickGrade.value=triple.value;quickSave('grade')}});
-  for(const t of ['pointerleave','pointercancel'])dbl.addEventListener(t,()=>{long=false;reset()});
-  dbl.addEventListener('click',e=>{if(skip){skip=false;e.stopImmediatePropagation();e.preventDefault()}},true);
-  dbl.addEventListener('contextmenu',e=>e.preventDefault());
-  dbl.title='Langes Drücken: ---'}
- /* Rundung der Notenkacheln übernehmen */
- requestAnimationFrame(()=>{const r=getComputedStyle(grid.querySelector('.classroom-rating-choice')||av).borderRadius;for(const b of [av,...letters])b.style.borderRadius=r});
 })();
 ;
 
@@ -4815,9 +4779,10 @@ async function clearNames(){
  /* Kontext der Lerngruppe (der Noten-Manager führt; der Sitzplan folgt ihm). subject = Fach der Einheiten, sid = Schlüssel in den Noten: Ein selbst angelegtes „Latein“ kann dort „latein-2“ heißen */
  UN.jgOf=lab=>{lab=String(lab||'').trim();const d=new Date(),end=d.getMonth()>=7?d.getFullYear()+1:d.getFullYear();/* 12.28: Oberstufen-Kurs mit Abiturjahrgang am Ende (z. B. EK1e28 → Abitur 2028 → Jg. 12) */const k=/^[A-Za-zÄÖÜäöü]{1,4}\s*\d?\s*[A-Za-z]{0,2}\s*(\d{2})$/.exec(lab);if(k){const jg=13-(2000+ +k[1]-end);if(jg>=10&&jg<=13)return jg}const m=/(\d{1,2})\s*[a-zäöü]?\s*$/i.exec(lab)||/(\d{1,2})/.exec(lab);const n=m?+m[1]:0;return n>=1&&n<=13?n:0};
  function ctx(){const b=UN.B();let c={};try{c=b?.context()||{}}catch{}const lab=c.label||'';
-  return {subject:(c.subject||'').replace(/-\d+$/,''),sid:c.subject||'',label:lab,short:lab.replace(/^Klasse\s+/i,''),classId:c.classId||'',jg:UN.jgOf(lab),key:(c.subject||'')+'::'+(c.classId||'')}}
+  return {subject:fach(c.subject),sid:c.subject||'',label:lab,short:lab.replace(/^Klasse\s+/i,''),classId:c.classId||'',jg:UN.jgOf(lab),key:(c.subject||'')+'::'+(c.classId||'')}}
  UN.data=null;UN.openJg=new Set();UN.cx=null;UN.ALA={};
- UN.load=async()=>{const b=UN.B();if(!b)return null;try{await b.ttReady?.()}catch{}return {lessons:b.lessons(),units:(await b.units()).map(u=>{const t=(UN.edOf('_units').names||{})[u.u];return t?{...u,t0:u.title,title:t}:u}),reihen:(b.reihen?await b.reihen():[]).map(r=>{const e=UN.edOf(r.id);let x=e.title?{...r,title:e.title}:r;/* 12.32: eigener Obertitel */if(typeof e.ch==='string')x={...x,ch0:r.ch||'',ch:e.ch};return x})}};/* 11.84: umbenannte Reihen */
+ const fach=s=>String(s||'').replace(/-\d+$/,'');
+ UN.load=async()=>{const b=UN.B();if(!b)return null;try{await b.ttReady?.()}catch{}return {lessons:b.lessons(),units:(await b.units()).map(u=>{const t=(UN.edOf('_units').names||{})[u.u];return {...u,subject:fach(u.subject),...(t?{t0:u.title,title:t}:{})}}),reihen:(b.reihen?await b.reihen():[]).map(r=>{const e=UN.edOf(r.id);let x={...r,subject:fach(r.subject),...(e.title?{title:e.title}:{})};/* 12.32: eigener Obertitel */if(typeof e.ch==='string')x={...x,ch0:r.ch||'',ch:e.ch};return x})}};/* 11.84: umbenannte Reihen */
  UN.blocks=l=>(l.nV?1:0)+(l.nW?1:0)+(l.gr.length?1:0)+(l.ueb?1:0)+(l.tt.length?1:0);
  UN.lname=l=>l.tag+(l.name?' '+l.name:'');
  /* Stand = aktuelle Lektion/Einheit dieser Lerngruppe */

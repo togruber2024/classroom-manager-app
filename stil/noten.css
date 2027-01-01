@@ -289,12 +289,12 @@ html body .task-actions.kn-grp>.kn-act:hover:not(#_):not(#__):not(#___),html bod
 .kn-info{color:var(--cm-text-hell);font-size:13px}
 
 .kn-wrap{overflow:auto}
-.kn{font-size:14px}
+/* so breit wie der Inhalt, damit die Begründung des Vorschlags auch hochkant Platz hat */.kn{table-layout:auto;font-size:14px}
 .kn th{position:sticky;top:0;color:var(--cm-text-hell);font-size:12px;font-weight:700;padding:8px 6px;border-bottom:1px solid var(--cm-linie)}
 
 .kn td{padding:6px;border-bottom:1px solid var(--cm-zart);vertical-align:middle}
 .kn td.kn-name,.kn th:first-child{text-align:left!important}
-.kn-name{font-weight:600;color:var(--cm-text);white-space:nowrap}
+.kn-name{font-weight:600;color:var(--cm-text);white-space:nowrap;padding-right:14px!important}
 .kn-warn{color:var(--cm-aktiv-satt);font-weight:700}
 .kn-mm{white-space:nowrap;color:var(--cm-text-hell)}
 .kn-mp{color:#1f7a45}
@@ -460,6 +460,8 @@ html body table.qso td.qso-hj:not(.qa-edit,.qa-kn):not(#_):not(#__){background-c
 table.qso th.qso-cur.qso-alt .qso-b2{background:var(--cm-flaeche)}
 table.qso th.qso-prev.qso-alt .qso-b2{background:var(--cm-reiter)!important}
 table.qso th.qso-hj .qso-b2{background:var(--cm-flaeche)}
+/* Zeilenlinie über der festen Namensspalte, sonst scheinen dort die senkrechten Linien der verschobenen Spalten durch */
+table.qso tbody>tr>:first-child::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:var(--cm-linie);pointer-events:none}
 table.qso .qso-stk{position:sticky!important;z-index:2}
 /* Zusammengelegte Rahmen wandern nicht mit: Linien der festen Spalten selbst ziehen, sonst scheint in den Fugen die Tabelle darunter durch */
 table.qso td.qso-stk::before{content:"";position:absolute;inset:-1px 0 0 -1px;border-left:inherit;box-shadow:inset 0 1px var(--cm-linie);pointer-events:none}
@@ -2018,11 +2020,12 @@ body .exam-head .exam-combined-topic input{max-width:260px;min-width:160px}
   body .section-title.exam-head .exam-combined-topic{min-width:0;flex:1 1 auto}
   body .section-title.exam-head .exam-combined-topic input{min-width:90px;width:100%;max-width:260px}
   body .section-title.exam-head>.exam-overview-back{white-space:nowrap}
-  body .section-title.exam-head .exam-combined-date input{width:auto;max-width:150px}
+  body .section-title.exam-head .exam-combined-date:not(.exam-combined-topic) input{width:auto;max-width:150px}
 }
 @media (max-width:900px){
   body .section-title.exam-head.exam-head:not(#_){grid-template-columns:auto 1fr}
   body .section-title.exam-head>.exam-head-left{grid-column:1/-1}
+  body .section-title.exam-head .exam-combined-topic input{max-width:none}
   body .section-title.exam-head>.exam-overview-back:not(#_){grid-column:1;grid-row:2}
   body .section-title.exam-head>.exam-head-actions{grid-column:2;grid-row:2}
 }
@@ -2831,6 +2834,11 @@ body .exam-combined-page .task-table:not(#_),body table.test-detail-results:not(
 body .exam-combined-page .task-table:not(#_) thead th:first-child,body table.test-detail-results:not(#_) thead th:first-child{text-align:left;padding-left:14px!important}
 body .exam-combined-page .task-table:not(#_) td:first-child,body .exam-combined-page .task-table:not(#_) th:first-child{width:300px;min-width:240px}
 body table.test-detail-results:not(#_) td:first-child,body table.test-detail-results:not(#_) th:first-child{min-width:200px;text-align:left}
+/* iPad hochkant, Übersicht der Klassenarbeiten: Thema in zwei Zeilen, damit die letzte Spalte noch zu sehen ist */
+@media(max-width:900px){
+  .exam-ov-topic{max-width:124px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
+  body table.exam-overview-table:not(#_) :is(td,th):first-child{min-width:160px}
+}
 /* 1.850: Klassenarbeiten/Klausuren – Namensspalte nur so breit wie die Namen, der Rest gleichmäßig für Aufgaben und Ergebnis */
 html:not(.ph-lite) body .exam-combined-page .panel:not(.nsl-neben) .task-table:not(#_):not(#__):not(#___):not(#____) :is(td,th):first-child,body .exam-combined-results table.task-table:not(#_):not(#__):not(#___):not(#____)>*>tr>:first-child{width:1%!important;max-width:none;white-space:nowrap}
 body .exam-combined-page .task-table:not(#_) th:not(:first-child),body table.test-detail-results:not(#_) th:not(:first-child){min-width:96px;padding-left:12px;padding-right:12px}

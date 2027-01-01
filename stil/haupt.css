@@ -5,19 +5,18 @@
 .classroom-global-actions>.classroom-privacy-button{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;flex:none}
 .classroom-global-actions>.classroom-privacy-button svg{width:20px;height:20px}
 .classroom-global-actions>.classroom-privacy-button.is-on{background:var(--cm-akzent);color:#fff!important;border-color:var(--cm-akzent)}
-.classroom-privacy-banner{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9000;max-width:calc(100vw - 24px);box-sizing:border-box;padding:5px 14px;border-radius:999px;background:var(--cm-akzent);color:#fff;font:600 13px/1.3 ui-sans-serif,system-ui,-apple-system,sans-serif;text-align:center;box-shadow:0 4px 12px #233d6033;pointer-events:none}
+.classroom-privacy-banner{position:fixed;left:50%;bottom:calc(6px + var(--sab,0px));transform:translateX(-50%);z-index:9000;max-width:calc(100vw - 24px);box-sizing:border-box;padding:5px 14px;border-radius:999px;background:var(--cm-akzent);color:#fff;font:600 13px/1.3 ui-sans-serif,system-ui,-apple-system,sans-serif;text-align:center;box-shadow:0 4px 12px #233d6033;pointer-events:none}
 @media screen and (max-width:540px) and (orientation:portrait){
   .app-header .classroom-global-actions:has(>.classroom-privacy-button){grid-template-columns:42px 42px minmax(0,1fr) minmax(0,1fr)}
   .app-header .classroom-global-actions>.classroom-privacy-button{width:42px}
   .app-header .classroom-global-actions>.classroom-help-button{order:-2}
 }
-/* iPhone: Hinweis über der unteren Leiste statt hinter der Kopfzeile */
 @media (max-width:540px) and (orientation:portrait) and (pointer:coarse),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  .classroom-privacy-banner{top:auto;bottom:calc(84px + var(--sab,0px));font-size:11px;white-space:nowrap;padding:5px 12px}
+  .classroom-privacy-banner{font-size:11px;white-space:nowrap;padding:5px 12px}
 }
-/* 11.25: iPhone quer – die Leiste ist links, der Hinweis gehört ganz nach unten (nicht über den Inhalt) */
-@media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  .classroom-privacy-banner{bottom:calc(6px + var(--sab,0px))}
+/* iPhone hochkant: über der unteren Leiste */
+@media (max-width:540px) and (orientation:portrait) and (pointer:coarse){
+  .classroom-privacy-banner{bottom:calc(84px + var(--sab,0px))}
 }
 @media print{
   .classroom-privacy-banner{display:none}
@@ -362,7 +361,16 @@ dialog.so-talk.so-narrow:not(.so-tl-off) .so-list:not(#_):not(#__){position:abso
 .so-tdia .ec-h{display:grid;grid-template-columns:1fr auto;gap:0 8px}
 .so-tdia .ec-h>*{grid-column:1;margin:0}
 .so-tdia .ec-h>.ec-big{grid-area:1/2/3/3;align-self:center}
-/* neben der Namensliste zu schmal für „1 von 28 · 0 Fehltage“ */@media(min-width:721px){.so-narrow:not(.so-talk):not(.so-tl-off) .so-nav small{display:none}}
+/* iPad hochkant: neben der Namensliste steht der Name in einer eigenen Zeile, und die Noten laufen wie am iPhone über die ganze Breite */
+@media(min-width:721px){
+  dialog.so-narrow:not(.so-talk):not(.so-tl-off) .so-nav small{display:none}
+  dialog.so-narrow:not(.so-talk):not(.so-tl-off) .so-nav{flex-wrap:wrap}
+  dialog.so-narrow:not(.so-talk):not(.so-tl-off) .so-nav h3{flex:1 1 calc(100% - 156px)}
+  dialog.so-narrow:not(.so-talk):not(.so-tl-off) .so-hj{margin:0 auto 0 0}
+  dialog.so-narrow:not(.so-talk):not(.so-tl-off) :is(.ec-r,.ec-r.ec-sub){grid-template-columns:1fr auto}
+  dialog.so-narrow:not(.so-talk):not(.so-tl-off) .ec-r .ec-b{grid-column:1/-1;order:3}
+  dialog.so-narrow:not(.so-talk):not(.so-tl-off) .ec-r .ec-l{grid-column:1}
+}
 /* ein einzelnes Fach über die ganze Breite */.student-overview:not(.so-talk) .so-cards:has(>.so-cw:only-child){grid-template-columns:minmax(0,1fr)}
 .so-nav small{color:var(--cm-text-hell)}
 .so-nav button svg{width:20px;height:20px}
@@ -498,12 +506,8 @@ html .student-overview:not(.so-zmode) .so-zdruck,html .so-zmode :is([data-so-edi
 .so-narrow .so-zpl em{white-space:normal;text-align:center;border-radius:10px}
 .so-zgo{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--cm-linie);background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;cursor:pointer}
 /* 1.900: iPhone – Kopfsymbole in eigener Zeile, Karte so breit wie das Fenster */
-.so-avrow:not(#_):not(#__){display:flex!important;align-items:center;gap:10px;grid-template-columns:none!important}
-.so-avrow>*{grid-column:auto!important;grid-row:auto!important;margin:0!important;align-self:center!important}
-.so-avrow .so-nsrc{display:flex;align-items:center;gap:8px;flex:1}
-.so-avdel{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--cm-linie);border-radius:8px;background:#fff;color:var(--cm-text-hell);cursor:pointer}
-.so-avdel:hover{border-color:var(--cm-rot-rand);color:var(--cm-rot);background:#fdeceb}
 .student-overview{width:min(1120px,calc(100vw - 24px));height:min(860px,calc(100dvh - 32px));padding:0;border:1px solid var(--cm-linie);border-radius:18px;color:var(--cm-text);background:var(--cm-grund);box-shadow:0 18px 60px #1c2b4630;font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+@media(orientation:portrait){.student-overview{height:min(1120px,calc(100dvh - 32px))}}
 .student-overview[open]{display:flex;flex-direction:column}
 .student-overview::backdrop{background:var(--cm-schleier,rgba(28,43,70,.36))}
 .so-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#fff;border-bottom:1px solid var(--cm-linie)}
@@ -1006,7 +1010,8 @@ html body .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__)
 .wk-t b{font-size:13px;color:var(--cm-text-mittel)}
 .wk-e{border:1px dashed var(--cm-reiter);border-radius:10px;background:none;cursor:pointer;padding:0}
 .wk-b{display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:left;border:1px solid transparent;border-radius:10px;padding:6px 9px;background:var(--bg);color:var(--fg);font:inherit;min-width:0;overflow:hidden;cursor:pointer}
-.wk-b b,.wk-v b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-b b,.wk-v b{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.wk-kl{white-space:nowrap}
 .wk-b small{font-size:12px;opacity:.85}
 .wk-b.now{box-shadow:inset 0 0 0 1.5px var(--cm-akzent-55)}
 .wk-b.ka{border:2.5px solid var(--cm-knopf-rand);box-shadow:0 0 0 3px #2f5f9b22}
@@ -1016,9 +1021,10 @@ html body .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__)
 .wk-xk svg{width:13px;height:13px}
 .wk-hol{display:grid;place-items:center;border-radius:10px;background:repeating-linear-gradient(135deg,var(--cm-grund) 0 10px,var(--cm-reiter) 10px 20px);color:var(--cm-text-hell);font-weight:600;font-size:14px;text-align:center;padding:8px}
 .wk-hol span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.06em}
-.wk-legend{margin:10px 0 0;font-size:12px;color:var(--cm-text-hell);display:flex;align-items:center;gap:6px}
-.wk-lk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--cm-akzent);color:#fff}
+.wk-legend{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--cm-text-hell)}
+.wk-lk{display:inline-grid;place-items:center;vertical-align:middle;width:20px;height:20px;border-radius:6px;background:var(--cm-akzent);color:#fff}
 .wk-lk svg{width:13px;height:13px}
+.wk-legend>span{margin-right:5px}
 .tt-dialog .tt-tabs{margin:-20px -22px 6px;top:-20px;flex:none;border-radius:18px 18px 0 0}
 .tt-dialog .tt-tabs+.tt-head{margin-top:0;padding-top:0}
 .tt-dialog:has(.tt-tabs) .tt-head h2{display:none}
@@ -1587,7 +1593,7 @@ dialog.hb-ld{width:min(680px,calc(100vw - 24px))}
   .hb-btn{margin-left:0}
   .hb-why{flex-basis:100%}
 }
-html.classroom-privacy dialog.hb-dialog .hb-nm,html.classroom-privacy dialog.hb-dialog .hb-chip{color:transparent;text-shadow:0 0 7px rgba(36,51,71,.75)}
+html.classroom-privacy :is(dialog.hb-dialog :is(.hb-nm,.hb-chip),.cr-top b){color:transparent;text-shadow:0 0 7px rgba(36,51,71,.75)}
 /* 1.874: Fehlende bei der Klassenarbeit heute */ .hb-kamiss{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--cm-linie)}
 .hb-kamiss span{width:100%;font-size:13px;font-weight:700;color:var(--cm-aktiv-satt);text-transform:none}
 .hb-dialog button.hb-nach{font:inherit;cursor:pointer;padding:4px 10px;border-radius:999px;background:#fff4e0;border:1px solid #efcf9c;color:var(--cm-text);font-size:14px}
@@ -2052,7 +2058,6 @@ html:not(.is-phone) body .compact-navigation-flyout>.compact-navigation-row::bef
 .tw-b:hover{filter:brightness(.97)}
 .tw-learned{border:1.5px dashed var(--fg)}
 .tw-tag{position:absolute;top:5px;right:6px;font-size:11px;font-weight:800;background:#ffffffb0;border-radius:6px;padding:1px 6px}
-.tw-b:has(.tw-tag) b{padding-right:0}
 .tw-ab{display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tw-sel{outline:3px solid var(--cm-akzent);outline-offset:1px}
 .tw-pop{position:fixed;z-index:20;width:300px;background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 16px 40px #1c2b4630;padding:14px;font-size:14px}

@@ -128,6 +128,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .est-cls{color:var(--cm-text-hell)}
 .est-blk{margin:8px 0 0 0}
 .est-bt{font-size:13px;font-weight:700;color:var(--cm-text-hell);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 4px}
+.est-warn{width:1.3em;height:1.3em;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .est-sy{font-style:normal;display:inline-block;width:.77em;height:.66em;vertical-align:0;text-align:center}
 .est-sy svg{width:.66em;height:.66em;fill:none;stroke:currentColor;stroke-width:1.6;display:block;margin:0 auto}
 .est-v{display:inline-block;min-width:34px;text-align:center;border-radius:8px;padding:1px 7px;font-weight:700;background:var(--cm-grund)}
@@ -177,6 +178,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
   .ec-grid{grid-template-columns:1fr}
   .ec-r,.ec-r.ec-sub{grid-template-columns:1fr auto}
   .ec-r .ec-b{grid-column:1/-1;order:3}
+  .ec-r:has(>.ec-b:empty)>.ec-l{grid-column:1}
 }
 
 /* ===== Diagramm: Balken und Ring, „Was brauche ich noch?“ ===== */
@@ -392,4 +394,4 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .vl-kf u.alle{border-top:1.5px solid #5d739180}
 .vl-leer{margin:auto;color:var(--cm-text-hell)}
 .vl-druck .dg-kv{height:380px;margin-block:50px 84px}
-@media(max-width:860px){.vl-body{grid-template-columns:236px minmax(0,1fr)}.vl-dlg .dg-kv{margin-right:76px}}
+@media(max-width:860px){.vl-dlg{height:min(1120px,calc(100dvh - 32px))}.vl-body{grid-template-columns:260px minmax(0,1fr)}.vl-dlg .dg-kv{margin-right:76px}}
