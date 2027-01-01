@@ -776,7 +776,6 @@ html.fs-view .fs-hide{display:none}
 .ft-opts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
 .ft-mix{display:flex;align-items:center;gap:8px}
 dialog:has(>form.ft-wiz){width:min(860px,calc(100vw - 24px))!important}
-.ft .dialog-actions .primary:focus,.ft .dialog-actions .primary:focus-visible,.ft .dialog-actions .primary:hover:not(:disabled){background:var(--cm-akzent)!important;color:#fff!important;border-color:var(--cm-akzent)!important}
 .ft-wmix{margin-bottom:6px}
 .ft-wiz .ft-st{display:none}
 .ft-wiz .ft-st.on{display:block}
@@ -1099,7 +1098,7 @@ dialog.vt-dialog:has(>form.lu2){width:min(1120px,95vw)!important;max-width:95vw!
 .le-ov .vt-top .vt-btn{width:auto;flex:none;white-space:nowrap}
 .le-tb td{white-space:nowrap;padding:6px;border-top:1px solid var(--cm-zart)}
 .le-tb td:has(.le-rate),.le-tb td:has(.le-mk),.le-tb td:has(.le-pts){padding:6px 8px}
-.vt-dialog .le-seg:not(#_){display:inline-flex!important;width:auto!important}
+.vt-dialog .le-seg:not(#_){align-self:start;width:auto!important}
 .le-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--cm-reiter);margin:4px 0 10px}
 .le-seg button{border:0;background:transparent;border-radius:999px;padding:6px 16px;font:inherit;font-weight:650;color:var(--cm-text-hell);cursor:pointer}
 .le-seg button.on{background:#fff;}
@@ -1137,7 +1136,7 @@ dialog.vt-dialog:has(>form.lu2){width:min(1120px,95vw)!important;max-width:95vw!
 .le-no{color:var(--cm-text-hauch)}
 .le-ts{color:var(--cm-text-hell);font-size:13px}
 .le-eval{padding:10px 14px;border-radius:12px;background:var(--cm-grund);font-size:15px}
-.le-det{padding:12px 14px;border:1px solid var(--cm-linie);border-radius:12px;display:grid;gap:8px;position:relative}
+.le-det{padding:12px 14px;border:1px solid var(--cm-linie);border-radius:12px;display:grid;gap:8px;justify-items:start;position:relative}
 .le-det small{display:block;color:var(--cm-text-hell);font-size:13px;font-weight:700}
 .le-del{justify-self:start;}
 /* 12.89: „Abgabe löschen“ oben rechts in den Details, rot umrandet; „Alle Abgaben löschen“ unten links */
@@ -2366,7 +2365,7 @@ html.ys-is-empty .ys-quick{display:none}
 .ys-drop input{display:none}
 .ys-drop b{color:var(--cm-knopf)}
 .ys-schule{display:grid;gap:5px}
-.ys-schule input,.ys-ein :is(input,textarea){width:100%}
+.ys-schule input,.ys-ein :is(input,textarea){width:100%;font:inherit}
 .ys-formate{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px 14px;border:1px solid var(--cm-rand);border-radius:12px;background:#fff}
 .ys-formate>span{flex:1}
 .ys-formate small{display:block;color:var(--cm-text-hell)}

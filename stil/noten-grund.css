@@ -131,6 +131,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   .dialog-actions { display:flex; justify-content:flex-end; gap:9px }
   .dialog-actions button { border:1px solid var(--cm-linie); border-radius:10px; padding:8px 12px; background:#fff; color:var(--cm-text) }
   .dialog-actions .primary { border-color:var(--cm-akzent); background:var(--cm-akzent); color:#fff }
+  .dialog-actions .primary:not(:disabled):hover { background:var(--cm-akzent-dunkel) }
   .settings-dialog .dialog-actions { position:sticky; bottom:-2px; z-index:2; flex-wrap:wrap; padding:12px 0 2px; background:#fff }
   .quick-add { flex:none }
   .add-page-dialog { width:min(440px,calc(100vw - 32px)); padding:24px; border:1px solid var(--cm-linie); border-radius:18px; color:var(--cm-text); box-shadow:0 18px 60px #1c2b4630 }

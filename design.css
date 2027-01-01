@@ -92,7 +92,7 @@ body[data-module=sitzplan] .cell.random-selected {background:var(--cm-zart); col
 .classroom-sync p{font-size:13px;color:var(--cm-text-hell);line-height:1.4;margin:8px 0 0}
 .classroom-global-actions {display:flex;gap:8px;align-items:center}
 .classroom-global-actions button,.classroom-dialog button {border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
-.classroom-global-actions button:hover,.classroom-dialog button:hover {background:var(--cm-zart)}
+.classroom-global-actions button:hover,.classroom-dialog button:where(:not(.primary)):hover {background:var(--cm-zart)}
 .classroom-dialog {width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid var(--cm-linie);border-radius:18px;color:var(--cm-text);background:#fff;box-shadow:0 18px 60px #1c2b4630}
 .classroom-dialog::backdrop {background:var(--cm-schleier,rgba(28,43,70,.36))}
 .classroom-dialog h2 {font-size:20px;margin:0 0 12px}
@@ -271,7 +271,7 @@ body[data-module=noten] table.homework-table th:last-child { width:155px; min-wi
 body[data-module=noten] table.homework-table .task-space-column { width:auto!important; min-width:16px!important; padding:0!important; }
 body[data-module=noten] table.homework-table .task-student-cell { width:100%; }
 
-.class-create-dialog{max-height:calc(100dvh - 32px);overflow:hidden}.class-create-dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 82px);margin:0;min-height:0}.class-create-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px}.class-create-dialog label{display:block;margin:14px 0 8px}.class-create-dialog input[data-class-name]{width:100%}.class-create-dialog textarea{box-sizing:border-box;max-height:230px;min-height:160px}.class-create-dialog .dialog-actions{flex:none;padding-top:16px}.class-create-dialog [hidden]{display:none}.class-create-person{display:grid;grid-template-columns:minmax(0,1fr) 120px 34px;gap:8px;margin:8px 0}.class-create-person input,.class-create-person select{min-width:0;width:100%;box-sizing:border-box}
+.class-create-dialog{max-height:calc(100dvh - 32px);overflow:hidden}.class-create-dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 82px);margin:0;min-height:0}.class-create-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px}.class-create-dialog label{display:block;margin:14px 0 8px}.class-create-dialog label>:is(input,select){font:inherit}.class-create-dialog input[data-class-name]{width:100%}.class-create-dialog label>select{margin-left:12px}.class-create-dialog textarea{box-sizing:border-box;max-height:230px;min-height:160px}.class-create-dialog .dialog-actions{flex:none;padding-top:16px}.class-create-dialog [hidden]{display:none}.class-create-person{display:grid;grid-template-columns:minmax(0,1fr) 120px 34px;gap:8px;margin:8px 0}.class-create-person input,.class-create-person select{min-width:0;width:100%;box-sizing:border-box}
 
 .classroom-gender-dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;overflow:hidden}.classroom-gender-rows{max-height:55vh;overflow:auto}.classroom-gender-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--cm-linie)}.classroom-gender-choices{display:flex;gap:8px;flex:none}.classroom-gender-choices button{width:44px;min-height:40px;padding:6px;text-align:center}.classroom-gender-choices button[aria-pressed=true]{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}.classroom-gender-dialog [data-save]{background:var(--cm-akzent);color:#fff;border-color:var(--cm-akzent)}
 
@@ -553,7 +553,8 @@ body[data-module=noten] .task-header-editor.mit-grundlage .task-remove { grid-co
 .compact-navigation-row button[aria-selected=true]{background:white;color:var(--cm-text);font-weight:700;box-shadow:0 1px 4px #25334914}
 
 .compact-navigation-row .add-subject-button{border:1px dashed var(--cm-rand);color:var(--cm-knopf)}
-.compact-navigation-row .hide{display:none!important}
+.compact-navigation-row .hide:not(.rename-row-button){display:none!important}
+.compact-navigation-row .rename-row-button.hide{visibility:hidden}/* der Platz bleibt, damit alle ＋ untereinander stehen */
 @media(max-width:600px){.compact-navigation-row button{font-size:14px}}
 @media print{.compact-navigation{display:none}}
 

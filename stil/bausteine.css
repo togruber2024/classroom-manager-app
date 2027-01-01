@@ -114,7 +114,7 @@ html.is-phone .zur-arbeit{display:none}
 .sp-ft button{height:38px;padding:0 15px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer}
 .sp-ft .pri{border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
 .sp-ft button:disabled{opacity:.45;cursor:default}
-.sp-tab{flex:none;border:1px solid var(--cm-rand);border-radius:12px}
+.sp-tab{flex:none;overflow:auto;border:1px solid var(--cm-rand);border-radius:12px}
 .sp-tab table{width:100%;border-collapse:collapse;table-layout:auto}
 .sp-tab :is(td,th){padding:7px 12px;border-bottom:1px solid var(--cm-zart);text-align:left;white-space:nowrap}
 .sp-tab tbody tr:last-child td{border-bottom:0}

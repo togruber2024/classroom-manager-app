@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 31.12.2026 · Version 2.098
+Stand: 01.01.2027 · Version 2.099
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2382,3 +2382,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.096: Backups laden ohne Nachfrage und ohne Verluste, Pontes-Bibliothek ansehen und berichtigen, Noten eintragen mit eindeutigen Namen, Sprachrichtigkeit schmaler
 2.097: Vokabular bearbeiten auf Knopfdruck, Konferenzübersicht mit 2− und 2-3, Diskette im Sitzplan
 2.098: Schieber am Seitenmenü des Sitzplans sitzt immer im Spalt
+2.099: Lerneinheiten passen auf jedes Gerät, Aufgaben zu AFB I, Abgaben fremder Klassen mit Rückfrage, Hilfe und Anleitung auf dem Stand der App

@@ -219,16 +219,8 @@ h1 {
  border-radius: 6px;
  font-size: 14px;
  font-weight: 600;
-}
-
-.placement-status.success {
  color: #1d6b3a;
  background: #dcfce7;
-}
-
-.placement-status.warning {
- color: #a5281b;
- background: #fff4e0;
 }
 
 .grid-header {

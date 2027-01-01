@@ -62,11 +62,6 @@ html.cm-unterricht .ein-handle{background:transparent;border:0}
 .ein-libmain>.mt-mn,.ein-libmain>.od-mn{flex:1;min-height:0;overflow:auto}
 /* 13.54: Bibliothek oben im Seitenmenü */
 
-/* 12.76: Verschiebe-Griff nur am Mac beim Darüberfahren, auf iPad/iPhone gar nicht */
-html body .ein-row:not(:hover) .ein-gr:not(#_){opacity:0!important}
-@media (hover:none),(pointer:coarse){
-  html body .ein-gr:not(#_){display:none!important}
-}
 .ein-list>.ein-ptf{width:calc(100% - 32px)!important}
 .ein-list .ein-row{box-sizing:border-box;max-width:100%}
 .ein-sacts{display:flex;gap:6px}
@@ -92,7 +87,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-curb{flex:none;width:42px;height:40px;display:inline-grid;place-items:center;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);cursor:pointer;padding:0}
 .ein-curb.on,.ein-pinb.on{background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv-rand);color:var(--cm-aktiv-text)}
 .ein-curb[data-ledit].on,.ein-curb[data-redit].on{background:#fde0b8;border:1.5px solid var(--cm-aktiv);color:#8a4a0c}
-.ein-edbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e0;border:1.5px solid #f6c27a;color:#7a3f00;font-size:15px;box-shadow:0 4px 12px #7a43000f}
+.ein-edbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;margin:10px 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e0;border:1.5px solid #f6c27a;color:#7a3f00;font-size:15px;box-shadow:0 4px 12px #7a43000f}
 .ein-edbar b{font-size:16px;white-space:nowrap}
 .ein-edbar span{flex:1}
 .ein-edbar button{height:36px;padding:0 16px;border:0;border-radius:10px;background:var(--cm-akzent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
@@ -114,49 +109,10 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 @media (max-width:760px){
   .ein-toc{grid-template-columns:1fr}
 }
-/* 12.31: Ordnen im Baum */.ein-row .ein-ck,.ein-ck{flex:none;align-self:center;width:17px;height:17px;border:1.5px solid var(--cm-text-hauch);border-radius:6px;background:#fff;cursor:pointer;opacity:.75}
-.ein-ck:hover{border-color:var(--cm-aktiv);opacity:1}
-.ein-ck.y{background:var(--cm-aktiv);border-color:var(--cm-aktiv);opacity:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:14px;background-position:center;background-repeat:no-repeat}
-.ein-row.ck{background:#fff4e0}
-.ein-row .ein-gr,.ein-gr{flex:none;align-self:center;color:var(--cm-text-hauch);cursor:grab;letter-spacing:-2px;font-size:14px;opacity:0;touch-action:none;padding:0 1px}
-.ein-row:hover .ein-gr,.ein-row:focus-within .ein-gr{opacity:1}
-@media (pointer:coarse){
-  .ein-gr{opacity:.7}
-}
-.ein-dt{flex:none!important;align-self:center;border:1px solid transparent;padding:0 6px;line-height:1.3;cursor:pointer;}
-.ein-row:hover .ein-dt,.ein-row.on .ein-dt,.ein-dt:focus{opacity:1;border-color:var(--cm-linie);background:#fff}
-.ein-dt:hover{color:var(--cm-aktiv);}
-.ein-ghost{position:fixed;z-index:9999;pointer-events:none;background:#fff;box-shadow:0 10px 26px rgba(20,40,80,.22);border-radius:10px;opacity:.95;box-sizing:border-box;max-width:calc(100vw - 24px)}
-.ein-src{opacity:.35}
-.ein-dropb{box-shadow:inset 0 3px 0 var(--cm-aktiv)}
-.ein-dropin{outline:2px dashed var(--cm-aktiv);outline-offset:-2px;background:var(--cm-aktiv-grund)}
-.ein-pt0{font-size:13px;color:var(--cm-text-zart);padding:2px 10px 8px}
-.ein-row.ein-in:has(.ein-ck){padding-left:20px}
-
-.ein-row .ein-gr{position:absolute;left:0;top:50%;transform:translateY(-50%);opacity:0;padding:4px 1px}
-.ein-row.ein-in .ein-gr{left:16px}
-.ein-row:hover .ein-gr{opacity:.8}
-@media (pointer:coarse){
-  .ein-row .ein-gr{opacity:.45}
-}
-.ein-ch[data-chn]{display:flex;align-items:center;gap:6px;border-radius:8px;padding:2px 4px 2px 0}
-.ein-ch[data-chn]>span{flex:1;min-width:0}
-.ein-ch .ein-dt{font-weight:400}
-.ein-ch:hover .ein-dt,.ein-ch .ein-dt:focus{opacity:1;border-color:var(--cm-linie);background:#fff}
+.ein-chr{padding:2px 4px 2px 0}
 .ein-ch.ein-ch0{color:var(--cm-text-blass);font-weight:600}
-.ein-ch.ein-dropin{padding-left:6px}
-.ein-row:has(.ein-ck){gap:6px;padding-right:6px}
-.ein-ur>span:not([class]){overflow-wrap:break-word;-webkit-line-clamp:3}
-.ein-selbar .ein-sbb{display:flex;gap:6px}
-.ein-selbar .ein-sbb .ein-b{flex:1 1 auto;width:auto;margin:0;padding:6px 10px;font-size:13px;min-height:0}
-.ein-selbar{margin-top:8px;padding:8px 10px;border-radius:12px;background:#fff4e0;border:1px solid #efcf9c}
-.ein-sbt{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.ein-sbt b{flex:1;font-size:14px;color:#7a3f00}
-.ein-sbx{border:0;background:transparent;color:#7a3f00;cursor:pointer;font-size:16px}
-.ein-sbb .ein-b{display:inline-flex;align-items:center;gap:6px}
-.ein-sbb .ein-b svg{width:16px;height:16px}
-.ein-sbb .ein-b.pri,#einRh .acts button.pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
-.ein-sbb .ein-b.del{color:var(--cm-rot);border-color:var(--cm-rot-rand)}
+:is(.ein-ur,.ein-ut)>span:not([class]){overflow-wrap:break-word;-webkit-line-clamp:3}
+#einRh .acts button.pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 .ein-tmenu{position:fixed;z-index:10000;background:#fff;border:1px solid var(--cm-linie);border-radius:12px;box-shadow:0 12px 30px rgba(20,40,80,.18);padding:6px;max-height:calc(100vh - 16px);overflow:auto;font-size:15px}
 .ein-tmenu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:8px 10px;font:inherit;color:var(--cm-text);cursor:pointer}
 .ein-tmenu button:hover:not(:disabled){background:var(--cm-grund)}
@@ -173,14 +129,12 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-sacts.ein-sb .ein-b.ein-ico{flex:none;width:44px;padding:0}
 .ein-sb .ein-ico svg{margin:0}
 .od-btn{display:inline-flex;align-items:center;gap:7px}
-.od-btn svg,.od-x svg,.od-menu button svg{width:18px;height:18px;flex:none}
+.od-btn svg,.od-menu button svg{width:18px;height:18px;flex:none}
 .od-menu button svg,.ein-tmenu button svg{color:var(--cm-knopf)}
 .od-menu button.del svg,.ein-tmenu .del svg{color:var(--cm-rot)}
 .od-menu .msub,.ein-tmenu .msub{margin-left:auto;font-style:normal;color:var(--cm-text-hell);font-size:1.1em}
 .od-menu .msub svg,.ein-tmenu .msub svg{color:var(--cm-text-hell)!important}
-.od-x{display:inline-flex;align-items:center;justify-content:center}
 .od-menu button{display:flex!important;align-items:center;gap:10px}
-.od-menu button.del svg{color:var(--cm-rot)}
 .ein-ib{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .ein-ib svg{width:17px;height:17px;flex:none}
 
@@ -226,10 +180,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-all{display:block;width:calc(100% - 16px);margin:12px 8px 4px;min-height:40px;border:1px dashed var(--cm-rand);border-radius:10px;background:var(--cm-grund);color:var(--cm-knopf);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .ein-all:hover{background:var(--cm-zart)}
 .ein-tile.t4 i{background:#ece6fb;color:#7c3aed}
-.gl-meta .vt2{background:#fff3cf;}
-.gl-meta .vt3{background:#fdeceb;}
 .ein-ch{margin:10px 10px 2px;line-height:1.3}
-.ein-pt{margin:10px 10px 2px}
 .ein-jg{text-transform:uppercase;margin:14px 8px 4px}
 .ein-jg:first-child{margin-top:4px}
 .ein-row{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:8px 10px;font:inherit;color:var(--cm-text);cursor:pointer}
@@ -240,8 +191,6 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-row.dim span{color:var(--cm-text-hell)}
 .ein-row.dim.on span{color:var(--cm-akzent)}
 .ein-row .stand,.rh-row .stand{font-size:12px;font-weight:700;color:#fff;background:var(--cm-aktiv);border:1px solid var(--cm-aktiv);border-radius:999px;padding:1px 8px;flex:none;align-self:center;letter-spacing:.01em}
-/* 12.74: Platz für ⋯, damit „aktuell“ nicht verdeckt wird */
-.ein-row.on:has(>.ein-dt),.ein-row:has(>.stand):has(>.ein-dt){padding-right:44px}
 .ein-row:has(>.stand)>.neu{display:none}
 
 .ein-row .neu+.stand{margin-left:5px}
@@ -324,7 +273,6 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 #einOrd .od-hd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--cm-reiter)}
 #einOrd .od-hd h2{margin:0;font-size:20px;flex:1}
 #einOrd .od-q{height:40px;border:1px solid var(--cm-linie);border-radius:10px;padding:0 12px;font:inherit;width:min(280px,40vw)}
-#einOrd .od-x{width:42px;height:40px;border:1px solid var(--cm-rand-hell);border-radius:10px;background:#fff;color:var(--cm-knopf);font-size:26px;cursor:pointer}
 #einOrd .od-bd{display:flex;flex:1;min-height:0}
 #einOrd .od-sd{width:240px;flex:none;background:var(--cm-grund);border-right:1px solid var(--cm-reiter);padding:12px 10px;overflow:auto}
 #einOrd .od-sd h5{margin:14px 8px 6px;font-size:12px;letter-spacing:.08em;color:var(--cm-text-blass);text-transform:uppercase}
@@ -410,7 +358,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 #einOrd .od-t small.od-w{color:var(--cm-aktiv-text)}
 #einOrd .od-m,.od-ghost .od-m{width:42px;height:40px;flex:none;border:1px solid var(--cm-rand-hell);border-radius:10px;background:#fff;color:var(--cm-knopf);font-weight:800;cursor:pointer}
 #einOrd .od-src{opacity:.35}
-.od-ghost{position:fixed;z-index:10;pointer-events:none;margin:0;background:#fffaf2;box-shadow:0 10px 24px #1d2b4033;box-sizing:border-box;max-width:min(640px,calc(100vw - 24px));border-radius:10px;border:1px solid var(--cm-aktiv-rand)}
+.od-ghost{position:fixed;z-index:10;pointer-events:none;margin:0;background:#fffaf2;box-shadow:0 10px 24px #1d2b4033;box-sizing:border-box;max-width:min(640px,calc(100vw - 24px));border-color:var(--cm-aktiv-rand)}
 #einOrd .od-fold{flex:none;width:30px;height:30px;display:grid;place-items:center;border:0;background:none;color:var(--cm-knopf);border-radius:8px;cursor:pointer;padding:0}
 #einOrd .od-fold:hover{background:var(--cm-zart)}
 #einOrd.od-dragr .od-card[data-rc] .od-fold svg{transform:rotate(-90deg)}
@@ -438,7 +386,12 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
   #einOrd{width:100vw;height:100dvh;border-radius:0}
   #einOrd .od-sd{display:none}
   #einOrd .od-msel{display:block;width:100%;height:42px;border:1px solid var(--cm-linie);border-radius:10px;font:inherit;margin-bottom:12px;background:var(--cm-grund)}
-  #einOrd .od-q{width:42vw}
+  #einOrd .od-hd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #einOrd .od-hd h2{grid-column:1/-1;display:flex;align-items:center;min-height:36px}
+  #einOrd .od-x{position:absolute;top:14px;right:18px}
+  #einOrd .od-hd .od-btn{justify-content:center;padding:0 8px}
+  #einOrd .od-hd .od-btn:nth-of-type(odd):nth-last-of-type(2){grid-column:1/-1}
+  #einOrd .od-q{grid-column:1/-1;order:1;width:auto}
   #einOrd .od-ban{flex-wrap:wrap}
 }
 #einAsk{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 32px);box-shadow:0 20px 60px #0004}
@@ -453,7 +406,6 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 #einAsk .acts .pri,#einExp .acts button.pri,#einQr .acts button.pri{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
 
 #einExp .rg{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--cm-text-hell);text-transform:uppercase;padding:10px 4px 2px 30px}
-#einExp .chg{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:18px;background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text);margin-left:6px}
 #einExp{max-height:calc(100dvh - 32px);overflow:auto}
 #einExp label small{margin-left:auto;color:var(--cm-text-hell)}
 #einExp input[type=checkbox]{width:20px;height:20px;accent-color:var(--cm-akzent);margin:0}
@@ -483,16 +435,12 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-ch{font-size:13px;font-weight:700;color:var(--cm-text-hell);letter-spacing:.01em}
 .ein-rr:not(#_)>span:not([class]){font-size:16px;font-weight:700;line-height:1.3}
 .ein-rr:not(#_):not(.on)>span:not([class]){color:var(--cm-text)}
-.ein-ur:not(#_)>span:not([class]){font-size:14px;font-weight:450;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto}
+:is(.ein-ur,.ein-ut):not(#_)>span:not([class]){font-size:14px;font-weight:450;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto}
 .ein-ur:not(#_):not(.on)>span:not([class]){color:var(--cm-text-satt)}
-.ein-ur.on:not(#_)>span:not([class]){font-weight:600}
-.ein-ur.ein-in:not(#_){box-shadow:inset 2px 0 var(--cm-reiter);margin-left:12px;width:calc(100% - 12px);border-radius:0 8px 8px 0;padding-left:14px}
-.ein-ur.ein-in.on:not(#_){box-shadow:inset 2px 0 var(--cm-akzent)}
-.ein-ur.ein-in .ein-gr{left:2px}
+:is(.ein-ur,.ein-ut).on:not(#_)>span:not([class]){font-weight:600}
+:is(.ein-ur,.ein-ut).ein-in:not(#_){box-shadow:inset 2px 0 var(--cm-reiter);margin-left:12px;width:calc(100% - 12px);border-radius:0 8px 8px 0;padding-left:14px}
+:is(.ein-ur,.ein-ut).ein-in.on:not(#_){box-shadow:inset 2px 0 var(--cm-akzent)}
 .ein-row{position:relative}
-.ein-row>.ein-dt:not(#_){position:absolute;right:4px;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;box-shadow:-10px 0 8px -2px #fff}
-.ein-row:hover>.ein-dt:not(#_),.ein-row.on>.ein-dt:not(#_),.ein-row:focus-within>.ein-dt:not(#_),.ein-row>.ein-dt.on:not(#_){opacity:1;pointer-events:auto}
-.ein-row.on>.ein-dt:not(#_){box-shadow:-10px 0 8px -2px var(--cm-zart)}
 .ein-pt:not(#_){font-size:13px;font-weight:700;letter-spacing:.01em;text-transform:none;color:var(--cm-text-hell);margin:8px 10px 2px 26px}
 @media (max-width:760px){
   html.cm-unterricht #einView{grid-template-columns:1fr}
@@ -546,10 +494,7 @@ html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20p
 .ein-acts>button.ein-one:not(#_){display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-knopf);border-style:solid}
 .ein-acts>button.ein-one svg{width:18px;height:18px}
 /* 12.38: ein Mehr-Knopf-Stil */.ein-acts button.ein-more{display:inline-grid;place-items:center;width:38px;height:38px;border-color:var(--cm-rand-hell);color:var(--cm-knopf)}
-.ein-acts button.ein-more.on,.ein-dt.on:not(#_){background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv);color:var(--cm-aktiv-satt)}
-.ein-dt:not(#_){display:inline-grid;place-items:center;width:30px;height:30px;padding:0;box-sizing:border-box;border:1px solid var(--cm-linie);border-radius:8px;background:#fff;color:var(--cm-knopf);opacity:1}
-.ein-dt:not(#_):hover{border-color:var(--cm-knopf-rand)}
-.ein-dt svg{width:16px;height:16px}
+.ein-acts button.ein-more.on{background:var(--cm-aktiv-grund);border-color:var(--cm-aktiv);color:var(--cm-aktiv-satt)}
 .ein-tmenu .del{color:var(--cm-rot)}
 .ein-acts button[hidden]{display:none}
 @container (max-width:720px){

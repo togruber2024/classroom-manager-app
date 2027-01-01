@@ -63,7 +63,7 @@
  /* Stand einer Einheit auf dem iPad – die Prüfsumme immer aus dem Inhalt (auch ältere Dateien ohne Stand) */
  window.cmStuStand=async u=>({h:await cmStuHash(u),d:u?.stand?.d||''});
  /* Neue Fassung geladen: nur die geänderten Stationen zurücksetzen – der Rest bleibt erhalten */
- window.cmStuReset=(id,oldU,newU)=>{if(!oldU||!oldU.def||!newU||!newU.def)return [];const sk=u=>{const o={};for(const s of u.def.steps||[])if(s&&s.k)o[s.k]=JSON.stringify(s);return o};const a=sk(oldU),b=sk(newU),ch=Object.keys(a).filter(k=>a[k]!==b[k]);
+ window.cmStuReset=(id,oldU,newU)=>{if(!oldU||!oldU.def||!newU||!newU.def)return [];const sk=u=>{const o={};for(const s of u.def.steps||[])if(s&&s.k)o[s.key||s.k]=JSON.stringify(s);return o};const a=sk(oldU),b=sk(newU),ch=Object.keys(a).filter(k=>a[k]!==b[k]);
   if(!ch.length)return ch;const K='cm-'+id+'-v1';let ST=null;try{ST=JSON.parse(localStorage.getItem(K)||'null')}catch{}if(!ST)return ch;
   for(const k of ch){const re=new RegExp('^'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:[A-Z][A-Za-z0-9]*)?$');for(const s of Object.keys(ST))if(re.test(s))delete ST[s]}
   try{localStorage.setItem(K,JSON.stringify(ST))}catch{}return ch};

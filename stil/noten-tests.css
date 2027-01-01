@@ -85,7 +85,6 @@ label.vw-c{position:relative;display:flex;margin:0;color:var(--cm-knopf)}
 .vw-pick label{display:flex;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--cm-grund)}
 .vw-pick label:last-child{border:0}
 .vw-pick small{color:var(--cm-text-hell)}
-.vw .primary:not(:disabled):hover{background:var(--cm-akzent-dunkel);color:#fff}
 @media (max-width:600px){.vw-g2{grid-template-columns:1fr}}
 
 /* ===== uv ===== */
