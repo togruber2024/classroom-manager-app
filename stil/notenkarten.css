@@ -159,7 +159,11 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .ec-t{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
 
 .ec-t small{font-size:11px;color:var(--cm-text-hell)}
-.ec-tp .est-v{min-width:32px!important;height:calc(var(--ech,31px) - 5px)!important;font-size:.86em;margin-top:0}
+.ec-tp .est-v{min-width:32px!important;height:calc(var(--ech,31px) - 5px)!important;font-size:13px;margin-top:0}
+/* ohne Zeilenhöhe steht die Zahl genau in der Mitte; −1 für Sprachrichtigkeit daneben, ohne sie zu verschieben */
+:is(.ec-t,.ec-ø) .est-v{line-height:normal}
+.ec-t .est-v:has(.est-abzug){min-width:48px}
+.est-abzug{align-self:flex-start;width:0;margin-top:1px;font-size:10px;font-style:normal;text-indent:2px;white-space:nowrap}
 .ec-tp1{margin-left:6px}
 .ec-kag{display:inline-flex;gap:4px 6px;align-items:flex-start;white-space:nowrap}
 .ec:has(.ec-kam)>.ec-r:not(.ec-sub){grid-template-columns:165px 1fr auto}
@@ -168,7 +172,7 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
   .ec:has(.ec-kam) .ec-r{grid-template-columns:1fr auto!important}
 }
 .ec-kasep{width:1px;align-self:stretch;background:var(--cm-linie);margin:0 8px}
-.ec-t .est-v{min-width:36px;border-radius:10px;padding:3px 7px;line-height:1.45;box-sizing:border-box;height:var(--ech,31px);display:inline-flex;align-items:center;justify-content:center}
+.ec-t .est-v{min-width:36px;border-radius:10px;padding:3px 7px;box-sizing:border-box;height:var(--ech,31px);display:inline-flex;align-items:center;justify-content:center}
 .ec-dot{width:6px;height:6px;border-radius:50%;background:var(--cm-text-hauch);align-self:flex-start;margin:calc((var(--ech,31px) - 6px)/2) 2px 0}
 .ec-ø{display:flex;align-items:center;gap:6px;justify-content:flex-end;min-height:var(--ech,31px)}
 .ec-ø .est-v{min-width:44px;padding:4px 9px;border-radius:10px;font-size:16px;box-sizing:border-box;height:calc(var(--ech,31px) + 2px);margin:-1px 0;display:inline-flex;align-items:center;justify-content:center}
@@ -238,6 +242,8 @@ dialog .est-pg svg{width:18px;height:18px;margin:0!important}
 .dg-kf>span:not(.est-v) :is(b,i){display:block;font-size:14px;line-height:1.25;font-weight:600;white-space:nowrap}
 .dg-kf>span:not(.est-v) i{font-size:12px;font-style:normal;font-weight:400;color:var(--cm-text-hell)}
 .dg-kf>span:not(.est-v){text-align:right}
+.dg-kf em{font-size:13px;font-style:normal;color:var(--cm-text-hell);white-space:nowrap}
+.dg-kf em b{color:var(--cm-text)}
 .dg-ks{position:relative;height:126px;margin:12px 14px 0}
 .dg-ks>*{position:absolute;transform:translateX(-50%)}
 .dg-ks .dg-kp{z-index:1;bottom:26px;width:26px;height:calc(var(--h)*9px + 14px);cursor:pointer}
