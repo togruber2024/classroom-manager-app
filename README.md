@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 01.01.2027 · Version 2.107
+Stand: 01.01.2027 · Version 2.108
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2391,3 +2391,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.105: Auf 30 % anpassen zeigt immer sofort die Vorschau mit den neuesten Ergebnissen
 2.106: Notengrenzen: Schieber bleibt nach dem Eintragen und in der Vorschau über der Tabelle, Vorschau hochkant einzeilig, Demo angepasst
 2.107: Einstellungen › Schuljahr: einrichten, abschließen und Halbjahre an einer Stelle, Meldung nach jedem Speichern, Kopfzeile auf kleineren iPads einzeilig
+2.108: Dateien am iPad und iPhone über das Teilen-Menü sichern, Excel-Dateien mit richtiger Endung

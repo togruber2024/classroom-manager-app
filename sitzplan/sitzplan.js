@@ -428,8 +428,13 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   box.append(t);while(box.children.length>3)box.firstChild.remove();requestAnimationFrame(()=>t.classList.add('in'));
   if(!(err||o.sticky))setTimeout(close,Math.min(6000,2600+String(text).length*35));return t}
  window.classroomToast=(text,o={})=>{try{if(window.parent!==window&&window.parent.classroomToast&&window.parent.document.body)return window.parent.classroomToast(text,o)}catch{}return toastHere(text,o)};
- /* Datei sichern: Der Browser legt sie in „Downloads“ und zeigt das im Vollbild nicht an, deshalb die Meldung ('' = ohne, wenn das Fenster selbst etwas dazu sagt) */
- window.classroomDatei=(inhalt,name,meldung='„'+name+'“ '+(classroomDevice.ios?'ist bereit: „Laden“ oder „In Dateien sichern“ antippen.':'liegt jetzt in „Downloads“.'))=>{const a=document.createElement('a');a.href=URL.createObjectURL(inhalt);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);if(meldung)classroomToast(meldung,{type:'ok'})};
+ /* Datei sichern. Am Mac legt der Browser sie in „Downloads“ und zeigt das im Vollbild nicht an, deshalb die Meldung ('' = ohne, wenn das Fenster selbst etwas dazu sagt).
+    iPhone und iPad zeigen einen Download in einer Vorschau, die die App verdeckt – dort öffnet sich stattdessen das Teilen-Menü (In Dateien sichern, AirDrop, Mail).
+    Antwort: 'geteilt', 'gesichert' oder '' für abgebrochen */
+ window.classroomDatei=async(inhalt,name,meldung='„'+name+'“ liegt jetzt in „Downloads“.')=>{
+  if(classroomDevice.ios){const files=[new File([inhalt],name,{type:inhalt.type})],teilen=()=>navigator.share({files}).then(()=>'geteilt',e=>{if(e.name==='AbortError')return '';throw e});
+   if(navigator.canShare?.({files}))try{return await teilen()}catch{/* das Menü öffnet sich nur kurz nach einem Tipp, große Dateien brauchen länger */if(!await classroomConfirm('„'+name+'“ ist fertig.',{ok:'Sichern …'}))return '';try{return await teilen()}catch{}}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(inhalt);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);if(meldung)classroomToast(meldung,{type:'ok'});return 'gesichert'};
  const short=t=>{t=String(t??'');return t.length<=170&&t.split('\n').filter(Boolean).length<=2&&!/\n\s*\n/.test(t)};
  window.classroomAlert=(text,opts={})=>{if(!opts.dialog&&short(text)){window.classroomToast(text,opts);return Promise.resolve()}return open('alert',text,opts)};
  window.classroomConfirm=(text,opts)=>open('confirm',text,opts);
@@ -4942,9 +4947,7 @@ async function clearNames(){
   m.querySelector('.ls').innerHTML=secs.map(n=>'<label><input type="checkbox" data-sec="'+n+'" checked><span><b>'+SN[n]+'</b><small>'+P.filter(x=>x.sec===n).map(x=>UN.esc(x.label)).join(' · ')+'</small></span></label>').join('');place();
   let R=null;const st=m.querySelector('[data-st]'),upd=()=>{const on=[...m.querySelectorAll('[data-sec]:checked')].map(x=>+x.dataset.sec);R=lpkFile(k,P,on);m.querySelectorAll('[data-g]').forEach(x=>x.disabled=!R);st.textContent=R?'Eine Datei mit '+R.n+' Teil'+(R.n>1?'en':'')+' · ca. '+(R.size<1048576?Math.max(1,Math.round(R.size/1024))+' KB':(Math.round(R.size/1048576*10)/10).toLocaleString('de-DE')+' MB')+' · Schon Vorhandenes bleibt im Lernordner unverändert.':'Bitte mindestens einen Abschnitt wählen.'};
   m.querySelectorAll('[data-sec]').forEach(x=>x.onchange=upd);upd();
-  m.onclick=async e=>{const x=e.target.closest('[data-g]');if(!x||x.disabled||!R)return;const F=R.file,N=navigator;close();
-   if(x.dataset.g==='fa'&&UN.touchDev()){try{if(N.canShare&&N.canShare({files:[F]})){await N.share({files:[F],title:F.name});return}}catch(e2){if(e2&&e2.name==='AbortError')return}}
-   UN.saveFile(F);if(x.dataset.g==='fa')alert('„'+F.name+'“ liegt jetzt in „Downloads“. Von dort per AirDrop an die iPads senden – die Schüler öffnen sie im Lernordner mit „Datei öffnen“.')}}
+  m.onclick=async e=>{const x=e.target.closest('[data-g]');if(!x||x.disabled||!R)return;close();UN.saveFile(R.file,x.dataset.g==='fa'?'Von dort per AirDrop an die iPads senden – die Schüler öffnen sie im Lernordner mit „Datei öffnen“.':'')}}
  /* 12.90: iPhone – Lektionsansicht kompakt: eine Knopfzeile (Ganze Lektion, Wörterbuch, Lesezeichen, ⋯), Kompetenzen zum Aufklappen,
     Hinweistext aus, Karten mit Ansehen + Hauptaktion + ⋯. Nur bei schmaler Breite; Mac/iPad unverändert. */
  function phMenu(btn,list){const H=list.map((b,i)=>'<button type="button" class="ph-mi" data-phi="'+i+'">'+(b.querySelector('svg')?.outerHTML||'')+'<b>'+UN.esc(b.getAttribute('aria-label')||b.title||b.textContent.trim())+'</b></button>').join('');const m=UN.tMenuAt(btn,H,280);m.classList.add('ph-sheet');m.onclick=e=>{const t=e.target.closest('[data-phi]');if(!t)return;e.stopPropagation();UN.tClose();list[+t.dataset.phi].click()}}
@@ -5189,15 +5192,12 @@ async function clearNames(){
  function listHtml(secs,note){return (note?'<p class="cmpv-note">'+UN.esc(note)+'</p>':'')+secs.map(s=>(secs.length>1?'<h3>'+UN.esc(s.name)+'</h3>':'')+'<table>'+s.rows.map(r=>'<tr><td>'+UN.esc(r[0])+'</td><td class="info">'+UN.esc(r[1])+'</td><td><span class="sol">'+UN.esc(r[2])+'</span></td></tr>').join('')+'</table>').join('')}
  /* 11.42: „Material per AirDrop“ – die Schulbuch-Datei über das Teilen-Menü (AirDrop) an die Schüler-iPads schicken.
     Die Datei wird beim Anzeigen schon vorbereitet, damit das Teilen-Menü direkt beim Tippen aufgeht (Safari verlangt das). */
- /* 11.46: Teilen-Menü nur auf iPad/iPhone; am Mac wird die Datei gespeichert */
- UN.touchDev=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
- function saveFile(f){(UN.top()||window).classroomDatei(f,f.name,'')}
+ /* iPhone und iPad: Teilen-Menü. Am Mac liegt die Datei danach in „Downloads“, der Hinweis sagt, wie es weitergeht (das Teilen-Menü von Chrome reicht dort nur einen Dateipfad weiter). Antwort: false = abgebrochen */
+ async function saveFile(f,hinweis){const wie=await classroomDatei(f,f.name,'');if(wie==='gesichert'&&hinweis)alert('„'+f.name+'“ liegt jetzt in „Downloads“. '+hinweis);return !!wie}
  UN.AIR={};
  function prefetchAir(){const b=UN.B();if(!b?.bookFile)return;UN.view.querySelectorAll('[data-do="air"]').forEach(x=>{const k=x.dataset.k;if(UN.AIR[k])return;UN.AIR[k]='…';(/^lek:/.test(k)?(b.lessonFile?b.lessonFile(k.slice(4),x.dataset.bu||''):Promise.resolve(null)):b.bookFile(k)).then(f=>{UN.AIR[k]=f?new File([f.text],f.name,{type:'application/octet-stream'}):null}).catch(()=>{UN.AIR[k]=null})})}
  function airdrop(k){const f=UN.AIR[k];if(!f||f==='…'){prefetchAir();alert('Die Datei wird noch vorbereitet – bitte gleich noch einmal tippen.');return}
-  if(UN.touchDev()){const N=navigator;try{if(N.canShare&&N.canShare({files:[f]})){N.share({files:[f],title:f.name}).catch(()=>{});return}}catch{}}
-  /* am Mac: Datei in „Downloads“ speichern – dann im Finder per AirDrop senden (das Teilen-Menü von Chrome gibt am Mac nur einen Dateipfad weiter) */
-  saveFile(f);alert('„'+f.name+'“ liegt jetzt in „Downloads“. Im Finder: rechte Maustaste › Teilen › AirDrop.')}
+  saveFile(f,'Im Finder: rechte Maustaste › Teilen › AirDrop.')}
  /* 11.44: „Für Kollegen …“ – eine einzige HTML-Datei mit der Lerneinheit (und dem Schulbuchmaterial, falls geladen).
     Sie läuft ohne die App in jedem Browser; unten links zeigt „Lösungen“ alle Lösungen. */
  const ascii=t=>String(t).replace(/[äÄöÖüÜß]/g,c=>({'ä':'ae','Ä':'Ae','ö':'oe','Ö':'Oe','ü':'ue','Ü':'Ue','ß':'ss'}[c])).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .,-]+/g,'').replace(/\s+/g,' ').trim();
@@ -5222,7 +5222,7 @@ async function clearNames(){
    actions:'<div class="ac"><button type="button" class="o" data-cmq="start">▶ Einheit starten</button>'+(opt.lock?'':'<button type="button" data-cmq="sol">Mit Lösungen ansehen</button>')+'<p class="s" style="flex-basis:100%;margin:4px 0 0">Diese Datei lädst du auch direkt in den Classroom-Manager: Unterricht → Bibliothek → Bearbeiten → „Datei laden …“.</p></div>',
    items:st.map(s=>[s.t||s.k,+s.min?'ca. '+String(s.min).replace('.',',')+' Min.':'']),note:'Doppelklick öffnet die Einheit im Browser zum Ansehen und Ausprobieren. In den Classroom-Manager laden: Unterricht → Bibliothek → Bearbeiten → „Datei laden …“.'};
   const uq=new URLSearchParams(u.file.split('?')[1]||'').get('u');
-  return buildKol({file:u.file.split('?')[0],uq,book:{text:JSON.stringify(x)},name:nm,fname:nm+'.html',ql,lock:!!opt.lock,msg:f=>'„'+f.name+'“ ('+Math.round(f.size/1024)+' KB) liegt jetzt in „Downloads“. In den Classroom-Manager laden (auch auf einem anderen Gerät) oder an Kollegen weitergeben – sie öffnet sich mit Doppelklick im Browser.'},el)}
+  return buildKol({file:u.file.split('?')[0],uq,book:{text:JSON.stringify(x)},name:nm,fname:nm+'.html',ql,lock:!!opt.lock,msg:'In den Classroom-Manager laden (auch auf einem anderen Gerät) oder an Kollegen weitergeben – sie öffnet sich mit Doppelklick im Browser.'},el)}
  async function buildKol(o,el){const t0=el?.textContent;if(el){el.disabled=true;el.textContent='Wird erstellt …'}
   try{const file=o.file,uq=o.uq,book=o.book;let html=await (await fetch('../'+file,{cache:'no-store'})).text();
    for(const m of [...html.matchAll(/<script src="([^"]+)"><\/script>/g)]){const js=await (await fetch('../'+m[1].split('?')[0],{cache:'no-store'})).text();html=html.replace(m[0],()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>')}
@@ -5232,9 +5232,7 @@ async function clearNames(){
    {const bi=html.toLowerCase().lastIndexOf('</body>');const add=(o.lock?'<script>(()=>{const w=document.getElementById("who");if(w)w.style.display="none"})()</script>':tail);html=bi<0?html+add:html.slice(0,bi)+add+html.slice(bi)}
    /* 12.32: Übersicht für Finder-Vorschau und Startseite im Browser */if(o.ql&&window.cmQlInject)html=cmQlInject(html,o.ql);
    const f=new File([html],o.fname||o.name+' - fuer Kollegen.html',{type:'text/html'});
-   if(UN.touchDev()){const N=navigator;try{if(N.canShare&&N.canShare({files:[f]})){await N.share({files:[f],title:f.name});return}}catch(e){if(e&&e.name==='AbortError')return}}
-   /* 11.46: am Mac nicht über das Teilen-Menü (Chrome reicht dort nur einen Dateipfad als Text weiter), sondern als echte Datei speichern */
-   saveFile(f);alert(o.msg?o.msg(f):'„'+f.name+'“ ('+Math.round(f.size/1024)+' KB) liegt jetzt in „Downloads“. Schicke sie per Mail oder AirDrop an deine Kollegin oder deinen Kollegen – sie öffnet sich mit Doppelklick im Browser.')}
+   await saveFile(f,o.msg||'Schicke sie per Mail oder AirDrop an deine Kollegin oder deinen Kollegen – sie öffnet sich mit Doppelklick im Browser.')}
   catch(e){alert('Die Datei konnte nicht erstellt werden: '+(e&&e.message||e))}finally{if(el){el.disabled=false;el.textContent=t0}}}
  async function run(d,k,el){const b=UN.B();if(!b)return;const l=UN.data.lessons.find(x=>x.k===k),u=UN.data.units.find(x=>x.u===k);
   /* „Ansehen“ zeigt die Übung selbst; fehlen dafür Wörter, wenigstens die Liste */if(/^l[vwgpax]$/.test(d)&&await b.ueben(d[1],k))return;
@@ -5293,8 +5291,7 @@ async function clearNames(){
    if(g==='la'){gClose();try{if(N.share){await N.share({title:R.title,url:R.url});return}}catch(e2){if(e2&&e2.name==='AbortError')return}try{await N.clipboard.writeText(R.url)}catch{}alert('Teilen ist in diesem Browser nicht möglich – der Link ist kopiert. In Safari erscheint hier AirDrop.');return}
    if(g==='fa'||g==='fs'){if(unit&&!F){st.textContent='Die Datei wird noch vorbereitet – gleich noch einmal tippen.';return}gClose();
     if(unit&&g==='fa')return airdrop(k);
-    if(g==='fa'&&UN.touchDev()){try{if(N.canShare&&N.canShare({files:[F]})){await N.share({files:[F],title:F.name});return}}catch(e2){if(e2&&e2.name==='AbortError')return}}
-    saveFile(F);if(g==='fa')alert('„'+F.name+'“ liegt jetzt in „Downloads“. Von dort per AirDrop an die iPads senden – die Schüler öffnen sie im Lernordner mit „Datei öffnen“.');else done('Gespeichert ✓')}};
+    if(await saveFile(F,g==='fa'?'Von dort per AirDrop an die iPads senden – die Schüler öffnen sie im Lernordner mit „Datei öffnen“.':'')&&g==='fs')done('Gespeichert ✓')}};
 }
  /* Üben: QR-Code (ohne Note, ohne Abgabe) */
  /* 1.716: PPP-Training einer Lektion – Verben abwählen, deutsche Übersetzung ändern; Passiv-Trainer: nur diese Lektion oder alle bis zur Lektion */
@@ -5419,8 +5416,7 @@ async function clearNames(){
   return new File([html],f0.name.replace(/\.cmreihe$/,'.html'),{type:'text/html'})}
  async function reiheExp(r,el){const b=UN.B();if(!b?.reiheExport)return;try{if(el){el.disabled=true}
    const f=await reiheHtml2(r);
-   if(UN.touchDev()){const N=navigator;try{if(N.canShare&&N.canShare({files:[f]})){await N.share({files:[f],title:f.name});return}}catch(e){if(e&&e.name==='AbortError')return}}
-   UN.saveFile(f);alert('„'+f.name+'“ ('+Math.round(f.size/1024)+' KB) liegt jetzt in „Downloads“.')}catch(e){alert('Export nicht möglich: '+(e&&e.message||e))}finally{if(el){el.disabled=false}}}
+   await classroomDatei(f,f.name)}catch(e){alert('Export nicht möglich: '+(e&&e.message||e))}finally{if(el){el.disabled=false}}}
  /* Reihe laden: Datei wählen → Dialog (neu / neuere Fassung) → speichern */
  async function reiheLoad(pre){const b=UN.B();let n=0;if(!b?.reiheParse)return n;const fs=(pre||(window.cmHtmlToFiles?await cmHtmlToFiles(await pickFiles()):await pickFiles())).filter(Boolean);if(!fs.length)return n;
   for(const f of fs){let P;try{P=await b.reiheParse(await f.text())}catch(e){alert('„'+f.name+'“: '+e.message);continue}if(!await reiheDialog(P))continue;
@@ -5498,9 +5494,7 @@ async function clearNames(){
   const pick=()=>{const v=d.querySelector('input[name=stu]:checked')?.value;go.disabled=!v||!F[v];d.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.querySelector('input').checked))};
   d.querySelectorAll('input[name=stu]').forEach(i=>i.onchange=pick);const first=d.querySelector(u?'input[value=u]':'input[value=r]');first.checked=true;pick();
   d.querySelector('[data-no]').onclick=()=>d.close();
-  d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=d.querySelector('input[name=stu]:checked')?.value,f=F[v];if(!f)return;d.close();
-   if(UN.touchDev()){try{if(navigator.canShare?.({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}catch{}}
-   UN.saveFile(f);alert('„'+f.name+'“ liegt jetzt in „Downloads“. Im Finder: rechte Maustaste › Teilen › AirDrop.')};
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=d.querySelector('input[name=stu]:checked')?.value,f=F[v];if(!f)return;d.close();UN.saveFile(f,'Im Finder: rechte Maustaste › Teilen › AirDrop.')};
   d.showModal();
   const set=(v,r0,err)=>{const el=d.querySelector('[data-f="'+v+'"]');if(!el)return;if(!r0){el.textContent=err||'nicht möglich';el.classList.add('err');return}F[v]=r0.file;el.innerHTML=FI()+' '+UN.esc(r0.file.name)+(r0.stand?.d?' · Stand '+stuDay(r0.stand.d):'');pick()};
   if(u)b.stuFile([sid(u)],{title:u.title}).then(x=>set('u',x)).catch(e=>set('u',null,e&&e.message));
@@ -5614,14 +5608,12 @@ async function clearNames(){
     if(!zf.length){alert('Es ist noch kein Unterrichtsmaterial geladen.');return}
     file=new File([UN.zipStore(zf)],'Unterrichtsmaterial '+day+'.zip',{type:'application/zip'})}
    catch(e){alert('Export nicht möglich: '+(e&&e.message||e));return}finally{if(btn){btn.disabled=false;btn.textContent=t0}}
-   try{if(navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file]});return file.name}}catch(err){if(err?.name==='AbortError')return}
-   UN.saveFile(file);return file.name}
+   return await UN.saveFile(file)&&file.name}
   try{const pk=hasPk?await b.exportPkg(s,pkname().replace(/\.cmpaket$/,'')):null;
    if(!rs.length&&!o.all){if(!pk){alert('In der Auswahl ist nichts zum Exportieren.');return}file=new File([JSON.stringify(pk)],pkname(),{type:'application/json'})}
    else{const fs=[];for(const r of rs)fs.push(await UN.reiheFile(r));if(fs.length===1&&!pk&&!o.all)file=fs[0];else{if(!fs.length&&!pk){alert('Es ist noch kein Unterrichtsmaterial geladen.');return}const used=new Set(),te=new TextEncoder(),zf=[];for(const f of fs){let nm=f.name,i=2;while(used.has(nm))nm=f.name.replace(/\.cmreihe$/,' ('+(i++)+').cmreihe');used.add(nm);zf.push({name:nm,data:new Uint8Array(await f.arrayBuffer())})}if(pk)zf.push({name:pkname(),data:te.encode(JSON.stringify(pk))});file=new File([UN.zipStore(zf)],name,{type:'application/zip'})}}}
   catch(e){alert('Export nicht möglich: '+(e&&e.message||e));return}finally{if(btn){btn.disabled=false;btn.textContent=t0}}
-  try{if(navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file]});return file.name}}catch(err){if(err?.name==='AbortError')return}
-  UN.saveFile(file);return file.name}
+  return await UN.saveFile(file)&&file.name}
  /* 11.72: alles Unterrichtsmaterial – alle Reihen, Einheiten ohne Reihe und Latein-Lektionen ohne Reihe */
  function allSel(){const R=UN.data?.reihen||[],inR=new Set(),lesR=new Set();for(const r of R)for(const x of UN.eff(r)){if(x.u)inR.add(x.u);if(x.les!=null)lesR.add(String(x.les))}
   return {rs:R.slice(),units:(UN.data?.units||[]).filter(u=>u.subject!=='latein'&&u.book&&!inR.has(u.u)).map(u=>u.u),lessons:(UN.data?.lessons||[]).filter(l=>UN.blocks(l)&&!lesR.has(l.k)).map(l=>l.k)}}
