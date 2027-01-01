@@ -2472,10 +2472,10 @@ function quickHighlightGrade(){for(const button of quickGrade.querySelectorAll('
 
 const homeworkButton=document.getElementById('classroomQuickHomeworkButton');let classroomQuickOpenedAt=0;
 homeworkButton.onclick=()=>{if(performance.now()-classroomQuickOpenedAt<60||quickPending)return;quickHomework.checked=!quickHomework.checked;homeworkButton.setAttribute('aria-pressed',String(quickHomework.checked));quickSave('homework')};
-let quickPerson=null,quickPending=null,lessonGroup=null,quickCloseAfterSave=false;
+let quickPerson=null,quickPending=null,quickDanach=null/* Platz, auf den getippt wurde, während noch gespeichert wird */,lessonGroup=null,quickCloseAfterSave=false;
 const lessonChoices=new Map();
 let classroomLastSavedGrade=null;
-function quickClose(){/* 9.75: beim Scrollen nicht ständig erneut schließen */if(classroomQuick.hidden&&!quickPerson)return;classroomQuick.hidden=true;quickPerson=null;if(typeof qeLayout==='function'){qeLayout();qeMarkCurrent()}}
+function quickClose(){quickDanach=null;/* 9.75: beim Scrollen nicht ständig erneut schließen */if(classroomQuick.hidden&&!quickPerson)return;classroomQuick.hidden=true;quickPerson=null;if(typeof qeLayout==='function'){qeLayout();qeMarkCurrent()}}
 
 function lessonSource(){return classroomLinkedSnapshot?.classes.find(s=>s.id===lessonSubject.value)}
 function fillLesson(select,items,preferred){select.replaceChildren();for(const item of items){const option=document.createElement('option');option.value=item.key??item.id;option.textContent=item.label??item.subject;select.append(option)}if([...select.options].some(o=>o.value===preferred))select.value=preferred;select.disabled=!items.length;if(!items.length){const option=document.createElement('option');option.textContent='Noch nicht angelegt';option.value='';select.append(option)}}
@@ -2511,7 +2511,7 @@ function quickReadValues(){
  quickStatus.textContent=absent?'Abwesend – keine Bewertung.':!lessonGrade.value&&!lessonHomework.value?'Die Hausaufgabenübersicht wird beim ersten Eintrag automatisch angelegt.':'';
 }
 function classroomOpenStudent(name,point){
- if(quickPending)return;quickStatus.classList.remove('cq-ok');
+ if(quickPending){quickDanach=[name,point];return}quickStatus.classList.remove('cq-ok');
  classroomRefreshLesson();const group=classroomCurrentGroup();quickPerson=group?.students.find(s=>!s.deleted&&ClassroomCore.normalize(s.name)===ClassroomCore.normalize(name));if(!quickPerson)return;
  document.getElementById('classroomQuickName').textContent=qeFullName(quickPerson.name||name);/* 10.82: auch am Mac voller Name */classroomQuick.title=quickPerson.name;classroomQuick.hidden=false;quickReadValues();
  const cell=[...document.querySelectorAll('.room-grid .cell')].find(c=>gridData[Number(c.dataset.row)]?.[Number(c.dataset.col)]===name),rect=cell?.getBoundingClientRect();
@@ -2539,7 +2539,7 @@ function quickSave(type){
 }
 quickHomework.onchange=()=>quickSave('homework');
 quickAbsent.onchange=()=>{if(!quickPerson||quickPending)return;const group=classroomCurrentGroup(),absent=quickAbsent.checked;group.attendance??={};group.attendance[classroomDate.value]??={};group.attendance[classroomDate.value][quickPerson.id]=absent;parent.postMessage({type:'classroom:attendance',classId:group.id,studentId:quickPerson.id,date:classroomDate.value,absent},'*');classroomMarkAbsent();if(qeSheet()){quickReadValues();qeMarkCurrent()}else quickClose()};
-window.addEventListener('message',event=>{if(event.source!==parent||event.data?.type!=='classroom:save-result'||event.data.requestId!==quickPending)return;quickPending=null;/* 12.35: Wartezeit protokollieren */{const w=Math.round(performance.now()-(window.__qT0||performance.now()));if(w>700)window.classroomLogError?.('Langsam gespeichert (Sitzplan wartet '+w+' ms auf die App)','quick-entry.js')}if(event.data.ok&&event.data.historyContext){classroomLastSavedGrade=event.data.historyContext;classroomRefreshLesson()}if(event.data.ok&&quickCloseAfterSave){quickCloseAfterSave=false;quickClose();return}quickCloseAfterSave=false;quickReadValues();quickStatus.textContent=event.data.ok?'Gespeichert':event.data.message||'Speichern fehlgeschlagen. Bitte erneut auswählen.'});
+window.addEventListener('message',event=>{if(event.source!==parent||event.data?.type!=='classroom:save-result'||event.data.requestId!==quickPending)return;quickPending=null;/* 12.35: Wartezeit protokollieren */{const w=Math.round(performance.now()-(window.__qT0||performance.now()));if(w>700)window.classroomLogError?.('Langsam gespeichert (Sitzplan wartet '+w+' ms auf die App)','quick-entry.js')}if(event.data.ok&&event.data.historyContext){classroomLastSavedGrade=event.data.historyContext;classroomRefreshLesson()}const danach=quickDanach;quickDanach=null;if(event.data.ok&&(quickCloseAfterSave||danach)){quickCloseAfterSave=false;if(danach)classroomOpenStudent(...danach);else quickClose();return}quickCloseAfterSave=false;quickReadValues();quickStatus.textContent=event.data.ok?'Gespeichert':event.data.message||'Speichern fehlgeschlagen. Bitte erneut auswählen.'});
 document.addEventListener('pointerdown',event=>{if(!classroomQuick.hidden&&!classroomQuick.contains(event.target))quickClose()},true);
 document.addEventListener('keydown',event=>{if(event.key==='Escape')quickClose()});
 window.addEventListener('resize',()=>{if(qeSheet()){if(!classroomQuick.hidden)qeLayout()}else quickClose()});window.addEventListener('scroll',()=>{if(!qeSheet())quickClose()},true);
