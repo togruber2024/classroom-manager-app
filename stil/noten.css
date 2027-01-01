@@ -3446,4 +3446,3 @@ button.pi-icon.cm-pin-pg:not(#_){color:var(--cm-knopf);border-color:var(--cm-ran
 button.pi-icon.cm-pin-pg svg{width:20px;height:20px}
 button.pi-icon.cm-pin-pg.on:not(#_):not(#__):not(#___):not(#____){background:var(--cm-aktiv-grund)!important;border-color:var(--cm-aktiv-rand)!important;border-width:1px!important;border-style:solid!important;color:var(--cm-aktiv-text)!important;box-shadow:none!important}
 button.pi-icon.cm-pin-pg.on .pp{fill:#f6c27a}
-html.cm-beamer button.cm-pin-pg{display:none!important}

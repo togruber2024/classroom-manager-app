@@ -654,8 +654,8 @@ input[type=date][readonly]:focus{outline:none}
 /* 6.18: Raum umbenennen – Stift als Liniensymbol wie das Menü-Symbol */
 body[data-module=sitzplan] .room-rename-button{display:inline-flex;align-items:center;justify-content:center}
 body[data-module=sitzplan] .room-rename-button svg{display:block;width:18px;height:18px}
-/* 6.21: Kopfzeile auf dem iPad einzeilig – Untertitel ausgeblendet, kompaktere Abstände */
-@media (min-width:651px) and (max-width:1000px){
+/* 6.21: Kopfzeile auf dem iPad einzeilig – Untertitel ausgeblendet, kompaktere Abstände; ab 1101 px ist Platz für alles */
+@media (min-width:651px) and (max-width:1100px){
  .app-header{flex-wrap:nowrap!important;gap:12px!important;padding:12px 16px!important}
  .app-header .brand{gap:10px;min-width:0;flex:0 1 auto}
  .app-header .brand p{display:none}
@@ -666,11 +666,7 @@ body[data-module=sitzplan] .room-rename-button svg{display:block;width:18px;heig
  .app-header .classroom-global-actions{flex:0 0 auto;margin-left:0}
  .app-header .classroom-global-actions>button{padding:7px 11px;white-space:nowrap}
 }
-@media (min-width:651px) and (max-width:780px){
- .app-header h1 .app-version{display:none}
- .app-header .module-tabs button{padding:7px 9px;font-size:13px}
-}
-@media (min-width:651px) and (max-width:720px){.app-header .brand h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (min-width:651px) and (max-width:780px){.app-header .module-tabs button{padding:7px 9px;font-size:13px}}
 /* 6.24: Unterrichts-Manager – Abstand unter der Navigationsleiste wie im Noten-Manager */html:not(.ph-lite) body[data-module=sitzplan]{padding-top:1px!important}
 /* 6.26: „Bewertungen ausblenden“ (und Präsentieren) blendet auch fehlende Hausaufgaben aus; im Gruppenmodus erscheinen die Gruppenfarben */
 html.classroom-assessments-hidden body[data-module=sitzplan] .room-grid .cell.classroom-seat-homework-missing{border:1px solid var(--cm-rand);box-shadow:none!important}
@@ -812,8 +808,8 @@ body[data-module=noten] :is(.task-table,.test-detail-results,.compact-entry-tabl
 body[data-module] label.tend-schalter{--pill-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Crect x='2' y='15' width='2' height='7' rx='.6'/%3E%3Crect x='5' y='11' width='2' height='11' rx='.6'/%3E%3Crect x='8' y='7' width='2' height='15' rx='.6'/%3E%3Crect x='11' y='5' width='2' height='17' rx='.6'/%3E%3Crect x='14' y='9' width='2' height='13' rx='.6'/%3E%3Crect x='17' y='13' width='2' height='9' rx='.6'/%3E%3Crect x='20' y='17' width='2' height='5' rx='.6'/%3E%3C/svg%3E")}
 /* 7.61: iPad (Touch, ab 651 px): Knöpfe rechts in der Kopfzeile enger zusammen (halber Abstand) */
 @media (hover:none) and (pointer:coarse) and (min-width:651px){.app-header .classroom-global-actions:not(#_){gap:4px!important}}
-/* 7.62: iPad hochkant – App-Name ausgeblendet (nur Symbol), Umschalter mittig zwischen Symbol und Knöpfen */
-@media (min-width:651px) and (max-width:1000px) and (orientation:portrait){
+/* 7.62: iPad hochkant und schmale Fenster – App-Name ausgeblendet (nur Symbol), Umschalter mittig zwischen Symbol und Knöpfen */
+@media (min-width:651px) and (max-width:990px){
  .app-header .brand h1{position:absolute;width:1px!important;height:1px!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .app-header .brand{flex:0 0 auto!important;gap:0}
  .app-header>.module-tabs{margin-inline:auto}

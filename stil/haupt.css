@@ -646,7 +646,6 @@ html body dialog.student-overview .so-list>.so-sort>button:not(#_){flex:1 1 auto
 .sy-menu-head{padding:6px 12px 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--cm-text-hell)}
 .sy-menu button{display:block;width:100%;white-space:nowrap;padding:9px 12px;border:0;border-radius:8px;background:none;text-align:left;color:var(--cm-knopf);font:inherit;font-size:14px;cursor:pointer}
 .sy-menu button:hover,.sy-menu button:focus-visible{background:var(--cm-grund);outline:none}
-.sy-menu .sy-danger{color:var(--cm-rot)}
 .sy-menu .sy-n[hidden]{display:none}
 .sy-n.sy-nl:not(#_):not(#_){background:var(--cm-reiter);color:var(--cm-text-mittel)}
 .sy-menu .sy-n{float:right;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--cm-akzent);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
@@ -1980,7 +1979,7 @@ html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>#classroomBa
 html:not(.is-phone) .app-header .classroom-global-actions>.classroom-help-button:not(#_):not(#__){font-size:13px!important;width:32px!important}
 html:not(.is-phone) .app-header .classroom-global-actions>.classroom-help-button::before{content:"";position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-10.3px 0 0 -10.3px;border:1.8px solid currentColor;border-radius:50%}
 html:not(.is-phone) .app-header .module-tabs:not(#_):not(#__){background:var(--cm-reiter);border:0;box-shadow:none;padding:3px;height:40px;box-sizing:border-box;align-items:center}
-html:not(.is-phone) .app-header .module-tabs button:not(#_):not(#__):not(#___){height:34px;min-height:34px;padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center;border-radius:10px}
+html:not(.is-phone) .app-header .module-tabs button:not(#_):not(#__):not(#___){height:34px;min-height:34px;line-height:normal;padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center;border-radius:10px}
 html:not(.is-phone) .app-header .module-tabs button:not(#_):not(#__){color:var(--cm-text-mittel);background:transparent;box-shadow:none;border:0}
 html:not(.is-phone) .app-header .module-tabs button[aria-selected=true]:not(#_):not(#__){background:var(--cm-akzent);color:#fff;box-shadow:0 1px 2px var(--cm-akzent-55)!important}
 .cb-menu{position:fixed;z-index:9500;min-width:230px;padding:6px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #0000000f,0 12px 30px #1c2b4626;display:flex;flex-direction:column;gap:1px}

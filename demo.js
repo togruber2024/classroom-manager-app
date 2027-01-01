@@ -329,7 +329,7 @@
    ['Hast du auf zwei Geräten gearbeitet, zeigt die App die Unterschiede und <b>führt zusammen</b>. Sonst ersetzt sie einfach.',async()=>{await warte(2600)}],
    ['Für ein neues Gerät nimmt die <b>Komplettsicherung</b> auch Einstellungen und Schulbuchmaterial mit.',async()=>{await d.tipp(A,'[data-section=mat]>.bk-head');await warte(2600)}]],{handy:false}],
   [44,'Schuljahr abschließen','Archiv und neuer Start',[
-   ['Am Ende des Schuljahres öffnet ein Tipp aufs <b>Schuljahr</b> den Abschluss.',async()=>{await d.tipp(A,'[data-school-year]');await warte(600);await d.tipp(A,'[data-sy=close]');await warte(1400)}],
+   ['Ganz unten im Menü <b>Schuljahr</b> geht es zum Abschluss am Ende des Schuljahres.',async()=>{await d.tipp(A,'[data-school-year]');await warte(600);await d.tipp(A,'[data-sy=verwalten]');await warte(1100);await d.tipp(A,MIT('button.es-z',/^Schuljahr abschließen/));await warte(1400)}],
    ['Angehakte Klassen gehen ins <b>neue Jahr</b> und heißen dann zum Beispiel 8x statt 7x.',async()=>{await d.rolle(A,'dialog[open]')}],
    ['Alles Bisherige wird als <b>Archiv</b> gespeichert, auf Wunsch mit Passwort, und bleibt lesbar.',async()=>{await d.zeige(A,'dialog[open] [data-pw]');await warte(1800)}]],{handy:false}]],
  'Material und iPad':[
