@@ -421,7 +421,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  const OKI='<svg viewBox="0 0 24 24" fill="none" stroke="#7fd39a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',ERI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>',XI='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
  function toastHere(text,o={}){const err=o.type?o.type==='error':isErr(text);let box=document.querySelector('.cm-toasts');if(!box){box=document.createElement('div');box.className='cm-toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');}
   /* über einem offenen Fenster: dort hinein, sonst läge der Hinweis dahinter; schließt es, wandert er zurück */const fenster=[...document.querySelectorAll('dialog:modal')].at(-1);(fenster||document.body||document.documentElement).append(box);fenster?.addEventListener('close',()=>document.body.append(box),{once:true});
-  const t=document.createElement('div');t.className='cm-toast'+(err?' err':'');t.innerHTML=(err?ERI:OKI)+'<span></span>';t.querySelector('span').textContent=String(text??'');
+  const t=document.createElement('div');t.className='cm-toast'+(err?' err':'');t.innerHTML=(o.icon||(err?ERI:OKI))+'<span></span>';t.querySelector('span').textContent=String(text??'');
   const close=()=>{t.classList.remove('in');setTimeout(()=>t.remove(),200)};
   if(o.undo){const u=document.createElement('button');u.type='button';u.className='u';u.textContent=o.undoLabel||'Rückgängig';u.onclick=()=>{close();try{o.undo()}catch{}};t.append(u)}
   if(err||o.sticky){const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Schließen');x.innerHTML=XI;x.onclick=close;t.append(x)}
@@ -521,7 +521,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  function broadcast(state){for(const f of document.querySelectorAll('iframe'))try{f.contentWindow.postMessage({type:'classroom:privacy',state},'*')}catch{}}
  function toggle(force){const now=read(),on=force===undefined?!now:!!force;const state=on?{on:true,seed:(()=>{let v;do{v=1+Math.floor(Math.random()*2147483646)}while(v===read()?.seed);return v})()}:null;try{state?sessionStorage.setItem(KEY,JSON.stringify(state)):sessionStorage.removeItem(KEY)}catch{}apply(state);broadcast(state)}
  window.classroomPrivacy={toggle,active:()=>!!read()};
- if(top)classroomEinstellungen('backup',2,()=>[{t:'Datenschutz',recht:'geraete',zeilen:[{lab:'Datenschutzmodus',hint:'Namen unscharf, Bewertungen unkenntlich, zum Vorführen',t:'an',wert:!!read(),setzen:toggle}]}]);
+ if(top)classroomEinstellungen('backup',2,()=>[{t:'Datenschutz',zeilen:[{lab:'Datenschutzmodus',hint:'Namen unscharf, Bewertungen unkenntlich, zum Vorführen',t:'an',wert:!!read(),setzen:toggle}]}]);
  const start=()=>{apply(read());if(top){renderTop(!!read());let tries=0;const iv=setInterval(()=>{renderTop(!!read());const a=document.querySelector('.classroom-global-actions');if(a&&!a.__privacyWatch){a.__privacyWatch=true;new MutationObserver(()=>renderTop(!!read())).observe(a,{childList:true})}if(++tries>20)clearInterval(iv)},500);document.querySelectorAll('iframe').forEach(f=>f.addEventListener('load',()=>{const s=read();if(s)try{f.contentWindow.postMessage({type:'classroom:privacy',state:s},'*')}catch{}}))}};
  if(document.body)start();else document.addEventListener('DOMContentLoaded',start,{once:true});
 })();
@@ -1614,7 +1614,7 @@ function loescheBelegungsstatus() {
 function beginneTischZiehen(e, r, c) {
  if (e.button !== 0 || gridData[r][c] === 'PULT') return;
  /* 8.54: Tische setzen/entfernen nur im Sitzplanmodus und nur mit einem Finger */
- if (!document.getElementById('classroomEditRoom')?.checked || e.isPrimary === false) return;
+ if (!document.getElementById('classroomEditRoom')?.checked || e.isPrimary === false || classroomSperre.stopp()) return;
  if (zufallsAuswahl && zufallsAuswahl.r === r && zufallsAuswahl.c === c) {
   e.preventDefault();
   zufallsAuswahl = null;
@@ -2380,6 +2380,79 @@ if(parent!==window){document.addEventListener('pointerdown',()=>parent.postMessa
 if(parent!==window)for(const name of ['pointerdown','input','change','paste','drop','keydown'])document.addEventListener(name,event=>{if(name==='keydown'&&!['Backspace','Delete','Enter'].includes(event.key))return;parent.postMessage({type:'classroom:user-edit',kind:name,key:event.key||''},'*')},true);
 ;
 
+/* ==== sperre.js ==== */
+/* Vergleich zweier Datenstände: was hat sich geändert? Für „Rückgängig“ (global-undo.js) und die Sperre */
+(()=>{
+ /* welche Seite gerade offen und was aufgeklappt ist, ist keine Änderung */const ansichten=new Set(['notenrechner-erinnerungen-erledigt-offen-v1','notenrechner-aktives-fach-v1','notenrechner-aktive-klassen-v1','notenrechner-letzte-ansicht-v1','sitzplan_aktuelle_klasse','sitzplan_selected_versions_v1']);
+ const lesen=t=>{if(t==null)return;try{return JSON.parse(t)}catch{return t}},ding=x=>x!==null&&typeof x==='object';
+ /* Liste aus Einträgen mit eindeutiger id: id → Eintrag, sonst null */const nachId=L=>{const M=new Map();for(const x of L){if(!ding(x)||x.id==null||M.has('#'+x.id))return null;M.set('#'+x.id,x)}return M};
+ /* Felder, die nur die zuletzt geöffnete Seite festhalten */const ANSICHT=/^(lastPage|page|sharedQuarterSelection)$/;
+ function vergleiche(a,b,w=[],out=[]){const tiefer=(x,y,i)=>{w.push(i);vergleiche(x,y,w,out);w.pop()},neu=o=>out.push({w:[...w],...o});
+  if(a===b)return out;
+  if(!ding(a)||!ding(b)||Array.isArray(a)!==Array.isArray(b))neu({a,n:b});
+  else if(!Array.isArray(a)){for(const k in a)if(!ANSICHT.test(k))tiefer(a[k],b[k],k);for(const k in b)if(!(k in a)&&!ANSICHT.test(k))tiefer(undefined,b[k],k)}
+  else{const A=nachId(a),B=nachId(b);
+   if(A&&B){let vor='';for(const [i,x] of A){if(B.has(i))tiefer(x,B.get(i),i);else out.push({w:[...w,i],a:x,vor});vor=i}
+    for(const [i,x] of B)if(!A.has(i))tiefer(undefined,x,i);
+    const von=[...A.keys()].filter(i=>B.has(i)),zu=[...B.keys()].filter(i=>A.has(i));if(von.some((i,k)=>i!==zu[k]))neu({von,zu})}
+   else if(a.length===b.length)a.forEach((x,i)=>tiefer(x,b[i],i));
+   else neu({a,n:b})}
+  return out}
+ /* Was die App beim Öffnen einer Seite selbst anlegt, ist kein Schritt: leere Felder, durchgezählte Namen, voreingestellte Gewichte, Raum und Tagesstand des Sitzplans */
+ const leer=x=>x==null||x===false||x===''||ding(x)&&Object.values(x).every(leer),nurAuto=x=>{const t=JSON.stringify(x)??'';return t.split('"createdAt"').length===t.split('"auto":1').length};
+ /* dieselbe Zahl, nur anders geschrieben (2.0 → 2) */const zahl=x=>typeof x==='number'||typeof x==='string'&&x.trim()!=='';
+ const vonSelbst=(k,{w,a,n,von})=>!von&&(zahl(a)&&zahl(n)&&Number(a)===Number(n)||leer(a)&&(leer(n)||w.includes('otherParticipationWeights')||w.at(-1)==='name'&&/^(Aufgabe|Test) \d+$/.test(n)||k==='sitzplan_rooms_v1'&&w.length===1)||k==='sitzplan_dated_layouts_v1'&&nurAuto(a)&&nurAuto(n));
+ window.classroomVergleich={ansichten,lesen,ding,leer,nachId,vergleiche,vonSelbst};
+})();
+/* „Ganze App“ sperren (Einstellungen › Backup und Datenschutz › Sperren): alles ansehen, nichts ändern, in der ganzen App, bis das Schloss oben geöffnet wird. Gilt nur auf diesem Gerät.
+   Gesperrt ist das Speichern selbst: Wer trotzdem etwas ändert, bekommt einen Hinweis, und die App lädt den gespeicherten Stand neu. Tippen, Bewerten und Ziehen hält die Sperre schon vorher an (stopp).
+   Muss nach allen Skripten laden, die das Speichern selbst umbauen (backup-merge.js, noten/skip-same-write.js, …/classroom-link.js): Abgewiesenes dürfen sie nicht für gespeichert halten */
+(()=>{
+ const KEY='classroom-sperre-v1',MERKER='classroom-sperre-abgewiesen',{ansichten,lesen,leer,vergleiche,vonSelbst}=classroomVergleich;
+ /* Hauptfenster; lokal geöffnet (file://) ist es für die Rahmen nicht erreichbar */let H=window;try{if(window.parent.document)H=window.parent}catch{}
+ /* gespeichert ist die Liste der Bereiche, die außer Noten und Sitzplan zu den Daten gehören (classroom-link.js); Farben, Ansichten und andere Einstellungen des Geräts bleiben frei */
+ let roh=null,weitere=new Set();const an=()=>{const t=localStorage.getItem(KEY);if(t!==roh){roh=t;weitere=new Set(JSON.parse(t||'[]'))}return t!==null};
+ const daten=k=>!ansichten.has(k)&&/* beobachtete Stunden schreibt die App nebenbei mit (stundenplan/daten.js) */k!=='notenrechner-stundenplan-lernen-v1'&&(/^(notenrechner-|sitzplan_|cm-ueben-iw-|classroom-manager-(common-v2$|linked-classes-))/.test(k)||weitere.has(k));
+
+ const SCHLOSS='<svg viewBox="0 0 24 24" fill="none" stroke="#ffb86b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
+ const hinweis=(text='Gesperrt, es wurde nichts geändert.',auf=()=>H.classroomSperre.setzen(false))=>{if(!H.document.querySelector('.cm-toast.gesperrt'))H.classroomToast(text,{type:'ok',icon:SCHLOSS,undo:auf,undoLabel:'Entsperren'}).classList.add('gesperrt')};
+ /* Quartal oder Halbjahr (noten/abschnitt-sperre.js), für alle Klassen: {Schuljahr:{0:…,1:…}} für das 1. und 2. Halbjahr, 'q' = nur das erste Quartal darin, 'hj' = ganz. Kommt mit ins Backup */
+ const ABSCHNITT='classroom-noten-sperre-v1',alle=()=>lesen(localStorage.getItem(ABSCHNITT))||{},abschnitt=h=>alle()[classroomSchuljahr()]?.[h]||'';
+ const abschnittSetzen=(h,wert)=>{const o=alle(),j=classroomSchuljahr();o[j]={...o[j],[h]:wert};localStorage.setItem(ABSCHNITT,JSON.stringify(o));H.dispatchEvent(new CustomEvent('classroom:abschnitt',{detail:wert}))};
+ const zeigen=()=>{document.documentElement.classList.toggle('cm-gesperrt',an());dispatchEvent(new Event('classroom:sperre'))},neuLaden=()=>H.classroomNeuLaden?H.classroomNeuLaden():location.reload();
+ const setzen=zu=>{if(zu)localStorage.setItem(KEY,JSON.stringify([...classroomExtraKeys.filter(k=>!classroomAnsichtKeys.has(k)&&/* schreibt die App selbst: im Stundenkonto, beim Verteilen von Einheiten und beim Übertragen von Noten, dazu die Anzeige des Fortschritts */!/^classroom-(hj-grenzen|stand|uebertragen|progress)-v1$/.test(k)),...classroomMaterialKeys]));else localStorage.removeItem(KEY);
+  zeigen();/* was die Sperre ohne Hinweis abgewiesen hat, soll auch nicht nachträglich gespeichert werden */if(!zu&&H.cmAbgewiesen)neuLaden()};
+ const fragen=async()=>{if(await classroomConfirm('Änderungen wieder erlauben?\n\nDie Sperre gilt für die ganze App.',{ok:'Entsperren'}))setzen(false)};
+ /* am Anfang einer Bearbeitung: gesperrt? dann gleich mit Hinweis */const stopp=()=>an()&&(hinweis(),true);
+ window.classroomSperre={an,setzen,fragen,stopp,hinweis,abschnitt,abschnittSetzen};
+
+ /* Alles vor dem ersten Tipp kommt von der App selbst. Danach ergänzt sie noch, was zu einer neu geöffneten Seite gehört: Voreinstellungen, die Zeilen der Klasse, Raum und Anwesenheit des Tages.
+    Nach einem Tipp auf Reiter, Datum, Raum oder Kopfleiste hält der Sitzplan den gezeigten Stand fest; in den Noten bleibt auch dann jeder Eintrag geschützt */
+ const BLAETTERN='.subject-tab,.page-tab,[data-view],.app-header,.compact-navigation-bar,.compact-navigation-flyout,.classroom-date-only,.pl-seatbar,#classroomRoomSelect,.classroom-plan-history-box select';
+ for(const art of ['pointerdown','keydown','change','drop','paste'])addEventListener(art,e=>{if(e.isTrusted&&an())H.cmGeste={t:Date.now(),blaettern:!/^(drop|paste)$/.test(art)&&!!e.target.closest?.(BLAETTERN)}},true);
+ const NOTEN='notenrechner-fachwahl-states-v1',leereZeile=(w,a)=>w.length===5&&w[3]==='students'&&Object.entries(a).every(([f,v])=>/^(id|name|gender|classroomId)$/.test(f)||leer(v));
+ const neueSeite=(k,{w,a})=>k===NOTEN?w.length===4&&(w[3]==='meanTendencies'||a===undefined&&/Initialized$|^(students|tasks|assignments|resultTendencies|oralSymbolsOnly|meanDisplay)$/.test(w[3])):k==='sitzplan_rooms_v1'?w[1]==='usedByDate':/^sitzplan_.*_einzel$/.test(k)&&w.at(-1)==='abwesend';
+ const geblaettert=(k,{w,a,von})=>k.startsWith('sitzplan_')||k===NOTEN&&!von&&(a===undefined||leereZeile(w,a));
+ const erlaubt=(k,x)=>vonSelbst(k,x)||neueSeite(k,x)||H.cmGeste.blaettern&&!H.cmAbgewiesen&&geblaettert(k,x);
+ /* kam die Änderung nach einem Tipp, lädt die App neu, sonst bleibt sie nur ungespeichert */const abgewiesen=()=>{H.cmAbgewiesen=true;if(Date.now()-H.cmGeste.t>20000)return;clearTimeout(H.cmSperreUhr);H.cmSperreUhr=H.setTimeout(()=>{H.sessionStorage.setItem(MERKER,'1');neuLaden()},300)};
+ /* in der Demo teilen sich alle Rahmen einen Speicher (demo.js): dort ersetzt der zuletzt geladene die Sperre der anderen */const P=localStorage instanceof Storage?Storage.prototype:localStorage,offen=n=>P[n].offen||P[n],setItem=offen('setItem'),removeItem=offen('removeItem');
+ const aendert=(s,k,neu)=>{k=String(k);if(s!==localStorage||!an()||!H.cmGeste||!daten(k))return false;const alt=s.getItem(k);if(alt===neu||vergleiche(lesen(alt),lesen(neu)).every(x=>erlaubt(k,x)))return false;abgewiesen();return true};
+ P.setItem=Object.assign(function(k,v){if(!aendert(this,k,String(v)))setItem.call(this,k,v)},{offen:setItem});
+ P.removeItem=Object.assign(function(k){if(!aendert(this,k,null))removeItem.call(this,k)},{offen:removeItem});
+ const B=IDBDatabase.prototype,{transaction}=B;B.transaction=function(s,modus,...x){if(modus==='readwrite'&&/cm-(lerneinheiten|texttrainer)$/.test(this.name)&&an()&&H.cmGeste){abgewiesen();throw new DOMException('Änderungen sind gesperrt.','ReadOnlyError')}return transaction.call(this,s,modus,...x)};
+ /* Felder nehmen nichts an, außer zum Suchen und in Fenstern ohne „Speichern“; Dateien liest die App nicht ein */
+ const speichert=d=>[...d.querySelectorAll('button')].some(b=>/^(Speichern|Übernehmen|Hinzufügen|Eintragen|Ändern|Zuordnen|Einfügen|Anlegen)$/.test(b.textContent.trim())),
+  fest=f=>{if(!f.matches?.('input,textarea,[contenteditable=true]')||f.type==='search'||/such|find/i.test((f.placeholder||'')+f.className+f.getAttribute('aria-label')))return false;const d=f.closest('dialog');return !d||speichert(d)},
+  halt={beforeinput:e=>fest(e.target),keydown:e=>/^(Backspace|Delete)$/.test(e.key)&&fest(e.target),click:e=>e.target.type==='file'||/* Notenauswahl am iPhone */e.target.matches?.('.qs-pick-in'),drop:e=>e.dataTransfer?.files.length};
+ for(const art in halt)addEventListener(art,e=>{if(an()&&halt[art](e)){e.preventDefault();e.stopImmediatePropagation();hinweis()}},true);
+ const I=HTMLInputElement.prototype,{click}=I;I.click=function(){if(this.type!=='file'||!stopp())click.call(this)};
+ if(window.parent===window)classroomEinstellungen('backup',3,()=>{const reihe=(h,q)=>({lab:'Noten '+(h+1)+'. Halbjahr',t:'seg',opts:[['','Aus'],['q','Nur '+q],['hj','Ganz']],wert:abschnitt(h),setzen:w=>abschnittSetzen(h,w)});
+  return [{t:'Sperren',zeilen:[{lab:'Ganze App',hint:'Alles ansehen, nichts ändern. Entsperren über das Schloss oben',t:'an',wert:an(),setzen},{...reihe(0,'Q1'),hint:'Für alle Klassen, zum Beispiel nach den Zeugnissen'},reihe(1,'Q3')]}]});
+ if(H===window){zeigen();addEventListener('storage',e=>{if(e.key===KEY)zeigen()});
+  addEventListener('load',()=>{if(sessionStorage.getItem(MERKER)){sessionStorage.removeItem(MERKER);hinweis()}})}
+})();
+;
+
 /* ==== sitzplan/platzieren.js ==== */
 /* „Platzieren“: verteilt die Klasse nach den Vorgaben der Seitenleiste; findet sich keine Lösung, bleibt der Plan unverändert */
 generiereSitzplan=function(){
@@ -2522,6 +2595,7 @@ function quickReadValues(){
  quickStatus.textContent=absent?'Abwesend – keine Bewertung.':!lessonGrade.value&&!lessonHomework.value?'Die Hausaufgabenübersicht wird beim ersten Eintrag automatisch angelegt.':'';
 }
 function classroomOpenStudent(name,point){
+ if(classroomSperre.stopp())return;/* Quartal oder Halbjahr gesperrt; lokal geöffnet (file://) weist erst das Speichern ab */try{if(parent.classroomNotes.contentWindow.classroomAbschnitt.stopp(lessonSubject.value,classroomDate.value))return}catch{}
  if(quickPending){quickDanach=[name,point];return}quickStatus.classList.remove('cq-ok');
  classroomRefreshLesson();const group=classroomCurrentGroup();quickPerson=group?.students.find(s=>!s.deleted&&ClassroomCore.normalize(s.name)===ClassroomCore.normalize(name));if(!quickPerson)return;
  document.getElementById('classroomQuickName').textContent=qeFullName(quickPerson.name||name);/* 10.82: auch am Mac voller Name */classroomQuick.title=quickPerson.name;classroomQuick.hidden=false;quickReadValues();
@@ -2775,7 +2849,7 @@ document.addEventListener('pointerdown',event=>{
 },true);
 document.addEventListener('pointermove',event=>{
  const state=classroomSeatDrag;if(!state||event.pointerId!==state.id)return;
- /* 8.28: iPhone – keine Plätze tauschen/verschieben */if(document.documentElement.classList.contains('ph-lite')||/* Gruppenpuzzle: Plätze sind nur Anzeige */state.source.closest('.gz-exp')||/* freier Tisch: nur antippen */state.name==='X'){if(Math.hypot(event.clientX-state.startX,event.clientY-state.startY)>=8)state.lite=true;return}
+ /* 8.28: iPhone – keine Plätze tauschen/verschieben */if(document.documentElement.classList.contains('ph-lite')||/* Gruppenpuzzle: Plätze sind nur Anzeige */state.source.closest('.gz-exp')||/* freier Tisch: nur antippen */state.name==='X'||classroomSperre.an()){if(Math.hypot(event.clientX-state.startX,event.clientY-state.startY)>=8)state.lite=true;return}
  if(!state.moved&&Math.hypot(event.clientX-state.startX,event.clientY-state.startY)<8)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(!state.moved){state.moved=true;state.source.classList.add('classroom-drag-source');document.body.classList.add('classroom-dragging');const ghost=document.createElement('div');ghost.className='classroom-drag-ghost';ghost.textContent=sitzplatzKurzname(state.name);ghost.setAttribute('aria-hidden','true');const rect=state.source.getBoundingClientRect();ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';document.body.append(ghost);state.ghost=ghost;}
