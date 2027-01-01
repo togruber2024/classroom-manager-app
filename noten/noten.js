@@ -655,6 +655,8 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);return r};
  document.addEventListener('click',e=>{const d=e.target.closest?.('dialog[open]');if(d)bald(d)});
  addEventListener('resize',()=>document.querySelectorAll('dialog[open]').forEach(bald))})();
+/* Dreht man das iPad, meldet sich „resize“ manchmal, bevor die neue Breite gilt. Dann noch einmal, sobald sie gilt: Fenster, Leisten und Tabellen richten sich danach. 40 = mehr als eine Bildlaufleiste */
+{const E=document.documentElement;let breite=E.clientWidth;addEventListener('resize',()=>{breite=E.clientWidth});new ResizeObserver(()=>{if(Math.abs(E.clientWidth-breite)>40)dispatchEvent(new Event('resize'))}).observe(E)}
 /* Suchfelder: Klick auf das ✕ am rechten Rand (stil/gemeinsam.css) leert das Feld */
 document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[type=search]:not(:placeholder-shown,.student-finder-input)')||e.clientX<f.getBoundingClientRect().right-34)return;f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));f.focus()},true);
 ;
@@ -11333,18 +11335,18 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   ov.innerHTML=`<div class="cm-ro-box"><div class="cm-ro-hd"><div><h1>${esc(titel)}</h1><small>${esc(unter)}</small></div><span class="cm-ro-kn">${knoepfe}<button type="button" class="cm-ro-x" aria-label="Schließen" title="Schließen (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
    <div class="cm-ro-kpi">${zahlen.filter(Boolean).map(z=>`<span>${z}</span>`).join('')}</div>
    <div class="cm-ro-grid"></div></div>`;
-  const win=TOP.defaultView,grid=ov.querySelector('.cm-ro-grid');
+  const grid=ov.querySelector('.cm-ro-grid');let mass='';
   /* verteilt die Zeilen; nach dem Drehen des iPads und bei anderer Fenstergröße neu */
-  const legen=()=>{if(!ov.isConnected){win.removeEventListener('resize',legen);return}grid.replaceChildren();ov.classList.remove('cm-ro-dense');
+  const legen=()=>{const m=ov.clientWidth+'×'+ov.clientHeight;if(m===mass||!ov.isConnected)return;mass=m;grid.replaceChildren();ov.classList.remove('cm-ro-dense');
   // Spalten: auf breiten Fenstern bis zu 3–4 nebeneinander (je ≥ 380 px, ab 8 Namen pro Spalte), mindestens so viele, dass nichts gescrollt werden muss
-  const avail=Math.max(200,win.innerHeight-grid.getBoundingClientRect().top-40),fit=Math.max(6,Math.floor(avail/44));
+  const avail=Math.max(200,ov.clientHeight-grid.getBoundingClientRect().top-40),fit=Math.max(6,Math.floor(avail/44));
   const byWidth=Math.floor((grid.clientWidth+24)/Math.max(380,breite+30)),/* 1.959: nie schmaler als eine Tabelle braucht (iPad hochkant) – dann lieber scrollen */maxByW=Math.max(1,Math.floor((grid.clientWidth+24)/breite)),cols0=Math.max(1,Math.min(spalten,Math.max(Math.ceil(zeilen.length/fit),Math.min(byWidth,Math.ceil(zeilen.length/8))))),cols=Math.min(cols0,maxByW),per=Math.ceil(zeilen.length/cols)||1;
   grid.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;grid.classList.toggle('eine',cols===1);
   for(let i=0;i<cols;i++){const part=zeilen.slice(i*per,(i+1)*per);if(!part.length&&i)continue;const t=TOP.createElement('table');t.innerHTML=kopf+'<tbody>'+part.join('')+'</tbody>';grid.append(t)}
   /* passt es auch mit niedrigen Zeilen nicht ganz, noch etwas enger statt zu scrollen */const zuHoch=()=>grid.scrollHeight>grid.clientHeight+2;let z=34;
   if(zuHoch()){ov.classList.add('cm-ro-dense');ov.style.setProperty('--zeile',z+'px');if(zuHoch()){z=Math.floor((grid.clientHeight-grid.querySelector('thead').offsetHeight)/per);if(z>=28)ov.style.setProperty('--zeile',z+'px')}}
   if(person){const z=[...grid.querySelectorAll('tbody tr')].find(r=>r.cells[0].textContent===person);z?.classList.add('cm-ro-da');z?.scrollIntoView({block:'nearest'})}};
-  TOP.body.append(ov);legen();win.addEventListener('resize',legen);
+  TOP.body.append(ov);legen();/* beim Drehen des iPads meldet sich „resize“ manchmal, bevor die neue Breite gilt */new TOP.defaultView.ResizeObserver(legen).observe(ov);
   ov.onclick=e=>{if(e.target===ov||e.target.closest('.cm-ro-x'))close();else klick?.(e)};ov.querySelector('.cm-ro-x').focus();
   if(blaettern){let von=null;ov.addEventListener('touchstart',({touches:T})=>{von=T.length===1?T[0]:null},{passive:true});ov.addEventListener('touchend',({changedTouches:[t]})=>{if(!von)return;const x=t.clientX-von.clientX,y=t.clientY-von.clientY;von=null;if(Math.abs(x)>60&&Math.abs(x)>1.5*Math.abs(y))blaettern(x<0?1:-1)})}
  }

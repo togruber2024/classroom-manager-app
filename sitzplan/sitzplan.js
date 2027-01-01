@@ -570,6 +570,8 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);return r};
  document.addEventListener('click',e=>{const d=e.target.closest?.('dialog[open]');if(d)bald(d)});
  addEventListener('resize',()=>document.querySelectorAll('dialog[open]').forEach(bald))})();
+/* Dreht man das iPad, meldet sich „resize“ manchmal, bevor die neue Breite gilt. Dann noch einmal, sobald sie gilt: Fenster, Leisten und Tabellen richten sich danach. 40 = mehr als eine Bildlaufleiste */
+{const E=document.documentElement;let breite=E.clientWidth;addEventListener('resize',()=>{breite=E.clientWidth});new ResizeObserver(()=>{if(Math.abs(E.clientWidth-breite)>40)dispatchEvent(new Event('resize'))}).observe(E)}
 /* Suchfelder: Klick auf das ✕ am rechten Rand (stil/gemeinsam.css) leert das Feld */
 document.addEventListener('click',e=>{const f=e.target;if(!f.matches?.('input[type=search]:not(:placeholder-shown,.student-finder-input)')||e.clientX<f.getBoundingClientRect().right-34)return;f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));f.focus()},true);
 ;
