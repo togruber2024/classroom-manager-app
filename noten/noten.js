@@ -349,8 +349,9 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   ['mac','Kalender und Mitteilungen','Was die Mac-App an macOS weitergibt','<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'],
   ['geraet','Daten auf diesem Gerät','Speicher, Fehlersuche und Löschen','<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>']];
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- /* offen = Bereich rechts */
- let d=null,offen=BEREICHE[0][0],suche='',noten=[];
+ /* offen = Bereich rechts, ziel = Zeile, zu der die Suche der App geführt hat: Ihr Name ist markiert */
+ let d=null,offen=BEREICHE[0][0],ziel='',suche='',noten=[];
+ const beschriftung=z=>z.id===ziel?'<mark>'+esc(z.lab)+'</mark>':esc(z.lab);
  const alle=()=>[...lesen(),...noten].sort((a,b)=>a.platz-b.platz).reduce((L,g)=>{const v=L.find(x=>x.bereich===g.bereich&&x.t===g.t);v?v.zeilen.push(...g.zeilen):L.push({...g,zeilen:[...g.zeilen]});return L},[]);
  const anNoten=m=>classroomSend(classroomNotes,{type:TYP,klasse,...m});
 
@@ -365,8 +366,8 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   gewicht:z=>classroomGewicht.html(z),
   zeit:z=>'<input type="time" aria-label="'+esc(z.lab)+'" value="'+esc(z.wert)+'">'};
  const zeile=z=>{const tag=z.t==='an'?'label':z.t?'div':'button type="button"';
-  return '<'+tag+' class="es-z'+(z.rot?' es-rot':'')+'" data-id="'+z.id+'"'+(z.t?' data-t="'+z.t+'"':'')+'><span class="es-lab">'+esc(z.lab)+(z.hint?'<small>'+esc(z.hint)+'</small>':'')+'</span>'+(z.t?FELD[z.t](z):'<span class="es-mehr">'+esc(z.wert??'')+svg(WEITER,16)+'</span>')+'</'+tag.split(' ')[0]+'>'};
- const knopf=z=>'<button type="button" class="es-knopf" data-id="'+z.id+'" title="'+esc(z.hint)+'">'+svg(z.knopf,16)+esc(z.lab)+'</button>';
+  return '<'+tag+' class="es-z'+(z.rot?' es-rot':'')+'" data-id="'+z.id+'"'+(z.t?' data-t="'+z.t+'"':'')+'><span class="es-lab">'+beschriftung(z)+(z.hint?'<small>'+esc(z.hint)+'</small>':'')+'</span>'+(z.t?FELD[z.t](z):'<span class="es-mehr">'+esc(z.wert??'')+svg(WEITER,16)+'</span>')+'</'+tag.split(' ')[0]+'>'};
+ const knopf=z=>'<button type="button" class="es-knopf" data-id="'+z.id+'" title="'+esc(z.hint)+'">'+svg(z.knopf,16)+beschriftung(z)+'</button>';
  const gruppe=(g,titel)=>'<section><h4>'+esc(titel)+(g.recht?classroomRechtKnopf(g.recht):'')+(g.klassen?'<select class="es-klasse" aria-label="Klasse wählen">'+g.klassen.map(([r,l])=>'<option value="'+esc(r)+'"'+(r===g.klasse?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>':'')+'<span class="es-knoepfe">'+g.zeilen.filter(z=>z.knopf).map(knopf).join('')+'</span></h4><div class="es-karte">'+g.zeilen.filter(z=>!z.knopf).map(zeile).join('')+'</div></section>';
  /* gefundene Zeilen in der gewohnten Reihenfolge, nach Gruppen */
  const gefunden=G=>{const name=Object.fromEntries(BEREICHE),{treffer,statt}=classroomSuche(suche,G.flatMap(g=>g.zeilen.map(z=>({g,z}))),({g,z})=>[z.lab,[name[g.bereich],g.t,z.hint,...(z.opts||[]).map(o=>o[1])].join(' ')]),da=new Set(treffer.map(x=>x.z));
@@ -384,7 +385,7 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
 
  /* für Module, deren Zeilen sich von außen ändern */window.classroomEinstellungenNeu=malen;
  /* für die Suche in der ganzen App (suchfenster.js): alle Bereiche und Zeilen; die Zeilen des Noten-Managers sind erst da, wenn sie einmal geholt wurden */
- window.classroomEinstellungenListe=()=>{const G=alle();return [...BEREICHE.filter(([id])=>G.some(g=>g.bereich===id)).map(([bereich,lab,hint])=>({bereich,lab,hint})),...G.flatMap(({bereich,t,zeilen})=>zeilen.map(({lab,hint})=>({bereich,lab,hint:[t,hint].filter(Boolean).join(' ')})))]};
+ window.classroomEinstellungenListe=()=>{const G=alle();return [...BEREICHE.filter(([id])=>G.some(g=>g.bereich===id)).map(([bereich,lab,hint])=>({bereich,lab,hint})),...G.flatMap(({bereich,t,zeilen})=>zeilen.map(({id,lab,hint})=>({bereich,id,lab,hint:[t,hint].filter(Boolean).join(' · ')})))]};
  window.classroomEinstellungenHolen=()=>anNoten({});
 
  /* Wert ändern: im Hauptfenster direkt, sonst im Noten-Manager */
@@ -413,14 +414,14 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
   d.onclick=e=>{if(e.target===d||e.target.closest('.es-zu')){d.close();return}
    if(e.target.closest('.cm-textknopf')){d.close();classroomOpenHelp('',suche);return}
    const b=e.target.closest('[data-bereich]'),z=e.target.closest('.es-z,.es-knopf'),i=e.target.closest('[data-i]'),s=e.target.closest('[data-schritt]');
-   if(b){offen=b.dataset.bereich;suche='';d.querySelector('.es-suche input').value='';malen();d.querySelector('.es-inhalt').scrollTop=0}
+   if(b){offen=b.dataset.bereich;suche=ziel='';d.querySelector('.es-suche input').value='';malen();d.querySelector('.es-inhalt').scrollTop=0}
    else if(i)setzen(z,suchen(z).opts[i.dataset.i][0]);
    else if(e.target.closest('[data-gw-v],[data-gw-m]'))setzen(z,classroomGewicht.lesen(e.target));
    else if(s){const x=suchen(z);setzen(z,Math.max(x.mn,Math.min(x.mx,Math.round((x.wert+s.dataset.schritt*x.st)*10)/10)))}
    else if(z&&!z.dataset.t)oeffnen(z)};
   d.onchange=e=>{const z=e.target.closest('.es-z');if(e.target.matches('.es-klasse')){klasse=e.target.value;anNoten({})}else if(e.target.matches('.gw-in input')){const w=classroomGewicht.lesen(e.target);w?setzen(z,w):malen()}else if(z)setzen(z,z.dataset.t==='an'?e.target.checked:e.target.value.trim(),e.target.matches('[data-davor]')?suchen(z).davor:undefined)};
   document.body.append(d);malen();d.showModal();d.focus();anNoten({})}
- const start=window.classroomEinstellungenOeffnen=(bereich=offen)=>{offen=bereich;suche='';klasse=null;zeigen()};
+ const start=window.classroomEinstellungenOeffnen=(bereich=offen,id='')=>{offen=bereich;ziel=id;suche='';klasse=null;zeigen();d.querySelector('mark')?.scrollIntoView({block:'center'})};
 
  addEventListener('DOMContentLoaded',()=>{
   /* der Notenbereich allein (ohne Hauptfenster) hat keine Kopfleiste */const leiste=document.querySelector('.classroom-global-actions');if(!leiste)return;
@@ -694,8 +695,12 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);randOben();return r};
  /* iPad und iPhone: Safari nimmt die Farbe der Statusleiste von dem festen Element, das am oberen Rand zuoberst liegt, am iPad ist das die Kopfleiste. Geht ein Fenster auf, während ein anderes verschwindet
     (Suche → Schülerübersicht), findet es dort kurz nichts, und die Kopfleiste verschwimmt. Solange ein Fenster offen ist, liegt deshalb ein schmaler Streifen (#cmRand, stil/haupt.css) über allen,
-    am iPhone immer, denn dort klebt die Kopfleiste nicht */
- const randOben=window.classroomRandOben=()=>{const r=document.getElementById('cmRand');if(!r?.showPopover||!CSS.supports('-webkit-touch-callout','none'))return;if(r.matches(':popover-open'))r.hidePopover();if(document.querySelector('html.is-phone,dialog:modal'))r.showPopover()};
+    am iPhone immer, denn dort klebt die Kopfleiste nicht. Eine neue Farbe (hell, dunkel) liest Safari nur, wenn oben ein neues Element erscheint: Dann kommt ein frischer Streifen und geht gleich wieder */
+ let randZeit;const randNoetig=()=>document.querySelector('html.is-phone,dialog:modal');
+ const randOben=window.classroomRandOben=neu=>{let r=document.getElementById('cmRand');if(!r?.showPopover||!CSS.supports('-webkit-touch-callout','none'))return;
+  if(neu===true){const c=r.cloneNode();r.replaceWith(c);r=c}
+  if(neu===true||randNoetig()){r.hidePopover();r.showPopover()}
+  clearTimeout(randZeit);randZeit=setTimeout(()=>{if(!randNoetig())document.getElementById('cmRand').hidePopover()},600)};
  addEventListener('DOMContentLoaded',randOben);addEventListener('close',randOben,true);
  document.addEventListener('click',e=>{const d=e.target.closest?.('dialog[open]');if(d)bald(d)});
  addEventListener('resize',()=>document.querySelectorAll('dialog[open]').forEach(bald))})();
@@ -11472,7 +11477,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const TOP=(()=>{try{return window.parent.document}catch{return null}})();if(!TOP)return;const TW=TOP.defaultView;
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return {}}};
- const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
+ const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}/* Zahl an der Glocke */window.classroomReminders?.refresh()};
  const DAYS=['So','Mo','Di','Mi','Do','Fr','Sa'],p2=n=>String(n).padStart(2,'0');
  const when=ms=>{const d=new Date(ms);return DAYS[d.getDay()]+' '+p2(d.getDate())+'.'+p2(d.getMonth()+1)+'. · '+d.getHours()+':'+p2(d.getMinutes())+' Uhr'};
  const cur=()=>{try{return currentSubject&&currentClassId?{subject:currentSubject,classId:currentClassId}:null}catch{return null}};
@@ -11491,7 +11496,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const dueOf=(s,c)=>openOf(s,c).filter(n=>(n.due||0)<=Date.now());
  /* für die Glocke */
  window.classroomClassNotes={open:()=>openOf().map(n=>({...n,label:n.label||labelOf(n.subject,n.classId),isDue:(n.due||0)<=Date.now()})),done:id=>done(id),edit:id=>{const n=load()[id];if(n)editor(n.subject,n.classId,n)},when};
- function done(id){const o=load();if(o[id]){o[id].done=Date.now();save(o)}later.delete(id);try{TW.classroomReminders?.refresh?.()}catch{}}
+ function done(id){const o=load();if(o[id]){o[id].done=Date.now();save(o)}later.delete(id)}
  const later=new Set();
  const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 12h7M8.5 16h5"/></svg>';
 
@@ -11523,14 +11528,14 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   dlg.querySelector('[data-cn-cancel]').onclick=()=>dlg.close();
   dlg.querySelectorAll('[data-cn-ok]').forEach(b=>b.onclick=()=>{done(b.dataset.cnOk);editor(subject,classId,note)});
   dlg.querySelectorAll('[data-cn-ed]').forEach(b=>b.onclick=()=>editor(subject,classId,load()[b.dataset.cnEd]));
-  dlg.querySelector('[data-cn-del]')?.addEventListener('click',()=>{const o=load();delete o[note.id];save(o);later.delete(note.id);dlg.close();try{TW.classroomReminders?.refresh?.()}catch{}});
+  dlg.querySelector('[data-cn-del]')?.addEventListener('click',()=>{const o=load();delete o[note.id];save(o);later.delete(note.id);dlg.close()});
   dlg.querySelector('[data-cn-save]').onclick=()=>{const text=ta.value.trim();if(!text){err.textContent='Bitte einen Text eingeben.';err.hidden=false;ta.focus();return}
    const m=dlg.querySelector('[name=cnWhen]:checked')?.value||'now';let due=Date.now();
    if(m==='next'){const n=pick&&pick.at>Date.now()?pick:nextLesson(subject,classId);due=n?n.at:Date.now()}else if(m==='date'){const t=Date.parse(dt.value);if(!Number.isFinite(t)){err.textContent='Bitte Tag und Uhrzeit wählen.';err.hidden=false;return}due=t}
    const o=load(),id=note?.id||'cn-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
    o[id]={...(o[id]||{}),id,subject,classId,label:labelOf(subject,classId)||note?.label||'',text,mode:m,due,created:note?.created||Date.now(),done:0};
    /* alte erledigte Hinweise (über 60 Tage) aufräumen */for(const [k,v] of Object.entries(o))if(v?.done&&Date.now()-v.done>60*864e5)delete o[k];
-   save(o);later.delete(id);dlg.close();try{TW.classroomReminders?.refresh?.()}catch{}setTimeout(check,300)};
+   save(o);later.delete(id);dlg.close();setTimeout(check,300)};
   if(!dlg.open)dlg.showModal();if(!note)setTimeout(()=>ta.focus({preventScroll:true}),60)}
  window.classroomClassNoteEditor=()=>{let c=cur();if(!c)try{for(const [sk,l] of Object.entries(classesBySubject||{}))if(l?.[0]){c={subject:sk,classId:l[0].id};break}}catch{}if(c)editor(c.subject,c.classId)};
 
@@ -11597,12 +11602,13 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const /* wie auf der Seite der Arbeit */nt=v=>formatTaskMean(v,'grades',{meanDisplay:'tendency'}).replace('-','−'),was=r=>r.arbeit?`${r.arbeit}: ${nt(r.note)}`:`${r.count}× ${r.kind==='ha'?'Hausaufgaben':'Material'} fehlend`;
  const idOf=r=>[r.subject,r.classId,r.hy,r.kind,norm(r.name)].join('|');
  const alle=()=>[...collect(),...arbeiten(kuerzlich).filter(r=>r.gefaehrdet)];
- /* auf der Seite einer Arbeit geöffnet: ihre Kennung – das Fenster zeigt dann nur deren Briefe, auch die auf später verschobenen */let nurArbeit=null;
- function state(rows=alle()){const s=store(),t=classroomHeute(),open=[],done=[];
-  for(const r of rows){const a=s[idOf(r)]||{},lvl=r.level||[...LEVELS].reverse().find(l=>r.count>=l);if(!lvl)continue;
+ /* auf der Seite einer Arbeit geöffnet: ihre Kennung – das Fenster zeigt dann nur deren Briefe */let nurArbeit=null;
+ /* mit Liste (Briefe einer Arbeit) gelten auch die auf später verschobenen als offen, in der Glocke nicht */
+ function state(rows){const s=store(),t=classroomHeute(),open=[],done=[];
+  for(const r of rows||alle()){const a=s[idOf(r)]||{},lvl=r.level||[...LEVELS].reverse().find(l=>r.count>=l);if(!lvl)continue;
    /* 9.67: „Nicht nötig“ – bis zum nächsten Fehlen ruhig */if(a.skip!=null&&r.count<=a.skip){done.push({...r,ack:a,skipped:true});continue}
    if((a.level||0)>=lvl&&!(a.skip!=null&&(a.count??0)<=a.skip)){done.push({...r,ack:a});continue}
-   if(!nurArbeit&&a.snooze&&a.snooze>t&&(a.snoozeLevel||0)>=lvl)continue;open.push({...r,level:lvl,ack:a})}
+   if(!rows&&a.snooze&&a.snooze>t&&(a.snoozeLevel||0)>=lvl)continue;open.push({...r,level:lvl,ack:a})}
   const sort=(x,y)=>x.classLabel.localeCompare(y.classLabel,'de',{numeric:true})||x.name.localeCompare(y.name,'de');open.sort(sort);done.sort(sort);return {open,done}}
 
  // Brief
@@ -11645,9 +11651,9 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   dlg.querySelector('[data-cr-cancel]').onclick=fertig;
   dlg.querySelector('[data-cr-save]').onclick=()=>{merken(eigene({...draft,sig:sig.value.trim(),iserv:iu.value.trim()}));fertig()};
   paint()}
- function ack(r,extra){const s=store(),o=s[idOf(r)]||{};/* 1.631: alle Elternbriefe merken (fürs Profil) */const lh=[...(o.lh||[])];if(extra&&extra.letter&&!lh.some(x=>x.date===classroomHeute()&&x.count===r.count))lh.push({date:classroomHeute(),count:r.count});s[idOf(r)]={...o,level:r.level,count:r.count,date:classroomHeute(),...extra,...(lh.length?{lh}:{})};save(s);refresh()}
- function skip(r){const s=store();s[idOf(r)]={skip:r.count,date:classroomHeute()};save(s);refresh()}
- function snooze(r){const s=store(),d=classroomTagPlus(classroomHeute(),1);s[idOf(r)]={...(s[idOf(r)]||{}),snooze:d,snoozeLevel:r.level};save(s);refresh()}
+ function ack(r,extra){const s=store(),o=s[idOf(r)]||{};/* 1.631: alle Elternbriefe merken (fürs Profil) */const lh=[...(o.lh||[])];if(extra&&extra.letter&&!lh.some(x=>x.date===classroomHeute()&&x.count===r.count))lh.push({date:classroomHeute(),count:r.count});s[idOf(r)]={...o,level:r.level,count:r.count,date:classroomHeute(),...extra,...(lh.length?{lh}:{})};save(s)}
+ function skip(r){const s=store();s[idOf(r)]={skip:r.count,date:classroomHeute()};save(s)}
+ function snooze(r){const s=store(),d=classroomTagPlus(classroomHeute(),1);s[idOf(r)]={...(s[idOf(r)]||{}),snooze:d,snoozeLevel:r.level};save(s)}
 
  // Oberfläche im Hauptfenster
  const BELL='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
@@ -11655,30 +11661,27 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  if(!bell){bell=TOP.createElement('button');bell.type='button';bell.id='crBell';bell.className='cr-bell';bell.innerHTML=BELL+'<span class="cr-dot" hidden></span>';bell.title='Erinnerungen';bell.setAttribute('aria-label','Erinnerungen')}
  const placeBell=()=>{const box=TOP.querySelector('.app-header .classroom-global-actions');if(box&&bell.parentElement!==box)box.prepend(bell)};
  const dlg=TOP.getElementById('crDialog')||(()=>{const d=TOP.createElement('dialog');d.id='crDialog';d.className='cr-dialog';TOP.body.append(d);return d})();
- const konferenzen=()=>{try{return parent.cmKonferenzen.faellig()}catch(e){console.warn('Konferenzen',e);return []}};
+ /* alles, was neben den Elternbriefen in der Glocke steht; die Zahl und das Fenster lesen beide von hier und laufen so nie auseinander */
+ const holen=f=>{try{return [f()].flat().filter(Boolean)}catch(e){console.warn('Erinnerungen',e);return []}};
+ const quellen=()=>({pln:holen(()=>window.classroomVtPlanned?.()),konf:holen(()=>parent.cmKonferenzen.faellig()),rk:holen(()=>window.classroomRiskDue?.()),abl:holen(()=>parent.classroomAbrechnung?.pruefOpen?.()),cnl:holen(()=>window.classroomClassNotes?.open()),vtn:holen(()=>window.classroomVtNews?.()),orga:holen(()=>window.classroomOrgaDue?.())});
  /* 9.78: „Erledigt“ ist ausklappbar (Standard: zugeklappt, je Gerät gemerkt) */
  const doneOpen=()=>{try{return localStorage.getItem('notenrechner-erinnerungen-erledigt-offen-v1')==='1'}catch{return false}};
- function list(){const A=nurArbeit&&arbeiten(g=>g.id===nurArbeit),rest=(A||[]).filter(r=>!r.gefaehrdet).sort((x,y)=>x.name.localeCompare(y.name,'de')),{open,done}=state(A?.filter(r=>r.gefaehrdet));
+ function list(){const A=nurArbeit&&arbeiten(g=>g.id===nurArbeit),rest=(A||[]).filter(r=>!r.gefaehrdet).sort((x,y)=>x.name.localeCompare(y.name,'de')),{open,done}=state(A?.filter(r=>r.gefaehrdet)),Q=quellen(),{pln,konf,rk:[rk],abl,cnl,vtn,orga}=Q;
   const item=(r,i)=>`<div class="cr-it"><div class="cr-top"><b>${esc(r.name)}</b><span>${esc(subjects[r.subject]?.label||'')} · ${esc(r.classLabel)}</span></div><div class="cr-why">${esc(was(r))}${r.somi?' · Sonstige Mitarbeit: '+nt(r.somi):''}<span class="cr-dates">${r.dates.map(d=>`<i>${esc(dm(d)||'—')}</i>`).join('')}</span>${ago(r)}</div><div class="cr-act"><button type="button" class="cr-pri" data-cr-letter="${i}">Elternbrief verfassen</button><button type="button" class="cm-ok" data-cr-done="${i}" title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>${A?'':`<button type="button" data-cr-later="${i}">Später</button>`}<button type="button" data-cr-skip="${i}" title="Kein Brief nötig${r.arbeit?'':' – erst beim nächsten Fehlen wieder erinnern'}">Nicht nötig</button></div></div>`;
   const ago=r=>{if(r.arbeit)return '';const l=r.dates.filter(Boolean).at(-1);if(!l)return '';const w=Math.floor((Date.parse(classroomHeute())-Date.parse(l))/864e5/7);return w>=4?`<span class="cr-ago">letztes Fehlen vor ${w} Wochen</span>`:''};
   const doneItem=r=>`<div class="cr-it is-done"><div class="cr-top"><b>${esc(r.name)}</b><span>${esc(subjects[r.subject]?.label||'')} · ${esc(r.classLabel)}</span></div><div class="cr-why"><span class="cr-ok">✓ ${r.skipped?'Nicht nötig':r.ack.letter?'Elternbrief':'Erledigt'} am ${esc(dm(r.ack.date))}</span> · ${esc(was(r))}${r.arbeit?'':r.skipped?' · nächste Erinnerung beim '+(r.count+1)+'. Mal':r.ack.level<5?' · nächste Erinnerung beim 5. Mal':''}</div></div>`;
-  const orga=(()=>{try{return window.classroomOrgaDue?.()||[]}catch{return []}})();
   const orgaHtml=orga.map((o,i)=>`<div class="cr-it cr-orga"><div class="cr-top"><b>${esc(o.name)}</b><span>Organisation · ${esc(o.classLabel)}</span></div><div class="cr-why">${o.open} noch offen · Frist ${esc(dm(o.due))}${o.late?' · überschritten':''}</div><div class="cr-act"><button type="button" class="cr-pri" data-orga-open="${i}">Liste öffnen</button><button type="button" data-orga-later="${i}">Später</button></div></div>`).join('');
-  /* 12.82: neue bzw. ergänzte iPad-Tests aus einem Backup */const vtn=(()=>{try{return window.classroomVtNews?.()||[]}catch{return []}})(),vtK=v=>v.kind==='grammar'?'Grammatiktest':v.kind==='combo'?'Kombitest':'Vokabeltest';
+  /* 12.82: neue bzw. ergänzte iPad-Tests aus einem Backup */const vtK=v=>v.kind==='grammar'?'Grammatiktest':v.kind==='combo'?'Kombitest':'Vokabeltest';
   const vtHtml=vtn.map((v,i)=>`<div class="cr-it cr-vt"><div class="cr-top"><b>${v.isNew?'Neuer '+vtK(v):vtK(v)+' ergänzt'}</b><span>aus dem Backup · nur auf diesem Gerät${v.cls?' · '+esc(v.cls):''}</span></div><div class="cr-why">${esc(v.title)} · ${v.isNew?v.subs+' Abgabe'+(v.subs===1?'':'n'):v.add+' neue Abgabe'+(v.add===1?'':'n')+' ('+v.subs+' insgesamt)'}</div><div class="cr-act"><button type="button" class="cr-pri" data-vt-open="${i}">Zu den Abgaben ›</button><button type="button" class="cm-ok" data-vt-done="${i}" title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>`).join('');
-  /* 14.93: gefährdete Leistungen – 2 Monate vor Halbjahresende */const rk=(()=>{try{return window.classroomRiskDue?.()||null}catch{return null}})();
-  const rkHtml=rk?`<div class="cr-it cr-rk"><div class="cr-top"><b>Gefährdete Leistungen prüfen</b><span>${esc(rk.label)} endet am ${rk.end.getDate()}.${rk.end.getMonth()+1}.</span></div><div class="cr-why">Wer steht unter 4 bzw. unter 5 Punkten? Mitteilungen an die Eltern als PDF.</div><div class="cr-act"><button type="button" class="cr-pri" data-rk-open>Liste öffnen</button><button type="button" class="cm-ok" data-rk-done title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>`:'';
-  /* Zeugniskonferenzen der nächsten Tage, vor denen noch etwas fehlt */const konf=konferenzen(),KF=parent.cmKonferenzen;
+  /* 14.93: gefährdete Leistungen – 2 Monate vor Halbjahresende */const rkHtml=rk?`<div class="cr-it cr-rk"><div class="cr-top"><b>Gefährdete Leistungen prüfen</b><span>${esc(rk.label)} endet am ${rk.end.getDate()}.${rk.end.getMonth()+1}.</span></div><div class="cr-why">Wer steht unter 4 bzw. unter 5 Punkten? Mitteilungen an die Eltern als PDF.</div><div class="cr-act"><button type="button" class="cr-pri" data-rk-open>Liste öffnen</button><button type="button" class="cm-ok" data-rk-done title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>`:'';
+  /* Zeugniskonferenzen der nächsten Tage, vor denen noch etwas fehlt */const KF=parent.cmKonferenzen;
   const kfHtml=konf.map((k,i)=>`<div class="cr-it cr-kf"><div class="cr-top"><b>Zeugniskonferenz am ${esc(KF.tag(k.d))}</b><span>${esc(k.gruppen.map(g=>g.klasse).filter((x,j,L)=>L.indexOf(x)===j).join(', '))}</span></div><div class="cr-why">${k.gruppen.map(g=>esc(g.klasse+' '+(subjects[g.ref.split('::')[0]]?.label||''))+': '+g.offen+' offen').join(' · ')}</div><div class="cr-act"><button type="button" class="cr-pri" data-kf-open="${i}">Zeugnis-Check öffnen</button><button type="button" data-kf-done="${i}">${KF.tageBis(k.d)<2?'Erledigt':'Später'}</button></div></div>`).join('');
-  /* 1.688: offene Abgleiche (Abrechnung/Untis gegen Konto) */const abl=(()=>{try{return parent.classroomAbrechnung?.pruefOpen?.()||[]}catch{return []}})();
-  const abHtml=abl.map((v,i)=>`<div class="cr-it cr-ab"><div class="cr-top"><b>Abgleich der Stundenabrechnung</b><span>${v.half}. Halbjahr ${esc(v.sy)}</span></div><div class="cr-why">${v.src==='schule'?'Abrechnung der Schule':'Untis-Export'} · noch ${v.open} von ${v.n} Unterschieden zu prüfen</div><div class="cr-act"><button type="button" class="cr-pri" data-ab-open="${i}">Prüfliste öffnen</button></div></div>`).join('');
-  /* 15.59: heute zu schreibende iPad-Tests */const pln=(()=>{try{return window.classroomVtPlanned?.()||[]}catch{return []}})();
-  const plHtml=pln.map((v,i)=>`<div class="cr-it cr-pl"><div class="cr-top"><b>Test heute</b><span>${esc(v.subjectLabel)} · ${esc(v.classLabel)}</span></div><div class="cr-why">${esc(v.name)} · ${esc(v.title)}</div><div class="cr-act"><button type="button" class="cr-pri" data-pl-open="${i}">Test öffnen</button><button type="button" class="cm-ok" data-pl-done="${i}" title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>`).join('');
-  /* 12.94: Hinweise zur Klasse – fällige zuerst, künftige mit „ab …“ */const cnl=(()=>{try{return window.classroomClassNotes?.open()||[]}catch{return []}})();
-  const cnHtml=cnl.map((n,i)=>`<div class="cr-it cr-cn"><div class="cr-top"><b>Hinweis zur Klasse</b><span>${esc(subjects[n.subject]?.label||'')}${n.label?' · '+esc(n.label):''}</span></div><div class="cr-why">${esc(n.text)}<span class="cr-ago">${n.isDue?'fällig seit '+esc(window.classroomClassNotes.when(n.due||n.created)):'erscheint ab '+esc(window.classroomClassNotes.when(n.due))}</span></div><div class="cr-act">${n.isDue?`<button type="button" class="cm-ok cr-pri" data-cn-done="${i}" title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`:''}<button type="button" class="cm-ok" data-cn-edit="${i}" title="Bearbeiten" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${n.isDue?'':`<button type="button" class="cm-ok" data-cn-done="${i}" title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`}</div></div>`).join('');
+  /* 1.688: offene Abgleiche (Abrechnung/Untis gegen Konto) */const abHtml=abl.map((v,i)=>`<div class="cr-it cr-ab"><div class="cr-top"><b>Abgleich der Stundenabrechnung</b><span>${v.half}. Halbjahr ${esc(v.sy)}</span></div><div class="cr-why">${v.src==='schule'?'Abrechnung der Schule':'Untis-Export'} · noch ${v.open} von ${v.n} Unterschieden zu prüfen</div><div class="cr-act"><button type="button" class="cr-pri" data-ab-open="${i}">Prüfliste öffnen</button></div></div>`).join('');
+  /* 15.59: heute zu schreibende iPad-Tests */const plHtml=pln.map((v,i)=>`<div class="cr-it cr-pl"><div class="cr-top"><b>Test heute</b><span>${esc(v.subjectLabel)} · ${esc(v.classLabel)}</span></div><div class="cr-why">${esc(v.name)} · ${esc(v.title)}</div><div class="cr-act"><button type="button" class="cr-pri" data-pl-open="${i}">Test öffnen</button><button type="button" class="cm-ok" data-pl-done="${i}" title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>`).join('');
+  /* 12.94: Hinweise zur Klasse – fällige zuerst, künftige mit „ab …“ */const cnHtml=cnl.map((n,i)=>`<div class="cr-it cr-cn"><div class="cr-top"><b>Hinweis zur Klasse</b><span>${esc(subjects[n.subject]?.label||'')}${n.label?' · '+esc(n.label):''}</span></div><div class="cr-why">${esc(n.text)}<span class="cr-ago">${n.isDue?'fällig seit '+esc(window.classroomClassNotes.when(n.due||n.created)):'erscheint ab '+esc(window.classroomClassNotes.when(n.due))}</span></div><div class="cr-act">${n.isDue?`<button type="button" class="cm-ok cr-pri" data-cn-done="${i}" title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`:''}<button type="button" class="cm-ok" data-cn-edit="${i}" title="Bearbeiten" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${n.isDue?'':`<button type="button" class="cm-ok" data-cn-done="${i}" title="Erledigt" aria-label="Erledigt"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`}</div></div>`).join('');
   const erledigt=done.length?`<details class="cr-done"${doneOpen()?' open':''}><summary>Erledigt <span class="cr-n">${done.length}</span></summary>${done.map(doneItem).join('')}</details>`:'';
   if(A)dlg.innerHTML=`<div class="cr-head"><div><h2>Elternbriefe zur Klassenarbeit</h2><p>4− oder schwächer, und die Versetzung könnte gefährdet sein: Auch die sonstige Mitarbeit ist 4− oder schwächer, oder das Halbjahr steht insgesamt bei 5.</p></div><span class="cr-head-btns">${classroomRechtKnopf('elternbrief')}<button type="button" data-cr-tpl>Vorlagen …</button><button type="button" class="cr-close" data-cr-close>Schließen</button></span></div><div class="cr-body">${open.map(item).join('')||(done.length?'':'<p class="cr-empty">In dieser Arbeit ist zurzeit niemand gefährdet.</p>')}${erledigt}${rest.length?`<p class="cr-rest"><b>Ebenfalls 4− oder schwächer, zurzeit nicht gefährdet:</b> ${rest.map(r=>esc(r.name)+' ('+nt(r.note)+(r.somi?', Mitarbeit '+nt(r.somi):'')+')').join(' · ')}</p>`:''}</div>`;
-  else dlg.innerHTML=`<div class="cr-head"><div><h2>Erinnerungen</h2><p>Hinweise zur Klasse, Hausaufgaben und Material (3. und 5. Fehlen), gefährdende Klassenarbeiten.</p></div><span class="cr-head-btns"><button type="button" data-cr-tpl>Vorlagen …</button><button type="button" class="cr-plus" data-cr-add title="Hinweis zur Klasse hinzufügen" aria-label="Hinweis zur Klasse hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="cr-close" data-cr-close>Schließen</button></span></div><div class="cr-body">${plHtml}${kfHtml}${rkHtml}${abHtml}${cnHtml}${vtHtml}${orgaHtml}${open.length?open.map(item).join(''):orga.length||vtn.length||cnl.length||pln.length||abl.length||konf.length?'':'<p class="cr-empty">Keine offenen Erinnerungen.</p>'}${erledigt}</div>`;
+  else dlg.innerHTML=`<div class="cr-head"><div><h2>Erinnerungen</h2><p>Hinweise zur Klasse, Hausaufgaben und Material (3. und 5. Fehlen), gefährdende Klassenarbeiten.</p></div><span class="cr-head-btns"><button type="button" data-cr-tpl>Vorlagen …</button><button type="button" class="cr-plus" data-cr-add title="Hinweis zur Klasse hinzufügen" aria-label="Hinweis zur Klasse hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="cr-close" data-cr-close>Schließen</button></span></div><div class="cr-body">${plHtml}${kfHtml}${rkHtml}${abHtml}${cnHtml}${vtHtml}${orgaHtml}${open.map(item).join('')}${[open,...Object.values(Q)].some(L=>L.length)?'':'<p class="cr-empty">Keine offenen Erinnerungen.</p>'}${erledigt}</div>`;
   dlg.querySelector('[data-cr-close]').onclick=()=>dlg.close();dlg.querySelector('[data-cr-tpl]').onclick=()=>editTemplates();if(!A)dlg.querySelector('[data-cr-add]').onclick=()=>{dlg.close();window.classroomClassNoteEditor?.()};
   dlg.querySelector('.cr-done')?.addEventListener('toggle',e=>{try{localStorage.setItem('notenrechner-erinnerungen-erledigt-offen-v1',e.target.open?'1':'0')}catch{}});
   dlg.querySelectorAll('[data-cr-done]').forEach(b=>b.onclick=()=>{ack(open[+b.dataset.crDone]);list()});
@@ -11689,12 +11692,13 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   dlg.querySelectorAll('[data-kf-open]').forEach(b=>b.onclick=()=>{dlg.close();parent.classroomOpenZeugnisCheck('',konf[+b.dataset.kfOpen].gruppen[0].ref)});dlg.querySelectorAll('[data-kf-done]').forEach(b=>b.onclick=()=>{KF.erledigt(konf[+b.dataset.kfDone].d);list()});
   dlg.querySelector('[data-rk-open]')?.addEventListener('click',()=>{dlg.close();try{TOP.defaultView.classroomRiskOverview?.()}catch{}});dlg.querySelector('[data-rk-done]')?.addEventListener('click',()=>{window.classroomRiskDone?.();list()});
   dlg.querySelectorAll('[data-vt-open]').forEach(b=>b.onclick=()=>{const v=vtn[+b.dataset.vtOpen];dlg.close();window.classroomVtNewsOpen?.(v.id);refresh()});
-  dlg.querySelectorAll('[data-pl-open]').forEach(b=>b.onclick=()=>{const v=pln[+b.dataset.plOpen];dlg.close();window.classroomVtNewsOpen?.(v.id,{tab:'aus'})});dlg.querySelectorAll('[data-pl-done]').forEach(b=>b.onclick=()=>{window.classroomVtPlanDone?.(pln[+b.dataset.plDone].id);refresh();list()});
+  dlg.querySelectorAll('[data-pl-open]').forEach(b=>b.onclick=()=>{const v=pln[+b.dataset.plOpen];dlg.close();window.classroomVtNewsOpen?.(v.id,{tab:'aus'})});dlg.querySelectorAll('[data-pl-done]').forEach(b=>b.onclick=()=>{window.classroomVtPlanDone?.(pln[+b.dataset.plDone].id);list()});
   dlg.querySelectorAll('[data-ab-open]').forEach(b=>b.onclick=()=>{const v=abl[+b.dataset.abOpen];dlg.close();try{parent.classroomAbrechnung?.pruefDlg(v.k)}catch(e){console.warn(e)}});
-  dlg.querySelectorAll('[data-cn-done]').forEach(b=>b.onclick=()=>{window.classroomClassNotes?.done(cnl[+b.dataset.cnDone].id);refresh();list()});
+  dlg.querySelectorAll('[data-cn-done]').forEach(b=>b.onclick=()=>{window.classroomClassNotes?.done(cnl[+b.dataset.cnDone].id);list()});
   dlg.querySelectorAll('[data-cn-edit]').forEach(b=>b.onclick=()=>{const n=cnl[+b.dataset.cnEdit];dlg.close();window.classroomClassNotes?.edit(n.id)});
-  dlg.querySelectorAll('[data-vt-done]').forEach(b=>b.onclick=()=>{window.classroomVtNewsDone?.(vtn[+b.dataset.vtDone].id);refresh();list()});
-  dlg.querySelectorAll('[data-orga-later]').forEach(b=>b.onclick=()=>{window.classroomOrgaSnooze?.(orga[+b.dataset.orgaLater].id);refresh();list()})}
+  dlg.querySelectorAll('[data-vt-done]').forEach(b=>b.onclick=()=>{window.classroomVtNewsDone?.(vtn[+b.dataset.vtDone].id);list()});
+  dlg.querySelectorAll('[data-orga-later]').forEach(b=>b.onclick=()=>{window.classroomOrgaSnooze?.(orga[+b.dataset.orgaLater].id);list()});
+  refresh()}
  /* 13.34: IServ-Elternbrief – IServ hat keine Schnittstelle (Anmeldung nötig): Seite „Neuer Elternbrief“ im neuen Tab öffnen, Name/Titel/Text per Knopf kopieren */
  const isvUrl=()=>(tpls().iserv||'').trim();
  async function isvCopy(txt,rich){const W=TOP.defaultView;try{if(rich){const html='<div>'+txt.split('\n').map(l=>l.trim()?'<p style="margin:0">'+esc(l)+'</p>':'<p style="margin:0"><br></p>').join('')+'</div>';await W.navigator.clipboard.write([new W.ClipboardItem({'text/plain':new W.Blob([txt],{type:'text/plain'}),'text/html':new W.Blob([html],{type:'text/html'})})]);return true}}catch{}try{await W.navigator.clipboard.writeText(txt);return true}catch{return false}}
@@ -11734,7 +11738,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   const fullName=()=>{const p=r.name.split(',');return p.length>1?(p.slice(1).join(',').trim()+' '+p[0].trim()).trim():r.name};
   const subjOf=`${subjects[r.subject]?.label||''}: ${r.arbeit?'Klassenarbeit':r.kind==='ha'?'Hausaufgaben':'Arbeitsmaterial'} – ${r.name.split(',').slice(1).join(',').trim()||r.name}`;
   /* 15.48: ist die IServ-Adresse bekannt, ist der Knopf ein echter Link (target=_blank) – Links blockiert der Browser nie, auch nicht in der Chrome-Web-App */
-  {const box=dlg.querySelector('.cr-isv'),btn=dlg.querySelector('[data-cr-isv]'),o={name:fullName(),title:subjOf,text:()=>ta.value,onText:()=>ack(r,{letter:true})};
+  {const box=dlg.querySelector('.cr-isv'),btn=dlg.querySelector('[data-cr-isv]'),o={name:fullName(),title:subjOf,text:()=>ta.value,onText:()=>{ack(r,{letter:true});refresh()}};
    const ready=()=>{isvPanel(box,o);btn.hidden=false};if(isvUrl())ready();else{btn.hidden=true;isvSetup(box,ready)}
    btn.onclick=async()=>{const u=isvUrl();if(!u){btn.hidden=true;isvSetup(box,ready);return}const ok=await isvCopyAny(u,false);isvFlash(btn,ok);o.status?.(ok?'Link kopiert – im Browser in die Adresszeile einfügen (⌘V) und Enter drücken.':'Kopieren nicht möglich – Link: '+u)}}
   ta.focus({preventScroll:true})}
@@ -11750,10 +11754,12 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&outside(e)});
  dlg.addEventListener('click',e=>{const ok=downOut&&e.target===dlg&&outside(e);downOut=false;if(ok&&!dlg.querySelector('.cr-tpl'))dlg.close()});
  dlg.addEventListener('cancel',e=>{if(dlg.querySelector('.cr-tpl'))e.preventDefault()});
- let last='';function refresh(){placeBell();try{zaehlen()}catch(e){console.warn('Elternbriefe',e)}let n=0;try{n=state().open.length}catch(e){console.warn('Erinnerungen',e)}/* 9.99: Fristen aus „Organisation“ */n+=konferenzen().length;try{n+=(window.classroomOrgaDue?.()||[]).length}catch{}try{n+=(window.classroomVtNews?.()||[]).length}catch{}try{n+=(window.classroomVtPlanned?.()||[]).length}catch{}try{n+=(parent.classroomAbrechnung?.pruefOpen?.()||[]).length}catch{}try{if(window.classroomRiskDue?.())n++}catch{}try{n+=(window.classroomClassNotes?.open()||[]).filter(x=>x.isDue).length}catch{}const dot=bell.querySelector('.cr-dot'),sig=String(n);if(sig!==last){last=sig;dot.hidden=!n;dot.textContent=n>9?'9+':String(n);bell.classList.toggle('has-open',!!n);bell.title=n?`${n} offene Erinnerung${n===1?'':'en'}`:'Erinnerungen'}}
+ let last=-1;function refresh(){placeBell();try{zaehlen()}catch(e){console.warn('Elternbriefe',e)}
+  /* Hinweise zur Klasse zählen erst, wenn sie fällig sind */const n=[...holen(()=>state().open),...Object.values(quellen()).flat()].filter(x=>x.isDue!==false).length,dot=bell.querySelector('.cr-dot');if(n===last)return;last=n;
+  dot.hidden=!n;dot.textContent=n>9?'9+':n;bell.title=n?`${n} offene Erinnerung${n===1?'':'en'}`:'Erinnerungen'}
  placeBell();
  {let t=0;classroomOnDomChange(()=>{clearTimeout(t);t=setTimeout(refresh,600)})}
- setInterval(refresh,60000);
+ setInterval(refresh,60000);/* zurück in der App: gleich, nicht erst nach einer Minute */TOP.addEventListener('visibilitychange',()=>TOP.hidden||refresh());
  window.classroomReminders={state,refresh};
 })();
 ;

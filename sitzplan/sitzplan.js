@@ -602,8 +602,12 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);randOben();return r};
  /* iPad und iPhone: Safari nimmt die Farbe der Statusleiste von dem festen Element, das am oberen Rand zuoberst liegt, am iPad ist das die Kopfleiste. Geht ein Fenster auf, während ein anderes verschwindet
     (Suche → Schülerübersicht), findet es dort kurz nichts, und die Kopfleiste verschwimmt. Solange ein Fenster offen ist, liegt deshalb ein schmaler Streifen (#cmRand, stil/haupt.css) über allen,
-    am iPhone immer, denn dort klebt die Kopfleiste nicht */
- const randOben=window.classroomRandOben=()=>{const r=document.getElementById('cmRand');if(!r?.showPopover||!CSS.supports('-webkit-touch-callout','none'))return;if(r.matches(':popover-open'))r.hidePopover();if(document.querySelector('html.is-phone,dialog:modal'))r.showPopover()};
+    am iPhone immer, denn dort klebt die Kopfleiste nicht. Eine neue Farbe (hell, dunkel) liest Safari nur, wenn oben ein neues Element erscheint: Dann kommt ein frischer Streifen und geht gleich wieder */
+ let randZeit;const randNoetig=()=>document.querySelector('html.is-phone,dialog:modal');
+ const randOben=window.classroomRandOben=neu=>{let r=document.getElementById('cmRand');if(!r?.showPopover||!CSS.supports('-webkit-touch-callout','none'))return;
+  if(neu===true){const c=r.cloneNode();r.replaceWith(c);r=c}
+  if(neu===true||randNoetig()){r.hidePopover();r.showPopover()}
+  clearTimeout(randZeit);randZeit=setTimeout(()=>{if(!randNoetig())document.getElementById('cmRand').hidePopover()},600)};
  addEventListener('DOMContentLoaded',randOben);addEventListener('close',randOben,true);
  document.addEventListener('click',e=>{const d=e.target.closest?.('dialog[open]');if(d)bald(d)});
  addEventListener('resize',()=>document.querySelectorAll('dialog[open]').forEach(bald))})();

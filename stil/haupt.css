@@ -1852,8 +1852,8 @@ html.is-phone .classroom-global-actions>.cm-hpin{display:none}
 /* Farbe der Statusleiste (iPad, iPhone): Findet Safari am oberen Rand keine, nimmt es die der Seite. Darum hat die Seite die Farbe der Kopfleiste, den Grund darunter zeichnet eine eigene Fläche */
 body{background:#fff}
 @media screen{html:not(.is-phone,.classroom-dark) body::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--cm-grund)}}
-/* Streifen über offenen Fenstern (ui-dialogs.js), sonst verdeckt hinter der Kopfleiste. Safari zählt ihn ab 11 px Höhe, gezeichnet sind nur die oberen 5 px */
-#cmRand{display:block;position:fixed;z-index:-1;inset:0 0 auto;box-sizing:border-box;width:auto;height:12px;margin:0;padding:0 0 7px;border:0;background:#fff content-box;pointer-events:none}
+/* Streifen über offenen Fenstern (ui-dialogs.js). Safari zählt ihn ab 11 px Höhe, gezeichnet sind nur die oberen 5 px */
+#cmRand{inset:0 0 auto;box-sizing:border-box;width:auto;height:12px;margin:0;padding:0 0 7px;border:0;background:#fff content-box;pointer-events:none}
 #cmRand::backdrop{display:none}
 html.classroom-dark #cmRand{background-color:#1a1a1a;filter:none}
 @media print{#cmRand{display:none}}
@@ -1890,20 +1890,20 @@ html.classroom-dark dialog.cm-nonmodal img{filter:invert(1) hue-rotate(180deg)}
 .nav-add-menu>button:hover,.nav-add-menu>button:focus-visible{background:var(--cm-zart)}
 /* Bereichsumschalter: Auswahl dunkelblau wie im Navigationsmenü */ html:not(.is-phone) .app-header .classroom-global-actions:not(#_){display:flex;align-items:center;gap:0;padding:2px 4px;background:#fff;border:1px solid var(--cm-linie);border-radius:12px;box-shadow:0 1px 2px #1c2b460f;overflow:visible}
 html:not(.is-phone) .app-header .classroom-global-actions>.classroom-help-button{order:1}
-html:not(.is-phone) .app-header .classroom-global-actions>.cm-hpin{order:2!important}
+html:not(.is-phone) .app-header .classroom-global-actions>.cm-hpin{order:3!important}
 html:not(.is-phone) .app-header .classroom-global-actions>:is(.cm-lupe,.cn-uhr){display:inline-grid;place-items:center;order:2}
-html:not(.is-phone) .app-header .classroom-global-actions>.hb-open:not(#_):not(#__){order:4}
-html:not(.is-phone) .app-header .classroom-global-actions>.cn-uhr{order:5}
-html:not(.is-phone) .app-header .classroom-global-actions>.cr-bell:not(#_):not(#__){order:3}
-html:not(.is-phone) .app-header .classroom-global-actions>.classroom-privacy-button:not(#_):not(#__){order:6!important}
-html:not(.is-phone) .app-header .classroom-global-actions>#classroomUndoButton:not(#_):not(#__){order:7!important;color:var(--cm-aktiv-satt)}
-html:not(.is-phone) .app-header .classroom-global-actions>.cb-split:not(#_):not(#__){order:9!important;gap:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0}
-html:not(.is-phone) .app-header .classroom-global-actions>.es-open:not(#_):not(#__){display:inline-grid;place-items:center;order:8}
+html:not(.is-phone) .app-header .classroom-global-actions>.hb-open:not(#_):not(#__){order:5}
+html:not(.is-phone) .app-header .classroom-global-actions>.cn-uhr{order:6}
+html:not(.is-phone) .app-header .classroom-global-actions>.cr-bell:not(#_):not(#__){order:4}
+html:not(.is-phone) .app-header .classroom-global-actions>.classroom-privacy-button:not(#_):not(#__){order:7!important}
+html:not(.is-phone) .app-header .classroom-global-actions>#classroomUndoButton:not(#_):not(#__){order:8!important;color:var(--cm-aktiv-satt)}
+html:not(.is-phone) .app-header .classroom-global-actions>.cb-split:not(#_):not(#__){order:10!important;gap:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+html:not(.is-phone) .app-header .classroom-global-actions>.es-open:not(#_):not(#__){display:inline-grid;place-items:center;order:9}
 html:not(.is-phone) .app-header .classroom-global-actions>button:not(#_):not(#__){position:relative;height:34px!important;min-height:34px!important;width:auto!important;min-width:32px!important;padding:0 6px!important;margin:0;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:var(--cm-knopf);flex:none}
 html:not(.is-phone) .app-header .classroom-global-actions>#classroomUndoButton:disabled:not(#_):not(#__){color:#c9b39a}
 html:not(.is-phone) .app-header .classroom-global-actions>button:not(#_):not(#__):hover{background:var(--cm-grund)!important}
-html:not(.is-phone) .app-header .classroom-global-actions>:is(.cm-hpin,.hb-open,.classroom-privacy-button,.cb-split,.es-open):not(#_):not(#__){margin-left:9px}
-html:not(.is-phone) .app-header .classroom-global-actions>:is(.cm-hpin,.hb-open,.classroom-privacy-button,.cb-split,.es-open)::after{content:"";position:absolute;left:-5px;top:7px;bottom:7px;width:1px;background:var(--cm-linie);pointer-events:none}
+html:not(.is-phone) .app-header .classroom-global-actions>:is(.cm-lupe,.hb-open,.classroom-privacy-button,.cb-split,.es-open):not(#_):not(#__){margin-left:9px}
+html:not(.is-phone) .app-header .classroom-global-actions>:is(.cm-lupe,.hb-open,.classroom-privacy-button,.cb-split,.es-open)::after{content:"";position:absolute;left:-5px;top:7px;bottom:7px;width:1px;background:var(--cm-linie);pointer-events:none}
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split{position:relative}
 html:not(.is-phone) .app-header .classroom-global-actions :is(.cn-pill,.cm-hpin-n,.cr-dot):not(#_):not(#__){position:absolute;top:-11px;bottom:auto;right:auto;left:calc(50% - 2px);transform:none;margin:0;font:700 11px/14px Inter,system-ui,sans-serif;padding:1px 6px;min-width:0;height:auto;border-radius:999px;border:0;box-shadow:0 0 0 2px #fff!important;white-space:nowrap;z-index:3}
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>.cb-quick:not(#_):not(#__){display:none}
@@ -2091,8 +2091,8 @@ button.es-z:hover{background:var(--cm-grund)}
 .sf-liste [data-i]>span{flex:1;min-width:0}
 .sf-liste [data-i]>span>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sf-liste small{color:var(--cm-text-hell);font-size:15px}
+.sf-liste .sf-info{font-size:13px}
 .sf-liste [data-i]>.est-v{flex:none;box-sizing:border-box;min-width:44px;height:30px;border-radius:10px;line-height:28px}
-.sf-liste mark{border-radius:4px;background:#fff6a8;color:inherit}
 .sf-liste footer{margin-top:8px;padding-top:6px;border-top:1px solid var(--cm-linie);color:var(--cm-knopf)}
 .sf-noten .ec{padding:0 12px 8px;border:0;border-radius:0;background:none}
 .sf-noten{margin-bottom:6px;border-bottom:1px solid var(--cm-zart)}
@@ -2184,7 +2184,7 @@ button.es-z:hover{background:var(--cm-grund)}
 .help-content h4{display:block;min-height:0;margin:0 0 4px;color:inherit;font-size:15px}
 .help-content section>details>summary{padding:4px 0;font-size:15px;font-weight:700;cursor:pointer}
 .help-content section p{margin:0;color:var(--cm-text-mittel);font-size:15px;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
-.help-content mark{background:#fff6a8;color:inherit;border-radius:4px;padding:0 1px}
+/* gefundene Wörter: Suche, Hilfe, Einstellungen */:is(.sf-liste,.es-inhalt) mark{border-radius:4px;background:#fff6a8;color:inherit}
 .help-chapter-tag{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--cm-text-hell);margin-bottom:2px}
 .help-sharebox{border:1px solid var(--cm-linie);border-radius:12px;padding:14px;background:var(--cm-grund);margin:6px 0 10px}
 .help-url{font-weight:600;color:var(--cm-text);word-break:break-all;user-select:all}
