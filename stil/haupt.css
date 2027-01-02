@@ -1849,9 +1849,14 @@ html.is-phone .classroom-global-actions>.cm-hpin{display:none}
   .classroom-saved-pill{display:none}
 }
 /* 1.793: iPadOS färbt die Statusleiste nach der echten Hintergrundfarbe der oben klebenden Kopfleiste – Filter auf <html> ließ sie weiß. Darum: Kopfleiste echt dunkel, nur ihr Inhalt und der Rest der Seite gefiltert */
-/* Streifen für die Farbe der Statusleiste (ui-dialogs.js): zählt für Safari ab 11 px Höhe mit seiner Hintergrundfarbe, gezeichnet wird er nicht */
-#cmRand{inset:0 0 auto;width:auto;height:12px;margin:0;padding:0;border:0;background:#fff;-webkit-background-clip:text;background-clip:text;pointer-events:none}
-html.classroom-dark #cmRand{background-color:#1a1a1a}
+/* Farbe der Statusleiste (iPad, iPhone): Findet Safari am oberen Rand keine, nimmt es die der Seite. Darum hat die Seite die Farbe der Kopfleiste, den Grund darunter zeichnet eine eigene Fläche */
+body{background:#fff}
+@media screen{html:not(.is-phone,.classroom-dark) body::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--cm-grund)}}
+/* Streifen über offenen Fenstern (ui-dialogs.js), sonst verdeckt hinter der Kopfleiste. Safari zählt ihn ab 11 px Höhe, gezeichnet sind nur die oberen 5 px */
+#cmRand{display:block;position:fixed;z-index:-1;inset:0 0 auto;box-sizing:border-box;width:auto;height:12px;margin:0;padding:0 0 7px;border:0;background:#fff content-box;pointer-events:none}
+#cmRand::backdrop{display:none}
+html.classroom-dark #cmRand{background-color:#1a1a1a;filter:none}
+@media print{#cmRand{display:none}}
 html.classroom-dark{background:#1a1a1a}
 html.classroom-dark body{background:#1a1a1a}
 html.classroom-dark body>*:not(.app-header):not(script):not(style):not(dialog){filter:invert(.9) hue-rotate(180deg)}

@@ -691,11 +691,12 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   for(const b of d.querySelectorAll('button,select')){const q=b.getBoundingClientRect();if(b!==x&&!b.contains(x)&&q.height>=28&&q.height<=48&&q.right<=r.left+2&&r.left-q.right<60&&Math.abs(mitte(q)-mitte(r))<r.height/2&&(!n||q.right>n.right))n=q}
   const h=n?Math.round((mitte(n)-mitte(r))*2)/2:0;if(h)d.style.setProperty('--x-mitte',h+'px')}
  const bald=window.classroomXMitte=d=>requestAnimationFrame(()=>requestAnimationFrame(()=>richte(d))),P=HTMLDialogElement.prototype,zeigen=P.showModal;
- P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);randOben(this.ownerDocument);return r};
- /* iPad und iPhone: Safari nimmt die Farbe der Statusleiste von dem festen Element, das am oberen Rand zuoberst liegt. Verschwindet es, während das nächste Fenster aufgeht (Suche → Schülerübersicht),
-    ist die Farbe bis zum Neustart weg, und die Kopfleiste verschwimmt. Darum liegt dort immer derselbe unsichtbare Streifen (#cmRand, stil/haupt.css), auch über jedem Fenster */
- const randOben=d=>{const r=d.getElementById('cmRand');if(r?.showPopover){r.hidePopover();r.showPopover()}};
- addEventListener('DOMContentLoaded',()=>randOben(document));
+ P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);randOben();return r};
+ /* iPad und iPhone: Safari nimmt die Farbe der Statusleiste von dem festen Element, das am oberen Rand zuoberst liegt, am iPad ist das die Kopfleiste. Geht ein Fenster auf, während ein anderes verschwindet
+    (Suche → Schülerübersicht), findet es dort kurz nichts, und die Kopfleiste verschwimmt. Solange ein Fenster offen ist, liegt deshalb ein schmaler Streifen (#cmRand, stil/haupt.css) über allen,
+    am iPhone immer, denn dort klebt die Kopfleiste nicht */
+ const randOben=window.classroomRandOben=()=>{const r=document.getElementById('cmRand');if(!r?.showPopover||!CSS.supports('-webkit-touch-callout','none'))return;if(r.matches(':popover-open'))r.hidePopover();if(document.querySelector('html.is-phone,dialog:modal'))r.showPopover()};
+ addEventListener('DOMContentLoaded',randOben);addEventListener('close',randOben,true);
  document.addEventListener('click',e=>{const d=e.target.closest?.('dialog[open]');if(d)bald(d)});
  addEventListener('resize',()=>document.querySelectorAll('dialog[open]').forEach(bald))})();
 /* Dreht man das iPad, meldet sich „resize“ manchmal, bevor die neue Breite gilt. Dann noch einmal, sobald sie gilt: Fenster, Leisten und Tabellen richten sich danach. 40 = mehr als eine Bildlaufleiste */
