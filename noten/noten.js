@@ -572,7 +572,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   /* markierter Text wäre sonst lesbar */+'html.classroom-privacy ::selection{color:transparent!important;-webkit-text-fill-color:transparent!important}'
   /* Einzelheiten zu einer Note bleiben zu */+'html.classroom-privacy [data-wi]:not(.est-dlg *){pointer-events:none!important}html.classroom-privacy .dg-wi:not(.est-dlg *){display:none!important}'
   /* Konferenz- und Ergebnisfenster, Kopfnoten, Verlauf: als Ganzes unscharf */
-  +'html.classroom-privacy :is(.cm-ro table,.kn-box table,.vl-body){filter:blur(7px) grayscale(1);pointer-events:none;user-select:none}';
+  +'html.classroom-privacy :is(.cm-ro table,.kn-box table,.vl-body,.sf-avsv,.sf-noten .kn-l){filter:blur(7px) grayscale(1);pointer-events:none;user-select:none}';
   // Zufallsfarben: Muster aus Zeilen- und Spaltenposition, je Einschalten neu gemischt.
   for(let r=0;r<7;r++)for(let c=0;c<4;c++)rules+='html.classroom-privacy '+T+' tbody tr:nth-child(7n+'+(r+1)+') td:nth-child(4n+'+(c+1)+'):not(:first-child) '+CELL+',html.classroom-privacy '+T+' tbody tr:nth-child(7n+'+(r+1)+') td:nth-child(4n+'+(c+1)+'):not(:first-child) .task-end-grade{background-color:'+pick()+'!important}';
   // Sitzplan: jeder besetzte Tisch eine Zufallsfarbe (aus Reihe, Spalte und Mischwert), unabhängig von Bewertung, Hausaufgaben-Rahmen und Hinweisen;
@@ -691,7 +691,11 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   for(const b of d.querySelectorAll('button,select')){const q=b.getBoundingClientRect();if(b!==x&&!b.contains(x)&&q.height>=28&&q.height<=48&&q.right<=r.left+2&&r.left-q.right<60&&Math.abs(mitte(q)-mitte(r))<r.height/2&&(!n||q.right>n.right))n=q}
   const h=n?Math.round((mitte(n)-mitte(r))*2)/2:0;if(h)d.style.setProperty('--x-mitte',h+'px')}
  const bald=window.classroomXMitte=d=>requestAnimationFrame(()=>requestAnimationFrame(()=>richte(d))),P=HTMLDialogElement.prototype,zeigen=P.showModal;
- P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);return r};
+ P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);randOben(this.ownerDocument);return r};
+ /* iPad und iPhone: Safari nimmt die Farbe der Statusleiste von dem festen Element, das am oberen Rand zuoberst liegt. Verschwindet es, während das nächste Fenster aufgeht (Suche → Schülerübersicht),
+    ist die Farbe bis zum Neustart weg, und die Kopfleiste verschwimmt. Darum liegt dort immer derselbe unsichtbare Streifen (#cmRand, stil/haupt.css), auch über jedem Fenster */
+ const randOben=d=>{const r=d.getElementById('cmRand');if(r?.showPopover){r.hidePopover();r.showPopover()}};
+ addEventListener('DOMContentLoaded',()=>randOben(document));
  document.addEventListener('click',e=>{const d=e.target.closest?.('dialog[open]');if(d)bald(d)});
  addEventListener('resize',()=>document.querySelectorAll('dialog[open]').forEach(bald))})();
 /* Dreht man das iPad, meldet sich „resize“ manchmal, bevor die neue Breite gilt. Dann noch einmal, sobald sie gilt: Fenster, Leisten und Tabellen richten sich danach. 40 = mehr als eine Bildlaufleiste */
@@ -724,7 +728,7 @@ window.classroomVokabeln=(()=>{
 
 /* ==== rechtsgrundlagen.js ==== */
 /* Rechtsgrundlagen (Niedersachsen) hinter den §-Knöpfen und in der Hilfe unter „Rechtliches“. Alle Texte und Quellen stehen nur hier.
-   classroomRecht(themen) öffnet das Fenster (mehrere Themen mit Leerzeichen getrennt), classroomRechtKnopf(thema) liefert den Knopf, classroomRechtTexte alle Themen als [Titel, Text, HTML] für die Hilfe; das Fenster gehört zum Hauptfenster und liegt damit über allen anderen. */
+   classroomRecht(themen,stelle) öffnet das Fenster (mehrere Themen mit Leerzeichen getrennt; stelle = Überschrift, zu der es springt), classroomRechtKnopf(thema) liefert den Knopf, classroomRechtTexte alle Themen als [Titel, Text, HTML] für die Hilfe; das Fenster gehört zum Hauptfenster und liegt damit über allen anderen. */
 (()=>{
  const Q={
   haus:['Erlass „Hausaufgaben“ vom 21.10.2026','https://www.mk.niedersachsen.de/download/234209/MK-SVBl_12_26_Amtl._Teil_S._685-690_.pdf'],
@@ -809,18 +813,19 @@ window.classroomVokabeln=(()=>{
  function laden(){let e=null;try{e=JSON.parse(localStorage.getItem(EIGEN))}catch{}R={stand:e?.stand||STAND,app:STAND,eigen:e,quellen:{...Q,...e?.quellen},themen:Object.fromEntries(Object.entries(THEMEN).map(([k,[titel,punkte,app]])=>[k,[titel,e?.themen[k]||punkte,app]]))}}
  laden();
  const monat=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'}),fuss=()=>'<p class="recht-fuss">Stand '+monat(R.stand)+(R.eigen?', von dir aktualisiert':'')+', zusammengefasst und ohne Gewähr, keine Rechtsberatung. Beachte auch Beschlüsse deiner Fach- und Gesamtkonferenz.</p>';
- const quelle=([,,q,wo])=>R.quellen[q][0]+', '+wo,html=(punkte,app)=>'<ul class="recht-liste">'+punkte.map(p=>'<li><b>'+esc(p[0])+'</b> '+esc(p[1])+'<a href="'+esc(R.quellen[p[2]][1])+'" target="_blank" rel="noopener">'+esc(quelle(p))+'</a></li>').join('')+'</ul><p class="recht-app"><b>In der App:</b> '+app+'</p>';
+ const quelle=([,,q,wo])=>R.quellen[q][0]+', '+wo,stufen=()=>{try{return '<div class="recht-stufen">'+(window.classroomKopfnotenInfo||window.classroomNotes.contentWindow.classroomKopfnotenInfo).html+'</div>'}catch{/* als Datei geöffnet, ist der Noten-Manager nicht erreichbar */return ''}},html=thema=>{const [,punkte,app]=R.themen[thema];return '<ul class="recht-liste">'+punkte.map(p=>'<li><b>'+esc(p[0])+'</b> '+esc(p[1])+'<a href="'+esc(R.quellen[p[2]][1])+'" target="_blank" rel="noopener">'+esc(quelle(p))+'</a></li>').join('')+'</ul><p class="recht-app"><b>In der App:</b> '+app+'</p>'+(thema==='kopfnoten'?stufen():'')};
  window.cmRecht={get texte(){return R},monat,setzen(e){if(e)localStorage.setItem(EIGEN,JSON.stringify(e));else localStorage.removeItem(EIGEN);laden()}};
- window.classroomRechtTexte={get fuss(){return fuss()},get items(){return Object.values(R.themen).map(([titel,punkte,app])=>[titel,punkte.map(p=>p[0]+' '+p[1]+' ('+quelle(p)+')').join(' ')+' In der App: '+app,html(punkte,app)])}};
+ window.classroomRechtTexte={get fuss(){return fuss()},get items(){return Object.entries(R.themen).map(([thema,[titel,punkte,app]])=>[titel,punkte.map(p=>p[0]+' '+p[1]+' ('+quelle(p)+')').join(' ')+' In der App: '+app,html(thema)])}};
  window.classroomRechtZeichen='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 5a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 0"/><path d="M8 19a4 3 0 0 0 8 0c0-4-8-3-8-7a4 3 0 0 1 8 0"/></svg>';
  window.classroomRechtKnopf=thema=>'<button type="button" class="recht-i" data-recht="'+thema+'" title="Rechtsgrundlagen" aria-label="Rechtsgrundlagen: '+THEMEN[thema][0]+'">'+classroomRechtZeichen+'</button>';
  /* ein Klick-Empfänger je Fenster, damit die Knöpfe überall ohne eigenen Code funktionieren */
  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-recht]');if(!b)return;e.preventDefault();e.stopPropagation();/* in den Bereichen (Rahmen) übernimmt das Hauptfenster */(window.parent.classroomRecht||oeffnen)(b.dataset.recht)},true);
  /* Seitenmenü: zuerst die Themen zur geöffneten Seite, darunter alle übrigen; Aussehen wie die Einstellungen (.es-…) */
- const oeffnen=window.classroomRecht=themen=>{const hier=themen.split(' '),knoepfe=T=>'<div class="es-bereiche">'+T.map(t=>'<button type="button" data-thema="'+t+'">'+R.themen[t][0]+'</button>').join('')+'</div>',d=document.createElement('dialog');d.className='es-dlg recht-dlg';d.tabIndex=-1;d.setAttribute('aria-label','Rechtsgrundlagen');
+ const oeffnen=window.classroomRecht=(themen,stelle)=>{const hier=themen.split(' '),knoepfe=T=>'<div class="es-bereiche">'+T.map(t=>'<button type="button" data-thema="'+t+'">'+R.themen[t][0]+'</button>').join('')+'</div>',d=document.createElement('dialog');d.className='es-dlg recht-dlg';d.tabIndex=-1;d.setAttribute('aria-label','Rechtsgrundlagen');
   d.innerHTML='<nav class="es-nav"><h2>Rechtsgrundlagen</h2><h3>Zu dieser Seite</h3>'+knoepfe(hier)+'<h3>Weitere Themen</h3>'+knoepfe(Object.keys(THEMEN).filter(t=>!hier.includes(t)))+'</nav><button type="button" class="es-rund es-zu" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><main class="es-inhalt"></main>';
-  const zeigen=t=>{const [titel,punkte,app]=R.themen[t],main=d.querySelector('main');main.innerHTML='<header><h3>'+titel+'</h3><p>Niedersachsen</p></header>'+html(punkte,app)+(t==='kopfnoten'?'<div class="recht-stufen">'+(window.classroomKopfnotenInfo||window.classroomNotes.contentWindow.classroomKopfnotenInfo).html+'</div>':'')+fuss();main.scrollTop=0;for(const b of d.querySelectorAll('[data-thema]')){b.toggleAttribute('aria-current',b.dataset.thema===t);if(b.dataset.thema===t)b.scrollIntoView({block:'nearest',inline:'nearest'})}};
-  d.onclick=e=>{const b=e.target.closest('[data-thema]');if(b)zeigen(b.dataset.thema);else if(e.target===d||e.target.closest('[data-zu]'))d.close()};d.onclose=()=>d.remove();zeigen(hier[0]);document.body.append(d);d.showModal();d.focus()};
+  const zeigen=t=>{const main=d.querySelector('main');main.innerHTML='<header><h3>'+R.themen[t][0]+'</h3><p>Niedersachsen</p></header>'+html(t)+fuss();main.scrollTop=0;for(const b of d.querySelectorAll('[data-thema]')){b.toggleAttribute('aria-current',b.dataset.thema===t);if(b.dataset.thema===t)b.scrollIntoView({block:'nearest',inline:'nearest'})}};
+  d.onclick=e=>{const b=e.target.closest('[data-thema]');if(b)zeigen(b.dataset.thema);else if(e.target===d||e.target.closest('[data-zu]'))d.close()};d.onclose=()=>d.remove();zeigen(hier[0]);document.body.append(d);d.showModal();d.focus();
+  if(stelle){const e=[...d.querySelectorAll('.recht-liste b,.recht-stufen h5')].find(e=>e.textContent===stelle),punkt=e?.closest('li');punkt?.classList.add('gesucht');(punkt||e)?.scrollIntoView({block:punkt?'nearest':'start'})}};
 })();
 ;
 
@@ -3854,6 +3859,7 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   const tg=panel.querySelector('.kn-toggle');if(isOn()&&tg){for(const [k,ic,t] of [['take',IW,'Vorschläge übernehmen: leere Felder mit den grauen Vorschlägen füllen'],['set',ISET,'Regeln für die Vorschläge: Grenzen und Gewichtung anpassen']]){if(panel.querySelector('.kn-act[data-a="'+k+'"]'))continue;const a=document.createElement('button');a.type='button';a.className='kn-act';a.dataset.a=k;a.innerHTML=ic;a.title=t;a.setAttribute('aria-label',t.split(':')[0]);a.onclick=()=>k==='set'?openRules():uebernehmen(panel,ctx());tg.after(a)}const at=panel.querySelector('.kn-act[data-a="take"]'),as=panel.querySelector('.kn-act[data-a="set"]');if(at&&as&&(tg.nextElementSibling!==as||as.nextElementSibling!==at)){tg.after(as);as.after(at)}{const bar=tg.parentElement,ok=!!(at&&as)&&[as,at].every(x=>x.parentElement===bar&&x.offsetParent)&&[tg,as,at].every(x=>Math.abs(x.offsetTop-tg.offsetTop)<4);if(bar){if(ok){/* Abstand messen statt columnGap lesen (Safari liefert teils „normal“) */bar.classList.remove('kn-grp');const g=Math.round(as.getBoundingClientRect().left-tg.getBoundingClientRect().right);bar.style.setProperty('--kn-g',(g>0&&g<40?g:10)+'px')}bar.classList.toggle('kn-grp',ok)}}}else panel.querySelectorAll('.kn-act').forEach(x=>x.remove());
   const b=panel.querySelector('.kn-toggle');b?.classList.toggle('on',isOn());b?.setAttribute('aria-pressed',isOn()?'true':'false');panel.classList.toggle('kn-mode',isOn());if(isOn()){const bx=panel.querySelector('.kn-box');if(!bx||bx.dataset.k!==c.key)render(panel,c)}}
  classroomOnDomChange(sync);sync();
+ /* für die Suche: Kopfnoten der geöffneten Klasse in einem Halbjahr, bei den Noten des zweiten Quartals */window.classroomKopfnotenZeigen=hy=>{localStorage.setItem(ON,'1');currentHalfYearId=hy;(gruppe(currentSubject,currentClassId).sharedQuarterSelection??={})[hy]=classroomLetztesQuartal(hy);persistClasses();openExamGroup(subjectExamGroups(currentSubject).find(g=>g.type==='quarterSummary'&&g.halfYearId===hy));sync()};
  /* 1.911: Kopfnoten in der Notenbesprechung (Halbjahr im Überblick) – Vorschlag AV/SV und eigene Wahl, gleiche Ablage wie die Tabelle */
  window.classroomKopfnotenFor=({subject,classId,hy,name})=>{try{if(punkte(gruppe(subject,classId)))return null;const c={subject,classId,hy:hy||'',key:subject+'::'+classId+'::'+(hy||'')};const S=stats(c),r=S.rows.find(x=>norm(x.name)===norm(name));if(!r)return null;const m=(rd()[c.key]||{})[norm(name)]||{};return {sug:r.sug,hint:r.hint,why:r.why,sv:S.RU.sv,av_:m.av||'',sv_:m.sv||'',note:r.note||''}}catch{return null}};
  /* 1.978: nur die eingetragenen Buchstaben einer Klasse (ohne Vorschläge zu berechnen) – für Zeugnis-Check und Namensliste. Ergebnis: Funktion Name → {av_,sv_} oder null (Person nicht in der Klasse) */
@@ -8733,7 +8739,7 @@ window.cmTests.alaNotiz=async ala=>{
  /* für die Suche in der ganzen App (suchfenster.js): die Seiten des laufenden Quartals jeder Klasse; Arbeiten und einzelne Tests sammelt classroomNsv.collect */
  window.classroomSeiten=()=>Object.entries(classesBySubject).flatMap(([s,C])=>C.flatMap(c=>{const G=c.examGroups||[],z=classroomZeitraum(c),hj=z?.year.id??G.find(g=>g.type==='halfYear')?.id;
   return G.filter(g=>g.halfYearId===hj&&!g.digital&&g.pages?.length&&/^(performance|homework|tests|quarterSummary|semester)$/.test(g.type))
-   .map(g=>({ref:s+'::'+c.id,id:g.pages[z?.quarter]||g.pages.at(-1),titel:g.type!=='quarterSummary'?g.label:classGradingSystem(c)==='gradePoints'?'Quartalsnoten':'Quartalsnoten und Kopfnoten'}))}));
+   .flatMap(g=>{const ref=s+'::'+c.id,summe=g.type==='quarterSummary';return [{ref,id:g.pages[z?.quarter]||g.pages.at(-1),titel:summe?'Quartalsnoten':g.label},...(summe&&classGradingSystem(c)!=='gradePoints'?[{ref,titel:'Kopfnoten',woerter:'AV SV Arbeitsverhalten Sozialverhalten',hy:hj,halb:G.find(g=>g.id===hj)?.label}]:[])]})}));
  if(remembered?.subject&&remembered?.classId)views[remembered.subject+'::'+remembered.classId]??=remembered;
  function holder(){return (classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)}
  function remember(event){if(!currentSubject||!currentClassId||window.classroomStorageReplaced)return;let raw=null;try{raw=localStorage.getItem(key)}catch{}if(raw!==lastWritten){lastWritten=raw;try{const stored=JSON.parse(raw||'null');for(const k of Object.keys(views))delete views[k];Object.assign(views,stored?.views||{})}catch{}if(event?.type==='pagehide')return}const view={subject:currentSubject,classId:currentClassId,page:activePage,halfYearId:currentHalfYearId,quarter:Number(holder()?.sharedQuarterSelection?.[currentHalfYearId])||0,at:today()};views[scope()]=view;try{const text=JSON.stringify({...view,views});localStorage.setItem(key,text);lastWritten=text}catch{}}
@@ -12634,9 +12640,10 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
    d.querySelector('[data-go]').onclick=()=>{const s=pick.ids.map(id=>pool.find(x=>x.id===id)).filter(Boolean);d.close();n.showCompare(s,{back:()=>openPick(true)})}}
   render();d.showModal()}
  /* aus der Schülerübersicht: Fach und Klasse wählen, Seite öffnen, Zeile der Person zeigen */
- const zeigeSeite=(ref,it,name)=>{const [s,c]=ref.split('::');if(s!==currentSubject)setSubject(s);if(c!==currentClassId)selectClass(c);/* am iPhone stehen Arbeiten nur im Notenspiegel der Klasse */if(onPhone()&&!name)return openList(it);seite(it);if(name)setTimeout(()=>window.classroomZeigePerson(name),400)};
- /* Sprung aus Schülerübersicht und Stundenplan – als Nachricht, damit er auch in der Einzeldatei klappt: ka = Klassenarbeit, te = Test (Seite|Kennung), ta = Tabelle */
- addEventListener('message',e=>{const m=e.data;if(e.source!==parent||m?.type!=='classroom:zur-note')return;if(m.art==='ka')window.classroomOpenKa(m.ref,m.id,m.name);else{const [pageKey,taskId]=m.id.split('|');zeigeSeite(m.ref,{pageKey,taskId},m.name)}});
+ const klasse=ref=>{const [s,c]=ref.split('::');if(s!==currentSubject)setSubject(s);if(c!==currentClassId)selectClass(c)};
+ const zeigeSeite=(ref,it,name)=>{klasse(ref);/* am iPhone stehen Arbeiten nur im Notenspiegel der Klasse */if(onPhone()&&!name)return openList(it);seite(it);if(name)setTimeout(()=>window.classroomZeigePerson(name),400)};
+ /* Sprung aus Schülerübersicht und Stundenplan – als Nachricht, damit er auch in der Einzeldatei klappt: ka = Klassenarbeit, te = Test (Seite|Kennung), ta = Tabelle, kn = Kopfnoten (Halbjahr) */
+ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||m?.type!=='classroom:zur-note')return;if(m.art==='ka')window.classroomOpenKa(m.ref,m.id,m.name);else if(m.art==='kn'){klasse(m.ref);classroomKopfnotenZeigen(m.id)}else{const [pageKey,taskId]=m.id.split('|');zeigeSeite(m.ref,{pageKey,taskId},m.name)}});
 
  /* ---------- Knopf in der Kartenleiste ---------- */
  /* 9.99: Leiste neu geordnet – Zeile 1: Halbjahr|Q2 · Notenspiegel · Markierungen; Zeile 2: Hinweis · Karten verkleinern · Ø-Schalter.

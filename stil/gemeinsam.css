@@ -168,6 +168,7 @@ html.colors-off body .room-grid .cell.classroom-seat-assessed.classroom-colorles
   .recht-dlg .es-inhalt header{padding-right:0}
 }
 .recht-liste{display:grid;gap:14px;margin:16px 0;padding:0;list-style:none}
+.recht-liste .gesucht>b{border-radius:4px;background:#fff6a8}
 .recht-liste a{display:block;margin-top:2px;color:var(--cm-knopf);font-size:14px}
 .recht-app{margin:0;padding:10px 12px;border-radius:12px;background:var(--cm-zart);font-size:15px}
 .recht-fuss{margin:12px 0 0;color:var(--cm-text-hell);font-size:13px}
@@ -197,14 +198,14 @@ html.colors-off body .room-grid .cell.classroom-seat-assessed.classroom-colorles
 .kni-st small{display:block;color:var(--cm-text-hell);font-size:13px}
 .kni-q{margin:0 0 10px;color:var(--cm-text-hell);font-size:14px;line-height:1.45}
 .kni-g{border:1px solid var(--cm-linie);border-radius:12px;margin:0 0 8px;background:#fff}
-.kni-g>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-weight:650;cursor:pointer;color:var(--cm-text)}
+.kni-g>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;margin:0;padding:10px 14px;font-size:inherit;font-weight:650;cursor:pointer;color:var(--cm-text)}
 .kni-g>summary::-webkit-details-marker{display:none}
 .kni-g[open]>summary .kni-chev{transform:rotate(180deg)}
 .kni-chev{color:var(--cm-knopf);transition:transform .15s}
 .kni-r{display:flex;gap:10px;align-items:flex-start;padding:7px 14px;border-top:1px solid var(--cm-linie)}
 .recht-stufen{margin-top:20px}
 .recht-stufen h4:not(#_){margin:22px 0 6px;padding:0;color:var(--cm-text);font-size:17px}
-.recht-stufen h5{margin:14px 0 8px;font-size:15px}
+.recht-stufen h5{margin:14px 0 8px;scroll-margin-top:84px;font-size:15px}
 .recht-pflege{margin-top:16px;scroll-margin-bottom:16px;padding:14px;border:1px solid var(--cm-linie);border-radius:12px}
 .recht-pflege h4,.recht-pflege p{margin:0 0 6px}
 .recht-pflege>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}

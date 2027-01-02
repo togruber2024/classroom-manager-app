@@ -480,7 +480,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   /* markierter Text wäre sonst lesbar */+'html.classroom-privacy ::selection{color:transparent!important;-webkit-text-fill-color:transparent!important}'
   /* Einzelheiten zu einer Note bleiben zu */+'html.classroom-privacy [data-wi]:not(.est-dlg *){pointer-events:none!important}html.classroom-privacy .dg-wi:not(.est-dlg *){display:none!important}'
   /* Konferenz- und Ergebnisfenster, Kopfnoten, Verlauf: als Ganzes unscharf */
-  +'html.classroom-privacy :is(.cm-ro table,.kn-box table,.vl-body){filter:blur(7px) grayscale(1);pointer-events:none;user-select:none}';
+  +'html.classroom-privacy :is(.cm-ro table,.kn-box table,.vl-body,.sf-avsv,.sf-noten .kn-l){filter:blur(7px) grayscale(1);pointer-events:none;user-select:none}';
   // Zufallsfarben: Muster aus Zeilen- und Spaltenposition, je Einschalten neu gemischt.
   for(let r=0;r<7;r++)for(let c=0;c<4;c++)rules+='html.classroom-privacy '+T+' tbody tr:nth-child(7n+'+(r+1)+') td:nth-child(4n+'+(c+1)+'):not(:first-child) '+CELL+',html.classroom-privacy '+T+' tbody tr:nth-child(7n+'+(r+1)+') td:nth-child(4n+'+(c+1)+'):not(:first-child) .task-end-grade{background-color:'+pick()+'!important}';
   // Sitzplan: jeder besetzte Tisch eine Zufallsfarbe (aus Reihe, Spalte und Mischwert), unabhängig von Bewertung, Hausaufgaben-Rahmen und Hinweisen;
@@ -599,7 +599,11 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   for(const b of d.querySelectorAll('button,select')){const q=b.getBoundingClientRect();if(b!==x&&!b.contains(x)&&q.height>=28&&q.height<=48&&q.right<=r.left+2&&r.left-q.right<60&&Math.abs(mitte(q)-mitte(r))<r.height/2&&(!n||q.right>n.right))n=q}
   const h=n?Math.round((mitte(n)-mitte(r))*2)/2:0;if(h)d.style.setProperty('--x-mitte',h+'px')}
  const bald=window.classroomXMitte=d=>requestAnimationFrame(()=>requestAnimationFrame(()=>richte(d))),P=HTMLDialogElement.prototype,zeigen=P.showModal;
- P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);return r};
+ P.showModal=function(){const r=zeigen.apply(this,arguments);bald(this);randOben(this.ownerDocument);return r};
+ /* iPad und iPhone: Safari nimmt die Farbe der Statusleiste von dem festen Element, das am oberen Rand zuoberst liegt. Verschwindet es, während das nächste Fenster aufgeht (Suche → Schülerübersicht),
+    ist die Farbe bis zum Neustart weg, und die Kopfleiste verschwimmt. Darum liegt dort immer derselbe unsichtbare Streifen (#cmRand, stil/haupt.css), auch über jedem Fenster */
+ const randOben=d=>{const r=d.getElementById('cmRand');if(r?.showPopover){r.hidePopover();r.showPopover()}};
+ addEventListener('DOMContentLoaded',()=>randOben(document));
  document.addEventListener('click',e=>{const d=e.target.closest?.('dialog[open]');if(d)bald(d)});
  addEventListener('resize',()=>document.querySelectorAll('dialog[open]').forEach(bald))})();
 /* Dreht man das iPad, meldet sich „resize“ manchmal, bevor die neue Breite gilt. Dann noch einmal, sobald sie gilt: Fenster, Leisten und Tabellen richten sich danach. 40 = mehr als eine Bildlaufleiste */
@@ -1775,10 +1779,10 @@ window.classroomSitzplanDrucken=()=>{
   const gruppe=c.style.getPropertyValue('--gz'),ab=c.querySelector(':scope>.si-ab')?.dataset.ab;
   return '<rect x="'+x+'" y="'+y+'" width="75" height="45" rx="8" fill="'+(gruppe||'#fff')+'" stroke="var(--cm-rand-stark)"/>'+(v==='X'?'':text(sitzplatzKurzname(v),x,y,' font-weight="600"'))
    +(ab?'<circle cx="'+(x+4)+'" cy="'+(y+4)+'" r="8.5" fill="'+(ab==='A'?'#2f5f9b':'#e8790c')+'"/><text x="'+(x+4)+'" y="'+(y+8)+'" font-size="11" font-weight="700" fill="#fff">'+ab+'</text>':'')};
- const gruppen=board.querySelector('.gz-plan'),tag=classroomDate.value,heute=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ const gruppen=classroomGruppenDruck(),tag=classroomDate.value,heute=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
  classroomDruck({rahmen:true,titel:'Sitzplan',zeile:[classroomCurrentGroup()?.name||aktuelleKlasse,classroomRaum(),tag&&tag!==heute&&'Plan vom '+tag.split('-').reverse().join('.')],css:'.plan{display:block;width:100%;max-height:235mm;margin:0 auto}',
   inhalt:'<svg class="plan" xmlns="http://www.w3.org/2000/svg" viewBox="'+[links-10,oben-10,breite+20,hoehe+20].join(' ')+'" font-family="system-ui,-apple-system,Segoe UI,sans-serif" text-anchor="middle" fill="var(--cm-text)">'+Z.map(tisch).join('')
-   +(gruppen?'<style>.gz-gr mask g{fill:#000}.gz-gr text{font-size:11px;font-weight:700;fill:#fff}.gz-gr .gz-m circle{fill:#fff;stroke:var(--cm-text-blasser)}.gz-gr .gz-m rect{fill:#fff;stroke:var(--f);stroke-width:1.3}.gz-gr .gz-m text{fill:var(--f,var(--cm-text-satt));font-size:10px}</style><g class="gz-gr" transform="translate(-40 -50)">'+gruppen.innerHTML+'</g>':'')+'</svg>'})};
+   +(gruppen?'<style>.gz-gr mask g{fill:#000}.gz-gr text{font-size:11px;font-weight:700;fill:#fff}.gz-gr .gz-m circle{fill:#fff;stroke:var(--cm-text-blasser)}.gz-gr .gz-m rect{fill:#fff;stroke:var(--f);stroke-width:1.3}.gz-gr .gz-m text{fill:var(--f,var(--cm-text-satt));font-size:10px}</style><g class="gz-gr">'+gruppen+'</g>':'')+'</svg>'})};
 ;
 
 /* ==== sitzplan/suche-zufall.js ==== */
@@ -3037,8 +3041,8 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
 // Zoom only the seats and coordinate headings; controls remain full size.
 (()=>{
  const grid=document.getElementById('roomGrid');if(!grid)return;
- // iPhone: ohne Spaltenbuchstaben und Reihennummern – mehr Platz für die Tische.
- const PH=matchMedia('(max-width:540px) and (orientation:portrait), (max-height:500px) and (pointer:coarse) and (orientation:landscape)'),hw=()=>PH.matches?0:35,hh=()=>PH.matches?0:45;
+ /* Buchstaben und Nummern nur, wenn man Plätze benennt: beim Umstellen der Tische und bei „Feste Plätze“, am iPhone nie. Ohne sie ist oben Platz für die Nummern der Gruppen */
+ const PH=matchMedia('(max-width:540px) and (orientation:portrait), (max-height:500px) and (pointer:coarse) and (orientation:landscape)'),festePlaetze=document.getElementById('tab-einzel');let koepfe=false;const hw=()=>koepfe?35:0,hh=()=>koepfe?45:PH.matches?0:5;
  const PZL=20,PZR=20;
 /* beim Öffnen steht der Plan am Mac und PC bei 100 %, auf dem iPad ist er eingepasst */ const tablet=classroomDevice.touch();let scale=1,fit=tablet,/* Höhe der leeren Reihen */leerHoehe=45,rotated=false;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
  const min=.1,max=1.5;
@@ -3068,13 +3072,14 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  function update(){
   controls.hidden=grid.hidden;if(grid.hidden)return;
   const board=grid.querySelector('.classroom-zoom-board'),viewport=grid.querySelector('.classroom-plan-viewport'),scroll=grid.querySelector('.classroom-plan-scroll');if(!board)return;
+  koepfe=!PH.matches&&(document.getElementById('classroomEditRoom').checked||festePlaetze.offsetWidth>0);
   const cells=[...board.querySelectorAll('.cell')],used=cells.filter(cell=>!!gridData[Number(cell.dataset.row)]?.[Number(cell.dataset.col)]),crop=!document.getElementById('classroomEditRoom')?.checked&&used.length>0;
   const minRow=crop?Math.min(...used.map(c=>Number(c.dataset.row))):0,maxRow=crop?Math.max(...used.map(c=>Number(c.dataset.row))):ROWS-1,minCol=crop?Math.min(...used.map(c=>Number(c.dataset.col))):0,maxCol=crop?Math.max(...used.map(c=>Number(c.dataset.col))):COLS-1,rowCount=maxRow-minRow+1,colCount=maxCol-minCol+1;
   for(const cell of cells){const row=Number(cell.dataset.row),col=Number(cell.dataset.col);cell.style.display=row<minRow||row>maxRow||col<minCol||col>maxCol?'none':'';cell.style.gridRow=String((rotated?maxRow-row:row-minRow)+2);cell.style.gridColumn=String((rotated?maxCol-col:col-minCol)+2)}
-  const headers=[...board.querySelectorAll('.grid-header')];headers.forEach((header,index)=>{if(index<COLS){header.style.display=index<minCol||index>maxCol?'none':'';header.style.gridRow='1';header.style.gridColumn=String((rotated?maxCol-index:index-minCol)+2)}else{const row=index-COLS;header.style.display=row<minRow||row>maxRow?'none':'';header.style.gridColumn='1';header.style.gridRow=String((rotated?maxRow-row:row-minRow)+2)}if(PH.matches)header.style.display='none'});
-  const corner=board.querySelector('.grid-corner');if(corner){corner.style.gridRow='1';corner.style.gridColumn='1';corner.style.display=PH.matches?'none':''}
+  const headers=[...board.querySelectorAll('.grid-header')];headers.forEach((header,index)=>{if(index<COLS){header.style.display=index<minCol||index>maxCol?'none':'';header.style.gridRow='1';header.style.gridColumn=String((rotated?maxCol-index:index-minCol)+2)}else{const row=index-COLS;header.style.display=row<minRow||row>maxRow?'none':'';header.style.gridColumn='1';header.style.gridRow=String((rotated?maxRow-row:row-minRow)+2)}if(!koepfe)header.style.display='none'});
+  const corner=board.querySelector('.grid-corner');if(corner){corner.style.gridRow='1';corner.style.gridColumn='1';corner.style.display=koepfe?'':'none'}
   rotate.setAttribute('aria-pressed',String(rotated));rotate.title=rotated?'Schülerperspektive aktiv – zur Lehrerperspektive wechseln':'Lehrerperspektive aktiv – zur Schülerperspektive wechseln';
-  const d={width:hw()+colCount*80,height:hh()+rowCount*50};board.style.width=d.width+'px';board.style.height=d.height+'px';board.style.gridTemplateColumns=`${hw()}px repeat(${colCount},75px)`;board.style.gridTemplateRows=`${hh()}px repeat(${rowCount},45px)`;
+  const d={width:hw()+colCount*80-(koepfe?0:5),height:hh()+rowCount*50};board.style.width=d.width+'px';board.style.height=d.height+'px';board.style.gridTemplateColumns=`${hw()}px repeat(${colCount},75px)`;board.style.gridTemplateRows=`${hh()}px repeat(${rowCount},45px)`;
   for(const cell of [...cells,...headers]){cell.style.removeProperty('height');cell.style.removeProperty('width');cell.style.removeProperty('min-height');cell.style.removeProperty('box-sizing')}
   /* iPhone (schlanke Bewertungsansicht): passt der Plan nicht aufs Display, werden leere Reihen/Spalten zu schmalen Gängen
      und – nur falls nötig – die Tische etwas flacher (nie schmaler). */
@@ -3084,7 +3089,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
    for(const c of vis){const r=parseInt(c.style.gridRow,10),k=parseInt(c.style.gridColumn,10),full=!!gridData[Number(c.dataset.row)]?.[Number(c.dataset.col)];if(!R.has(r))R.set(r,false);if(!C.has(k))C.set(k,false);if(full){R.set(r,true);C.set(k,true)}}
    const rowsN=R.size,eR=[...R.values()].filter(v=>!v).length,eC=[...C.values()].filter(v=>!v).length;
    const top=scroll.getBoundingClientRect().top+window.scrollY,availH=Math.max(120,window.innerHeight-top-14);const availW=Math.max(100,scroll.clientWidth);/* 8.64: bündig mit den Knöpfen – Plaketten dürfen überstehen (overflow sichtbar) */
-   const W=(colW)=>hw()+[...C.values()].reduce((a,v)=>a+(v?75:colW)+5,0)-(hw()?0:5),H=(rowH,emptyH)=>hh()+[...R.values()].reduce((a,v)=>a+(v?rowH:emptyH)+5,0);
+   const W=(colW)=>hw()+[...C.values()].reduce((a,v)=>a+(v?75:colW)+5,0)-5,H=(rowH,emptyH)=>hh()+[...R.values()].reduce((a,v)=>a+(v?rowH:emptyH)+5,0);
    const landscape=PLQ.matches;
    const plain=Math.min(1,availW/W(75));
    if(H(45,45)*plain>availH+1&&(eR||rowsN)||landscape&&eC&&plain<1/* quer neben dem Bewertungsfenster */){
@@ -3106,9 +3111,9 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
      d.height=hh()+[...cur.values()].reduce((a,h)=>a+h+5,0);board.style.height=d.height+'px'}}
   }
   /* eingepasst: rechts bündig mit dem Ende der Schalterzeile, links 20 px in den Kartenrand; vor dem Messen, weil sich dadurch die Breite ändert */
-  scroll.classList.toggle('pz-wide',liteScale===null&&fit);
+  scroll.classList.toggle('pz-wide',liteScale===null&&(fit||!koepfe));
   /* „Einpassen“ füllt Breite und Höhe: Die Breite bestimmt die Größe der Tische; ist der Plan dann zu hoch, werden nur die leeren Reihen schmaler (Tische behalten ihr Seitenverhältnis), und erst wenn das nicht reicht, wird alles kleiner. Der Regler ändert danach nur die Größe, die Reihen bleiben schmal. Beim Bearbeiten des Raums sind alle Reihen gleich hoch */
-  if(liteScale===null&&scroll.clientWidth>0){const voll=new Set(used.map(c=>parseInt(c.style.gridRow,10))),leer=crop?rowCount-voll.size:0,breit=Math.min(max,(scroll.clientWidth-PZR)/d.width),
+  if(liteScale===null&&scroll.clientWidth>0){const voll=new Set(used.map(c=>parseInt(c.style.gridRow,10))),leer=crop?rowCount-voll.size:0,breit=Math.min(max,(scroll.clientWidth-PZR-(koepfe?0:PZL))/d.width),
     hoch=Math.max(160,window.innerHeight-scroll.getBoundingClientRect().top-window.scrollY-(grid.querySelector('.classroom-plan-actions')?.offsetHeight||40)-56);
    if(fit)leerHoehe=leer?Math.floor(Math.max(14,Math.min(45,(hoch/breit-hh()-voll.size*50)/leer-5))):45;
    if(leer&&leerHoehe<45){d.height=hh()+voll.size*50+leer*(leerHoehe+5);board.style.height=d.height+'px';
@@ -3116,8 +3121,8 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
     for(const e of [...cells,...headers.slice(COLS)])if(!voll.has(parseInt(e.style.gridRow,10)))for(const [k,v] of [['height',leerHoehe+'px'],['min-height','0'],['box-sizing','border-box']])e.style.setProperty(k,v,'important')}
    if(fit)scale=Math.max(min,Math.min(breit,hoch/d.height))}
   if(liteScale!==null){scale=liteScale}
-  board.style.setProperty('--plan-lage',liteScale!==null&&!hw()?`scale(${scale}) translateX(-5px)`:`scale(${scale})`);/* 8.64: iPhone – linke Tischkante bündig (leere Kopfspalte hat 5 px Abstand) */viewport.style.width=d.width*scale+'px';viewport.style.height=d.height*scale+'px';
-  /* 9.89: Plan waagerecht mittig (nicht in der schlanken iPhone-Ansicht); ist er breiter als die Fläche, beginnt er links und scrollt */const centered=liteScale===null;viewport.style.marginLeft=centered?'auto':'';viewport.style.marginRight=centered?'auto':'';scroll.style.paddingLeft=centered&&scroll.classList.contains('pz-wide')&&d.width*scale<=scroll.clientWidth-PZL-PZR?PZL+'px':'';
+  board.style.setProperty('--plan-lage',koepfe?`scale(${scale})`:`scale(${scale}) translateX(-5px)`);/* ohne Kopfspalte: linke Tischkante bündig (die leere Spalte hat 5 px Abstand) */viewport.style.width=d.width*scale+'px';viewport.style.height=d.height*scale+'px';
+  /* 9.89: Plan waagerecht mittig (nicht in der schlanken iPhone-Ansicht); ist er breiter als die Fläche, beginnt er links und scrollt */const centered=liteScale===null;viewport.style.marginLeft=centered?'auto':'';viewport.style.marginRight=centered?'auto':'';scroll.style.paddingLeft=centered&&(!koepfe||fit&&d.width*scale<=scroll.clientWidth-PZL-PZR)?PZL+'px':'';
   // Gruppenlegende endet bündig mit dem rechten Rand des Sitzplans.
   const legend=grid.querySelector(':scope > .main-group-legend');if(legend){const w=Math.round(d.width*scale);for(const [k,v] of [['width',w+'px'],['max-width','100%'],['justify-self','start'],['align-self',liteScale===null?'center':'flex-start'],['justify-content','flex-end'],['box-sizing','border-box'],['margin-left',liteScale===null?'auto':'0'],['margin-right',liteScale===null?'auto':'0'],['padding-right','0']])legend.style.setProperty(k,v,'important')}
   slider.value=String(Math.round(scale*100));prozent.textContent=Math.round(scale*100)+' %';prozent.setAttribute('aria-label','Größe '+prozent.textContent+', ursprüngliche Ansicht mit 100 % zeigen');fitButton.setAttribute('aria-pressed',String(fit));prozent.setAttribute('aria-pressed',String(!fit&&leerHoehe===45&&Math.round(scale*100)===100));window.classroomGruppenZeigen?.(true);
@@ -3153,8 +3158,8 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  rotate.onclick=()=>{rotated=!rotated;if(typeof quickClose==='function')quickClose();update()};
  classroomHooks.add('initGrid','plan-zoom: Zoom aufbauen',{after(){build()}});build();
  new MutationObserver(()=>update()).observe(grid,{attributes:true,attributeFilter:['hidden']});
- document.getElementById('classroomEditRoom')?.addEventListener('change',update);
- groesse.observe(grid);document.addEventListener('fullscreenchange',update);addEventListener('resize',()=>{if(fit)update()});
+ /* erst wenn die Leiste „Tische umstellen“ da oder weg ist (mode-edit.js), stimmt die freie Höhe */document.getElementById('classroomEditRoom')?.addEventListener('change',()=>requestAnimationFrame(update));
+ groesse.observe(grid);groesse.observe(festePlaetze);document.addEventListener('fullscreenchange',update);addEventListener('resize',()=>{if(fit)update()});
  // Beim Drehen des iPads wieder einpassen.
  matchMedia('(orientation: portrait)').addEventListener('change',()=>{if(tablet)fit=true;update()});PH.addEventListener?.('change',()=>update());{let was=null;new MutationObserver(()=>{const c=document.documentElement.classList,now=c.contains('ph-lite');if(now!==was){was=now;update()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
 })();
@@ -4508,28 +4513,33 @@ async function clearNames(){
   const L=[...alle.values()].sort((a,b)=>a.wert-b.wert),gut=L.filter(x=>x.wert<=L[0].wert+8+sitze.length).slice(0,150).map(x=>({...x,P:new Set(paare(x.G))})),R=gut.splice(0,1);
   while(gut.length&&R.length<12){const gleich=x=>R.reduce((s,y,i)=>s+[...x.P].filter(p=>y.P.has(p)).length*(i===R.length-1?3:1),0);let b=0,m=1e9;gut.forEach((x,i)=>{const w=gleich(x)*4+x.wert;if(w<m){m=w;b=i}});R.push(gut.splice(b,1)[0])}
   return R.map(x=>x.G.sort((a,b)=>Math.min(...a)-Math.min(...b)))}
- let versetzt=[];
+ let versetzt=[],druck=null;
  /* neuGesetzt: der Plan hat die Tische gerade selbst angeordnet */
  function zeichne(neuGesetzt){const board=document.querySelector('#roomGrid .classroom-zoom-board');RG.laden();RG.spalte?.();if(!board)return;
   if(!neuGesetzt)for(const [c,r,s] of versetzt){c.style.gridRow=r;c.style.gridColumn=s}versetzt=[];
   board.querySelector('.gz-plan')?.remove();for(const c of board.querySelectorAll('.gz')){c.classList.remove('gz','gz-aus');c.style.removeProperty('--gz')}board.classList.remove('gz-exp');
-  /* nicht beim Bearbeiten und nicht am iPhone (dort ohne Kopfzeile und mit anderem Raster) */if(!RG.opt.an||RG.opt.art==='los'||document.getElementById('classroomEditRoom')?.checked||board.querySelector('.grid-corner')?.style.display==='none')return;
+  druck=null;/* nicht beim Bearbeiten und nicht am iPhone */if(!RG.opt.an||RG.opt.art==='los'||document.getElementById('classroomEditRoom')?.checked||document.documentElement.classList.contains('ph-lite'))return;
   const E=RG.ergebnis(),sitze=E.sitze,N=nachbarn(sitze);if(!sitze.length)return;board.classList.toggle('gz-exp',E.exp);
-  const zelle=new Map([...board.querySelectorAll('.cell')].map(c=>[c.dataset.row+'/'+c.dataset.col,c])),heim=i=>zelle.get(sitze[i].r+'/'+sitze[i].c),lage=sitze.map((_,i)=>[heim(i).style.gridRow,heim(i).style.gridColumn]),ort=i=>[40+(parseInt(lage[i][1],10)-2)*80,50+(parseInt(lage[i][0],10)-2)*50];
-  let rahmen='',nummern='',marken='';
-  E.gruppen.forEach((G,i)=>{const F=RG.FARBEN[G.f],da=G.wer.filter(p=>p.i>=0),o=da.map(p=>p.platz),P=new Map(o.map(x=>[x,ort(x)])),in_=x=>E.verbunden?N[x].map(y=>y[0]).filter(y=>P.has(y)):[],aus=RG.fokus!=null&&RG.fokus!==i;
-   for(const p of da){const c=heim(p.i),[x,y]=P.get(p.platz);c.classList.add('gz');c.classList.toggle('gz-aus',aus);c.style.setProperty('--gz',F+'26');
-    if(p.platz!==p.i){versetzt.push([c,...lage[p.i]]);[c.style.gridRow,c.style.gridColumn]=lage[p.platz]}
-    if(E.exp)marken+=`<g class="gz-m"><circle cx="${x+65}" cy="${y+9.5}" r="7"/><text x="${x+65}" y="${y+13}">${p.stamm}</text></g>`;
-    else if(RG.opt.art==='puzzle')marken+=`<g class="gz-m" style="--f:${RG.FARBEN[p.abc%8]}"><rect x="${x+57}" y="${y+3}" width="14.5" height="14.5" rx="4"/><text x="${x+64.3}" y="${y+14}">${RG.ABC[p.abc]}</text></g>`}
-   let form='';const feld=(a,b,rx)=>{const [x,y]=P.get(a),[u,v]=P.get(b),l=Math.min(x,u),o=Math.min(y,v);form+=`<rect x="${l+.5}" y="${o+.5}" width="${Math.abs(x-u)+74}" height="${Math.abs(y-v)+44}" rx="${rx}"/>`};
-   for(const a of o){feld(a,a,8);
-    for(const b of in_(a))if(b>a){feld(a,b,8);/* Viererblock: Mitte füllen */for(const d of in_(b))if(d>b&&sitze[d].r!==sitze[a].r&&sitze[d].c!==sitze[a].c&&in_(a).some(e=>e!==b&&in_(e).includes(d)))feld(a,d,8)}}
-   rahmen+=`<mask id="gz${i}"><path d="M-9-9h900v700h-900z" fill="#fff"/><g>${form}</g></mask><g${aus?' opacity=".25"':''}><g mask="url(#gz${i})" fill="none" stroke="${F}" stroke-width="5">${form}</g></g>`;
-   /* Nummer oben links, bei getrennt sitzenden Teilen an jedem Teil */
-   const rest=new Set(o);while(rest.size){const teil=[[...rest][0]];for(const x of teil){rest.delete(x);for(const y of in_(x))if(rest.has(y)&&!teil.includes(y))teil.push(y)}const [x,y]=teil.map(t=>P.get(t)).sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0];const b=Math.max(19,G.marke.length*11+8);nummern+=`<rect x="${x-8.5}" y="${y-8.5}" width="${b}" height="19" rx="9.5" fill="${F}"/><text x="${x-8.5+b/2}" y="${y+5}">${G.marke}</text>`}});
-  board.insertAdjacentHTML('beforeend',`<svg class="gz-plan" aria-hidden="true">${rahmen}${nummern}${marken}</svg>`)}
- window.classroomGruppenZeigen=zeichne;
+  const zelle=new Map([...board.querySelectorAll('.cell')].map(c=>[c.dataset.row+'/'+c.dataset.col,c])),heim=i=>zelle.get(sitze[i].r+'/'+sitze[i].c),lage=sitze.map((_,i)=>[heim(i).style.gridRow,heim(i).style.gridColumn]),orte=sitze.map((_,i)=>[heim(i).offsetLeft,heim(i).offsetTop]);/* leere Reihen können schmal sein */
+  const gruppen=E.gruppen.map((G,i)=>({G,i,F:RG.FARBEN[G.f],da:G.wer.filter(p=>p.i>=0),aus:RG.fokus!=null&&RG.fokus!==i}));
+  for(const {F,da,aus} of gruppen)for(const p of da){const c=heim(p.i);c.classList.add('gz');c.classList.toggle('gz-aus',aus);c.style.setProperty('--gz',F+'26');
+   if(p.platz!==p.i){versetzt.push([c,...lage[p.i]]);[c.style.gridRow,c.style.gridColumn]=lage[p.platz]}}
+  /* orte: linke obere Ecken der Tische, auf dem Bildschirm gemessen, im Druck im gleichmäßigen Raster (drucken.js) */
+  const zeichnung=orte=>{let rahmen='',nummern='',marken='';
+   for(const {G,i,F,da,aus} of gruppen){const o=da.map(p=>p.platz),P=new Map(o.map(x=>[x,orte[x]])),in_=x=>E.verbunden?N[x].map(y=>y[0]).filter(y=>P.has(y)):[];
+    for(const p of da){const [x,y]=P.get(p.platz);
+     if(E.exp)marken+=`<g class="gz-m"><circle cx="${x+65}" cy="${y+9.5}" r="7"/><text x="${x+65}" y="${y+13}">${p.stamm}</text></g>`;
+     else if(RG.opt.art==='puzzle')marken+=`<g class="gz-m" style="--f:${RG.FARBEN[p.abc%8]}"><rect x="${x+57}" y="${y+3}" width="14.5" height="14.5" rx="4"/><text x="${x+64.3}" y="${y+14}">${RG.ABC[p.abc]}</text></g>`}
+    let form='';const feld=(a,b,rx)=>{const [x,y]=P.get(a),[u,v]=P.get(b),l=Math.min(x,u),o=Math.min(y,v);form+=`<rect x="${l+.5}" y="${o+.5}" width="${Math.abs(x-u)+74}" height="${Math.abs(y-v)+44}" rx="${rx}"/>`};
+    for(const a of o){feld(a,a,8);
+     for(const b of in_(a))if(b>a){feld(a,b,8);/* Viererblock: Mitte füllen */for(const d of in_(b))if(d>b&&sitze[d].r!==sitze[a].r&&sitze[d].c!==sitze[a].c&&in_(a).some(e=>e!==b&&in_(e).includes(d)))feld(a,d,8)}}
+    rahmen+=`<mask id="gz${i}"><path d="M-9-9h900v700h-900z" fill="#fff"/><g>${form}</g></mask><g${aus?' opacity=".25"':''}><g mask="url(#gz${i})" fill="none" stroke="${F}" stroke-width="5">${form}</g></g>`;
+    /* Nummer oben links, bei getrennt sitzenden Teilen an jedem Teil */
+    const rest=new Set(o);while(rest.size){const teil=[[...rest][0]];for(const x of teil){rest.delete(x);for(const y of in_(x))if(rest.has(y)&&!teil.includes(y))teil.push(y)}const [x,y]=teil.map(t=>P.get(t)).sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0];const b=Math.max(19,G.marke.length*11+8);nummern+=`<rect x="${x-8.5}" y="${y-8.5}" width="${b}" height="19" rx="9.5" fill="${F}"/><text x="${x-8.5+b/2}" y="${y+5}">${G.marke}</text>`}}
+   return rahmen+nummern+marken};
+  druck=()=>zeichnung(lage.map(([r,c])=>[(parseInt(c,10)-2)*80,(parseInt(r,10)-2)*50]));
+  board.insertAdjacentHTML('beforeend','<svg class="gz-plan" aria-hidden="true">'+zeichnung(orte)+'</svg>')}
+ window.classroomGruppenZeigen=zeichne;window.classroomGruppenDruck=()=>druck?.()||'';
 })();
 ;
 
