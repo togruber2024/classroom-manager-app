@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.01.2027 · Version 2.117
+Stand: 02.01.2027 · Version 2.118
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2407,3 +2407,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.115: Abhaken in den Schülerlisten (Symbol links vom Drucker); Buchstaben und Zahlen am Sitzplan nur beim Umstellen und bei „Feste Plätze“, Plan dadurch größer und mittig; Gruppenrahmen sitzen auch im eingepassten Plan; Kopfleiste auf dem iPad bleibt beim Wechsel von Fenster zu Fenster scharf; Suche nach Kopfnoten (Stufen A bis E, Klasse, Person) und Rechtsgrundlagen, Bedeutung von A bis E auch in Hilfe und Bedienungsanleitung
 2.116: Statusleiste auf dem iPad wieder in der Farbe der Kopfleiste, hell und dunkel; der Streifen über Fenstern liegt nur noch dort, wo Safari ihn braucht
 2.117: Glocke und Fenster zählen gleich; Suche erklärt ihre Treffer, markiert die Zeile in den Einstellungen und findet unter „Rückgabe“ die offenen Klassenarbeiten; Statusleiste am iPad wechselt sofort zwischen hell und dunkel; Lupe links von der Nadel
+2.118: iPad: nach dem Umschalten zwischen hell und dunkel lädt die App an derselben Stelle neu, damit auch die Statusleiste die Farbe wechselt
