@@ -218,7 +218,6 @@ tfoot.gf-foot .gf-sum{text-align:center}
 .gf-pr button.on.no{background:#f68880;border-color:#d65c5c;color:#6b1a14}
 .gf-pa{display:flex;gap:8px;margin-top:8px}
 .gf-pa button{flex:1;border:1px solid var(--cm-linie);background:var(--cm-grund);border-radius:10px;padding:6px 8px;font:inherit;font-size:14px;color:var(--cm-knopf);cursor:pointer}
-html.classroom-privacy .gf-who{filter:blur(4px)}
 .kn-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:var(--cm-zart);color:var(--cm-knopf);border:1px solid var(--cm-rand-hell);border-radius:12px;padding:10px 16px;font:600 14px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(35,61,96,.16);max-width:min(560px,calc(100vw - 32px))}
 @media print{
   .gf-sec,.gf-pop{display:none!important}
@@ -2480,16 +2479,13 @@ dialog.nsv-dialog{border:0;border-radius:18px;padding:24px 26px;box-shadow:0 20p
 @media (max-width:560px){
   .nsv-cols.p .nsv-col b,.nsv-cols.p .nsv-col span{font-size:9px}
   .nsv-b{height:90px}
-  .nsh>.cm-x{--cmx-dpt:16.5px}
+  .nsv-cmp>.cm-x{--cmx-dpt:16.5px}
   .nsv-cmp{padding:12px!important;width:100vw!important;max-width:100vw!important;height:100dvh;max-height:100dvh!important;margin:0!important}
   .nsv-top{gap:6px!important}
   .nsv-top h2{font-size:18px;flex:1 1 auto!important;order:-2}
   .nsv-top button:not(#_):not(#__){min-height:34px!important;padding:0 10px!important;font-size:14px!important}
   .nsv-top .nsv-seg{order:-0}
-  .nsv-top [data-x]{margin-left:auto}
   .nsv-top [data-print]{display:none!important}
-  .nsv-top [data-x]:not(#_):not(#__){order:-1;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex:none;display:inline-grid!important;place-items:center;line-height:1;padding:0!important;font-size:0!important;border-radius:50%!important;background:#fff!important;color:var(--cm-knopf)!important;border-color:var(--cm-rand-hell)!important;align-content:center;justify-content:center;align-self:center;vertical-align:middle;margin-top:0!important;margin-bottom:0!important}
-  .nsv-top [data-x]::after{content:'✕';display:block;font-size:15px;line-height:1;margin:0;padding:0}
 }
 @media (max-width:760px){
   .nsv-grid{grid-template-columns:1fr!important}
@@ -2609,14 +2605,10 @@ html body .nsl-kn>.nsl-x:not(#_):not(#__):not(#___){border-radius:50%}
 .pl-ns{flex:none;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-knopf)}
 .pl-ns:active{background:var(--cm-zart)}
 .nsv-sheet{width:min(560px,100vw);max-width:100vw;height:min(100dvh,900px);max-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-@media (max-width:560px){
-  .nsv-sheet{width:100vw;height:100dvh;margin:0!important}
-}
 .nsv-shead{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 16px;border-bottom:1px solid var(--cm-reiter);background:#fff;flex:none}
 .nsv-shead h2{flex:1;margin:0;font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nsv-sbody{flex:1;overflow:auto;padding:12px;background:var(--cm-grund);-webkit-overflow-scrolling:touch}
 .nsv-sbtn{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-knopf);font-size:14px}
-.nsv-x:not(#_):not(#__){flex:none;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;margin:0;border-radius:50%;border:1px solid var(--cm-rand-hell);background:#fff;color:var(--cm-knopf);font-size:16px;line-height:1;display:inline-grid;place-items:center;text-align:center}
 .nsv-center{display:flex;justify-content:center;margin:2px 0 10px}
 .nsv-sec{display:flex;justify-content:space-between;font-size:12px;font-weight:750;color:var(--cm-text-blass);text-transform:uppercase;letter-spacing:.05em;margin:10px 4px 8px}
 .nsv-sheet .nsv-card{background:#fff;margin-bottom:10px}
@@ -2629,6 +2621,33 @@ html body .nsl-kn>.nsl-x:not(#_):not(#__):not(#___){border-radius:50%}
 .nsv-hint{font-size:12px;color:var(--cm-text-blass);text-align:center;margin:6px 8px 4px}
 .nsv-sfoot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + var(--sab,0px));border-top:1px solid var(--cm-reiter);background:#fff}
 .nsv-sfoot span{flex:1;color:var(--cm-text-hell);font-size:14px}
+/* iPhone: bis an den Rand. Hochkant stehen die Ansichten unter der Überschrift, die Kennzahlen untereinander und die Wege (Note → Note) über die ganze Breite, quer je zwei Karten nebeneinander */
+.nsv-list-sheet .nsv-grid{gap:0 10px}
+.is-phone dialog.nsv-sheet{width:100vw;height:100dvh;max-height:none;margin:0;padding:0;border-radius:18px 18px 0 0}
+.is-phone .nsv-list-sheet .nsv-shead{flex-wrap:wrap;gap:12px 8px;padding:12px}
+.is-phone .nsv-list-sheet h2{margin-left:4px}
+.is-phone .nsv-list-sheet .nsv-center{justify-content:space-between}
+.is-phone .nsv-list-sheet .nsv-h b{flex:1}
+.is-phone .nsv-list-sheet .nsh-kn{order:1}
+.is-phone .nsv-list-sheet .nsv-h small{order:2}
+/* nach der Breite, denn mit einem Hinweis darüber ist der Rahmen auch hochkant breiter als hoch */
+@media (max-width:540px){
+  .nsv-shead>.nsv-seg{display:flex;width:100%}
+  .nsv-shead>.nsv-seg button{flex:1 1 auto;padding:0}
+  .is-phone .nsv-list-sheet .nsh-kopf{grid-template-columns:1fr;gap:0;margin-bottom:10px;padding:2px 14px;border:1px solid var(--cm-reiter);border-radius:18px;background:#fff}
+  .is-phone .nsv-list-sheet .nsh-kopf>div{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:10px 0;border:0;border-radius:0;background:none}
+  .is-phone .nsv-list-sheet .nsh-kopf>div+div{border-top:1px solid var(--cm-reiter)}
+  .is-phone .nsv-list-sheet .nsh-kopf b{margin:0;font-size:16px}
+  .is-phone .nsv-list-sheet .nsh-kopf span{grid-column:1/-1}
+  .is-phone .nsv-list-sheet .nsh-listen>div:nth-child(n+3){grid-column:1/-1}
+}
+@media (min-width:541px){
+  .is-phone dialog.nsv-sheet{max-width:none;border-radius:0}
+  .is-phone .nsv-list-sheet h2{flex:none}
+  .nsv-shead>.nsv-seg{margin:0 auto 0 8px!important}
+  .is-phone .nsv-list-sheet :is(.nsv-sbtn,.cmd-x){order:1}
+  .is-phone .nsv-list-sheet .nsv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 
 /* ===== noten/organisation.js ===== */
 .orga-dialog{width:min(1040px,calc(100vw - 24px))}

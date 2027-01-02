@@ -108,6 +108,8 @@ html,body{touch-action:pan-x pan-y}
 .dp-dlg :is(th,td){padding:6px 8px 6px 0;border-top:1px solid var(--cm-linie);vertical-align:top}
 /* kurzer Hinweis an einem Feld oder Knopf (ui-dialogs.js) */
 .cm-hinweis{position:fixed;z-index:9999;max-width:260px;background:var(--cm-text);color:#fff;font-size:14px;line-height:1.35;padding:8px 11px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
+/* Knopf, der wie ein Verweis im Text steht */.cm-textknopf{padding:0;border:0;background:none;color:var(--cm-knopf);font:inherit}
+.cm-textknopf:hover{text-decoration:underline}
 .cm-toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-direction:column-reverse;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
 .cm-toast{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:640px;background:var(--cm-text);color:#fff;border-radius:12px;padding:10px 14px 10px 16px;box-shadow:0 10px 26px rgba(10,20,40,.3);font:600 15px/1.35 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s}
 .cm-toast.in{opacity:1;transform:none}

@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 02.01.2027 · Version 2.113
+Stand: 02.01.2027 · Version 2.114
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -2403,3 +2403,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.111: Übungen und Tests über IServ geben: Link und Datei nebeneinander, mit fertiger Nachricht an die Klasse; Erinnerung ans Schulrecht zum neuen Schuljahr; Gruppen A und B in iPad-Tests wieder farbig; mehr Abstand im Live-Notenspiegel
 2.112: Leistungsstand mit Teilaufgaben; Abzug für Sprachrichtigkeit auch in Schülerübersicht, Zeugnis-Check, Excel und Leistungsstand; PDF am iPad mit Schrift auf der richtigen Höhe
 2.113: Noten öffnen schneller; Export neu angelegter Fächer mit den richtigen Seiten; Unterrichts-Manager vollständig im Ordner unterricht/, die App lässt sich ohne ihn bauen; Lerneinheit ein zweites Mal in die Noten: vorhandene Spalte aktualisieren; Hinweis am Feld bei zu vielen Punkten, Noten mit Tendenz bei „Note direkt“ in Klassenarbeiten; genau auf der Notengrenze gilt die bessere Note, alte Noten bleiben; Klassenarbeiten ohne Datum gelten mit Ergebnissen nicht mehr als geplant; Tests entstehen nicht mehr in einem gesperrten Quartal; Zeugnisnoten lassen sich auch dann kopieren, wenn die Kopfnoten (A–E) beim Öffnen schon eingeschaltet sind; Rechtstexte zu versäumten Arbeiten klarer
+2.114: Suche in der ganzen App (Lupe, ⌘F); Abhaken (Menü Schuljahr, am iPhone über der Klassenauswahl), auch Klassen ohne eigenen Unterricht, Namen kopieren; iPhone-Leiste mit Suche statt Unterricht, Bewerten quer, Notenspiegel mit Mitarbeit, Zeugnis und Überblick; eine Uhr statt zwei; Datenschutzmodus in jedem Fenster; Hilfe mit besserer Suche; Löschen nur mit Rückfrage

@@ -648,6 +648,7 @@ html body dialog.student-overview .so-list>.so-sort>button:not(#_){flex:1 1 auto
 .sy-menu-head{padding:6px 12px 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--cm-text-hell)}
 .sy-menu button{display:block;width:100%;white-space:nowrap;padding:9px 12px;border:0;border-radius:8px;background:none;text-align:left;color:var(--cm-knopf);font:inherit;font-size:14px;cursor:pointer}
 .sy-menu button:hover,.sy-menu button:focus-visible{background:var(--cm-grund);outline:none}
+.sy-menu kbd{float:right;margin-left:20px;color:var(--cm-text-blasser);font:inherit}
 .sy-menu .sy-n[hidden]{display:none}
 .sy-n.sy-nl:not(#_):not(#_){background:var(--cm-reiter);color:var(--cm-text-mittel)}
 .sy-menu .sy-n{float:right;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--cm-akzent);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
@@ -860,25 +861,9 @@ html[data-theme=black] .tt-sheet :is(.tt-row,.tt-last,.tt-row.is-now){border-col
 .tt-foot span{flex:1}
 .tt-foot button{min-height:38px;padding:7px 16px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;cursor:pointer}
 .tt-foot .tt-primary{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
-.classroom-global-actions>.classroom-now-split{order:-2}
-
-.classroom-now-split{display:inline-flex;align-items:stretch;flex:none;box-sizing:border-box;height:40px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff}
-.classroom-now-split>button:first-child{border-radius:10px 0 0 10px}
-.classroom-now-split>button:last-child{border-radius:0 10px 10px 0}
-.classroom-now-split>button{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:var(--cm-knopf);cursor:pointer}
-/* 1.851: nächste Stunde wie „Zuletzt“ (grau gefüllt) */.cn-pill.cn-soon:not(#_){background:var(--cm-text-blasser);outline:none}
+.cn-uhr.letzte>svg:first-child,.cn-uhr:not(.letzte)>svg+svg{display:none}
+/* nächste Stunde und zuletzt unterrichtete Klasse grau, die laufende blau */.cn-pill.cn-soon:not(#_){background:var(--cm-text-blasser);outline:none}
 .cn-pill{position:absolute;top:-9px;right:-8px;z-index:2;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:20px;height:18px;padding:0 5px;border-radius:10px;border:2px solid #fff;background:var(--cm-akzent);color:#fff;font:700 11px/1 system-ui,-apple-system,sans-serif;white-space:nowrap;pointer-events:none}
-.cn-last .cn-pill{background:var(--cm-text-blasser)}
-.classroom-now-split>button+button{border-left:1px solid var(--cm-linie)}
-/* 10.92: Hover füllt die ganze Hälfte bis an den Rahmen (wie beim Backup-Schalter) */
-html body .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__){isolation:isolate;height:38px!important;min-height:0!important;max-height:38px;margin:0}
-.classroom-now-split>button:hover{background:var(--cm-zart)}
-.classroom-now-split>.cn-now{z-index:2}
-.classroom-now-split>.cn-last{z-index:1}
-.classroom-now-split>button:focus-visible{outline:2px solid var(--cm-rand);outline-offset:-2px}
-@media screen and (max-width:540px) and (orientation:portrait),screen and (max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  .classroom-global-actions>.classroom-now-split{display:none!important}
-}
 @media (min-width:700px) and (min-height:501px){
   .tt-sheet .tt-panel{left:50%;right:auto;top:84px;bottom:auto;width:min(480px,92vw);max-height:calc(100vh - 120px);transform:translateX(-50%);border-radius:18px;box-shadow:0 18px 50px #1c2b4640}
   .tt-sheet .tt-grab{display:none}
@@ -1491,8 +1476,8 @@ html body .vk-btns .vk-info:not(#_){width:36px;min-width:36px;padding:0;justify-
 .classroom-global-actions>.cu-icon:not(#_){order:4!important}
 .classroom-global-actions>.cb-split:not(#_){order:5!important}
 /* 14.99: alle Kopf-Symbole gleich groß (20 px) und gleich dick (Strich 2) */
-.classroom-global-actions>:is(.cr-bell,.cm-hpin,.hb-open,.classroom-privacy-button):not(#_){padding:0!important}
-.classroom-global-actions :is(.cr-bell,.cm-hpin,.hb-open,.classroom-privacy-button,.classroom-now-split button)>svg:not(#_){width:20px;height:20px;flex:none;stroke-width:2}
+.classroom-global-actions>:is(.cr-bell,.cm-hpin,.cm-lupe,.cn-uhr,.hb-open,.classroom-privacy-button):not(#_){padding:0!important}
+.classroom-global-actions :is(.cr-bell,.cm-hpin,.cm-lupe,.cn-uhr,.hb-open,.classroom-privacy-button)>svg:not(#_){width:20px;height:20px;flex:none;stroke-width:2}
 .hb-open{width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid var(--cm-linie);border-radius:12px;background:#fff;color:var(--cm-knopf);padding:0;cursor:pointer}
 .hb-open svg{width:21px;height:21px}
 dialog:is(.hb-dialog,.kb):is(:focus,:focus-visible){outline:none}
@@ -1594,7 +1579,7 @@ dialog.hb-ld{width:min(680px,calc(100vw - 24px))}
   .hb-btn{margin-left:0}
   .hb-why{flex-basis:100%}
 }
-html.classroom-privacy :is(dialog.hb-dialog :is(.hb-nm,.hb-chip),.cr-top b){color:transparent;text-shadow:0 0 7px rgba(36,51,71,.75)}
+/* durch die Hervorhebung zerteilte Namen */html.classroom-privacy .sf-name{color:transparent;text-shadow:0 0 7px rgba(36,51,71,.75)}
 /* 1.874: Fehlende bei der Klassenarbeit heute */ .hb-kamiss{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--cm-linie)}
 .hb-kamiss span{width:100%;font-size:13px;font-weight:700;color:var(--cm-aktiv-satt);text-transform:none}
 .hb-dialog button.hb-nach{font:inherit;cursor:pointer;padding:4px 10px;border-radius:999px;background:#fff4e0;border:1px solid #efcf9c;color:var(--cm-text);font-size:14px}
@@ -1657,22 +1642,7 @@ html.classroom-privacy :is(dialog.hb-dialog :is(.hb-nm,.hb-chip),.cr-top b){colo
 .cm-ta-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
 
-/* ===== help.js ===== */
-.help-sharebox{border:1px solid var(--cm-linie);border-radius:12px;padding:14px;background:var(--cm-grund);margin:0 0 16px}
-.help-url{font-weight:600;color:var(--cm-text);word-break:break-all;user-select:all}
-.help-share-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.help-share-btn{height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.help-share-btn.primary{background:var(--cm-akzent);border-color:var(--cm-akzent);color:#fff}
-.help-cards-sub{margin:-4px 0 14px;color:var(--cm-text-hell);font-size:14px}
-.help-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.help-card{border:1px solid var(--cm-linie);border-radius:12px;padding:12px 14px;background:var(--cm-grund)}
-.help-card h4{margin:0 0 4px}
-.help-card p{margin:0;font-size:14px;line-height:1.45}
-.help-where{display:inline-block;margin-top:8px;font-size:13px;color:var(--cm-knopf);background:var(--cm-zart);border-radius:6px;padding:2px 8px}
-/* 10.90: „Neu“ orange wie die Versions-Marken */button.help-nav-new:not(#_){color:#8a5a12;background:#fff4e0;border:1px solid #efcf9c}
-button.help-nav-new[aria-current=true]:not(#_){background:#fde0b8;border-color:#e4b46a}
-.help-new{font-size:11px;font-weight:700;color:#8a5a12;background:#fff4e0;border:1px solid #efcf9c;border-radius:6px;padding:0 6px;vertical-align:2px}
-html.cm-no-unt #tab-unterricht,html.cm-no-unt .phone-tabbar [data-ph=unterricht],html.cm-no-spl #tab-sitzplan,html.cm-no-spl .phone-tabbar [data-ph=sitzplan],html.cm-only-noten .app-header .module-tabs{display:none!important}
+html.cm-no-unt #tab-unterricht,html.cm-no-spl #tab-sitzplan,html.cm-no-spl .phone-tabbar [data-ph=sitzplan],html.cm-only-noten .app-header .module-tabs{display:none!important}
 html.cm-only-noten:not(.is-phone) .app-header>.classroom-global-actions{margin-left:auto!important;grid-column:3;justify-self:end}
 .es-z[data-t=an] input{position:absolute;opacity:0;width:1px;height:1px}
 .es-z[data-t=an] i{flex:none;width:46px;height:28px;border-radius:14px;background:var(--cm-flaeche-stark);position:relative;transition:background .15s}
@@ -1681,60 +1651,6 @@ html.cm-only-noten:not(.is-phone) .app-header>.classroom-global-actions{margin-l
 .es-z[data-t=an] input:checked+i::after{left:21px}
 .es-z[data-t=an] input:focus-visible+i{outline:3px solid var(--cm-rand);outline-offset:2px}
 .classroom-global-actions>.classroom-help-button{order:-3;align-self:stretch;flex:none;min-width:0;padding:0!important}
-.classroom-help{width:min(860px,calc(100vw - 24px));height:min(640px,calc(100dvh - 32px));padding:0;border:1px solid var(--cm-linie);border-radius:18px;color:var(--cm-text);background:#fff;box-shadow:0 18px 60px #1c2b4630;overflow:hidden}
-.classroom-help[open]{display:flex;flex-direction:column}
-.classroom-help::backdrop{background:var(--cm-schleier,rgba(28,43,70,.36))}
-.help-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--cm-linie)}
-.help-head h2{margin:0;font-size:20px;flex:none}
-.help-head .help-version{font-size:12px;font-weight:500;color:var(--cm-text-hell);margin-left:6px}
-.help-search{flex:1;min-width:0;height:36px;box-sizing:border-box;padding:0 12px;border:1px solid var(--cm-linie);border-radius:10px;font:inherit;font-size:15px;color:var(--cm-text);background:#fff}
-.help-demo{flex:none;margin-left:auto;height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--cm-akzent);color:#fff;font:inherit;font-size:14px;cursor:pointer}
-.help-close{flex:none;margin-left:auto;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:10px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;cursor:pointer}
-.help-body{display:flex;flex:1;min-height:0}
-.help-nav{flex:none;width:210px;padding:12px;border-right:1px solid var(--cm-linie);background:var(--cm-grund);overflow:auto;display:flex;flex-direction:column;gap:4px}
-.help-nav button{text-align:left;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--cm-text-satt);font:inherit;font-size:15px;cursor:pointer}
-.help-nav button:hover{background:var(--cm-zart)}
-.help-nav button[aria-current=true]{background:#fff;color:var(--cm-knopf);box-shadow:0 1px 3px #25334914}
-.help-content{flex:1;overflow:auto;padding:18px 26px 26px;outline:none}
-.help-content h3{margin:0 0 12px;font-size:18px}
-.help-content section{padding:10px 0;border-bottom:1px solid var(--cm-zart)}
-.help-content section:last-child{border-bottom:0}
-.help-content h4{margin:0 0 4px;font-size:15px}
-.help-content summary{padding:4px 0;font-size:15px;font-weight:700;cursor:pointer}
-.help-content p{margin:0;color:var(--cm-text-mittel);font-size:15px;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
-@media(max-width:400px){
-  .help-content p{text-align:left}
-}
-.help-content mark{background:#fff6a8;color:inherit;border-radius:4px;padding:0 1px}
-.help-chapter-tag{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--cm-text-hell);margin-bottom:2px}
-.help-empty{color:var(--cm-text-hell)}
-@media(max-width:640px){
-  .help-body{flex-direction:column}
-  .help-nav{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--cm-linie);padding:8px}
-  .help-nav button{white-space:nowrap}
-  .help-head{flex-wrap:wrap}
-  .help-search{order:3;flex-basis:100%}
-  .help-content{padding:14px 16px 20px}
-}
-/* 8.22: App-Name im Hilfefenster nur auf dem iPhone */ .help-brand{display:none}
-@media (max-width:540px) and (orientation:portrait),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  .help-brand{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 2px}
-  .help-brand img{width:36px;height:36px;border-radius:10px;flex:none}
-  .help-brand b{display:block;font-size:18px;color:var(--cm-text)}
-  .help-brand b span{font-weight:500;color:var(--cm-text-hell);font-size:14px}
-  .help-brand small{display:block;font-size:12px;color:var(--cm-text-hell)}
-  .help-head .help-version{display:none}
-}
-@media (max-width:540px) and (orientation:portrait),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  .classroom-help:not(#_){position:fixed;inset:auto 0 0 0;margin:0;width:100vw;max-width:100vw;height:92dvh;max-height:92dvh;border:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 34px #1c2b4633;padding-bottom:var(--sab,0px)}
-  .help-head .help-close:not(#_){width:40px;height:40px;padding:0;border:0;background:none;font-size:0;color:var(--cm-text-hell)}
-  .help-head .help-close::before{content:'✕';font-size:18px}
-}
-/* 8.35: frische „Neu“-Einträge nach einem Update hervorheben */
-.help-card.help-card-fresh{border-color:#9fd3b4!important;background:#e5f5ea!important;box-shadow:0 0 0 2px #bfe8d2}
-.help-fresh{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:999px;background:#1f7a45;color:#fff;font-size:.72em;font-weight:700;vertical-align:middle}
-.classroom-help>.cm-x:not(#_):not(#__):not(#___){position:absolute;top:var(--hx-top,16px)!important;right:18px!important;margin:0;float:none;width:36px!important;height:36px!important}
-.classroom-help .help-head{padding-right:70px}
 
 /* ===== global-undo.js ===== */
 .cu-hist{position:fixed;z-index:2147483000;max-height:min(70vh,460px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--cm-linie);border-radius:14px;box-shadow:0 12px 32px #1b2b4433;font-size:14px;color:var(--cm-text);overflow:hidden}
@@ -1831,6 +1747,8 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab,0px) 
   .phone-tabbar button.on{color:var(--cm-akzent)}
   .app-header>.compact-navigation .school-year{display:none}
   .classroom-update-banner,.classroom-restore-banner,.classroom-storage-warning{margin:8px 10px 0}
+  .classroom-restore-banner{flex-direction:column;align-items:stretch}
+  .classroom-restore-banner .cr-actions{justify-content:flex-end}
 }
 /* Schlanker Noten-Manager (iPhone hochkant und quer): im Auswahl-Blatt nur Fach und Klasse */
 @media (max-width:540px) and (orientation:portrait),(max-height:500px) and (pointer:coarse) and (orientation:landscape){
@@ -1839,10 +1757,14 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab,0px) 
   html .app-header>.compact-navigation :is(.rename-row-button,.add-subject-button){display:none!important}
   html.ph-noten .app-header>.compact-navigation .compact-navigation-flyout::after{content:"Eintragen: mündliche Noten, fehlende Hausaufgaben und fehlendes Material im Bereich „Sitzplan“. Tests, Klassenarbeiten, neue Seiten und Schülerlisten am Mac oder iPad.";display:block;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--cm-grund);color:var(--cm-text-hell);font-size:13px;line-height:1.45}
 }
+/* Sitzplan und Noten erkennen „hochkant“ an ihrem eigenen Rahmen: auch unter mehreren Hinweisen nie breiter als hoch */
+@media (orientation:portrait){
+  .is-phone .workspace>iframe{min-height:100vw}
+}
 /* iPhone quer: Leiste als schmale Spalte am linken Rand, Inhalt daneben */
 @media (max-height:500px) and (pointer:coarse) and (orientation:landscape){
-  body:not(#_){padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab,0px) calc(68px + env(safe-area-inset-left))}
-  .phone-tabbar:not(#_){top:0;bottom:0;right:auto;width:calc(68px + env(safe-area-inset-left));box-sizing:border-box;flex-direction:column;justify-content:center;gap:4px;padding:env(safe-area-inset-top) 4px var(--sab,0px) calc(4px + env(safe-area-inset-left));border-top:0;border-right:1px solid var(--cm-linie)}
+  body:not(#_){padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab,0px) calc(76px + env(safe-area-inset-left))}
+  .phone-tabbar:not(#_){top:0;bottom:0;right:auto;width:calc(76px + env(safe-area-inset-left));box-sizing:border-box;flex-direction:column;justify-content:center;gap:4px;padding:env(safe-area-inset-top) 4px var(--sab,0px) calc(4px + env(safe-area-inset-left));border-top:0;border-right:1px solid var(--cm-linie)}
   .phone-tabbar button:not(#_){flex:none;min-height:58px}
   .app-header:not(#_){padding:6px 10px!important}
 }
@@ -1961,21 +1883,20 @@ html.classroom-dark dialog.cm-nonmodal img{filter:invert(1) hue-rotate(180deg)}
 /* Bereichsumschalter: Auswahl dunkelblau wie im Navigationsmenü */ html:not(.is-phone) .app-header .classroom-global-actions:not(#_){display:flex;align-items:center;gap:0;padding:2px 4px;background:#fff;border:1px solid var(--cm-linie);border-radius:12px;box-shadow:0 1px 2px #1c2b460f;overflow:visible}
 html:not(.is-phone) .app-header .classroom-global-actions>.classroom-help-button{order:1}
 html:not(.is-phone) .app-header .classroom-global-actions>.cm-hpin{order:2!important}
+html:not(.is-phone) .app-header .classroom-global-actions>:is(.cm-lupe,.cn-uhr){display:inline-grid;place-items:center;order:2}
 html:not(.is-phone) .app-header .classroom-global-actions>.hb-open:not(#_):not(#__){order:4}
-html:not(.is-phone) .app-header .classroom-global-actions>.classroom-now-split{order:5}
+html:not(.is-phone) .app-header .classroom-global-actions>.cn-uhr{order:5}
 html:not(.is-phone) .app-header .classroom-global-actions>.cr-bell:not(#_):not(#__){order:3}
 html:not(.is-phone) .app-header .classroom-global-actions>.classroom-privacy-button:not(#_):not(#__){order:6!important}
 html:not(.is-phone) .app-header .classroom-global-actions>#classroomUndoButton:not(#_):not(#__){order:7!important;color:var(--cm-aktiv-satt)}
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split:not(#_):not(#__){order:9!important;gap:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0}
 html:not(.is-phone) .app-header .classroom-global-actions>.es-open:not(#_):not(#__){display:inline-grid;place-items:center;order:8}
-html:not(.is-phone) .app-header .classroom-global-actions>button:not(#_):not(#__),html:not(.is-phone) .app-header .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__){position:relative;height:34px!important;min-height:34px!important;width:auto!important;min-width:32px!important;padding:0 6px!important;margin:0;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:var(--cm-knopf);flex:none}
+html:not(.is-phone) .app-header .classroom-global-actions>button:not(#_):not(#__){position:relative;height:34px!important;min-height:34px!important;width:auto!important;min-width:32px!important;padding:0 6px!important;margin:0;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:var(--cm-knopf);flex:none}
 html:not(.is-phone) .app-header .classroom-global-actions>#classroomUndoButton:disabled:not(#_):not(#__){color:#c9b39a}
-html:not(.is-phone) .app-header .classroom-global-actions>button:not(#_):not(#__):hover,html:not(.is-phone) .app-header .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__):hover{background:var(--cm-grund)!important}
-html:not(.is-phone) .app-header .classroom-global-actions>.classroom-now-split:not(#_){align-items:center;height:34px;gap:0;padding:0;margin:0;border:0;background:none;box-shadow:none;border-radius:0}
-html:not(.is-phone) .app-header .classroom-global-actions>.classroom-now-split>button:not(#_):not(#__):not(#___){display:inline-flex;align-items:center;justify-content:center;top:0;transform:none}
+html:not(.is-phone) .app-header .classroom-global-actions>button:not(#_):not(#__):hover{background:var(--cm-grund)!important}
 html:not(.is-phone) .app-header .classroom-global-actions>:is(.cm-hpin,.hb-open,.classroom-privacy-button,.cb-split,.es-open):not(#_):not(#__){margin-left:9px}
 html:not(.is-phone) .app-header .classroom-global-actions>:is(.cm-hpin,.hb-open,.classroom-privacy-button,.cb-split,.es-open)::after{content:"";position:absolute;left:-5px;top:7px;bottom:7px;width:1px;background:var(--cm-linie);pointer-events:none}
-html:not(.is-phone) .app-header .classroom-global-actions>:is(.classroom-now-split,.cb-split){position:relative}
+html:not(.is-phone) .app-header .classroom-global-actions>.cb-split{position:relative}
 html:not(.is-phone) .app-header .classroom-global-actions :is(.cn-pill,.cm-hpin-n,.cr-dot):not(#_):not(#__){position:absolute;top:-11px;bottom:auto;right:auto;left:calc(50% - 2px);transform:none;margin:0;font:700 11px/14px Inter,system-ui,sans-serif;padding:1px 6px;min-width:0;height:auto;border-radius:999px;border:0;box-shadow:0 0 0 2px #fff!important;white-space:nowrap;z-index:3}
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>.cb-quick:not(#_):not(#__){display:none}
 html:not(.is-phone) .app-header .classroom-global-actions>.cb-split>#classroomBackupButton:not(#_):not(#__){height:34px!important;min-height:34px!important;margin:0;border:0!important;border-radius:8px!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:5px}
@@ -2091,8 +2012,8 @@ html:not(.is-phone) body .compact-navigation-flyout>.compact-navigation-row::bef
 .es-dlg::backdrop{background:var(--cm-schleier)}
 .es-dlg button{font:inherit;cursor:pointer}
 .es-nav{display:flex;flex-direction:column;gap:12px;min-height:0;padding:18px 14px;border-right:1px solid var(--cm-linie);background:var(--cm-zart)}
-.es-nav h2{margin:0 8px;font-size:20px;line-height:38px}
-.es-suche{display:flex;align-items:center;gap:8px;height:38px;padding:0 11px;border:1px solid var(--cm-rand-hell);border-radius:11px;background:#fff;color:var(--cm-text-hell)}
+/* beide Titel und das ✕ auf einer Höhe */.es-nav h2{margin:0 8px;font-size:20px;font-weight:650;line-height:38px}
+.es-suche{display:flex;align-items:center;gap:8px;flex:none;height:38px;padding:0 11px;border:1px solid var(--cm-rand-hell);border-radius:11px;background:#fff;color:var(--cm-text-hell)}
 .es-suche svg{flex:none}
 .es-suche input{flex:1;min-width:0;padding:0;border:0;outline:0;background:none;color:var(--cm-text);font:inherit}
 .es-suche input:focus-visible{outline:0}
@@ -2106,14 +2027,14 @@ html:not(.is-phone) body .compact-navigation-flyout>.compact-navigation-row::bef
 .es-rund{position:absolute;top:18px;z-index:2;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:var(--cm-flaeche);color:var(--cm-text)}
 .es-zu{right:20px}
 .es-inhalt{overflow:auto;overscroll-behavior:contain;padding:0 26px 28px}
-/* bleibt oben stehen, damit nichts unter das ✕ rutscht */.es-inhalt header{position:sticky;top:0;z-index:1;padding:20px 52px 8px 0;background:var(--cm-grund)}
+/* bleibt oben stehen, damit nichts unter das ✕ rutscht */.es-inhalt header{position:sticky;top:0;z-index:1;padding:23px 52px 8px 0;background:var(--cm-grund)}
 .es-inhalt h3{margin:0;font-size:22px}
 .es-inhalt header p{margin:2px 0 0;color:var(--cm-text-hell)}
 .es-inhalt h4{display:flex;align-items:center;gap:8px;min-height:28px;margin:0 4px 6px;color:var(--cm-text-hell);font-size:14px;font-weight:600}
 .es-klasse{height:32px;padding:0 30px 0 11px;border:1px solid var(--cm-rand);border-radius:10px;appearance:none;background:#fff var(--cm-pfeil) right 9px center/14px no-repeat;color:var(--cm-knopf);font:inherit;font-weight:600}
 .es-knoepfe{display:flex;gap:8px;margin:0 -4px 0 auto}
-.es-knopf{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);white-space:nowrap}
-.es-knopf:hover{background:var(--cm-zart)}
+.es-knopf{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border:1px solid var(--cm-rand);border-radius:10px;background:#fff;color:var(--cm-knopf);white-space:nowrap;text-decoration:none}
+.es-knopf:not(.primary):hover{background:var(--cm-zart)}
 .es-inhalt h4:has(.es-knopf){margin-bottom:10px}
 .es-inhalt section{padding-top:14px}
 .es-inhalt header+section{padding-top:8px}
@@ -2146,6 +2067,148 @@ button.es-z:hover{background:var(--cm-grund)}
   .es-dlg[open]{grid-template-columns:270px minmax(0,1fr)}
   .es-inhalt{padding-inline:18px}
 }
+
+/* Suche in der ganzen App (suchfenster.js) */
+.sf-dlg{box-sizing:border-box;width:min(640px,calc(100vw - 20px));max-width:none;margin:70px auto auto;padding:0;border:0;border-radius:20px;overflow:hidden;outline:none;background:#fff;color:var(--cm-text);font:16px/1.35 Inter,ui-sans-serif,system-ui,sans-serif;box-shadow:0 24px 70px #1f2a4466}
+.sf-dlg[open]{display:flex;flex-direction:column}
+.sf-dlg::backdrop{background:var(--cm-schleier)}
+.sf-kopf{display:flex;align-items:center;gap:10px;padding:12px}
+.sf-kopf .es-suche{flex:1;min-width:0;height:42px}
+.sf-kopf .es-rund{position:static;flex:none}
+.sf-liste{overflow:auto;overscroll-behavior:contain;padding:0 12px 12px}
+.sf-liste h4{margin:8px 12px 4px;color:var(--cm-text-hell);font-size:14px;font-weight:600}
+.sf-liste p{margin:0;padding:4px 12px;color:var(--cm-text-hell)}
+.sf-liste [data-i]{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sf-liste [data-i]:is(.an,:hover){background:var(--cm-zart)}
+.sf-liste [data-i]>span{flex:1;min-width:0}
+.sf-liste [data-i]>span>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-liste small{color:var(--cm-text-hell);font-size:15px}
+.sf-liste [data-i]>.est-v{flex:none;box-sizing:border-box;min-width:44px;height:30px;border-radius:10px;line-height:28px}
+.sf-liste mark{border-radius:4px;background:#fff6a8;color:inherit}
+.sf-liste footer{margin-top:8px;padding-top:6px;border-top:1px solid var(--cm-linie);color:var(--cm-knopf)}
+.sf-noten .ec{padding:0 12px 8px;border:0;border-radius:0;background:none}
+.sf-noten{margin-bottom:6px;border-bottom:1px solid var(--cm-zart)}
+.sf-noten .ec-r{margin:0;padding:4px 0;border:0}
+@media(min-width:761px){.sf-noten .ec-r:not(#_){grid-template-columns:120px 1fr auto}}
+.sf-noten .ec-w{display:none}
+.sf-noten .ec-b:not(:has(.ec-t)){min-height:31px;align-items:center}
+.sf-noten [data-wi]{cursor:pointer}
+/* schmal: lange Titel in voller Breite, Klasse und Datum darunter */
+@media(max-width:600px){
+  .sf-liste .sf-arbeit{flex-wrap:wrap;gap:0 12px}
+  .sf-liste .sf-arbeit>span:first-child{flex:1 0 100%}
+  .sf-liste .sf-arbeit>small{flex:1}
+}
+/* am iPhone über Fach und Klasse */.cn-abhaken{display:flex;gap:10px;margin:0 0 26px}
+.cn-abhaken button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;height:42px;padding:0 8px;border:1px solid var(--cm-rand-hell);border-radius:11px;background:#fff;color:var(--cm-knopf);font-size:16px}
+.cn-abhaken svg{flex:none}
+.cn-abhaken span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Listen zum Abhaken am iPhone (abhaken.js) */
+.ah-dlg{box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,var(--sab,0px));border:0;background:var(--cm-grund);color:var(--cm-text);font:16px/1.35 Inter,ui-sans-serif,system-ui,sans-serif}
+.ah-dlg[open]{display:flex;flex-direction:column;gap:12px}
+.ah-dlg button:not(.es-rund,.es-knopf,.cm-toast *){border:1px solid var(--cm-rand-hell);border-radius:11px;background:#fff;color:var(--cm-knopf);font:inherit}
+.ah-dlg header,.ah-dlg footer,.ah-stand{display:flex;align-items:center;gap:8px;flex:none}
+.ah-dlg h2{flex:1;min-width:0;margin:0;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ah-dlg .es-rund{position:static;flex:none;width:36px;height:36px}
+.ah-dlg nav,.ah-dlg nav>div{display:flex;gap:8px;flex:none}
+.ah-dlg nav>div{flex:1;min-width:0;margin-left:-14px;padding-left:14px;overflow-x:auto;scrollbar-width:none}
+.ah-dlg nav button{flex:none;height:40px;padding:0 14px;white-space:nowrap}
+.ah-dlg nav [data-neu]{display:grid;place-items:center;width:40px;padding:0}
+.ah-dlg nav [aria-pressed=true]:not(#_){border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
+.ah-stand{flex-wrap:wrap;color:var(--cm-text-hell)}
+.ah-stand b{color:var(--cm-text);font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.ah-stand.voll b{color:#2e9e5b}
+.ah-stand span{flex:1;white-space:nowrap}
+.ah-stand button{height:36px;padding:0 11px;font-size:15px!important}
+.ah-stand button:disabled{opacity:.45}
+.ah-stand [aria-pressed=true]:not(#_){border-color:var(--cm-aktiv);background:var(--cm-aktiv-grund)}
+.ah-liste{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--cm-linie);border-radius:14px;background:#fff}
+.ah-liste button:not(#_){display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 14px;border:0;border-bottom:1px solid var(--cm-zart);border-radius:0;background:none;color:var(--cm-text);font-size:17px;text-align:left;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.ah-liste span{flex:1;min-width:0;text-box:trim-both cap alphabetic}
+.ah-liste small{display:block;margin-top:2px;color:var(--cm-text-hell);font-size:14px}
+.ah-liste i{display:grid;place-items:center;flex:none;box-sizing:border-box;width:28px;height:28px;border:1.5px solid var(--cm-rand);border-radius:50%;color:transparent}
+.ah-liste .ok:not(#_){background:#e5f5ea}
+.ah-liste .ok i{border-color:#2e9e5b;background:#2e9e5b;color:#fff}
+.ah-liste .ex span{opacity:.5}
+.ah-liste p{margin:0;padding:22px 14px;text-align:center}
+.ah-dlg footer small{flex:1;color:var(--cm-text-hell);font-size:13px}
+.ah-dlg footer button{height:36px;padding:0 11px;font-size:15px!important}
+.ah-dlg .rot:not(#_){border-color:var(--cm-rot-rand);color:var(--cm-rot)}
+.ah-klassen{flex:1;min-height:0;margin:-5px;padding:5px;overflow:auto}
+.ah-klassen div{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ah-klassen [data-klasse]:not(#_){height:44px;padding:0 4px;overflow:hidden;font-size:17px;text-overflow:ellipsis;white-space:nowrap}
+.ah-klassen .an:not(#_){border-color:var(--cm-aktiv-rand);background:var(--cm-aktiv-grund);color:var(--cm-aktiv-text)}
+.ah-klassen details{margin:0}
+.ah-klassen summary{display:flex;align-items:center;justify-content:space-between;height:52px;margin:0;padding:0 6px 0 2px;border-top:1px solid var(--cm-linie);color:var(--cm-text);font-size:16px;list-style:none;cursor:pointer}
+.ah-klassen summary::-webkit-details-marker{display:none}
+.ah-klassen summary::after{content:'';width:8px;height:8px;margin-top:-4px;border:solid var(--cm-text-blass);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ah-klassen [open]>summary::after{margin-top:5px;transform:rotate(-135deg)}
+.ah-klassen p{margin:14px 2px 12px;color:var(--cm-text-hell);font-size:14px}
+/* Mac und iPad: links die Klassen, rechts die Namen in zwei Spalten */
+.ah-dlg.es-dlg{width:min(940px,calc(100vw - 32px));height:min(820px,calc(100dvh - 32px));margin:auto;padding:0}
+.ah-dlg.es-dlg[open]{display:grid;gap:0}
+.ah-rechts{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;padding:19px 20px 18px}
+.ah-dlg .es-nav h2{flex:none}
+.es-nav>.ah-klassen [data-klasse]:not(#_){height:38px;font-size:15px}
+.es-nav>.ah-klassen [aria-pressed=true]:not(#_){border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
+.es-nav>.ah-klassen summary{height:44px;font-size:15px}
+.ah-rechts nav>div{margin-left:0;padding-left:0}
+.ah-rechts .ah-liste{display:grid;grid-template-rows:repeat(var(--z),auto);grid-template-columns:1fr 1fr;grid-auto-flow:column;align-content:start;background:linear-gradient(var(--cm-linie),var(--cm-linie)) 50%/1px 100% no-repeat,#fff}
+.ah-rechts .ah-liste button:not(#_){min-height:40px;font-size:16px}
+.ah-rechts .ah-liste i{width:24px;height:24px}
+.ah-rechts .ah-liste p{grid-column:1/-1}
+.ah-leer{display:grid;justify-items:center;gap:14px;margin:auto 20px;text-align:center}
+.ah-leer p{margin:0}
+/* Hilfe (help.js): Aufbau wie die Einstellungen */
+.help-version{margin-left:6px;color:var(--cm-text-hell);font-size:12px;font-weight:500;line-height:1}
+.help-nav button{height:40px}
+.help-demo{justify-content:center;flex:none;margin-top:auto}
+.help-content{outline:none}
+.help-content section{padding:10px 0;border-bottom:1px solid var(--cm-zart)}
+.help-content section:last-child{border-bottom:0}
+.help-content h4{display:block;min-height:0;margin:0 0 4px;color:inherit;font-size:15px}
+.help-content summary{padding:4px 0;font-size:15px;font-weight:700;cursor:pointer}
+.help-content section p{margin:0;color:var(--cm-text-mittel);font-size:15px;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.help-content mark{background:#fff6a8;color:inherit;border-radius:4px;padding:0 1px}
+.help-chapter-tag{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--cm-text-hell);margin-bottom:2px}
+.help-sharebox{border:1px solid var(--cm-linie);border-radius:12px;padding:14px;background:var(--cm-grund);margin:6px 0 10px}
+.help-url{font-weight:600;color:var(--cm-text);word-break:break-all;user-select:all}
+.help-share-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.help-share-acts .primary{border-color:var(--cm-akzent);background:var(--cm-akzent);color:#fff}
+.help-cards{margin-top:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.help-card{border:1px solid var(--cm-linie);border-radius:12px;padding:12px 14px;background:var(--cm-grund)}
+.help-card h4{margin:0 0 4px}
+.help-card p{margin:0;font-size:14px;line-height:1.45}
+.help-where{display:inline-block;margin-top:8px;font-size:13px;color:var(--cm-knopf);background:var(--cm-zart);border-radius:6px;padding:2px 8px}
+/* 10.90: „Neu“ orange wie die Versions-Marken */button.help-nav-new:not(#_){color:#8a5a12;background:#fff4e0;box-shadow:inset 0 0 0 1px #efcf9c}
+.help-nav-new svg{color:inherit}
+button.help-nav-new[aria-current=true]:not(#_){background:#fde0b8;box-shadow:inset 0 0 0 1px #e4b46a}
+.help-new{font-size:11px;font-weight:700;color:#8a5a12;background:#fff4e0;border:1px solid #efcf9c;border-radius:6px;padding:0 6px;vertical-align:2px}
+/* 8.35: frische „Neu“-Einträge nach einem Update hervorheben */
+.help-card.help-card-fresh{border-color:#9fd3b4!important;background:#e5f5ea!important;box-shadow:0 0 0 2px #bfe8d2}
+.help-fresh{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:999px;background:#1f7a45;color:#fff;font-size:.72em;font-weight:700;vertical-align:middle}
+/* App-Name, nur auf dem iPhone: Dort zeigt ihn die Kopfzeile nicht */.help-brand{display:none}
+/* schmal (iPhone, geteilter Bildschirm): Kapitel als Reihe zum Wischen über dem Text */
+@media(max-width:700px){
+  .classroom-help[open]:not(#_){grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+  .classroom-help .es-nav{flex-flow:row wrap;align-items:center;gap:10px;padding:14px 14px 10px;border:solid var(--cm-linie);border-width:0 0 1px;background:none}
+  .classroom-help .es-nav h2{margin:0 auto 0 4px}
+  .help-demo{order:-1;margin:0 48px 0 0}
+  .classroom-help .es-nav h2{order:-2}
+  .classroom-help :is(.es-suche,.es-bereiche){flex:1 0 100%;box-sizing:border-box}
+  .classroom-help .help-nav{flex:1 0 calc(100% + 28px);flex-direction:row;margin-inline:-14px;padding-inline:14px;scrollbar-width:none}
+  .classroom-help .es-zu{top:14px;right:14px}
+  .classroom-help .es-inhalt header{padding-right:0}
+  .help-content section p{text-align:left}
+  html.is-phone .help-brand{display:flex;align-items:center;gap:10px;order:-3;flex:1 0 100%}
+  html.is-phone .help-demo{margin-right:0}
+}
+@media(max-height:500px){.classroom-help .es-nav :is(h2,.help-demo){display:none}}
+.help-brand img{width:36px;height:36px;border-radius:10px;flex:none}
+.help-brand b{display:block;font-size:18px}
+.help-brand b span{font-weight:500;color:var(--cm-text-hell);font-size:14px}
+.help-brand small{display:block;font-size:12px;color:var(--cm-text-hell)}
+html.is-phone .help-version{display:none}
 
 /* Klassenbuch */
 .kb{width:min(1240px,calc(100vw - 24px));height:calc(100dvh - 32px);max-height:none;box-sizing:border-box;padding:0;overflow:hidden;color:var(--cm-text);font-size:15px;line-height:1.4}

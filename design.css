@@ -621,6 +621,7 @@ body[data-module=sitzplan] .classroom-plan-history-box .classroom-history-delete
 /* 6.10/6.12: Versionsnummer dezent; Schuljahr klein ganz rechts in der kompakten Navigationsleiste */
 .app-header h1 .app-version{font-weight:400;color:var(--cm-text-hell);font-size:.8em;letter-spacing:-.01em}
 .compact-navigation-bar>.school-year{flex:none;margin-left:auto;padding:0 6px 0 12px;font-size:13px;line-height:1.2;color:var(--cm-text-hell);white-space:nowrap}
+/* auf einer Grundlinie mit Fach und Klasse */.compact-navigation-bar>.school-year::before{content:"\200b";font-size:16px;line-height:20px}
 @media(max-width:650px){.module-tabs button{white-space:nowrap;padding-left:10px;padding-right:10px}}
 /* 6.13: Datumsfeld bei Tests wie bei Klassenarbeiten/Klausuren */
 .test-detail-date input[type=date]{width:150px;min-width:140px;min-height:0;border:1px solid var(--cm-linie);border-radius:10px;padding:7px 10px;font:inherit;letter-spacing:normal;color:var(--cm-text);background:white;text-align:left}
@@ -849,7 +850,7 @@ body[data-module=sitzplan] .room-header h2:not(#_){font-size:18px!important}
 
 /* 8.37: iPhone – Wischfenster ohne ✕ (seit 9.01 ist die Noteneingabe eine Seite mit „‹ Übersicht“) */
 @media (max-width:540px) and (orientation:portrait) and (pointer:coarse),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
- .help-head .help-close:not(#_):not(#__),.tt-x:not(#_),.sn-x:not(#_),.cq-x:not(#_){display:none!important}
+ .tt-x:not(#_),.sn-x:not(#_),.cq-x:not(#_){display:none!important}
 }
 
 /* 8.41: Alle Auswahlschalter (Segmentschalter) in Pillenform – passend zu den Ansichts-Pillen wie „Kompaktansicht“ */
@@ -993,7 +994,7 @@ html body :is(.pi-icon,.ew-btn,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.
 /* 15.88: Kalender-Knopf neben „Für heute übernehmen“ quadratisch */
 @media (pointer:fine){html body .classroom-history-take-cal:not(#_):not(#__):not(#___){width:34px!important;min-width:34px!important;max-width:34px;padding:0!important;flex:0 0 34px;display:inline-flex!important;align-items:center;justify-content:center}}
 /* 15.88: Symbol-Knöpfe am Mac quadratisch 34 × 34 */
-@media (pointer:fine){html body :is(.cd-prev,.cd-next,.cd-today,.room-rename-button,.classroom-plan-actions>.sp-lg-btn,.ein-pen,.pi-icon,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.classroom-global-actions>button.classroom-privacy-button,.classroom-global-actions>button.cm-hpin,.classroom-global-actions>button.cr-bell,.classroom-global-actions>button.hb-open,.cn-now,.cn-last,.classroom-plan-actions>.spi-btn,:is(.si-rsplit,.classroom-roll-split)>.spi-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important;box-sizing:border-box}}
+@media (pointer:fine){html body :is(.cd-prev,.cd-next,.cd-today,.room-rename-button,.classroom-plan-actions>.sp-lg-btn,.ein-pen,.pi-icon,.nl-info,.fs-btn,.cm-ro-open,.exam-progress-btn,.classroom-global-actions>button.classroom-privacy-button,.classroom-global-actions>button.cm-hpin,.classroom-global-actions>button.cr-bell,.classroom-global-actions>button.hb-open,.cn-uhr,.cm-lupe,.classroom-plan-actions>.spi-btn,:is(.si-rsplit,.classroom-roll-split)>.spi-btn):not(dialog *):not(td *):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px;height:34px!important;min-height:34px!important;padding:0!important;flex:0 0 34px!important;box-sizing:border-box}}
 @media (pointer:fine){html body .classroom-plan-actions :is(.spi-btn,.pa-tool):not(#_):not(#__):not(#___):not(#____):not(#_____){width:34px!important;min-width:34px!important;max-width:34px;height:34px!important;padding:0!important;flex:0 0 34px!important;margin-top:0;margin-bottom:0;align-self:center}html body .classroom-plan-actions>*{align-self:center!important}}
 /* 15.90: Unterricht – Knöpfe ebenfalls 34 px (Öffnen, Ansehen, Üben, Start, Datei laden, Bearbeiten, Nachhilfe-Paket); Symbol-Knöpfe 34 × 34 */
 @media (pointer:fine){

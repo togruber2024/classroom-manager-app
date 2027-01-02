@@ -296,13 +296,7 @@ body[data-module=sitzplan] .zoom-more-menu>button:hover{background:var(--cm-grun
 @media (max-width:540px) and (orientation:portrait) and (pointer:coarse),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
   html.ph-lite .room-header,html.ph-lite .sp-leiste,html.ph-lite .classroom-plan-actions,html.ph-lite .classroom-mode-toggle,html.ph-lite .student-search,html.ph-lite .grid-save-button{display:none!important}
   html.ph-lite .pl-seatbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
-  .pl-date{position:relative;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--cm-linie);border-radius:18px;background:#fff;font-size:15px}
-  .pl-date.is-past{background:#fff4e0;border-color:#efcf9c;color:#8a5a12}
   .pl-chev{font-size:11px;color:var(--cm-text-hell)}
-  .pl-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px}
-  .pl-rotate{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--cm-linie);border-radius:18px;background:#fff;color:var(--cm-knopf);font:inherit;font-size:14px;cursor:pointer}
-  .pl-rotate[aria-pressed=true]{background:var(--cm-zart);border-color:var(--cm-rand)}
-  .pl-rotate span{font-size:15px}
 }
 /* 8.57: iPhone quer – Datum („Heute“/„Gestern“) und „Perspektive“ untereinander rechts neben dem Plan, gleich breit; der Plan bekommt die volle Höhe */
 @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
@@ -312,30 +306,18 @@ body[data-module=sitzplan] .zoom-more-menu>button:hover{background:var(--cm-grun
   html.ph-lite .grid-container>#roomGrid{grid-column:1;grid-row:1}
 }
 /* 8.58: „Heute“ und „Perspektive“ gleich gestaltet (Höhe, Schrift, Farbe, Abstand); ein anderer Tag bleibt orange */
-html.ph-lite .pl-seatbar>:is(.pl-date,.pl-rotate):not(#_):not(#__){box-sizing:border-box;height:36px;min-height:36px;padding:0 14px;font-size:14px;font-weight:500!important;color:var(--cm-knopf);border:1px solid var(--cm-linie);border-radius:18px;background:#fff;display:inline-flex;align-items:center;gap:6px;line-height:1}
+html.ph-lite .pl-seatbar>:is(.pl-date,.pl-rotate):not(#_):not(#__){box-sizing:border-box;height:36px;min-height:36px;padding:0 14px;font-size:14px;font-weight:500!important;color:var(--cm-knopf);border:1px solid var(--cm-linie);border-radius:18px;background:#fff;display:inline-flex;align-items:center;gap:6px;font-family:inherit;line-height:1;white-space:nowrap;cursor:pointer}
 html.ph-lite .pl-seatbar>.pl-date.is-past:not(#_):not(#__){background:#fff4e0;border-color:#efcf9c;color:#8a5a12}
+/* iPhone quer: wenig Rand oben, aber genug für die Schilder der ersten Reihe („HA 3.“) */
 @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  html.ph-lite .grid-container>.pl-seatbar.pl-compact>:is(.pl-date,.pl-rotate){width:52px;min-width:52px}
-  html.ph-lite .grid-container>.pl-seatbar.pl-compact>:is(.pl-date,.pl-rotate)>.pl-date-text{display:none}
-  html.ph-lite .grid-container>.pl-seatbar.pl-compact>:is(.pl-date,.pl-rotate)>.pl-chev{font-size:11px;color:inherit;margin-left:5px}
-  html.ph-lite .grid-container>.pl-seatbar.pl-compact>:is(.pl-date,.pl-rotate)>span[aria-hidden]{font-size:15px;margin-right:5px}
-  html.ph-lite .grid-container>.pl-seatbar.pl-compact>:is(.pl-date,.pl-rotate):is(.pl-date)::before,html.ph-lite .grid-container>.pl-seatbar.pl-compact>:is(.pl-date,.pl-rotate):is(.pl-rotate)::after{content:attr(data-short);font-size:15px;font-weight:600;line-height:1}
-}
-/* 8.63: iPhone quer – oberste Tischreihe auf Höhe des Datumsknopfs (weniger Rand oben). */
-@media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  html.ph-lite .grid-container:has(>.pl-seatbar)>#roomGrid:not(#_):not(#__){margin-top:-5px}
+  html.ph-lite .grid-container:has(>.pl-seatbar)>#roomGrid:not(#_):not(#__){margin-top:5px}
 }
 /* 8.64: iPhone – Tische bündig mit den Knöpfen; „2/3“-Plaketten am Rand dürfen überstehen. */
 html.ph-lite #roomGrid .classroom-plan-scroll{overflow:visible}
 @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
-  html.ph-lite body:has(.classroom-quick.is-sheet):not(#_):not(#__){padding-right:338px!important}
   html.ph-lite body:has(.classroom-quick.is-sheet) .grid-container{height:calc(100vh - 14px)!important;box-sizing:border-box}
   html.ph-lite body .classroom-quick.is-sheet:not(#_):not(#__){top:0!important;bottom:auto;height:calc(100vh - 14px);right:8px;width:322px;border:1px solid var(--cm-linie);border-radius:18px;box-shadow:none;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:12px;overflow:auto}
-  html.ph-lite body .classroom-quick.is-sheet .cq-nav:not(#_):not(#__){padding:0;margin:0;position:static;background:none;border:0;width:100%;box-sizing:border-box;display:flex;gap:8px}
-  html.ph-lite body .classroom-quick.is-sheet .cq-nav>button:not(#_):not(#__){flex:1 1 0;margin:0;width:auto;min-width:0}
   html.ph-lite body .classroom-quick.is-sheet .classroom-rating-choice:not(#_):not(#__){height:44px;border-radius:10px}
-  html.ph-lite body .classroom-quick.is-sheet :is(#classroomQuickHomeworkButton,#classroomQuickMaterialButton,.cq-nav button):not(#_):not(#__){height:36px;border-radius:18px;font-size:14px;font-weight:500!important;box-shadow:none}
-  html.ph-lite body .classroom-quick.is-sheet :is(#classroomQuickHomeworkButton,#classroomQuickMaterialButton):not([aria-pressed=true]):not(#_):not(#__),html.ph-lite body .classroom-quick.is-sheet .cq-nav button:not(.cq-next):not(#_):not(#__){background:#fff;border:1px solid var(--cm-linie);color:var(--cm-knopf)}
   html.ph-lite body .classroom-quick.is-sheet #classroomQuickName{font-size:16px}
 }
 /* 8.67: iPhone quer – während der Eingabe sind „H“/„P“ ausgeblendet, die Tische bekommen die ganze Kartenbreite. */
@@ -344,12 +326,10 @@ html.ph-lite #roomGrid .classroom-plan-scroll{overflow:visible}
   html.ph-lite body:has(.classroom-quick.is-sheet) .grid-container:has(>.pl-seatbar){grid-template-columns:minmax(0,1fr);column-gap:0}
 }
 @media (max-width:540px) and (orientation:portrait) and (pointer:coarse){
-  html.ph-lite body:not(#_){padding:6px!important}
   html.ph-lite .grid-container{min-height:calc(100dvh - 12px);box-sizing:border-box}
 }
-/* 9.03: iPhone – Datum wie am Mac: [Datum ▾] [‹ ◉ ›], Tipp aufs Datum öffnet den Kalender mit markierten Stunden; „Perspektive“ hochkant nur als ⇅ */
+/* 9.03: iPhone – Datum wie am Mac: [Datum ▾] [‹ ◉ ›], Tipp aufs Datum öffnet den Kalender mit markierten Stunden; „Perspektive“ hochkant nur als Symbol */
 html.ph-lite .pl-seatbar{position:relative}
-html.ph-lite .pl-seatbar>.pl-date:not(#_):not(#__){white-space:nowrap;cursor:pointer}
 html.ph-lite .pl-seatbar>.pl-dnav{flex:none;display:inline-flex;box-sizing:border-box;height:36px;border:1px solid var(--cm-linie);border-radius:18px;overflow:hidden;background:#fff}
 html.ph-lite .pl-dnav>button{width:38px;height:34px;padding:0;border:0;background:#fff;color:var(--cm-knopf);font:inherit;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 html.ph-lite .pl-dnav>button+button{border-left:1px solid var(--cm-linie)}
@@ -358,8 +338,8 @@ html.ph-lite .pl-dnav .pl-dtoday i{width:13px;height:13px;border-radius:50%;bord
 
 html.ph-lite .pl-seatbar>.pl-cal:not(#_){z-index:80}
 @media (max-width:540px) and (orientation:portrait) and (pointer:coarse){
-  html.ph-lite .pl-seatbar>.pl-rotate:not(#_):not(#__):not(#___){font-size:0;width:44px;min-width:44px;padding:0;justify-content:center}
-  html.ph-lite .pl-seatbar>.pl-rotate>span{font-size:18px}
+  html.ph-lite .pl-seatbar>.pl-rotate:not(#_):not(#__):not(#___){width:44px;min-width:44px;padding:0;justify-content:center}
+  html.ph-lite .pl-seatbar>.pl-rotate>span{display:none}
 }
 @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
   html.ph-lite .pl-seatbar>.pl-dnav{align-self:center}
@@ -374,7 +354,7 @@ html.ph-lite .pl-seatbar>.pl-cal:not(#_){z-index:80}
 .cq-seg{display:none}
 html.ph-lite .classroom-quick .cq-note:not(#_):not(#__),html.ph-lite .classroom-quick .cq-note-text,html.ph-lite .classroom-quick .cq-nav{display:none!important}
 html.ph-lite .classroom-quick .cq-seg:not(#_){display:flex;flex:1 1 0;min-width:0;border:1px solid var(--cm-rand-hell);border-radius:18px;overflow:hidden;background:#fff}
-html.ph-lite .classroom-quick .cq-seg>button:not(#_):not(#__){flex:1 1 0;min-width:0;height:auto;min-height:40px;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:var(--cm-knopf);display:grid;place-items:center;box-shadow:none}
+html.ph-lite .classroom-quick .cq-seg>button:not(#_):not(#__){flex:1 1 0;min-width:0;height:38px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:var(--cm-knopf);display:grid;place-items:center;box-shadow:none}
 html.ph-lite .classroom-quick .cq-seg>button+button:not(#_):not(#__){border-left:1px solid var(--cm-linie)}
 html.ph-lite .classroom-quick .cq-seg>.cq-sg-next:not(#_):not(#__){background:var(--cm-akzent);color:#fff}
 html.ph-lite .classroom-quick .cq-seg>button:disabled:not(#_):not(#__){opacity:.4}
@@ -420,7 +400,7 @@ body[data-module] .classroom-quick .classroom-quick-absence[hidden]:not(#_){disp
 .classroom-quick .qe-status>.cq-bottom:not(#_):not(#__):not(#___){flex:0 0 calc((100% - 24px)*2/5 + 6px);min-width:0;gap:8px;margin:0 0 0 auto;padding:0;border:0}
 .classroom-quick .qe-status:has(.cq-lrow)>.cq-bottom:not(#_):not(#__):not(#___){flex:1 1 auto;margin-left:0}
 .classroom-quick .qe-status .cq-lrow:not(#_):not(#__):not(#___){display:grid;grid-template-columns:max-content minmax(0,1fr) calc((100% - 24px)*2/5 + 6px);gap:6px;align-items:stretch;margin:0}
-.classroom-quick .qe-status .cq-lrow>*:not(#_):not(#__):not(#___){min-width:0;height:38px;min-height:0;margin:0;box-sizing:border-box}
+.classroom-quick .qe-status .cq-lrow>*:not(#_):not(#__):not(#___){min-width:0;height:40px;min-height:0;margin:0;box-sizing:border-box}
 .classroom-quick .qe-status .cq-lr-back:not(#_):not(#__):not(#___){width:100%;justify-self:stretch;padding:0 4px;font-size:14px;grid-column:3}
 .classroom-quick .qe-status .cq-lr-st:not(#_):not(#__):not(#___){display:inline-flex;width:auto}
 .classroom-quick .qe-status .cq-lr-st>b:not(#_):not(#__):not(#___){flex:none;min-width:0;padding:0 4px}
@@ -429,7 +409,7 @@ body[data-module] .classroom-quick .classroom-quick-absence[hidden]:not(#_){disp
 .classroom-quick .qe-status .cq-abs:not(#_):not(#__):not(#___){display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:0 6px}
 .classroom-quick .qe-status .cq-abs[hidden]:not(#_):not(#__):not(#___){display:none}
 html:not(.ph-lite) .classroom-quick{padding-top:16px}
-.classroom-quick .qe-status>.cq-bottom>.cq-abs:not(#_):not(#__):not(#___){flex:1 1 auto;height:38px;min-height:0;margin:0}
+.classroom-quick .qe-status>.cq-bottom>.cq-abs:not(#_):not(#__):not(#___){flex:1 1 auto;height:40px;min-height:0;margin:0}
 .classroom-quick .qe-status:has(.cq-lrow)>:is(.qe-seg,.qe-fehlt):not(#_):not(#__):not(#___){display:none}
 html.ph-lite .classroom-quick .qe-status{flex-wrap:wrap}
 html.ph-lite .classroom-quick .qe-status>.cq-bottom:not(#_):not(#__):not(#___){flex-basis:100%}

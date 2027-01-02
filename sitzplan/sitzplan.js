@@ -99,6 +99,8 @@ window.classroomStilDavor=el=>{const r=document.querySelector('[data-stil]');if(
  const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&tp>1)||(/Mac/i.test(navigator.platform||'')&&tp>1);
  window.classroomDevice={ios,mobile:ios||/Android/i.test(ua),touch:()=>tp>0||matchMedia('(pointer:coarse)').matches};
 })();
+/* Adresse einer Seite der App im Internet, zum Öffnen im Browser und zum Weitergeben. Die Mac-App und eine einzelne HTML-Datei haben keine eigene */
+window.classroomAdresse=(seite='')=>(/^http/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)?(location.origin+location.pathname).replace(/((noten|sitzplan)\/)?[^/]*$/,''):'https://togruber2024.github.io/classroom-manager-app/')+seite;
 /* 9.14: Ein gemeinsamer Beobachter je Seite statt vieler einzelner. Module melden sich mit classroomOnDomChange(fn) an;
    nach Änderungen im Dokument laufen alle angemeldeten Funktionen gebündelt vor dem nächsten Bild. Ändern sie dabei selbst etwas, folgt die nächste
    Runde noch im selben Bild (höchstens vier), damit eine Seite in einem Zug fertig ist und nichts nachrutscht.
@@ -128,7 +130,7 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
 ;
 
 /* ==== shortcuts.js ==== */
-/* 1.639: Tastaturkürzel – Mac ⌘S / ⌘P, Windows Strg+S / Strg+P: S = „Jetzt sichern“, P = Drucken der aktuellen Seite (Noten: Druckmenü, Sitzplan: Sitzplan drucken). Funktioniert auch, wenn der Fokus im Noten- oder Sitzplan-Fenster liegt. */
+/* 1.639: Tastaturkürzel – Mac ⌘S / ⌘P, Windows Strg+S / Strg+P: S = „Jetzt sichern“, P = Drucken der aktuellen Seite (Noten: Druckmenü, Sitzplan: Sitzplan drucken), in der Mac-App ⌘F = Suchen (im Browser bleibt das seine Suche auf der Seite). Funktioniert auch, wenn der Fokus im Noten- oder Sitzplan-Fenster liegt. */
 (()=>{
  const vis=b=>b&&b.offsetParent!==null&&!b.disabled;
  window.classroomPrintShortcut=()=>{
@@ -138,11 +140,13 @@ window.classroomDataOrder=list=>{const a=[...(list||[])];if(!a.some(r=>r?.parent
  if(window.parent===window){
   window.classroomShortcut=k=>{
    if(k==='s'){const q=document.getElementById('classroomQuickBackup');if(q){q.click();return}document.querySelector('[data-a="save"]')?.click();return}
+   /* hat das offene Fenster ein Suchfeld, dann dorthin */if(k==='f'){const feld=[...document.querySelectorAll('dialog[open] input[type=search]')].filter(vis).at(-1);return feld?feld.select():classroomSuchfenster()}
    if(document.querySelector('dialog.kb[open]'))return window.cmKlassenbuch.drucken();
    if(document.querySelector('dialog.wk-dialog[open]')&&window.classroomPrintWeek)return window.classroomPrintWeek();
    const f=['view-noten','view-sitzplan'].map(id=>document.getElementById(id)).find(x=>x&&!x.hidden);
    try{if(f?.contentWindow?.classroomPrintShortcut)return f.contentWindow.classroomPrintShortcut()}catch{}window.print()}}
- addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;const k=String(e.key||'').toLowerCase();if(k!=='s'&&k!=='p')return;
+ const mac=()=>{try{return !!window.parent.classroomMac}catch{return false}};
+ addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;const k=String(e.key||'').toLowerCase();if(k!=='s'&&k!=='p'&&!(k==='f'&&mac()))return;
   if(document.querySelector('dialog[open] textarea:focus'))return;
   e.preventDefault();e.stopPropagation();let h=null;try{h=window.parent!==window&&window.parent.classroomShortcut}catch{}try{if(h)h(k);else if(window.classroomShortcut)window.classroomShortcut(k);else if(k==='p')window.classroomPrintShortcut()}catch{}},true);
 })();
@@ -456,15 +460,16 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
  const PAL=['#5fcf91','#b9e08f','#fff36b','#f6d36b','#e6877d','#c8635e'];
  // Namen: Text unscharf (Schatten statt Schrift), Felder bleiben scharf umrandet.
  const NAME='html.classroom-privacy :is(input[type=text],input:not([type]),input[type=search],textarea):not(.lu-q):not(.task-name-input):not(.task-label-input):not([data-exam-topic-field]):not(.help-search):not([data-test-name]):not([name=testPass]):not(.ui-dialog input):not(.est-note)';
- const T=':is(.task-table,.homework-table,.compact-entry-table,.test-detail-results)';
- const CELL=':is(span,input,select,button,label):not(.task-remove):not(.task-add-button):not(:has(*))';
- const GRADE='html.classroom-privacy '+T+' tbody td:not(:first-child) '+CELL+',html.classroom-privacy '+T+' tbody .task-end-grade,html.classroom-privacy .so-val';
+ const T=':is(.task-table,.homework-table,.compact-entry-table,.test-detail-results,.ab-tab)';
+ const CELL=':is(span,input,select,button,label):not(.task-remove):not(.task-add-button):not(:has(:not(option,optgroup)))';
+ /* Notenfelder in Fenstern; im Elternsprechtag deckt Antippen auf, dort gelten eigene Regeln */const WERT=':is(.est-v,.so-val,.so-gr,.ew-g,.hb-g):not(.est-dlg *)',ZEILE='html.classroom-privacy :is(.ec,.ec-r,.dg,.so-rv-r,.so-list li,.ew-row,.hb-row,.platz)';
+ const GRADE='html.classroom-privacy '+T+' tbody td:not(:first-child) '+CELL+',html.classroom-privacy '+T+' tbody .task-end-grade,html.classroom-privacy '+WERT;
  function css(seed){
   /* 8.21: echte Zufallsfarben je Einschalten (Zufallsgenerator mit großem Startwert statt nur 5 verschobener Muster) */
   let t=(seed>>>0)||1;const rnd=()=>{t+=0x6D2B79F5;let x=Math.imul(t^t>>>15,t|1);x^=x+Math.imul(x^x>>>7,x|61);return ((x^x>>>14)>>>0)/4294967296},pick=()=>PAL[Math.floor(rnd()*5)];
-  let rules=NAME+','+NAME+'::placeholder,html.classroom-privacy '+T+' tbody :is(td,th):first-child,html.classroom-privacy .room-grid .cell,html.classroom-privacy .classroom-quick-heading,html.classroom-privacy #randomStudentStatus,html.classroom-privacy .student-overview .so-list ol,html.classroom-privacy .student-overview .so-list ol *,html.classroom-privacy .student-overview .so-profile :is(h2,h3,p,span,td,th,li,strong,em),html.classroom-privacy [data-parent-mail-student]{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 7px rgba(36,51,71,.75)!important;-webkit-user-select:none!important;user-select:none!important}'
+  let rules=NAME+','+NAME+'::placeholder,html.classroom-privacy [data-privat]:not(.est-dlg *),html.classroom-privacy '+T+' tbody :is(td,th):first-child,html.classroom-privacy .room-grid .cell,html.classroom-privacy .classroom-quick-heading,html.classroom-privacy #randomStudentStatus,html.classroom-privacy .student-overview .so-list ol,html.classroom-privacy .student-overview .so-list ol *,html.classroom-privacy .student-overview .so-profile :is(h2,h3,p,span:not(.so-hj),td,th,li,strong,em),html.classroom-privacy [data-parent-mail-student]{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 max(7px,.55em) rgba(36,51,71,.75)!important;-webkit-user-select:none!important;user-select:none!important}'
   +'html.classroom-privacy '+T+' tbody :is(td,th):first-child :is(input,button),html.classroom-privacy [data-student-name]{pointer-events:none!important}'
-  +GRADE+'{box-shadow:none!important;outline:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 8px rgba(36,51,71,.6)!important;background-image:none!important;border-color:transparent!important;pointer-events:none!important;filter:saturate(.8)}'
+  +GRADE+'{box-shadow:none!important;outline:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 max(8px,.7em) rgba(36,51,71,.6)!important;background-image:none!important;border-color:transparent!important;pointer-events:none!important;filter:saturate(.8)}'
   +'html.classroom-privacy '+T+' tbody td{color:transparent!important;text-shadow:0 0 7px rgba(36,51,71,.6)!important;background-color:transparent!important;background-image:none!important}'
   /* 9.88: auch gesperrte („Zurückgegeben“) und farblose Felder – dort setzt eine eigene Regel Text- und Füllfarbe; Platzhalter ebenso */
   +'html.classroom-privacy body[data-module] [class*=participation-between-]:not(.nsc-bar i):not(#_):not(#__){box-shadow:none!important;background-image:none!important}'
@@ -472,6 +477,8 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   +'html.classroom-privacy .test-rating-symbol svg,html.classroom-privacy '+T+' tbody td:not(:first-child) svg{opacity:0!important}'
   +'html.classroom-privacy .room-grid .cell{background-image:none!important}html.classroom-privacy .room-grid .cell::after,html.classroom-privacy .room-grid .cell::before{display:none!important}'
   +'html.classroom-privacy .room-grid .cell.besetzt{pointer-events:none!important}'
+  /* markierter Text wäre sonst lesbar */+'html.classroom-privacy ::selection{color:transparent!important;-webkit-text-fill-color:transparent!important}'
+  /* Einzelheiten zu einer Note bleiben zu */+'html.classroom-privacy [data-wi]:not(.est-dlg *){pointer-events:none!important}html.classroom-privacy .dg-wi:not(.est-dlg *){display:none!important}'
   /* Konferenz- und Ergebnisfenster, Kopfnoten, Verlauf: als Ganzes unscharf */
   +'html.classroom-privacy :is(.cm-ro table,.kn-box table,.vl-body){filter:blur(7px) grayscale(1);pointer-events:none;user-select:none}';
   // Zufallsfarben: Muster aus Zeilen- und Spaltenposition, je Einschalten neu gemischt.
@@ -481,7 +488,7 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   rules+='html.classroom-privacy body .room-grid .cell.cell.besetzt,html.classroom-privacy body .room-grid .cell.cell.besetzt *{color:transparent!important;text-shadow:0 0 8px rgba(36,51,71,.75)!important;text-decoration:none!important}'
    +'html.classroom-privacy body .room-grid .cell.cell.besetzt{background-image:none!important;border:1px solid transparent!important;box-shadow:none!important;outline:0!important}';
   for(let r=0;r<10;r++)for(let c=0;c<10;c++){let h=Math.imul(((r+1)*73856093)^((c+1)*19349663)^((seed+1)*83492791),2654435761);h=(h^(h>>>15))>>>0;h=(h>>>7)%5;rules+='html.classroom-privacy body .room-grid .cell.cell.besetzt[data-row="'+r+'"][data-col="'+c+'"]{background:'+PAL[h%5]+'!important}'}
-  for(let j=0;j<3;j++)for(let k=0;k<5;k++)rules+='html.classroom-privacy .so-section:nth-of-type(3n+'+(j+1)+') :nth-child(5n+'+(k+1)+')>.so-val,html.classroom-privacy .so-section:nth-of-type(3n+'+(j+1)+') .so-val:nth-child(5n+'+(k+1)+'){background-color:'+pick()+'!important}';
+  for(let a=0;a<5;a++){const z=ZEILE+':nth-child(5n+'+(a+1)+') ',farbig=WERT+':is([style*=background],.ew-g,.hb-g)';rules+=z+farbig+'{background-color:'+pick()+'!important}';for(let c=0;c<4;c++)rules+=z+':nth-child(4n+'+(c+1)+')>'+farbig+'{background-color:'+pick()+'!important}'}
   // iPhone-Karten und Detailblatt (Noten): Namen unscharf, Noten unkenntlich mit Zufallsfarben
   rules+='html.classroom-privacy :is(.qs-name,.qd-title b,.qs-note,.tt-row b,.tt-last b){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:0 0 7px rgba(36,51,71,.75)!important;-webkit-user-select:none!important;user-select:none!important}'
    +'html.classroom-privacy :is(.qs-big,.qs-val i,.qs-sq i,.qs-q1chip i,.qs-miss-n,.qs-chip i){color:transparent!important;text-shadow:0 0 8px rgba(36,51,71,.6)!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}'
@@ -497,11 +504,24 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
     +'html.classroom-privacy .qs-card:nth-child(5n+'+(a+1)+') .qs-sq:nth-child(4n+'+(c+1)+') i:not(.qs-x){background-color:'+pick()+'!important}'}
   return rules;
  }
- let style=null;
+ let style=null,waechter=null;
+ /* Jedes Element, in dessen Text jemand aus den Klassen- oder Schülerlisten steht, bekommt [data-privat] – auch in Fenstern und Meldungen, die erst später erscheinen */
+ function namen(on){
+  waechter?.disconnect();for(const e of document.querySelectorAll('[data-privat]'))e.removeAttribute('data-privat');for(const e of document.querySelectorAll('[data-privat-titel]')){e.title=e.dataset.privatTitel;delete e.dataset.privatTitel}if(!on)return;
+  const worte=t=>t.match(/[\p{L}\p{M}'’-]+/gu)||[],gross=t=>worte(t).filter(w=>/^\p{Lu}./u.test(w)),vor=new Set,nach=new Set;
+  for(const q of [()=>(window.cmNotenkarten?.model?window:parent).cmNotenkarten.model(),()=>JSON.parse(localStorage.getItem('classroom-school-lists-v1'))])try{for(const name of q().classes.flatMap(c=>c.students.map(s=>s.name||''))){const [a,b]=name.includes(',')?name.split(','):[name.replace(/.* /,''),name.replace(/ ?\S+$/,'')];gross(a).forEach(w=>nach.add(w));gross(b).forEach(w=>vor.add(w))}}catch{}
+  /* ein Nachname allein („Lange“, „Klein“) zählt nur, wenn sonst nichts dasteht oder ein Anfangsbuchstabe folgt */
+  const da=t=>{const W=worte(t);return W.some((w,i)=>vor.has(w)||nach.has(w)&&(W.length<2||/^\p{Lu}$/u.test(W[i+1]||'')))};
+  const merke=e=>{if(!e||/^(SCRIPT|STYLE)$/.test(e.tagName))return;const j=[...e.childNodes].some(n=>n.nodeType===3&&da(n.data));if(e.tagName!=='OPTION')e.toggleAttribute('data-privat',j);else if(j)e.closest('select')?.setAttribute('data-privat','');
+   /* auch der Erklärtext unter der Maus */const k=e.closest('[title]');if(k&&da(k.title)){k.dataset.privatTitel=k.title;k.removeAttribute('title')}};
+  const durch=n=>{if(n.nodeType===3)merke(n.parentElement);else{const T=document.createTreeWalker(n,4);while(T.nextNode())merke(T.currentNode.parentElement)}};
+  durch(document.body);waechter=new MutationObserver(M=>{for(const m of M)if(m.type==='childList')m.addedNodes.forEach(durch);else merke(m.target.parentElement)});
+  waechter.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ }
  function apply(state){
   const on=!!state;document.documentElement.classList.toggle('classroom-privacy',on);
   if(on){if(!style){style=document.createElement('style');style.dataset.privacy='';document.head.append(style)}style.textContent=css(state.seed||0)}else if(style){style.textContent=''}
-  if(top)renderTop(on);
+  namen(on);if(top)renderTop(on);
  }
  const BLOCK=/^(drucken|drucken …|backup|excel.*|export.*|abgleich senden|abgleich einlesen|jetzt teilen|als excel.*|pdf.*|word.*)$/i;
  const say=()=>{(window.classroomAlert||alert)('Im Datenschutzmodus nicht verfügbar. Bitte den Datenschutzmodus zuerst ausschalten.')};
@@ -2406,7 +2426,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
 
  /* Alles vor dem ersten Tipp kommt von der App selbst. Danach ergänzt sie noch, was zu einer neu geöffneten Seite gehört: Voreinstellungen, die Zeilen der Klasse, Raum und Anwesenheit des Tages.
     Nach einem Tipp auf Reiter, Datum, Raum oder Kopfleiste hält der Sitzplan den gezeigten Stand fest; in den Noten bleibt auch dann jeder Eintrag geschützt */
- const BLAETTERN='.subject-tab,.page-tab,[data-view],.app-header,.compact-navigation-bar,.compact-navigation-flyout,.classroom-date-only,.pl-seatbar,#classroomRoomSelect,.classroom-plan-history-box select';
+ const BLAETTERN='.subject-tab,.page-tab,[data-view],.app-header,.compact-navigation-bar,.compact-navigation-flyout,.sf-dlg,.classroom-date-only,.pl-seatbar,#classroomRoomSelect,.classroom-plan-history-box select';
  for(const art of ['pointerdown','keydown','change','drop','paste'])addEventListener(art,e=>{if(e.isTrusted&&an())H.cmGeste={t:Date.now(),blaettern:!/^(drop|paste)$/.test(art)&&!!e.target.closest?.(BLAETTERN)}},true);
  const NOTEN='notenrechner-fachwahl-states-v1',leereZeile=(w,a)=>w.length===5&&w[3]==='students'&&Object.entries(a).every(([f,v])=>/^(id|name|gender|classroomId)$/.test(f)||leer(v));
  const neueSeite=(k,{w,a})=>k===NOTEN?w.length===4&&(w[3]==='meanTendencies'||a===undefined&&/Initialized$|^(students|tasks|assignments|resultTendencies|oralSymbolsOnly|meanDisplay)$/.test(w[3])):k==='sitzplan_rooms_v1'?w[1]==='usedByDate':/^sitzplan_.*_einzel$/.test(k)&&w.at(-1)==='abwesend';
@@ -2501,7 +2521,7 @@ function qeMarkCurrent(){for(const c of document.querySelectorAll('.room-grid .c
 function qeLayout(){
  const on=qeSheet()&&!classroomQuick.hidden;classroomQuick.classList.toggle('is-sheet',on);
  const land=on&&matchMedia('(orientation:landscape)').matches;
- document.body.style.paddingBottom=on&&!land?(classroomQuick.offsetHeight+12)+'px':'';document.body.style.paddingRight=land?(classroomQuick.offsetWidth+8)+'px':'';
+ document.body.style.setProperty('--qe-unten',on&&!land?classroomQuick.offsetHeight+12+'px':0);document.body.style.setProperty('--qe-rechts',land?classroomQuick.offsetWidth+8+'px':0);
 }
 function qeAfterOpen(name){
  qeName=name;if(!qeSheet()){qeLayout();return}
@@ -2517,7 +2537,7 @@ function qeAfterOpen(name){
 qeNav.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b||b.disabled||quickPending)return;const seats=qeSeats(),i=seats.findIndex(x=>x.name===qeName),next=seats[i+Number(b.dataset.step)];if(next)classroomOpenStudent(next.name)});
 QE_PHONE.addEventListener?.('change',()=>quickClose());
 function classroomMaterialTarget(){const targets=lessonSource()?.targets||[],grade=targets.find(t=>t.key===lessonGrade.value);return targets.find(t=>t.type==='material'&&(!grade||t.halfYearId===grade.halfYearId&&t.quarterIndex===grade.quarterIndex))}
-materialButton.onclick=()=>{if(performance.now()-classroomQuickOpenedAt<60||quickPending)return;quickMaterialMissing=!quickMaterialMissing;materialButton.setAttribute('aria-pressed',String(quickMaterialMissing));quickSave('material')};
+materialButton.onclick=()=>{if(quickPending)return;quickMaterialMissing=!quickMaterialMissing;materialButton.setAttribute('aria-pressed',String(quickMaterialMissing));quickSave('material')};
 
 const quickAbsent=document.getElementById('classroomQuickAbsent');
 const quickGrade=document.getElementById('classroomQuickGrade'),quickHomework=document.getElementById('classroomQuickHomework'),quickStatus=document.getElementById('classroomQuickStatus');
@@ -2532,8 +2552,11 @@ const quickGrade=document.getElementById('classroomQuickGrade'),quickHomework=do
 });
 function quickHighlightGrade(){for(const button of quickGrade.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===quickGrade.value))}
 
-const homeworkButton=document.getElementById('classroomQuickHomeworkButton');let classroomQuickOpenedAt=0;
-homeworkButton.onclick=()=>{if(performance.now()-classroomQuickOpenedAt<60||quickPending)return;quickHomework.checked=!quickHomework.checked;homeworkButton.setAttribute('aria-pressed',String(quickHomework.checked));quickSave('homework')};
+const homeworkButton=document.getElementById('classroomQuickHomeworkButton');
+/* Das Fenster öffnet sich beim Loslassen, oft unter dem Finger. Der Klick, der noch zum Antippen des Tisches gehört, trägt darin nichts ein */
+let classroomQuickOpenedAt=0,quickGedrueckt=false;addEventListener('pointerdown',e=>{quickGedrueckt=classroomQuick.contains(e.target)},true);
+classroomQuick.addEventListener('click',e=>{if(e.detail/* nicht die Tastatur */&&!quickGedrueckt&&performance.now()-classroomQuickOpenedAt<500){e.preventDefault();e.stopPropagation()}},true);
+homeworkButton.onclick=()=>{if(quickPending)return;quickHomework.checked=!quickHomework.checked;homeworkButton.setAttribute('aria-pressed',String(quickHomework.checked));quickSave('homework')};
 let quickPerson=null,quickPending=null,quickDanach=null/* Platz, auf den getippt wurde, während noch gespeichert wird */,lessonGroup=null,quickCloseAfterSave=false;
 const lessonChoices=new Map();
 let classroomLastSavedGrade=null;
@@ -2603,7 +2626,8 @@ function quickSave(type){
 quickHomework.onchange=()=>quickSave('homework');
 quickAbsent.onchange=()=>{if(!quickPerson||quickPending)return;const group=classroomCurrentGroup(),absent=quickAbsent.checked;group.attendance??={};group.attendance[classroomDate.value]??={};group.attendance[classroomDate.value][quickPerson.id]=absent;parent.postMessage({type:'classroom:attendance',classId:group.id,studentId:quickPerson.id,date:classroomDate.value,absent},'*');classroomMarkAbsent();if(qeSheet()){quickReadValues();qeMarkCurrent()}else quickClose()};
 window.addEventListener('message',event=>{if(event.source!==parent||event.data?.type!=='classroom:save-result'||event.data.requestId!==quickPending)return;quickPending=null;/* 12.35: Wartezeit protokollieren */{const w=Math.round(performance.now()-(window.__qT0||performance.now()));if(w>700)window.classroomLogError?.('Langsam gespeichert (Sitzplan wartet '+w+' ms auf die App)','quick-entry.js')}if(event.data.ok&&event.data.historyContext){classroomLastSavedGrade=event.data.historyContext;classroomRefreshLesson()}const danach=quickDanach;quickDanach=null;if(event.data.ok&&(quickCloseAfterSave||danach)){quickCloseAfterSave=false;if(danach)classroomOpenStudent(...danach);else quickClose();return}quickCloseAfterSave=false;quickReadValues();quickStatus.textContent=event.data.ok?'Gespeichert':event.data.message||'Speichern fehlgeschlagen. Bitte erneut auswählen.'});
-document.addEventListener('pointerdown',event=>{if(!classroomQuick.hidden&&!classroomQuick.contains(event.target))quickClose()},true);
+/* Am iPhone rückt der Plan beim Öffnen und Schließen. Ein Tipp auf den nächsten Tisch lässt das Fenster deshalb offen, sonst läge beim Loslassen ein anderer Tisch unter dem Finger */
+document.addEventListener('pointerdown',event=>{if(!classroomQuick.hidden&&!classroomQuick.contains(event.target)&&!(qeSheet()&&qeSeats().some(s=>s.cell.contains(event.target))))quickClose()},true);
 document.addEventListener('keydown',event=>{if(event.key==='Escape')quickClose()});
 window.addEventListener('resize',()=>{if(qeSheet()){if(!classroomQuick.hidden)qeLayout()}else quickClose()});window.addEventListener('scroll',()=>{if(!qeSheet())quickClose()},true);
 ;
@@ -3016,7 +3040,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  // iPhone: ohne Spaltenbuchstaben und Reihennummern – mehr Platz für die Tische.
  const PH=matchMedia('(max-width:540px) and (orientation:portrait), (max-height:500px) and (pointer:coarse) and (orientation:landscape)'),hw=()=>PH.matches?0:35,hh=()=>PH.matches?0:45;
  const PZL=20,PZR=20;
-/* beim Öffnen steht der Plan am Mac und PC bei 100 %, auf dem iPad ist er eingepasst */ const tablet=classroomDevice.touch();let scale=1,fit=tablet,/* Höhe der leeren Reihen */leerHoehe=45,rotated=false,fullBarW=0;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
+/* beim Öffnen steht der Plan am Mac und PC bei 100 %, auf dem iPad ist er eingepasst */ const tablet=classroomDevice.touch();let scale=1,fit=tablet,/* Höhe der leeren Reihen */leerHoehe=45,rotated=false;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
  const min=.1,max=1.5;
  /* Leiste über dem Plan: links die Ansicht (runde Knöpfe und Umschalter), rechts Spalte, Bearbeiten und Legende (Aufteilung: stil/sitzplan.css) */
  const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
@@ -3059,15 +3083,11 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
    const vis=cells.filter(c=>c.style.display!=='none'),R=new Map(),C=new Map();
    for(const c of vis){const r=parseInt(c.style.gridRow,10),k=parseInt(c.style.gridColumn,10),full=!!gridData[Number(c.dataset.row)]?.[Number(c.dataset.col)];if(!R.has(r))R.set(r,false);if(!C.has(k))C.set(k,false);if(full){R.set(r,true);C.set(k,true)}}
    const rowsN=R.size,eR=[...R.values()].filter(v=>!v).length,eC=[...C.values()].filter(v=>!v).length;
-   const top=scroll.getBoundingClientRect().top+window.scrollY,availH=Math.max(120,window.innerHeight-top-14);let availW=Math.max(100,scroll.clientWidth);/* 8.64: bündig mit den Knöpfen – Plaketten dürfen überstehen (overflow sichtbar) */
+   const top=scroll.getBoundingClientRect().top+window.scrollY,availH=Math.max(120,window.innerHeight-top-14);const availW=Math.max(100,scroll.clientWidth);/* 8.64: bündig mit den Knöpfen – Plaketten dürfen überstehen (overflow sichtbar) */
    const W=(colW)=>hw()+[...C.values()].reduce((a,v)=>a+(v?75:colW)+5,0)-(hw()?0:5),H=(rowH,emptyH)=>hh()+[...R.values()].reduce((a,v)=>a+(v?rowH:emptyH)+5,0);
-   /* 8.59: iPhone quer – begrenzt die Breite den Plan, werden Datum/Perspektive zu kleinen Knöpfen (Symbol + H/G bzw. P). Entscheidung aus der Gesamtbreite (Plan + Knöpfe) – kein Hin- und Herspringen. */
-   const bar=grid.previousElementSibling?.classList.contains('pl-seatbar')?grid.previousElementSibling:null,landscape=PLQ.matches;
-   if(bar&&landscape&&bar.offsetParent){const cur=bar.getBoundingClientRect().width,compact=bar.classList.contains('pl-compact');if(!compact&&cur>40)fullBarW=cur;const base=scroll.clientWidth+cur,wFull=base-(fullBarW||150),wComp=base-52;
-    const hFit=Math.min(1,availH/H(45,eR?10:45)),want=wFull/W(75)<hFit-.01;if(want!==compact)bar.classList.toggle('pl-compact',want);availW=Math.max(100,want?wComp:wFull)}
-   else if(bar?.classList.contains('pl-compact'))bar.classList.remove('pl-compact');
+   const landscape=PLQ.matches;
    const plain=Math.min(1,availW/W(75));
-   if(H(45,45)*plain>availH+1&&(eR||rowsN)){
+   if(H(45,45)*plain>availH+1&&(eR||rowsN)||landscape&&eC&&plain<1/* quer neben dem Bewertungsfenster */){
     /* 8.74: leere Spalten nur verschmälern, wenn die Breite begrenzt – reicht die Breite, bleiben sie normal breit */
     const rowFor=sw=>{let h=45;if(H(45,10)*sw>availH){const full=rowsN-eR;h=Math.max(34,Math.floor(((availH/sw)-hh()-eR*15-full*5)/Math.max(1,full)))}return h};
     let colW=75,sw=Math.min(1,availW/W(75)),rowH=rowFor(sw);
@@ -3084,7 +3104,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
     if(grow>0&&room>2){const f=Math.min(1.6,1+room/grow);for(const [r,h] of cur)if(h>10)cur.set(r,h*f);board.style.gridTemplateRows=`${hh()}px ${rowsE.map(([r])=>cur.get(r)+'px').join(' ')}`;
      for(const c of vis){const h=cur.get(parseInt(c.style.gridRow,10));if(h){c.style.setProperty('height',h+'px','important');c.style.setProperty('min-height','0','important');c.style.setProperty('box-sizing','border-box','important')}}
      d.height=hh()+[...cur.values()].reduce((a,h)=>a+h+5,0);board.style.height=d.height+'px'}}
-  }else{const b=grid.previousElementSibling;if(b?.classList.contains('pl-compact'))b.classList.remove('pl-compact')}
+  }
   /* eingepasst: rechts bündig mit dem Ende der Schalterzeile, links 20 px in den Kartenrand; vor dem Messen, weil sich dadurch die Breite ändert */
   scroll.classList.toggle('pz-wide',liteScale===null&&fit);
   /* „Einpassen“ füllt Breite und Höhe: Die Breite bestimmt die Größe der Tische; ist der Plan dann zu hoch, werden nur die leeren Reihen schmaler (Tische behalten ihr Seitenverhältnis), und erst wenn das nicht reicht, wird alles kleiner. Der Regler ändert danach nur die Größe, die Reihen bleiben schmal. Beim Bearbeiten des Raums sind alle Reihen gleich hoch */
@@ -4266,9 +4286,9 @@ async function clearNames(){
  const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  const dateLabel=v=>{const t=new Date(),today=iso(t),y=new Date(t);y.setDate(t.getDate()-1);if(v===today)return 'Heute';if(v===iso(y))return 'Gestern';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return 'Datum';const d=new Date(+m[1],+m[2]-1,+m[3]);return ['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]+', '+m[3]+'.'+m[2]+'.'};
  const bar=document.createElement('div');bar.className='pl-seatbar';
- bar.innerHTML='<label class="pl-date" role="button" tabindex="0" aria-label="Datum wählen"><span class="pl-date-text">Heute</span><span class="pl-chev">▾</span></label><span class="pl-dnav" role="group" aria-label="Zwischen Unterrichtsstunden wechseln"><button type="button" class="pl-dstep" data-dir="prev" aria-label="Vorige Stunde mit Unterricht">‹</button><button type="button" class="pl-dtoday" aria-label="Zurück zu heute"><i aria-hidden="true"></i></button><button type="button" class="pl-dstep" data-dir="next" aria-label="Nächste Stunde mit Unterricht">›</button></span><div class="cd-pop pl-cal" role="dialog" aria-label="Kalender" hidden></div><button type="button" class="pl-rotate" aria-pressed="false" data-short="P"><span aria-hidden="true">⇅</span> Perspektive</button>';
+ bar.innerHTML='<label class="pl-date" role="button" tabindex="0" aria-label="Datum wählen"><span class="pl-date-text">Heute</span><span class="pl-chev">▾</span></label><span class="pl-dnav" role="group" aria-label="Zwischen Unterrichtsstunden wechseln"><button type="button" class="pl-dstep" data-dir="prev" aria-label="Vorige Stunde mit Unterricht">‹</button><button type="button" class="pl-dtoday" aria-label="Zurück zu heute"><i aria-hidden="true"></i></button><button type="button" class="pl-dstep" data-dir="next" aria-label="Nächste Stunde mit Unterricht">›</button></span><div class="cd-pop pl-cal" role="dialog" aria-label="Kalender" hidden></div><button type="button" class="pl-rotate" aria-pressed="false" aria-label="Lehrer-/Schülersicht"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M5 7l3-3 3 3M16 20V4M13 17l3 3 3-3"/></svg><span>Perspektive</span></button>';
  const dateInput={value:''},/* 9.03: eigener Kalender statt iOS-Datumswahl */dateText=bar.querySelector('.pl-date-text'),rotateBtn=bar.querySelector('.pl-rotate');
- const syncDate=()=>{dateInput.value=classroomDate.value;dateText.textContent=dateLabel(classroomDate.value);{const l=dateText.textContent;bar.querySelector('.pl-date').dataset.short=l==='Heute'?'H':l==='Gestern'?'G':(/(\d+)\./.exec(l)?.[1]||'D').replace(/^0/,'')}bar.querySelector('.pl-date').classList.toggle('is-past',classroomDate.value!==iso(new Date()))};
+ const syncDate=()=>{dateInput.value=classroomDate.value;dateText.textContent=dateLabel(classroomDate.value);bar.querySelector('.pl-date').classList.toggle('is-past',classroomDate.value!==iso(new Date()))};
  {const nav=()=>window.classroomDateNav,cal=bar.querySelector('.pl-cal'),dl=bar.querySelector('.pl-date');
   dl.addEventListener('click',e=>{e.preventDefault();nav()?.toggle(cal,bar)});dl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nav()?.toggle(cal,bar)}});
   bar.querySelectorAll('.pl-dstep').forEach(b=>b.onclick=()=>nav()?.[b.dataset.dir]());bar.querySelector('.pl-dtoday').onclick=()=>nav()?.today();
@@ -4293,7 +4313,6 @@ async function clearNames(){
  setTimeout(ensure,300);setTimeout(ensure,1500);
 })();
 
-/* 8.59: iPhone quer – reicht die Breite nicht, werden die Knöpfe klein (▾ H/G bzw. ⇅ P), damit der Sitzplan größer wird (gesteuert von plan-zoom.js). */
 /* 8.66: iPhone quer – Sitzplan und Eingabe als zwei gleich hohe Karten, Knöpfe in Pillenform wie „H“/„P“ (Vorschlag B). */
 // 8.96: iPhone hochkant – Unterrichtsfenster wie die Noten-Karte: 6 px Rand, gleiche Rundung, füllt die Höhe bis zur Leiste.
 /* 9.28: iPhone quer – die Tische bekommen die volle Breite; Datum, ‹ ◉ › und Perspektive liegen hinter dem runden Knopf „⋯“ unten rechts.
@@ -5045,7 +5064,7 @@ async function clearNames(){
    +(narrow()?'<div class="ein-sacts ein-sacts2 ein-sb"><button type="button" class="ein-b" data-ord title="Reihen und Einheiten ordnen, laden, exportieren und entfernen">Inhalte organisieren …</button><button type="button" class="ein-b ein-ib ein-ico" data-load title="Datei laden: Reihen (.cmreihe), Einheiten (.cmeinheit), Vokabel- und Grammatik-Pakete, Übersetzungstexte (.cmtext) oder ein Zip" aria-label="Datei laden …">'+UN.ICO.down+'</button></div>':'')+'</div>'
    +'<div class="ein-handle" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Seitenmenü breiter oder schmaler ziehen" title="Ziehen: Seitenmenü breiter oder schmaler · Doppelklick: Standardbreite"><span class="sp-side-pill" aria-hidden="true">⋮</span><span class="sp-side-line" aria-hidden="true"></span><span class="sp-side-badge" aria-hidden="true"></span></div>'
    +'<div class="ein-main"><button type="button" class="ein-pick" data-pick>☰ '+(rh?UN.esc(rh.title):l?UN.esc(UN.lname(l)):u?UN.esc(inR0(u)?.title||u.title):tp?UN.esc(tp.title):'Einheit wählen')+' ▾</button>'
-   +(rh?UN.reiheHtml(rh):l||u||tp?'<div class="ein-mh"><h2>'+title+'</h2><span class="sp"></span>'+airHead(l)+UN.wbKnopf()+(UN.cx.key&&UN.items().includes(UN.sel)?'<span class="ein-togw"><button type="button" class="ein-curb'+(st?' on':'')+'" data-stand aria-pressed="'+!!st+'" aria-label="Aktuelle '+(l?'Lektion':'Einheit')+' der '+UN.esc(cls)+'" title="'+(st?'Aktuell – „Unterricht“ öffnet für die '+UN.esc(cls)+' automatisch diese '+(l?'Lektion':'Einheit')+'. Tippen zum Aufheben.':'Als aktuelle '+(l?'Lektion':'Einheit')+' der '+UN.esc(cls)+' markieren')+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path class="bm" d="M7 3h10v18l-5-4-5 4z"/></svg></button>'+pinBtn(l,u,cls,subj)+(l&&UN.data.units.some(x=>x.subject==='latein'&&String(x.lesson)===l.k)||l&&UN.edOf('les:'+l.k).own?.length?'<button type="button" class="ein-curb'+(UN.lEdit?' on':'')+'" data-ledit aria-pressed="'+UN.lEdit+'" title="'+(UN.lEdit?'Bearbeiten beenden':'Lernpakete bearbeiten: verschieben, umbenennen, ausblenden, löschen')+'" style="margin-left:8px">'+UN.ICO.pen+'</button>':'')+'</span>':UN.cx.key?'<span class="ein-tog off" style="cursor:default" title="„Aktuell“ gilt je Lerngruppe. Wechsle in eine '+(l?'Latein':(UN.SUBJ[(u||tp)?.subject]||'passende'))+'-Klasse, um diese '+(l?'Lektion':'Einheit')+' dort als aktuell zu markieren.">„Aktuell“ nur in einer '+(l?'Latein':(UN.SUBJ[(u||tp)?.subject]||'passenden'))+'-Klasse · gewählt: '+UN.esc(cls)+' · '+UN.esc(subj)+'</span>':'')+'</div>'
+   +(rh?UN.reiheHtml(rh):l||u||tp?'<div class="ein-mh"><h2>'+title+'</h2><span class="sp"></span>'+airHead(l)+UN.wbKnopf(l?'latein':(u||tp).subject||UN.cx.subject)+(UN.cx.key&&UN.items().includes(UN.sel)?'<span class="ein-togw"><button type="button" class="ein-curb'+(st?' on':'')+'" data-stand aria-pressed="'+!!st+'" aria-label="Aktuelle '+(l?'Lektion':'Einheit')+' der '+UN.esc(cls)+'" title="'+(st?'Aktuell – „Unterricht“ öffnet für die '+UN.esc(cls)+' automatisch diese '+(l?'Lektion':'Einheit')+'. Tippen zum Aufheben.':'Als aktuelle '+(l?'Lektion':'Einheit')+' der '+UN.esc(cls)+' markieren')+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path class="bm" d="M7 3h10v18l-5-4-5 4z"/></svg></button>'+pinBtn(l,u,cls,subj)+(l&&UN.data.units.some(x=>x.subject==='latein'&&String(x.lesson)===l.k)||l&&UN.edOf('les:'+l.k).own?.length?'<button type="button" class="ein-curb'+(UN.lEdit?' on':'')+'" data-ledit aria-pressed="'+UN.lEdit+'" title="'+(UN.lEdit?'Bearbeiten beenden':'Lernpakete bearbeiten: verschieben, umbenennen, ausblenden, löschen')+'" style="margin-left:8px">'+UN.ICO.pen+'</button>':'')+'</span>':UN.cx.key?'<span class="ein-tog off" style="cursor:default" title="„Aktuell“ gilt je Lerngruppe. Wechsle in eine '+(l?'Latein':(UN.SUBJ[(u||tp)?.subject]||'passende'))+'-Klasse, um diese '+(l?'Lektion':'Einheit')+' dort als aktuell zu markieren.">„Aktuell“ nur in einer '+(l?'Latein':(UN.SUBJ[(u||tp)?.subject]||'passenden'))+'-Klasse · gewählt: '+UN.esc(cls)+' · '+UN.esc(subj)+'</span>':'')+'</div>'
      +(l?UN.tocHtml(l)+UN.lessonTiles(l):tp?'<p class="ein-sub">'+[tp.ch,tp.part].filter(Boolean).map(UN.esc).concat('Jahrgang '+tp.jg).join(' · ')+'</p>'+UN.sbLine('tp:'+tp.title,tp.title,tp.jg,tp.subject||UN.cx.subject)+'<div class="ein-empty">Zu diesem Thema gibt es noch keine digitale Lerneinheit. Du kannst es trotzdem als aktuelles Thema der '+UN.esc(cls)+' markieren oder anheften.</div>':'<p class="ein-sub">'+[...(inR?[inR.ch,inR.part]:[u.sub]).filter(Boolean).map(UN.esc),'Jahrgang '+u.jg].join(' · ')+'</p>'+UN.sbLine('u:'+u.u,inR0(u)?.title||u.title,u.jg,u.subject||UN.cx.subject)+UN.unitTiles(u))
     :'<div class="ein-empty">Für die '+UN.esc(cls)+(subj?' ('+UN.esc(subj)+')':'')+' sind noch keine Einheiten vorhanden.</div><div class="ein-acts">'+UN.btn('load','','Datei laden …')+'</div>')+'</div>';
   UN.wireTree();
@@ -5136,7 +5155,7 @@ async function clearNames(){
  function unitTT(u){for(const l of UN.data.lessons||[]){const i=(l.tt||[]).findIndex(x=>x.u&&x.u===u.u);if(i>=0){const x=l.tt[i],k=l.k;return UN.tile('T','t3','Übersetzungs-Trainer',UN.esc(x.title)+' · '+x.n+' Sätze'+(x.hunt?' · '+UN.esc(x.hunt):''),UN.btn('pt',k+'|'+i,'Ansehen','look')+UN.btn('tt',k+'|'+i,'Link senden …','pri')+(u.book?SPB.replace('abg ein-icb','air ein-icb'):'')+UN.AB('pt-'+k+(i?'.'+(i+1):''))+SPB.replace('abg ein-icb','ein-icb ein-one'))}}return ''}
  function unitTiles(u){return '<div class="ein-tiles">'
    /* 11.37: „Grundlagen“-Einheiten (AFB I) mit Kurzinfo und dem Hinweis auf die Vertiefung in GoodNotes */
-   +UN.tile('','t2 ein-unit','Lerneinheit (iPad)'+(/westermann/i.test(u.verlag||u.publisher||'')?WES:OWN),(u.gl?'<span class="gl-meta"><span class="vt1">AFB I</span><span>'+u.gl.n+' Stationen</span><span>ca. '+u.gl.min+' Min.</span><span>wischen · ziehen · antippen</span></span>':'')+(u.book?'mit Schulbuchmaterial ✓':'ohne Schulbuchmaterial')+(u.subs?' · '+u.subs+' Abgabe'+(u.subs>1?'n':'')+' gescannt':''),/* 1.614: nur Symbole – Text als Hinweis und für VoiceOver */UN.btn('pl',u.u,'Ansehen','look').replace('<button ','<button title="Ansehen" aria-label="Ansehen" ')+UN.btn('qr',u.u,'Start','pri').replace('<button ','<button aria-label="Verteilen" ')+UN.btn('ov',u.u,'Abgaben scannen und auswerten','abg').replace('<button ','<button aria-label="Abgaben" ')+(u.book?UN.btn('air',u.u,u.dat?'Einheit per AirDrop':'Material per AirDrop','air').replace('<button ','<button hidden '):'')+UN.btn('uexp',u.u,'Exportieren …','ghost'))+unitTT(u)
+   +UN.tile('','t2 ein-unit','Lerneinheit (iPad)'+(/westermann/i.test(u.verlag||u.publisher||'')?WES:OWN),(u.gl?'<span class="gl-meta"><span class="vt1">AFB I</span><span>'+u.gl.n+' Stationen</span><span>ca. '+u.gl.min+' Min.</span><span>wischen · ziehen · antippen</span></span>':'')+(u.book?'mit Material ✓':'ohne Material')+(u.subs?' · '+u.subs+' Abgabe'+(u.subs>1?'n':'')+' gescannt':''),/* 1.614: nur Symbole – Text als Hinweis und für VoiceOver */UN.btn('pl',u.u,'Ansehen','look').replace('<button ','<button title="Ansehen" aria-label="Ansehen" ')+UN.btn('qr',u.u,'Start','pri').replace('<button ','<button aria-label="Verteilen" ')+UN.btn('ov',u.u,'Abgaben scannen und auswerten','abg').replace('<button ','<button aria-label="Abgaben" ')+(u.book?UN.btn('air',u.u,u.dat?'Einheit per AirDrop':'Material per AirDrop','air').replace('<button ','<button hidden '):'')+UN.btn('uexp',u.u,'Exportieren …','ghost'))+unitTT(u)
    +(u.vt&&u.book?UN.tile('','t5','Aufgabensammlung'+OWN,'<span class="gl-meta">'+(u.afb1?'<span class="vt1">AFB I</span>':'')+'<span class="vt2">AFB II</span><span class="vt3">AFB III</span><span>'+u.vt+' Aufgaben</span><span class="st-w">nur für dich</span></span>Aufgaben zum Auswählen – mit Lösungen und Smartboard-Ansicht',UN.btn('vt',u.u,'Öffnen','look')):'')
    +(u.dat?'':UN.tile('B','t3','Schulbuchmaterial',u.book?'auf diesem Gerät geladen ✓':'noch nicht geladen (.cmeinheit)',UN.btn('load','',u.book?'Neu laden …':'Datei laden …')))+(u.dat?'<p class="ein-foot" style="grid-column:1/-1;margin:2px">Die Schüler-iPads brauchen die Einheit einmal als Datei: „Verteilen“ › „Datei per AirDrop“ und auf dem iPad sichern. Dann im Lernordner auf „Datei öffnen“ tippen – Name und Klasse sind schon da, wenn die Klasse einmal einen Start-QR gescannt hat. Oder wie bisher: Start-QR scannen und „Datei laden …“.</p>':'')+'</div>'}
  const MMS=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>',MMU=MMS('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M21 20c0-2.8-1.8-5-4-5.7"/>'),MMT=MMS('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/>'),MMI={ps:MMS('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'),pas:MMS('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),zexp:MMS('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>'),kol:MMU,kolp:MMU,gr:MMT,voc:MMT,wh:MMT,alan:MMS('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'),uexp:MMS('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>'),_:MMS('<path d="M9 6l6 6-6 6"/>')};
@@ -5436,7 +5455,7 @@ async function clearNames(){
   down:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>'};/* 11.91: „Datei laden“ wie beim Backup – Pfeil nach oben zur Linie */
  const lesSum=l=>{const us=UN.data.units.filter(u=>u.subject==='latein'&&String(u.lesson)===l.k).length,a=[l.nV&&'Vokabeln',l.gr.length&&'Grammatik',l.tt.length&&(l.tt.length>1?l.tt.length+' Texte':'Lektionstext'),us&&us+' Lernpaket'+(us>1?'e':''),UN.ALA[l.k]&&'Lateinarbeit'].filter(Boolean);return a.length?a.join(' · '):'noch keine Inhalte geladen'};
  function reiheHtml(r){const L=UN.eff(r),vis=L.filter(x=>!x.hid),nh=L.length-vis.length,subj=UN.SUBJN(r.subject);
-  const head='<div class="ein-mh"><h2>'+UN.esc((r.lab?r.lab+' · ':'')+r.title)+'</h2><span class="sp"></span>'+UN.wbKnopf()+'<button type="button" class="ein-b ein-ib" data-rexp>'+UN.ICO.up+'Reihe exportieren</button><button type="button" class="ein-curb'+(UN.rEdit?' on':'')+'" data-redit aria-pressed="'+UN.rEdit+'" title="'+(UN.rEdit?'Bearbeiten beenden':'Reihe bearbeiten: verschieben, umbenennen, ausblenden, löschen')+'">'+UN.ICO.pen+'</button></div>'
+  const head='<div class="ein-mh"><h2>'+UN.esc((r.lab?r.lab+' · ':'')+r.title)+'</h2><span class="sp"></span>'+UN.wbKnopf(r.subject)+'<button type="button" class="ein-b ein-ib" data-rexp>'+UN.ICO.up+'Reihe exportieren</button><button type="button" class="ein-curb'+(UN.rEdit?' on':'')+'" data-redit aria-pressed="'+UN.rEdit+'" title="'+(UN.rEdit?'Bearbeiten beenden':'Reihe bearbeiten: verschieben, umbenennen, ausblenden, löschen')+'">'+UN.ICO.pen+'</button></div>'
    +'<p class="ein-sub">'+[r.ch&&UN.esc(r.ch),UN.esc(subj)+(r.subject==='latein'?'':' · Jahrgang '+r.jg),r.src&&UN.esc(r.src),vis.length+' Einträge'+(nh?' · '+nh+' ausgeblendet':'')].filter(Boolean).join(' · ')+'</p>';
   if(!UN.rEdit)return head+'<div class="rh-list">'+vis.map((x,i)=>{const un=x.u&&UN.data.units.find(y=>y.u===x.u),ll=x.les!=null?UN.data.lessons.find(l=>l.k===x.les):null;return '<button type="button" class="rh-row" data-go="'+UN.esc(UN.topicId(r,r.jg,x,un))+'"><span class="rh-n">'+(ll?UN.esc(ll.tag):i+1)+'</span><span class="rh-t">'+UN.esc(x.t)+'<small>'+(ll?lesSum(ll):un?(un.gl?un.gl.n+' Stationen · ca. '+un.gl.min+' Min.':'Lerneinheit'):x.own?'eigener Eintrag':r.subject==='latein'?'im Buch':'noch keine Lerneinheit')+'</small></span>'+((UN.NEU['r:'+r.id]?.k||[]).includes(x.k)||(un&&UN.NEU['u:'+un.u])?UN.NEUB:'')+(UN.isStand(UN.topicId(r,r.jg,x,un))?'<span class="stand">aktuell</span>':'')+'</button>'}).join('')+'</div>'
    +'<p class="ein-foot" style="margin:14px 2px 0">Mit dem Stift kannst du die Reihe ändern. Die Änderungen gelten nur auf diesem Gerät; „Reihe exportieren“ speichert sie in eine neue Datei.</p>';
@@ -5905,8 +5924,8 @@ async function clearNames(){
   dlg.querySelectorAll('.wb-c').forEach(b=>b.onclick=()=>{limit=b.dataset.lim||null;dlg.querySelectorAll('.wb-c').forEach(x=>x.classList.toggle('on',x===b));render()});
   render();dlg.showModal();setTimeout(()=>inp.focus(),30)};
  const ICON='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6M9 10.5h4"/></svg>';
- /* Knopf im Kopf der Lektion, Einheit oder Reihe */
- UN.wbKnopf=()=>/^latein/.test(UN.cx.subject)?'<button type="button" class="ein-airh" data-wb title="Wörterbuch Latein ⇄ Deutsch">'+ICON+'Wörterbuch</button>':'';
+ /* Knopf im Kopf der Lektion, Einheit oder Reihe (fach = deren Fach) */
+ UN.wbKnopf=fach=>/^latein/.test(fach)?'<button type="button" class="ein-airh" data-wb title="Wörterbuch Latein ⇄ Deutsch">'+ICON+'Wörterbuch</button>':'';
 })();
 ;
 
