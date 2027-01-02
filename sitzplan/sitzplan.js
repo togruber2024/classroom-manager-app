@@ -3045,12 +3045,12 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  /* Buchstaben und Nummern nur, wenn man Plätze benennt: beim Umstellen der Tische und bei „Feste Plätze“, am iPhone nie. Ohne sie ist oben Platz für die Nummern der Gruppen */
  const PH=matchMedia('(max-width:540px) and (orientation:portrait), (max-height:500px) and (pointer:coarse) and (orientation:landscape)'),festePlaetze=document.getElementById('tab-einzel');let koepfe=false;const hw=()=>koepfe?35:0,hh=()=>koepfe?45:PH.matches?0:5;
  const PZL=20,PZR=20;
-/* beim Öffnen steht der Plan am Mac und PC bei 100 %, auf dem iPad ist er eingepasst */ const tablet=classroomDevice.touch();let scale=1,fit=tablet,/* Höhe der leeren Reihen */leerHoehe=45,rotated=false;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
+/* normal = ursprüngliche Ansicht: 110 % am Mac und PC oder die größte Stufe, bei der auch die Knöpfe unter dem Plan zu sehen sind; 100 % auf dem iPad. So steht der Plan beim Öffnen, auf dem iPad ist er dann eingepasst */ const tablet=classroomDevice.touch();let scale=1,fit=tablet,normal=!tablet,/* Höhe der leeren Reihen */leerHoehe=45,rotated=false;const PLQ=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
  const min=.1,max=1.5;
  /* Leiste über dem Plan: links die Ansicht (runde Knöpfe und Umschalter), rechts Spalte, Bearbeiten und Legende (Aufteilung: stil/sitzplan.css) */
  const S=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
  const controls=document.createElement('div');controls.className='sp-leiste';controls.setAttribute('role','group');controls.setAttribute('aria-label','Ansicht des Sitzplans');
- controls.innerHTML='<span class="sp-seg sp-zoom" role="group" aria-label="Größe des Sitzplans"><input type="range" min="10" max="150" step="5" value="100" aria-label="Zoom des Sitzplans"><button type="button" data-zoom-voll title="Ursprüngliche Ansicht: 100 %, alle Reihen gleich hoch">100 %</button><button type="button" data-zoom-fit aria-label="Einpassen" title="Einpassen: füllt Breite und Höhe, leere Reihen werden schmaler">'+S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8" y="8" width="8" height="8" rx="1.5"/>')+'</button></span><button type="button" id="classroomRotateButton" class="sp-rund" aria-label="Lehrer-/Schülersicht">'+S('<path d="M8 4v16M5 7l3-3 3 3M16 20V4M13 17l3 3 3-3"/>')+'</button>';
+ controls.innerHTML='<span class="sp-seg sp-zoom" role="group" aria-label="Größe des Sitzplans"><input type="range" min="10" max="150" step="5" value="100" aria-label="Zoom des Sitzplans"><button type="button" data-zoom-voll></button><button type="button" data-zoom-fit aria-label="Einpassen" title="Einpassen: füllt Breite und Höhe, leere Reihen werden schmaler">'+S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8" y="8" width="8" height="8" rx="1.5"/>')+'</button></span><button type="button" id="classroomRotateButton" class="sp-rund" aria-label="Lehrer-/Schülersicht">'+S('<path d="M8 4v16M5 7l3-3 3 3M16 20V4M13 17l3 3 3-3"/>')+'</button>';
  // Bewertungen (im Sitzplan): Schalter (an = Noten und Hausaufgaben-Status an den Plätzen sichtbar).
  const assessmentSwitch=document.createElement('label');assessmentSwitch.className='sp-rund plan-assess-switch';
  assessmentSwitch.innerHTML='<input type="checkbox" role="switch" aria-label="Bewertungen am Platz">';
@@ -3069,6 +3069,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  /* 11.00: Farbfeld-Knopf wie das linke Feld des Vierfach-Schalters – grün mit rotem Rahmen = Farben sichtbar, weiß mit orangem Rand = ausgeblendet */
  grid.before(controls);const slider=controls.querySelector('input'),prozent=controls.querySelector('[data-zoom-voll]'),fitButton=controls.querySelector('[data-zoom-fit]'),rotate=controls.querySelector('#classroomRotateButton');
 
+ /* am Mac und iPad rollt der Kasten mit dem Plan, nicht die Seite (fit-panels.js) */const rollbar=()=>grid.closest('.sp-fit-box')||document.scrollingElement;
  function dimensions(){return {width:35+COLS*75+COLS*5,height:(ROWS+1)*45+ROWS*5}}
  function update(){
   controls.hidden=grid.hidden;if(grid.hidden)return;
@@ -3115,7 +3116,8 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
   scroll.classList.toggle('pz-wide',liteScale===null&&(fit||!koepfe));
   /* „Einpassen“ füllt Breite und Höhe: Die Breite bestimmt die Größe der Tische; ist der Plan dann zu hoch, werden nur die leeren Reihen schmaler (Tische behalten ihr Seitenverhältnis), und erst wenn das nicht reicht, wird alles kleiner. Der Regler ändert danach nur die Größe, die Reihen bleiben schmal. Beim Bearbeiten des Raums sind alle Reihen gleich hoch */
   if(liteScale===null&&scroll.clientWidth>0){const voll=new Set(used.map(c=>parseInt(c.style.gridRow,10))),leer=crop?rowCount-voll.size:0,breit=Math.min(max,(scroll.clientWidth-PZR-(koepfe?0:PZL))/d.width),
-    hoch=Math.max(160,window.innerHeight-scroll.getBoundingClientRect().top-window.scrollY-(grid.querySelector('.classroom-plan-actions')?.offsetHeight||40)-56);
+    hoch=Math.max(160,window.innerHeight-scroll.getBoundingClientRect().top-rollbar().scrollTop-(grid.querySelector('.classroom-plan-actions')?.offsetHeight||40)-56),
+    /* unten schaden ein paar Pixel zu viel nicht */ziel=tablet?100:Math.max(70,Math.min(110,5*Math.floor(20*Math.min(breit,hoch/d.height+.02))));prozent.dataset.ziel=ziel+' %';if(normal)scale=ziel/100;
    if(fit)leerHoehe=leer?Math.floor(Math.max(14,Math.min(45,(hoch/breit-hh()-voll.size*50)/leer-5))):45;
    if(leer&&leerHoehe<45){d.height=hh()+voll.size*50+leer*(leerHoehe+5);board.style.height=d.height+'px';
     board.style.gridTemplateRows=[hh(),...Array.from({length:rowCount},(_,i)=>voll.has(i+2)?45:leerHoehe)].map(x=>x+'px').join(' ');
@@ -3126,7 +3128,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
   /* 9.89: Plan waagerecht mittig (nicht in der schlanken iPhone-Ansicht); ist er breiter als die Fläche, beginnt er links und scrollt */const centered=liteScale===null;viewport.style.marginLeft=centered?'auto':'';viewport.style.marginRight=centered?'auto':'';scroll.style.paddingLeft=centered&&(!koepfe||fit&&d.width*scale<=scroll.clientWidth-PZL-PZR)?PZL+'px':'';
   // Gruppenlegende endet bündig mit dem rechten Rand des Sitzplans.
   const legend=grid.querySelector(':scope > .main-group-legend');if(legend){const w=Math.round(d.width*scale);for(const [k,v] of [['width',w+'px'],['max-width','100%'],['justify-self','start'],['align-self',liteScale===null?'center':'flex-start'],['justify-content','flex-end'],['box-sizing','border-box'],['margin-left',liteScale===null?'auto':'0'],['margin-right',liteScale===null?'auto':'0'],['padding-right','0']])legend.style.setProperty(k,v,'important')}
-  slider.value=String(Math.round(scale*100));prozent.textContent=Math.round(scale*100)+' %';prozent.setAttribute('aria-label','Größe '+prozent.textContent+', ursprüngliche Ansicht mit 100 % zeigen');fitButton.setAttribute('aria-pressed',String(fit));prozent.setAttribute('aria-pressed',String(!fit&&leerHoehe===45&&Math.round(scale*100)===100));window.classroomGruppenZeigen?.(true);
+  slider.value=String(Math.round(scale*100));prozent.textContent=Math.round(scale*100)+' %';prozent.setAttribute('aria-label','Größe '+prozent.textContent+', ursprüngliche Ansicht zeigen');fitButton.setAttribute('aria-pressed',String(fit));prozent.setAttribute('aria-pressed',String(!fit&&leerHoehe===45&&prozent.textContent===prozent.dataset.ziel));window.classroomGruppenZeigen?.(true);
  }
  const randomChoice=document.getElementById('randomStudentButton'),groesse=new ResizeObserver(()=>update());
  function build(){
@@ -3137,13 +3139,14 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
   const toolbar=document.createElement('div');toolbar.className='classroom-plan-actions';toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label','Sitzplanaktionen');
   if(actions)toolbar.append(...actions.children);if(save)toolbar.append(save);if(primary)toolbar.append(...primary.children);actions?.remove();primary?.remove();const reset=toolbar.querySelector('.btn-grid-reset'),start=toolbar.querySelector('#classroomStartButton'),print=[...toolbar.children].find(button=>button.textContent.trim()==='Drucken');if(save)save.classList.add('btn-secondary');for(const button of [randomChoice,save,print,start,reset])if(button)toolbar.append(button);grid.append(toolbar);/* ihre Knöpfe werden erst später zu Symbolen */groesse.observe(toolbar);aktualisiereZufallButton();update();
  }
- function set(value){fit=false;scale=Math.max(min,Math.min(max,value));if(typeof quickClose==='function')quickClose();update()}
- slider.oninput=()=>set(Number(slider.value)/100);prozent.onclick=()=>{leerHoehe=45;set(1)};fitButton.onclick=()=>{fit=true;if(typeof quickClose==='function')quickClose();update()};
+ function set(value){fit=normal=false;scale=Math.max(min,Math.min(max,value));if(typeof quickClose==='function')quickClose();update()}
+ const zeigen=einpassen=>{fit=einpassen;normal=!fit;if(typeof quickClose==='function')quickClose();update()};
+ slider.oninput=()=>set(Number(slider.value)/100);prozent.onclick=()=>{leerHoehe=45;zeigen(false)};fitButton.onclick=()=>zeigen(true);
 
  /* Größe mit zwei Fingern auf dem Plan: Touch, Trackpad in Safari und Mac-App (gesture…), Trackpad in Chrome (Rad mit ctrlKey). Die Stelle unter den Fingern bleibt dabei liegen; auf dem iPhone füllt der Plan den Platz immer selbst. */
  let griff=null,bild=0,radEnde=0,ersterFinger=0;const handy=()=>document.documentElement.classList.contains('ph-lite'),lage=()=>grid.querySelector('.classroom-zoom-board').getBoundingClientRect();
  function greifen(x,y,art){const r=lage();griff={art,scale,faktor:1,px:(x-r.left)/scale,py:(y-r.top)/scale,x,y}}
- function ziehen(faktor,x,y){Object.assign(griff,{faktor,x,y});bild||=requestAnimationFrame(()=>{bild=0;const g=griff;if(!g)return;set(g.scale*g.faktor);const r=lage();grid.querySelector('.classroom-plan-scroll').scrollLeft+=r.left+g.px*scale-g.x;(grid.closest('.sp-fit-box')||document.scrollingElement).scrollTop+=r.top+g.py*scale-g.y})}
+ function ziehen(faktor,x,y){Object.assign(griff,{faktor,x,y});bild||=requestAnimationFrame(()=>{bild=0;const g=griff;if(!g)return;set(g.scale*g.faktor);const r=lage();grid.querySelector('.classroom-plan-scroll').scrollLeft+=r.left+g.px*scale-g.x;rollbar().scrollTop+=r.top+g.py*scale-g.y})}
  const finger=([a,b])=>({x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,weit:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)});
  /* am Fenster, denn der Sitzplan hält die Berührung eines Namens am Dokument an (seat-drag.js) */
  addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary)ersterFinger=e.pointerId},true);
@@ -3155,12 +3158,12 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  grid.addEventListener('gestureend',()=>{if(griff?.art==='trackpad')griff=null});
  grid.addEventListener('wheel',e=>{if(!e.ctrlKey||handy())return;e.preventDefault();if(griff?.art!=='rad')greifen(e.clientX,e.clientY,'rad');clearTimeout(radEnde);radEnde=setTimeout(()=>{griff=null},200);ziehen(griff.faktor*Math.exp(-Math.max(-30,Math.min(30,e.deltaY))/100),e.clientX,e.clientY)},{passive:false});
  /* im Vollbild eingepasst, danach wieder wie vorher */
- let vorher=null;window.classroomPlanVollbild=an=>{if(an===!!vorher)return;if(an){vorher={fit,scale,leerHoehe};fit=true}else{({fit,scale,leerHoehe}=vorher);vorher=null}update()};
+ let vorher=null;window.classroomPlanVollbild=an=>{if(an===!!vorher)return;if(an){vorher={fit,normal,scale,leerHoehe};fit=true}else{({fit,normal,scale,leerHoehe}=vorher);vorher=null}update()};
  rotate.onclick=()=>{rotated=!rotated;if(typeof quickClose==='function')quickClose();update()};
  classroomHooks.add('initGrid','plan-zoom: Zoom aufbauen',{after(){build()}});build();
  new MutationObserver(()=>update()).observe(grid,{attributes:true,attributeFilter:['hidden']});
  /* erst wenn die Leiste „Tische umstellen“ da oder weg ist (mode-edit.js), stimmt die freie Höhe */document.getElementById('classroomEditRoom')?.addEventListener('change',()=>requestAnimationFrame(update));
- groesse.observe(grid);groesse.observe(festePlaetze);document.addEventListener('fullscreenchange',update);addEventListener('resize',()=>{if(fit)update()});
+ groesse.observe(grid);groesse.observe(festePlaetze);document.addEventListener('fullscreenchange',update);addEventListener('resize',()=>{if(fit||normal)update()});
  // Beim Drehen des iPads wieder einpassen.
  matchMedia('(orientation: portrait)').addEventListener('change',()=>{if(tablet)fit=true;update()});PH.addEventListener?.('change',()=>update());{let was=null;new MutationObserver(()=>{const c=document.documentElement.classList,now=c.contains('ph-lite');if(now!==was){was=now;update()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
 })();
@@ -3515,7 +3518,7 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
   /* Zeile der Einstellungen: ohne Wert und Erklärung */if(button.matches('.es-z'))return '„'+button.querySelector('.es-lab').firstChild.textContent+'“ öffnen.';
   if(button.matches('.classroom-rating-choice')){/* 10.82: Zeichen sind Grafiken – Text aus data-rating-symbol */const sym=(button.dataset.ratingSymbol||text||'').trim();return !sym||sym==='∅'?'Die mündliche Bewertung für diese Person und dieses Datum leeren.':'Die mündliche Mitarbeit mit „'+sym+'“ bewerten.'}
   if(button.matches('[data-zoom-fit]'))return 'Den Sitzplan in Breite und Höhe einpassen.';
-  if(button.matches('[data-zoom-voll]'))return 'Die ursprüngliche Ansicht zeigen: 100 %, alle Reihen gleich hoch.';
+  if(button.matches('[data-zoom-voll]'))return 'Die ursprüngliche Ansicht zeigen: '+button.dataset.ziel+', alle Reihen gleich hoch.';
   const exact={
    Drucken:'Druck- und Exportoptionen für diese Seite öffnen.',
    Backup:'App-Daten sichern oder ein Backup wiederherstellen.',
@@ -6154,7 +6157,7 @@ async function clearNames(){
  const row=(icon,cls,text,isOff)=>'<div class="r'+(isOff?' off':'')+'"><span class="ic '+(cls||'')+'">'+icon+'</span><span>'+text+'</span></div>';
  const TIPP='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l5 1.2a2 2 0 0 1 1.5 2.3l-.7 3.5a3 3 0 0 1-3 2.5h-2.5a4 4 0 0 1-3.2-1.6L6 15.2a1.4 1.4 0 0 1 2.1-1.8L9 14z"/></svg>',ZIEH='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
  function topRows(bar){const out=[],q=s=>bar.querySelector(s),add=(s,text,icon,cls)=>{const el=q(s);if(shown(el))out.push(row(icon??svg(el),cls||'rd',text,off(el)))};
-  add('input[type=range]','Größe stufenlos, auch mit zwei Fingern auf dem Plan; Tipp auf die Zahl: ursprüngliche Ansicht mit 100 %','%');add('[data-zoom-fit]','Einpassen');
+  add('input[type=range]','Größe stufenlos, auch mit zwei Fingern auf dem Plan; Tipp auf die Zahl: ursprüngliche Ansicht','%');add('[data-zoom-fit]','Einpassen');
   add('#classroomRotateButton','Lehrer-/Schülersicht: Plan drehen');add('.sp-fs-btn','Vollbild');add('.plan-assess-switch','Bewertungen am Platz ein-/ausblenden','','rd as');
   const I=window.classroomSiIcons;if(shown(q('.si-pill')))out.push(row(I.count,'rd','Anzahl der mündlichen Noten'),row(I.avg,'rd','Ø der mündlichen Mitarbeit'),row(I.trend,'rd','Trend der mündlichen Mitarbeit'));
   out.push('<hr class="lgsep">');

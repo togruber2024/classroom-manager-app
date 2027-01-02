@@ -498,10 +498,10 @@ body[data-module=sitzplan] .sp-seg>button[aria-pressed=true]{background:var(--cm
 body[data-module=sitzplan] .sp-zoom>input{flex:1 1 0;width:0;min-width:56px;height:auto;margin:0 0 0 10px;padding:0;accent-color:var(--cm-akzent)}
 body[data-module=sitzplan] .sp-zoom>[data-zoom-voll]:not([aria-pressed=true]){color:var(--cm-text)}
 body[data-module=sitzplan] .sp-zoom>[data-zoom-voll]{width:54px;margin-left:8px;font-size:13px;font-variant-numeric:tabular-nums}
-/* Mauszeiger auf der Zahl: sie zeigt schon „100 %“, das Ziel des Klicks */
+/* Mauszeiger auf der Zahl: sie zeigt schon das Ziel des Klicks */
 @media (hover:hover){
   body[data-module=sitzplan] .sp-zoom>[data-zoom-voll]:not([aria-pressed=true]):hover{background:#fff;color:var(--cm-knopf);font-size:0}
-  .sp-zoom>[data-zoom-voll]:not([aria-pressed=true]):hover::after{content:"100 %";font-size:13px}
+  .sp-zoom>[data-zoom-voll]:not([aria-pressed=true]):hover::after{content:attr(data-ziel);font-size:13px}
 }
 /* Bewertungen am Platz: Farbfeld grün mit rotem Rahmen = sichtbar, weiß auf Orange = ausgeblendet */
 body[data-module=sitzplan] .plan-assess-switch>input{appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:none;width:24px;height:17px;margin:0;padding:0;border:2px solid var(--cm-rand-stark);border-radius:6px;background:#fff;cursor:pointer}

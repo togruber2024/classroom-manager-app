@@ -2202,7 +2202,6 @@ window.addEventListener('message',event=>{
  try{
   if(msg?.type==='classroom:request-rosters')classroomStandMelden();
   else if(msg?.type==='classroom:canonical'){if(classroomApplyCentral(msg.model))classroomStandMelden();}
-  else if(msg?.type==='classroom:select-navigation'){if(msg.subject&&subjects[msg.subject])setSubject(msg.subject);if(msg.classId&&(classesBySubject[currentSubject]||[]).some(c=>c.id===msg.classId))selectClass(msg.classId);classroomStandMelden();}
   else if(msg?.type==='classroom:manage-classes'){if(msg.source){const parts=msg.source.split('::');setSubject(parts[0]);selectClass(parts.slice(1).join('::'));}if(msg.create)addClass();else openClassRename();classroomStandMelden();}
   else if(msg?.type==='classroom:record'){const result=classroomRecordValue(msg.payload);parent.postMessage({type:'classroom:record-result',id:msg.id,ok:true,...result},'*');classroomStandMelden();}
   else if(msg?.type==='classroom:backup-request')parent.postMessage({type:'classroom:backup-result',id:msg.id,values:classroomStorageDump()},'*');
@@ -3828,9 +3827,9 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  const ISET='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
  const step=(k,lab,mn,mx,st)=>({k,lab,t:'step',mn,mx,st}),seg=(k,lab,opts,hint)=>({k,lab,t:'seg',opts,hint});
  const W=[[0,'aus'],[.5,'halb'],[1,'normal'],[2,'doppelt']];
- const SEC=[['Hausaufgaben und Material',[step('lim1','Grenze fehlende HA (1–3 Std./Woche)',1,20,1),step('lim2','Grenze ab 4 Std./Woche',1,20,1),seg('mat','Fehlendes Material zählt',[[0,'gar nicht'],[.5,'halb'],[1,'ganz']]),seg('dbl','Doppelte Grenze → zwei Stufen runter',[[0,'aus'],[1,'an']])]],
-  ['Tests',[seg('tw','Gewicht',W),step('tmin','Zählt ab … Tests',1,10,1),step('tgood','Ausgleich nach oben bei Ø bis',1,4,.1),step('tbad','Abzug bei Ø ab',3,6,.1)]],
-  ['Mündliche Mitarbeit',[seg('mw','Gewicht',W),step('mmin','Zählt ab … Einträgen',1,30,1),seg('mq','Anteil starker bzw. schwacher Einträge',[[.5,'50 %'],[2/3,'67 %'],[.75,'75 %']],'Erst ab diesem Anteil zählt die Mitarbeit als durchgehend stark (+1) bzw. schwach (−1).')]],
+ const SEC=[['Arbeitsverhalten · Hausaufgaben und Material',[step('lim1','Grenze fehlende HA (1–3 Std./Woche)',1,20,1),step('lim2','Grenze ab 4 Std./Woche',1,20,1),seg('mat','Fehlendes Material zählt',[[0,'gar nicht'],[.5,'halb'],[1,'ganz']]),seg('dbl','Doppelte Grenze → zwei Stufen runter',[[0,'aus'],[1,'an']])]],
+  ['Arbeitsverhalten · Tests',[seg('tw','Gewicht',W),step('tmin','Zählt ab … Tests',1,10,1),step('tgood','Ausgleich nach oben bei Ø bis',1,4,.1),step('tbad','Abzug bei Ø ab',3,6,.1)]],
+  ['Arbeitsverhalten · Mündliche Mitarbeit',[seg('mw','Gewicht',W),step('mmin','Zählt ab … Einträgen',1,30,1),seg('mq','Anteil starker bzw. schwacher Einträge',[[.5,'50 %'],[2/3,'67 %'],[.75,'75 %']],'Erst ab diesem Anteil zählt die Mitarbeit als durchgehend stark (+1) bzw. schwach (−1).')]],
   ['Sozialverhalten',[seg('sv','Standard-Vorschlag',LET.map(x=>[x,x]))]]];
  /* neue Regeln, neue Vorschläge: sync() baut die Spalten neu */
  const neu=()=>{document.querySelectorAll('.qa-kn').forEach(x=>x.remove());const c=ctx(),bx=c&&document.querySelector('[data-custom-panel="'+CSS.escape(activePage)+'"] .kn-box');if(bx)render(bx.closest('[data-custom-panel]'),c)};
@@ -8974,7 +8973,7 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
    classroom:student-profile  → alle Übersichtszeilen (wie Quartals-/Halbjahresübersicht) einer Person in den gewählten Klassen
    classroom:archive-sheets   → Übersichten aus einem Archiv berechnen, ohne die aktuellen Daten anzutasten
    classroom:new-school-year  → Klassen verwalten und leeren bzw. entfernen
-   classroom:select-class     → Fach und Klasse auswählen (Stundenplan) */
+   classroom:select-class     → Fach und Klasse auswählen (Stundenplan, Suche, Nadel) */
 /* 14.69: gemeinsam für Schülerübersicht/Elternsprechtag und iPhone-Karten – Gruppentypen, die keine Klassenarbeit sind, und die Teilnoten einer Klassenarbeitsseite (≥ 2 Aufgaben) */
 window.classroomNonExamTypes=['performance','homework','tests','halfYear','semester','schoolYear','quarterSummary'];
 window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.tasks.length<2)return null;const st=(d.students||[]).find(x=>norm(x.name)===wanted);if(!st)return null;const P=d.tasks.map(t=>{const v=st.grades?.[t.id],n=Number(v);return v===''||v==null||!Number.isFinite(n)?null:{id:t.id,l:t.name||'Aufgabe',w:Number(t.weight)||0,v:n}}).filter(Boolean);return P.length>1?P:null};
@@ -9193,7 +9192,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
    else if(msg.type==='classroom:select-class'){
     if(msg.subject&&subjects[msg.subject]&&msg.subject!==currentSubject)setSubject(msg.subject);
     if(msg.classId&&(classesBySubject[currentSubject]||[]).some(c=>c.id===msg.classId))selectClass(msg.classId);
-    reply(msg,{subject:currentSubject,classId:currentClassId});
+    reply(msg,{subject:currentSubject,classId:currentClassId});/* der Sitzplan zieht mit */classroomStandMelden();
    }
   }catch(error){fail(msg,error)}
  });
@@ -9883,7 +9882,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   /* Zeile der Einstellungen: ohne Wert und Erklärung */if(button.matches('.es-z'))return '„'+button.querySelector('.es-lab').firstChild.textContent+'“ öffnen.';
   if(button.matches('.classroom-rating-choice')){/* 10.82: Zeichen sind Grafiken – Text aus data-rating-symbol */const sym=(button.dataset.ratingSymbol||text||'').trim();return !sym||sym==='∅'?'Die mündliche Bewertung für diese Person und dieses Datum leeren.':'Die mündliche Mitarbeit mit „'+sym+'“ bewerten.'}
   if(button.matches('[data-zoom-fit]'))return 'Den Sitzplan in Breite und Höhe einpassen.';
-  if(button.matches('[data-zoom-voll]'))return 'Die ursprüngliche Ansicht zeigen: 100 %, alle Reihen gleich hoch.';
+  if(button.matches('[data-zoom-voll]'))return 'Die ursprüngliche Ansicht zeigen: '+button.dataset.ziel+', alle Reihen gleich hoch.';
   const exact={
    Drucken:'Druck- und Exportoptionen für diese Seite öffnen.',
    Backup:'App-Daten sichern oder ein Backup wiederherstellen.',

@@ -1879,7 +1879,7 @@ html.classroom-dark dialog.cm-nonmodal img{filter:invert(1) hue-rotate(180deg)}
   html.classroom-dark,html.classroom-dark dialog,html.classroom-dark body>*,html.classroom-dark body>.app-header>*,html.classroom-dark body>.app-header>.compact-navigation>*{filter:none!important}
   html.classroom-dark body,html.classroom-dark body>.app-header{background:#fff!important}
 }
-.appearance-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 4px 10px;font-size:13px}
+.appearance-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 6px 10px;font-size:13px}
 .appearance-row>span{font-weight:650}
 .appearance-seg{display:inline-flex;gap:2px;padding:3px}
 .appearance-seg>button{height:28px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:var(--cm-text-hell);font:inherit;cursor:pointer}
@@ -2094,6 +2094,8 @@ button.es-z:hover{background:var(--cm-grund)}
 .sf-liste [data-i]>span>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sf-liste small{color:var(--cm-text-hell);font-size:15px}
 .sf-liste .sf-info{font-size:13px}
+/* Rechtsgrundlagen: § vorn, die Regel in höchstens zwei Zeilen */.sf-recht>svg{flex:none;align-self:start;margin-top:2px;color:var(--cm-knopf)}
+.sf-liste .sf-recht .sf-info{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
 .sf-liste [data-i]>.est-v{flex:none;box-sizing:border-box;min-width:44px;height:30px;border-radius:10px;line-height:28px}
 .sf-liste footer{margin-top:8px;padding-top:6px;border-top:1px solid var(--cm-linie);color:var(--cm-knopf)}
 .sf-noten .ec{padding:0 12px 8px;border:0;border-radius:0;background:none}
@@ -2115,6 +2117,9 @@ button.es-z:hover{background:var(--cm-grund)}
   .sf-liste .sf-arbeit{flex-wrap:wrap;gap:0 12px}
   .sf-liste .sf-arbeit>span:first-child{flex:1 0 100%}
   .sf-liste .sf-arbeit>small{flex:1}
+  .sf-liste .sf-recht{flex-wrap:wrap;gap:0 10px}
+  .sf-liste .sf-recht>span{flex:1 0 calc(100% - 28px)}
+  .sf-liste .sf-recht>small{flex:1;margin-left:28px}
   .sf-avsv{display:block}
   .sf-avsv>div+div>div:first-child{display:none}
 }
