@@ -60,9 +60,9 @@
  const B=v=>`[name=belegung][value=${v}]`;/* Sitzordnung wählen, platzieren und den Plan zeigen */async function setzen(v){await d.oben(S,'.tabs');await d.tipp(S,B(v));await d.tipp(S,'#classroomStartButton');await d.zeige(S,'.cell.besetzt');await warte(1500)}
  /* Menü am Platz (Rechtsklick, langes Drücken) */async function platzmenue(n,k){await d.zeige(S,d.platz(n));await d.auf(S,d.platz(n),200);punkt.classList.add('druck');kreis();const c=d.platz(n)(S());S().classroomSeatMenu(c,...mitte(c));await warte(700);punkt.classList.remove('druck');await d.tipp(S,`.cx-menu [data-cx=${k}]`);await warte(1200)}
  /* Tabellenfeld ausfüllen und verlassen */async function feld(s,t){await d.schreib(N,s,t);const e=await finde(N,s);e.dispatchEvent(new (N().Event)('change',{bubbles:true}))}
- const E=()=>A()?.document.querySelector('.cmpv iframe')?.contentWindow;async function woche(){await d.tipp(A,'[data-school-year]');await d.tipp(A,'[data-sy=timetable]');await warte(700)}
+ async function woche(){await d.tipp(A,'[data-school-year]');await d.tipp(A,'[data-sy=timetable]');await warte(700)}
  const NAV=t=>MIT('.compact-navigation-row button',t);
- const TAB=n=>w=>[...w.document.querySelectorAll('.page-tab')].find(b=>b.getClientRects().length&&b.textContent.trim()===n),MIT=(s,t)=>w=>[...w.document.querySelectorAll(s)].find(e=>e.getClientRects().length&&t.test(e.textContent));
+ /* Reiter der verborgenen Navigation (navigation-bridge.js) */const TAB=n=>w=>[...w?.document?.querySelectorAll('.page-tab')||[]].find(b=>!b.closest('.hide')&&b.textContent.trim()===n),MIT=(s,t)=>w=>[...w.document.querySelectorAll(s)].find(e=>e.getClientRects().length&&t.test(e.textContent));
  const THEMEN={'Einrichten und planen':[
   [1,'Fach und Klasse','Wählen und neu anlegen',[
    ['Die <b>Leiste</b> zeigt, wo du bist. Ein Tipp klappt das Auswahlmenü auf.',async()=>{await d.tipp(A,'.compact-navigation-bar');await warte(1200)}],
@@ -87,7 +87,7 @@
    ['Was die Fachkonferenz beschlossen hat, steht hinter dem Zahnrad unter <b>Noten</b>.',async()=>{await d.tipp(A,'.es-open');await warte(600);await d.tipp(A,'[data-bereich=noten]');await warte(1300)}],
    ['Jedes <b>Fach</b> hat eigene Vorgaben.',async()=>{await d.tipp(A,MIT('button.es-z',/^Latein/));await warte(1500)}],
    ['Die <b>Gewichtung</b> der Halbjahresnote gibst du in Prozent oder als Verhältnis ein.',async()=>{await d.tipp(N,'[data-ratio-mode=ratio]');await warte(1500);await d.tipp(N,'[data-ratio-mode=percent]');await warte(700)}],
-   ['<b>Notengrenzen</b> rechnet die App ab „ausreichend“ aus. Auf Manuell verschiebst du jede einzeln.',async()=>{await d.tipp(N,'[data-e-manual="1"]');await warte(700);await d.schieb(N,'.sts-handle[data-n="2"]',-22);await warte(1500)}],
+   ['<b>Notengrenzen</b> rechnet die App ab „ausreichend“ aus. Auf Manuell verschiebst du jede einzeln.',async()=>{await d.tipp(N,'[data-e-manual="1"]');await warte(700);await d.schieb(N,'[data-ess-track]>:nth-child(2)',-22);await warte(1500)}],
    ['<b>Tests</b> und Klausuren haben eigene Grenzen. Sie gelten für jede neue Arbeit in diesem Fach.',async()=>{await d.tipp(N,'[data-kind=tests]');await warte(1500);await d.tipp(N,'[data-kind=klausuren]');await warte(1700)}]],{handy:false,neu:true}],
   [5,'Stundenplan','Die richtige Klasse auf Knopfdruck',[
    ['Ein Tipp auf das <b>Schuljahr</b> oben rechts öffnet das Menü mit dem Stundenplan.',async()=>{await d.tipp(A,'[data-school-year]');await d.tipp(A,'[data-sy=timetable]');await warte(1200)}],
@@ -241,7 +241,7 @@
    ['Die <b>Regeln</b> dafür stellst du selbst ein.',async()=>{await d.tipp(N,'.kn-act[data-a=set]');await warte(2500)}]],{handy:false,neu:true}],
   [29,'Noten übertragen','WebUntis, ILE und IServ',[
    ['<b>Klassenarbeit, Sek. I → WebUntis:</b> Das Symbol mit den zwei Blättern kopiert Namen und glatte Noten.',async()=>{await noten('Klassenarbeiten');await d.tipp(N,'.exam-ov-open');await warte(900);await d.auf(N,'.exam-untis:not(.exam-brief)',2400)}],
-   ['<b>Halbjahresnoten und Kopfnoten, Sek. I → ILE:</b> Derselbe Knopf bei den Quartalsnoten nimmt Note, AV und SV in einem Zug mit.',async()=>{await noten('2. Quartal','Quartalsnoten');await d.tipp(N,'.kn-toggle');await warte(1300);await d.auf(N,'.qs-hj-copy',2400)}],
+   ['<b>Halbjahresnoten und Kopfnoten, Sek. I → ILE:</b> Derselbe Knopf bei den Quartalsnoten nimmt Note, AV und SV in einem Zug mit.',async()=>{/* Kopfnoten stehen schon da, den Knopf A–E zeigt das Thema „Kopfnoten“ */D.localStorage.setItem('classroom-kopfnoten-on-v1','1');await noten('2. Quartal','Quartalsnoten');await d.auf(N,'.qs-hj-copy',3200)}],
    ['<b>Leistungsstand, Sek. I → ILE:</b> Im 1. Quartal rechnet der Knopf ILE die Noten in die Stufen 1 bis 4 um, im April ebenso die Zwischennoten.',async()=>{await noten('1. Quartal','Quartalsnoten');await d.tipp(N,'.kf-knopf');await warte(1700);await d.tipp(N,'.kf-z [data-r="4"][data-k="0"]:nth-child(3)');await warte(1700)}],
    ['<b>Oberstufe → IServ:</b> Klausuren und Semesternoten gehen als Notenpunkte dorthin.',async()=>{await d.tipp(A,'.compact-navigation-bar');await d.tipp(A,NAV(/^Latein EF 11$/));await warte(900);await d.tipp(A,NAV(/^Klausuren$/));await d.tipp(A,'.compact-navigation-bar');await d.tipp(N,'.exam-ov-open');await warte(900);await d.auf(N,'.exam-untis',2600)}],
    ['In allen drei Programmen trägt das Lesezeichen <b>Noten eintragen</b> die kopierten Noten ein. Gespeichert wird erst, wenn du es dort selbst tust.',async()=>{await warte(3200)}],
@@ -334,35 +334,17 @@
    ['Ganz unten im Menü <b>Schuljahr</b> geht es zum Abschluss am Ende des Schuljahres.',async()=>{await d.tipp(A,'[data-school-year]');await warte(600);await d.tipp(A,'[data-sy=verwalten]');await warte(1100);await d.tipp(A,MIT('button.es-z',/^Schuljahr abschließen/));await warte(1400)}],
    ['Angehakte Klassen gehen ins <b>neue Jahr</b> und heißen dann zum Beispiel 8x statt 7x.',async()=>{await d.rolle(A,'dialog[open]')}],
    ['Alles Bisherige wird als <b>Archiv</b> gespeichert, auf Wunsch mit Passwort, und bleibt lesbar.',async()=>{await d.zeige(A,'dialog[open] [data-pw]');await warte(1800)}]],{handy:false}]],
- 'Material und iPad':[
-  [45,'Unterricht und Reihen','Material je Klasse',[
-   ['Unter <b>Unterricht</b> stehen die Reihen der gewählten Klasse.',async()=>{await d.tipp(A,'[data-view=unterricht]');await reihe();await warte(1700)}],
-   ['Eine <b>Einheit</b> antippen: Rechts erscheint ihr Material.',async()=>{await d.tipp(S,'[data-sel="u:demo-thermen"]');await warte(900);await d.tipp(S,'[data-sel="u:demo-forum"]');await warte(900)}],
-   ['Das <b>Auge</b> zeigt sie so, wie die Klasse sie auf dem iPad sieht.',async()=>{await d.tipp(S,'[data-do=pl]');await warte(2600)}],
-   ['<b>Verteilen</b> geht per QR-Code, Link oder Datei.',async()=>{await d.tipp(A,'.cmpv [data-close]');await d.tipp(S,'[data-do=qr]');await warte(2600)}]],{handy:false,neu:true}],
-  [46,'Lerneinheit für die Klasse','So arbeiten die Schülerinnen und Schüler',[
-   ['Eine Einheit besteht aus kurzen <b>Stationen</b>. Fortschritt und Zeit stehen oben.',async()=>{await d.tipp(A,'[data-view=unterricht]');await reihe();await d.tipp(S,'[data-sel="u:demo-forum"]');await d.tipp(S,'[data-do=pl]');await finde(E,'.step');await warte(1900)}],
-   ['<b>Zuordnen</b>: Karte antippen oder ziehen, dann prüfen.',async()=>{await d.tipp(E,'.step[data-s=s0]');for(const [c,z] of [[0,0],[1,1],[2,2],[3,1]]){await d.tipp(E,`.chip[data-c="${c}"]`);await d.tipp(E,`.col[data-col="${z}"]`)}await d.tipp(E,'[data-chk]');await warte(1700)}],
-   ['<b>Zeitstrahl</b>: Ereignisse an die richtige Stelle setzen.',async()=>{await d.tipp(E,'[data-nextst]');await warte(700);for(const [c,x] of [[0,.047],[1,.756],[2,.879]]){await d.tipp(E,`.chip[data-c="${c}"]`);await d.stelle(E,'.tlbar',x,.5)}await d.tipp(E,'[data-chk]');await warte(1700)}],
-   ['<b>Klimadiagramm</b>: Säulen und Punkte auf die richtige Höhe ziehen.',async()=>{await d.tipp(E,'[data-nextst]');await warte(900);const G='[data-kd]';await d.stelle(E,G,.793,.101);await d.stelle(E,G,.858,.337);await d.tipp(E,'[data-md=T]');await d.stelle(E,G,.793,.733);await d.stelle(E,G,.858,.775);await d.tipp(E,'[data-chk]');await warte(2000)}],
-   ['<b>Lösungen</b> blendet für dich alles ein, auch als Blatt zum Drucken.',async()=>{await d.tipp(A,'.cmpv-sol');await warte(2500)}],
-   ['Unter <b>Abgaben</b> liest du die Ergebnisse als Datei ein, zum Beispiel aus IServ, und machst daraus auf Wunsch einen Test.',async()=>{await d.tipp(A,'.cmpv [data-close]');await d.tipp(S,'[data-do=ov]');await warte(2600)}]],{handy:false,neu:true}]]};
+ ...window.classroomDemoUnterricht?.({...d,A,S})};
  /* am iPhone fehlen Themen und Punkte, die es dort nicht gibt */const LISTE=()=>Object.values(THEMEN).flat().filter(t=>!(t[4]?.handy===false&&HANDY())),punkte=t=>t[3].filter(p=>!(p[2]&&HANDY()));
  /* „Das Wichtigste zuerst“: Nummern der Themen, auch in der Broschüre */const WICHTIG=[1,2,11,12,13,24,27,32,29,42],AUSWAHL=()=>WICHTIG.map(nr=>LISTE().find(t=>t[0]===nr)).filter(Boolean);
  /* offene Fenster schließen, zurück zum Sitzplan */function raeumen(){A().document.querySelector('.cm-ro-x')?.click();for(const w of [A(),S(),N()])w?.document.querySelectorAll('dialog[open]').forEach(x=>x.close());A().document.querySelector('.cmpv [data-close]')?.click();A().document.querySelector('[data-view=sitzplan]').click()}
- const N=d.noten;async function noten(...tabs){await d.tipp(A,'[data-view=noten]');await warte(500);await finde(N,w=>w?.document?.querySelector('.page-tab'));for(const t of tabs){await d.tipp(N,TAB(t));await warte(350)}}
+ const N=d.noten;/* eine Notenseite öffnen: getippt wird auf die Wegleiste */async function noten(...tabs){await d.tipp(A,'[data-view=noten]');await warte(500);for(const t of tabs){const b=await finde(N,TAB(t));await d.auf(A,'.compact-navigation-bar',140);punkt.classList.add('druck');kreis();b.click();await warte(130);punkt.classList.remove('druck');await warte(700)}}
  /* Zeugnis- und Kopfnoten der 5x: für die Konferenz schon eingetragen */
  async function zeugnis5x(){const n=N(),key='erdkunde::'+n.eval('classesBySubject.erdkunde[0].id'),{half,halfLabel}=n.classroomZeugnisDaten(key);
   for(const [i,{name}] of n.classroomProbelauf(key).rows.entries())for(const [field,value] of [['final',String(Math.ceil(half[name]-.5))],['av','ABCDE'[Math.max(1,Math.round(half[name]+(i%3-1)*.8))-1]],['sv','CCBCB'[i%5]]])await A().classroomCall(A().document.getElementById('view-noten'),'classroom:review-set',{key,half:halfLabel,name,field,value})}
  /* Klassenarbeit im Diagramm: zwischen Tendenz und Note wechseln */
  async function tendenz(){for(const t of [1,0]){await d.tipp(A,'.dg-wi [data-tend="'+t+'"]');await warte(1300)}}
  /* an und wieder aus; im Schnelldurchlauf kommt das Vollbild nicht mit */async function vollbild(w,knopf){if(schnell)return;await d.tipp(w,knopf);await warte(2100);await d.tipp(w,knopf);await warte(500)}
- /* erfundene Lateinreihe für den Bereich Unterricht */
- async function reihe(){const E=(id,title,hero,...st)=>({type:'classroom-lerneinheit',id:'demo-'+id,v:1,title,img:{},order:[],def:{v:1,meta:{kicker:'Latein · Klasse 7',title,hero,short:title,sub:'Latein · Klasse 7',subject:'latein',jg:7,unitTitle:title,unitSub:'Leben im alten Rom'},steps:st.map(([t,d,min,w,o],i)=>({k:'s'+i,key:'s'+i,t,d,min,w,o})),gloss:{},pairs:[],chk:[],pdf:[],cols:st.map((s,i)=>['s'+i,s[0]]),vt:[]}}),
-   L=[E('forum','Auf dem Forum Romanum','Das Forum war der Mittelpunkt Roms: Hier wurde gehandelt, gestritten und gebetet.',['Orte zuordnen','Karten zuordnen',3,'sorter',{h:'Was geschah wo?',task:'Ordne jede Tätigkeit dem passenden Ort zu.',cats:['Tempel','Basilika','Laden'],items:[['den Göttern opfern',0],['vor Gericht streiten',1],['Brot kaufen',2],['Geschäfte abschließen',1]],done:'Auf dem Forum lag alles nah beieinander.'}],['Zeitstrahl','Ereignisse einordnen',3,'timeline',{h:'Wann war das?',from:-800,to:200,items:[['Gründung Roms (Sage)',-753],['Caesar wird ermordet',-44],['Untergang Pompejis',79]]}],['Klima in Rom','Klimadiagramm zeichnen',5,'kdb',{h:'Zeichne die fehlenden Monate',ort:'Rom',T:[8,9,11,14,18,22,25,25,21,17,12,9],N:[67,73,58,81,53,34,19,37,73,113,115,81],fix:[0,1,2,3,4,5,6,7,8,9],table:'November: 12 °C, 115 mm · Dezember: 9 °C, 81 mm'}],['Quiz','2 Fragen',2,'quiz',{qs:[['Was ist ein Forum?',['ein Marktplatz','ein Schiff','ein Gebirge'],0,''],['Wo wurde Recht gesprochen?',['in der Basilika','im Laden','im Bad'],0,'']]}]),
-    E('thermen','Ein Tag in den Thermen','Baden, Sport und Gespräche: Die Thermen waren ein Treffpunkt für alle.',['Der Badegang','Reihenfolge antippen',3,'seqTask',{h:'In welcher Reihenfolge?',h2:'Ein Besuch in den Thermen',task:'Bringe die Stationen in die richtige Reihenfolge.',items:[['1','Umkleideraum',''],['2','Warmbad',''],['3','Kaltbad','']],done:'Vom Warmen ins Kalte.'}]),
-    E('schule','Schule im alten Rom','Lesen, Schreiben, Rechnen: So lernten römische Kinder.',['Quiz','1 Frage',2,'quiz',{qs:[['Worauf schrieben die Kinder?',['auf Wachstafeln','auf Papier'],0,'']]}])],W=S();
-  await W.cmUnterricht.B().reiheSave({type:'classroom-reihe',id:'demo-rom',title:'Leben im alten Rom',n:1,entries:L.map(u=>({t:u.title,u:u.id})),units:Object.fromEntries(L.map(u=>[u.id,u]))},{subject:'latein',jg:7});W.cmUnterricht.data=null;await W.cmUnterricht.render()}
  async function zu(){const x=[...S().document.querySelectorAll('.classroom-quick .cq-x')].find(e=>e.getClientRects().length);if(x)await d.tipp(S,()=>x)}
 
  /* App im Rahmen frisch starten: Beispielklasse im Sitzplan, Fenster zu */

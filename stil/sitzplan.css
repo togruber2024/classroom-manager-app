@@ -118,7 +118,6 @@ html:not(.ph-lite) body[data-module=sitzplan] .classroom-date-only .cd-seg{borde
 html:not(.ph-lite) body[data-module=sitzplan] .classroom-date-only .cd-seg button:not(#_){height:38px}
 /* 9.07: ⇄ ausgegraut, solange die Spalte ausgeblendet ist */
 .plan-col-pair>.plan-col-swap:disabled{color:var(--cm-text-hauch);cursor:default}
-/* 9.08: Spalte rechts – ⇄ sitzt auf der Seite des Klassenraums (⇄ ☰ ☑), ☰ und ☑ behalten ihre Reihenfolge */
 
 
 /* ===== sitzplan/gruppen-spalte.js, lospartner.js ===== */
@@ -408,7 +407,7 @@ html.ph-lite .classroom-quick .cq-seg>button:disabled:not(#_):not(#__){opacity:.
 body[data-module] .classroom-quick .classroom-quick-absence[hidden]:not(#_){display:none}
 .classroom-quick:has(.cq-note-text:not([hidden])) .sn-quick{display:none}
 .classroom-quick.is-sheet .cq-bottom{margin-top:6px;padding-top:8px}
-/* Minuten-Eingabe der Verspätung braucht die ganze Zeile */ /* iPhone: Platzwechsel-Schalter in eigener Zeile */ .classroom-quick .classroom-quick-heading:not(#_):not(#__):not(#___){justify-content:flex-start;gap:8px}
+/* iPhone: Platzwechsel-Schalter in eigener Zeile */ .classroom-quick .classroom-quick-heading:not(#_):not(#__):not(#___){justify-content:flex-start;gap:8px}
 .classroom-quick .cq-note.cq-note-ic:not(#_):not(#__):not(#___){position:relative;flex:none;width:30px;height:30px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1px solid var(--cm-linie);border-radius:8px;background:#fff;color:var(--cm-knopf);box-shadow:none}
 .classroom-quick .cq-note.cq-note-ic[aria-expanded=true]:not(#_):not(#__):not(#___){background:var(--cm-aktiv);border-color:var(--cm-aktiv);color:#fff}
 .classroom-quick .cq-note.cq-has-note:not(#_):not(#__):not(#___)::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--cm-aktiv);border:2px solid #fff}
@@ -536,7 +535,7 @@ html.cm-side-right .plan-col-swap{order:-1}
 
 
 /* ===== sitzplan/platz-info.js, fair-losen.js, sitzverteilung.js, legende.js ===== */
-/* Doppelknöpfe: Würfel | Waage und Reihen rollen ↓ | ↑ */ /* ⑤ Leisten mittig */ body[data-module=sitzplan] .room-grid .cell.si-on{overflow:visible}
+/* ⑤ Leisten mittig */ body[data-module=sitzplan] .room-grid .cell.si-on{overflow:visible}
 body[data-module=sitzplan] .room-grid .cell>.si-tag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:3;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:750;line-height:1.4;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px #0002;background:var(--cm-zart);color:var(--cm-text-mittel);border:1px solid var(--cm-linie)}
 body[data-module=sitzplan] .room-grid .cell>.si-tag.si-zero{background:#e8790c;color:#fff;border-color:#e8790c}
 body[data-module=sitzplan] .room-grid .cell>.si-tag.si-low{background:#fff4e0;color:#a8480f;border-color:#f6c27a}

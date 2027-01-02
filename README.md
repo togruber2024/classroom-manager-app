@@ -1,7 +1,7 @@
 # Classroom-Manager
 
 CLASSROOM-MANAGER – BEDIENUNGSANLEITUNG
-Stand: 01.01.2027 · Version 2.112
+Stand: 02.01.2027 · Version 2.113
 Untertitel: Die lokale Unterrichts- & Notenverwaltung
 
 Kurzfassung: Der „?“-Button oben rechts öffnet die Hilfe mit Suche (Kapitel „Neu“: die letzten zehn neuen Funktionen); dieselben Texte stehen
@@ -390,6 +390,12 @@ Werkzeuge im Quellprojekt:
   Service Worker, README.
 • python3 tools/build-release.py [Zielordner] – kompakte Web-App und Einzeldatei.
 • python3 tools/build-single-html.py – nur die Einzeldatei.
+• python3 tools/ohne-unterricht.py ZIELORDNER – Fassung ohne den Unterrichts-Manager.
+• node tools/server.cjs [Port] – Quellprojekt im Browser ausprobieren.
+Aufbau: index.html mit den Dateien im Hauptordner (Kopfleiste, Heute, Backup, Hilfe), schueler/, stundenplan/,
+klassenbuch/ und konferenzen/; noten/ (Noten-Manager, darin ipad-tests/ mit den Latein-Tests); sitzplan/; unterricht/.
+Der Unterrichts-Manager liegt vollständig in unterricht/: die Ansicht, noten/ (Lerneinheiten mit Abgaben und Auswertung im
+Noten-Fenster), seiten/ (Seiten für die Klasse, in der Auslieferung neben index.html), Stil, Hilfe und Demo.
 Die Einzeldatei eignet sich zum Weitergeben oder Öffnen per Doppelklick, nicht als Home-Bildschirm-App.
 
 ÄNDERUNGSVERLAUF
@@ -2396,3 +2402,4 @@ Version 5.48: Sitzplan-Bewertungen und Tischfarben verwenden nach automatischer 
 2.110: Ganze App oder die Noten eines Quartals oder Halbjahrs sperren; zurückgegebene Arbeiten ohne Lücke; Meldungen am iPhone über die ganze Breite
 2.111: Übungen und Tests über IServ geben: Link und Datei nebeneinander, mit fertiger Nachricht an die Klasse; Erinnerung ans Schulrecht zum neuen Schuljahr; Gruppen A und B in iPad-Tests wieder farbig; mehr Abstand im Live-Notenspiegel
 2.112: Leistungsstand mit Teilaufgaben; Abzug für Sprachrichtigkeit auch in Schülerübersicht, Zeugnis-Check, Excel und Leistungsstand; PDF am iPad mit Schrift auf der richtigen Höhe
+2.113: Noten öffnen schneller; Export neu angelegter Fächer mit den richtigen Seiten; Unterrichts-Manager vollständig im Ordner unterricht/, die App lässt sich ohne ihn bauen; Lerneinheit ein zweites Mal in die Noten: vorhandene Spalte aktualisieren; Hinweis am Feld bei zu vielen Punkten, Noten mit Tendenz bei „Note direkt“ in Klassenarbeiten; genau auf der Notengrenze gilt die bessere Note, alte Noten bleiben; Klassenarbeiten ohne Datum gelten mit Ergebnissen nicht mehr als geplant; Tests entstehen nicht mehr in einem gesperrten Quartal; Zeugnisnoten lassen sich auch dann kopieren, wenn die Kopfnoten (A–E) beim Öffnen schon eingeschaltet sind; Rechtstexte zu versäumten Arbeiten klarer

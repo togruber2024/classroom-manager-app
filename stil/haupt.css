@@ -1793,7 +1793,6 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab,0px) 
   .app-header>.module-tabs{display:none}
   /* oben Platz für die Zahl an der Glocke: Safari schneidet im Dunkelmodus (filter) am Rand der Gruppe ab */ .app-header .classroom-global-actions:not(#_){display:flex;width:auto;flex:none;margin:-8px 0;padding:8px 0;gap:5px!important;align-items:center;overflow:visible}
   .app-header .classroom-global-actions>*:not(#classroomUndoButton):not(.cb-split):not(.classroom-privacy-button){display:none!important}
-  /* 9.77: Reihenfolge wie am Mac – Auge, Glocke, Rückgängig, Backup */
   /* Backup speichern ⬇ | wiederherstellen ⬆ als runde Doppel-Pille (breit genug zum Treffen), rundes Datenschutz- und Rückgängig-Symbol */
   .app-header .cb-split:not(#_){order:2;flex:none;height:36px;width:auto;min-width:0;max-width:none;gap:0;border:1px solid var(--cm-linie);border-radius:18px!important;overflow:hidden;background:#fff;box-shadow:none;margin:0;padding:0}
   .app-header .cb-split #classroomBackupButton{display:none!important}
@@ -1959,7 +1958,7 @@ html.classroom-dark dialog.cm-nonmodal img{filter:invert(1) hue-rotate(180deg)}
 .nav-add-menu[hidden]{display:none}
 .nav-add-menu>button{text-align:left;padding:9px 12px;border:0;border-radius:8px;background:transparent;color:var(--cm-text);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .nav-add-menu>button:hover,.nav-add-menu>button:focus-visible{background:var(--cm-zart)}
-/* Trennstriche vor den Gruppen */ /* Pillen über dem Symbol, alle auf einer Höhe */ /* Backup: nur noch ein Knopf mit Menü */ /* Bereichsumschalter: Auswahl dunkelblau wie im Navigationsmenü */ html:not(.is-phone) .app-header .classroom-global-actions:not(#_){display:flex;align-items:center;gap:0;padding:2px 4px;background:#fff;border:1px solid var(--cm-linie);border-radius:12px;box-shadow:0 1px 2px #1c2b460f;overflow:visible}
+/* Bereichsumschalter: Auswahl dunkelblau wie im Navigationsmenü */ html:not(.is-phone) .app-header .classroom-global-actions:not(#_){display:flex;align-items:center;gap:0;padding:2px 4px;background:#fff;border:1px solid var(--cm-linie);border-radius:12px;box-shadow:0 1px 2px #1c2b460f;overflow:visible}
 html:not(.is-phone) .app-header .classroom-global-actions>.classroom-help-button{order:1}
 html:not(.is-phone) .app-header .classroom-global-actions>.cm-hpin{order:2!important}
 html:not(.is-phone) .app-header .classroom-global-actions>.hb-open:not(#_):not(#__){order:4}

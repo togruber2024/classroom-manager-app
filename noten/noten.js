@@ -15,7 +15,7 @@
     for(const g of c.examGroups){g.pages.forEach((k,i)=>{seiten.add(k);const v=werte[k];if(g.type==='semester')delete v.finalGrades;
      for(const art of ['tasks','assignments']){if(!v[art])continue;const da=v[art].filter(t=>t.date<=bis),ids=new Set(da.map(t=>t.id));if(g.type!=='exam')v[art]=da.map(t=>'weight' in t?{...t,weight:100/da.length}:t);
       for(const s of v.students){for(const f of ['grades','rawScores','statuses'])if(s[f])s[f]=nur(s[f],ids);if(g.type==='performance'&&i)delete s.quarterReview}}})}}
-   const q=d.customSubjects.find(x=>x.id===fach)||d.builtInExtraPages[fach];q.pages=q.pages.filter(k=>seiten.has(k));q.pageNames=nur(q.pageNames,seiten);q.pageSystems=nur(q.pageSystems,seiten)}}
+   const q=d.customSubjects.find(x=>x.id===fach);q.pages=q.pages.filter(k=>seiten.has(k));q.pageNames=nur(q.pageNames,seiten);q.pageSystems=nur(q.pageSystems,seiten)}}
  /* Klassennamen der Beispiele deutlich erfunden */
  const geladen=window.NOTENRECHNER_BEISPIEL_BACKUP;let b;Object.defineProperty(window,'NOTENRECHNER_BEISPIEL_BACKUP',{configurable:true,get:()=>b,set:v=>{b=JSON.parse(JSON.stringify(v).replace(/"Klasse (\d+)[a-e]"/g,'"Klasse $1x"'));stand(b.data,'2026-11-07')}});
  /* in der Auslieferung stehen die Beispieldaten schon davor */if(geladen)window.NOTENRECHNER_BEISPIEL_BACKUP=geladen;
@@ -303,8 +303,8 @@ window.classroomDiaKnoepfe=(aktiv='',aus=false)=>'<span class="so-dia" role="gro
  /* Kennung einer Zeile: h = Hauptfenster, n = Noten-Manager, dann Anmeldung, Gruppe und Zeile */
  const LISTE=[],ORT=window.parent===window?'h':'n',TYP='classroom:einstellungen';let klasse=null;
  window.classroomEinstellungen=(bereich,platz,gruppen)=>{LISTE.push({bereich,platz,gruppen})};
- /* Sitzplan, Unterricht und Latein lassen sich ausblenden: classroomAn(teil) fragt ab, classroomAn(teil, an) speichert. Ohne Wahl sind sie an; beim ersten Start schaltet start.js Unterricht und Latein aus */
- window.classroomAn=(teil,an)=>{const k='classroom-'+teil+'-on-v1';if(an===undefined)return localStorage.getItem(k)!=='0';localStorage.setItem(k,an?'1':'0')};
+ /* Sitzplan, Unterricht und Latein lassen sich ausblenden: classroomAn(teil) fragt ab, classroomAn(teil, an) speichert. Ohne Wahl sind sie an; beim ersten Start schaltet start.js Unterricht und Latein aus. „Unterricht“ gibt es nur, wenn der Ordner unterricht/ dabei ist */
+ window.classroomAn=(teil,an)=>{const k='classroom-'+teil+'-on-v1';if(an===undefined)return localStorage.getItem(k)!=='0'&&(teil!=='unterricht'||!!window.classroomUnterricht);localStorage.setItem(k,an?'1':'0')};
  const lesen=()=>LISTE.flatMap(({bereich,platz,gruppen},i)=>gruppen(klasse).map((g,j)=>({...g,bereich,platz,zeilen:g.zeilen.map((z,k)=>({...z,id:ORT+[i,j,k].join('-')}))})));
  const finden=id=>lesen().flatMap(g=>g.zeilen).find(z=>z.id===id);
 
@@ -515,6 +515,9 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   box.append(t);while(box.children.length>3)box.firstChild.remove();requestAnimationFrame(()=>t.classList.add('in'));
   if(!(err||o.sticky))setTimeout(close,Math.min(6000,2600+String(text).length*35));return t}
  window.classroomToast=(text,o={})=>{try{if(window.parent!==window&&window.parent.classroomToast&&window.parent.document.body)return window.parent.classroomToast(text,o)}catch{}return toastHere(text,o)};
+ /* kurzer Hinweis direkt an einem Feld (darüber, unten läge am iPad die Tastatur) oder an einem Knopf */
+ window.classroomHinweisBei=(e,text)=>{document.querySelector('.cm-hinweis')?.remove();const h=document.createElement('div');h.className='cm-hinweis';h.setAttribute('role','alert');h.textContent=text;(e.closest('dialog')||document.body).append(h);
+  const r=e.getBoundingClientRect(),b=h.offsetWidth,hoch=h.offsetHeight,oben=e.matches('input')&&r.top-hoch-6;h.style.top=(oben>8?oben:Math.min(innerHeight-hoch-8,r.bottom+6))+'px';h.style.left=Math.max(8,Math.min(innerWidth-b-8,r.left+(r.width-b)/2))+'px';setTimeout(()=>h.remove(),2600)};
  /* Datei sichern. Am Mac legt der Browser sie in „Downloads“ und zeigt das im Vollbild nicht an, deshalb die Meldung ('' = ohne, wenn das Fenster selbst etwas dazu sagt).
     iPhone und iPad zeigen einen Download in einer Vorschau, die die App verdeckt – dort öffnet sich stattdessen das Teilen-Menü (In Dateien sichern, AirDrop, Mail).
     Antwort: 'geteilt', 'gesichert' oder '' für abgebrochen */
@@ -722,7 +725,6 @@ window.classroomVokabeln=(()=>{
    ['Entschuldigt gefehlt.','Wer nichts für das Fehlen kann, bekommt auf Wunsch Gelegenheit zu einer Ersatzleistung.','arbeiten','Nr. 9'],
    ['Unentschuldigt gefehlt.','Dafür nennt der Erlass weder einen Anspruch auf eine Ersatzleistung noch eine automatische Sechs. Halte dich an die Regelung deiner Schule.','arbeiten','Nr. 9'],
    ['Eine Sechs ist vertretbar.','So sieht es der Philologenverband: Unentschuldigtes Fehlen ist eine Leistungsverweigerung, die Bewertung liegt in deinem Ermessen.','phvn','S. 57'],
-   ['Keine geschätzte Note.','Wer entschuldigt gefehlt hat, bekommt für die Arbeit keine erfundene Note nach dem bisherigen Stand.','phvn','S. 57'],
    ['Höchstens eine am Tag, drei pro Woche.','Bei entschuldigtem Fehlen gilt das im Regelfall auch für die nachgeholte Arbeit.','arbeiten','Nr. 4'],
    ['Vorher ankündigen.','Bewertete Arbeiten werden in der Regel einige Tage vorher angekündigt. Eine eigene Frist fürs Nachschreiben gibt es nicht.','arbeiten','Nr. 4'],
    ['Nachschreiben ohne neue Ankündigung.','Das hält der Philologenverband für zulässig, wenn die Klasse weiß, dass sie nach dem Fehlen jederzeit damit rechnen muss.','phvn','S. 55'],
@@ -737,9 +739,8 @@ window.classroomVokabeln=(()=>{
    ['In der Regel mit Ersatzleistung.','Möglich sind eine Klausur, ein Referat mit Diskussion, eine Hausarbeit oder ausnahmsweise ein Kolloquium von mindestens 20 Minuten. Welche, entscheidest du. Ist im Halbjahr nur eine Klausur vorgesehen, scheidet das Kolloquium aus.','oberstufe','Nr. 7.15'],
    ['Ganz verzichten.','Bei nachgewiesenen wichtigen Gründen entscheidest du, ob es ohne Ersatzleistung geht.','oberstufe','Nr. 7.15'],
    ['Mehr als eine am Tag oder drei pro Woche.','Für eine nachgeholte Klausur sind Ausnahmen von dieser Grenze erlaubt.','oberstufe','Nr. 7.10 und 7.15'],
-   ['Unentschuldigt gefehlt.','0 Punkte für eine einzelne versäumte Klausur stehen dort nicht. Halte dich an die Regelung deiner Schule.','oberstufe','Nr. 7.12 bis 7.15'],
+   ['Unentschuldigt gefehlt.','Dass es dafür automatisch 0 Punkte gibt, steht in den Bestimmungen nicht. Halte dich an die Regelung deiner Schule.','oberstufe','Nr. 7.12 bis 7.15'],
    ['0 Punkte sind vertretbar.','So sieht es der Philologenverband: Unentschuldigtes Fehlen ist eine Leistungsverweigerung, die Bewertung liegt in deinem Ermessen.','phvn','S. 57'],
-   ['Keine geschätzte Note.','Wer entschuldigt gefehlt hat, bekommt für die Klausur keine erfundenen Punkte nach dem bisherigen Stand.','phvn','S. 57'],
    ['Häufiges Fehlen.','Lässt sich die Gesamtleistung deshalb vielleicht nicht beurteilen, informierst du die Schulleitung. Die Schülerin oder der Schüler wird schriftlich auf die mögliche Folge hingewiesen.','oberstufe','Nr. 7.13'],
    ['Termin.','Klausuren werden in der Regel einige Tage vorher angekündigt, die Oberstufenkoordination stimmt die Termine ab. Dass Schüler auf Überschneidungen hinweisen müssen, steht dort nicht. Frag am besten nach.','arbeiten','Nr. 4'],
    ['Mitwirken.','Schülerinnen und Schüler sind verpflichtet, die geforderten Leistungsnachweise zu erbringen.','schulg','§ 58 Abs. 2'],
@@ -928,101 +929,75 @@ window.classroomVokabeln=(()=>{
 /* Noten-Manager 1/12 – Fächer, Klassen und Seiten: Katalog, Beispieldaten, Zuordnung von Noten und Notenpunkten */
 /* Tage als „2027-02-03“: heute und n Tage nach einem Tag */
 const classroomHeute=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),classroomTagPlus=(tag,n)=>new Date(Date.parse(tag)+n*864e5).toISOString().slice(0,10);
-const packagedExampleStorageEntries={
+/* erster Start: Beispielklassen einrichten (beispieldaten.js lädt nur dann, siehe index.html) */
+try{const data=window.NOTENRECHNER_BEISPIEL_BACKUP?.data,entries=Object.entries({
  'notenrechner-prozent-standards-v2':'defaults',
  'notenrechner-eigene-faecher-v1':'customSubjects',
  'notenrechner-fachwahl-states-v1':'subjectStates',
  'notenrechner-aktives-fach-v1':'activeSubject',
- 'notenrechner-fachreihenfolge-v1':'subjectOrder',
  'notenrechner-entfernte-beispielfaecher-v1':'removedBuiltInSubjects',
- 'notenrechner-entfernte-beispiel-seiten-v1':'removedBuiltInPages',
- 'notenrechner-zusaetzliche-beispiel-seiten-v1':'builtInExtraPages',
- 'notenrechner-beispielfach-namen-v1':'builtInNames',
  'notenrechner-klassen-v1':'classesBySubject',
  'notenrechner-aktive-klassen-v1':'activeClassesBySubject',
- 'notenrechner-seitenreihenfolge-v1':'pageOrders',
  'notenrechner-stundenplan-v1':'timetable',
  'notenrechner-period-dates':'periodDates',
  'classroom-kopfnoten-v1':'kopfnoten',
  'classroom-stundenthemen-v1':'themen',
  'classroom-hausaufgaben-v1':'aufgaben'
-};
-/* erster Start: Beispielklassen einrichten (beispieldaten.js lädt nur dann, siehe index.html) */
-try{const data=window.NOTENRECHNER_BEISPIEL_BACKUP?.data,entries=Object.entries(packagedExampleStorageEntries);
+});
  if(data&&!entries.some(([key])=>localStorage.getItem(key)!==null))for(const [key,name] of entries)if(name in data)localStorage.setItem(key,JSON.stringify(data[name]))}catch{}
-// Neue Fächer lassen sich über diesen Fächerkatalog und die passende Seitenkonfiguration ergänzen.
-const builtInSubjectCatalog = {
- erdkunde:{label:'Erdkunde',group:'normal'},
- geschichte:{label:'Geschichte',group:'normal'},
- latein:{label:'Latein',group:'latin'}
-};
-const builtInPageDefinitions={
- erdkunde:[{key:'points',label:'Noten (Sek. I)',settingKey:'erdkunde-pointsPassLimit',inputIds:['pointCount','pointsPassLimit','halfPoints','tendenciesPoints','manualPoints']},{key:'new-format',label:'Notenpunkte (Sek. II)',settingKey:'erdkunde-newFormatPassLimit',inputIds:['newFormatPointCount','newFormatPassLimit','halfNewFormat','showGradeBands','manualNewFormat']}],
- geschichte:[{key:'points',label:'Noten (Sek. I)',settingKey:'geschichte-pointsPassLimit',inputIds:['pointCount','pointsPassLimit','halfPoints','tendenciesPoints','manualPoints']},{key:'new-format',label:'Notenpunkte (Sek. II)',settingKey:'geschichte-newFormatPassLimit',inputIds:['newFormatPointCount','newFormatPassLimit','halfNewFormat','showGradeBands','manualNewFormat']}],
- latein:[{key:'words',label:'Übersetzung',settingKey:'latein-errorLimit',inputIds:['wordCount','errorLimit','halfErrors','tendenciesWords','manualWords']},{key:'latin-points',label:'Weitere Aufgaben',settingKey:'latein-latinPointsPassLimit',inputIds:['latinPointCount','latinPointsPassLimit','halfLatinPoints','tendenciesLatinPoints','manualLatinPoints']},{key:'latin-format',label:'Neues Klausurformat',settingKey:'latein-latinNewFormatPassLimit',inputIds:['latinNewFormatPointCount','latinNewFormatPassLimit','halfLatinFormat','tendenciesLatinFormat','manualLatinFormat']}]
-};
-const builtInNamesStorageKey='notenrechner-beispielfach-namen-v1';
-let builtInNames={subjects:{},pages:{}};
-try{const saved=JSON.parse(localStorage.getItem(builtInNamesStorageKey)||'{}');if(saved&&typeof saved==='object'){if(saved.subjects&&typeof saved.subjects==='object')for(const [id,name] of Object.entries(saved.subjects))if(builtInSubjectCatalog[id]&&typeof name==='string'&&name.trim())builtInNames.subjects[id]=name.trim();if(saved.pages&&typeof saved.pages==='object')for(const [id,pages] of Object.entries(saved.pages))if(builtInPageDefinitions[id]&&pages&&typeof pages==='object'){builtInNames.pages[id]={};for(const [key,name] of Object.entries(pages))if(builtInPageDefinitions[id].some(page=>page.key===key)&&typeof name==='string'&&name.trim())builtInNames.pages[id][key]=name.trim()}}}catch{}
-for(const [id,name] of Object.entries(builtInNames.subjects))builtInSubjectCatalog[id].label=name;
-const subjects = Object.fromEntries(Object.entries(builtInSubjectCatalog).map(([id,subject])=>[id,{...subject,label:builtInNames.subjects[id]||subject.label}]));
-const removedBuiltInSubjectsKey='notenrechner-entfernte-beispielfaecher-v1';
-const removedBuiltInPagesKey='notenrechner-entfernte-beispiel-seiten-v1';
-const builtInExtraPagesKey='notenrechner-zusaetzliche-beispiel-seiten-v1';
-let removedBuiltInSubjects=[];
-let removedBuiltInPages={};
-let builtInExtraPages={};
-try{const saved=JSON.parse(localStorage.getItem(removedBuiltInSubjectsKey)||'[]');if(Array.isArray(saved))removedBuiltInSubjects=saved.filter(id=>['erdkunde','geschichte','latein'].includes(id));const savedPages=JSON.parse(localStorage.getItem(removedBuiltInPagesKey)||'{}');if(savedPages&&typeof savedPages==='object')for(const [id,pages] of Object.entries(savedPages)){if(builtInPageDefinitions[id]&&Array.isArray(pages))removedBuiltInPages[id]=pages.filter(key=>builtInPageDefinitions[id].some(page=>page.key===key))}for(const id of removedBuiltInSubjects){delete subjects[id];document.getElementById(`subject-${id}`)?.remove()}}catch{}
 const customPageCatalog = [...['points','text'].flatMap(base=>['grades','gradePoints'].map(system=>({key:`${base}-${system}`,base,system,basisLabel:base==='points'?'Rohpunkte':'Textlänge',label:system==='grades'?'Noten (Sek. I)':'Notenpunkte (Sek. II)',threshold:system==='gradePoints'?(base==='points'?'Grenze für 5 Punkte':'Fehlergrenze für 5 Punkte'):'Grenze für ausreichend',defaultPass:base==='points'?(system==='grades'?50:45):15,unit:base==='points'?'Rohpunkte':'Wörter',headers:base==='points'?['Rohpunkte',system==='grades'?'Note':'Notenpunkte','Anteil der Rohpunkte']:['Fehler',system==='grades'?'Note':'Notenpunkte','Anteil der Wörter']}))),{key:'tasks',base:'tasks',system:'tasks',basisLabel:'Klausur',label:'Klausur',settingLabel:'Klausur',headers:[]},{key:'homework',base:'homework',system:'homework',basisLabel:'Hausaufgaben',label:'Hausaufgaben',settingLabel:'Hausaufgaben',headers:[]}];
 const customPageForKey=(()=>{const bekannt=new Map(),suchen=key=>(/^tasks-demo-(?:(?:performance|tests)-\d+|semester)$/.test(key)?customPageCatalog.find(page=>page.key==='tasks'):null)||(/^homework-demo-homework-\d+$/.test(key)?customPageCatalog.find(page=>page.key==='homework'):null)||customPageCatalog.find(page=>key===page.key||(key.startsWith(`${page.key}-`)&&/^\d+$/.test(key.slice(page.key.length+1))))||(/^tasks-(?:grades|gradePoints)(?:-\d+)?$/.test(key)?customPageCatalog.find(page=>page.key==='tasks'):null);return key=>{if(typeof key!=='string')return null;if(!bekannt.has(key))bekannt.set(key,suchen(key)||null);return bekannt.get(key)}})();
-try{const saved=JSON.parse(localStorage.getItem(builtInExtraPagesKey)||'{}');if(saved&&typeof saved==='object')for(const [id,entry] of Object.entries(saved))if(builtInSubjectCatalog[id]&&entry&&typeof entry==='object'){const pages=Array.isArray(entry.pages)?entry.pages.filter(key=>customPageForKey(key)):[];builtInExtraPages[id]={pages,pageNames:entry.pageNames&&typeof entry.pageNames==='object'?entry.pageNames:{},pageSystems:entry.pageSystems&&typeof entry.pageSystems==='object'?entry.pageSystems:{},examGroups:Array.isArray(entry.examGroups)?entry.examGroups:[]}}}catch{}
 const customSubjectsStorageKey = 'notenrechner-eigene-faecher-v1';
-let customSubjects=[];
-try {
- const savedSubjects=JSON.parse(localStorage.getItem(customSubjectsStorageKey)||'[]');
- if(Array.isArray(savedSubjects)) for(const item of savedSubjects){
-  if(typeof item?.id==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id)&&typeof item.label==='string'&&item.label.trim()&&!subjects[item.id]){
-   const bases=Array.isArray(item.bases)?item.bases:['points'];const systems=Array.isArray(item.systems)?item.systems:['grades','gradePoints'];const pages=Array.isArray(item.pages)?item.pages.filter(key=>customPageForKey(key)):undefined;const pageNames=item.pageNames&&typeof item.pageNames==='object'?item.pageNames:{};const pageSystems=item.pageSystems&&typeof item.pageSystems==='object'?item.pageSystems:{};const examGroups=Array.isArray(item.examGroups)?item.examGroups:[];subjects[item.id]={label:item.label.trim(),group:'normal',custom:true,bases,systems,pageNames,pageSystems,examGroups,...(pages!==undefined?{pages}:{})};customSubjects.push({id:item.id,label:item.label.trim(),bases,systems,pageNames,pageSystems,examGroups,...(pages!==undefined?{pages}:{})});
-  }
- }
-} catch {}
+/* Bis 2.112 brachte die App Erdkunde, Geschichte und Latein fest mit, seitdem sind es Fächer wie alle anderen: Beim ersten Start legt dieser Schritt sie an, und wer eines davon schon benutzt, behält es samt Seiten.
+   Das Merkzeichen dafür kennen auch ältere Versionen */
+{const MERK='notenrechner-entfernte-beispielfaecher-v1',lies=(key,leer)=>{try{return JSON.parse(localStorage.getItem(key))||leer}catch{return leer}},da=lies(MERK,[]),neu=Object.entries({erdkunde:'Erdkunde',geschichte:'Geschichte',latein:'Latein'}).filter(([id])=>!da.includes(id));
+ if(neu.length){const seiten=lies('notenrechner-zusaetzliche-beispiel-seiten-v1',{}),namen=lies('notenrechner-beispielfach-namen-v1',{}).subjects||{},ids=neu.map(([id])=>id);
+  try{localStorage.setItem(customSubjectsStorageKey,JSON.stringify([...lies(customSubjectsStorageKey,[]).filter(x=>!ids.includes(x?.id)),...neu.map(([id,label])=>({id,label:namen[id]||label,pages:[],...seiten[id]}))]));localStorage.setItem(MERK,JSON.stringify([...da,...ids]))}catch{}}}
+/* die Fächer: subjects nach Kennung, customSubjects als Liste derselben Einträge (so werden sie gespeichert) */
+const subjects={};let customSubjects=[];
+try{for(const item of JSON.parse(localStorage.getItem(customSubjectsStorageKey)||'[]')){if(typeof item?.id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id)||typeof item.label!=='string'||!item.label.trim()||subjects[item.id])continue;
+ const objekt=x=>x&&typeof x==='object'?x:{},/* sehr alte Fächer ohne Seitenliste */seiten=item.pages||(item.bases||['points']).flatMap(base=>(item.systems||['grades','gradePoints']).map(system=>base+'-'+system));
+ customSubjects.push(subjects[item.id]={id:item.id,label:item.label.trim(),pages:seiten.filter(key=>customPageForKey(key)),pageNames:objekt(item.pageNames),pageSystems:objekt(item.pageSystems),examGroups:Array.isArray(item.examGroups)?item.examGroups:[]})}}catch{}
 const grades = ['1+','1','1−','2+','2','2−','3+','3','3−','4+','4','4−','5+','5','5−','6'];
-const sekIIPercentages = [95,90,85,80,75,70,65,60,55,50,45,40,34,27,20,20];
 const $ = id => document.getElementById(id);
 const storageKey = 'notenrechner-fachwahl-states-v1';
 const subjectStorageKey = 'notenrechner-aktives-fach-v1';
-const subjectOrderStorageKey = 'notenrechner-fachreihenfolge-v1';
-const pageOrderStorageKey = 'notenrechner-seitenreihenfolge-v1';
 const defaultsStorageKey = 'notenrechner-prozent-standards-v2';
-const legacyDefaultsStorageKey = 'notenrechner-prozent-standards-v1';
 function inferredClassGrading(label){
  const text=String(label||'').trim(),match=text.match(/^(?:Klasse\s*|Jahrgang\s*|Jg\.?\s*)?(\d{1,2})(?:[a-z]|\b)/i),year=Number(match?.[1]);
  return year>=11&&year<=13||/^(?:EK1[-–]28|EF|Q[12])$/i.test(text)?'gradePoints':'grades';
 }
 function classGradingSystem(item){return item?.gradingSystem||(Number(item?.gradeLevel)>=11&&Number(item?.gradeLevel)<=13?'gradePoints':inferredClassGrading(item?.label))}
+/* Notensystem der geöffneten Klasse */
+function klassenSystem(){return classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'?'gradePoints':'grades'}
 function classUsesSchoolGrades(subject=currentSubject){if(!classroomStructureReady)return false;const test=classroomStructureReady?subjectExamGroups(subject).find(g=>g.type==='tests'&&g.pages?.includes(activePage)):null;if(subject===currentSubject&&test?.testSystem&&test.testSystem!=='participation')return test.testSystem==='grades';return classroomStructureReady&&subject===currentSubject&&!!currentClassId&&classGradingSystem(classesBySubject[subject]?.find(c=>c.id===currentClassId))==='grades'}
 function classUsesGradePoints(subject=currentSubject){if(!classroomStructureReady)return false;const test=classroomStructureReady?subjectExamGroups(subject).find(g=>g.type==='tests'&&g.pages?.includes(activePage)):null;if(subject===currentSubject&&test?.testSystem&&test.testSystem!=='participation')return test.testSystem==='gradePoints';return classroomStructureReady&&subject===currentSubject&&!!currentClassId&&classGradingSystem(classesBySubject[subject]?.find(c=>c.id===currentClassId))==='gradePoints'}
 const participationPoints=value=>Number(value)>=5?Math.max(0,2*(6-Number(value))):Math.min(15,17-3*Number(value));
 const pointsParticipation=value=>Number(value)<=2?6-Number(value)/2:(17-Number(value))/3;
 /* Die Seiten eines Fachs mit Namen und Art. Das sind die Seiten aller Klassen, schnell über hundert: Wer nur eine braucht, nimmt customPage */
 function customPageInfos(subject,wanted){
- const config=subjects[subject],extra=builtInExtraPages[subject];if(!config||(!config.custom&&!extra))return [];
- const source=config.custom?config:extra,groups=classroomStructureReady?subjectExamGroups(subject):source.examGroups||[],performanceGroups=(source.examGroups||[]).filter(group=>group.type==='performance'),points=classUsesGradePoints(subject),school=classUsesSchoolGrades(subject);
- const own=Array.isArray(source.pages)?source.pages:config.custom?(config.bases||['points']).flatMap(base=>(config.systems||['grades','gradePoints']).map(system=>`${base}-${system}`)):[],
-  keys=wanted===undefined?[...new Set([...own,...groups.flatMap(group=>group.pages||[])])]:own.includes(wanted)||groups.some(group=>group.pages?.includes(wanted))?[wanted]:[];
+ const source=subjects[subject];if(!source)return [];
+ const groups=classroomStructureReady?subjectExamGroups(subject):source.examGroups,performanceGroups=source.examGroups.filter(group=>group.type==='performance'),points=classUsesGradePoints(subject),school=classUsesSchoolGrades(subject);
+ const keys=wanted===undefined?[...new Set([...source.pages,...groups.flatMap(group=>group.pages||[])])]:source.pages.includes(wanted)||groups.some(group=>group.pages?.includes(wanted))?[wanted]:[];
  return keys.filter(customPageForKey).map(key=>{const page=customPageForKey(key),copy=key===page.key?'':key.slice(page.key.length+1),suffix=copy?` ${copy}`:'',gradeSystem=page.system==='tasks'?(groups.find(group=>['semester','schoolYear'].includes(group.type)&&group.pages?.includes(key))?.type||source.pageSystems?.[key]||(/gradePoints/.test(key)?'gradePoints':'grades')):page.system,systemName=gradeSystem==='grades'?'Noten':'Notenpunkte',performanceGroup=performanceGroups.find(group=>group.pages?.includes(key)),performanceNumber=performanceGroup?performanceGroups.indexOf(performanceGroup)+1:0,performanceDefault=performanceGroup?`${performanceNumber}. Quartal`:null,defaultName=performanceDefault||(page.system==='homework'?'Hausaufgaben':page.system==='tasks'?`Klausur (${systemName})`:page.label)+suffix,legacyTaskKey=/^tasks-(?:grades|gradePoints)(?:-\d+)?$/.test(key),savedName=source.pageNames?.[key],normalizedName=performanceGroup&&(!savedName||savedName==='Ergebnisse'||savedName===key)?performanceDefault:legacyTaskKey&&(!savedName||savedName==='Gesamtnote'||savedName===key)?'Ergebnisse':savedName,settingLabel=normalizedName||(page.system==='tasks'?defaultName:(page.settingLabel||page.label)+suffix),label=normalizedName||defaultName;return {...page,system:['grades','gradePoints'].includes(page.system)?(points?'gradePoints':school?'grades':page.system):page.system,gradeSystem:points&&['grades','gradePoints'].includes(gradeSystem)?'gradePoints':gradeSystem==='gradePoints'&&school?'grades':gradeSystem,key,label,title:label,settingLabel}});
 }
 const customPagesFor=subject=>customPageInfos(subject),customPage=(subject,key)=>customPageInfos(subject,String(key))[0];
-const subjectPageSource=subject=>subjects[subject]?.custom?subjects[subject]:builtInExtraPages[subject];
-const subjectExamGroups=subject=>subject===currentSubject&&currentClassId?(classesBySubject[subject]?.find(item=>item.id===currentClassId)?.examGroups||[]):(subjectPageSource(subject)?.examGroups||[]);
-function performancePageLabel(subject,key){const groups=subjectExamGroups(subject).filter(group=>group.type==='performance'),group=groups.find(item=>item.pages?.includes(key));if(!group)return null;const savedName=subjectPageSource(subject)?.pageNames?.[key];return savedName&&savedName!=='Ergebnisse'&&savedName!==key?savedName:`${groups.indexOf(group)+1}. Quartal`}
-const staticPageNames={points:'Noten (Sek. I)','new-format':'Notenpunkte (Sek. II)',words:'Übersetzung','latin-points':'Weitere Aufgaben','latin-format':'Neues Klausurformat'};
-function examPageLabel(subject,key){return performancePageLabel(subject,key)||customPage(subject,key)?.label||builtInPageName(subject,key)||staticPageNames[key]||key}
-function persistExamGroups(subject){if(subject===currentSubject&&currentClassId){persistClasses();return}const source=subjectPageSource(subject);if(!source)return;const record=customSubjects.find(item=>item.id===subject);if(record)record.examGroups=source.examGroups;if(subjects[subject]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}
+const subjectExamGroups=subject=>subject===currentSubject&&currentClassId?(classesBySubject[subject]?.find(item=>item.id===currentClassId)?.examGroups||[]):(subjects[subject]?.examGroups||[]);
+function performancePageLabel(subject,key){const groups=subjectExamGroups(subject).filter(group=>group.type==='performance'),group=groups.find(item=>item.pages?.includes(key));if(!group)return null;const savedName=subjects[subject]?.pageNames?.[key];return savedName&&savedName!=='Ergebnisse'&&savedName!==key?savedName:`${groups.indexOf(group)+1}. Quartal`}
+function examPageLabel(subject,key){return performancePageLabel(subject,key)||customPage(subject,key)?.label||key}
+function persistExamGroups(subject){if(subject===currentSubject&&currentClassId)persistClasses();else if(subjects[subject])persistCustomSubjects()}
+/* neue Seite im Fach. art = tasks, homework, points-grades …; der Schlüssel bekommt die nächste freie Nummer (tasks, tasks-2, tasks-3) */
+function neueSeite(art,name,system,subject=currentSubject){const source=subjects[subject],belegt=new Set(customPagesFor(subject).map(page=>page.key));let key=art,nummer=2;while(belegt.has(key))key=`${art}-${nummer++}`;source.pages.push(key);source.pageNames[key]=name;if(system)source.pageSystems[key]=system;return key}
+/* neue, umbenannte und gelöschte Seiten speichern, dazu die Gruppen (der geöffneten Klasse) */
+function seitenSpeichern(subject=currentSubject){persistCustomSubjects();persistExamGroups(subject)}
+/* gelöschte Seiten abmelden (danach seitenSpeichern) */
+function seitenEntfernen(keys,subject=currentSubject){const source=subjects[subject];source.pages=source.pages.filter(key=>!keys.includes(key));for(const key of keys){delete source.pageNames[key];delete source.pageSystems[key]}}
+/* eine neue Skala beginnt mit der üblichen Grenze für ausreichend */
+function neueSkala(base,name){const key=neueSeite(base+'-'+klassenSystem(),name);percentageDefaults[`custom-${currentSubject}-${key}-pass`]=customPageForKey(key).defaultPass;try{localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}return key}
 function openExamGroup(group){const page=group?.pages?.includes(group.lastPage)?group.lastPage:group?.pages?.[0];if(page)setPage(page)}
 function taskRosterForHalfYear(subject,halfYearId,excludeGroup=null){const groups=subjectExamGroups(subject),periods=groups.filter(group=>group.type==='halfYear'),periodIndex=periods.findIndex(group=>group.id===halfYearId);for(const period of [periods[periodIndex],...periods.slice(0,Math.max(0,periodIndex)).reverse()].filter(Boolean)){const periodGroups=groups.filter(group=>group!==excludeGroup&&group.halfYearId===period.id&&!['semester','halfYear','schoolYear'].includes(group.type));for(const group of periodGroups){for(const key of group.pages||[]){if(customPage(subject,key)?.system!=='tasks')continue;const students=taskPageData(subject,key).students.filter(student=>student.name?.trim());if(students.length)return students.map(student=>({id:makeTaskId('student'),name:student.name.trim(),grades:{},rawScores:{}}))}}}return []}
 function ensureHalfYearStructure(subject){const groups=subjectExamGroups(subject);let years=groups.filter(group=>group.type==='halfYear'),changed=false;const contentGroups=groups.filter(group=>!['halfYear','schoolYear'].includes(group.type));for(const year of [...years])if((!String(year.label||'').trim()&&!contentGroups.some(group=>group.halfYearId===year.id)||!year.createdManually&&!contentGroups.some(group=>group.halfYearId===year.id))){groups.splice(groups.indexOf(year),1);changed=true}years=groups.filter(group=>group.type==='halfYear');if(!years.length&&contentGroups.length){const first={id:`halfyear-${Date.now()}`,type:'halfYear',label:'1. Halbjahr',pages:[]};groups.unshift(first);years=[first];changed=true}for(const group of groups)if(!['halfYear','schoolYear'].includes(group.type)&&!group.halfYearId&&years.length){group.halfYearId=years[0].id;changed=true}const active=groups.find(group=>group.pages?.includes(activePage)&&group.halfYearId);if(active)currentHalfYearId=active.halfYearId;if(!years.some(group=>group.id===currentHalfYearId))currentHalfYearId=years[0]?.id||null;if(changed)persistExamGroups(subject);return years}
-function createPeriodPage(subject,label,type,halfYearId=null){const source=subjectPageSource(subject)||(builtInExtraPages[subject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};source.examGroups??=[];const existing=new Set(customPagesFor(subject).map(page=>page.key));let key='tasks',suffix=2;while(existing.has(key))key=`tasks-${suffix++}`;source.pages.push(key);source.pageNames[key]=label;source.pageSystems[key]=type==='semester'?'semester':'schoolYear';const group={id:`${type}-${Date.now()}`,type,label,pages:[key],...(halfYearId?{halfYearId}:{})};subjectExamGroups(subject).push(group);customPageValues(subject,key)[type==='semester'?'semesterWeights':'schoolYearWeights']=type==='semester'?{exam:50,participation:50}:{first:50,second:50};persistExamGroups(subject);if(subjects[subject]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}return group}
+function createPeriodPage(subject,label,type,halfYearId=null){const key=neueSeite('tasks',label,type==='semester'?'semester':'schoolYear',subject),group={id:`${type}-${Date.now()}`,type,label,pages:[key],...(halfYearId?{halfYearId}:{})};subjectExamGroups(subject).push(group);customPageValues(subject,key)[type==='semester'?'semesterWeights':'schoolYearWeights']=type==='semester'?{exam:50,participation:50}:{first:50,second:50};seitenSpeichern(subject);return group}
 /* Treffer der gezeigten Seite. Verdeckte Seiten lassen die Bausteine aus: Beim Öffnen wird jede Seite neu gezeichnet und geht dann durch alle hindurch */
 window.classroomGezeigt=sel=>[...document.querySelectorAll(sel)].filter(e=>!e.closest('.hide'));
 /* „Neue Spalte“ (Datum, Test, Klassenarbeit, Aufgabe): runder ＋-Knopf. Liegt hier, weil die zuletzt offene Seite schon beim Laden gezeichnet wird */
@@ -1040,35 +1015,32 @@ function openRenameRow(title,items,onSave,beforeSave){
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('.rename-row-button');if(b)window.__cmRnRow=b.closest('.compact-navigation-row')||b.parentElement},true);
 let renameRowSaveAction=null;
-function openSubjectRename(){const ids=subjectTabIds();let bulkDeleteApproved=false;openRenameRow('Fächer verwalten',ids.map(id=>({subjectId:id,label:'',value:subjects[id].label,save:name=>{if(builtInSubjectCatalog[id]){builtInNames.subjects[id]=name;subjects[id].label=name}else{subjects[id].label=name;const record=customSubjects.find(item=>item.id===id);if(record)record.label=name}},remove:()=>{if(!subjects[id])return true;if(subjects[id].custom)removeCustomSubject(id,bulkDeleteApproved);else removeBuiltInSubject(id,bulkDeleteApproved);return !subjects[id]}})),()=>{saveBuiltInNames();persistCustomSubjects();applyBuiltInNameLabels();for(const id of ids){const tab=$(`subject-${id}`);if(tab&&subjects[id])tab.textContent=subjects[id].label}if(currentSubject){$('eyebrow').textContent=`Noten-Manager · ${subjects[currentSubject].label}`;if(subjects[currentSubject].custom)$('intro').textContent='Noten berechnen · Klausuren, Tests und Mitarbeit verwalten · Halbjahre auswerten.'}applySubjectTabOrder();},async pendingDeletes=>{if(!pendingDeletes.length)return true;const count=pendingDeletes.length;bulkDeleteApproved=await classroomConfirm(`Möchtest du ${count} ${count===1?'Fach':'Fächer'} wirklich löschen? Gespeicherte Werte und Einstellungen werden gelöscht.`);if(!bulkDeleteApproved){$('renameRowError').textContent='Löschen abgebrochen. Es wurden keine Fächer entfernt.';return false}return true})}
+function openSubjectRename(){const ids=subjectTabIds();let bulkDeleteApproved=false;openRenameRow('Fächer verwalten',ids.map(id=>({subjectId:id,label:'',value:subjects[id].label,save:name=>subjects[id].label=name,remove:()=>{removeSubject(id,bulkDeleteApproved);return !subjects[id]}})),()=>{persistCustomSubjects();for(const id of ids)if(subjects[id])$(`subject-${id}`).textContent=subjects[id].label;applySubjectTabOrder()},async pendingDeletes=>{if(!pendingDeletes.length)return true;const count=pendingDeletes.length;bulkDeleteApproved=await classroomConfirm(`Möchtest du ${count} ${count===1?'Fach':'Fächer'} wirklich löschen? Gespeicherte Werte und Einstellungen werden gelöscht.`);if(!bulkDeleteApproved){$('renameRowError').textContent='Löschen abgebrochen. Es wurden keine Fächer entfernt.';return false}return true})}
 function openClassRename(){const items=classesBySubject[currentSubject]||[];const rows=items.map(item=>({classItem:item,label:'',value:item.label,save(name){item.label=name;if(this.pendingEpoch)item.epoch=this.pendingEpoch==='year'?undefined:this.pendingEpoch;const system=this.pendingSystem||classGradingSystem(item),normalize=v=>String(v).trim().toLowerCase().replace(/^klasse\s*/,'');for(const list of Object.values(classesBySubject))for(const linked of list)if(linked===item||normalize(linked.label)===normalize(name))linked.gradingSystem=system;if(parent!==window)parent.postMessage({type:'classroom:grading-system',source:currentSubject+'::'+item.id,system},'*')},remove:()=>{removeClass(item);return !(classesBySubject[currentSubject]||[]).includes(item)}}));openRenameRow('Klassen verwalten',rows,()=>{persistClasses();try{window.classroomHalfYearNext?.epochFix?.()}catch{}alleArbeitenBerechnen();seitenVerwerfen();renderAll()});$('renameRowDescription').textContent='Namen und Notensystem pro Klasse oder Kurs festlegen.'}
 
-function removeClass(item){const items=classesBySubject[currentSubject]||[],index=items.indexOf(item);if(index<0)return;const wasActive=item.id===currentClassId;if(wasActive)saveCurrentSubject();items.splice(index,1);delete subjectStates[`${currentSubject}::class::${item.id}`];delete manualPercentages[`${currentSubject}::class::${item.id}`];if(wasActive){const next=items[0]||null;currentClassId=next?.id||null;if(next)activeClassesBySubject[currentSubject]=next.id;else delete activeClassesBySubject[currentSubject];restoreSubjectState(currentSubject)}persistClasses();try{notenSpeichern()}catch{}if(wasActive){seitenVerwerfen();renderAll()}else renderClassNavigation();classroomStandMelden()}
-function removeExamGroup(group){const groups=subjectExamGroups(currentSubject),index=groups.indexOf(group);if(index<0)return;const wasActive=group.pages.includes(activePage);groups.splice(index,1);persistExamGroups(currentSubject);if(wasActive){const fallback=visibleBuiltInPages(currentSubject)[0]?.key||customPagesFor(currentSubject)[0]?.key;if(fallback)setPage(fallback);else refreshExamNavigation()}else refreshExamNavigation()}
+function removeClass(item){const items=classesBySubject[currentSubject]||[],index=items.indexOf(item);if(index<0)return;const wasActive=item.id===currentClassId;if(wasActive)saveCurrentSubject();items.splice(index,1);delete subjectStates[`${currentSubject}::class::${item.id}`];if(wasActive){const next=items[0]||null;currentClassId=next?.id||null;if(next)activeClassesBySubject[currentSubject]=next.id;else delete activeClassesBySubject[currentSubject];restoreSubjectState(currentSubject)}persistClasses();try{notenSpeichern()}catch{}if(wasActive){seitenVerwerfen();renderAll()}else renderClassNavigation();classroomStandMelden()}
+function removeExamGroup(group){const groups=subjectExamGroups(currentSubject),index=groups.indexOf(group);if(index<0)return;const wasActive=group.pages.includes(activePage);groups.splice(index,1);persistExamGroups(currentSubject);if(wasActive){const fallback=customPagesFor(currentSubject)[0]?.key;if(fallback)setPage(fallback);else refreshExamNavigation()}else refreshExamNavigation()}
 function openExamRename(){const groups=subjectExamGroups(currentSubject).filter(group=>!['halfYear','schoolYear'].includes(group.type)&&group.halfYearId===currentHalfYearId&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(group)));openRenameRow('Bereiche verwalten',groups.map(group=>({label:group.type==='performance'?'Mündliche Mitarbeit':group.type==='tests'?'Tests':group.type==='semester'?'Halbjahresnote':group.type==='homework'?'Hausaufgaben':'Klausur',value:group.label,uniqueGroup:group.halfYearId||'__default__',save:name=>group.label=name,remove:()=>{removeExamGroup(group);return !subjectExamGroups(currentSubject).includes(group)}})),()=>{persistExamGroups(currentSubject);refreshExamNavigation()})}
 function removePeriodPages(pageKeys,halfYearId=null){
- saveCurrentSubject();const keys=new Set(pageKeys),source=subjectPageSource(currentSubject),classItems=classesBySubject[currentSubject]||[],stores=[...(classItems.map(item=>item.examGroups||[])),...(source?.examGroups?[source.examGroups]:[])],uniqueStores=[...new Set(stores)];
+ saveCurrentSubject();const keys=new Set(pageKeys),classItems=classesBySubject[currentSubject]||[],stores=[...classItems,subjects[currentSubject]].map(item=>item.examGroups||[]),uniqueStores=[...new Set(stores)];
  if(halfYearId)for(const group of uniqueStores.flat())if(group.type==='schoolYear')for(const key of group.pages||[])keys.add(key);
  for(const store of uniqueStores){for(let index=store.length-1;index>=0;index--){const group=store[index];if((halfYearId&&group.type==='halfYear'&&group.id===halfYearId)||group.pages?.some(key=>keys.has(key)))store.splice(index,1)}}
- if(source){source.pages=(source.pages||[]).filter(key=>!keys.has(key));for(const key of keys){delete source.pageNames?.[key];delete source.pageSystems?.[key]}const record=customSubjects.find(item=>item.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...(source.pageNames||{})};record.pageSystems={...(source.pageSystems||{})};record.examGroups=source.examGroups||[]}}
+ seitenEntfernen([...keys]);
  for(const scope of [currentSubject,...classItems.map(item=>`${currentSubject}::class::${item.id}`)]){const state=subjectStates[scope];if(!state?.customValues)continue;for(const key of keys)delete state.customValues[key]}
- if(currentClassId)persistClasses();if(source){if(subjects[currentSubject]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}
+ seitenSpeichern();
  try{notenSpeichern()}catch{}
- if(keys.has(activePage)){const fallback=customPagesFor(currentSubject).find(page=>page.system!=='tasks'||!['semester','schoolYear'].includes(page.gradeSystem))?.key||customPagesFor(currentSubject)[0]?.key||visibleBuiltInPages(currentSubject)[0]?.key;activePage=fallback||''}
+ if(keys.has(activePage)){const fallback=customPagesFor(currentSubject).find(page=>page.system!=='tasks'||!['semester','schoolYear'].includes(page.gradeSystem))?.key||customPagesFor(currentSubject)[0]?.key;activePage=fallback||''}
  buildCustomSubjectPanels(currentSubject);refreshExamNavigation();if(activePage)setPage(activePage);else saveCurrentSubject()
 }
 function openHalfYearRename(){
- const groups=subjectExamGroups(currentSubject),source=subjectPageSource(currentSubject),halfYears=groups.filter(group=>group.type==='halfYear'),schoolYears=groups.filter(group=>group.type==='schoolYear');
+ const groups=subjectExamGroups(currentSubject),halfYears=groups.filter(group=>group.type==='halfYear'),schoolYears=groups.filter(group=>group.type==='schoolYear');
  const items=halfYears.map(group=>({type:'halfYear',periodYear:group,dateKind:'start',label:group.label,value:group.label,save:name=>group.label=name,remove:()=>{const pageKeys=groups.filter(item=>item.halfYearId===group.id).flatMap(item=>item.pages||[]);removePeriodPages(pageKeys,group.id);return !groups.includes(group)}}));
- if(schoolYears.length){const first=schoolYears[0];items.push({type:'schoolYear',label:'Schuljahr',value:first.label||'Schuljahr',save:name=>{for(const group of schoolYears){group.label=name;if(source?.pageNames)for(const key of group.pages||[])source.pageNames[key]=name}},remove:()=>{const pageKeys=schoolYears.flatMap(group=>group.pages||[]);removePeriodPages(pageKeys,null);return !groups.some(group=>group.type==='schoolYear')}})}
- openRenameRow('Halbjahre verwalten',items,()=>{persistExamGroups(currentSubject);if(source){const record=customSubjects.find(item=>item.id===currentSubject);if(record)record.pageNames={...source.pageNames};if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}refreshExamNavigation()},async pendingDeletes=>{if(!pendingDeletes.length)return true;const hasHalfYear=pendingDeletes.some(item=>item.type==='halfYear'),hasSchoolYear=pendingDeletes.some(item=>item.type==='schoolYear');return await classroomConfirm(`Möchtest du ${pendingDeletes.length} ${pendingDeletes.length===1?'Eintrag':'Einträge'} löschen?${hasHalfYear?' Dabei werden auch die zugehörigen Klausuren, Mitarbeit, Halbjahresnoten und Ergebnisse gelöscht.':''}${hasSchoolYear&&!hasHalfYear?' Die Schuljahresübersicht und ihre Berechnung werden gelöscht.':''}`)})
+ if(schoolYears.length){const first=schoolYears[0];items.push({type:'schoolYear',label:'Schuljahr',value:first.label||'Schuljahr',save:name=>{for(const group of schoolYears){group.label=name;for(const key of group.pages||[])subjects[currentSubject].pageNames[key]=name}},remove:()=>{const pageKeys=schoolYears.flatMap(group=>group.pages||[]);removePeriodPages(pageKeys,null);return !groups.some(group=>group.type==='schoolYear')}})}
+ openRenameRow('Halbjahre verwalten',items,()=>{seitenSpeichern();refreshExamNavigation()},async pendingDeletes=>{if(!pendingDeletes.length)return true;const hasHalfYear=pendingDeletes.some(item=>item.type==='halfYear'),hasSchoolYear=pendingDeletes.some(item=>item.type==='schoolYear');return await classroomConfirm(`Möchtest du ${pendingDeletes.length} ${pendingDeletes.length===1?'Eintrag':'Einträge'} löschen?${hasHalfYear?' Dabei werden auch die zugehörigen Klausuren, Mitarbeit, Halbjahresnoten und Ergebnisse gelöscht.':''}${hasSchoolYear&&!hasHalfYear?' Die Schuljahresübersicht und ihre Berechnung werden gelöscht.':''}`)})
 }
-function pageKeyFromTab(tab){if(tab.dataset.customPage)return tab.dataset.customPage;if(tab.dataset.examPage)return tab.dataset.examPage;const map={'tab-points':'points','tab-new-format':'new-format','tab-words':'words','tab-latin-points':'latin-points','tab-latin-format':'latin-format'};return map[tab.id]}
-function savePageLabel(subject,key,name){if(builtInPageDefinitions[subject]?.some(page=>page.key===key)){builtInNames.pages[subject]??={};builtInNames.pages[subject][key]=name;saveBuiltInNames();applyBuiltInNameLabels();return}const source=subjectPageSource(subject);if(!source)return;source.pageNames??={};source.pageNames[key]=name;const record=customSubjects.find(item=>item.id===subject);if(record){record.pageNames={...source.pageNames};record.examGroups=source.examGroups||[]}if(subjects[subject]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}
-function openPageRename(){const tabs=[...document.querySelectorAll('#normalTabs:not(.hide) .page-tab:not(.hide),#latinTabs:not(.hide) .page-tab:not(.hide),#customTabs:not(.hide) .page-tab:not(.hide),#examPageTabs:not(.hide) .page-tab:not(.hide)')],items=tabs.map(tab=>({tab,key:pageKeyFromTab(tab)})).filter(item=>item.key);openRenameRow('Berechnungsseiten verwalten',items.map(({tab,key})=>({label:'',value:tab.textContent,save:name=>{savePageLabel(currentSubject,key,name);tab.textContent=name},remove:()=>{if(builtInPageDefinitions[currentSubject]?.some(page=>page.key===key)){if(visibleBuiltInPages(currentSubject).length<=1){alert('Mindestens eine Berechnungsseite muss für das Fach erhalten bleiben.');return false}removeBuiltInPage(currentSubject,key);return !!removedBuiltInPages[currentSubject]?.includes(key)}mutateCustomPage(currentSubject,key,false);refreshExamNavigation();return !customPage(currentSubject,key)}})),()=>{refreshExamNavigation();for(const {tab,key} of items)if(tab.isConnected)tab.textContent=examPageLabel(currentSubject,key);})}
 function renderClassNavigation(){const tabs=$('classTabs');tabs.replaceChildren();const items=(classesBySubject[currentSubject]||[]).sort((a,b)=>Number(/^klasse\s/i.test(b.label))-Number(/^klasse\s/i.test(a.label))||a.label.localeCompare(b.label,'de-DE',{numeric:true,sensitivity:'base'}));tabs.classList.toggle('hide',!items.length);$('editClassesQuick').classList.toggle('hide',!items.length);for(const item of items){const button=document.createElement('button');button.type='button';button.className='subject-tab';button.dataset.classId=item.id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(item.id===currentClassId));button.textContent=item.label;button.addEventListener('click',()=>selectClass(item.id));tabs.append(button)}}
 function selectClass(id){if(id===currentClassId)return;saveCurrentSubject();currentClassId=id||null;if(currentClassId)activeClassesBySubject[currentSubject]=currentClassId;else delete activeClassesBySubject[currentSubject];persistClasses();restoreSubjectState(currentSubject);seitenVerwerfen();renderAll()}
-async function addClass(auswahl=window.classroomCreateClassDialog()){const draft=await auswahl;if(!draft)return;const label=draft.label;if(!label)return;if((classesBySubject[currentSubject]||[]).some(item=>item.label.toLowerCase()===label.toLowerCase())){alert('Diese Klasse gibt es bereits.');return}const source=subjectPageSource(currentSubject);classesBySubject[currentSubject]??=[];const id=`class-${Date.now()}`,item={id,label,gradingSystem:draft.gradingSystem,examGroups:[]};if(!classesBySubject[currentSubject].length){item.examGroups=source?.examGroups||[];if(source){source.examGroups=[];const record=customSubjects.find(subject=>subject.id===currentSubject);if(record)record.examGroups=[];if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}if(subjectStates[currentSubject])subjectStates[`${currentSubject}::class::${id}`]=JSON.parse(JSON.stringify(subjectStates[currentSubject]));if(manualPercentages[currentSubject])manualPercentages[`${currentSubject}::class::${id}`]={...manualPercentages[currentSubject]}}classesBySubject[currentSubject].push(item);currentClassId=id;activeClassesBySubject[currentSubject]=id;
+async function addClass(auswahl=window.classroomCreateClassDialog()){const draft=await auswahl;if(!draft)return;const label=draft.label;if(!label)return;if((classesBySubject[currentSubject]||[]).some(item=>item.label.toLowerCase()===label.toLowerCase())){alert('Diese Klasse gibt es bereits.');return}const source=subjects[currentSubject];classesBySubject[currentSubject]??=[];const id=`class-${Date.now()}`,item={id,label,gradingSystem:draft.gradingSystem,examGroups:[]};if(!classesBySubject[currentSubject].length){item.examGroups=source.examGroups;source.examGroups=[];seitenSpeichern();if(subjectStates[currentSubject])subjectStates[`${currentSubject}::class::${id}`]=JSON.parse(JSON.stringify(subjectStates[currentSubject]))}classesBySubject[currentSubject].push(item);currentClassId=id;activeClassesBySubject[currentSubject]=id;
 let firstYear=item.examGroups.find(group=>group.type==='halfYear');if(!firstYear){firstYear={id:makeTaskId('halfyear'),type:'halfYear',label:'1. Halbjahr',pages:[],createdManually:true};item.examGroups.unshift(firstYear)}
 item.sharedQuarterCounts??={};item.sharedQuarterCounts[firstYear.id]??=1;item.sharedQuarterSelection??={};item.sharedQuarterSelection[firstYear.id]=0;currentHalfYearId=firstYear.id;
 subjectStates[`${currentSubject}::class::${id}`]??={customValues:{}};
@@ -1077,50 +1049,32 @@ persistClasses();renderClassNavigation();restoreSubjectState(currentSubject);win
 classroomStandMelden();
 }
 function refreshExamNavigation(){
- const years=ensureHalfYearStructure(currentSubject),groups=subjectExamGroups(currentSubject),allContentGroups=groups.filter(group=>!['halfYear'].includes(group.type)),classExamNavigation=!!currentClassId,classHasNoExams=classExamNavigation&&!allContentGroups.length&&!years.length,isLatin=subjects[currentSubject]?.group==='latin',isCustom=!!subjects[currentSubject]?.custom,yearSummary=groups.find(group=>group.type==='schoolYear'),isAbitur=activePage===window.classroomAbiturSeite,/* auch „Klausuren & Abitur“ gehört zu keinem Halbjahr */isSchoolYear=yearSummary?.pages?.includes(activePage)||isAbitur,selectedGroup=groups.find(group=>group.pages?.includes(activePage));
+ const years=ensureHalfYearStructure(currentSubject),groups=subjectExamGroups(currentSubject),allContentGroups=groups.filter(group=>!['halfYear'].includes(group.type)),classExamNavigation=!!currentClassId,classHasNoExams=classExamNavigation&&!allContentGroups.length&&!years.length,yearSummary=groups.find(group=>group.type==='schoolYear'),isAbitur=activePage===window.classroomAbiturSeite,/* auch „Klausuren & Abitur“ gehört zu keinem Halbjahr */isSchoolYear=yearSummary?.pages?.includes(activePage)||isAbitur,selectedGroup=groups.find(group=>group.pages?.includes(activePage));
  $('navigationFrame').classList.toggle('has-period-navigation',allContentGroups.length>0);
  if(selectedGroup?.halfYearId)currentHalfYearId=selectedGroup.halfYearId;if(!years.some(group=>group.id===currentHalfYearId))currentHalfYearId=years[0]?.id||null;
- const members=new Set(groups.flatMap(group=>group.pages));$('emptyClassPanel').classList.toggle('hide',!classHasNoExams);$('normalPanels').classList.toggle('hide',classHasNoExams||isLatin||isCustom);$('latinPanels').classList.toggle('hide',classHasNoExams||!isLatin||isCustom);
- const staticTabs={points:['tab-points','points-panel'],'new-format':['tab-new-format','new-format-panel'],words:['tab-words','words-panel'],'latin-points':['tab-latin-points','latin-points-panel'],'latin-format':['tab-latin-format','latin-format-panel']};for(const [key,[tabId,panelId]] of Object.entries(staticTabs)){const hidden=members.has(key)||classHasNoExams;$(tabId)?.classList.toggle('hide',hidden);$(panelId)?.classList.toggle('hide',hidden||activePage!==key)}for(const tab of $('customTabs').querySelectorAll('.page-tab'))tab.classList.toggle('hide',members.has(tab.dataset.customPage)||classHasNoExams);
- const customEmptyPanel=$('customPanels').querySelector('.empty-custom-panel'),showCustomEmptyPanel=isCustom&&!classHasNoExams&&!customPagesFor(currentSubject).length;if(customEmptyPanel)customEmptyPanel.classList.toggle('hide',!showCustomEmptyPanel);$('customPanels').classList.toggle('hide',classHasNoExams||!$('customPanels').querySelector(':scope>:not(.hide)'));
+ $('emptyClassPanel').classList.toggle('hide',!classHasNoExams);
+ const customEmptyPanel=$('customPanels').querySelector('.empty-custom-panel'),showCustomEmptyPanel=!classHasNoExams&&!customPagesFor(currentSubject).length;if(customEmptyPanel)customEmptyPanel.classList.toggle('hide',!showCustomEmptyPanel);$('customPanels').classList.toggle('hide',classHasNoExams||!$('customPanels').querySelector(':scope>:not(.hide)'));
  const visibleGroups=isSchoolYear?[]:groups.filter(group=>group.halfYearId===currentHalfYearId&&!['halfYear','schoolYear'].includes(group.type)&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(group))),activeGroup=visibleGroups.find(group=>group.pages.includes(activePage)),examGroups=visibleGroups.filter(group=>!['performance','semester','tests','homework','quarterSummary'].includes(group.type)),performanceGroups=visibleGroups.filter(group=>group.type==='performance'),testGroups=visibleGroups.filter(group=>group.type==='tests').sort((a,b)=>(a.digital?1:0)-(b.digital?1:0)),semesterGroups=visibleGroups.filter(group=>group.type==='semester'),homeworkGroups=visibleGroups.filter(group=>group.type==='homework');
  const halfTabs=$('halfYearTabs');halfTabs.replaceChildren();for(const year of years){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.halfYearId=year.id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(!isSchoolYear&&year.id===currentHalfYearId));button.textContent=year.label;button.addEventListener('click',()=>{currentHalfYearId=year.id;const yearGroups=groups.filter(item=>item.halfYearId===year.id&&item.type!=='schoolYear'&&item.pages?.length),validPages=new Set(yearGroups.flatMap(item=>item.pages)),preferred=[year.lastPage,...yearGroups.map(item=>item.lastPage)].find(page=>page&&validPages.has(page)),page=preferred||yearGroups[0]?.pages?.[0];if(page)setPage(page);else refreshExamNavigation()});halfTabs.append(button)}if(yearSummary){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.schoolYear='true';button.setAttribute('role','tab');button.setAttribute('aria-selected',String(isSchoolYear&&!isAbitur));button.textContent=yearSummary.label;button.addEventListener('click',()=>openExamGroup(yearSummary));halfTabs.append(button)}halfTabs.classList.toggle('hide',!years.length&&!yearSummary);$('halfYearPicker').classList.toggle('hide',!subjects[currentSubject]);$('editHalfYearsQuick').classList.toggle('hide',classHasNoExams||!years.length);$('addHalfYearQuick').classList.toggle('hide',years.length>=2);
- $('examTabs').replaceChildren();$('performanceTabs').replaceChildren();$('testTabs').replaceChildren();$('semesterTabs').replaceChildren();$('homeworkTabs').replaceChildren();$('examPageTabs').replaceChildren();$('examTabs').classList.toggle('hide',!examGroups.length||isSchoolYear);$('performanceTabs').classList.toggle('hide',!performanceGroups.length||isSchoolYear);$('testTabs').classList.toggle('hide',!testGroups.length||isSchoolYear);$('semesterTabs').classList.toggle('hide',!semesterGroups.length||isSchoolYear);$('homeworkTabs').classList.toggle('hide',!homeworkGroups.length||isSchoolYear);$('examPageTabs').classList.toggle('hide',!activeGroup||isSchoolYear);$('editExamsQuick').classList.toggle('hide',!visibleGroups.length||isSchoolYear);
+ $('examTabs').replaceChildren();$('performanceTabs').replaceChildren();$('testTabs').replaceChildren();$('semesterTabs').replaceChildren();$('homeworkTabs').replaceChildren();$('examTabs').classList.toggle('hide',!examGroups.length||isSchoolYear);$('performanceTabs').classList.toggle('hide',!performanceGroups.length||isSchoolYear);$('testTabs').classList.toggle('hide',!testGroups.length||isSchoolYear);$('semesterTabs').classList.toggle('hide',!semesterGroups.length||isSchoolYear);$('homeworkTabs').classList.toggle('hide',!homeworkGroups.length||isSchoolYear);$('editExamsQuick').classList.toggle('hide',!visibleGroups.length||isSchoolYear);
  for(const group of examGroups){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.examGroupId=group.id;button.setAttribute('role','tab');button.textContent=group.label;button.setAttribute('aria-selected',String(group===activeGroup));button.addEventListener('click',()=>openExamGroup(group));$('examTabs').append(button)}
  for(const group of performanceGroups){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.examGroupId=group.id;button.setAttribute('role','tab');button.textContent=group.label;button.setAttribute('aria-selected',String(group===activeGroup));button.addEventListener('click',()=>openExamGroup(group));$('performanceTabs').append(button)}
  for(const group of testGroups){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.examGroupId=group.id;button.setAttribute('role','tab');button.textContent=group.label;button.setAttribute('aria-selected',String(group===activeGroup||/* einzelner Test */group.pages.some(k=>k&&customPageValues(currentSubject,k).tasks?.some(t=>t.testDetail?.pageKey===activePage))));button.addEventListener('click',()=>openExamGroup(group));$('testTabs').append(button)}
  for(const group of semesterGroups){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.examGroupId=group.id;button.setAttribute('role','tab');button.textContent=group.label==='Halbjahresnote'?'Halbjahresnoten':group.label;button.setAttribute('aria-selected',String(group===activeGroup));button.addEventListener('click',()=>openExamGroup(group));$('semesterTabs').append(button)}
  for(const group of homeworkGroups){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.examGroupId=group.id;button.setAttribute('role','tab');button.textContent=group.label;button.setAttribute('aria-selected',String(group===activeGroup));button.addEventListener('click',()=>openExamGroup(group));$('homeworkTabs').append(button)}
- if(activeGroup)for(const key of activeGroup.pages){const button=document.createElement('button');button.type='button';button.className='page-tab';button.dataset.examPage=key;button.setAttribute('role','tab');button.textContent=examPageLabel(currentSubject,key);button.setAttribute('aria-selected',String(key===activePage));button.addEventListener('click',()=>setPage(key));$('examPageTabs').append(button)}
- $('normalTabs').classList.toggle('hide',classExamNavigation||isLatin||isCustom||!$('normalTabs').querySelector('.page-tab:not(.hide)'));$('latinTabs').classList.toggle('hide',classExamNavigation||!isLatin||!$('latinTabs').querySelector('.page-tab:not(.hide)'));$('customTabs').classList.toggle('hide',classExamNavigation||!$('customTabs').querySelector('.page-tab:not(.hide)'));$('editPagesQuick').classList.toggle('hide',!document.querySelector('#normalTabs:not(.hide) .page-tab:not(.hide),#latinTabs:not(.hide) .page-tab:not(.hide),#customTabs:not(.hide) .page-tab:not(.hide),#examPageTabs:not(.hide) .page-tab:not(.hide)'));
- const activeGroupForAdd=groups.find(group=>group.pages.includes(activePage)),addPageLabel=['performance','homework'].includes(activeGroupForAdd?.type)?'＋ Quartal':'＋ Details';$('addPageQuick').textContent=addPageLabel;$('addPageQuick').title=activeGroupForAdd?(['performance','homework'].includes(activeGroupForAdd.type)?'Quartal hinzufügen':activeGroupForAdd.type==='semester'?'Halbjahresnote bearbeiten':activeGroupForAdd.type==='tests'?'Tests ergänzen':activeGroupForAdd.type==='homework'?'Hausaufgaben ergänzen':'Klausurdetails ergänzen'):'Berechnungsseite ergänzen';$('addPageQuick').setAttribute('aria-label',activeGroupForAdd?.type==='performance'?'Quartal hinzufügen':$('addPageQuick').title);$('addPageQuick').classList.toggle('hide',classHasNoExams||!years.length||activeGroupForAdd?.type==='semester'||activeGroupForAdd?.type==='schoolYear' );
- $('addExamQuick').classList.toggle('hide',isSchoolYear||!years.length);$('addPerformanceQuick').classList.toggle('hide',isSchoolYear||!years.length||performanceGroups.length>0);$('addHomeworkQuick').classList.toggle('hide',isSchoolYear||!years.length||homeworkGroups.length>0);applyStaticPageTabOrder();renderClassNavigation();
+ $('addExamQuick').classList.toggle('hide',isSchoolYear||!years.length);$('addPerformanceQuick').classList.toggle('hide',isSchoolYear||!years.length||performanceGroups.length>0);$('addHomeworkQuick').classList.toggle('hide',isSchoolYear||!years.length||homeworkGroups.length>0);renderClassNavigation();
 }
 ;
 
 /* ==== noten/zustand.js ==== */
-/* Noten-Manager 3/12 – Gespeicherter Stand: laden, speichern, wiederherstellen, eigene Seiten verwalten */
-const visibleBuiltInPages=id=>builtInPageDefinitions[id]?.filter(page=>!removedBuiltInPages[id]?.includes(page.key))||[];
-const defaultFallbacks = {'erdkunde-pointsPassLimit':50,'erdkunde-newFormatPassLimit':45,'geschichte-pointsPassLimit':50,'geschichte-newFormatPassLimit':45,'latein-errorLimit':15,'latein-latinPointsPassLimit':40,'latein-latinNewFormatPassLimit':50};
-let percentageDefaults = {...defaultFallbacks};
-try {
- const storedDefaults=JSON.parse(localStorage.getItem(defaultsStorageKey)||'{}');
- const legacyDefaults=JSON.parse(localStorage.getItem(legacyDefaultsStorageKey)||'{}');
- for(const [id,value] of Object.entries(legacyDefaults)) if(Number.isFinite(Number(value))&&Number(value)>=.5&&Number(value)<=100){if(id==='pointsPassLimit'||id==='newFormatPassLimit'){percentageDefaults[`erdkunde-${id}`]=Number(value);percentageDefaults[`geschichte-${id}`]=Number(value)}else percentageDefaults[`latein-${id}`]=Number(value)}
- for(const id of ['pointsPassLimit','newFormatPassLimit','errorLimit','latinPointsPassLimit','latinNewFormatPassLimit']){const value=Number(storedDefaults[id]);if(Number.isFinite(value)&&value>=.5&&value<=100){if(id==='pointsPassLimit'||id==='newFormatPassLimit'){percentageDefaults[`erdkunde-${id}`]=value;percentageDefaults[`geschichte-${id}`]=value}else percentageDefaults[`latein-${id}`]=value}}
- for(const [id,rawValue] of Object.entries(storedDefaults)){const value=Number(rawValue);if(Number.isFinite(value)&&value>=.5&&value<=100)percentageDefaults[id]=value}
-} catch {}
+/* Noten-Manager 3/12 – Gespeicherter Stand: laden, speichern, wiederherstellen */
+/* die Grenze für ausreichend je Skala */const percentageDefaults={};
+try{for(const [id,wert] of Object.entries(JSON.parse(localStorage.getItem(defaultsStorageKey)||'{}'))){const value=Number(wert);if(id.startsWith('custom-')&&value>=.5&&value<=100)percentageDefaults[id]=value}}catch{}
 for(const subject of customSubjects)for(const page of customPagesFor(subject.id)){if(['tasks','homework'].includes(page.system))continue;const key=`custom-${subject.id}-${page.key}-pass`;if(!(percentageDefaults[key]>0))percentageDefaults[key]=page.defaultPass}
-const groups = {
- normal:{inputs:['pointCount','pointsPassLimit','halfPoints','tendenciesPoints','manualPoints','newFormatPointCount','newFormatPassLimit','halfNewFormat','showGradeBands','manualNewFormat'],pages:['points','new-format']},
- latin:{inputs:['wordCount','errorLimit','halfErrors','tendenciesWords','manualWords','latinPointCount','latinPointsPassLimit','halfLatinPoints','tendenciesLatinPoints','manualLatinPoints','latinNewFormatPointCount','latinNewFormatPassLimit','halfLatinFormat','tendenciesLatinFormat','manualLatinFormat'],pages:['words','latin-points','latin-format']}
-};
 var classroomStructureReady=false;
 let currentSubject = Object.keys(subjects)[0]||null;
-let activePage = 'points';
+let activePage = '';
 let subjectStates = {};
-let pageOrders={};try{pageOrders=JSON.parse(localStorage.getItem(pageOrderStorageKey)||'{}')||{}}catch{}
-let manualPercentages = {};
 try { subjectStates = JSON.parse(localStorage.getItem(storageKey)||'{}'); currentSubject = localStorage.getItem(subjectStorageKey)||currentSubject; } catch {}
 if (!subjects[currentSubject]) currentSubject=Object.keys(subjects)[0]||null;
 const classesStorageKey='notenrechner-klassen-v1',activeClassStorageKey='notenrechner-aktive-klassen-v1';let classesBySubject={},activeClassesBySubject={};
@@ -1131,176 +1085,46 @@ classroomStructureReady=true;
 const stateScope=subject=>subject===currentSubject&&currentClassId?`${subject}::class::${currentClassId}`:subject;
 /* den ganzen Notenstand schreiben */const notenSpeichern=()=>localStorage.setItem(storageKey,JSON.stringify(classroomSchlank(subjectStates,classesBySubject)));
 const persistClasses=()=>{try{localStorage.setItem(classesStorageKey,JSON.stringify(classesBySubject));localStorage.setItem(activeClassStorageKey,JSON.stringify(activeClassesBySubject))}catch{}};
-for(const id of removedBuiltInSubjects){delete subjectStates[id];for(const key of (id==='latein'?['latein-errorLimit','latein-latinPointsPassLimit','latein-latinNewFormatPassLimit']:[`${id}-pointsPassLimit`,`${id}-newFormatPassLimit`]))delete percentageDefaults[key]}
-for(const [id,pages] of Object.entries(removedBuiltInPages)){for(const page of builtInPageDefinitions[id].filter(item=>pages.includes(item.key))){delete percentageDefaults[page.settingKey];if(subjectStates[id]?.values)for(const inputId of page.inputIds)delete subjectStates[id].values[inputId];if(subjectStates[id]?.manualPercentages)delete subjectStates[id].manualPercentages[page.key]}}
 let migratedTaskSystems=false;
-for(const record of customSubjects){const config=subjects[record.id];if(!config)continue;config.pageSystems??={};for(const pageKey of config.pages||record.pages||[]){if(customPageForKey(pageKey)?.system!=='tasks'||config.pageSystems[pageKey])continue;const saved=subjectStates[record.id]?.customValues?.[pageKey],scores=Object.values(saved?.students||{}).flatMap(student=>Object.values(student?.grades||{})).filter(value=>value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))).map(Number);config.pageSystems[pageKey]=saved?.tendencies===true||scores.some(value=>!Number.isInteger(value))?'grades':'gradePoints';migratedTaskSystems=true}record.pageSystems={...config.pageSystems}}
-if(migratedTaskSystems)try{localStorage.setItem(customSubjectsStorageKey,JSON.stringify(customSubjects))}catch{}
-if(removedBuiltInSubjects.length||Object.keys(removedBuiltInPages).length){try{notenSpeichern();localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}}
+for(const {id,pages,pageSystems} of customSubjects)for(const pageKey of pages){if(customPageForKey(pageKey)?.system!=='tasks'||pageSystems[pageKey])continue;const saved=subjectStates[id]?.customValues?.[pageKey],scores=Object.values(saved?.students||{}).flatMap(student=>Object.values(student?.grades||{})).filter(value=>value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))).map(Number);pageSystems[pageKey]=saved?.tendencies===true||scores.some(value=>!Number.isInteger(value))?'grades':'gradePoints';migratedTaskSystems=true}
+if(migratedTaskSystems)persistCustomSubjects();
 
-function saveCurrentSubject() {
- const current=subjects[currentSubject];if(!current)return;const scope=stateScope(currentSubject);
- subjectStates[scope]={...(!current.custom&&{values:Object.fromEntries(groups[current.group].inputs.map(id=>{const el=$(id);return [id,el.type==='checkbox'?el.checked:el.value]}))}),
-  /* mit Klasse merkt sich navigation-state.js die offene Seite: sonst schriebe jeder Seitenwechsel alle Noten neu */...(!currentClassId&&{page:activePage}),
-  customValues:subjectStates[scope]?.customValues||{},manualPercentages:manualPercentages[scope]||{}};
+function saveCurrentSubject(){
+ if(!subjects[currentSubject])return;const scope=stateScope(currentSubject);
+ /* mit Klasse merkt sich navigation-state.js die offene Seite: sonst schriebe jeder Seitenwechsel alle Noten neu */
+ subjectStates[scope]={...(!currentClassId&&{page:activePage}),customValues:subjectStates[scope]?.customValues||{}};
  try{notenSpeichern();localStorage.setItem(subjectStorageKey,currentSubject)}catch{}
 }
 /* Lesende Auswertungen (Schülerübersicht, Heute, Excel-Sammlung) sichern vorher den aktuellen Stand; öffnet ein Fenster mehrere davon nacheinander, genügt das einmal je Sekunde: Jede Eingabe speichert sich selbst */
 let gesichert=-1e3;function classroomSaveOnce(){if(performance.now()-gesichert<1e3)return;saveCurrentSubject();gesichert=performance.now()}
-function restoreSubjectState(subject) {
- const current=subjects[subject],scope=stateScope(subject);if(current.custom){const pages=customPagesFor(subject);activePage=pages.some(page=>page.key===subjectStates[scope]?.page)?subjectStates[scope].page:(pages[0]?.key||'');manualPercentages[scope]=subjectStates[scope]?.manualPercentages&&typeof subjectStates[scope].manualPercentages==='object'?subjectStates[scope].manualPercentages:{};return}
- const group=current.group;
- for (const id of groups[group].inputs) {
-  const el=$(id); el.type==='checkbox' ? el.checked=el.defaultChecked : el.value=el.defaultValue;
- }
- const saved=subjectStates[scope];
- manualPercentages[scope]=saved?.manualPercentages&&typeof saved.manualPercentages==='object'?saved.manualPercentages:{};
- if (saved?.values) for (const [id,value] of Object.entries(saved.values)) {
-  if (!groups[group].inputs.includes(id)) continue;
-  const el=$(id); el.type==='checkbox' ? el.checked=Boolean(value) : el.value=value;
- }
- if(group==='latin'&&!subjectStates[scope]?.latinHalfStepsInitialized){subjectStates[scope]??={};subjectStates[scope].values??={};for(const id of ['halfErrors','halfLatinPoints']){$(id).checked=true;subjectStates[scope].values[id]=true}subjectStates[scope].latinHalfStepsInitialized=true}
- if(!saved?.values){
-  if(groups[group]===groups.normal){$('pointsPassLimit').value=percentageDefaults[`${subject}-pointsPassLimit`];$('newFormatPassLimit').value=percentageDefaults[`${subject}-newFormatPassLimit`]}
-  else{$('errorLimit').value=percentageDefaults['latein-errorLimit'];$('latinPointsPassLimit').value=percentageDefaults['latein-latinPointsPassLimit'];$('latinNewFormatPassLimit').value=percentageDefaults['latein-latinNewFormatPassLimit']}
- }
- const allowedPages=current.custom?customPagesFor(subject).map(page=>page.key):[...visibleBuiltInPages(subject).map(page=>page.key),...customPagesFor(subject).map(page=>page.key)];activePage=saved?.page&&allowedPages.includes(saved.page)?saved.page:(allowedPages[0]||groups[group].pages[0]);
-}
-function defaultSettingKey(subject,id){return `${subjects[subject].group==='latin'?'latein':subject}-${id}`}
-async function removeCustomSubject(id,skipConfirm=false){
- const subject=subjects[id];if(!subject?.custom)return;
+function restoreSubjectState(subject){const pages=customPagesFor(subject),zuletzt=subjectStates[stateScope(subject)]?.page;activePage=pages.some(page=>page.key===zuletzt)?zuletzt:pages[0]?.key||''}
+async function removeSubject(id,skipConfirm=false){
+ const subject=subjects[id];if(!subject)return;
  if(!skipConfirm&&!await classroomConfirm(`Möchtest du das Fach „${subject.label}“ wirklich entfernen? Gespeicherte Werte und Einstellungen dieses Fachs werden gelöscht.`))return;
  if(currentSubject===id){const next=Object.keys(subjects).find(subjectId=>subjectId!==id);if(next)setSubject(next);else{saveCurrentSubject();currentSubject=null;currentClassId=null}}
  customSubjects=customSubjects.filter(item=>item.id!==id);
- delete subjects[id];delete subjectStates[id];delete manualPercentages[id];for(const key of Object.keys(subjectStates))if(key.startsWith(`${id}::class::`)){delete subjectStates[key];delete manualPercentages[key]}delete classesBySubject[id];delete activeClassesBySubject[id];persistClasses();
- for(const key of Object.keys(percentageDefaults))if(key.startsWith(`${id}-`)||key.startsWith(`custom-${id}-`))delete percentageDefaults[key];
- $(`subject-${id}`)?.remove();saveSubjectTabOrder();
- try{localStorage.setItem(customSubjectsStorageKey,JSON.stringify(customSubjects));notenSpeichern();localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
- if(!Object.keys(subjects).length)updateEmptyAppState();
-}
-const builtInPageName=(id,key)=>builtInNames.pages[id]?.[key]||builtInPageDefinitions[id]?.find(page=>page.key===key)?.label||key;
-function saveBuiltInNames(){try{localStorage.setItem(builtInNamesStorageKey,JSON.stringify(builtInNames))}catch{}}
-function applyActiveBuiltInPageLabels(){if(!subjects[currentSubject]||subjects[currentSubject].custom)return;const tabIds={points:'tab-points','new-format':'tab-new-format',words:'tab-words','latin-points':'tab-latin-points','latin-format':'tab-latin-format'},exportIds={points:'exportNormalPoints','new-format':'exportNormalNewFormat',words:'exportWords','latin-points':'exportLatinPoints','latin-format':'exportLatinFormat'};for(const page of builtInPageDefinitions[currentSubject]){const label=builtInPageName(currentSubject,page.key),tab=$(tabIds[page.key]),exportLabel=$(exportIds[page.key])?.closest('label')?.querySelector('span');if(tab)tab.textContent=label;if(exportLabel)exportLabel.textContent=label}}
-function applyBuiltInNameLabels(){
- for(const id of Object.keys(builtInSubjectCatalog)){
-  const name=builtInNames.subjects[id]||builtInSubjectCatalog[id].label;
-  if(subjects[id])subjects[id].label=name;
-  const subjectTab=$(`subject-${id}`);if(subjectTab)subjectTab.textContent=name;
- }
- applyActiveBuiltInPageLabels();
- if(subjects[currentSubject]&&!subjects[currentSubject].custom){$('eyebrow').textContent=`Noten-Manager · ${subjects[currentSubject].label}`;$('intro').textContent='Noten berechnen · Klausuren, Tests und Mitarbeit verwalten · Halbjahre auswerten.'}
-}
-function applyBuiltInPageVisibility(id){
- for(const page of builtInPageDefinitions[id]||[]){const visible=!removedBuiltInPages[id]?.includes(page.key);const tabId=({points:'tab-points','new-format':'tab-new-format',words:'tab-words','latin-points':'tab-latin-points','latin-format':'tab-latin-format'})[page.key];const panelId=({points:'points-panel','new-format':'new-format-panel',words:'words-panel','latin-points':'latin-points-panel','latin-format':'latin-format-panel'})[page.key];$(tabId)?.classList.toggle('hide',!visible);$(panelId)?.classList.toggle('hide',!visible||activePage!==page.key)}
-}
-function removeBuiltInPage(id,pageKey){
- const page=builtInPageDefinitions[id]?.find(item=>item.key===pageKey);if(!page||!subjects[id])return;
- const remaining=visibleBuiltInPages(id).filter(item=>item.key!==pageKey);if(!remaining.length){alert('Mindestens eine Berechnungsseite muss für das Fach erhalten bleiben.');return}
- if(currentSubject===id&&activePage===pageKey)setPage(remaining[0].key);else if(subjectStates[id]?.page===pageKey)subjectStates[id].page=remaining[0].key;
- removedBuiltInPages[id]=[...new Set([...(removedBuiltInPages[id]||[]),pageKey])];if(builtInExtraPages[id]?.examGroups)builtInExtraPages[id].examGroups=builtInExtraPages[id].examGroups.map(group=>({...group,pages:group.pages.filter(key=>key!==pageKey)})).filter(group=>group.pages.length);for(const item of classesBySubject[id]||[])item.examGroups=(item.examGroups||[]).map(group=>({...group,pages:group.pages.filter(key=>key!==pageKey)})).filter(group=>group.pages.length);persistClasses();delete percentageDefaults[page.settingKey];
- if(subjectStates[id]?.values)for(const inputId of page.inputIds)delete subjectStates[id].values[inputId];if(subjectStates[id]?.manualPercentages)delete subjectStates[id].manualPercentages[pageKey];
- applyBuiltInPageVisibility(id);
- try{localStorage.setItem(removedBuiltInPagesKey,JSON.stringify(removedBuiltInPages));notenSpeichern();localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
-}
-async function removeBuiltInSubject(id,skipConfirm=false){
- const subject=subjects[id];if(!subject||subject.custom)return;
- if(!skipConfirm&&!await classroomConfirm(`Möchtest du das Beispielfach „${subject.label}“ wirklich löschen? Gespeicherte Werte und Einstellungen dieses Fachs werden gelöscht. Es kann nur über „Zurücksetzen“ wiederhergestellt werden.`))return;
- if(currentSubject===id){const next=Object.keys(subjects).find(subjectId=>subjectId!==id);if(next)setSubject(next);else{saveCurrentSubject();currentSubject=null;currentClassId=null}}
- removedBuiltInSubjects=[...new Set([...removedBuiltInSubjects,id])];delete removedBuiltInPages[id];delete builtInExtraPages[id];delete subjects[id];delete subjectStates[id];delete manualPercentages[id];for(const key of Object.keys(subjectStates))if(key.startsWith(`${id}::class::`)){delete subjectStates[key];delete manualPercentages[key]}delete classesBySubject[id];delete activeClassesBySubject[id];persistClasses();
- const keys=id==='latein'?['latein-errorLimit','latein-latinPointsPassLimit','latein-latinNewFormatPassLimit']:[`${id}-pointsPassLimit`,`${id}-newFormatPassLimit`];for(const key of keys)delete percentageDefaults[key];
- $(`subject-${id}`)?.remove();saveSubjectTabOrder();
- try{localStorage.setItem(removedBuiltInSubjectsKey,JSON.stringify(removedBuiltInSubjects));localStorage.setItem(removedBuiltInPagesKey,JSON.stringify(removedBuiltInPages));localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));notenSpeichern();localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
+ delete subjects[id];for(const key of Object.keys(subjectStates))if(key===id||key.startsWith(`${id}::class::`))delete subjectStates[key];delete classesBySubject[id];delete activeClassesBySubject[id];persistClasses();
+ for(const key of Object.keys(percentageDefaults))if(key.startsWith(`custom-${id}-`))delete percentageDefaults[key];
+ $(`subject-${id}`)?.remove();
+ try{persistCustomSubjects();notenSpeichern();localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
  if(!Object.keys(subjects).length)updateEmptyAppState();
 }
 function persistCustomSubjects(){try{localStorage.setItem(customSubjectsStorageKey,JSON.stringify(customSubjects))}catch{}}
-let pendingPageSubject=null,pendingExamGroupId=null;
-function mutateCustomPage(subjectId,pageKey,enabled){
- const config=subjects[subjectId],record=customSubjects.find(item=>item.id===subjectId),isCustom=!!config?.custom,extra=builtInExtraPages[subjectId],source=isCustom?config:extra;if(!config||(isCustom&&!record)||(!isCustom&&!extra))return;
- const currentPages=customPagesFor(subjectId).map(page=>page.key),next=enabled?[...currentPages,pageKey]:currentPages.filter(key=>key!==pageKey);
- source.pages=[...new Set(next)];if(record){record.pages=source.pages;record.pageSystems={...(source.pageSystems||{})};record.pageNames={...(source.pageNames||{})}}
- if(enabled){const page=customPageForKey(pageKey);if(page&&!['tasks','homework'].includes(page.system)){const key=`custom-${subjectId}-${pageKey}-pass`;if(!(percentageDefaults[key]>0))percentageDefaults[key]=page.defaultPass}}
- else{delete percentageDefaults[`custom-${subjectId}-${pageKey}-pass`];if(source.pageSystems)delete source.pageSystems[pageKey];if(source.pageNames)delete source.pageNames[pageKey];if(source.examGroups)source.examGroups=source.examGroups.map(group=>({...group,pages:group.pages.filter(key=>key!==pageKey)})).filter(group=>group.pages.length);for(const item of classesBySubject[subjectId]||[])item.examGroups=(item.examGroups||[]).map(group=>({...group,pages:group.pages.filter(key=>key!==pageKey)})).filter(group=>group.pages.length);persistClasses()}
- if(record){record.pageSystems={...(source.pageSystems||{})};record.pageNames={...(source.pageNames||{})};record.examGroups=source.examGroups||[]}
- if(isCustom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}
- if(currentSubject===subjectId){if(!source.pages.includes(activePage))activePage=isCustom?(source.pages[0]||''):(visibleBuiltInPages(subjectId)[0]?.key||'');buildCustomSubjectPanels(subjectId);setPage(activePage)}
- try{localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
-}
-function syncPageChoiceAvailability(prefix){
- const basisIds=[`${prefix}Points`,`${prefix}Text`,`${prefix}Tasks`],systemIds=[`${prefix}Grades`,`${prefix}GradePoints`];
- const formatSelected=$(basisIds[0]).checked||$(basisIds[1]).checked,systemSelected=systemIds.some(id=>$(id).checked);
- const systemGroup=$(systemIds[0]).closest('fieldset');
- for(const id of systemIds)$(id).disabled=!formatSelected;
- systemGroup.classList.toggle('is-disabled',!formatSelected);
- systemGroup.classList.toggle('needs-choice',formatSelected&&!systemSelected);
- $(basisIds[0]).closest('fieldset').classList.remove('needs-choice');
- if(prefix==='addPage')updateAddPageNamePlaceholder();
-}
-function updateAddPageNamePlaceholder(){$('addPageName').placeholder=$('addPageGradePoints').checked?'Notenpunkte (Sek. II)':'Noten (Sek. I)'}
-function showAddPageDialog(subjectId){
- const groups=subjectExamGroups(subjectId),activeGroup=groups.find(item=>item.pages.includes(activePage));if(activeGroup&&['semester','schoolYear'].includes(activeGroup.type))return;pendingPageSubject=subjectId;const selectedId=document.querySelector('#examTabs .page-tab[aria-selected="true"],#performanceTabs .page-tab[aria-selected="true"],#testTabs .page-tab[aria-selected="true"]')?.dataset.examGroupId,group=activeGroup||groups.find(item=>item.id===selectedId&&item.type!=='semester'&&item.type!=='schoolYear')||(groups.length===1&&!['semester','schoolYear'].includes(groups[0].type)?groups[0]:null);pendingExamGroupId=group?.id||null;$('addPageTitle').textContent='Details hinzufügen';$('addPageDescription').textContent='Wähle die gewünschten Bereiche und das Notensystem.';$('addPageQuick').title='Details hinzufügen';$('addPageQuick').setAttribute('aria-label',$('addPageQuick').title);$('addPageName').value='';for(const id of ['addPagePoints','addPageText','addPageGrades','addPageGradePoints','addPageTasks'])$(id).checked=false;$('addPageError').textContent='';syncPageChoiceAvailability('addPage');$('addPageDialog').showModal();
-}
-function confirmAddPage(){
- if(!pendingPageSubject)return;const subjectId=pendingPageSubject,examGroupId=pendingExamGroupId,targetGroup=examGroupId?subjectExamGroups(subjectId).find(item=>item.id===examGroupId):null,config=subjects[subjectId],record=customSubjects.find(item=>item.id===subjectId),isCustom=!!config?.custom,source=isCustom?config:(builtInExtraPages[subjectId]??={pages:[],pageNames:{},pageSystems:{}}),bases=['points','text'].filter(base=>$(`addPage${base==='points'?'Points':'Text'}`).checked),systems=['grades','gradePoints'].filter(system=>$(`addPage${system==='grades'?'Grades':'GradePoints'}`).checked),addTasks=$('addPageTasks').checked;
- if(currentClassId&&!targetGroup){$('addPageError').textContent='Wähle zuerst eine Klausur aus, zu der die Bereiche hinzugefügt werden sollen.';return}
- if(examGroupId&&!targetGroup){$('addPageError').textContent='Die ausgewählte Klausur wurde nicht gefunden. Schließe das Fenster und wähle die Klausur erneut aus.';return}
- if(targetGroup&&['semester','schoolYear'].includes(targetGroup.type)){$('addPageError').textContent='Zu einer Halbjahres- oder Schuljahresauswertung können keine zusätzlichen Seiten hinzugefügt werden.';return}
- if((!addTasks&&!bases.length)||(bases.length&&!systems.length)){$('addPageError').textContent='Bitte wähle mindestens einen Bereich und ein Notensystem.';return}
- const current=new Set(customPagesFor(subjectId).map(page=>page.key)),added=[];source.pageNames??={};
- for(const base of bases)for(const system of systems){const baseKey=`${base}-${system}`;let key=baseKey,suffix=2;while(current.has(key))key=`${baseKey}-${suffix++}`;current.add(key);added.push(key);source.pageNames[key]=base==='text'?'Fehler':'Punkte'}
- if(addTasks){let key='tasks',suffix=2;while(current.has(key))key=`tasks-${suffix++}`;current.add(key);added.push(key);source.pageSystems??={};const inheritedSystem=systems[0]||targetGroup?.pages.map(groupKey=>customPage(subjectId,groupKey)).find(page=>page&&page.system!=='tasks')?.system;if(inheritedSystem)source.pageSystems[key]=inheritedSystem;else delete source.pageSystems[key];source.pageNames[key]='Ergebnisse'}
- source.pages=[...current];if(record){record.pages=source.pages;record.pageSystems={...(source.pageSystems||{})};record.pageNames={...(source.pageNames||{})}}
- const customName=$('addPageName').value.trim();if(customName){source.pageNames??={};source.pageNames[added[0]]=customName;if(record)record.pageNames={...source.pageNames}}
- for(const key of added){const page=customPageForKey(key);if(!['tasks','homework'].includes(page.system)){const settingKey=`custom-${subjectId}-${key}-pass`;if(!(percentageDefaults[settingKey]>0))percentageDefaults[settingKey]=page.defaultPass}}
- if(isCustom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}if(targetGroup){targetGroup.pages.push(...added);persistExamGroups(subjectId)}try{localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
- if(currentSubject===subjectId){buildCustomSubjectPanels(subjectId);setPage(added[0])}
- pendingPageSubject=null;pendingExamGroupId=null;$('addPageDialog').close();
-}
-function openSettings(){const dialog=$('settingsDialog');dialog.showModal();dialog.focus({preventScroll:true})}
-function resetAppToDefaults(){
- for(const key of [legacyDefaultsStorageKey,...Object.keys(packagedExampleStorageEntries)])localStorage.removeItem(key);
- location.reload();
-}
 ;
 
 /* ==== noten/reiter.js ==== */
-/* Noten-Manager 4/12 – Reiter: Reihenfolge ändern, neue Fächer */
-function addSubjectTab(id){const button=document.createElement('button');button.className='subject-tab';button.id=`subject-${id}`;button.type='button';button.setAttribute('role','tab');button.setAttribute('aria-selected','false');button.textContent=subjects[id].label;const next=[...$('subjectTabs').querySelectorAll('.subject-tab')].find(tab=>subjects[tab.id.slice(8)].label.localeCompare(subjects[id].label,'de',{sensitivity:'base'})>0);$('subjectTabs').insertBefore(button,next||null)}
+/* Noten-Manager 4/12 – Fächer: Reiter in alphabetischer Folge, neue Fächer */
+function addSubjectTab(id){const button=document.createElement('button');Object.assign(button,{className:'subject-tab',id:`subject-${id}`,type:'button',textContent:subjects[id].label,onclick:()=>setSubject(id)});button.setAttribute('role','tab');button.setAttribute('aria-selected','false');$('subjectTabs').append(button);applySubjectTabOrder()}
 function subjectTabIds(){return [...$('subjectTabs').querySelectorAll('.subject-tab')].map(tab=>tab.id.slice(8))}
-function saveSubjectTabOrder(){try{localStorage.setItem(subjectOrderStorageKey,JSON.stringify(subjectTabIds()))}catch{}}
-function applySubjectTabOrder(){const ids=subjectTabIds().sort((a,b)=>subjects[a].label.localeCompare(subjects[b].label,'de',{sensitivity:'base',numeric:true}));for(const id of ids)$(`subject-${id}`)?.parentElement.append($(`subject-${id}`))}
-let subjectReorderState=null,suppressSubjectTabClick=false;
-const subjectTabs=$('subjectTabs');
-function finishSubjectReorder(){if(!subjectReorderState)return;const state=subjectReorderState;subjectReorderState=null;state.tab.classList.remove('is-dragging');if(!state.dragging)return;suppressSubjectTabClick=true;setTimeout(()=>{suppressSubjectTabClick=false},0);saveSubjectTabOrder()}
-subjectTabs.addEventListener('pointerdown',event=>{const tab=event.target.closest('.subject-tab');if(!tab||event.pointerType!=='mouse'||event.button!==0)return;subjectReorderState={tab,startX:event.clientX,startY:event.clientY,dragging:false}});
-document.addEventListener('pointermove',event=>{if(!subjectReorderState)return;const state=subjectReorderState,dx=event.clientX-state.startX,dy=event.clientY-state.startY;if(!state.dragging){if(Math.hypot(dx,dy)<7)return;if(Math.abs(dx)<=Math.abs(dy)){subjectReorderState=null;return}state.dragging=true;state.tab.classList.add('is-dragging')}event.preventDefault();const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('#subjectTabs .subject-tab');if(!target||target===state.tab)return;const box=target.getBoundingClientRect();if(event.clientX<box.left+box.width/2)target.before(state.tab);else target.after(state.tab)},{passive:false});
-document.addEventListener('pointerup',finishSubjectReorder);document.addEventListener('pointercancel',finishSubjectReorder);
-subjectTabs.addEventListener('click',event=>{if(!suppressSubjectTabClick)return;event.preventDefault();event.stopImmediatePropagation();suppressSubjectTabClick=false},true);
-function enableTabReorder(container,selector,onReorder){let state=null,suppressClick=false;function finish(){if(!state)return;const current=state;state=null;current.tab.classList.remove('is-dragging');if(!current.dragging)return;suppressClick=true;setTimeout(()=>{suppressClick=false},0);onReorder()}container.addEventListener('pointerdown',event=>{const tab=event.target.closest(selector);if(!tab||!container.contains(tab)||event.pointerType!=='mouse'||event.button!==0)return;state={tab,startX:event.clientX,startY:event.clientY,dragging:false}});document.addEventListener('pointermove',event=>{if(!state)return;const dx=event.clientX-state.startX,dy=event.clientY-state.startY;if(!state.dragging){if(Math.hypot(dx,dy)<7)return;if(Math.abs(dx)<=Math.abs(dy)){state=null;return}state.dragging=true;state.tab.classList.add('is-dragging')}event.preventDefault();const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(selector);if(!target||!container.contains(target)||target===state.tab)return;const box=target.getBoundingClientRect();if(event.clientX<box.left+box.width/2)target.before(state.tab);else target.after(state.tab)},{passive:false});document.addEventListener('pointerup',finish);document.addEventListener('pointercancel',finish);container.addEventListener('click',event=>{if(!suppressClick)return;event.preventDefault();event.stopImmediatePropagation();suppressClick=false},true)}
-function savePageOrder(container){const scope=stateScope(currentSubject);pageOrders[scope]??={};pageOrders[scope][container.id]=[...container.querySelectorAll('.page-tab')].map(tab=>pageKeyFromTab(tab)).filter(Boolean);try{localStorage.setItem(pageOrderStorageKey,JSON.stringify(pageOrders))}catch{}}
-function applyStaticPageTabOrder(){const scope=stateScope(currentSubject);for(const id of ['normalTabs','latinTabs']){const container=$(id),saved=pageOrders[scope]?.[id];if(!container||!Array.isArray(saved))continue;const tabs=[...container.querySelectorAll('.page-tab')],byKey=new Map(tabs.map(tab=>[pageKeyFromTab(tab),tab]));for(const key of saved)if(byKey.has(key)){container.append(byKey.get(key));byKey.delete(key)}for(const tab of byKey.values())container.append(tab)}}
-const reorderGroupTabs=container=>{const ids=[...container.querySelectorAll('.page-tab')].map(tab=>tab.dataset.examGroupId),groups=subjectExamGroups(currentSubject),type=container.id==='performanceTabs'?'performance':'exam',byId=new Map(groups.map(group=>[group.id,group])),ordered=ids.map(id=>byId.get(id)).filter(Boolean);let index=0;for(let i=0;i<groups.length;i++)if((groups[i].type==='performance'?'performance':groups[i].type==='tests'?'tests':groups[i].type==='semester'?'semester':'exam')===type&&ordered[index])groups[i]=ordered[index++];persistExamGroups(currentSubject);refreshExamNavigation()};
-enableTabReorder($('examTabs'),'.page-tab',()=>reorderGroupTabs($('examTabs')));
-enableTabReorder($('performanceTabs'),'.page-tab',()=>reorderGroupTabs($('performanceTabs')));
-const examPicker=$('examPicker');let examPickerPan=null,suppressExamPickerClick=false;
-examPicker.addEventListener('pointerdown',event=>{if(event.pointerType!=='mouse'||event.button!==0||event.target.closest('.page-tab,.rename-row-button'))return;examPickerPan={startX:event.clientX,startY:event.clientY,scrollLeft:examPicker.scrollLeft,moved:false}});
-document.addEventListener('pointermove',event=>{if(!examPickerPan)return;const dx=event.clientX-examPickerPan.startX,dy=event.clientY-examPickerPan.startY;if(!examPickerPan.moved){if(Math.hypot(dx,dy)<6)return;if(Math.abs(dx)<=Math.abs(dy)){examPickerPan=null;return}examPickerPan.moved=true;examPicker.classList.add('is-panning')}examPicker.scrollLeft=examPickerPan.scrollLeft-dx;event.preventDefault()},{passive:false});
-const finishExamPickerPan=()=>{if(!examPickerPan)return;if(examPickerPan.moved){suppressExamPickerClick=true;setTimeout(()=>{suppressExamPickerClick=false},0)}examPickerPan=null;examPicker.classList.remove('is-panning')};
-document.addEventListener('pointerup',finishExamPickerPan);document.addEventListener('pointercancel',finishExamPickerPan);
-examPicker.addEventListener('click',event=>{if(!suppressExamPickerClick)return;event.preventDefault();event.stopImmediatePropagation();suppressExamPickerClick=false},true);
-examPicker.addEventListener('wheel',event=>{if(examPicker.scrollWidth<=examPicker.clientWidth||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;examPicker.scrollLeft+=event.deltaY;event.preventDefault()},{passive:false});
-enableTabReorder($('examPageTabs'),'.page-tab',()=>{const ids=[...$('examPageTabs').querySelectorAll('.page-tab')].map(tab=>tab.dataset.examPage),group=subjectExamGroups(currentSubject).find(item=>item.pages.includes(activePage));if(!group)return;group.pages=ids.filter(key=>group.pages.includes(key));persistExamGroups(currentSubject);refreshExamNavigation()});
-for(const id of ['normalTabs','latinTabs'])enableTabReorder($(id),'.page-tab',()=>savePageOrder($(id)));
+function applySubjectTabOrder(){for(const id of subjectTabIds().sort((a,b)=>subjects[a].label.localeCompare(subjects[b].label,'de',{sensitivity:'base',numeric:true})))$('subjectTabs').append($(`subject-${id}`))}
 function slugifySubject(value){return value.trim().toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'fach'}
 function showNewSubjectDialog(){$('newSubjectName').value='';$('newSubjectError').textContent='';$('newSubjectDialog').showModal();$('newSubjectName').focus()}
 function saveNewSubject(){
- const label=$('newSubjectName').value.trim();
- if(!label){$('newSubjectError').textContent='Bitte gib einen Fachnamen ein.';$('newSubjectName').focus();return}
- if(Object.values(subjects).some(subject=>subject.label.toLowerCase()===label.toLowerCase())){$('newSubjectError').textContent='Dieses Fach gibt es bereits.';$('newSubjectName').focus();return}
+ const label=$('newSubjectName').value.trim(),fehler=!label?'Bitte gib einen Fachnamen ein.':Object.values(subjects).some(subject=>subject.label.toLowerCase()===label.toLowerCase())?'Dieses Fach gibt es bereits.':'';
+ if(fehler){$('newSubjectError').textContent=fehler;$('newSubjectName').focus();return}
  const base=slugifySubject(label);let id=base,suffix=2;while(subjects[id])id=`${base}-${suffix++}`;
- const bases=[],systems=[],pages=[];subjects[id]={label,group:'normal',custom:true,bases,systems,pages};customSubjects.push({id,label,bases,systems,pages});
- for(const page of customPagesFor(id))percentageDefaults[`custom-${id}-${page.key}-pass`]=page.defaultPass;
- try{localStorage.setItem(customSubjectsStorageKey,JSON.stringify(customSubjects));localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
- addSubjectTab(id);applySubjectTabOrder();$(`subject-${id}`).addEventListener('click',()=>setSubject(id));saveSubjectTabOrder();$('newSubjectDialog').close();setSubject(id);
+ customSubjects.push(subjects[id]={id,label,pages:[],pageNames:{},pageSystems:{},examGroups:[]});persistCustomSubjects();
+ addSubjectTab(id);$('newSubjectDialog').close();setSubject(id);
 }
 ;
 
@@ -1311,18 +1135,11 @@ function setPage(page) {
  activePage=page;
  const info=customPage(currentSubject,page),fehlt=info&&!document.querySelector(`[data-custom-panel="${CSS.escape(page)}"]`);
  if(fehlt)buildCustomSubjectPanels(currentSubject);
- const zeichnen=()=>{if(info&&!fehlt)renderCustomSubjectPages(page);refreshExamNavigation();saveCurrentSubject()};
- const pageGroups=subjectExamGroups(currentSubject),owningGroup=pageGroups.find(group=>group.pages?.includes(page));let changed=false;if(owningGroup&&owningGroup.lastPage!==page){owningGroup.lastPage=page;changed=true}if(owningGroup?.halfYearId){const halfYear=pageGroups.find(group=>group.type==='halfYear'&&group.id===owningGroup.halfYearId);if(halfYear&&halfYear.lastPage!==page){halfYear.lastPage=page;changed=true}}if(changed)persistExamGroups(currentSubject)
- if(subjects[currentSubject].custom){for(const tab of $('customTabs').querySelectorAll('.page-tab'))tab.setAttribute('aria-selected',String(tab.dataset.customPage===page));for(const panel of $('customPanels').querySelectorAll('[data-custom-panel]'))panel.classList.toggle('hide',panel.dataset.customPanel!==page);zeichnen();return}
- $('customTabs').classList.toggle('hide',!customPagesFor(currentSubject).length);$('customPanels').classList.toggle('hide',!info);for(const tab of $('customTabs').querySelectorAll('.page-tab'))tab.setAttribute('aria-selected',String(tab.dataset.customPage===page));for(const panel of $('customPanels').querySelectorAll('[data-custom-panel]'))panel.classList.toggle('hide',panel.dataset.customPanel!==page);
- for(const name of (subjects[currentSubject].group==='latin'?groups.latin:groups.normal).pages){
-  const visible=!!subjects[currentSubject].custom||visibleBuiltInPages(currentSubject).some(item=>item.key===name),tab=$(`tab-${name}`);
-  tab.classList.toggle('hide',!visible);tab.setAttribute('aria-selected',String(visible&&name===page));
-  $(`${name}-panel`).classList.toggle('hide',!visible||name!==page);
- }
- zeichnen();
+ const pageGroups=subjectExamGroups(currentSubject),owningGroup=pageGroups.find(group=>group.pages?.includes(page));let changed=false;if(owningGroup&&owningGroup.lastPage!==page){owningGroup.lastPage=page;changed=true}if(owningGroup?.halfYearId){const halfYear=pageGroups.find(group=>group.type==='halfYear'&&group.id===owningGroup.halfYearId);if(halfYear&&halfYear.lastPage!==page){halfYear.lastPage=page;changed=true}}if(changed)persistExamGroups(currentSubject);
+ for(const panel of $('customPanels').querySelectorAll('[data-custom-panel]'))panel.classList.toggle('hide',panel.dataset.customPanel!==page);
+ if(info&&!fehlt)renderCustomSubjectPages(page);refreshExamNavigation();saveCurrentSubject();
 }
-function currentExamNoun(){return classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'?'Klausur':'Klassenarbeit'}
+function currentExamNoun(){return klassenSystem()==='gradePoints'?'Klausur':'Klassenarbeit'}
 /* Rohpunkte, Fehler oder Note direkt als Kacheln: „Test erstellen“ (test-create.js), „Klassenarbeit erstellen“, „Klassenarbeit bearbeiten“ (exam-settings.js) und „Aufgabe hinzufügen“ (task-add.js).
    mehrere = Rohpunkte und Fehler dürfen zusammen gelten, „Note direkt“ gilt immer allein, leer bleibt die Auswahl nie */
 const EINGABE=[['raw','Rohpunkte','Punkte eintragen, die App rechnet','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h4M8.5 12h4M8.5 16h4M15.5 8h.01M15.5 12h.01M15.5 16h.01"/>'],['errors','Fehler','Fehler zählen, die App rechnet','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/>'],['direct','Note direkt','sofort die Note, ohne Rechnung','<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>']];
@@ -1332,64 +1149,35 @@ document.addEventListener('change',({target:i})=>{if(i.type!=='checkbox'||!i.clo
 /* Vorgabe des Fachs; in der Sek. I ist „Note direkt“ nie vorausgewählt */
 function examVorgabe(){const punkte=currentExamNoun()==='Klausur',m=punkte?klausurSaved(currentSubject)?.mode:subjectStates.__examEntryMode?.[currentSubject];return m==='errors'||punkte&&m==='direct'?m:'raw'}
 function showAddExamDialog(vorgabe=examVorgabe()){
- const source=subjectPageSource(currentSubject)||(builtInExtraPages[currentSubject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.examGroups??=[];
  const examGroups=subjectExamGroups(currentSubject).filter(group=>group.halfYearId===currentHalfYearId&&!['halfYear','schoolYear','performance','semester','quarterSummary','tests','homework'].includes(group.type)),usedNames=new Set(examGroups.map(group=>String(group.label||'').trim().toLowerCase()));let number=1;while(usedNames.has(`${number}. ${currentExamNoun()}`.toLowerCase())||(number===1&&usedNames.has(currentExamNoun().toLowerCase())))number++;$('addExamName').value=!examGroups.length?currentExamNoun():`${number}. ${currentExamNoun()}`;$('addExamError').textContent='';$('addExamMode').innerHTML=eingabeKacheln('examMode',true,vorgabe);$('addExamDialog').showModal();
 }
 function confirmAddExam(){
- const source=subjectPageSource(currentSubject)||(builtInExtraPages[currentSubject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};source.examGroups??=[];
- const examGroups=subjectExamGroups(currentSubject);
- const pages=[],existing=new Set(customPagesFor(currentSubject).map(page=>page.key));
- const add=(base,system,name)=>{const baseKey=base==='tasks'?'tasks':`${base}-${system}`;let key=baseKey,suffix=2;while(existing.has(key))key=`${baseKey}-${suffix++}`;existing.add(key);source.pages.push(key);source.pageNames[key]=name;if(base==='tasks'){if(system)source.pageSystems[key]=system;else delete source.pageSystems[key]}else{const page=customPageForKey(key);percentageDefaults[`custom-${currentSubject}-${key}-pass`]=page.defaultPass}pages.push(key)};
- const system=classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'?'gradePoints':'grades';
- const arten=eingabe('examMode');if(arten.includes('errors'))add('text',system,'Fehlerskala');if(arten.includes('raw'))add('points',system,'Rohpunkteskala');add('tasks',system,'Ergebnisse');
  const label=$('addExamName').value.trim();if(!label){$('addExamError').textContent='Bitte gib einen Namen für die Klausur ein.';return}
- const roster=taskRosterForHalfYear(currentSubject,currentHalfYearId);
- examGroups.push({id:`exam-${Date.now()}`,label,pages,halfYearId:currentHalfYearId});for(const key of pages.filter(pageKey=>source.pageNames[pageKey]==='Ergebnisse')){const data=customPageValues(currentSubject,key);if(roster.length)data.students=roster.map(student=>({...student,id:makeTaskId('student'),grades:{},rawScores:{}}));data.examRosterInitialized=true;if(system==='grades')data.meanDisplay='rounded';const scales=pages.filter(k=>k!==key);/* 9.87: Klassenarbeit „Direkt“ (Sek. I) – Noten mit Tendenz */if(!scales.length&&system==='grades')data.tendencies=true;if(scales.length){const latin=subjects[currentSubject].group==='latin'||/^latein$/i.test(String(subjects[currentSubject].label||'').trim());data.tasks=scales.map((basisPage,index)=>({id:makeTaskId('task'),name:`Aufgabe ${index+1}`,basisPage,basisPageEdited:true,weight:100/scales.length,ratioWeight:latin&&scales.length===2?(index===0?2:1):1}));if(latin&&scales.length===2){data.weightMode='ratio';applyTaskRatios(data)}}}const record=customSubjects.find(item=>item.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};if(!currentClassId)record.examGroups=source.examGroups}if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}persistExamGroups(currentSubject);if(!subjects[currentSubject].custom)try{localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}
- buildCustomSubjectPanels(currentSubject);$('addExamDialog').close();setPage(pages[0]);
+ const arten=eingabe('examMode'),system=klassenSystem(),roster=taskRosterForHalfYear(currentSubject,currentHalfYearId),skalen=[['errors','text','Fehlerskala'],['raw','points','Rohpunkteskala']].filter(([art])=>arten.includes(art)).map(([,base,name])=>neueSkala(base,name)),key=neueSeite('tasks','Ergebnisse',system),pages=[...skalen,key],data=customPageValues(currentSubject,key);
+ subjectExamGroups(currentSubject).push({id:`exam-${Date.now()}`,label,pages,halfYearId:currentHalfYearId});
+ if(roster.length)data.students=roster;data.examRosterInitialized=true;if(system==='grades')data.meanDisplay='rounded';
+ if(skalen.length){const latin=skalen.length===2&&(/^latein$/i.test(String(subjects[currentSubject].label||'').trim()));
+  data.tasks=skalen.map((basisPage,index)=>({id:makeTaskId('task'),name:`Aufgabe ${index+1}`,basisPage,basisPageEdited:true,weight:100/skalen.length,ratioWeight:latin&&!index?2:1}));if(latin){data.weightMode='ratio';applyTaskRatios(data)}}
+ else if(system==='grades')/* „Note direkt“ in der Sek. I: mit Tendenz */data.tendencies=true;
+ seitenSpeichern();buildCustomSubjectPanels(currentSubject);$('addExamDialog').close();setPage(pages[0]);
 }
 function showAddPerformanceDialog(){$('addPerformanceName').value='Mündliche Mitarbeit';$('addPerformanceError').textContent='';$('addPerformanceDialog').showModal();$('addPerformanceName').focus()}
+/* erste Seite einer Rubrik mit einer Spalte und der Klasse, sonst einer leeren Zeile */
+function neueRubrik(type,label,name,system,spalte){
+ const key=neueSeite('tasks',name,system),group={id:`${type}-${Date.now()}`,type,label,pages:[key],halfYearId:currentHalfYearId};subjectExamGroups(currentSubject).push(group);const roster=taskRosterForHalfYear(currentSubject,currentHalfYearId,group);
+ Object.assign(customPageValues(currentSubject,key),{tasks:[{id:makeTaskId('task'),name:spalte,date:'',weight:100}],students:roster.length?roster:[{id:makeTaskId('student'),name:'',grades:{},rawScores:{},placeholder:true}],tendencies:false});
+ seitenSpeichern();buildCustomSubjectPanels(currentSubject);return key}
 function confirmAddPerformance(){
  const label=$('addPerformanceName').value.trim();if(!label){$('addPerformanceError').textContent='Bitte gib einen Namen für die mündliche Mitarbeit ein.';$('addPerformanceName').focus();return}
- const source=subjectPageSource(currentSubject)||(builtInExtraPages[currentSubject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};source.examGroups??=[];
- const groups=subjectExamGroups(currentSubject),system='participation',quarterNumber=groups.filter(group=>group.type==='performance'&&group.halfYearId===currentHalfYearId).length+1,existing=new Set(customPagesFor(currentSubject).map(page=>page.key));let key='tasks',suffix=2;while(existing.has(key))key=`tasks-${suffix++}`;
- source.pages.push(key);source.pageNames[key]=`${quarterNumber}. Quartal`;source.pageSystems[key]=system;
- const group={id:`performance-${Date.now()}`,type:'performance',label,pages:[key],halfYearId:currentHalfYearId};groups.push(group);
- const roster=taskRosterForHalfYear(currentSubject,currentHalfYearId,group);
- const data=customPageValues(currentSubject,key);data.tasks=[{id:makeTaskId('task'),name:'',date:'',weight:100}];data.students=roster.length?roster:[{id:makeTaskId('student'),name:'',grades:{},rawScores:{},placeholder:true}];data.tendencies=false;
- const record=customSubjects.find(item=>item.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};if(!currentClassId)record.examGroups=source.examGroups}
- if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}
- persistExamGroups(currentSubject);buildCustomSubjectPanels(currentSubject);$('addPerformanceDialog').close();setPage(key);
-}
-function addQuarter(){
- const groups=subjectExamGroups(currentSubject),group=groups.find(item=>item.type==='performance'&&item.pages.includes(activePage));if(!group)return;
- const source=subjectPageSource(currentSubject)||(builtInExtraPages[currentSubject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};
- const numbers=group.pages.map(key=>String(source.pageNames[key]||'').match(/^(?:Quartal\s+)?(\d+)(?:\.\s*Quartal)?$/i)?.[1]).filter(Boolean).map(Number),quarterNumber=Math.max(0,...numbers)+1,existing=new Set(customPagesFor(currentSubject).map(page=>page.key));let key='tasks',suffix=2;while(existing.has(key))key=`tasks-${suffix++}`;
- source.pages.push(key);source.pageNames[key]=`${quarterNumber}. Quartal`;source.pageSystems[key]='participation';
- const currentData=taskPageData(currentSubject,activePage),students=currentData.students.filter(student=>student.name?.trim()).map(student=>({id:makeTaskId('student'),name:student.name.trim(),grades:{},rawScores:{}})),roster=students.length?students:taskRosterForHalfYear(currentSubject,currentHalfYearId,group),data=customPageValues(currentSubject,key);
- data.tasks=[{id:makeTaskId('task'),name:'',date:suggestedParticipationDate(currentData.tasks),weight:100}];data.students=roster.length?roster:[{id:makeTaskId('student'),name:'',grades:{},rawScores:{},placeholder:true}];data.tendencies=false;
- group.pages.push(key);const record=customSubjects.find(item=>item.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};if(!currentClassId)record.examGroups=source.examGroups}
- if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}persistExamGroups(currentSubject);buildCustomSubjectPanels(currentSubject);setPage(key)
+ const key=neueRubrik('performance',label,`${subjectExamGroups(currentSubject).filter(group=>group.type==='performance'&&group.halfYearId===currentHalfYearId).length+1}. Quartal`,'participation','');$('addPerformanceDialog').close();setPage(key);
 }
 function addTests(){
  const groups=subjectExamGroups(currentSubject),existing=groups.find(group=>group.type==='tests'&&!group.digital&&group.halfYearId===currentHalfYearId);if(existing){openExamGroup(existing);return}
- const source=subjectPageSource(currentSubject)||(builtInExtraPages[currentSubject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};source.examGroups??=[];
- const priorPage=groups.filter(group=>group.halfYearId===currentHalfYearId&&group.type!=='semester'&&group.type!=='schoolYear'&&group.type!=='halfYear').flatMap(group=>group.pages||[]).find(key=>customPagesFor(currentSubject).some(page=>page.key===key&&page.system==='tasks'&&['grades','gradePoints'].includes(page.gradeSystem))),gradeSystem=priorPage?taskGradeSystem(currentSubject,priorPage):'grades';
- const existingKeys=new Set(customPagesFor(currentSubject).map(page=>page.key));let key='tasks',suffix=2;while(existingKeys.has(key))key=`tasks-${suffix++}`;
- source.pages.push(key);source.pageNames[key]='Tests';source.pageSystems[key]=gradeSystem;
- const group={id:`tests-${Date.now()}`,type:'tests',label:'Tests',pages:[key],halfYearId:currentHalfYearId};groups.push(group);
- const roster=taskRosterForHalfYear(currentSubject,currentHalfYearId,group);
- const data=customPageValues(currentSubject,key);data.tasks=[{id:makeTaskId('task'),name:classroomTestName(),date:'',weight:100}];data.students=roster.length?roster:[{id:makeTaskId('student'),name:'',grades:{},rawScores:{},placeholder:true}];data.tendencies=false;
- const record=customSubjects.find(item=>item.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};if(!currentClassId)record.examGroups=source.examGroups}
- if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}
- persistExamGroups(currentSubject);buildCustomSubjectPanels(currentSubject);setPage(key);
+ const priorPage=groups.filter(group=>group.halfYearId===currentHalfYearId&&!['semester','schoolYear','halfYear'].includes(group.type)).flatMap(group=>group.pages||[]).find(key=>customPagesFor(currentSubject).some(page=>page.key===key&&page.system==='tasks'&&['grades','gradePoints'].includes(page.gradeSystem)));
+ setPage(neueRubrik('tests','Tests','Tests',priorPage?taskGradeSystem(currentSubject,priorPage):'grades',classroomTestName()));
 }
-function addHomeworkQuarter(){
- const group=subjectExamGroups(currentSubject).find(g=>g.type==='homework'&&g.pages.includes(activePage));if(!group)return;
- const source=subjectPageSource(currentSubject);source.pages??=[];source.pageNames??={};const existing=new Set(customPagesFor(currentSubject).map(p=>p.key));let key='homework',suffix=2;while(existing.has(key))key=`homework-${suffix++}`;
- source.pages.push(key);source.pageNames[key]=`${group.pages.length+1}. Quartal`;const old=homeworkPageData(currentSubject,activePage),data=customPageValues(currentSubject,key);data.assignments=[];data.students=old.students.map(s=>({id:s.id,classroomId:s.classroomId,name:s.name,statuses:{}}));group.pages.push(key);
- const record=customSubjects.find(s=>s.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};persistCustomSubjects()}else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistExamGroups(currentSubject);saveCurrentSubject();buildCustomSubjectPanels(currentSubject);setPage(key)
-}
-function addHomeworkTracker(){ensureHalfYearStructure(currentSubject);const groups=subjectExamGroups(currentSubject),existing=groups.find(group=>group.type==='homework'&&!group.material&&group.halfYearId===currentHalfYearId);if(existing){openExamGroup(existing);return}const source=subjectPageSource(currentSubject)||(builtInExtraPages[currentSubject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.examGroups??=[];const existingKeys=new Set(customPagesFor(currentSubject).map(page=>page.key));let key='homework',suffix=2;while(existingKeys.has(key))key=`homework-${suffix++}`;source.pages.push(key);source.pageNames[key]='1. Quartal';const group={id:makeTaskId('homework'),type:'homework',label:'Hausaufgaben',pages:[key],halfYearId:currentHalfYearId};groups.push(group);customPageValues(currentSubject,key).students=taskRosterForHalfYear(currentSubject,currentHalfYearId);persistExamGroups(currentSubject);if(subjects[currentSubject]?.custom){const record=customSubjects.find(item=>item.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...(source.pageSystems||{})}}persistCustomSubjects()}else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}buildCustomSubjectPanels(currentSubject);setPage(key)}
+function addHomeworkTracker(){ensureHalfYearStructure(currentSubject);const existing=subjectExamGroups(currentSubject).find(group=>group.type==='homework'&&!group.material&&group.halfYearId===currentHalfYearId);if(existing){openExamGroup(existing);return}
+ const key=neueSeite('homework','1. Quartal');subjectExamGroups(currentSubject).push({id:makeTaskId('homework'),type:'homework',label:'Hausaufgaben',pages:[key],halfYearId:currentHalfYearId});customPageValues(currentSubject,key).students=taskRosterForHalfYear(currentSubject,currentHalfYearId);seitenSpeichern();buildCustomSubjectPanels(currentSubject);setPage(key)}
 function homeworkPageData(subject,pageKey){const data=customPageValues(subject,pageKey);if(!Array.isArray(data.assignments))data.assignments=[];if(!Array.isArray(data.students))data.students=[];for(const student of data.students){student.id??=makeTaskId('student');student.name??='';student.statuses??={}}return data}
 // Fehlende Hausaufgaben/Material zählen übers Halbjahr: Einträge aus den früheren Quartalen desselben Bereichs zählen mit.
 function homeworkPriorMissing(subject,pageKey,student){const group=subjectExamGroups(subject).find(g=>g.type==='homework'&&g.pages.includes(pageKey));if(!group||!student)return 0;const norm=v=>String(v||'').trim().toLowerCase();let n=0;
@@ -1398,8 +1186,8 @@ function formatHomeworkDate(assignment){return assignment.date?assignment.date.s
 function renderHomeworkPage(subject,pageKey){
  const panel=document.querySelector(`[data-custom-panel="${CSS.escape(pageKey)}"]`);
  if(!panel)return;
- const group=subjectExamGroups(subject).find(g=>g.type==='homework'&&g.pages.includes(pageKey)),source=subjectPageSource(subject);let labelsChanged=false;
- if(group&&source){source.pageNames??={};group.pages.forEach((key,index)=>{if(!source.pageNames[key]||/^Hausaufgaben(?:\s+\d+)?$/.test(source.pageNames[key])){source.pageNames[key]=`${index+1}. Quartal`;labelsChanged=true}});if(labelsChanged){const record=customSubjects.find(s=>s.id===subject);if(record){record.pageNames={...source.pageNames};persistCustomSubjects()}else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));refreshExamNavigation()}}
+ const group=subjectExamGroups(subject).find(g=>g.type==='homework'&&g.pages.includes(pageKey)),source=subjects[subject];let labelsChanged=false;
+ if(group&&source){source.pageNames??={};group.pages.forEach((key,index)=>{if(!source.pageNames[key]||/^Hausaufgaben(?:\s+\d+)?$/.test(source.pageNames[key])){source.pageNames[key]=`${index+1}. Quartal`;labelsChanged=true}});if(labelsChanged){seitenSpeichern(subject);refreshExamNavigation()}}
  const heading=panel.querySelector('.section-title h2');if(heading)heading.textContent=(group?.material?'Material':'Hausaufgaben')+' - '+(source?.pageNames?.[pageKey]||`${(group?.pages.indexOf(pageKey)??0)+1}. Quartal`);
  const data=homeworkPageData(subject,pageKey),config=panel.querySelector('.homework-config'),table=panel.querySelector('.homework-table');
  if(!config||!table)return;
@@ -1434,28 +1222,9 @@ function addHomeworkAssignment(subject,pageKey){const data=homeworkPageData(subj
 function addHalfYear(){const groups=subjectExamGroups(currentSubject),years=ensureHalfYearStructure(currentSubject);if(years.length>=2)return;if(!years.length){const first={id:`halfyear-${Date.now()}`,type:'halfYear',label:'1. Halbjahr',pages:[],createdManually:true};groups.unshift(first);currentHalfYearId=first.id;persistExamGroups(currentSubject);refreshExamNavigation();setPage(activePage);return}const first=years[0];groups.find(group=>group.type==='semester'&&group.halfYearId===first.id)||createPeriodPage(currentSubject,'Halbjahresnote','semester',first.id);const second={id:`halfyear-${Date.now()}`,type:'halfYear',label:`${years.length+1}. Halbjahr`,pages:[]};groups.push(second);const secondSummary=createPeriodPage(currentSubject,'Halbjahresnote','semester',second.id);if(!groups.some(group=>group.type==='schoolYear'))createPeriodPage(currentSubject,'Schuljahr','schoolYear');currentHalfYearId=second.id;persistExamGroups(currentSubject);buildCustomSubjectPanels(currentSubject);setPage(secondSummary.pages[0])}
 function updateEmptyAppState(){
  const empty=!Object.keys(subjects).length;
- $('toolbar').classList.toggle('is-empty',empty);
- $('subjectTabs').classList.toggle('hide',empty);
- $('emptyClassPanel').classList.toggle('hide',!empty);
- $('halfYearPicker').classList.toggle('hide',empty);
- if(empty)$('editHalfYearsQuick').classList.add('hide');
- $('emptyClassPanel').setAttribute('aria-label',empty?'Noch kein Fach angelegt':'Noch keine mündliche Mitarbeit angelegt');
- $('classTabs').parentElement.classList.toggle('hide',empty);
- $('examTabs').parentElement.classList.toggle('hide',empty);
- $('editSubjectsQuick').classList.toggle('hide',empty);
- $('pageNavGroup')?.classList.toggle('hide',empty);
- $('addClassQuick').classList.toggle('hide',empty);
- $('addExamQuick').classList.toggle('hide',empty);
- $('addPerformanceQuick').classList.toggle('hide',empty);
- $('addHomeworkQuick').classList.toggle('hide',empty);
- $('settingsButton').disabled=false;
- $('exportButton').disabled=empty;
- if(empty){
-  $('classTabs').replaceChildren();$('halfYearTabs').replaceChildren();$('examTabs').replaceChildren();$('performanceTabs').replaceChildren();$('testTabs').replaceChildren();$('semesterTabs').replaceChildren();$('homeworkTabs').replaceChildren();$('examPageTabs').replaceChildren();$('normalTabs').classList.add('hide');$('latinTabs').classList.add('hide');$('customTabs').classList.add('hide');$('normalPanels').classList.add('hide');$('latinPanels').classList.add('hide');$('customPanels').classList.add('hide');
-  $('editClassesQuick').classList.add('hide');$('editExamsQuick').classList.add('hide');$('editPagesQuick').classList.add('hide');$('addPageQuick').classList.add('hide');
-  $('eyebrow').textContent='Noten-Manager';$('intro').textContent='Noten berechnen · Klausuren, Tests und Mitarbeit verwalten · Halbjahre auswerten.';
-  try{localStorage.removeItem(subjectStorageKey)}catch{}
- }
+ for(const element of [$('subjectTabs'),$('editSubjectsQuick'),$('halfYearPicker'),$('classTabs').parentElement,$('examTabs').parentElement])element.classList.toggle('hide',empty);
+ $('emptyClassPanel').classList.toggle('hide',!empty);$('emptyClassPanel').setAttribute('aria-label',empty?'Noch kein Fach angelegt':'Noch keine mündliche Mitarbeit angelegt');
+ if(empty){$('customPanels').classList.add('hide');try{localStorage.removeItem(subjectStorageKey)}catch{}}
 }
 function setSubject(subject) {
  if (!subjects[subject] || subject===currentSubject) return;
@@ -1466,24 +1235,14 @@ function setSubject(subject) {
 }
 /* Das gewählte Fach aufbauen: beim Start und nach jedem Wechsel */
 function fachAnzeigen(){
- const isCustom=!!subjects[currentSubject].custom,isLatin=subjects[currentSubject].group==='latin',hasExtraPages=customPagesFor(currentSubject).length>0;
  restoreSubjectState(currentSubject);
- if(hasExtraPages)seitenVerwerfen();else buildCustomSubjectPanels(currentSubject);
- if(!isCustom)applyBuiltInPageVisibility(currentSubject);
- applyActiveBuiltInPageLabels();
- $('addPageQuick').classList.remove('hide');$('addExamQuick').classList.remove('hide');
- $('normalTabs').classList.toggle('hide',isLatin||isCustom);$('customTabs').classList.toggle('hide',!isCustom&&!hasExtraPages);$('customPanels').classList.toggle('hide',!isCustom&&!hasExtraPages);
- $('latinTabs').classList.toggle('hide',!isLatin);
- $('normalPanels').classList.toggle('hide',isLatin||isCustom);
- $('latinPanels').classList.toggle('hide',!isLatin||isCustom);
- for (const id of Object.keys(subjects)) $('subject-'+id).setAttribute('aria-selected',String(id===currentSubject));
- $('eyebrow').textContent=`Noten-Manager · ${subjects[currentSubject].label}`;
- $('intro').textContent='Noten berechnen · Klausuren, Tests und Mitarbeit verwalten · Halbjahre auswerten.';
+ if(customPagesFor(currentSubject).length)seitenVerwerfen();else buildCustomSubjectPanels(currentSubject);
+ for(const id of Object.keys(subjects))$('subject-'+id).setAttribute('aria-selected',String(id===currentSubject));
  updateEmptyAppState();
  renderAll();
 }
 function customPageValues(subject,pageKey){
- const scope=stateScope(subject);subjectStates[scope]??={};subjectStates[scope].customValues??={};subjectStates[scope].customValues[pageKey]??={};const saved=subjectStates[scope].customValues[pageKey],config=subjects[subject];/* Klassenarbeiten: halbe Punkte, in Latein auch halbe Fehler, solange nichts anderes eingestellt ist */if(/^points-/.test(pageKey))saved.halfPoints??=true;else if(/^text-grades/.test(pageKey)&&(config?.group==='latin'||/^latein$/i.test(config?.label?.trim()||'')))saved.halfErrors??=true;if(typeof applySubjectSettings==='function')applySubjectSettings(subject,pageKey,saved);return saved;
+ const scope=stateScope(subject);subjectStates[scope]??={};subjectStates[scope].customValues??={};subjectStates[scope].customValues[pageKey]??={};const saved=subjectStates[scope].customValues[pageKey],config=subjects[subject];/* Klassenarbeiten: halbe Punkte, in Latein auch halbe Fehler, solange nichts anderes eingestellt ist */if(/^points-/.test(pageKey))saved.halfPoints??=true;else if(/^text-grades/.test(pageKey)&&/^latein$/i.test(config?.label?.trim()||''))saved.halfErrors??=true;if(typeof applySubjectSettings==='function')applySubjectSettings(subject,pageKey,saved);return saved;
 }
 ;
 
@@ -1517,22 +1276,11 @@ function taskPageData(subject,pageKey='tasks'){
 }
 function taskBasisPages(subject,pageKey){
  const group=subjectExamGroups(subject).find(item=>item.pages.includes(pageKey));
- if(!group)return [];
- return group.pages.filter(key=>key!==pageKey).map(key=>{
-  const page=customPage(subject,key);
-  if(page&&page.system!=='tasks')return {key,label:page.label,base:page.base,system:page.system};
-  const builtin={points:{label:builtInPageName(subject,'points'),base:'points',system:'grades'},'new-format':{label:builtInPageName(subject,'new-format'),base:'points',system:'gradePoints'},words:{label:builtInPageName(subject,'words'),base:'text',system:'grades'},'latin-points':{label:builtInPageName(subject,'latin-points'),base:'points',system:'grades'},'latin-format':{label:builtInPageName(subject,'latin-format'),base:'points',system:'gradePoints'}}[key];
-  return builtin?{key,...builtin}:null;
- }).filter(Boolean);
+ return (group?.pages||[]).filter(key=>key!==pageKey).map(key=>customPage(subject,key)).filter(page=>page&&page.system!=='tasks').map(({key,label,base,system})=>({key,label,base,system}));
 }
 function taskBasisConfig(subject,basisKey){
- const page=customPage(subject,basisKey),scope=stateScope(subject),saved=page?customPageValues(subject,basisKey):{},savedSubject=subjectStates[scope]?.values||{};
- const base=page?.base||(['words'].includes(basisKey)?'text':'points'),system=classUsesGradePoints(subject)?'gradePoints':classUsesSchoolGrades(subject)?'grades':page?.system||(['new-format','latin-format'].includes(basisKey)?'gradePoints':'grades');
- const ids={points:['pointCount','pointsPassLimit'], 'new-format':['newFormatPointCount','newFormatPassLimit'],words:['wordCount','errorLimit'],'latin-points':['latinPointCount','latinPointsPassLimit'],'latin-format':['latinNewFormatPointCount','latinNewFormatPassLimit']}[basisKey]||[];
- const total=Math.max(1,Number(page?saved.total:savedSubject[ids[0]])|| (base==='text'?65:45));
- const pass=Math.min(100,Math.max(.5,Number(page?saved.pass:(savedSubject[ids[1]]??percentageDefaults[defaultSettingKey(subject,ids[1])]))||(base==='text'?15:50)))/100;
- const builtInTendencyId={points:'tendenciesPoints',words:'tendenciesWords','latin-points':'tendenciesLatinPoints','latin-format':'tendenciesLatinFormat'}[basisKey],tendencies=page?!!saved.tendencies:!!(savedSubject[builtInTendencyId]??$(builtInTendencyId)?.checked);
- return {base,system,total,pass,tendencies,allowHalf:!!(page?(base==='text'?saved.halfErrors:saved.halfPoints):savedSubject[base==='text'?'halfErrors':'halfPoints']),manualPercentages:page?(saved.manualPercentages||{}):(manualPercentages[scope]?.[basisKey]||{})};
+ const page=customPage(subject,basisKey),saved=page?customPageValues(subject,basisKey):{},base=page?.base||'points',text=base==='text',system=classUsesGradePoints(subject)?'gradePoints':classUsesSchoolGrades(subject)?'grades':page?.system||'grades';
+ return {base,system,total:Math.max(1,Number(saved.total)||(text?65:45)),pass:Math.min(100,Math.max(.5,Number(saved.pass)||(text?15:50)))/100,tendencies:!!saved.tendencies,allowHalf:!!(text?saved.halfErrors:saved.halfPoints),manualPercentages:saved.manualPercentages||{}};
 }
 function taskBasisThresholdEntries(subject,basisKey,useTendencies=false){
  const basis=taskBasisConfig(subject,basisKey),isError=basis.base==='text',cap=(key,fallback)=>{if(key==='pass')return fallback;const value=Number(basis.manualPercentages?.[key]);return Number.isFinite(value)?Math.min(100,Math.max(0,value))/100:fallback};
@@ -1547,32 +1295,38 @@ function taskBasisThresholdEntries(subject,basisKey,useTendencies=false){
 function taskRawValue(subject,task,raw){
  if(typeof raw==='string')raw=raw.replace(/,/g,'.');
  if(raw===''||raw===undefined||raw===null||!Number.isFinite(Number(raw)))return null;
- const basis=taskBasisConfig(subject,task.basisPage),fraction=Number(raw)/Math.max(1,Number(task.maximum)||basis.total),isError=basis.base==='text';
+ const basis=taskBasisConfig(subject,task.basisPage),fraction=Number(raw)/Math.max(1,Number(task.maximum)||basis.total),isError=basis.base==='text',/* genau auf der Grenze gilt die bessere Note, auch wenn der Rechner 8 % als 7,999999999999999 % führt */rest=task.alteGrenze?0:1e-12;
  if(basis.system==='grades'){
   const entries=taskBasisThresholdEntries(subject,task.basisPage,basis.tendencies),scores=basis.tendencies?taskGradeOptions(true).map(item=>item.value):[1,2,3,4,5,6],thresholds=entries.map(entry=>entry.ratio);
-  for(let i=0;i<thresholds.length;i++)if(isError?fraction<=thresholds[i]:fraction>=thresholds[i])return scores[i];
+  for(let i=0;i<thresholds.length;i++)if(isError?fraction<=thresholds[i]+rest:fraction>=thresholds[i]-rest)return scores[i];
   return scores.at(-1);
  }
  const ratios=taskBasisThresholdEntries(subject,task.basisPage,false).map(entry=>entry.ratio);
- const score=Array.from({length:16},(_,i)=>15-i).find(points=>isError?fraction<=ratios[15-points]:fraction>=ratios[15-points]);
+ const score=Array.from({length:16},(_,i)=>15-i).find(points=>isError?fraction<=ratios[15-points]+rest:fraction>=ratios[15-points]-rest);
  return score??0;
 }
-/* Die Noten einer Arbeit aus ihren Rohpunkten und Fehlern, mit der Skala der Arbeit und dem Notenschlüssel des Fachs */
-function taskNotenBerechnen(subject,pageKey){
+/* Die Noten einer Arbeit aus ihren Rohpunkten und Fehlern, mit der Skala der Arbeit und dem Notenschlüssel des Fachs.
+   Bis 2.112 entschied genau auf der Grenze manchmal ein Rundungsrest für die schlechtere Note. Alte Noten ändern sich nicht: Stehen beim Start solche da, rechnet die Aufgabe weiter wie bisher (alteGrenze) */
+function taskNotenBerechnen(subject,pageKey,start){
  const data=taskPageData(subject,pageKey),basisPages=taskBasisPages(subject,pageKey);if(!basisPages.length)return;
  for(const [index,task] of data.tasks.entries()){
   if(task.basisPage!=='__direct'&&(!task.basisPageEdited||!basisPages.some(page=>page.key===task.basisPage)))task.basisPage=basisPages[Math.min(index,basisPages.length-1)].key;
   if(!task.maximumEdited||!Number.isFinite(Number(task.maximum))||Number(task.maximum)<=0)task.maximum=taskBasisConfig(subject,task.basisPage).total;
+  if(start){
+   const wieGespeichert=alt=>({rawScores,grades})=>{task.alteGrenze=alt;return [null,Number(grades[task.id])].includes(taskRawValue(subject,task,rawScores[task.id]))},andere=data.students.filter(student=>!wieGespeichert(false)(student));
+   if(!andere.some(wieGespeichert(true)))delete task.alteGrenze;
+   if(!andere.length)continue;
+  }
   for(const student of data.students){const raw=student.rawScores[task.id];if(raw!==''&&raw!==undefined&&raw!==null)student.grades[task.id]=taskRawValue(subject,task,raw)}
  }
 }
 /* Dasselbe für die Arbeiten und Tests aller Klassen, sobald sich die Regeln geändert haben können: beim Start und nach geänderten Einstellungen.
    Übersichten, Halbjahresnoten und Briefe lesen die Noten, ohne dass die Arbeit offen ist */
-function alleArbeitenBerechnen(){
+function alleArbeitenBerechnen(start){
  const subject=currentSubject,classId=currentClassId;
  for(const [fach,klassen] of Object.entries(classesBySubject))if(subjects[fach])for(const klasse of klassen||[])try{
   currentSubject=fach;currentClassId=klasse.id;const werte=subjectStates[stateScope(fach)]?.customValues||{};
-  for(const group of subjectExamGroups(fach)){const rechnen=group.type==='tests'?classroomTestsBerechnen:classroomNonExamTypes.includes(group.type)?null:taskNotenBerechnen;if(rechnen)for(const key of group.pages||[])if(werte[key]?.students?.some(student=>Object.values(student.rawScores||{}).some(raw=>raw!==''&&raw!=null)))rechnen(fach,key)}
+  for(const group of subjectExamGroups(fach)){const rechnen=group.type==='tests'?classroomTestsBerechnen:classroomNonExamTypes.includes(group.type)?null:taskNotenBerechnen;if(rechnen)for(const key of group.pages||[])if(werte[key]?.students?.some(student=>Object.values(student.rawScores||{}).some(raw=>raw!==''&&raw!=null)))rechnen(fach,key,start)}
  }catch(error){console.error(error);window.classroomLogError?.('Noten berechnen: '+error.message,'berechnung.js')}
  currentSubject=subject;currentClassId=classId;
 }
@@ -1801,7 +1555,7 @@ function suggestedParticipationDate(tasks){
  return `${base.getUTCFullYear()}-${String(base.getUTCMonth()+1).padStart(2,'0')}-${String(base.getUTCDate()).padStart(2,'0')}`;
 }
 /* name nur bei Tests */function addTask(subject,pageKey,name){const data=taskPageData(subject,pageKey),participation=taskGradeSystem(subject,pageKey)==='participation',tests=isTestsPage(subject,pageKey);if(tests)data.tasks=classroomTestsIn(pageKey);data.tasks.push({id:makeTaskId('task'),name:name??(participation?'':`Aufgabe ${data.tasks.length+1}`),date:participation||tests?suggestedParticipationDate(data.tasks):'',weight:0,weightEdited:false});rebalanceTaskWeights(data);saveCurrentSubject();renderTasksPage(subject,pageKey)}
-async function removeTask(subject,taskId,pageKey){const data=taskPageData(subject,pageKey);if(data.tasks.length<=1){if(!isTestsPage(subject,pageKey))return;if(!await classroomConfirm('Diesen letzten Test mit seinen Eingaben löschen? Die Tests-Seite wird für dieses Quartal entfernt.'))return;const groups=subjectExamGroups(subject),group=groups.find(g=>g.type==='tests'&&g.pages.includes(pageKey));if(!group)return;const index=group.pages.indexOf(pageKey);group.enabledQuarters=(group.enabledQuarters||group.pages.map((_,i)=>i)).filter(i=>i!==index);group.pages[index]=null;if(!group.pages.some(Boolean))groups.splice(groups.indexOf(group),1);data.tasks=[];for(const student of data.students){delete student.grades?.[taskId];delete student.rawScores?.[taskId];delete student.tendencyGrades?.[taskId];delete student.testGroups?.[taskId]}persistExamGroups(subject);saveCurrentSubject();const source=subjectPageSource(subject),references=new Set(Object.values(classesBySubject).flatMap(list=>list.flatMap(c=>(c.examGroups||[]).flatMap(g=>g.pages||[]))));if(!references.has(pageKey)){source.pages=(source.pages||[]).filter(key=>key!==pageKey);delete source.pageNames?.[pageKey];delete source.pageSystems?.[pageKey];if(subjects[subject].custom)persistCustomSubjects();else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}document.querySelector(`[data-custom-panel="${CSS.escape(pageKey)}"]`)?.classList.add('hide');activePage='';buildCustomSubjectPanels(subject);refreshExamNavigation();const next=groups.find(g=>g.halfYearId===currentHalfYearId&&!['halfYear','schoolYear'].includes(g.type)&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g)));if(next)openExamGroup(next);else{refreshExamNavigation();saveCurrentSubject()}return;}data.tasks=data.tasks.filter(task=>task.id!==taskId);for(const student of data.students){delete student.grades[taskId];if(student.tendencyGrades)delete student.tendencyGrades[taskId];if(student.rawScores)delete student.rawScores[taskId];if(student.testGroups)delete student.testGroups[taskId]}rebalanceTaskWeights(data);saveCurrentSubject();renderTasksPage(subject,pageKey)}
+async function removeTask(subject,taskId,pageKey){const data=taskPageData(subject,pageKey);if(data.tasks.length<=1){if(!isTestsPage(subject,pageKey))return;if(!await classroomConfirm('Diesen letzten Test mit seinen Eingaben löschen? Die Tests-Seite wird für dieses Quartal entfernt.'))return;const groups=subjectExamGroups(subject),group=groups.find(g=>g.type==='tests'&&g.pages.includes(pageKey));if(!group)return;const index=group.pages.indexOf(pageKey);group.enabledQuarters=(group.enabledQuarters||group.pages.map((_,i)=>i)).filter(i=>i!==index);group.pages[index]=null;if(!group.pages.some(Boolean))groups.splice(groups.indexOf(group),1);data.tasks=[];for(const student of data.students){delete student.grades?.[taskId];delete student.rawScores?.[taskId];delete student.tendencyGrades?.[taskId];delete student.testGroups?.[taskId]}if(!Object.values(classesBySubject).some(list=>list.some(c=>c.examGroups?.some(g=>g.pages?.includes(pageKey)))))seitenEntfernen([pageKey],subject);seitenSpeichern(subject);saveCurrentSubject();document.querySelector(`[data-custom-panel="${CSS.escape(pageKey)}"]`)?.classList.add('hide');activePage='';buildCustomSubjectPanels(subject);refreshExamNavigation();const next=groups.find(g=>g.halfYearId===currentHalfYearId&&!['halfYear','schoolYear'].includes(g.type)&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g)));if(next)openExamGroup(next);else{refreshExamNavigation();saveCurrentSubject()}return;}data.tasks=data.tasks.filter(task=>task.id!==taskId);for(const student of data.students){delete student.grades[taskId];if(student.tendencyGrades)delete student.tendencyGrades[taskId];if(student.rawScores)delete student.rawScores[taskId];if(student.testGroups)delete student.testGroups[taskId]}rebalanceTaskWeights(data);saveCurrentSubject();renderTasksPage(subject,pageKey)}
 // Leere Namenszeilen ohne Eintragungen (z. B. die Startzeile einer neuen Seite) entfallen beim Import von Namen.
 function studentHasEntries(student){return ['grades','rawScores','statuses'].some(key=>Object.values(student?.[key]||{}).some(value=>value!==''&&value!==null&&value!==undefined))}
 function isEmptyStudent(student){return !String(student?.name||'').trim()&&!studentHasEntries(student)}
@@ -1905,18 +1659,18 @@ function saveStudentGrade(input,{report=false}={}){const pageKey=input.closest('
 function pasteTaskGrades(event){
  const select=event.target.closest('[data-student-grade],[data-student-raw]');if(!select)return;const text=event.clipboardData?.getData('text/plain');if(text===undefined)return;event.preventDefault();
  const matrix=text.replace(/\r\n?/g,'\n').split('\n').map(line=>line.split('\t'));while(matrix.length&&matrix.at(-1).every(value=>!value.trim()))matrix.pop();if(!matrix.length)return;
- const pageKey=select.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),rows=[...select.closest('tbody').querySelectorAll('tr')],startRow=rows.indexOf(select.closest('tr')),rawMode=select.hasAttribute('data-student-raw'),cells=row=>[...row.querySelectorAll(rawMode?'[data-student-raw]':'[data-student-grade]')],startColumn=cells(select.closest('tr')).indexOf(select),system=taskGradeSystem(currentSubject,pageKey),status=select.closest('[data-custom-panel]').querySelector('.task-paste-status');let added=0,protectedCount=0,invalid=0,outside=0;
+ const pageKey=select.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),rows=[...select.closest('tbody').querySelectorAll('tr')],startRow=rows.indexOf(select.closest('tr')),rawMode=select.hasAttribute('data-student-raw'),cells=row=>[...row.querySelectorAll(rawMode?'[data-student-raw]':'[data-student-grade]')],startColumn=cells(select.closest('tr')).indexOf(select),system=taskGradeSystem(currentSubject,pageKey),status=select.closest('[data-custom-panel]').querySelector('.task-paste-status');let added=0,protectedCount=0,invalid=0,zuHoch=0,outside=0;
  const clean=value=>value.trim().replace(/^note\s*/i,'').replace(/\s*(punkte?|fehler)$/i,'').replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/\s+/g,'');
  matrix.forEach((line,rowOffset)=>line.forEach((raw,columnOffset)=>{
   const value=raw.trim();if(!value)return;const targetRow=rows[startRow+rowOffset],target=targetRow&&cells(targetRow)[startColumn+columnOffset];if(!target){outside++;return}if(target.value!==''){protectedCount++;return}
   const normalized=clean(value);if(['-','-wählen-','–wählen–','wählen'].includes(normalized.toLowerCase())&&!(system==='participation'&&normalized==='-'))return;
   const student=data.students.find(item=>item.id===(rawMode?target.dataset.studentRaw:target.dataset.studentGrade));if(!student)return;
-  if(rawMode){const number=Number(normalized),task=data.tasks.find(item=>item.id===target.dataset.taskId);if(!Number.isFinite(number)||number<0||number>Number(task.maximum)){invalid++;return}target.value=String(number);student.rawScores[task.id]=target.value;student.grades[task.id]=taskRawValue(currentSubject,task,number);target.className=`task-raw-score ${taskGradeClass(student.grades[task.id],system)}`;added++}
+  if(rawMode){const number=Number(normalized),task=data.tasks.find(item=>item.id===target.dataset.taskId);if(number>Number(task.maximum)){zuHoch++;return}if(!Number.isFinite(number)||number<0){invalid++;return}target.value=String(number);student.rawScores[task.id]=target.value;student.grades[task.id]=taskRawValue(currentSubject,task,number);target.className=`task-raw-score ${taskGradeClass(student.grades[task.id],system)}`;added++}
   else if(system==='participation'){if(data.oralSymbolsOnly&&value.trim()&&!/^[+oO/−–—\-aAxX\s]+$/.test(value)){invalid++;return}const parsed=parseParticipationGrade(value);if(!parsed){invalid++;return}const stored=parsed.value;target.value=stored==='x'?'A':participationLabel(stored,data.numericParticipation);student.grades[target.dataset.taskId]=stored;if(student.tendencyGrades)delete student.tendencyGrades[target.dataset.taskId];target.className=`task-grade-input participation-grade-input${stored==='x'?'':` ${taskGradeClass(Number(stored),system)}`}`;added++}
   else if(system==='gradePoints'){const number=Number(normalized);if(!Number.isInteger(number)||number<0||number>15){invalid++;return}target.value=String(number);student.grades[target.dataset.taskId]=target.value;if(student.tendencyGrades)delete student.tendencyGrades[target.dataset.taskId];target.className=`task-grade-input ${taskGradeClass(number,system)}`;added++}
   else{const option=[...target.options].find(item=>item.value!==''&&(clean(item.textContent).toLowerCase()===normalized.toLowerCase()||clean(item.value).toLowerCase()===normalized.toLowerCase()||(Number.isFinite(Number(normalized))&&Math.abs(Number(item.value)-Number(normalized))<.001)));if(!option){invalid++;return}target.value=option.value;student.grades[target.dataset.taskId]=target.value;if(student.tendencyGrades)delete student.tendencyGrades[target.dataset.taskId];target.className=taskGradeClass(target.value,system);added++}
  }));
- if(added){commitParticipationDates(currentSubject,pageKey);saveCurrentSubject();updateTaskResultsDisplay(currentSubject,pageKey)}const messages=[];if(added)messages.push(`${added} ${rawMode?(added===1?'Wert':'Werte'):system==='participation'?(added===1?'Bewertung':'Bewertungen'):(added===1?'Note':'Noten')} eingefügt`);if(protectedCount)messages.push(`${protectedCount} vorhandene Werte blieben erhalten`);if(invalid)messages.push(`${invalid} ${invalid===1?'Wert':'Werte'} nicht erkannt`);if(outside)messages.push(`${outside} ${outside===1?'Wert lag':'Werte lagen'} außerhalb der Tabelle`);status.textContent=messages.join(' · ')||'Keine Werte eingefügt.';
+ if(added){commitParticipationDates(currentSubject,pageKey);saveCurrentSubject();updateTaskResultsDisplay(currentSubject,pageKey)}const messages=[];if(added)messages.push(`${added} ${rawMode?(added===1?'Wert':'Werte'):system==='participation'?(added===1?'Bewertung':'Bewertungen'):(added===1?'Note':'Noten')} eingefügt`);if(protectedCount)messages.push(`${protectedCount} vorhandene Werte blieben erhalten`);if(invalid)messages.push(`${invalid} ${invalid===1?'Wert':'Werte'} nicht erkannt`);if(zuHoch)messages.push(`${zuHoch} ${zuHoch===1?'Wert':'Werte'} über der Höchstzahl`);if(outside)messages.push(`${outside} ${outside===1?'Wert lag':'Werte lagen'} außerhalb der Tabelle`);status.textContent=messages.join(' · ')||'Keine Werte eingefügt.';
 }
 function saveTaskTendencies(input){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey);for(const student of data.students){for(const [id,value] of Object.entries(student.tendencyGrades||{}))if(value!==''&&Number.isFinite(Number(value)))student.grades[id]=value;delete student.tendencyGrades}data.tendencies=input.checked;saveCurrentSubject();renderTasksPage(currentSubject,pageKey)}
 
@@ -1929,12 +1683,11 @@ function ensureExamResultRosters(subject){const groups=subjectExamGroups(subject
 /* aufgebaut werden nur die Seiten der gewählten Klasse (und die gerade offene), nicht die aller Klassen des Fachs: das wären schnell über hundert */
 function buildCustomSubjectPanels(subject){
  ensureExamResultRosters(subject);
- const tabs=$('customTabs'),panels=$('customPanels');tabs.replaceChildren();panels.replaceChildren();
+ const panels=$('customPanels');panels.replaceChildren();
  const pages=customPagesFor(subject),item=classesBySubject[subject]?.find(c=>c.id===currentClassId),eigene=item&&classroomSeitenDerKlasse(item,subjectStates[stateScope(subject)]?.customValues);
  for(const page of pages){
   if(eigene&&!eigene.has(page.key)&&page.key!==activePage)continue;
   const performanceLabel=performancePageLabel(subject,page.key);if(performanceLabel){page.label=performanceLabel;page.title=performanceLabel;page.settingLabel=performanceLabel}
-  const tab=document.createElement('button');tab.type='button';tab.className='page-tab';tab.setAttribute('role','tab');tab.dataset.customPage=page.key;tab.textContent=page.label;tab.title=page.basisLabel;tab.setAttribute('aria-selected',String(page.key===activePage));tab.addEventListener('click',()=>setPage(page.key));tabs.append(tab);
   if(page.system==='homework'){
    const section=document.createElement('section');section.className=`panel${page.key===activePage?'':' hide'}`;section.dataset.customPanel=page.key;section.setAttribute('role','tabpanel');
    section.innerHTML=`<div class="section-title"><h2>Hausaufgaben</h2><div class="task-actions homework-actions"><button class="student-add-button is-plain" type="button" data-assessment-import title="Excel-Bewertungen und Hausaufgaben importieren">Import …</button><button class="student-add-button" type="button" data-homework-action="add-student">＋ Schüler:in</button><button class="student-add-button is-plain" type="button" data-gender-roster title="Geschlecht in der Klassenliste bearbeiten">Geschlecht</button><button class="clear-students-button" type="button" data-homework-action="clear-entries">Eingaben löschen</button></div></div><div class="homework-config"></div><div class="table-wrap"><table class="homework-table"><thead></thead><tbody></tbody></table></div>`;
@@ -1970,25 +1723,6 @@ function buildCustomSubjectPanels(subject){
 }
 /* Nach einem Wechsel von Klasse oder Fach: setPage baut die Seiten neu auf */
 function seitenVerwerfen(){cmKlassenarbeit.restore();$('customPanels').replaceChildren()}
-let pageReorderState=null,suppressPageTabClick=false;
-const customTabs=$('customTabs');
-function finishPageReorder(){
- if(!pageReorderState)return;const state=pageReorderState;pageReorderState=null;state.tab.classList.remove('is-dragging');
- if(!state.dragging)return;
- suppressPageTabClick=true;setTimeout(()=>{suppressPageTabClick=false},0);
- const order=[...customTabs.querySelectorAll('.page-tab')].map(tab=>tab.dataset.customPage);
- const record=customSubjects.find(item=>item.id===currentSubject);
- if(subjects[currentSubject]?.custom){subjects[currentSubject].pages=order;if(record)record.pages=order;persistCustomSubjects()}
- else if(builtInExtraPages[currentSubject]){builtInExtraPages[currentSubject].pages=order;try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}}
-}
-customTabs.addEventListener('pointerdown',event=>{const tab=event.target.closest('.page-tab');if(!tab||event.pointerType!=='mouse'||event.button!==0)return;pageReorderState={tab,startX:event.clientX,startY:event.clientY,dragging:false}});
-document.addEventListener('pointermove',event=>{
- if(!pageReorderState)return;const state=pageReorderState,dx=event.clientX-state.startX,dy=event.clientY-state.startY;
- if(!state.dragging){if(Math.hypot(dx,dy)<7)return;if(Math.abs(dx)<=Math.abs(dy)){pageReorderState=null;return}state.dragging=true;state.tab.classList.add('is-dragging')}
- event.preventDefault();const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('#customTabs .page-tab');if(!target||target===state.tab)return;const box=target.getBoundingClientRect();if(event.clientX<box.left+box.width/2)target.before(state.tab);else target.after(state.tab);
-},{passive:false});
-document.addEventListener('pointerup',finishPageReorder);document.addEventListener('pointercancel',finishPageReorder);
-customTabs.addEventListener('click',event=>{if(!suppressPageTabClick)return;event.preventDefault();event.stopImmediatePropagation();suppressPageTabClick=false},true);
 /* Zeilen der Notengrenzen einer Klassenarbeit: alle Tendenzen oder nur die ganzen Noten (Untergrenze = Grenze der Note mit Minus); die 6 beginnt, wo die 5 aufhört */
 function classroomScaleRows(subject,key,tendencies){
  const text=taskBasisConfig(subject,key).base==='text',e=taskBasisThresholdEntries(subject,key,true).map((r,i,L)=>r.label==='6'&&!text?{...r,ratio:L[i-1].ratio}:r);
@@ -2016,7 +1750,7 @@ function classroomSkalaTabelle(page){
 }
 /* Zeichnet eine Seite, ohne Angabe alle gezeigten (bei einer Klassenarbeit mehrere). Die verborgenen zeichnet setPage beim Öffnen */
 function renderCustomSubjectPages(onlyPage){
- const subject=subjects[currentSubject];if(!subject||(!subject.custom&&!builtInExtraPages[currentSubject]))return;
+ if(!subjects[currentSubject])return;
  for(const panel of onlyPage?document.querySelectorAll(`[data-custom-panel="${CSS.escape(onlyPage)}"]`):classroomGezeigt('[data-custom-panel]')){const page=customPage(currentSubject,panel.dataset.customPanel);
   if(!page)continue;
   if(page.system==='homework'){renderHomeworkPage(currentSubject,page.key);continue}
@@ -2025,8 +1759,8 @@ function renderCustomSubjectPages(onlyPage){
   if(page.system==='grades')subjectPassField(currentSubject,page,notenSchluessel(currentSubject,page.key));else klausurPassField(currentSubject,page,klausurScaleFor(currentSubject,page));
  }
 }
-function saveCustomPageValues(input){const subject=currentSubject,page=input.dataset.customInput,key=page,saved=customPageValues(subject,key);if(!subjects[subject]?.custom&&!builtInExtraPages[subject])return;saved[input.dataset.customKind]=input.value;renderCustomSubjectPages();saveCurrentSubject()}
-function saveCustomOption(input){const page=input.dataset.customPage,kind=input.dataset.customOption;if(!subjects[currentSubject]?.custom&&!builtInExtraPages[currentSubject])return;customPageValues(currentSubject,page)[kind]=input.checked;saveCurrentSubject();renderCustomSubjectPages()}
+function saveCustomPageValues(input){const subject=currentSubject,page=input.dataset.customInput,key=page,saved=customPageValues(subject,key);saved[input.dataset.customKind]=input.value;renderCustomSubjectPages();saveCurrentSubject()}
+function saveCustomOption(input){const page=input.dataset.customPage,kind=input.dataset.customOption;customPageValues(currentSubject,page)[kind]=input.checked;saveCurrentSubject();renderCustomSubjectPages()}
 function resetCustomManual(button){const page=button.dataset.customReset,saved=customPageValues(currentSubject,page);saved.manual=false;delete saved.manualPercentages;delete saved.festerSchluessel;const toggle=document.querySelector(`[data-custom-option="manual"][data-custom-page="${page}"]`);if(toggle)toggle.checked=false;saveCurrentSubject();renderCustomSubjectPages();button.hidden=true}
 function handleCustomManualInput(input){const value=Number(input.value);if(input.value===''||!Number.isFinite(value)||value<0||value>100)return;const page=input.dataset.customManualPage,key=input.dataset.customManualKey,saved=customPageValues(currentSubject,page);saved.manualPercentages??={};saved.manualPercentages[key]=value;saveCurrentSubject();const label=input.closest('.manual-percent-label');renderCustomSubjectPages();const replacement=[...document.querySelectorAll('.custom-manual-percent')].find(item=>item.dataset.customManualPage===page&&item.dataset.customManualKey===key);if(replacement&&label){replacement.closest('.manual-percent-label').replaceWith(label);input.focus({preventScroll:true})}}
 function finishCustomManualEdit(input){if(input.value===''||!Number.isFinite(Number(input.value))){const saved=customPageValues(currentSubject,input.dataset.customManualPage);input.value=Number(saved.manualPercentages?.[input.dataset.customManualKey]??0).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:2});renderCustomSubjectPages()}}
@@ -2034,8 +1768,6 @@ function finishCustomManualEdit(input){if(input.value===''||!Number.isFinite(Num
 
 /* ==== noten/notengrenzen.js ==== */
 /* Noten-Manager 10/12 – Notengrenzen: Punkte, Wörter, eigene Prozentwerte */
-function hasNormalTendencies(){return $('tendenciesPoints').checked}
-const half=n=>Math.round(n*2)/2;
 /* Ergebnisse als Punkte über dem Schieber: leute = [Name, Stelle auf dem Schieber in %, Text], schritt = Abstand zweier möglicher Ergebnisse, grenzen = Stellen der Griffe (alles in %). Gleiche Ergebnisse stehen übereinander.
    Liegt ein Punkt auf einer Grenze, rückt er ganz auf seine Seite: So sieht man beim Ziehen, wer die Note wechselt. Zurück kommt die Höhe, um die die Schilder darüber nach oben rücken */
 function reglerPunkte(track,leute,schritt,grenzen){const breite=track.clientWidth;if(!leute.length||!breite)return 0;let feld=track.querySelector('.tsl-punkte');
@@ -2049,124 +1781,15 @@ function reglerPunkte(track,leute,schritt,grenzen){const breite=track.clientWidt
  [...feld.children].forEach((punkt,i)=>punkt.style.left=platz[i]+'%');
  return feld.hoehe}
 /* Die Schilder über und die Beschriftungen unter den Griffen in so viele Reihen legen, dass sie sich nicht überdecken; darüber und dazwischen bleibt Platz für die Punkte (punkte = was reglerPunkte braucht).
-   schild = Höhe einer Reihe Schilder, oben und unten = Abstand der Skala bei einer Reihe. Bei anderer Breite und beim Aufklappen (zugeklappt ist sie 0) zeichnet neu() noch einmal */
+   schild = Höhe einer Reihe Schilder, oben und unten = Abstand der Skala bei einer Reihe. Bei anderer Breite und beim ersten Aufklappen zeichnet neu() noch einmal; zugeklappt und nach dem Entfernen ist sie 0 */
 function reglerLegen(track,griffe,neu,punkte,schild,oben,unten){
- if(!track.waechter)(track.waechter=new ResizeObserver(()=>{const b=track.clientWidth;if(b&&b!==track.breite){track.breite=b;neu()}})).observe(track);
- const breite=track.getBoundingClientRect().width;if(!breite)return;const hoch=reglerPunkte(track,...punkte),links=h=>parseFloat(h.style.left),folge=[...griffe].sort((a,b)=>links(a)-links(b));
- const reihen=(art,setze)=>{const ende=[];for(const h of folge){const el=h.querySelector(art),x=links(h)/100*breite,w=el.getBoundingClientRect().width||40;let r=ende.findIndex(e=>x-w/2>=e+4);if(r<0)r=ende.length;ende[r]=x+w/2;setze(el.style,r)}return ende.length};
+ if(!track.waechter)(track.waechter=new ResizeObserver(()=>{const b=track.clientWidth;if(b&&b!==track.breite)neu()})).observe(track);
+ const breite=track.getBoundingClientRect().width;track.breite=track.clientWidth;if(!breite)return;const hoch=reglerPunkte(track,...punkte),links=h=>parseFloat(h.style.left),folge=[...griffe].sort((a,b)=>links(a)-links(b));
+ const reihen=(art,setze)=>{const ende=[],felder=folge.map(h=>h.querySelector(art)),weiten=felder.map(el=>el.getBoundingClientRect().width||40);folge.forEach((h,i)=>{const x=links(h)/100*breite,w=weiten[i];let r=ende.findIndex(e=>x-w/2>=e+4);if(r<0)r=ende.length;ende[r]=x+w/2;setze(felder[i].style,r)});return ende.length};
  track.style.marginTop=oben+hoch+reihen('.tsl-tag',(s,r)=>s.bottom=46+hoch+r*schild+'px')*schild+'px';track.style.marginBottom=unten+(reihen('.tsl-lab',(s,r)=>s.top=42+r*22+'px')-1)*22+'px'}
-const roundPointBoundary=(value,allowHalf)=>{const step=allowHalf?2:1;return Math.max(0,Math.ceil(value*step-1e-10)/step)};
 const formatPoints=value=>Number(value).toLocaleString('de-DE',{maximumFractionDigits:1});
-const manualPageConfig={
- points:{toggle:'manualPoints',limit:'pointsPassLimit'},
- 'new-format':{toggle:'manualNewFormat',limit:'newFormatPassLimit'},
- words:{toggle:'manualWords',limit:'errorLimit'},
- 'latin-points':{toggle:'manualLatinPoints',limit:'latinPointsPassLimit'},
- 'latin-format':{toggle:'manualLatinFormat',limit:'latinNewFormatPassLimit'}
-};
-const manualEnabled=page=>$(manualPageConfig[page].toggle).checked;
-function manualRatio(page,key,automaticRatio){
- // The pass threshold is always derived from the current top-level setting.
- // Never let a stale saved table override replace it (Sek. I: Note 4, Sek. II: 5 Punkte).
- if(key==='pass'||key===passKeyForPage(page))return automaticRatio;
- const value=Number(manualPercentages[stateScope(currentSubject)]?.[page]?.[key]);
- return Number.isFinite(value)?Math.min(100,Math.max(0,value))/100:automaticRatio;
-}
-function updateManualResetButtons(){
- document.querySelectorAll('[data-manual-reset]').forEach(button=>{
-  const values=manualPercentages[stateScope(currentSubject)]?.[button.dataset.manualReset];
-  button.hidden=!values||Object.keys(values).length===0;
- });
-}
-function manualPercentCell(page,key,ratio,prefix='ab'){
- if(!manualEnabled(page))return `${prefix} ${(ratio*100).toLocaleString('de-DE',{maximumFractionDigits:2})} %`;
- const value=(ratio*100).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:2}),min=key==='pass'||key===passKeyForPage(page)?'.5':'0';
- return `<label class="manual-percent-label"><span>${prefix}</span><input class="manual-percent" type="number" min="${min}" max="100" step="0.5" value="${value}" aria-label="${prefix} Prozentwert" data-manual-page="${page}" data-manual-key="${key}" data-manual-prefix="${prefix}"><span>%</span></label>`;
-}
-function manualPercentRangeCell(page,key,ratio,lower,upper,editSide='lower'){
- const format=value=>`${(value*100).toLocaleString('de-DE',{maximumFractionDigits:2})}`;
- if(!manualEnabled(page))return `${format(lower)}–${format(upper)} %`;
- const value=(ratio*100).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:2}),min=key==='pass'||key===passKeyForPage(page)?'.5':'0';
- const prefix=editSide==='upper'?`${format(lower)}–`:'',suffix=editSide==='upper'?'':`–${format(upper)}`;
- return `<label class="manual-percent-label"><span>${prefix}</span><input class="manual-percent" type="number" min="${min}" max="100" step="0.5" value="${value}" aria-label="Prozentgrenze" data-manual-page="${page}" data-manual-key="${key}" data-manual-prefix="${prefix}" data-range-prefix="${prefix}" data-range-suffix="${suffix}"><span>${suffix} %</span></label>`;
-}
-function saveManualPercent(page,key,value){
- const scope=stateScope(currentSubject);manualPercentages[scope]??={};manualPercentages[scope][page]??={};manualPercentages[scope][page][key]=value;
-}
-const passKeyForPage=page=>page==='new-format'?'grade:5':'grade:4';
-function renderNormalPoints(totalId,rowsId,limitId,defaultPassRatio,isNewFormat=false) {
- const total=Math.max(1,Math.floor(Number($(totalId).value)||1));
- const passRatio=Math.min(1,Math.max(.001,(Number($(limitId).value)||defaultPassRatio*100)/100));
- const page=isNewFormat?'new-format':'points',pointRows=$(rowsId),allowHalf=$(isNewFormat?'halfNewFormat':'halfPoints').checked;
- const customOffset=passRatio-.45;
- const failRatio=manualRatio(page,isNewFormat?'grade:0':'grade:6',isNewFormat?Math.max(0,sekIIPercentages[14]/100+customOffset):passRatio*.5);
- const upperStep=(1-passRatio)/12,lowerRatios=[3/4,5/8,1/2,1/2];
- const thresholds=grades.map((grade,i)=>({grade:isNewFormat?String(15-i):grade,pct:isNewFormat?Math.max(0,Math.min(1,sekIIPercentages[i]/100+customOffset)):i<=11?passRatio+(11-i)*upperStep:passRatio*lowerRatios[i-12]}));
- if(isNewFormat&&$('showGradeBands').checked){
-  const bands=[{label:'Sehr gut',range:'13–15 Notenpunkte',start:2,color:'g1'},{label:'Gut',range:'10–12 Notenpunkte',start:5,color:'g2'},{label:'Befriedigend',range:'7–9 Notenpunkte',start:8,color:'g3'},{label:'Ausreichend',range:'4–6 Notenpunkte',start:11,color:'g4'},{label:'Mangelhaft',range:'1–3 Notenpunkte',start:14,color:'g5'},{label:'Ungenügend',range:'0 Notenpunkte',start:15,color:'g6'}];
-  pointRows.innerHTML=bands.map(({label,range,start,color})=>{const isZero=start===15,key=`band:${label}`,automatic=thresholds[start].pct,pct=manualRatio(page,key,automatic),points=roundPointBoundary(total*pct,allowHalf),pointText=isZero?`unter ${formatPoints(points)}`:`ab ${formatPoints(points)}`;return `<tr><td>${pointText}</td><td><span class="grade ${color}" title="${range}">${label}</span></td><td>${manualPercentCell(page,key,pct,isZero?'bis':'ab')}</td></tr>`}).join('');return;
- }
- let visible=thresholds.map((entry,i)=>({...entry,index:i,key:`grade:${entry.grade}`}));
- if(!isNewFormat&&!hasNormalTendencies())visible=[2,5,8,11,14,15].map((index,i)=>({...thresholds[index],index,key:i===3?'pass':`grade:${i+1}`,grade:String(i+1)}));
- pointRows.innerHTML=visible.map(({grade,pct,index,key},rowIndex)=>{const group=index<3?'g1':index<6?'g2':index<9?'g3':index<12?'g4':index<15?'g5':'g6',isSix=isNewFormat?grade==='0':grade==='6',percentKey=isNewFormat&&isSix?'grade:0':isSix?'grade:6':key,shownRatio=manualRatio(page,percentKey,isSix?failRatio:pct),adjusted=roundPointBoundary(total*shownRatio,allowHalf),step=allowHalf?0.5:1,previous=visible[rowIndex-1],previousRatio=previous?manualRatio(page,previous.key,previous.grade==='6'||previous.grade==='0'?failRatio:previous.pct):1,upperPoints=isSix?Math.max(0,adjusted-step):rowIndex===0?total:Math.max(adjusted,roundPointBoundary(total*previousRatio,allowHalf)-step),pointText=isSix?`0–${formatPoints(upperPoints)}`:`${formatPoints(adjusted)}–${formatPoints(upperPoints)}${adjusted>total?' · nicht erreichbar':''}`,lowerPercent=isSix?0:shownRatio,upperPercent=isSix?shownRatio:previous?previousRatio:1,percentCell=manualPercentRangeCell(page,percentKey,shownRatio,lowerPercent,upperPercent,isSix?'upper':'lower');return `<tr><td>${pointText}</td><td><span class="grade ${group}${isNewFormat&&grade==='4'?' grade-four-fail':''}">${grade}</span></td><td>${percentCell}</td></tr>`}).join('');
-}
-function renderWords(){
- const n=Math.max(1,Math.floor(Number($('wordCount').value)||1)),limit=Math.min(1,Math.max(.001,(Number($('errorLimit').value)||15)/100));
- const ratios=[0,1/8,1/4,1/3,5/12,1/2,7/12,2/3,3/4,5/6,11/12,1],lower=[4/3,17/12,3/2,2];
- const all=grades.map((grade,i)=>({grade,ratio:i<=11?ratios[i]:lower[i-12],index:i}));
- const visible=$('tendenciesWords').checked?all:[{grade:'1',ratio:.25,index:2},{grade:'2',ratio:.5,index:5},{grade:'3',ratio:.75,index:8},{grade:'4',ratio:1,index:11},{grade:'5',ratio:1.5,index:14},{grade:'6',ratio:2,index:15}];
- $('wordRows').innerHTML=visible.map(({grade,ratio,index},rowIndex)=>{const group=index<3?'g1':index<6?'g2':index<9?'g3':index<12?'g4':index<15?'g5':'g6',key=grade==='4'?'pass':`grade:${grade}`,pct=manualRatio('words',key,limit*ratio),step=$('halfErrors').checked?0.5:1,rawErrors=n*pct,errors=Math.max(0,$('halfErrors').checked?Math.floor(rawErrors*2+1e-10)/2:Math.floor(rawErrors+1e-10)),previous=visible[rowIndex-1],previousKey=previous?(previous.grade==='4'?'pass':`grade:${previous.grade}`):null,previousPct=previous?manualRatio('words',previousKey,limit*previous.ratio):0,lowerErrors=rowIndex===0?0:Math.min(n,Math.floor(n*previousPct/step+1e-10)*step+step),percentPrefix=`${(previousPct*100).toLocaleString('de-DE',{maximumFractionDigits:2})}–`;return `<tr><td>von ${lowerErrors.toLocaleString('de-DE')} bis ${errors.toLocaleString('de-DE')}</td><td><span class="grade ${group}">${grade}</span></td><td>${manualPercentCell('words',key,pct,percentPrefix)}</td></tr>`}).join('');
-}
-function renderLatinPoints(totalId,rowsId,limitId,defaultPassRatio,isNewFormat,tendencyId){
- const page=isNewFormat?'latin-format':'latin-points',total=Math.max(1,Math.floor(Number($(totalId).value)||1)),pass=Math.min(1,Math.max(.001,(Number($(limitId).value)||defaultPassRatio*100)/100)),fail=manualRatio(page,'grade:6',pass*.5),step=(1-pass)/12,lower=isNewFormat?[5/6,2/3,1/2,1/2]:[3/4,5/8,1/2,1/2];
- const thresholds=grades.map((grade,i)=>({grade,pct:i<=11?pass+(11-i)*step:pass*lower[i-12],index:i})),rows=$(rowsId);
- let visible=thresholds.map(entry=>({...entry,key:`grade:${entry.grade}`}));
- if(!$(tendencyId).checked)visible=[2,5,8,11,14,15].map((index,i)=>({...thresholds[index],key:i===3?'pass':`grade:${i+1}`,grade:String(i+1)}));
- rows.innerHTML=visible.map(({grade,pct,index,key},rowIndex)=>{const group=index<3?'g1':index<6?'g2':index<9?'g3':index<12?'g4':index<15?'g5':'g6',isSix=grade==='6',percentKey=isSix?'grade:6':key,shownRatio=manualRatio(page,percentKey,isSix?fail:pct),allowHalf=$(isNewFormat?'halfLatinFormat':'halfLatinPoints').checked,step=allowHalf?0.5:1,points=roundPointBoundary(total*shownRatio,allowHalf),previous=visible[rowIndex-1],previousRatio=previous?manualRatio(page,previous.key,previous.grade==='6'?fail:previous.pct):1,upper=isSix?Math.max(0,points-step):rowIndex===0?total:Math.max(points,roundPointBoundary(total*previousRatio,allowHalf)-step),pointText=isSix?`0–${formatPoints(upper)}`:`${formatPoints(points)}–${formatPoints(upper)}${points>total?' · nicht erreichbar':''}`,percentLow=isSix?0:shownRatio,percentHigh=isSix?shownRatio:previous?previousRatio:1;return `<tr><td>${pointText}</td><td><span class="grade ${group}">${grade}</span></td><td>${manualPercentRangeCell(page,percentKey,shownRatio,percentLow,percentHigh,isSix?'upper':'lower')}</td></tr>`}).join('');
-}
-/* Alles neu zeichnen: die eingebauten Notengrenzen und die offene Seite */
-function renderAll(){
- renderNormalPoints('pointCount','pointRows','pointsPassLimit',.5);
- renderNormalPoints('newFormatPointCount','newFormatPointRows','newFormatPassLimit',.45,true);
- renderWords();
- renderLatinPoints('latinPointCount','latinPointRows','latinPointsPassLimit',.4,false,'tendenciesLatinPoints');
- renderLatinPoints('latinNewFormatPointCount','latinNewFormatRows','latinNewFormatPassLimit',.5,true,'tendenciesLatinFormat');
- updateManualResetButtons();if(subjects[currentSubject])setPage(activePage);
-}
-function updateManualBoundary(input){
- const row=input.closest('tr'),cell=row?.cells[0];if(!cell)return;
- const page=input.dataset.manualPage,ratio=Number(input.value)/100;
- if(!Number.isFinite(ratio))return;
- let pointText='';
- if(page==='words'){
-  const count=Math.max(1,Math.floor(Number($('wordCount').value)||1));pointText=`ab ${half(count*ratio).toLocaleString('de-DE')}`;
- }else if(page==='points'||page==='new-format'){
-  const total=Math.max(1,Math.floor(Number($(page==='points'?'pointCount':'newFormatPointCount').value)||1)),allowHalf=$(page==='points'?'halfPoints':'halfNewFormat').checked,step=allowHalf?0.5:1,value=roundPointBoundary(total*ratio,allowHalf),rows=[...row.parentElement.querySelectorAll('tr')],rowIndex=rows.indexOf(row),previousInput=rows[rowIndex-1]?.querySelector('.manual-percent'),previousRatio=previousInput?Number(previousInput.value)/100:1,isLast=rowIndex===rows.length-1,upper=isLast?Math.max(0,value-step):rowIndex===0?total:Math.max(value,roundPointBoundary(total*previousRatio,allowHalf)-step);
-  pointText=isLast?`0–${formatPoints(upper)}`:`${formatPoints(value)}–${formatPoints(upper)}${value>total?' · nicht erreichbar':''}`;
- }else{
-  const total=Math.max(1,Math.floor(Number($(page==='latin-points'?'latinPointCount':'latinNewFormatPointCount').value)||1)),step=$(page==='latin-points'?'halfLatinPoints':'halfLatinFormat').checked?0.5:1,value=Math.ceil(total*ratio-1e-10),rows=[...row.parentElement.querySelectorAll('tr')],rowIndex=rows.indexOf(row),previousInput=rows[rowIndex-1]?.querySelector('.manual-percent'),previousRatio=previousInput?Number(previousInput.value)/100:1,isLast=rowIndex===rows.length-1,upper=isLast?Math.max(0,value-step):rowIndex===0?total:Math.max(value,Math.ceil(total*previousRatio-1e-10)-step);
-  pointText=isLast?`0–${formatPoints(upper)}`:`${formatPoints(value)}–${formatPoints(upper)}${value>total?' · nicht erreichbar':''}`;
- }
- cell.textContent=pointText;
-}
-function renderAllKeepingManualInput(input){
- const label=input.closest('.manual-percent-label'),page=input.dataset.manualPage,key=input.dataset.manualKey;
- renderAll();
- const replacement=[...document.querySelectorAll('.manual-percent')].find(item=>item.dataset.manualPage===page&&item.dataset.manualKey===key);
- if(replacement&&label){replacement.closest('.manual-percent-label').replaceWith(label);input.focus({preventScroll:true})}
-}
-function handleManualPercentInput(input){
- const page=input.dataset.manualPage,key=input.dataset.manualKey,value=Number(input.value);
- if(input.value===''||!Number.isFinite(value)||value<0||value>100)return;
- if(key==='pass'||key===passKeyForPage(page))$(manualPageConfig[page].limit).value=input.value;
- else{saveManualPercent(page,key,value);updateManualBoundary(input)}
- saveCurrentSubject();
- updateManualResetButtons();
-}
-function handleManualPercentChange(input){
- const page=input.dataset.manualPage,key=input.dataset.manualKey;
- if(key==='pass'||key===passKeyForPage(page)){if(input.value===''||!Number.isFinite(Number(input.value)))input.value=$(manualPageConfig[page].limit).value;renderAllKeepingManualInput(input)}
-}
+/* die offene Seite neu zeichnen */
+function renderAll(){if(subjects[currentSubject])setPage(activePage)}
 ;
 
 /* ==== noten/export.js ==== */
@@ -2229,65 +1852,50 @@ function updateTaskExportOptions(){const selected=[...$('customExportOptions').q
 function showExportDialog(){
  if(!subjects[currentSubject])return;
  $('exportPdf').checked=true;
- const isLatin=subjects[currentSubject].group==='latin',isCustom=!!subjects[currentSubject].custom;
- $('normalExportOptions').classList.toggle('hide',isLatin||isCustom);
- $('latinExportOptions').classList.toggle('hide',!isLatin);
- $('customExportOptions').classList.toggle('hide',!isCustom);
- const exportPages={points:'exportNormalPoints','new-format':'exportNormalNewFormat',words:'exportWords','latin-points':'exportLatinPoints','latin-format':'exportLatinFormat'};
- for(const [pageKey,id] of Object.entries(exportPages)){
-  const input=$(id);input.checked=false;
-  const label=input.closest('label')?.querySelector('span');
-  if(label&&!isCustom)label.textContent=builtInPageName(currentSubject,pageKey)
- }
- const activeExport=exportPages[activePage];if(activeExport)$(activeExport).checked=true;
  const customOptions=$('customExportOptions');customOptions.replaceChildren();
- if(isCustom){
-  const pages=customPagesFor(currentSubject),pageByKey=new Map(pages.map(page=>[page.key,page])),seen=new Set(),groups=subjectExamGroups(currentSubject);
-  const addHeading=text=>{const heading=document.createElement('div');heading.className='export-group-heading';heading.textContent=text;customOptions.append(heading)};
-  const addOption=(pageKey,label)=>{
-   const page=pageByKey.get(pageKey);if(!page||seen.has(pageKey))return;
-   seen.add(pageKey);const row=document.createElement('label');row.className='export-option';
-   const input=document.createElement('input');input.type='checkbox';input.dataset.exportPage=page.key;input.checked=page.key===activePage;
-   const span=document.createElement('span');span.textContent=label;row.append(input,span);customOptions.append(row)
-  };
-  const isExportableGroup=group=>{
-   const groupPages=(group.pages||[]).map(key=>pageByKey.get(key)).filter(Boolean);
-   if(group.type==='homework')return groupPages.some(page=>homeworkPageData(currentSubject,page.key).assignments.length>0);
-   if(group.type==='tests')return groupPages.some(page=>{const data=taskPageData(currentSubject,page.key);return data.tasks.some((task,index)=>task.date||String(task.name||'').trim()!==`Test ${index+1}`)||data.students.some(student=>data.tasks.some(task=>[student.grades?.[task.id],student.rawScores?.[task.id]].some(value=>value!==undefined&&value!==null&&value!=='')))});
-   return groupPages.length>0
-  };
-  const addGroup=(group)=>{
-   for(const key of group.pages||[]){
-    const page=pageByKey.get(key);if(!page)continue;
-    if(group.type==='homework'&&!homeworkPageData(currentSubject,page.key).assignments.length)continue;
-    if(group.type==='tests'&&!isExportableGroup(group))continue;
-    let label=page.label||page.title;
-    if(group.type==='performance')label=`${group.label} · ${page.label||page.title}`;
-    else if(group.type==='homework'||group.type==='tests'||group.type==='semester'||group.type==='schoolYear')label=group.label;
-    else if((group.pages||[]).length>1)label=`${group.label} · ${page.label||page.title}`;
-    else label=group.label||page.label||page.title;
-    addOption(key,label)
-   }
-  };
-  const periods=groups.filter(group=>group.type==='halfYear');
-  for(const period of periods){
-   const periodGroups=groups.filter(group=>group.halfYearId===period.id&&!['halfYear','schoolYear'].includes(group.type)&&group.pages?.length&&isExportableGroup(group));
-   if(!periodGroups.length)continue;
-   addHeading(period.label);for(const group of periodGroups)addGroup(group)
+ const pages=customPagesFor(currentSubject),pageByKey=new Map(pages.map(page=>[page.key,page])),seen=new Set(),groups=subjectExamGroups(currentSubject);
+ const addHeading=text=>{const heading=document.createElement('div');heading.className='export-group-heading';heading.textContent=text;customOptions.append(heading)};
+ const addOption=(pageKey,label)=>{
+  const page=pageByKey.get(pageKey);if(!page||seen.has(pageKey))return;
+  seen.add(pageKey);const row=document.createElement('label');row.className='export-option';
+  const input=document.createElement('input');input.type='checkbox';input.dataset.exportPage=page.key;input.checked=page.key===activePage;
+  const span=document.createElement('span');span.textContent=label;row.append(input,span);customOptions.append(row)
+ };
+ const isExportableGroup=group=>{
+  const groupPages=(group.pages||[]).map(key=>pageByKey.get(key)).filter(Boolean);
+  if(group.type==='homework')return groupPages.some(page=>homeworkPageData(currentSubject,page.key).assignments.length>0);
+  if(group.type==='tests')return groupPages.some(page=>{const data=taskPageData(currentSubject,page.key);return data.tasks.some((task,index)=>task.date||String(task.name||'').trim()!==`Test ${index+1}`)||data.students.some(student=>data.tasks.some(task=>[student.grades?.[task.id],student.rawScores?.[task.id]].some(value=>value!==undefined&&value!==null&&value!=='')))});
+  return groupPages.length>0
+ };
+ const addGroup=(group)=>{
+  for(const key of group.pages||[]){
+   const page=pageByKey.get(key);if(!page)continue;
+   if(group.type==='homework'&&!homeworkPageData(currentSubject,page.key).assignments.length)continue;
+   if(group.type==='tests'&&!isExportableGroup(group))continue;
+   let label=page.label||page.title;
+   if(group.type==='performance')label=`${group.label} · ${page.label||page.title}`;
+   else if(group.type==='homework'||group.type==='tests'||group.type==='semester'||group.type==='schoolYear')label=group.label;
+   else if((group.pages||[]).length>1)label=`${group.label} · ${page.label||page.title}`;
+   else label=group.label||page.label||page.title;
+   addOption(key,label)
   }
-  const schoolYearGroups=groups.filter(group=>group.type==='schoolYear'&&group.pages?.length&&isExportableGroup(group));
-  if(schoolYearGroups.length){addHeading('Schuljahr');for(const group of schoolYearGroups)addGroup(group)}
-  const unassignedGroups=groups.filter(group=>!['halfYear','schoolYear'].includes(group.type)&&!group.halfYearId&&group.pages?.length&&isExportableGroup(group));
-  if(unassignedGroups.length){addHeading('Weitere Bereiche');for(const group of unassignedGroups)addGroup(group)}
-  const standalone=currentClassId?[]:pages.filter(page=>!seen.has(page.key)&&!['tasks','homework'].includes(page.system));
-  if(standalone.length){addHeading('Weitere Seiten');for(const page of standalone)addOption(page.key,page.label||page.title)}
+ };
+ const periods=groups.filter(group=>group.type==='halfYear');
+ for(const period of periods){
+  const periodGroups=groups.filter(group=>group.halfYearId===period.id&&!['halfYear','schoolYear'].includes(group.type)&&group.pages?.length&&isExportableGroup(group));
+  if(!periodGroups.length)continue;
+  addHeading(period.label);for(const group of periodGroups)addGroup(group)
  }
+ const schoolYearGroups=groups.filter(group=>group.type==='schoolYear'&&group.pages?.length&&isExportableGroup(group));
+ if(schoolYearGroups.length){addHeading('Schuljahr');for(const group of schoolYearGroups)addGroup(group)}
+ const unassignedGroups=groups.filter(group=>!['halfYear','schoolYear'].includes(group.type)&&!group.halfYearId&&group.pages?.length&&isExportableGroup(group));
+ if(unassignedGroups.length){addHeading('Weitere Bereiche');for(const group of unassignedGroups)addGroup(group)}
+ const standalone=currentClassId?[]:pages.filter(page=>!seen.has(page.key)&&!['tasks','homework'].includes(page.system));
+ if(standalone.length){addHeading('Weitere Seiten');for(const page of standalone)addOption(page.key,page.label||page.title)}
  $('exportTaskRaw').checked=true;$('exportTaskTendencies').checked=true;updateTaskExportOptions();updateExportFormat();$('exportDialog').showModal()
 }
 function exportAppPdf(){
- const panels=[];
- if(subjects[currentSubject].custom){for(const input of $('customExportOptions').querySelectorAll('[data-export-page]:checked')){const panel=document.querySelector(`[data-custom-panel="${CSS.escape(input.dataset.exportPage)}"]`);if(panel)panels.push(panel)}}
- else{for(const [id,key] of [['exportNormalPoints','points'],['exportNormalNewFormat','new-format'],['exportWords','words'],['exportLatinPoints','latin-points'],['exportLatinFormat','latin-format']])if($(id).checked){const panel=$(key+'-panel');if(panel)panels.push(panel)}}
+ const panels=[...$('customExportOptions').querySelectorAll('[data-export-page]:checked')].map(input=>document.querySelector(`[data-custom-panel="${CSS.escape(input.dataset.exportPage)}"]`)).filter(Boolean);
  if(!panels.length){alert('Bitte wähle mindestens eine Seite aus.');return}
  druckeSeiten(panels)
 }
@@ -2343,30 +1951,16 @@ $('exportDocx').addEventListener('change',updateExportFormat);$('exportPdf').add
 function openExport(){
  /* Gezeichnet ist nur die offene Seite, die übrigen gewählten sind nach einem Klassenwechsel noch leer */
  for(const input of $('customExportOptions').querySelectorAll('[data-export-page]:checked'))if(input.dataset.exportPage!==activePage||$('exportPdf').checked)renderCustomSubjectPages(input.dataset.exportPage);
- if($('exportExcel').checked){window.classroomExcelExport.exportSelected();return}if($('exportBlankRoster')?.checked){window.classroomExportBlankRoster();return}if($('exportPdf').checked){exportAppPdf();return}const isLatin=subjects[currentSubject].group==='latin',isCustom=!!subjects[currentSubject].custom,sections=[];if(isCustom){for(const input of $('customExportOptions').querySelectorAll('[data-export-page]:checked')){const page=customPage(currentSubject,input.dataset.exportPage);if(!page)continue;if(document.querySelector(`[data-custom-panel="${CSS.escape(page.key)}"]`)?.hasAttribute('data-quarter-summary'))sections.push(docxSemesterTable(`${subjects[currentSubject].label} · ${page.title}:`,page.key));else if(page.system==='homework')sections.push(docxHomeworkTable(`${subjects[currentSubject].label} · ${input.closest('label')?.querySelector('span')?.textContent||page.title}:`,page.key));else if(page.system==='tasks'&&(page.gradeSystem==='semester'||page.gradeSystem==='schoolYear'))sections.push(docxSemesterTable(`${subjects[currentSubject].label} · ${page.gradeSystem==='semester'?'Halbjahresnote':'Schuljahr'}:`,page.key));else if(page.system==='tasks')sections.push(docxTaskTable(`${subjects[currentSubject].label} · ${performancePageLabel(currentSubject,page.key)||page.title}:`,page.key,$('exportTaskGrades').checked?'grades':'raw',$('exportTaskTendencies').checked));else sections.push(docxAppTable(`${subjects[currentSubject].label} · ${page.title}:`,`custom-rows-${page.key}`,page.system==='grades'?'Note':'Notenpunkte',page.headers[0].toUpperCase(),page.headers[2].toUpperCase()))}}else if(isLatin){if($('exportWords').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'words')}:`,'wordRows','Note','FEHLER','ANTEIL DER WÖRTER'));if($('exportLatinPoints').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'latin-points')}:`,'latinPointRows','Note'));if($('exportLatinFormat').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'latin-format')}:`,'latinNewFormatRows','Note'))}else{if($('exportNormalPoints').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'points')}:`,'pointRows','Note'));if($('exportNormalNewFormat').checked)sections.push(docxAppTable(`${subjects[currentSubject].label} · ${builtInPageName(currentSubject,'new-format')}:`,'newFormatPointRows','Notenpunkte'))}if(!sections.length){alert('Bitte wähle mindestens eine Seite aus.');return}const content=sections.join('<w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>'),doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${content}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1134" w:bottom="1080" w:left="1134"/></w:sectPr></w:body></w:document>`,files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',doc]],titel=docxPageTitle([...$('customExportOptions').querySelectorAll('[data-export-page]:checked')][0]?.dataset.exportPage,$('exportDialog').querySelector('form>p')?.textContent||'Bewertungen');classroomDatei(makeZip(files,'wordprocessingml.document'),titel.replace(/[\\/:*?"<>|]/g,'-')+'.docx');$('exportDialog').close()}
-function switchLatinTendencies(source){for(const id of ['tendenciesWords','tendenciesLatinPoints','tendenciesLatinFormat'])$(id).checked=$(source).checked;renderWords();renderLatinPoints('latinPointCount','latinPointRows','latinPointsPassLimit',.4,false,'tendenciesLatinPoints');renderLatinPoints('latinNewFormatPointCount','latinNewFormatRows','latinNewFormatPassLimit',.5,true,'tendenciesLatinFormat')}
+ if($('exportExcel').checked){window.classroomExcelExport.exportSelected();return}if($('exportBlankRoster')?.checked){window.classroomExportBlankRoster();return}if($('exportPdf').checked){exportAppPdf();return}const sections=[];for(const input of $('customExportOptions').querySelectorAll('[data-export-page]:checked')){const page=customPage(currentSubject,input.dataset.exportPage);if(!page)continue;if(document.querySelector(`[data-custom-panel="${CSS.escape(page.key)}"]`)?.hasAttribute('data-quarter-summary'))sections.push(docxSemesterTable(`${subjects[currentSubject].label} · ${page.title}:`,page.key));else if(page.system==='homework')sections.push(docxHomeworkTable(`${subjects[currentSubject].label} · ${input.closest('label')?.querySelector('span')?.textContent||page.title}:`,page.key));else if(page.system==='tasks'&&(page.gradeSystem==='semester'||page.gradeSystem==='schoolYear'))sections.push(docxSemesterTable(`${subjects[currentSubject].label} · ${page.gradeSystem==='semester'?'Halbjahresnote':'Schuljahr'}:`,page.key));else if(page.system==='tasks')sections.push(docxTaskTable(`${subjects[currentSubject].label} · ${performancePageLabel(currentSubject,page.key)||page.title}:`,page.key,$('exportTaskGrades').checked?'grades':'raw',$('exportTaskTendencies').checked));else sections.push(docxAppTable(`${subjects[currentSubject].label} · ${page.title}:`,`custom-rows-${page.key}`,page.system==='grades'?'Note':'Notenpunkte',page.headers[0].toUpperCase(),page.headers[2].toUpperCase()))}if(!sections.length){alert('Bitte wähle mindestens eine Seite aus.');return}const content=sections.join('<w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>'),doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${content}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1134" w:bottom="1080" w:left="1134"/></w:sectPr></w:body></w:document>`,files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',doc]],titel=docxPageTitle([...$('customExportOptions').querySelectorAll('[data-export-page]:checked')][0]?.dataset.exportPage,$('exportDialog').querySelector('form>p')?.textContent||'Bewertungen');classroomDatei(makeZip(files,'wordprocessingml.document'),titel.replace(/[\\/:*?"<>|]/g,'-')+'.docx');$('exportDialog').close()}
 ;
 
 /* ==== noten/bedienung.js ==== */
 /* Noten-Manager 12/12 – Bedienung: Knöpfe, Eingaben und Start */
-for(const subject of customSubjects)addSubjectTab(subject.id);
-applySubjectTabOrder();
-for(const subject of Object.keys(subjects))$('subject-'+subject).addEventListener('click',()=>setSubject(subject));
-$('tab-points').addEventListener('click',()=>setPage('points'));$('tab-new-format').addEventListener('click',()=>setPage('new-format'));
-$('tab-words').addEventListener('click',()=>setPage('words'));$('tab-latin-points').addEventListener('click',()=>setPage('latin-points'));$('tab-latin-format').addEventListener('click',()=>setPage('latin-format'));
-$('exportButton').addEventListener('click',showExportDialog);$('cancelExport').addEventListener('click',()=>$('exportDialog').close());$('confirmExport').addEventListener('click',event=>{event.preventDefault();try{openExport()}catch(error){console.error('DOCX-Export fehlgeschlagen:',error);alert('Der Export ist fehlgeschlagen. Bitte versuche es erneut.')}});$('customExportOptions').addEventListener('change',updateTaskExportOptions);$('exportTaskRaw').addEventListener('change',updateTaskExportOptions);$('exportTaskGrades').addEventListener('change',updateTaskExportOptions);
-$('settingsButton').addEventListener('click',openSettings);$('cancelSettings').addEventListener('click',()=>$('settingsDialog').close());
-$('resetApp').addEventListener('click',async ()=>{if(!await classroomConfirm('Achtung: Möchtest du wirklich zurücksetzen? Alle Fächer, Eingaben, Ergebnisse und Einstellungen werden ersetzt. Die eingebauten Beispielklassen für Latein, Geschichte und Erdkunde werden geladen.'))return;resetAppToDefaults()});
-applyBuiltInNameLabels();
-function collectSettingsBackup(){saveCurrentSubject();return {format:'notenrechner-settings',version:1,exportedAt:new Date().toISOString(),data:{defaults:JSON.parse(localStorage.getItem(defaultsStorageKey)||'{}'),customSubjects:JSON.parse(localStorage.getItem(customSubjectsStorageKey)||'[]'),subjectStates:JSON.parse(localStorage.getItem(storageKey)||'{}'),activeSubject:localStorage.getItem(subjectStorageKey)||currentSubject||'',subjectOrder:subjectTabIds(),removedBuiltInSubjects:[...removedBuiltInSubjects],removedBuiltInPages:{...removedBuiltInPages},builtInExtraPages,builtInNames,classesBySubject,activeClassesBySubject,pageOrders}}}
-$('exportSettings').addEventListener('click',()=>{const backup=collectSettingsBackup(),now=new Date(),pad=value=>String(value).padStart(2,'0'),stamp=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}`;classroomDatei(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),`noten-manager-${stamp}.json`)});
-$('importSettings').addEventListener('click',()=>{$('settingsImportStatus').textContent='';$('settingsImportFile').click()});
-$('settingsImportFile').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const backup=JSON.parse(await file.text());if(backup?.format!=='notenrechner-settings'||backup?.version!==1||!backup.data||typeof backup.data.defaults!=='object'||!Array.isArray(backup.data.customSubjects)||typeof backup.data.subjectStates!=='object'||typeof backup.data.activeSubject!=='string')throw new Error('invalid');const {defaults,customSubjects:subjectsData,subjectStates:states,activeSubject}=backup.data,hidden=Array.isArray(backup.data.removedBuiltInSubjects)?backup.data.removedBuiltInSubjects.filter(id=>['erdkunde','geschichte','latein'].includes(id)):[],removedPages=backup.data.removedBuiltInPages&&typeof backup.data.removedBuiltInPages==='object'?Object.fromEntries(Object.entries(backup.data.removedBuiltInPages).filter(([id,pages])=>builtInPageDefinitions[id]&&Array.isArray(pages)).map(([id,pages])=>[id,pages.filter(key=>builtInPageDefinitions[id].some(page=>page.key===key))])):{},extraPages=backup.data.builtInExtraPages&&typeof backup.data.builtInExtraPages==='object'?backup.data.builtInExtraPages:{};localStorage.setItem(defaultsStorageKey,JSON.stringify(defaults));localStorage.setItem(customSubjectsStorageKey,JSON.stringify(subjectsData));localStorage.setItem(storageKey,JSON.stringify(states));localStorage.setItem(subjectStorageKey,activeSubject);if(Array.isArray(backup.data.subjectOrder))localStorage.setItem(subjectOrderStorageKey,JSON.stringify(backup.data.subjectOrder));else localStorage.removeItem(subjectOrderStorageKey);localStorage.setItem(removedBuiltInSubjectsKey,JSON.stringify(hidden));localStorage.setItem(removedBuiltInPagesKey,JSON.stringify(removedPages));localStorage.setItem(builtInExtraPagesKey,JSON.stringify(extraPages));localStorage.setItem(builtInNamesStorageKey,JSON.stringify(backup.data.builtInNames||{subjects:{},pages:{}}));localStorage.setItem(classesStorageKey,JSON.stringify(backup.data.classesBySubject||{}));localStorage.setItem(activeClassStorageKey,JSON.stringify(backup.data.activeClassesBySubject||{}));localStorage.setItem(pageOrderStorageKey,JSON.stringify(backup.data.pageOrders||{}));location.reload()}catch{$('settingsImportStatus').textContent='Die Datei konnte nicht gelesen werden. Bitte wähle einen gültigen Einstellungs-Export.'}finally{event.target.value=''}});
-$('confirmAddPage').addEventListener('click',confirmAddPage);$('cancelAddPage').addEventListener('click',()=>{pendingPageSubject=null;pendingExamGroupId=null;$('addPageDialog').close()});$('addPageDialog').addEventListener('close',()=>{pendingPageSubject=null;pendingExamGroupId=null});
+for(const {id} of customSubjects)addSubjectTab(id);
+$('cancelExport').addEventListener('click',()=>$('exportDialog').close());$('confirmExport').addEventListener('click',event=>{event.preventDefault();try{openExport()}catch(error){console.error('DOCX-Export fehlgeschlagen:',error);alert('Der Export ist fehlgeschlagen. Bitte versuche es erneut.')}});$('customExportOptions').addEventListener('change',updateTaskExportOptions);$('exportTaskRaw').addEventListener('change',updateTaskExportOptions);$('exportTaskGrades').addEventListener('change',updateTaskExportOptions);
 $('addClassQuick').addEventListener('click',()=>addClass());$('addExamQuick').addEventListener('click',()=>showAddExamDialog());$('confirmAddExam').addEventListener('click',()=>confirmAddExam());$('cancelAddExam').addEventListener('click',()=>$('addExamDialog').close());$('addExamForm').addEventListener('submit',event=>{event.preventDefault();confirmAddExam()});$('addPerformanceQuick').addEventListener('click',showAddPerformanceDialog);$('addHomeworkQuick').addEventListener('click',addHomeworkTracker);$('confirmAddPerformance').addEventListener('click',confirmAddPerformance);$('cancelAddPerformance').addEventListener('click',()=>$('addPerformanceDialog').close());$('addPerformanceForm').addEventListener('submit',event=>{event.preventDefault();confirmAddPerformance()});$('addHalfYearQuick').addEventListener('click',addHalfYear);
-$('editSubjectsQuick').addEventListener('click',openSubjectRename);$('editClassesQuick').addEventListener('click',openClassRename);$('editExamsQuick').addEventListener('click',openExamRename);$('editHalfYearsQuick').addEventListener('click',openHalfYearRename);$('editPagesQuick').addEventListener('click',openPageRename);$('cancelRenameRow').addEventListener('click',()=>$('renameRowDialog').close());$('saveRenameRow').addEventListener('click',()=>renameRowSaveAction?.());$('renameRowForm').addEventListener('submit',event=>{event.preventDefault();renameRowSaveAction?.()});
-for(const prefix of ['addPage'])for(const id of [`${prefix}Points`,`${prefix}Text`,`${prefix}Grades`,`${prefix}GradePoints`,`${prefix}Tasks`])$(id).addEventListener('change',event=>{const input=event.currentTarget;if(input.checked&&input.name)document.querySelectorAll(`input[name="${input.name}"]`).forEach(option=>{if(option!==input)option.checked=false});syncPageChoiceAvailability(prefix)});
-$('addSubjectQuick').addEventListener('click',showNewSubjectDialog);$('addPageQuick').addEventListener('click',()=>{const group=subjectExamGroups(currentSubject).find(item=>['performance','homework'].includes(item.type)&&item.pages.includes(activePage));if(group){if(group.type==='homework')addHomeworkQuarter();else addQuarter();return}showAddPageDialog(currentSubject)});$('cancelNewSubject').addEventListener('click',()=>$('newSubjectDialog').close());$('saveNewSubject').addEventListener('click',saveNewSubject);$('newSubjectForm').addEventListener('submit',event=>{event.preventDefault();saveNewSubject()});$('cancelPasteNames').addEventListener('click',()=>$('pasteNamesDialog').close());$('confirmPasteNames').addEventListener('click',addPastedStudents);$('pasteNamesForm').addEventListener('submit',event=>{event.preventDefault();addPastedStudents()});$('printNotenspiegel').addEventListener('click',()=>window.print());
+$('editSubjectsQuick').addEventListener('click',openSubjectRename);$('editClassesQuick').addEventListener('click',openClassRename);$('editExamsQuick').addEventListener('click',openExamRename);$('editHalfYearsQuick').addEventListener('click',openHalfYearRename);$('cancelRenameRow').addEventListener('click',()=>$('renameRowDialog').close());$('saveRenameRow').addEventListener('click',()=>renameRowSaveAction?.());$('renameRowForm').addEventListener('submit',event=>{event.preventDefault();renameRowSaveAction?.()});
+$('addSubjectQuick').addEventListener('click',showNewSubjectDialog);$('cancelNewSubject').addEventListener('click',()=>$('newSubjectDialog').close());$('saveNewSubject').addEventListener('click',saveNewSubject);$('newSubjectForm').addEventListener('submit',event=>{event.preventDefault();saveNewSubject()});$('cancelPasteNames').addEventListener('click',()=>$('pasteNamesDialog').close());$('confirmPasteNames').addEventListener('click',addPastedStudents);$('pasteNamesForm').addEventListener('submit',event=>{event.preventDefault();addPastedStudents()});$('printNotenspiegel').addEventListener('click',()=>window.print());
 document.addEventListener('input',event=>{const input=event.target;if(input.matches('[data-student-raw]'))saveTaskRaw(input);else if(input.matches('input[data-student-grade]')){if(input.matches('.participation-grade-input')){input.setCustomValidity('');const parsed=parseParticipationGrade(input.value);input.className=`task-grade-input participation-grade-input${parsed&&!parsed.absence?` ${taskGradeClass(Number(parsed.value),'participation')}`:''}`;}else saveStudentGrade(input);}else if(input.matches('[data-task-edit="maximum"]')){const pageKey=input.closest('[data-custom-panel]').dataset.customPanel,data=taskPageData(currentSubject,pageKey),task=data.tasks.find(item=>item.id===input.dataset.taskId);if(task){task.maximum=input.value;task.maximumEdited=true;saveCurrentSubject();const row=input.closest('[data-custom-panel]').querySelector(`[data-student-raw][data-task-id="${CSS.escape(task.id)}"]`)?.closest('tr');row?.querySelectorAll(`[data-student-raw][data-task-id="${CSS.escape(task.id)}"]`).forEach(field=>field.max=input.value)}}});
 document.addEventListener('change',event=>{const input=event.target;if(!input.matches('[data-schoolyear-weight]'))return;const pageKey=input.closest('[data-custom-panel]')?.dataset.customPanel;if(!pageKey)return;const settings=customPageValues(currentSubject,pageKey);settings.schoolYearWeights??={first:50,second:50};const value=Math.max(0,Math.min(100,Math.round(Number(input.value)||0))),key=input.dataset.schoolyearWeight,other=key==='first'?'second':'first';settings.schoolYearWeights[key]=value;settings.schoolYearWeights[other]=100-value;saveCurrentSubject();renderSchoolYearPage(currentSubject,pageKey)});
 document.addEventListener('click',event=>{const b=event.target.closest?.('[data-sy-display]');if(!b)return;const pageKey=b.closest('[data-custom-panel]')?.dataset.customPanel;if(!pageKey)return;const settings=customPageValues(currentSubject,pageKey);settings.yearDisplay=b.dataset.syDisplay;settings.tendencies=b.dataset.syDisplay==='tendency';saveCurrentSubject();renderSchoolYearPage(currentSubject,pageKey)});
@@ -2387,24 +1981,6 @@ document.addEventListener('change',event=>{const input=event.target.closest('[da
 document.addEventListener('click',event=>{const button=event.target.closest('[data-custom-reset]');if(button)resetCustomManual(button)});
 document.addEventListener('input',event=>{const input=event.target.closest('.custom-manual-percent');if(input)handleCustomManualInput(input)});
 document.addEventListener('change',event=>{const input=event.target.closest('.custom-manual-percent');if(input)finishCustomManualEdit(input)});
-for(const id of ['pointCount','pointsPassLimit'])$(id).addEventListener('input',()=>renderNormalPoints('pointCount','pointRows','pointsPassLimit',.5));
-for(const id of ['newFormatPointCount','newFormatPassLimit'])$(id).addEventListener('input',()=>renderNormalPoints('newFormatPointCount','newFormatPointRows','newFormatPassLimit',.45,true));
-$('halfPoints').addEventListener('change',()=>renderNormalPoints('pointCount','pointRows','pointsPassLimit',.5));$('tendenciesPoints').addEventListener('change',()=>renderNormalPoints('pointCount','pointRows','pointsPassLimit',.5));
-$('halfNewFormat').addEventListener('change',()=>renderNormalPoints('newFormatPointCount','newFormatPointRows','newFormatPassLimit',.45,true));$('showGradeBands').addEventListener('change',()=>renderNormalPoints('newFormatPointCount','newFormatPointRows','newFormatPassLimit',.45,true));
-$('wordCount').addEventListener('input',renderWords);$('errorLimit').addEventListener('input',renderWords);$('halfErrors').addEventListener('change',renderWords);$('tendenciesWords').addEventListener('change',()=>switchLatinTendencies('tendenciesWords'));
-for(const id of ['latinPointCount','latinPointsPassLimit'])$(id).addEventListener('input',()=>renderLatinPoints('latinPointCount','latinPointRows','latinPointsPassLimit',.4,false,'tendenciesLatinPoints'));
-for(const id of ['latinNewFormatPointCount','latinNewFormatPassLimit'])$(id).addEventListener('input',()=>renderLatinPoints('latinNewFormatPointCount','latinNewFormatRows','latinNewFormatPassLimit',.5,true,'tendenciesLatinFormat'));
-$('halfLatinPoints').addEventListener('change',()=>renderLatinPoints('latinPointCount','latinPointRows','latinPointsPassLimit',.4,false,'tendenciesLatinPoints'));$('halfLatinFormat').addEventListener('change',()=>renderLatinPoints('latinNewFormatPointCount','latinNewFormatRows','latinNewFormatPassLimit',.5,true,'tendenciesLatinFormat'));$('tendenciesLatinPoints').addEventListener('change',()=>switchLatinTendencies('tendenciesLatinPoints'));$('tendenciesLatinFormat').addEventListener('change',()=>switchLatinTendencies('tendenciesLatinFormat'));
-Object.keys(manualPageConfig).forEach(page=>$(manualPageConfig[page].toggle).addEventListener('change',()=>{saveCurrentSubject();alleArbeitenBerechnen();renderAll()}));
-document.querySelectorAll('[data-manual-reset]').forEach(button=>button.addEventListener('click',()=>{
- const page=button.dataset.manualReset;
- if(manualPercentages[stateScope(currentSubject)])delete manualPercentages[stateScope(currentSubject)][page];
- $(manualPageConfig[page].toggle).checked=false;
- saveCurrentSubject();alleArbeitenBerechnen();renderAll();
-}));
-document.addEventListener('input',event=>{const input=event.target.closest('.manual-percent');if(input)handleManualPercentInput(input)});
-document.addEventListener('change',event=>{const input=event.target.closest('.manual-percent');if(input)handleManualPercentChange(input)});
-for(const group of Object.values(groups)) for(const id of group.inputs) for(const eventName of ['input','change']) $(id).addEventListener(eventName,()=>{if(subjects[currentSubject]&&group===groups[subjects[currentSubject].group])saveCurrentSubject()});
 /* gezeichnet und gerechnet wird erst in start.js */
 if(currentSubject)restoreSubjectState(currentSubject);
 ;
@@ -2474,7 +2050,7 @@ function classroomRosterSnapshot(){
    const targets=[];for(const group of item.examGroups||[]){if(!['performance','homework'].includes(group.type))continue;
     const period=(item.examGroups||[]).find(g=>g.id===group.halfYearId)?.label||'';
     const yearGroup=(item.examGroups||[]).find(g=>g.id===group.halfYearId);
-    for(const key of (group.pages||[]).slice(0,yearGroup?.einQuartal?1:undefined)){if(!key)continue;const data=state?.customValues?.[key]||{};targets.push({key,quarterIndex:(group.pages||[]).indexOf(key),halfYearId:group.halfYearId,halfYearStart:yearGroup?classroomHalbjahrBeginn(item,yearGroup):'',quarterBoundary:yearGroup?classroomQuarterBoundary(yearGroup):'',active:sourceId===classroomSourceKey()&&key===activePage,type:group.material?'material':group.type,label:[period,group.label,(group.type==='homework'&&(!subjectPageSource(subjectId)?.pageNames?.[key]||/^Hausaufgaben/.test(subjectPageSource(subjectId)?.pageNames?.[key]))?`${group.pages.indexOf(key)+1}. Quartal`:subjectPageSource(subjectId)?.pageNames?.[key])].filter(Boolean).filter((label,index,labels)=>index===0||String(label).trim().toLowerCase()!==String(labels[index-1]).trim().toLowerCase()).join(' · '),data});}
+    for(const key of (group.pages||[]).slice(0,yearGroup?.einQuartal?1:undefined)){if(!key)continue;const data=state?.customValues?.[key]||{};targets.push({key,quarterIndex:(group.pages||[]).indexOf(key),halfYearId:group.halfYearId,halfYearStart:yearGroup?classroomHalbjahrBeginn(item,yearGroup):'',quarterBoundary:yearGroup?classroomQuarterBoundary(yearGroup):'',active:sourceId===classroomSourceKey()&&key===activePage,type:group.material?'material':group.type,label:[period,group.label,(group.type==='homework'&&(!subjects[subjectId]?.pageNames?.[key]||/^Hausaufgaben/.test(subjects[subjectId]?.pageNames?.[key]))?`${group.pages.indexOf(key)+1}. Quartal`:subjects[subjectId]?.pageNames?.[key])].filter(Boolean).filter((label,index,labels)=>index===0||String(label).trim().toLowerCase()!==String(labels[index-1]).trim().toLowerCase()).join(' · '),data});}
    }
    const years=(item.examGroups||[]).filter(g=>g.type==='halfYear'),/* das zuletzt geöffnete Halbjahr */yearId=sourceId===classroomSourceKey()?currentHalfYearId:(years.find(y=>y.id===ansichten[sourceId]?.halfYearId)||years[0])?.id,quarter=Number(item.sharedQuarterSelection?.[yearId])||0;
    for(const target of targets)if(target.type==='performance')target.active=false;
@@ -2552,13 +2128,14 @@ function classroomRecordValue(payload){const __t0=performance.now(),__T={};
   if(!Array.isArray(tracker.enabledQuarters))tracker.enabledQuarters=tracker.pages.map((k,i)=>k?i:null).filter(i=>i!==null);
   if(!tracker.enabledQuarters.includes(index)){tracker.enabledQuarters.push(index);structureChanged=true}
   let page=tracker.pages[index];
-  if(!page){const pageSource=subjectPageSource(subject);pageSource.pages??=[];pageSource.pageNames??={};pageSource.pageSystems??={};const base=type==='performance'?'tasks':'homework';page=base;let suffix=2;while(pageSource.pages.includes(page)||Object.hasOwn(sourceState.customValues,page))page=base+'-'+suffix++;
-   pageSource.pages.push(page);pageSource.pageNames[page]=`${index+1}. Quartal`;if(type==='performance')pageSource.pageSystems[page]='participation';while(tracker.pages.length<index){const earlier=tracker.pages.length;let earlierKey=base;while(pageSource.pages.includes(earlierKey)||Object.hasOwn(sourceState.customValues,earlierKey))earlierKey=base+'-'+suffix++;pageSource.pages.push(earlierKey);pageSource.pageNames[earlierKey]=`${earlier+1}. Quartal`;if(type==='performance')pageSource.pageSystems[earlierKey]='participation';tracker.pages.push(earlierKey);sourceState.customValues[earlierKey]=type==='performance'?{tasks:[],students:[],numericParticipation:false}:{assignments:[],students:[]}}tracker.pages[index]=page;
-   sourceState.customValues[page]=type==='performance'?{tasks:[],students:[],numericParticipation:false}:{assignments:[],students:[]};structureChanged=true;
+  if(!page){const quelle=subjects[subject],mitarbeit=type==='performance',art=mitarbeit?'tasks':'homework';
+   /* auch die Quartale davor, falls es sie noch nicht gibt */for(let i=Math.min(index,tracker.pages.length);i<=index;i++){let key=art,nummer=2;while(quelle.pages.includes(key)||Object.hasOwn(sourceState.customValues,key))key=art+'-'+nummer++;
+    quelle.pages.push(key);quelle.pageNames[key]=`${i+1}. Quartal`;if(mitarbeit)quelle.pageSystems[key]='participation';sourceState.customValues[key]=mitarbeit?{tasks:[],students:[],numericParticipation:false}:{assignments:[],students:[]};tracker.pages[i]=page=key}
+   structureChanged=true;
   }
   payload[field]=page;sourceState.customValues[page]??=type==='performance'?{tasks:[],students:[]}:{assignments:[],students:[]};
  }
- if(structureChanged){const pageSource=subjectPageSource(subject),record=customSubjects.find(s=>s.id===subject);if(record){record.pages=pageSource.pages;record.pageNames={...pageSource.pageNames};record.pageSystems={...pageSource.pageSystems};persistCustomSubjects()}else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistClasses()}
+ if(structureChanged){seitenSpeichern(subject);persistClasses()}
  const historyKey=classroomHistoryKey(payload),history=classroomRecordHistory.get(historyKey)||[],before=classroomCaptureLesson(sourceState,payload);
  if(payload.action==='undo'){if(!history.length)throw new Error('Für diese Unterrichtsstunde gibt es keinen Eintrag zum Rückgängigmachen.');classroomRestoreLesson(sourceState,payload,structuredClone(history[history.length-1]));}
  else if(payload.action==='reset'){classroomRestoreLesson(sourceState,payload,before.map(saved=>({...saved,tasks:[],values:[]})));}
@@ -2996,7 +2573,7 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
  const quarterRow=document.createElement('div');quarterRow.className='exam-picker shared-quarter-picker';quarterRow.innerHTML='<button class="rename-row-button" type="button" id="editSharedQuarters" title="Quartale verwalten" aria-label="Quartale verwalten">✎</button><nav class="page-tabs" role="tablist" aria-label="Quartal auswählen" id="sharedQuarterTabs"></nav><button class="add-subject-button" type="button" id="addSharedQuarter">＋ Quartal</button>';
  document.getElementById('examPicker').before(quarterRow);
  for(const id of ['examTabs','semesterTabs','addExamQuick'])document.getElementById('examPicker').append(document.getElementById(id));
- function holder(){return (classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)||subjectPageSource(currentSubject)}
+ function holder(){return (classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)||subjects[currentSubject]}
  function selection(){const h=holder();return Math.max(0,Number(h?.sharedQuarterSelection?.[currentHalfYearId])||0)}
  function remember(index){const h=holder();if(!h)return;h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=index;if(currentClassId)persistClasses()}
  /* Gehört ein Bereich zum Quartal? Danach rechnet auch die Quartalsnote (quarter-summary.js) */
@@ -3019,26 +2596,25 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
  function relevant(){return subjectExamGroups(currentSubject).filter(g=>g.halfYearId===currentHalfYearId&&quarterly(g.type))}
  function count(){const h=holder();return classroomLetztesQuartal()===0?1:Math.max(1,Number(h?.sharedQuarterCounts?.[currentHalfYearId])||0,...relevant().map(g=>g.pages.length))}
  function ensurePage(group,index){
-  const source=subjectPageSource(currentSubject);source.pages??=[];source.pageNames??={};source.pageSystems??={};
+  const source=subjects[currentSubject];
   while(group.pages.length<=index||!group.pages[index]){
    const position=group.pages.length<=index?group.pages.length:index;
-   const isHomework=group.type==='homework',prefix=isHomework?'homework':'tasks',keys=new Set(customPagesFor(currentSubject).map(p=>p.key));let key=prefix,suffix=2;while(keys.has(key))key=`${prefix}-${suffix++}`;
-   const old=group.pages[0]?customPageValues(currentSubject,group.pages[0]):{},data=customPageValues(currentSubject,key),system=group.type==='performance'?'participation':source.pageSystems[group.pages[0]]||'grades';
-   source.pages.push(key);source.pageNames[key]=`${position+1}. Quartal`;if(!isHomework)source.pageSystems[key]=system;
+   const isHomework=group.type==='homework',name=`${position+1}. Quartal`,key=isHomework?neueSeite('homework',name):neueSeite('tasks',name,group.type==='performance'?'participation':source.pageSystems[group.pages[0]]||'grades');
+   const old=group.pages[0]?customPageValues(currentSubject,group.pages[0]):{},data=customPageValues(currentSubject,key);
    data.students=(old.students||[]).filter(s=>s.name?.trim()).map(s=>({id:s.id,classroomId:s.classroomId,name:s.name,grades:{},rawScores:{},statuses:{}}));
    if(isHomework)data.assignments=[];else{data.tasks=[{id:makeTaskId('task'),name:group.type==='tests'?classroomTestName():'',date:'',weight:100,weightEdited:false}];data.tendencies=false;data.numericParticipation=false}
    group.pages[position]=key;
   }
-  const record=customSubjects.find(s=>s.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};persistCustomSubjects()}else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistExamGroups(currentSubject);saveCurrentSubject();buildCustomSubjectPanels(currentSubject);return group.pages[index];
+  seitenSpeichern();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);return group.pages[index];
  }
  const oldOpen=openExamGroup;openExamGroup=function(group){if(group&&quarterly(group.type)){const key=ensurePage(group,selection());setPage(key)}else oldOpen(group)};
  classroomHooks.add('setPage','quarter-navigation: Quartal merken',{before(key){const semester=subjectExamGroups(currentSubject).find(g=>g.type==='semester'&&g.pages.includes(key));if(semester){const h=holder();if(h){h.sharedQuarterSelection??={};h.sharedQuarterSelection[semester.halfYearId]=classroomLetztesQuartal(semester.halfYearId);if(currentClassId)persistClasses()}}const group=subjectExamGroups(currentSubject).find(g=>quarterly(g.type)&&g.pages.includes(key));if(group){const h=holder();if(h){h.sharedQuarterSelection??={};h.sharedQuarterSelection[group.halfYearId]=group.pages.indexOf(key);if(currentClassId)persistClasses()}}}});
  classroomHooks.add('refreshExamNavigation','quarter-navigation: Quartalszeile',{before(){
   classroomQuartaleAbgleichen();
-  const source=subjectPageSource(currentSubject),h=holder(),rename=value=>typeof value==='string'?value.replace(/^Quartal\s+(\d+)$/i,'$1. Quartal'):value;let changed=false;
+  const source=subjects[currentSubject],h=holder(),rename=value=>typeof value==='string'?value.replace(/^Quartal\s+(\d+)$/i,'$1. Quartal'):value;let changed=false;
   for(const [key,value] of Object.entries(source?.pageNames||{})){const name=rename(value);if(name!==value){source.pageNames[key]=name;changed=true}}
   for(const names of Object.values(h?.sharedQuarterNames||{}))for(const key of Object.keys(names)){const name=rename(names[key]);if(name!==names[key]){names[key]=name;changed=true}}
-  if(changed){const record=customSubjects.find(s=>s.id===currentSubject);if(record){record.pageNames={...source.pageNames};persistCustomSubjects()}else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistClasses()}
+  if(changed)seitenSpeichern()
 },after(){
   /* 9.81: Gibt es Quartalsnoten, aber (noch) keine Halbjahresnote, legt die App sie still an – die Halbjahresspalten (SoMi · Halbjahr,
      Klassenarbeit, Halbjahr ∑) brauchen sie; die Gewichtung kommt aus den Fach-Einstellungen. Die Seite selbst ist ausgeblendet. */
@@ -3049,24 +2625,22 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
   const groups=subjectExamGroups(currentSubject),active=groups.find(g=>g.pages.includes(activePage)),hasYear=groups.some(g=>g.type==='halfYear'&&g.id===currentHalfYearId),school=active?.type==='schoolYear'||activePage===window.classroomAbiturSeite;
   quarterRow.classList.toggle('hide',!hasYear||school);
   const tabs=document.getElementById('sharedQuarterTabs');tabs.replaceChildren();for(let index=0;index<count();index++){const button=document.createElement('button');button.type='button';button.className='page-tab';button.setAttribute('role','tab');button.textContent=holder()?.sharedQuarterNames?.[currentHalfYearId]?.[index]||(typeof classroomQuarterPeriodName==='function'?classroomQuarterPeriodName(groups.find(g=>g.id===currentHalfYearId),index):`${index+1}. Quartal`);button.setAttribute('aria-selected',String(selection()===index));button.onclick=()=>{remember(index);const candidates=subjectExamGroups(currentSubject).filter(g=>g.halfYearId===currentHalfYearId&&classroomQuarterGroupVisible(g,index)),target=candidates.find(g=>g.id===active?.id)||candidates.find(g=>g.type!=='halfYear');if(target){if(quarterly(target.type))setPage(target.pages[index]);else setPage(target.pages[0])}else setPage('empty-quarter')};tabs.append(button)}
-  const noDetailRow=quarterly(active?.type)||school||active?.type==='semester';document.getElementById('toolbar').classList.toggle('hide',noDetailRow);
-  if(noDetailRow){document.getElementById('examPageTabs').classList.add('hide');document.getElementById('editPagesQuick').classList.add('hide');document.getElementById('addPageQuick').classList.add('hide')}
-  if(quarterly(active?.type)){document.getElementById('examPageTabs').classList.add('hide');document.getElementById('addPageQuick').classList.add('hide');document.getElementById('editPagesQuick').classList.add('hide');const title=document.querySelector(`[data-custom-panel="${CSS.escape(activePage)}"] .section-title h2`);if(title)title.textContent=`${active.label} - ${typeof classroomQuarterPeriodName==='function'?classroomQuarterPeriodName(subjectExamGroups(currentSubject).find(g=>g.id===currentHalfYearId),active.pages.indexOf(activePage)):(active.pages.indexOf(activePage)+1)+'. Quartal'}`}
+  if(quarterly(active?.type)){const title=document.querySelector(`[data-custom-panel="${CSS.escape(activePage)}"] .section-title h2`);if(title)title.textContent=`${active.label} - ${typeof classroomQuarterPeriodName==='function'?classroomQuarterPeriodName(subjectExamGroups(currentSubject).find(g=>g.id===currentHalfYearId),active.pages.indexOf(activePage)):(active.pages.indexOf(activePage)+1)+'. Quartal'}`}
  }});
  document.getElementById('editSharedQuarters').onclick=()=>{
   const h=holder();if(!h)return;h.sharedQuarterNames??={};h.sharedQuarterNames[currentHalfYearId]??={};const total=count(),items=Array.from({length:total},(_,index)=>({quarterIndex:index,periodYear:subjectExamGroups(currentSubject).find(g=>g.id===currentHalfYearId),dateKind:index===0?'start':'second',label:'',value:h.sharedQuarterNames[currentHalfYearId][index]||(typeof classroomQuarterPeriodName==='function'?classroomQuarterPeriodName(subjectExamGroups(currentSubject).find(g=>g.id===currentHalfYearId),index):`${index+1}. Quartal`),save:name=>{h.sharedQuarterNames[currentHalfYearId][index]=name},remove:()=>true}));
   openRenameRow('Quartale verwalten',items,pending=>{
-   const source=subjectPageSource(currentSubject),groups=subjectExamGroups(currentSubject),removed=new Set(pending.map(item=>item.quarterIndex)),oldNames={...h.sharedQuarterNames[currentHalfYearId]},newNames={},discarded=new Set();let next=0;
+   const source=subjects[currentSubject],groups=subjectExamGroups(currentSubject),removed=new Set(pending.map(item=>item.quarterIndex)),oldNames={...h.sharedQuarterNames[currentHalfYearId]},newNames={},discarded=new Set();let next=0;
    for(let i=0;i<total;i++)if(!removed.has(i))newNames[next++]=oldNames[i]||`${next}. Quartal`;
    const shifted=index=>index-[...removed].filter(i=>i<index).length;
    for(const g of [...groups].filter(g=>g.halfYearId===currentHalfYearId&&g.type!=='halfYear')){
     if(quarterly(g.type)){g.pages=g.pages.filter((key,index)=>{if(removed.has(index)){discarded.add(key);return false}return true});if(Array.isArray(g.enabledQuarters))g.enabledQuarters=g.enabledQuarters.filter(i=>!removed.has(i)).map(shifted);if(!g.pages.length)groups.splice(groups.indexOf(g),1)}
     else if(g.type!=='schoolYear'&&!halfYearExam(g)){const indices=g.enabledQuarters||[g.quarterIndex??0],remaining=indices.filter(i=>!removed.has(i));if(!remaining.length){for(const key of g.pages||[])discarded.add(key);groups.splice(groups.indexOf(g),1)}else{g.enabledQuarters=remaining.map(shifted);if(g.quarterIndex!==undefined)g.quarterIndex=shifted(remaining[0])}}
    }
-   const references=new Set(Object.values(classesBySubject).flatMap(classes=>classes.flatMap(c=>(c.examGroups||[]).flatMap(g=>g.pages||[]))));for(const key of discarded){delete customPageValues(currentSubject,key).students;delete subjectStates[stateScope(currentSubject)]?.customValues?.[key];if(!references.has(key)){source.pages=(source.pages||[]).filter(k=>k!==key);delete source.pageNames?.[key];delete source.pageSystems?.[key]}}
+   const references=new Set(Object.values(classesBySubject).flatMap(classes=>classes.flatMap(c=>(c.examGroups||[]).flatMap(g=>g.pages||[]))));for(const key of discarded){delete customPageValues(currentSubject,key).students;delete subjectStates[stateScope(currentSubject)]?.customValues?.[key];if(!references.has(key))seitenEntfernen([key])}
    h.sharedQuarterNames[currentHalfYearId]=newNames;h.sharedQuarterCounts??={};h.sharedQuarterCounts[currentHalfYearId]=next;remember(Math.min(selection(),next-1));
    for(const g of relevant())g.pages.forEach((key,index)=>{source.pageNames??={};source.pageNames[key]=newNames[index]||`${index+1}. Quartal`});
-   const record=customSubjects.find(s=>s.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};persistCustomSubjects()}else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistExamGroups(currentSubject);persistClasses();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);const target=groups.find(g=>g.halfYearId===currentHalfYearId&&g.type!=='halfYear'&&classroomQuarterGroupVisible(g));setPage(target?(quarterly(target.type)?target.pages[selection()]:target.pages[0]):'empty-quarter');
+   seitenSpeichern();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);const target=groups.find(g=>g.halfYearId===currentHalfYearId&&g.type!=='halfYear'&&classroomQuarterGroupVisible(g));setPage(target?(quarterly(target.type)?target.pages[selection()]:target.pages[0]):'empty-quarter');
   },async pending=>{if(pending.length>=total){alert('Mindestens ein Quartal muss erhalten bleiben.');return false}return !pending.length||await classroomConfirm('Die ausgewählten Quartale mit ihren Eintragungen und zugeordneten Rubriken löschen?')});
  };
  document.getElementById('addSharedQuarter').onclick=()=>{const h=holder(),index=count();h.sharedQuarterCounts??={};h.sharedQuarterCounts[currentHalfYearId]=index+1;remember(index);const others=syncQuarterCount(index+1);setPage('empty-quarter');if(others)classroomToast(`${index+1}. Quartal auch in ${others} weiteren Lerngruppe${others===1?'':'n'} angelegt`)};
@@ -3208,8 +2782,8 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
   try{const year=Number(get('[data-year]').value);if(!Number.isInteger(year)||year<1900||year>2200)throw Error('Bitte ein gültiges Jahr eingeben.');const data=parse(sheets[Number(get('[data-sheet]').value)],year),item=classesBySubject[currentSubject]?.find(item=>item.id===currentClassId);if(data.classLabel&&classKey(data.classLabel)!==classKey(item?.label))throw Error('Die Datei gehört zu '+data.classLabel+'. Bitte zuerst diese Klasse auswählen.');if(data.subject&&normalize(data.subject)!==normalize(subjects[currentSubject].label))throw Error('Die Datei gehört zum Fach '+data.subject+'. Bitte zuerst dieses Fach auswählen.');pending=data;get('[data-preview]').textContent=`${data.names.length} Namen · ${data.dates.length} Datumsspalten · ${data.records.filter(r=>r.type==='grade').length} mündliche Bewertungen · ${data.records.filter(r=>r.type==='homework').length} fehlende Hausaufgaben${data.corrections?' · „----“ wird als „---“ übernommen':''}. Leere Zellen bleiben unverändert.`;get('[data-import]').disabled=false}catch(error){get('[data-preview]').textContent='';get('[data-error]').textContent=error.message}
  }
  function ensureTarget(type,year,index){
-  const source=subjectPageSource(currentSubject)||(builtInExtraPages[currentSubject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};const groups=subjectExamGroups(currentSubject);let group=groups.find(g=>g.type===type&&g.halfYearId===year);if(!group){group={id:makeTaskId(type),type,label:type==='homework'?'Hausaufgaben':'Mündliche Mitarbeit',halfYearId:year,pages:[]};groups.push(group)}
-  while(group.pages.length<=index){const used=new Set(source.pages),base=type==='homework'?'homework':'tasks';let key=base,suffix=2;while(used.has(key))key=base+'-'+suffix++;source.pages.push(key);source.pageNames[key]=`${group.pages.length+1}. Quartal`;if(type!=='homework')source.pageSystems[key]='participation';group.pages.push(key);const data=customPageValues(currentSubject,key);data.students=[];if(type==='homework')data.assignments=[];else{data.tasks=[];data.tendencies=false}}
+  const groups=subjectExamGroups(currentSubject);let group=groups.find(g=>g.type===type&&g.halfYearId===year);if(!group){group={id:makeTaskId(type),type,label:type==='homework'?'Hausaufgaben':'Mündliche Mitarbeit',halfYearId:year,pages:[]};groups.push(group)}
+  while(group.pages.length<=index){const key=type==='homework'?neueSeite('homework',`${group.pages.length+1}. Quartal`):neueSeite('tasks',`${group.pages.length+1}. Quartal`,'participation');group.pages.push(key);const data=customPageValues(currentSubject,key);data.students=[];if(type==='homework')data.assignments=[];else{data.tasks=[];data.tendencies=false}}
   return group.pages[index];
  }
  get('[data-import]').onclick=()=>{
@@ -3223,7 +2797,7 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
    let applied=0,skipped=0;for(const record of pending.records){const data=record.type==='homework'?homework:grade,list=record.type==='homework'?'assignments':'tasks',field=record.type==='homework'?'statuses':'grades';data[list]??=[];let task=data[list].find(task=>task.date===record.date);if(!task){task={id:makeTaskId(record.type==='homework'?'homework':'task'),name:'',date:record.date,weight:0,weightEdited:false};data[list].push(task)}const student=data.students.find(s=>normalize(s.name)===normalize(record.name));student[field]??={};const previous=student[field][task.id];if(previous!==undefined&&previous!==null&&previous!==''&&String(previous)!==String(record.value)&&!overwrite){skipped++;continue}student[field][task.id]=record.value;applied++}
    grade.tasks.sort((a,b)=>(a.date||'').localeCompare(b.date||''));if(grade.tasks.length){const fixed=grade.tasks.filter(task=>task.weightEdited),others=grade.tasks.filter(task=>!task.weightEdited),remaining=100-fixed.reduce((sum,task)=>sum+Number(task.weight||0),0);for(const task of others)task.weight=remaining/others.length}
    if(homework)homework.assignments.sort((a,b)=>(a.date||'').localeCompare(b.date||''));currentHalfYearId=year;const holder=classesBySubject[currentSubject].find(item=>item.id===currentClassId);holder.sharedQuarterCounts??={};holder.sharedQuarterCounts[year]=Math.max(holder.sharedQuarterCounts[year]||1,index+1);
-   const source=subjectPageSource(currentSubject),custom=customSubjects.find(s=>s.id===currentSubject);if(custom){custom.pages=source.pages;custom.pageNames={...source.pageNames};custom.pageSystems={...source.pageSystems};persistCustomSubjects()}else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistClasses();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);refreshExamNavigation();setPage(gradeKey);
+   seitenSpeichern();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);refreshExamNavigation();setPage(gradeKey);
    classroomStandMelden();dialog.close();alert(`${applied} Einträge übernommen.${skipped?' '+skipped+' abweichende vorhandene Einträge unverändert gelassen.':''}`);
   }catch(error){get('[data-error]').textContent=error.message}
  };
@@ -3247,12 +2821,14 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
    if(inline){s.textContent=inline.textContent;document.head.append(s);resolve();return}
    s.src=new URL('../vendor/'+name+'.js',location.href).href;s.onload=resolve;s.onerror=()=>reject(new Error('Der PDF-Leser konnte nicht geladen werden. Bitte die Internetverbindung prüfen oder die App neu laden.'));document.head.append(s)});
  }
- async function library(){
+ async function oeffnen(file){if(file.size>30*1024*1024)throw new Error('Bitte ein PDF bis 30 MB auswählen.');const pdfjs=await library(),data=new Uint8Array(await file.arrayBuffer());
+  try{return await pdfjs.getDocument({data,isEvalSupported:false,disableFontFace:true,useSystemFonts:false,verbosity:0}).promise}catch(error){throw new Error(/password/i.test(error?.name||error?.message||'')?'Das PDF ist mit einem Passwort geschützt.':'Das PDF konnte nicht gelesen werden.')}}
+ const library=window.classroomPdfLeser=async()=>{
   if(window.pdfjsLib?.getDocument&&window.pdfjsWorker?.WorkerMessageHandler)return window.pdfjsLib;
   loading??=(async()=>{if(!window.pdfjsWorker?.WorkerMessageHandler)await loadScript('pdfjs-worker');if(!window.pdfjsLib?.getDocument)await loadScript('pdfjs')})();
   try{await loading}catch(error){loading=null;throw error}
   return window.pdfjsLib;
- }
+ };
  // Textstücke einer Seite zu Zeilen zusammensetzen (gleiche Höhe, von links nach rechts).
  async function pageLines(page){
   const content=await page.getTextContent(),rows=[];
@@ -3280,12 +2856,9 @@ const classroomLetztesQuartal=(hid=currentHalfYearId)=>subjectExamGroups(current
  }
  // Liefert [{label, teachers, students:[{name, gender}], foot, counts, matches}] – Folgeseiten ohne Kopfzeile gehören zur Klasse davor.
  /* 1.642: Textstücke mit Lage je Seite – für den Stundenplan-Import (läuft im Elternfenster) */
- window.classroomPdfItems=async (file,opts)=>{if(file.size>30*1024*1024)throw new Error('Bitte ein PDF bis 30 MB auswählen.');const pdfjs=await library(),data=new Uint8Array(await file.arrayBuffer());let doc;try{doc=await pdfjs.getDocument({data,isEvalSupported:false,disableFontFace:true,useSystemFonts:false,verbosity:0}).promise}catch(error){throw new Error(/password/i.test(error?.name||error?.message||'')?'Das PDF ist mit einem Passwort geschützt.':'Das PDF konnte nicht gelesen werden.')}
-  const pages=[];try{for(let n=1;n<=Math.min(doc.numPages,opts?.maxPages||6);n++){const pg=await doc.getPage(n),vp=pg.getViewport({scale:1}),c=await pg.getTextContent();let px=null;if(opts?.render){try{const sc=2,v2=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=Math.ceil(v2.width);cv.height=Math.ceil(v2.height);const cx=cv.getContext('2d',{willReadFrequently:true});cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:v2}).promise;px={sc,w:cv.width,h:cv.height,data:cx.getImageData(0,0,cv.width,cv.height).data}}catch{}}pages.push({px,w:vp.width,h:vp.height,items:c.items.filter(i=>String(i.str||'').trim()).map(i=>({x:i.transform[4],y:vp.height-i.transform[5],w:i.width||0,h:Math.abs(i.transform[3])||8,s:String(i.str).normalize('NFC').trim()}))})}}finally{try{doc.destroy()}catch{}}return pages};
+ window.classroomPdfItems=async (file,opts)=>{const doc=await oeffnen(file),pages=[];try{for(let n=1;n<=Math.min(doc.numPages,opts?.maxPages||6);n++){const pg=await doc.getPage(n),vp=pg.getViewport({scale:1}),c=await pg.getTextContent();let px=null;if(opts?.render){try{const sc=2,v2=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=Math.ceil(v2.width);cv.height=Math.ceil(v2.height);const cx=cv.getContext('2d',{willReadFrequently:true});cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:v2}).promise;px={sc,w:cv.width,h:cv.height,data:cx.getImageData(0,0,cv.width,cv.height).data}}catch{}}pages.push({px,w:vp.width,h:vp.height,items:c.items.filter(i=>String(i.str||'').trim()).map(i=>({x:i.transform[4],y:vp.height-i.transform[5],w:i.width||0,h:Math.abs(i.transform[3])||8,s:String(i.str).normalize('NFC').trim()}))})}}finally{try{doc.destroy()}catch{}}return pages};
  window.classroomReadSchoolPdf=async file=>{
-  if(file.size>30*1024*1024)throw new Error('Bitte ein PDF bis 30 MB auswählen.');
-  const pdfjs=await library(),data=new Uint8Array(await file.arrayBuffer());
-  let doc;try{doc=await pdfjs.getDocument({data,isEvalSupported:false,disableFontFace:true,useSystemFonts:false,verbosity:0}).promise}catch(error){throw new Error(/password/i.test(error?.name||error?.message||'')?'Das PDF ist mit einem Passwort geschützt.':'Das PDF konnte nicht gelesen werden.')}
+  const doc=await oeffnen(file);
   const classes=[];
   try{
    for(let n=1;n<=doc.numPages;n++){
@@ -4090,9 +3663,9 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  window.classroomRenderSummary=(subject,key)=>render(subject,key);window.classroomSemesterRows=semesterRows;
  classroomHooks.add('renderTasksPage','quarter-summary: Quartals-/Halbjahresnoten',{intercept(subject,key){if(summaryGroup(subject,key)){render(subject,key);return {handled:true}}}});
  const tabs=document.createElement('nav');tabs.id='quarterSummaryTabs';tabs.className='page-tabs hide';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Quartalsnote auswählen');document.getElementById('semesterTabs').before(tabs);
- classroomHooks.add('refreshExamNavigation','quarter-summary: Reiter Quartalsnoten',{after(){if(summaryGroup(currentSubject,activePage)){const row=document.getElementById('pageNavGroup');if(row)row.classList.add('hide');document.getElementById('examPageTabs')?.classList.add('hide');document.getElementById('addPageQuick')?.classList.add('hide');document.getElementById('editPagesQuick')?.classList.add('hide')}else document.getElementById('pageNavGroup')?.classList.remove('hide');tabs.replaceChildren();const groups=subjectExamGroups(currentSubject).filter(g=>g.type==='quarterSummary'&&g.halfYearId===currentHalfYearId&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g)));tabs.classList.toggle('hide',!groups.length);button.classList.toggle('hide',groups.length>0);for(const group of groups){const tab=document.createElement('button');tab.type='button';tab.className='page-tab';tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(group.pages.includes(activePage)));tab.textContent=group.label==='Quartalsnote'?'Quartalsnoten':group.label;tab.onclick=()=>openExamGroup(group);tabs.append(tab)}}});
+ classroomHooks.add('refreshExamNavigation','quarter-summary: Reiter Quartalsnoten',{after(){tabs.replaceChildren();const groups=subjectExamGroups(currentSubject).filter(g=>g.type==='quarterSummary'&&g.halfYearId===currentHalfYearId&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g)));tabs.classList.toggle('hide',!groups.length);button.classList.toggle('hide',groups.length>0);for(const group of groups){const tab=document.createElement('button');tab.type='button';tab.className='page-tab';tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(group.pages.includes(activePage)));tab.textContent=group.label==='Quartalsnote'?'Quartalsnoten':group.label;tab.onclick=()=>openExamGroup(group);tabs.append(tab)}}});
  const button=document.createElement('button');button.type='button';button.className='add-subject-button quick-add';button.textContent='＋ Quartalsnoten';document.getElementById('addExamQuick').after(button);
- button.onclick=()=>{if(!currentClassId){alert('Bitte zuerst eine Klasse auswählen.');return}ensureHalfYearStructure(currentSubject);const groups=subjectExamGroups(currentSubject),existing=groups.find(g=>g.type==='quarterSummary'&&g.halfYearId===currentHalfYearId);if(existing){const holder=classesBySubject[currentSubject]?.find(c=>c.id===currentClassId),index=holder?.sharedQuarterSelection?.[currentHalfYearId]||0;existing.enabledQuarters??=[0];if(!existing.enabledQuarters.includes(index))existing.enabledQuarters.push(index);persistExamGroups(currentSubject);openExamGroup(existing);return}const source=subjectPageSource(currentSubject)||(builtInExtraPages[currentSubject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};let key='tasks',n=2;const used=new Set(customPagesFor(currentSubject).map(p=>p.key));while(used.has(key))key='tasks-'+n++;source.pages.push(key);source.pageNames[key]='Quartalsnote';source.pageSystems[key]='grades';groups.push({id:makeTaskId('quarter-summary'),type:'quarterSummary',label:'Quartalsnote',pages:[key],enabledQuarters:[classesBySubject[currentSubject]?.find(c=>c.id===currentClassId)?.sharedQuarterSelection?.[currentHalfYearId]||0],halfYearId:currentHalfYearId});const record=customSubjects.find(s=>s.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems}}if(subjects[currentSubject].custom)persistCustomSubjects();else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistExamGroups(currentSubject);buildCustomSubjectPanels(currentSubject);setPage(key)};
+ button.onclick=()=>{if(!currentClassId){alert('Bitte zuerst eine Klasse auswählen.');return}ensureHalfYearStructure(currentSubject);const groups=subjectExamGroups(currentSubject),existing=groups.find(g=>g.type==='quarterSummary'&&g.halfYearId===currentHalfYearId);if(existing){const holder=classesBySubject[currentSubject]?.find(c=>c.id===currentClassId),index=holder?.sharedQuarterSelection?.[currentHalfYearId]||0;existing.enabledQuarters??=[0];if(!existing.enabledQuarters.includes(index))existing.enabledQuarters.push(index);persistExamGroups(currentSubject);openExamGroup(existing);return}const key=neueSeite('tasks','Quartalsnote','grades');groups.push({id:makeTaskId('quarter-summary'),type:'quarterSummary',label:'Quartalsnote',pages:[key],enabledQuarters:[classesBySubject[currentSubject]?.find(c=>c.id===currentClassId)?.sharedQuarterSelection?.[currentHalfYearId]||0],halfYearId:currentHalfYearId});seitenSpeichern();buildCustomSubjectPanels(currentSubject);setPage(key)};
  document.addEventListener('paste',event=>{
   const input=event.target;if(!input.matches('[data-quarter-review-field]'))return;
   const raw=event.clipboardData?.getData('text/plain');if(raw==null)return;
@@ -4390,31 +3963,25 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const SL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
  const group=()=>{try{return subjectExamGroups(currentSubject).find(g=>(!g.type||g.type==='exam')&&(g.pages||[]).includes(activePage))||null}catch{return null}};
- const src=()=>subjectPageSource(currentSubject);
  const isRes=k=>/^tasks(-\d+)?$/.test(k),isPts=k=>/^points-/.test(k),isTxt=k=>/^text-/.test(k);
  const fmtOf=g=>({points:g.pages.some(isPts),text:g.pages.some(isTxt)});
- function persist(){const source=src();const record=customSubjects.find(i=>i.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};if(!currentClassId)record.examGroups=source.examGroups}
-  if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}
-  persistExamGroups(currentSubject);if(!subjects[currentSubject].custom)try{localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}}
- async function apply(g,want,name,tend){const source=src(),res=g.pages.find(isRes);if(!res)return;const data=customPageValues(currentSubject,res);const have=fmtOf(g);
-  const system=classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'?'gradePoints':'grades';
+ async function apply(g,want,name,tend){const res=g.pages.find(isRes);if(!res)return;const data=customPageValues(currentSubject,res);const have=fmtOf(g);
   const direct=!want.points&&!want.text,wasDirect=!have.points&&!have.text,changed=want.points!==have.points||want.text!==have.text;
   if(changed){
    /* was geht verloren? */const drop=new Set();for(const t of data.tasks||[]){if(!t.basisPage&&!direct)drop.add(t.id);if(t.basisPage&&((isPts(t.basisPage)&&!want.points)||(isTxt(t.basisPage)&&!want.text)))drop.add(t.id)}
    const hit=(data.students||[]).filter(s=>[...drop].some(id=>(s.grades?.[id]!=null&&s.grades[id]!=='')||(s.rawScores?.[id]!=null&&s.rawScores[id]!==''))).length;
    if(hit&&!(await classroomConfirm('Bei '+hit+' Schüler:'+(hit===1?'in':'innen')+' sind schon '+(wasDirect?'Noten':'Einträge')+' eingetragen. Sie werden durch das neue Format ersetzt.\n\nFortfahren?')))return false;
-   /* Bereiche entfernen */const rm=g.pages.filter(k=>(isPts(k)&&!want.points)||(isTxt(k)&&!want.text));g.pages=g.pages.filter(k=>!rm.includes(k));source.pages=source.pages.filter(k=>!rm.includes(k));for(const k of rm){delete source.pageNames[k];delete source.pageSystems?.[k]}
-   /* Bereiche ergänzen (wie beim Neuanlegen) */const existing=new Set(customPagesFor(currentSubject).map(p=>p.key)),added=[];
-   const add=(base,label)=>{const baseKey=base+'-'+system;let key=baseKey,n=2;while(existing.has(key))key=baseKey+'-'+n++;existing.add(key);source.pages.push(key);source.pageNames[key]=label;const page=customPageForKey(key);percentageDefaults['custom-'+currentSubject+'-'+key+'-pass']=page.defaultPass;added.push(key);g.pages.splice(g.pages.indexOf(res),0,key)};
+   /* Bereiche entfernen */const rm=g.pages.filter(k=>(isPts(k)&&!want.points)||(isTxt(k)&&!want.text));g.pages=g.pages.filter(k=>!rm.includes(k));seitenEntfernen(rm);
+   /* Bereiche ergänzen (wie beim Neuanlegen) */const add=(base,label)=>g.pages.splice(g.pages.indexOf(res),0,neueSkala(base,label));
    if(want.text&&!have.text)add('text','Fehlerskala');if(want.points&&!have.points)add('points','Rohpunkteskala');
    /* Aufgaben der Ergebnisseite */const scales=g.pages.filter(k=>k!==res);
    for(const s of data.students||[])for(const id of drop){if(s.grades)delete s.grades[id];if(s.rawScores)delete s.rawScores[id]}
    let tasks=(data.tasks||[]).filter(t=>!drop.has(t.id));
-   if(direct){if(!tasks.length)tasks=[{id:makeTaskId('task'),name:'Aufgabe 1',weight:100,weightEdited:false}];data.tendencies=system==='grades'}
+   if(direct){if(!tasks.length)tasks=[{id:makeTaskId('task'),name:'Aufgabe 1',weight:100,weightEdited:false}];data.tendencies=klassenSystem()==='grades'}
    else{for(const k of scales)if(!tasks.some(t=>t.basisPage===k))tasks.push({id:makeTaskId('task'),name:'Aufgabe '+(tasks.length+1),basisPage:k,basisPageEdited:true,weight:0,ratioWeight:1});const w=100/tasks.length;tasks.forEach(t=>{t.weight=w;t.ratioWeight=1});delete data.weightMode}
    data.tasks=tasks}
   if(name&&name!==g.label)g.label=name;
-  persist();try{saveCurrentSubject()}catch{}
+  seitenSpeichern();try{saveCurrentSubject()}catch{}
   const target=changed?(g.pages.find(k=>!isRes(k))||res):activePage;
   buildCustomSubjectPanels(currentSubject);setPage(target);return true}
  function open(){const g=group();if(!g)return;const f=fmtOf(g),klausur=/klausur/i.test(g.label||'');
@@ -4596,33 +4163,33 @@ if(fromPdf&&window.parent!==window)parent.postMessage({type:'classroom:learn-gen
   /* feste Spalten neu ausrichten, sobald sich Breiten ändern (Schrift geladen, Fenster, Auf-/Zuklappen) */
   if(!table._qsoRO&&window.ResizeObserver){table._qsoRO=new ResizeObserver(()=>requestAnimationFrame(()=>stick(table)));table._qsoRO.observe(table)}requestAnimationFrame(()=>stick(table))}
  /* 1.760: Gruppenköpfe mittig über ihrer Gruppe – das Band der ersten Spalte reicht über alle Spalten der Gruppe */
- function centerBands(ths){const vis=ths.filter((c,i)=>i&&!c.classList.contains('qso-hid'));
-  for(const sel of ['.qso-b1','.qso-b2']){for(let j=0;j<vis.length;j++){const b=vis[j].querySelector(':scope>'+sel);if(!b)continue;/* 1.780: Band ohne Text – alte Breite (z. B. vom eingeklappten Quartal) zurücksetzen, sonst stand ‹n› an falscher Stelle */if(!b.dataset.t){if(b.style.width){b.style.width='';b.style.right=''}continue}let w=vis[j].offsetWidth;for(let k=j+1;k<vis.length;k++){const n=vis[k].querySelector(':scope>'+sel);if(n&&n.dataset.t)break;if(sel==='.qso-b1'&&(vis[k].classList.contains('qso-qs')||SCHMAL.matches&&vis[k].classList.contains('qso-stk1')))break;if(sel==='.qso-b2'&&(vis[k].classList.contains('qso-gs')||vis[k].classList.contains('qso-qs')))break;w+=vis[k].offsetWidth}const v=w+'px';if(b.style.width!==v){b.style.right='auto';b.style.width=v}}}}
+ function centerBands(ths,breite){const vis=ths.filter((c,i)=>i&&!c.classList.contains('qso-hid'));
+  for(const sel of ['.qso-b1','.qso-b2']){for(let j=0;j<vis.length;j++){const b=vis[j].querySelector(':scope>'+sel);if(!b)continue;/* 1.780: Band ohne Text – alte Breite (z. B. vom eingeklappten Quartal) zurücksetzen, sonst stand ‹n› an falscher Stelle */if(!b.dataset.t){if(b.style.width){b.style.width='';b.style.right=''}continue}let w=breite.get(vis[j]);for(let k=j+1;k<vis.length;k++){const n=vis[k].querySelector(':scope>'+sel);if(n&&n.dataset.t)break;if(sel==='.qso-b1'&&(vis[k].classList.contains('qso-qs')||SCHMAL.matches&&vis[k].classList.contains('qso-stk1')))break;if(sel==='.qso-b2'&&(vis[k].classList.contains('qso-gs')||vis[k].classList.contains('qso-qs')))break;w+=breite.get(vis[k])}const v=w+'px';if(b.style.width!==v){b.style.right='auto';b.style.width=v}}}}
  /* 1.762: Bänder exakt an die schräge Kopfleiste anschließen – Höhe und Lage der schrägen Köpfe messen */
  /* 1.765: Kopfhöhe passend zur längsten (gekürzten) Beschriftung statt fest 78 px */
- function fitHeight(table,ths){const v=classroomKopfhoehe(ths.filter(c=>c.cellIndex&&!c.classList.contains('qso-hid')).map(c=>c.querySelector('.compact-heading-label')).filter(Boolean),34,50,160)+'px';if(table.style.getPropertyValue('--qso-hh')!==v)table.style.setProperty('--qso-hh',v)}
+ function fitHeight(table,ths){const v=classroomKopfhoehe(ths.filter(c=>c.cellIndex&&!c.classList.contains('qso-hid')).map(c=>c.querySelector('.compact-heading-label')).filter(Boolean),34,50,160)+'px';const S=table.tHead.style;if(S.getPropertyValue('--qso-hh')!==v)S.setProperty('--qso-hh',v)}
  function align(table,ths){try{fitHeight(table,ths)}catch(e){console.error(e)}const th=ths.find((c,i)=>i&&!c.classList.contains('qso-hid')&&c.querySelector('.compact-slanted-heading'));if(!th)return;const hd=th.querySelector('.compact-slanted-heading'),top=hd.offsetTop,h=hd.offsetHeight,t=Math.tan(Math.PI/6);if(!h)return;/* gemessene obere linke Ecke des schrägen Kopfes (Umriss rechts minus Breite) statt gerechnet */const hr=hd.getBoundingClientRect(),tr=th.getBoundingClientRect();let s2=hr.right-hd.offsetWidth-tr.left;if(!(s2>0&&s2<h))s2=h*t;const v=[['--qso-top',top+'px'],['--qso-s1',(s2+22*t).toFixed(2)+'px'],['--qso-o2',(h+22)+'px'],['--qso-o1',(h+46)+'px']];/* Ränder lesen, bevor etwas gesetzt wird: jede neue Tabellen-Variable lässt sonst die ganze Tabelle neu berechnen */const body=table.tBodies[0]?.rows[0];const halb=new Map(ths.map(c=>{const td=body?.cells[c.cellIndex];return [c,td?(parseFloat(getComputedStyle(td).borderLeftWidth)||0)/2:0]}));const linien=ths.filter(c=>c.classList.contains('qso-gs')||c.classList.contains('qso-qs')).map(c=>[c,c.querySelector('.compact-slanted-heading')]).filter(([,hh])=>hh).map(([c,hh])=>{const cs=getComputedStyle(hh);return [c,cs.borderLeftWidth+' '+cs.borderLeftStyle+' '+cs.borderLeftColor]});
-  for(const [k,x] of v)if(table.style.getPropertyValue(k)!==x)table.style.setProperty(k,x)
+  const S=table.tHead.style;for(const [k,x] of v)if(S.getPropertyValue(k)!==x)S.setProperty(k,x)
   /* Linke Kante der Gruppen- und Blockanfänge (Linie des schrägen Kopfes) durch die Bänder fortsetzen */
   /* 1.764: Die Tabelle hat zusammenfallende Ränder – der Rand einer Zelle liegt zur Hälfte in der linken Nachbarspalte. Schräger Kopf und Bänder um die halbe Randbreite nach links, damit Doppel-/Trennstrich deckungsgleich durchlaufen. */
   for(const c of ths){const hh=c.querySelector('.compact-slanted-heading');if(!hh||c.cellIndex===0)continue;const half=halb.get(c);const lv=(c.classList.contains('qso-gs')||c.classList.contains('qso-qs'))&&half>=1?(-half)+'px':'';if(hh.style.left!==lv){hh.style.left=lv;hh.style.width=lv?'calc(100% + '+half+'px)':''}for(const sel of ['.qso-b1','.qso-b2']){const bd=c.querySelector(':scope>'+sel);if(bd&&bd.style.left!==lv)bd.style.left=lv}}
   for(const [c,bl] of linien){
    /* 1.853: der Strich endet am Quartalsband (Q1/Q2) wie die übrigen Linien */{const b1=c.querySelector(':scope>.qso-b1');if(b1&&b1.style.borderLeft)b1.style.borderLeft=''}for(const sel of ['.qso-b2']){const b=c.querySelector(':scope>'+sel);if(b&&b.style.borderLeft!==bl)b.style.borderLeft=bl}}}
  /* 1.766: „Q1“ mittig – Beschriftung und Ein-/Ausklapp-Knopf zusammen in der Mitte des Bandes */
- function placeTg(ths){for(const c of ths)for(const [bs,ts] of [['.qso-b1','.qso-tg'],['.qso-b1','.qso-mt'],['.qso-b2','.qso-gt']]){const tg=c.querySelector(':scope>'+ts),b=c.querySelector(':scope>'+bs);if(!tg||!b)continue;const w=b.offsetWidth,tw=tg.offsetWidth,gap=b.dataset.t?7:0;const cv=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(b);cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;let t=b.dataset.t||'';if(cs.textTransform==='uppercase')t=t.toUpperCase();const lw=t?cv.measureText(t).width+t.length*(parseFloat(cs.letterSpacing)||0):0;const pr=t?(tw+gap)+'px':'';if(b.style.paddingRight!==pr)b.style.paddingRight=pr;const br=b.getBoundingClientRect(),cr=c.getBoundingClientRect();/* schräges Band: in halber Höhe um h/2·tan 30° nach rechts versetzt */const x0=br.left-cr.left+b.offsetHeight/2*Math.tan(Math.PI/6);const v=Math.round(x0+(t?(w-tw-gap)/2+lw/2+gap:(w-tw)/2))+'px';if(tg.style.left!==v)tg.style.left=v}}
+ function placeTg(ths){const neu=[];for(const c of ths)for(const [bs,ts] of [['.qso-b1','.qso-tg'],['.qso-b1','.qso-mt'],['.qso-b2','.qso-gt']]){const tg=c.querySelector(':scope>'+ts),b=c.querySelector(':scope>'+bs);if(!tg||!b)continue;const w=b.offsetWidth,tw=tg.offsetWidth,gap=b.dataset.t?7:0;const cv=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(b);cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;let t=b.dataset.t||'';if(cs.textTransform==='uppercase')t=t.toUpperCase();const lw=t?cv.measureText(t).width+t.length*(parseFloat(cs.letterSpacing)||0):0;const pr=t?(tw+gap)+'px':'',br=b.getBoundingClientRect(),cr=c.getBoundingClientRect();/* schräges Band: in halber Höhe um h/2·tan 30° nach rechts versetzt */const x0=br.left-cr.left+b.offsetHeight/2*Math.tan(Math.PI/6);const v=Math.round(x0+(t?(w-tw-gap)/2+lw/2+gap:(w-tw)/2))+'px';neu.push([b,pr,tg,v])}for(const [b,pr,tg,v] of neu){if(b.style.paddingRight!==pr)b.style.paddingRight=pr;if(tg.style.left!==v)tg.style.left=v}}
  /* 1.781: leere Halbjahres-/Schuljahresnote – gerundeter Σ-Wert blass als Vorschlag, Enter übernimmt */
  function suggest(table,info){/* 1.783: Erklärung des roten Punkts auf der ganzen Zelle (der Punkt allein war zu klein zum Zeigen) */for(const sp of table.querySelectorAll('td>sup.semester-partial')){const td=sp.parentElement;const t='Vorläufig: '+(sp.title||'mindestens eine Note fehlt').replace(/^Aus/,'aus');if(td.title!==t){td.title=t;td.classList.add('qso-part')}}
 const hs=[...table.tHead.rows[0].cells];const sIdx=hs.findLastIndex((c,i)=>info[i]&&info[i].q==='hj'&&/(Σ|Gesamt)$/.test(info[i].s||'')/* 1.854: seit 1.852 heißt die Spalte „Gesamt“ */);if(sIdx<0)return;
   for(const r of table.tBodies[0]?.rows||[]){const inp=r.querySelector('td.qa-edit input');const sp=r.cells[sIdx]?.querySelector('[data-num]');if(!inp)continue;const v=sp?Number(sp.dataset.num):NaN;
    /* 1.981: in der Sek. I wie überall gerundet (2,5 → 2) – bisher schlug nur dieses Feld 3 vor, Kopfnoten und Kopie dagegen 2 */const sug=!Number.isFinite(v)?'':classUsesGradePoints()?String(Math.max(0,Math.min(15,Math.floor(v+.5+1e-9)))):String(roundSchoolGrade(v));const ph=sug||'—';if(inp.placeholder!==ph)inp.placeholder=ph;inp.classList.toggle('qso-sugg',!!sug);inp.dataset.sugg=sug;inp.title=sug?'Vorschlag '+sug+' (gerundet aus Gesamt) – Enter übernimmt':inp.title;
    if(!inp.__sg){inp.__sg=1;inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!inp.value.trim()&&inp.dataset.sugg){inp.value=inp.dataset.sugg;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}})}}}
- function stick(table){const head=table.tHead?.rows[0];if(!head)return;/* 1.790: Großbuchstaben exakt mittig – Versatz aus den Schriftmaßen (Versal-Höhe statt Zeilenhöhe), je Schrift einmal berechnet */if(!table.__capfix){let ok=0;for(const [sel,v] of [['.qso-b1','--qso-capfix1'],['.qso-b2','--qso-capfix2']]){const b=head.querySelector(sel+'[data-t]');if(!b||!b.getClientRects().length)continue;const cs=getComputedStyle(b,'::before'),cv=document.createElement('canvas').getContext('2d');cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const mH=cv.measureText('H'),fa=mH.fontBoundingBoxAscent,fd=mH.fontBoundingBoxDescent,cap=mH.actualBoundingBoxAscent;if(fa>0&&cap>0){table.style.setProperty(v,(-Math.round(((fa-fd)/2-cap/2)*4)/4)+'px');ok++}}if(ok===2)table.__capfix=1}/* 1.770: ausgeblendete Tabellen nicht vermessen (sonst bei vielen Klassen/Fächern sehr langsam) – beim Einblenden meldet sich der ResizeObserver */if(!table.getClientRects().length)return;const ths=[...head.cells];try{fest(table,ths)}catch(e){console.error(e)}try{align(table,ths)}catch(e){console.error(e)}try{centerBands(ths)}catch(e){console.error(e)}try{placeTg(ths)}catch(e){console.error(e)}}
+ function stick(table){const kopf=table.tHead,head=kopf?.rows[0];/* 1.770: ausgeblendete Tabellen nicht vermessen (sonst bei vielen Klassen/Fächern sehr langsam) – beim Einblenden meldet sich der ResizeObserver */if(!head||!table.getClientRects().length)return;const ths=[...head.cells],/* alles lesen, bevor etwas gesetzt wird: sonst rechnet der Browser die Tabelle jedes Mal neu */breite=new Map(ths.map(c=>[c,c.offsetWidth])),kap=[];/* 1.790: Großbuchstaben exakt mittig – Versatz aus den Schriftmaßen (Versal-Höhe statt Zeilenhöhe), je Schrift einmal berechnet */if(!kopf.__capfix){for(const [sel,v] of [['.qso-b1','--qso-capfix1'],['.qso-b2','--qso-capfix2']]){const b=head.querySelector(sel+'[data-t]');if(!b)continue;const cs=getComputedStyle(b,'::before'),cv=document.createElement('canvas').getContext('2d');cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const mH=cv.measureText('H'),fa=mH.fontBoundingBoxAscent,fd=mH.fontBoundingBoxDescent,cap=mH.actualBoundingBoxAscent;if(fa>0&&cap>0)kap.push([v,(-Math.round(((fa-fd)/2-cap/2)*4)/4)+'px'])}if(kap[1])kopf.__capfix=1}for(const [k,v] of kap)kopf.style.setProperty(k,v);try{fest(table,ths,breite)}catch(e){console.error(e)}try{align(table,ths)}catch(e){console.error(e)}try{centerBands(ths,breite)}catch(e){console.error(e)}try{placeTg(ths)}catch(e){console.error(e)}}
  /* Halbjahr bzw. Schuljahr bleibt rechts stehen; hochkant nur, was man dort einträgt (Note, AV, SV), sonst bliebe für das Quartal kein Platz */
- function fest(table,ths){const hj=ths.map((c,i)=>c.classList.contains('qso-hj')&&!c.classList.contains('qso-hid')?i:-1).filter(i=>i>0),ab=SCHMAL.matches?hj.findLastIndex(i=>!ths[i].classList.contains('qso-n'))+1:0;if(!hj.length)return;
+ function fest(table,ths,breite){const hj=ths.map((c,i)=>c.classList.contains('qso-hj')&&!c.classList.contains('qso-hid')?i:-1).filter(i=>i>0),ab=SCHMAL.matches?hj.findLastIndex(i=>!ths[i].classList.contains('qso-n'))+1:0;if(!hj.length)return;
   /* 1.760: feste Spalten kleben am Inhaltsrand des Scrollbereichs – dessen Innenabstand rechts (Platz für schräge Köpfe) würde sonst eine Lücke lassen, in der Q2-Spalten durchscheinen. Den Platz gibt jetzt der Rand der Tabelle. */
   const wrap=table.closest('.compact-table-wrap');if(wrap&&!wrap.classList.contains('qso-wrap'))wrap.classList.add('qso-wrap');
   let off=0;const rows=[table.tHead.rows[0],...(table.tBodies[0]?.rows||[])];
-  for(let j=hj.length-1;j>=0;j--){const i=hj[j],w=ths[i].offsetWidth,v=j<ab?'':off+'px';for(const row of rows){const c=row.cells[i];if(!c)continue;for(const [k,an] of [['qso-stk',j>=ab],['qso-stk1',j===ab]])if(c.classList.contains(k)!==an)c.classList.toggle(k,an);if(c.style.right!==v)c.style.right=v}off+=w}}
+  for(let j=hj.length-1;j>=0;j--){const i=hj[j],v=j<ab?'':off+'px';for(const row of rows){const c=row.cells[i];if(!c)continue;for(const [k,an] of [['qso-stk',j>=ab],['qso-stk1',j===ab]])if(c.classList.contains(k)!==an)c.classList.toggle(k,an);if(c.style.right!==v)c.style.right=v}off+=breite.get(ths[i])}}
  const run=()=>{for(const t of classroomGezeigt('table.quarter-summary-table'))process(t)};
  /* neue Farbgestaltung: die Striche in den Bändern übernehmen die Farbe des Kopfes */for(const ty of ['resize','classroom-theme'])addEventListener(ty,()=>{for(const t of document.querySelectorAll('table.qso'))stick(t)});
  SCHMAL.addEventListener('change',alleNeu);classroomOnDomChange(run);run();
@@ -4644,9 +4211,9 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  const take=table=>{let n=0;for(const i of table.querySelectorAll('td.qa-edit input')){if(String(i.value||'').trim()||!String(i.placeholder||'').trim()||i.placeholder==='—')continue;i.value=i.placeholder;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));n++}const msg=n?n+' '+kindOf(table)+(n===1?'':'n')+' aus den Vorschlägen übernommen.':'Keine leeren Felder mit Vorschlag.';classroomToast(msg);};
  const kindOf=table=>[...(table?.tHead?.rows[0]?.cells||[])].some(c=>/^Ganzjahr/.test(c.textContent.trim()))?'Ganzjahresnote':'Halbjahresnote';/* 1.985: merkt sich das Übertragene (uebertragen.js) */const uid=table=>currentSubject+'::'+currentClassId+'::'+(kindOf(table)==='Ganzjahresnote'?'gj':'hj')+'::'+(currentHalfYearId??'');const copy=async(table,only)=>{const K=kindOf(table);const A=rows(table)||[],R=A.filter(r=>!only||only.has(cmTransfer.norm(r[0]))),ok1=R.filter(r=>r[1]),/* Kopfnoten eingetragen: Note, AV und SV in einem Zug */kn=A.some(r=>r[2]||r[3]),zeilen=kn?R.filter(r=>r.slice(1).some(Boolean)):ok1,txt=classroomNotenText(kn?'kn':'zeugnis',zeilen,{punkte:classUsesGradePoints(),nachtrag:!!only}),miss=R.length-ok1.length,ohne=kn?R.filter(r=>!r[2]||!r[3]).length:0;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{try{const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}catch{}}
   if(ok&&zeilen.length)window.cmTransfer?.mark(uid(table),only);const fehlt=[miss&&miss+' ohne Note',ohne&&ohne+' ohne vollständige Kopfnoten'].filter(Boolean).join(', '),msg=ok?(zeilen.length?ok1.length+' '+K+(ok1.length===1?'':'n')+(kn?' und die Kopfnoten':'')+' kopiert'+(fehlt?' ('+fehlt+')':'')+' – jetzt in '+classroomZiel('zeugnis')+' die Noteneingabe öffnen und das Lesezeichen „Noten eintragen“ antippen.':'Noch keine '+K+' eingetragen.'):'Kopieren nicht möglich.';classroomToast(msg);if(ok&&zeilen.length)window.cmTransfer?.guide()};
- const place=()=>{for(const table of document.querySelectorAll('table.qso')){if(!table.offsetParent)continue;const panel=table.closest('section,.panel')||document;const has=!!table.querySelector('td.qa-edit input');let b=panel.querySelector('.qs-hj-copy');if(!has){b?.remove();panel.querySelector('.qs-hj-take')?.remove();continue}const pr=[...panel.querySelectorAll('.page-print-button')].find(x=>x.offsetParent);if(!pr)continue;if(!b){b=document.createElement('button');b.type='button';b.className='qs-hj-copy exam-untis';b.innerHTML=ICON;b.onclick=()=>{const t=b.closest('section,.panel')?.querySelector('table.qso')||document.querySelector('table.qso');if(!t)return;window.cmTransfer?cmTransfer.click(uid(t),only=>copy(t,only)):copy(t)}}window.cmTransfer?.attach(b,uid(table));{const K=kindOf(table),Z=classroomZiel('zeugnis'),T=K+'n kopieren: für '+Z+(Z==='ILE'?', samt Kopfnoten':'')+'. Dort mit dem Lesezeichen „Noten eintragen“ einfügen';if((b.dataset.utT??b.title)!==T){b.title=T;if(b.dataset.utT!==undefined)b.dataset.utT=T;b.setAttribute('aria-label',K+'n kopieren')}}if(b.nextElementSibling!==pr)pr.before(b);for(const k of ['width','height','minWidth','minHeight','borderRadius','borderColor'])b.style[k]=getComputedStyle(pr)[k]/* 1.923: „Vorschläge übernehmen“ – leere Halbjahresnoten mit dem grauen Vorschlag füllen (danach kopiert „Halbjahresnoten kopieren“ auch diese) */
+ const place=()=>{for(const table of document.querySelectorAll('table.qso')){const panel=table.closest('section,.panel')||document;/* bei eingeschalteten Kopfnoten (A–E) ist die Tabelle ausgeblendet, kopiert wird auch dann */if(!table.offsetParent&&!panel.querySelector('.kn-box')?.offsetParent)continue;const has=!!table.querySelector('td.qa-edit input');let b=panel.querySelector('.qs-hj-copy');if(!has){b?.remove();panel.querySelector('.qs-hj-take')?.remove();continue}const pr=[...panel.querySelectorAll('.page-print-button')].find(x=>x.offsetParent);if(!pr)continue;if(!b){b=document.createElement('button');b.type='button';b.className='qs-hj-copy exam-untis';b.innerHTML=ICON;b.onclick=()=>{const t=b.closest('section,.panel')?.querySelector('table.qso')||document.querySelector('table.qso');if(!t)return;window.cmTransfer?cmTransfer.click(uid(t),only=>copy(t,only)):copy(t)}}window.cmTransfer?.attach(b,uid(table));{const K=kindOf(table),Z=classroomZiel('zeugnis'),T=K+'n kopieren: für '+Z+(Z==='ILE'?', samt Kopfnoten':'')+'. Dort mit dem Lesezeichen „Noten eintragen“ einfügen';if((b.dataset.utT??b.title)!==T){b.title=T;if(b.dataset.utT!==undefined)b.dataset.utT=T;b.setAttribute('aria-label',K+'n kopieren')}}if(b.nextElementSibling!==pr)pr.before(b);const {width,height,minWidth,minHeight,borderRadius,borderColor}=getComputedStyle(pr),wieDrucken={width,height,minWidth,minHeight,borderRadius,borderColor};Object.assign(b.style,wieDrucken)/* 1.923: „Vorschläge übernehmen“ – leere Halbjahresnoten mit dem grauen Vorschlag füllen (danach kopiert „Halbjahresnoten kopieren“ auch diese) */
    let w=panel.querySelector('.qs-hj-take');if(!w){w=document.createElement('button');w.type='button';w.className='qs-hj-take exam-untis';w.title='Vorschläge übernehmen: leere Zeugnisnoten mit den grauen Vorschlägen füllen';w.setAttribute('aria-label','Vorschläge übernehmen');w.innerHTML=WAND;w.onclick=()=>{const t=w.closest('section,.panel')?.querySelector('table.qso');if(t)take(t)}}
-   if(w.nextElementSibling!==b)b.before(w);for(const k of ['width','height','minWidth','minHeight','borderRadius','borderColor'])w.style[k]=b.style[k]}};
+   if(w.nextElementSibling!==b)b.before(w);Object.assign(w.style,wieDrucken)}};
  classroomOnDomChange(place)})();
 ;
 
@@ -4988,7 +4555,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
    +(ask.length&&!edit?'<div class="pl-ask"><h3>Wie viele Klassenarbeiten schreibt die Klasse in diesem Halbjahr?</h3><p class="pl-hint">Einmal angeben – dann warnt die App, wenn eine fehlt. „keine“ z. B. für AGs. Ändern jederzeit unter „Anzahl je Klasse“.</p>'
     +ask.map(x=>'<div class="pl-mr"><b>'+esc(x.cl)+' · '+esc(x.sub)+'</b><span>'+(x.h?x.h+' angelegt':'')+'</span>'+seg(x)+'</div>').join('')+'</div>':'')
    +(edit?'<div class="pl-ask"><h3>Anzahl je Klasse und Halbjahr<button type="button" class="pl-edoff">Fertig</button></h3>'+flt(MI.all).map(x=>'<div class="pl-mr"><b>'+esc(x.cl)+' · '+esc(x.sub)+'</b><span>'+x.h+' angelegt</span>'+seg(x)+'</div>').join('')+'</div>':'');
-  const t=classroomHeute(),up=V.filter(x=>!x.k.date||x.k.date>=t).sort((a,b)=>(a.k.date||'9999')<(b.k.date||'9999')?-1:1),past=V.filter(x=>x.k.date&&x.k.date<t).sort((a,b)=>a.k.date<b.k.date?1:-1);
+  const t=classroomHeute(),/* ohne Datum gilt eine Arbeit als geplant, bis Ergebnisse da sind */kommt=x=>x.k.date?x.k.date>=t:x.cls==='plan',up=V.filter(kommt),past=V.filter(x=>!kommt(x)).reverse();
   const cnt=w=>V.filter(x=>x.todo===w).length,kp=[[up.length,'geplant'],[cnt('Korrektur'),'Korrektur offen'],[cnt('Rückgabe'),'Rückgabe offen']];
   const body='<div class="pl-kahd"><button type="button" class="pl-plan">＋ Klassenarbeit planen</button><button type="button" class="pl-imp" title="Klausurplan einlesen: IServ-Export oder ein anderer Plan (PDF, Word, CSV, Excel)">Klausurplan importieren</button><button type="button" class="pl-imp pl-edon" title="Wie viele Klassenarbeiten je Klasse und Halbjahr?">Anzahl je Klasse</button>'+(subs.length>1?'<span class="pl-seg">'+['',...subs].map(s=>'<button type="button" data-f="'+esc(s)+'"'+(s===f?' class="on"':'')+'>'+(s?esc(s):'Alle')+'</button>').join('')+'</span>':'')+'</div>'
    +warn+(V.length?'<div class="pl-kpi">'+kp.map(([n,l])=>'<div'+(n&&l!=='geplant'?' class="o"':'')+'><b>'+n+'</b><span>'+l+'</span></div>').join('')+'</div>'
@@ -5093,7 +4660,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  document.addEventListener('scroll',later,true);addEventListener('resize',later);document.addEventListener('input',later,true);
  new MutationObserver(m=>{if(m.some(x=>!bar.contains(x.target)))later()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
  /* 15.22: Fenster der „＋“-Knöpfe (Fach, Klasse, Test, Klassenarbeit, Organisation, Mündliche Mitarbeit …) – am iPad/iPhone nicht gleich die Tastatur öffnen; sie kommt erst beim Antippen eines Feldes */
- if(matchMedia('(pointer:coarse)').matches){const ADD='#newSubjectDialog,#addPerformanceDialog,#addExamDialog,#addPageDialog,.class-create-dialog,.test-create-dialog,.orga-small,.orga-dialog,#renameRowDialog';let opened=0,touched=0;
+ if(matchMedia('(pointer:coarse)').matches){const ADD='#newSubjectDialog,#addPerformanceDialog,#addExamDialog,.class-create-dialog,.test-create-dialog,.orga-small,.orga-dialog,#renameRowDialog';let opened=0,touched=0;
   const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(this.matches(ADD))opened=Date.now();return sm.apply(this,arguments)};
   document.addEventListener('pointerdown',e=>{if(e.target.closest?.('dialog'))touched=Date.now()},true);
   document.addEventListener('focusin',e=>{const t=e.target,d=t.closest?.('dialog');if(!d||!d.matches(ADD))return;if(Date.now()-opened>800||Date.now()-touched<300)return;if(t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=date]),textarea')){t.blur()}},true)}
@@ -5207,9 +4774,33 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
  /* class/hidden-Wechsel lösen keinen childList-Change aus */
  new MutationObserver(run).observe(document.querySelector('main')||document.body,{attributes:true,attributeFilter:['class','hidden'],subtree:true});
  /* Seitenwechsel: Fläche wieder oben beginnen */
- let lastKey='';const pageKey=()=>{try{return [currentSubject,currentClassId,currentHalfYearId,typeof activePage==='object'?activePage?.id:activePage].join('|')}catch{return ''}};
- try{classroomHooks.add('setPage','fit-panel',{after(){const k=pageKey();if(k!==lastKey){lastKey=k;if(box)box.scrollTop=0}run()}})}catch(e){console.warn(e)}
+ let lastKey='',gerollt=false;addEventListener('scroll',e=>{if(e.target===box)gerollt=true},{capture:true,passive:true});const pageKey=()=>{try{return [currentSubject,currentClassId,currentHalfYearId,typeof activePage==='object'?activePage?.id:activePage].join('|')}catch{return ''}};
+ try{classroomHooks.add('setPage','fit-panel',{after(){const k=pageKey();if(k!==lastKey){lastKey=k;if(box&&gerollt){gerollt=false;box.scrollTop=0}}run()}})}catch(e){console.warn(e)}
  addEventListener('load',run);run();setTimeout(run,600);
+})();
+;
+
+/* ==== vollbild.js ==== */
+/* Vollbild für „Noten“ und „Sitzplan“: echtes Vollbild, wo der Browser es erlaubt, sonst legt sich der Bereich über die ganze App (z. B. iPad-App).
+   klasse = Kennzeichen an der App, solange der Ersatz gilt, text = Hinweis am Knopf, geaendert läuft nach jedem Wechsel */
+(()=>{
+ const REIN=window.classroomVollbildsymbol='<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>';
+ const RAUS='<path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/>';
+ window.classroomVollbild=({klasse,text,geaendert})=>{const root=document.documentElement;let ersatz=false;
+  const echt=()=>document.fullscreenElement||document.webkitFullscreenElement,darf=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!!(root.requestFullscreen||root.webkitRequestFullscreen);
+  const app=()=>{try{return frameElement&&parent.document}catch{return null}},setzen=an=>{const d=app();if(!d)return;ersatz=an;d.body.classList.toggle(klasse,an);geaendert()},an=()=>!!echt()||ersatz;
+  const wechseln=()=>{try{
+   if(ersatz){setzen(false);return}
+   if(echt()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+   if(!darf()){setzen(true);return}
+   const r=(root.requestFullscreen||root.webkitRequestFullscreen).call(root);r?.catch?.(()=>setzen(true));
+   /* Safari ohne Promise: wenn nach kurzer Zeit kein Vollbild da ist, Ersatz nehmen */if(!r?.then)setTimeout(()=>{if(!an())setzen(true)},400)
+  }catch{setzen(true)}};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&ersatz&&!document.querySelector('dialog[open]')){e.preventDefault();setzen(false)}});
+  for(const art of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(art,geaendert);
+  return {an,kann:()=>(darf()||!!app())&&!root.classList.contains('ph-lite'),
+   knopf:name=>{const b=document.createElement('button');b.type='button';b.className=name;b.addEventListener('click',e=>{e.stopPropagation();wechseln()});return b},
+   zeichnen:b=>{const on=an(),k=on?'on':'off';if(b.dataset.fs===k)return;b.dataset.fs=k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(on?RAUS:REIN)+'</svg>';b.title=on?'Vollbild beenden (Esc)':text;b.setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');b.setAttribute('aria-pressed',String(on))}}};
 })();
 ;
 
@@ -5217,48 +4808,23 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
 /* 10.16/10.17: Knopf „Vollbild“ (nur Symbol) rechts neben dem Schraffur-Schalter (Mac/iPad).
    Vollbild gilt für den ganzen Noten-Bereich (Titel, Schalter, Tabelle) – so übersteht es jedes Neuzeichnen. */
 (function(){
- const root=document.documentElement;
- const IN=window.classroomVollbildsymbol='<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>';
- const OUT='<path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/>';
- const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
- const canReal=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!!(root.requestFullscreen||root.webkitRequestFullscreen);
- const can=()=>canReal()||canPseudo();
-  /* 10.17: Wo der Browser kein echtes Vollbild für den Bereich erlaubt (z. B. iPad-App), legt sich der Noten-Bereich über die ganze App */
- let pseudo=false;
- const pdoc=()=>{try{return frameElement&&parent.document}catch{return null}};
- const canPseudo=()=>!!pdoc();
- function setPseudo(on){const d=pdoc();if(!d)return;pseudo=on;
-  d.body.classList.toggle('noten-fs',on);changed()}
- const isOn=()=>!!fsEl()||pseudo;
- function toggle(){
-  try{
-   if(pseudo){setPseudo(false);return}
-   if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
-   if(!canReal()){setPseudo(true);return}
-   const r=(root.requestFullscreen||root.webkitRequestFullscreen).call(root);r?.catch?.(()=>setPseudo(true));
-   /* Safari ohne Promise: wenn nach kurzer Zeit kein Vollbild da ist, Ersatz nehmen */
-   if(!r||!r.then)setTimeout(()=>{if(!fsEl()&&!pseudo)setPseudo(true)},400);
-  }catch(e){setPseudo(true)}
- }
+ const root=document.documentElement,V=classroomVollbild({klasse:'noten-fs',text:'Vollbild: Tabelle samt Kopfleiste',geaendert:changed});
  const vis=e=>!!e&&e.getClientRects().length>0;
- function paint(b){const on=isOn(),k=on?'on':'off';if(b.dataset.fs===k)return;b.dataset.fs=k;
-  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(on?OUT:IN)+'</svg>';
-  b.title=on?'Vollbild beenden (Esc)':'Vollbild: Tabelle samt Kopfleiste';b.setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');b.setAttribute('aria-pressed',on?'true':'false')}
  function place(){
-  const show=can()&&!root.classList.contains('ph-lite');
+  const show=V.kann();
   for(const b of document.querySelectorAll('.fs-btn'))if(!show||!vis(b.parentElement))b.remove();
   if(!show)return;
   const print=[...document.querySelectorAll('[data-page-print]')].find(vis);
   const hatch=[...document.querySelectorAll('.hatch-seg')].find(vis);
   const anchor=print||hatch;if(!anchor)return;
   /* 10.49: Vollbild bleibt oben bei den Ansicht-Schaltern, auch wenn Drucken unten bei den Aktionen steht */const box=(anchor.parentElement?.matches('.task-actions,.semester-table-tools,.custom-heading-controls')&&anchor.parentElement.parentElement?.querySelector(':scope>.oral-display-actions'))||anchor.parentElement;let b=box.querySelector(':scope>.fs-btn');
-  if(!b){b=document.createElement('button');b.type='button';b.className='fs-btn';b.addEventListener('click',e=>{e.stopPropagation();toggle()});box.append(b)}
-  paint(b);
+  if(!b){b=V.knopf('fs-btn');box.append(b)}
+  V.zeichnen(b);
   hideIntro();
  }
  /* 10.18: Im Vollbild Erklärtext und Gewichtungsfelder zwischen Knopfleiste und Tabelle ausblenden */
  function hideIntro(){
-  const on=isOn();const old=[...document.querySelectorAll('.fs-hide')];
+  const on=V.an();const old=[...document.querySelectorAll('.fs-hide')];
   if(!on){old.forEach(e=>e.classList.remove('fs-hide'));return}
   const p=window.classroomFitBox?.()||[...document.querySelectorAll('main section.panel')].find(vis);if(!p)return;
   const title=p.querySelector(':scope>.section-title');const w=[...p.querySelectorAll('.table-wrap')].find(vis);if(!title||!w)return;
@@ -5267,11 +4833,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
   for(const e of old)if(!want.has(e))e.classList.remove('fs-hide');
   for(const e of want)if(!e.classList.contains('fs-hide'))e.classList.add('fs-hide')}
  classroomOnDomChange(place);
- function changed(){root.classList.toggle('fs-view',isOn());place();setTimeout(()=>{dispatchEvent(new Event('resize'))},60)}
- addEventListener('keydown',e=>{if(e.key==='Escape'&&pseudo&&!document.querySelector('dialog[open]')){e.preventDefault();setPseudo(false)}});
- document.addEventListener('fullscreenchange',changed);document.addEventListener('webkitfullscreenchange',changed);
+ function changed(){root.classList.toggle('fs-view',V.an());place();setTimeout(()=>{dispatchEvent(new Event('resize'))},60)}
  addEventListener('resize',place);setTimeout(place,800);
- 
 })();
 ;
 
@@ -5501,9 +5064,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
   dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(!refresh())return;const label=dlg.querySelector('[data-nav-name]').value.trim()||lessonName(info.lessons),date=dlg.querySelector('[data-nav-date]').value;
    const scores=new Map();dlg.querySelectorAll('[data-nav-row]').forEach(s=>{if(s.value)scores.set(s.value,rows[+s.dataset.navRow].points)});
    const half=[...scores.values()].some(v=>!Number.isInteger(v))||!Number.isInteger(max);
-   window.classroomCreateRawTest({label,date,system:'participation',init(task,data){const c=task.testDetail;Object.assign(c,{total:max,pass:50,halfPoints:half,useSubject:false,manual:true,manualRatios:{...RATIOS},tendencies:false,source:'navigium'});
-    for(const st of data.students||[]){const n=String(st.name||'').trim();if(scores.has(n)){st.rawScores??={};st.rawScores[task.id]=String(scores.get(n))}}}});
-   dlg.close()};
+   if(classroomCreateRawTest({label,date,system:'participation',init(task,data){const c=task.testDetail;Object.assign(c,{total:max,pass:50,halfPoints:half,useSubject:false,manual:true,manualRatios:{...RATIOS},tendencies:false,source:'navigium'});
+    for(const st of data.students||[]){const n=String(st.name||'').trim();if(scores.has(n)){st.rawScores??={};st.rawScores[task.id]=String(scores.get(n))}}}}))dlg.close()};
   dlg.showModal()}
  file.onchange=async()=>{const f=file.files?.[0];file.value='';if(!f)return;try{const info=await window.classroomNavigium.parse(await f.arrayBuffer());if(!info.rows.length)throw new Error('In der Datei wurden keine Ergebnisse gefunden.');openPreview(info)}catch(e){console.error(e);alert('Navigium-Import: '+(e.message||e))}};
  /* Einstieg: Menü „+ Test“ */window.classroomNavigiumPick=()=>file.click();
@@ -5669,12 +5231,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
 (function(root){
  const NFC=s=>String(s||'').normalize('NFC');
  const plain=s=>NFC(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
- /* ---------- PDF lesen (pdf.js liegt schon in der App) ---------- */
- let loading=null;
- function loadScript(name){const inline=document.querySelector(`script[type="text/plain"][data-vendor="${name}"]`);
-  return new Promise((resolve,reject)=>{const s=document.createElement('script');if(inline){s.textContent=inline.textContent;document.head.append(s);resolve();return}
-   s.src=new URL('../vendor/'+name+'.js',location.href).href;s.onload=resolve;s.onerror=()=>reject(new Error('Der PDF-Leser konnte nicht geladen werden.'));document.head.append(s)})}
- async function pdfLib(){if(root.pdfjsLib?.getDocument&&root.pdfjsWorker?.WorkerMessageHandler)return root.pdfjsLib;loading??=(async()=>{if(!root.pdfjsWorker?.WorkerMessageHandler)await loadScript('pdfjs-worker');if(!root.pdfjsLib?.getDocument)await loadScript('pdfjs')})();try{await loading}catch(e){loading=null;throw e}return root.pdfjsLib}
+ /* ---------- PDF lesen (pdf.js lädt pdf-roster.js) ---------- */
+ const pdfLib=()=>root.classroomPdfLeser();
  /* 10.33: PDFs, die am Mac zusammengefügt wurden („Drucken als PDF“), verlieren die Zuordnung der Längenzeichen (ā erscheint als „&“).
     Die Glyphennamen der Schrift (amacron …) stehen aber noch in der Kodierung – daraus wird der Buchstabe zurückgewonnen. */
  const GL={amacron:'ā',emacron:'ē',imacron:'ī',omacron:'ō',umacron:'ū',ymacron:'ȳ',Amacron:'Ā',Emacron:'Ē',Imacron:'Ī',Omacron:'Ō',Umacron:'Ū',Ymacron:'Ȳ',abreve:'ă',ebreve:'ĕ',ibreve:'ĭ',obreve:'ŏ',ubreve:'ŭ',
@@ -6568,217 +6126,6 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.altKey
 })();
 ;
 
-/* ==== lp-data.js ==== */
-/* 11.38: Lernpakete (iPad) zu Lektionen – Stationen, eigene Beispielinhalte und Lösungsbeschriftungen.
-   Wird von lernpaket.html (Schüler) und vom Noten-Manager (Übersicht, Präsentationsmodus) geladen.
-   Inhalte aus dem Schulbuch stehen NICHT hier, sondern nur in der privaten Lehrkraft-Datei (.cmeinheit, „ex“) –
-   ist sie geladen, ersetzt sie die eigenen Beispiele Station für Station. */
-(()=>{
-const S=(k,t,d,min,type,own,book)=>({k,t,d,min,type,own,book:book===undefined?k:book});
-const LP={
- l16a:{lesson:'16',part:'sach',title:'L16 · exempla – Wie die Römer an Vorbildern lernten',short:'Sachinfo',sub:'Latein · L16 · Sachinfo',bookId:'pontes-l16',
-  text:'lie',steps:[
-   S('lie','Wie die Römer an Vorbildern lernten','{T}Sachinfo · Sätze antippen',5,'read',{h:'Wie die Römer an Vorbildern lernten',task:'Lies den Text. Tippe dann zu jeder Frage den Satz an, in dem die Antwort steht.',src:'Eigener Lesetext (ohne Buchdatei)',
-    paras:[['Die Römer erzählten sich gern Geschichten von Menschen, die für Rom Großes geleistet hatten.', 'Solche Vorbilder nannten sie exempla (Singular: exemplum = „Beispiel“, „Vorbild“).', 'Die exempla zeigten vor allem virtus: Mut und Einsatz für die Gemeinschaft.'], ['Um 500 v. Chr. griff der Etruskerkönig Porsenna Rom an.', 'Horatius Cocles hielt die Tiberbrücke gegen die Etrusker, bis die Römer sie hinter ihm eingerissen hatten.', 'Dann sprang er in voller Rüstung in den Tiber und schwamm zurück nach Rom.', 'Später schlich sich der junge Mucius ins Lager der Etrusker, um Porsenna zu töten.', 'Doch er verwechselte den König mit dessen Schreiber und tötete den Falschen.', 'Vor Porsenna gebracht, drohte er, viele andere junge Römer stünden schon für den nächsten Anschlag bereit.', 'Dann hielt er seine rechte Hand in ein Becken mit glühenden Kohlen, ohne einen Laut von sich zu geben.', 'Porsenna ließ ihn beeindruckt frei; seitdem trug Mucius den Beinamen Scaevola, „Linkshänder“.', 'Schließlich schlossen Rom und Porsenna Frieden, und die Römer mussten Geiseln stellen, darunter das Mädchen Cloelia.', 'Sie floh mit den anderen Mädchen aus dem Lager und schwamm durch den Tiber nach Rom.', 'Zur Ehre erhielt sie ein Reiterstandbild an der Via Sacra.', 'Noch Jahrhunderte später meinte der Philosoph Seneca, diese Statue müsse die jungen Männer beschämen, die sich bequem in Sänften tragen ließen.'], ['Ob alles wirklich so geschah, weiß niemand: Es sind Sagen aus der Frühzeit Roms, die der Geschichtsschreiber Livius aufgeschrieben hat.'], ['Vor allem die Adelsfamilien pflegten solche exempla.', 'Starb ein berühmter Adliger, erzählte ein Sohn bei der Begräbnisfeier von den Taten des Toten und seiner Vorfahren.', 'Der Grieche Polybios hielt diese Reden für ein Erfolgsgeheimnis Roms: Sie spornten die Jugend an, für das Vaterland alles zu ertragen.', 'Auch Redner nutzten exempla, denn Beispiele aus der Geschichte galten als überzeugende Beweise.', 'Später schrieben Autoren sogar ganze Sammlungen von exempla.', 'Dabei ging es fast nur um die Taten von Adligen.', 'Was die „kleinen Leute“ für Rom geleistet hatten, erzählte kaum jemand – obwohl auch sie viele Opfer gebracht hatten.']],
-    qs:[['Was bedeutet das Wort exemplum?', 1], ['Was zeigten die exempla vor allem?', 2], ['Welcher Fehler passierte Mucius im Lager?', 7], ['Woher hat Mucius seinen Beinamen?', 10], ['Wie ehrten die Römer Cloelia?', 13], ['Sind die Geschichten sicher wahr?', 15], ['Warum hielt Polybios die Begräbnisreden für wichtig?', 18], ['Wozu nutzten Redner exempla?', 19], ['Wessen Leistungen kamen in den exempla kaum vor?', 22]],
-    done:'Jetzt kennst du die drei Helden – weiter geht es mit den Stationen.'}),
-   S('hel','Drei Helden, drei Taten','Cloelia, Horatius, Mucius · zuordnen',3,'sorter',{h:'Wer hat was getan?',task:'Ziehe jede Tat zum passenden Helden.',cats:['Cloelia','Horatius Cocles','Mucius Scaevola'],
-    items:[['verteidigte eine Tiberbrücke gegen die Etrusker',1],['sprang in voller Rüstung in den Tiber und schwamm nach Rom',1],['schlich sich ins Lager, um Porsenna zu töten',2],['hielt seine rechte Hand ins Feuer',2],['erhielt den Beinamen „Linkshänder“',2],['floh mit den Mädchen aus dem Lager der Etrusker',0],['bekam ein Reiterstandbild an der Via Sacra',0]],done:'Alle drei gelten als exempla: Vorbilder für Mut und Einsatz für Rom.'},null),
-   S('exe','Was ist ein exemplum?','Aussagen wischen',2,'swiper',{h:'Stimmt die Aussage?',task:'Wische nach rechts (stimmt) oder links (stimmt nicht).',l:'stimmt nicht',r:'stimmt',
-    cards:[['Ein exemplum ist ein Beispiel oder Vorbild.',true,'exemplum = „Beispiel“, „Vorbild“.'],['Bei Begräbnissen berühmter Adliger erzählte ein Sohn von den Taten seiner Vorfahren.',true,'Diese Reden sollten an die Verdienste der Familie erinnern.'],['Der Grieche Polybios hielt diese Reden für ein Erfolgsgeheimnis Roms.',true,'Sie spornten die Jugend an, für das Vaterland alles zu ertragen.'],['exempla erzählen vor allem von den Leistungen der „kleinen Leute“.',false,'Sie zeigen vor allem die Verdienste des Adels.'],['Auch Redner nutzten exempla als überzeugende Beweise.',true,'Geschichtliche Beispiele galten als starkes Argument.'],['Die Geschichten von Cloelia, Horatius und Mucius sind sicher bewiesen.',false,'Es sind Sagen aus der Frühzeit Roms.']],done:'Die Römer lernten an Vorbildern – an exempla.'},null),
-   S('seq','Rom gegen König Porsenna','Szenen in die richtige Reihenfolge',2,'order',{h:'Was geschah nacheinander?',task:'Tippe die Szenen in der richtigen Reihenfolge an.',
-    items:['Der Etruskerkönig Porsenna greift Rom an.','Horatius Cocles verteidigt die Tiberbrücke, bis sie eingerissen ist.','Mucius Scaevola schleicht sich ins Lager der Etrusker.','Mucius hält seine Hand ins Feuer – Porsenna lässt ihn frei.','Rom schließt Frieden und gibt Porsenna Geiseln, darunter Cloelia.','Cloelia flieht mit den Mädchen durch den Tiber.'],done:'So erzählt es der Geschichtsschreiber Livius.'},null),
-   S('mk','Wozu dienten die exempla?','Text markieren',4,'mark',{"h": "Text markieren", "task": "Markiere, wer die exempla erzählte, wozu sie dienten – und wer dabei vergessen wurde.", "cap": "Aus dem Lesetext: Wer erzählte die exempla – und wozu?", "text": [{"a": "Die Römer erzählten sich gern Geschichten von Menschen, die für Rom Großes geleistet hatten.| Solche Vorbilder nannten sie exempla."}, {"a": "Vor allem die Adelsfamilien pflegten solche exempla.| Starb ein berühmter Adliger, erzählte ein Sohn bei der Begräbnisfeier von den Taten des Toten und seiner Vorfahren.| Der Grieche Polybios meinte: Diese Reden spornten die Jugend an, für das Vaterland alles zu ertragen.| Auch Redner nutzten exempla, denn Beispiele aus der Geschichte galten als überzeugende Beweise.| Später schrieben Autoren sogar ganze Sammlungen von exempla."}, {"a": "Dabei ging es fast nur um die Taten von Adligen.| Was die „kleinen Leute“ für Rom geleistet hatten, erzählte kaum jemand – obwohl auch sie viele Opfer gebracht hatten."}], "pens": [["Wer erzählt?", "Wo und von wem?"], ["Wozu?", "Wirkung der exempla"], ["Wer fehlt?", "Was wird nicht erzählt?"]], "marks": [[2, 0], [3, 0], [4, 1], [5, 1], [6, 0], [7, 2], [8, 2]], "free": [0], "qs": [["Warum hielt Polybios die exempla für ein Erfolgsgeheimnis Roms?", ["Sie spornten die Jugend an, für das Vaterland alles zu ertragen.", "Sie machten die Adligen reich.", "Sie ersetzten die Gesetze."], 0, "", [4]]], "done": "exempla dienten dem Ruhm des Adels – und der Erziehung der Jugend."},null),
-   S('hgr','Drei Helden im Vergleich','Tabelle füllen',3,'grid',{"h": "Drei Helden im Vergleich", "task": "Lege jede Karte in das passende Feld.", "rows": ["Was tat er/sie?", "Wie wurde er/sie geehrt bzw. genannt?", "Welche Tugend zeigt die Tat?"], "cols": ["Horatius Cocles", "Mucius Scaevola", "Cloelia"], "items": [["hielt die Tiberbrücke gegen die Etrusker", 0, 0], ["hielt seine rechte Hand ins Feuer", 0, 1], ["floh mit den Mädchen durch den Tiber", 0, 2], ["schwamm in voller Rüstung zurück nach Rom", 1, 0], ["Beiname „Scaevola“ (Linkshänder)", 1, 1], ["Reiterstandbild an der Via Sacra", 1, 2], ["Tapferkeit im Kampf", 2, 0], ["Standhaftigkeit gegenüber dem Feind", 2, 1], ["Mut und Verantwortung für die anderen", 2, 2]], "done": "Alle drei zeigen virtus – Mut und Einsatz für Rom."},null),
-   S('kette','Rom gegen Porsenna – Ursache und Folge','Pfeile setzen',4,'chain',{"h": "Was führt wozu?", "task": "Verbinde die Kärtchen: Tippe zuerst auf die Ursache, dann auf die Folge. Es gibt 8 Pfeile.", "nodes": ["Porsenna greift Rom an", "Horatius hält die Brücke", "Mucius will Porsenna töten", "Mucius verwechselt den König mit dem Schreiber", "Mucius droht und hält die Hand ins Feuer", "Porsenna lässt Mucius beeindruckt frei", "Frieden – Rom stellt Geiseln", "Cloelia flieht durch den Tiber", "Reiterstandbild an der Via Sacra"], "edges": [[0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]], "pos": [[0.5, 0.08], [0.17, 0.3], [0.83, 0.3], [0.83, 0.54], [0.5, 0.54], [0.17, 0.54], [0.17, 0.8], [0.5, 0.8], [0.83, 0.8]], "hgt": 620, "done": "Eine Kette von Heldentaten – so erzählt es Livius."},null)]},
- l16b:{lesson:'16',part:'ueb',title:'L16 · Übungen 1–6',short:'Übungen 1–6',sub:'Latein · L16 · Ü 1–6 · D 1–3',bookId:'pontes-l16',
-  steps:[
-   S('ppp','Zurückführen erwünscht','{U}Ü 1 · D 1 · PPP antippen',2,'tarn',{h:'Finde alle PPP',task:'Tippe alle Formen an, die ein PPP sind (Partizip Perfekt Passiv).',
-    words:[['vocātum','vocāre'],['templum'],['audītum','audīre'],['dōnum'],['laudātum','laudāre'],['nōndum'],['pūnītum','pūnīre'],['verbum'],['mūtātum','mūtāre'],['iterum']],done:'PPP auf -tum/-sum kommen vom Verb: vocātum ← vocāre.'}),
-   S('whl','Vergangen und passiv','{U}Ü 2 · Form an drei Rädern einstellen',3,'wheels',{h:'Bestimme die Form',task:'Stelle Person, Numerus und Tempus an den Rädern ein.',
-    forms:[['laudātī sumus',1,1,0,'wir sind gelobt worden'],['monitae erant',3,1,1,'sie waren ermahnt worden'],['vocātus sum',1,0,0,'ich bin gerufen worden'],['missa es',2,0,0,'du bist geschickt worden'],['audītī erātis',2,1,1,'ihr wart gehört worden'],['captum erat',3,0,1,'es war gefangen worden']]}),
-   S('tar','Gut getarnt','{U}Ü 3 a · PPP antippen, Lösungswort finden',2,'tarn',{h:'Gut getarnt',task:'Tippe alle PPP an. Ihre Buchstaben ergeben ein lateinisches Wort.',sol:'VIRTUS',
-    words:[['vocātus','vocāre','V','Subst.'],['amīcus',null,'A','Substantiv'],['missī','mittere','I','Subst.'],['templum',null,'E','Substantiv'],['rogāta','rogāre','R','Subst.'],['magna',null,'N','Adjektiv'],['captī','capere','T','Subst.'],['hortī',null,'O','Substantiv'],['ductum','dūcere','U','Subst.'],['bona',null,'L','Adjektiv'],['laudātās','laudāre','S','Subst.']],done:'virtūs – Tapferkeit, Tüchtigkeit: das große Thema der Lektion.'}),
-   S('wor','Wortarten der übrigen Wörter','{U}Ü 3 b · Substantiv oder Adjektiv?',1,'sorter',{h:'Substantiv oder Adjektiv?',task:'Ziehe die Wörter, die kein PPP sind, in die passende Spalte.',cats:['Substantiv','Adjektiv'],
-    items:[['amīcus',0],['templum',0],['magna',1],['hortī',0],['bona',1]]}),
-   S('mem','Infinitive aus PPPs erschließen','{U}Ü 4 · Memory: PPP und Infinitiv',3,'memory',{h:'Memory: PPP und Infinitiv',task:'Decke zwei Karten auf: ein PPP und den passenden Infinitiv.',
-    pairs:[['captum','capere'],['missum','mittere'],['vīsum','vidēre'],['datum','dare'],['positum','pōnere'],['mōtum','movēre'],['scrīptum','scrībere'],['ductum','dūcere']]}),
-   S('end','Jeder Anfang hat auch ein Ende','{U}Ü 5 · Satzanfang und Ende verbinden',2,'pairs',{h:'Welches Ende passt?',task:'Tippe einen Satzanfang an und dann das passende Ende. Achte auf Kasus, Numerus und Genus.',
-    pairs:[['Puellae ā mātre …','vocātae sunt.'],['Templum ā Rōmānīs …','aedificātum est.'],['Mārcus ā patre …','laudātus est.'],['Servī ā dominō …','pūnītī sunt.'],['Villa ab hostibus …','dēlēta est.']]}),
-   S('bau','Formen-Baukasten','{U}D 2 · PPP und esse zusammenstecken',3,'build',{h:'Baue das Perfekt Passiv',task:'Wähle das PPP mit der passenden Endung und die Form von esse. Beachte die KNG-Regel.',
-    items:[['Mārcus ā patre ___ (laudāre).','laudāt',['us','a','ī','ae','um'],0,['est','sunt','erat'],0,'Markus ist vom Vater gelobt worden.'],['Puellae ā magistrō ___ (vocāre).','vocāt',['us','a','ī','ae','um'],3,['est','sunt','erat'],1,'Die Mädchen sind vom Lehrer gerufen worden.'],['Templum ā Rōmānīs ___ (aedificāre).','aedificāt',['us','a','ī','ae','um'],4,['est','sunt','erant'],0,'Der Tempel ist von den Römern gebaut worden.'],['Servī ā dominō ___ (pūnīre).','pūnīt',['us','a','ī','ae','um'],2,['est','sunt','erat'],1,'Die Sklaven sind vom Herrn bestraft worden.']]}),
-   S('cha','Chaos','{U}Ü 6 · D 3 · Pronomina in Spalten ziehen',2,'sorter',{h:'Welche Art von Pronomen?',task:'Ziehe jedes Pronomen in die passende Spalte.',cats:['Relativpronomen','Personalpronomen','Demonstrativpronomen'],
-    items:[['quem',0],['quae',0],['cuius',0],['vōbīs',1],['ego',1],['nōbīs',1],['hic',2],['illa',2],['eius',2],['huius',2]]})]},
- l16c:{lesson:'16',part:'ueb',title:'L16 · Übungen 7–11',short:'Übungen 7–11',sub:'Latein · L16 · Ü 7–11 · D 4–5',bookId:'pontes-l16',
-  steps:[
-   S('sgl','Hier dreht sich alles um eine Person','{U}Ü 7 · D 4 · Satzglied antippen',3,'quiz',{h:'Welches Satzglied ist das Relativpronomen?',opts:['Subjekt','Akkusativobjekt','Dativobjekt','adverbiale Bestimmung','Attribut'],
-    qs:[['Amīcus, **quī** in forō stat, Mārcum salūtat.',0,'quī ist Subjekt des Relativsatzes.'],['Amīcus, **quem** Mārcus salūtat, laetus est.',1,'quem = wen? → Akkusativobjekt.'],['Amīcus, **cui** Mārcus librum dat, gaudet.',2,'cui = wem? → Dativobjekt.'],['Amīcus, **quōcum** Mārcus ambulat, rīdet.',3,'quōcum = mit dem → adverbiale Bestimmung.'],['Der Hund, **dessen** Besitzer krank ist, bellt.',4,'dessen bestimmt das Nomen „Besitzer“ näher → Attribut.'],['Die Lehrerin, **mit der** wir sprechen, lacht.',3,'mit der → adverbiale Bestimmung (Begleitung).']]}),
-   S('arr','Manches ist relativ','{U}Ü 8 · D 5 · Pronomen wählen, Pfeil zum Bezugswort',4,'arrow',{h:'Wähle das Relativpronomen – und zeige auf sein Bezugswort',task:'1. Tippe das passende Relativpronomen an. 2. Tippe dann das Wort an, auf das es sich bezieht.',
-    items:[{s:['Mārcus','amīcōs','salūtat,','?','in','forō','vīdit.'],opt:['quōs','quās','quem'],ans:0,gap:3,ref:1,kng:'m',de:'Markus grüßt die Freunde, die er auf dem Forum gesehen hat.'},{s:['Puella,','?','māter','vocāverat,','domum','properāvit.'],opt:['quam','quae','cuius'],ans:2,gap:1,ref:0,kng:'f',de:'Das Mädchen, dessen Mutter gerufen hatte, eilte nach Hause.'},{s:['Templum,','?','Rōmānī','aedificāvērunt,','magnum','est.'],opt:['quem','quod','quae'],ans:1,gap:1,ref:0,kng:'n',de:'Der Tempel, den die Römer gebaut haben, ist groß.'},{s:['Senātor','servōs,','?','in','urbem','vēnerat,','dīmīsit.'],opt:['quibuscum','quōcum','quōs'],ans:0,gap:2,ref:1,kng:'m',de:'Der Senator entließ die Sklaven, mit denen er in die Stadt gekommen war.'}]}),
-   S('pan','Pantomime','{U}Ü 9 · iPad als Spielkarte',1,'pant',{words:['currere','dormīre','rīdēre','legere','scrībere','clāmāre','natāre','ambulāre','dīcere','pūnīre','trānāre','pugnāre']},null),
-   S('aci','AcI im Passiv: vorher oder gleichzeitig?','{U}Ü 10 · auf den Zeitstrahl ziehen',2,'sorter',{h:'Zeitverhältnis im AcI',task:'Ziehe jeden Satz zum passenden Zeitverhältnis. Achte auf den Infinitiv.',cats:['vorzeitig (Infinitiv Perfekt Passiv)','gleichzeitig (Infinitiv Präsens Passiv)'],
-    items:[['Mārcus audit amīcum laudātum esse.',0],['Mārcus audit amīcum laudārī.',1],['Constat urbem dēlētam esse.',0],['Videō puellās vocārī.',1]]}),
-   S('deu','Fit für Deutsch','{U}Ü 11 · Fremdwort und lateinisches Verb verbinden',2,'pairs',{h:'Woher kommt das Fremdwort?',task:'Tippe ein Fremdwort an und dann das lateinische Verb, von dessen PPP es stammt.',
-    pairs:[['Diktat','dīcere (dictum)'],['Produkt','prōdūcere (prōductum)'],['Motiv','movēre (mōtum)'],['Version','vertere (versum)']]})]},
- l16d:{lesson:'16',part:'pont',title:'L16 · Ponticulus',short:'Ponticulus',sub:'Latein · L16 · Ponticulus 1–3',bookId:'pontes-l16',
-  steps:[
-   S('tab','Kasus und Numerus','{U}Ponticulus 1 · Formen ins Raster ziehen',3,'sorter',{h:'In welches Feld gehört die Form?',task:'Ziehe jede Form in das passende Feld. Manche Formen passen in zwei Felder – sie kommen zweimal vor.',grid:true,
-    cats:['Nom. Sg.','Nom. Pl.','Gen. Sg.','Gen. Pl.','Dat. Sg.','Dat. Pl.','Akk. Sg.','Akk. Pl.','Abl. Sg.','Abl. Pl.'],
-    items:[['rēgum',3],['mīlitī',4],['pācem',6],['patrēs',[1,7]],['patrēs',[1,7]],['homō',0],['corpore',8],['nōminibus',[5,9]],['nōminibus',[5,9]],['vōcis',2]]}),
-   S('adj','Adjektiv anpassen','{U}Ponticulus 2 · Endung wählen',2,'quiz',{h:'Welche Form passt (KNG)?',
-    qs:[['templō ___ (magnus)',['magnō','magnā','magnum'],0,'templō ist Dat./Abl. Sg. n. → magnō.'],['puellās ___ (bonus)',['bonōs','bonās','bona'],1,'puellās ist Akk. Pl. f. → bonās.'],['mīlitum ___ (fortis)',['fortium','fortibus','fortem'],0,'mīlitum ist Gen. Pl. → fortium.'],['nocte ___ (longus)',['longā','longō','longa'],0,'nocte ist Abl. Sg. f. → longā.']]}),
-   S('rel','Relativsatz oder Hauptsatz?','{U}Ponticulus 3 · Unterschied erkennen',1,'quiz',{h:'Was ist der Unterschied?',
-    qs:[['Mārcus amīcum, **quem** in forō vīdit, salūtat.',['Relativsatz – „den“ bezieht sich auf amīcum.','Hauptsatz – „ihn“ ist ein Personalpronomen.','AcI'],0,'quem leitet einen Relativsatz ein.'],['Mārcus amīcum salūtat. **Eum** in forō vīdit.',['Relativsatz','Zwei Hauptsätze – eum ist ein Personalpronomen („ihn“).','AcI'],1,'Statt eines Relativsatzes stehen zwei Hauptsätze.']]})]},
- /* 1.720: „Lektion kompakt“ – Selbststudium: Pflicht der Reihe nach, danach Additum; Abgabe nur bei Bedarf (1.721). Eigene Beispiele (Buchinhalte nur in der privaten Datei, „lps“). */
- l17k:{lesson:'17',part:'komp',self:1,seq:1,title:'L17 · Lektion kompakt',short:'Lektion kompakt',sub:'Latein · L17 · Pflicht und Additum',bookId:'pontes-l17',
-  text:'sum',steps:[
-   S('sum','Worum geht es?','{T}Zusammenfassung lesen · Sätze antippen',6,'read',{h:'Hannibal zieht über die Alpen',task:'Lies die Zusammenfassung. Tippe dann zu jeder Frage den Satz an, in dem die Antwort steht.',src:'Eigene Zusammenfassung (Beispiel, ohne Buchdatei)',
-    paras:[['Im Jahr 218 v. Chr. begann der Zweite Punische Krieg zwischen Rom und Karthago.','Der karthagische Feldherr Hannibal wollte Rom nicht über das Meer, sondern über Land angreifen.','Deshalb zog er mit einem großen Heer und vielen Elefanten von Spanien aus nach Norden.'],['Der schwierigste Teil des Weges waren die Alpen.','Schnee, Kälte und steile Pfade machten den Soldaten große Angst.','Viele Männer und Tiere stürzten ab oder erfroren.'],['Hannibal ermutigte seine Soldaten mit einer Rede: Von oben könne man schon Italien sehen.','Nach etwa zwei Wochen erreichte das Heer die Poebene – aber es hatte fast die Hälfte der Soldaten verloren.','Trotzdem besiegte Hannibal die Römer danach in mehreren Schlachten.']],
-    qs:[['Wann begann der Zweite Punische Krieg?',0],['Wie wollte Hannibal Rom angreifen?',1],['Was war der schwierigste Teil des Weges?',3],['Was machte den Soldaten Angst?',4],['Wie ermutigte Hannibal seine Soldaten?',6],['Welchen Preis zahlte das Heer für den Weg?',7]],
-    done:'Jetzt kennst du die Geschichte – weiter mit den Vokabeln.'},null),
-   S('v1','Vokabeln I','Bedeutung eintippen',8,'vcard',{h:'Was bedeutet das Wort?',task:'Tippe die deutsche Bedeutung ein. Eine Bedeutung reicht.',
-    items:[['ācer, ācris, ācre','Adj.','scharf, heftig, energisch'],['fortis, fortis, forte','Adj.','tapfer, stark'],['celer, celeris, celere','Adj.','schnell'],['omnis, omnis, omne','Adj.','jeder, ganz; Pl.: alle'],['fēlīx, Gen. fēlīcis','Adj.','glücklich, erfolgreich'],['ingēns, Gen. ingentis','Adj.','gewaltig, riesig'],['mōns, montis m.','Subst.','Berg'],['iter, itineris n.','Subst.','Weg, Reise, Marsch']]},null),
-   S('idk','Adjektive der i-Deklination','Endungen erkennen · zuordnen',8,'sorter',{h:'Woran erkennst du die i-Deklination?',task:'Ziehe jede Form zu der Endung, die typisch für die i-Deklination ist.',
-    info:'<table class="ift"><tr><th></th><th>3 Endungen</th><th>2 Endungen</th><th>1 Endung</th></tr><tr><td>Nom. Sg.</td><td>ācer, ācris, ācre</td><td>fortis, forte</td><td>fēlīx</td></tr><tr><td>Gen. Sg.</td><td colspan="3">ācris · fortis · fēlīcis</td></tr></table><p><b>Typisch i:</b> Abl. Sg. auf <b>-ī</b> (fortī) · Gen. Pl. auf <b>-ium</b> (fortium) · Nom./Akk. Pl. n. auf <b>-ia</b> (fortia)</p>',
-    cats:['Abl. Sg. -ī','Gen. Pl. -ium','Nom./Akk. Pl. n. -ia'],
-    items:[['fortī',0],['ācrī',0],['fēlīcī',0],['celerī',0],['omnium',1],['ingentium',1],['ācrium',1],['fortium',1],['omnia',2],['ingentia',2],['gravia',2],['fēlīcia',2]],done:'Merke: -ī, -ium, -ia – daran erkennst du die i-Deklination.'},null),
-   S('kp','KNG-Partner','Nomen und Adjektiv verbinden',10,'pairs',{h:'Welches Adjektiv passt?',task:'Tippe ein Nomen an und dann die Adjektivform, die in Kasus, Numerus und Genus passt.',
-    pairs:[['mīlitum','fortium'],['montem','ingentem'],['itinera','brevia'],['hostibus','ācribus'],['ducis','fēlīcis'],['templō','nōbilī'],['elephantōs','celerēs']],done:'KNG-gleich heißt nicht endungsgleich: mīlit-um, aber fort-ium.'},null),
-   S('v2','Vokabeln II','Bedeutung eintippen',8,'vcard',{h:'Was bedeutet das Wort?',task:'Tippe die deutsche Bedeutung ein. Eine Bedeutung reicht.',
-    items:[['brevis, breve','Adj.','kurz'],['gravis, grave','Adj.','schwer, ernst'],['facilis, facile','Adj.','leicht'],['difficilis, difficile','Adj.','schwierig'],['nōbilis, nōbile','Adj.','berühmt, adlig, vornehm'],['potēns, Gen. potentis','Adj.','mächtig'],['hostis, hostis m.','Subst.','Feind'],['trānsīre','Verb','hinübergehen, überschreiten']]},null),
-   S('rsa','Relativer Satzanschluss','Erkennen und übersetzen',10,'quiz',{h:'Wie übersetzt du den Satzanfang?',
-    info:'<p>Steht ein Relativpronomen <b>am Satzanfang nach einem Punkt</b>, ist es ein <b>relativer Satzanschluss</b>. Es bezieht sich auf den Satz davor.</p><p>Übersetze es mit einem <b>Demonstrativpronomen</b> (dieser, diese, dieses) – der Satz bleibt ein Hauptsatz:<br><i>Hannibal Alpēs vīdit. <b>Quās</b> trānsiit.</i> – Hannibal sah die Alpen. <b>Diese</b> überquerte er.</p>',
-    qs:[['Hannibal ad Alpēs vēnit. **Quās** cum elephantīs trānsiit.',['Die er mit den Elefanten überquerte.','Diese überquerte er mit den Elefanten.','Welche überquerte er mit den Elefanten?'],1,'Quās bezieht sich auf Alpēs (f. Pl.) → „Diese überquerte er …“ – ein Hauptsatz.'],
-     ['Mīlitēs nivem vīdērunt. **Quae** eōs terruit.',['Dieser erschreckte sie.','Der sie erschreckte.','Was erschreckte sie?'],0,'Quae bezieht sich auf nivem (f. Sg.): „Dieser (Schnee) erschreckte sie.“'],
-     ['Dux mīlitēs convocāvit. **Quibus** dīxit: „Nōlīte timēre!“',['Welchen sagte er: „Fürchtet euch nicht!“?','Denen er sagte: „Fürchtet euch nicht!“','Diesen sagte er: „Fürchtet euch nicht!“'],2,'Quibus = et eīs → „Diesen sagte er …“'],
-     ['Rōmānī Hannibalem timēbant. **Cuius** exercitus ingēns erat.',['Dessen Heer war gewaltig.','Dessen Heer gewaltig war.','Wessen Heer war gewaltig?'],0,'Cuius → „dessen“ – aber als Hauptsatz: „Dessen Heer war gewaltig.“'],
-     ['Hannibal, **quī** dux fortis erat, Rōmānōs vīcit.',['relativer Satzanschluss','Relativsatz'],1,'Hier steht quī nach einem Komma mitten im Satz → normaler Relativsatz.'],
-     ['Iter longum et difficile erat. **Quod** mīlitēs tamen superāvērunt.',['Den die Soldaten trotzdem überwanden.','Was überwanden die Soldaten trotzdem?','Diesen überwanden die Soldaten trotzdem.'],2,'Quod bezieht sich auf iter (n. Sg.) → „Diesen (Weg) überwanden die Soldaten trotzdem.“']],
-    done:'Relativpronomen nach Punkt → mit „dieser, diese, dieses“ übersetzen.'},null),
-   S('pt','Probetest','Vokabeln und KNG · so oft du willst',8,'ptest',{h:'Probetest',nA:8,nB:5,
-    voc:[['ācer, ācris, ācre','Adj.','scharf, heftig, energisch'],['fortis, forte','Adj.','tapfer, stark'],['celer, celeris, celere','Adj.','schnell'],['omnis, omne','Adj.','jeder, ganz; Pl.: alle'],['fēlīx, Gen. fēlīcis','Adj.','glücklich, erfolgreich'],['ingēns, Gen. ingentis','Adj.','gewaltig, riesig'],['mōns, montis m.','Subst.','Berg'],['iter, itineris n.','Subst.','Weg, Reise, Marsch'],['brevis, breve','Adj.','kurz'],['gravis, grave','Adj.','schwer, ernst'],['facilis, facile','Adj.','leicht'],['difficilis, difficile','Adj.','schwierig'],['nōbilis, nōbile','Adj.','berühmt, adlig, vornehm'],['potēns, Gen. potentis','Adj.','mächtig'],['hostis, hostis m.','Subst.','Feind'],['trānsīre','Verb','hinübergehen, überschreiten']],
-    kng:[['mīlitum','Gen. Pl. m.',['fortium','fortibus','fortēs'],0,['fortis','fēlīx','ācer'],0],['montem','Akk. Sg. m.',['ingēns','ingentem','ingentī'],1,['potēns','ingēns','gravis'],1],['itinere','Abl. Sg. n.',['brevī','breve','brevem'],0,['brevis','celer','facilis'],0],['hostēs','Nom./Akk. Pl. m.',['ācria','ācrēs','ācrium'],1,['ācer','fortis','omnis'],0],['ducis','Gen. Sg. m.',['fēlīcī','fēlīcis','fēlīcem'],1,['nōbilis','fēlīx','potēns'],1],['templa','Nom./Akk. Pl. n.',['nōbilēs','nōbilia','nōbilibus'],1,['gravis','facilis','nōbilis'],2],['mīlitibus','Dat./Abl. Pl. m.',['omnēs','omnium','omnibus'],2,['omnis','ingēns','celer'],0],['nāvem','Akk. Sg. f.',['celerem','celerī','celere'],0,['brevis','celer','ācer'],1],['labōre','Abl. Sg. m.',['gravī','gravem','grave'],0,['gravis','difficilis','fortis'],0],['urbis','Gen. Sg. f.',['potentem','potentis','potentium'],1,['potēns','ingēns','fēlīx'],0]]},null),
-   S('ab','Vokabel-Memory','Latein und Deutsch finden',5,'memory',{h:'Memory: Vokabel und Bedeutung',task:'Decke zwei Karten auf: ein lateinisches Wort und seine Bedeutung.',
-    pairs:[['ācer','scharf'],['celer','schnell'],['fēlīx','glücklich'],['ingēns','gewaltig'],['brevis','kurz'],['gravis','schwer'],['potēns','mächtig'],['mōns','Berg']]},null),
-   S('ac','Satzanschluss übersetzen','Die richtige Übersetzung wählen',5,'quiz',{h:'Welche Übersetzung ist richtig?',
-    qs:[['Caesar mīlitēs mīsit. **Quōs** hostēs nōn vīdērunt.',['Diese sahen die Feinde nicht.','Die die Feinde nicht sahen.','Welche sahen die Feinde nicht?'],0,'Quōs (Akk. Pl. m.) = „diese“ – Objekt, die Feinde sind Subjekt.'],
-     ['Puella epistulam lēgit. **Quā** lēctā flēvit.',['Die gelesen sie weinte.','Nachdem sie diesen gelesen hatte, weinte sie.','Welchen las sie weinend?'],1,'Quā lēctā = Ablativus absolutus mit Satzanschluss: „Nachdem sie diesen (Brief) gelesen hatte …“'],
-     ['Hannibal Rōmānōs vīcit. **Quōrum** dux fūgit.',['Deren Anführer floh.','Dessen Anführer floh.','Wessen Anführer floh?'],0,'Quōrum (Gen. Pl.) → „deren“.'],
-     ['Urbs magna erat. **In quā** multī hominēs habitābant.',['In der viele Menschen wohnten.','In welcher wohnten viele Menschen?','In dieser wohnten viele Menschen.'],2,'In quā → „In dieser“ – Hauptsatz.']]},null),
-   S('ad','Fremdwörter','Fremdwort und lateinisches Wort verbinden',4,'pairs',{h:'Woher kommt das Fremdwort?',task:'Tippe ein Fremdwort an und dann das lateinische Wort, von dem es kommt.',
-    pairs:[['Omnibus („für alle“)','omnis'],['Brief','brevis'],['gravierend','gravis'],['Potenz','potēns'],['Transit','trānsīre'],['nobel','nōbilis'],['Fort','fortis']]},null),
-   S('ae','KNG-Profi','Form und Grundform finden',6,'kng3',{h:'Welche Adjektivform passt – und wie lautet die Grundform?',task:'Wähle zuerst die passende Adjektivform, dann die Grundform (Nom. Sg. m.).',
-    items:[['mare','Nom./Akk. Sg. n.',['ācer','ācre','ācrem'],1,['ācer','fortis','omnis'],0],['nocte','Abl. Sg. f.',['brevī','breve','brevis'],0,['brevis','gravis','celer'],0],['corpora','Nom./Akk. Pl. n.',['fortēs','fortia','fortium'],1,['fortis','fēlīx','potēns'],0],['rēgum','Gen. Pl. m.',['potentum','potentium','potentibus'],1,['ingēns','potēns','nōbilis'],1],['patrī','Dat. Sg. m.',['fēlīcī','fēlīcem','fēlīcis'],0,['fēlīx','celer','ācer'],0],['flūmina','Nom./Akk. Pl. n.',['celeria','celerēs','celerium'],0,['celer','facilis','brevis'],0]]},null)]},
- /* 1.720: Test zu „L17 kompakt“ – nur für die Lehrkraft zum Verteilen: ein Versuch, keine Lösungen, Abgabe; Teil A und B zählen 50:50 */
- l17t:{lesson:'17',part:'ktest',exam:1,title:'L17 · Test Vokabeln und KNG',short:'Test L17',sub:'Latein · L17 · Vokabeln und KNG (50:50)',bookId:'pontes-l17',
-  steps:[]}
-
-};
-/* Beschriftungen (Aufgabe → Lösung) je Station – gleiche Reihenfolge wie die Fehlernummern in der Abgabe */
-const TP=['','1. Person','2. Person','3. Person'],NU=['Singular','Plural'],TE=['Perfekt Passiv','Plusquamperfekt Passiv'];
-function labels(st,d){const o=d||st.own;if(!o)return [];switch(st.type){
- case 'sorter':return o.items.map(([t,c])=>[t,(Array.isArray(c)?c:[c]).map(i=>o.cats[i]).join(' / ')]);
- case 'swiper':return o.cards.map(c=>[c[0],c[1]?o.r:o.l]);
- case 'quiz':return o.qs.map(q=>Array.isArray(q[1])?[q[0].replace(/\*\*/g,''),q[1][q[2]]]:[q[0].replace(/\*\*/g,''),o.opts[q[1]]]);
- case 'pairs':case 'memory':return o.pairs.map(p=>[p[0],p[1]]);
- case 'order':return o.items.map((t,i)=>['Schritt '+(i+1),t]);
- case 'tarn':return o.words.map(w=>[w[0],w[1]?'PPP ← '+w[1]:'kein PPP']);
- case 'wheels':return o.forms.map(f=>[f[0],TP[f[1]]+', '+NU[f[2]]+', '+TE[f[3]]+(f[4]?' – „'+f[4]+'“':'')]);
- case 'build':return o.items.map(it=>[it[0],it[1]+it[2][it[3]]+(it[7]?' '+it[7]:'')+' '+it[4][it[5]]]);
- case 'read':{const T=o.paras.flat();return o.qs.map(q=>[q[0],T[q[1]]])}
- case 'arrow':return o.items.map(it=>[it.s.map((w,i)=>i===it.gap?'___':w).join(' '),it.opt[it.ans]+' → '+it.s[[].concat(it.ref)[0]].replace(/[,.]$/,'')]);
- case 'kolo':return o.lines.map(l=>[l[0].replace(/\*\*/g,''),['Hauptsatz','Nebensatz 1. Grades','Nebensatz 2. Grades','Nebensatz 3. Grades'][l[1]]]);
- case 'duel':return o.items.map(it=>[(it.m==='e'?'(eingerückt) ':'(Blocksatz) ')+it.lines.map(x=>x[0]).join(' ').replace(/\*\*/g,''),'Prädikat des Hauptsatzes: '+[].concat(it.ans).join(' … ')]);
- case 'vcard':return o.items.map(it=>[it[0],it[2]]);
- case 'kng3':return o.items.map(it=>[it[0]+' ('+it[1]+')',it[2][it[3]]+' ← '+it[4][it[5]]]);
- case 'ptest':return [...o.voc.map(v=>[v[0],v[2]]),...o.kng.map(it=>[it[0]+' ('+it[1]+')',it[2][it[3]]+' ← '+it[4][it[5]]])];
- default:return []}}
-/* 1.720: Test L17 = Probetest-Station als Prüfung (ein Versuch, keine Lösungen) */
-for(const st of LP.l17k.steps.slice(7))st.add=1;
-LP.l17t.steps=[{...LP.l17k.steps.find(x=>x.k==='pt'),k:'te',t:'Test',d:'Vokabeln und KNG · ein Versuch',min:15,own:{...LP.l17k.steps.find(x=>x.k==='pt').own,h:'Test',exam:1,nA:10,nB:6}}];
-const C={mk:'Markieren',hgr:'Tabelle',kette:'Gefüge',lie:'Lesen',hel:'Helden',exe:'exemplum',seq:'Reihenfolge',ppp:'PPP',mem:'Memory',whl:'Formen',bau:'Baukasten',end:'Satzenden',tar:'Getarnt',wor:'Wortarten',cha:'Chaos',arr:'Relativ',sgl:'Satzglied',tab:'Kasus',adj:'Adjektiv',aci:'AcI',deu:'Fremdwörter',rel:'Unterschied',pan:'Pantomime',sum:'Lesen',v1:'Vokabeln I',idk:'i-Dekl.',kp:'KNG-Partner',v2:'Vokabeln II',rsa:'Satzanschluss',pt:'Probetest',ab:'Memory',ac:'Übersetzen',ad:'Fremdwörter',ae:'KNG-Profi',te:'Test'};
-for(const P of Object.values(LP))for(const st of P.steps)st.c=C[st.k]||st.k;
-window.LP=LP;window.lpLabels=labels;
-})();
-;
-
-/* ==== cm-html.js ==== */
-/* 12.25: Lerneinheiten als HTML-Datei einlesen.
-   Eine HTML-Datei einer Lerneinheit („Für Kollegen …“ oder eine exportierte Einheit) trägt die Einheit selbst in sich
-   (window.CM_EMBED_BOOK=…). Optional: window.CM_EMBED_REIHE=… (Titel, Einträge und Angaben der Reihe, ohne die Einheiten).
-   cmHtmlToFiles(Dateien) ersetzt HTML-Dateien durch gleichwertige .cmeinheit-/.cmreihe-Dateien – Einheiten derselben Reihe
-   werden wieder zu einer Reihe zusammengesetzt. Aus der Datei wird kein Programmcode ausgeführt, nur die Daten gelesen. */
-(()=>{
- const grab=(t,name)=>{const m='window.'+name+'=';let i=t.indexOf(m);while(i>=0&&t[i+m.length]!=='{'&&t[i+m.length]!=='[')i=t.indexOf(m,i+1);if(i<0)return null;let j=i+m.length;
-  /* JSON-Wert vom Anfang bis zum passenden Ende lesen (Klammern zählen, Zeichenketten überspringen) */
-  const c0=t[j];if(c0!=='{'&&c0!=='[')return null;let d=0,s=false,e=false;for(let k=j;k<t.length;k++){const c=t[k];
-   if(s){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')s=false;continue}
-   if(c==='"')s=true;else if(c==='{'||c==='[')d++;else if(c==='}'||c===']'){d--;if(!d){try{return JSON.parse(t.slice(j,k+1))}catch{return null}}}}
-  return null};
- const isHtml=f=>/\.html?$/i.test(f.name||'')||/^text\/html/.test(f.type||'');
- window.cmHtmlParse=text=>{const u=grab(text,'CM_EMBED_BOOK');/* 12.31: auch Buchdateien mit Lernpaketen (lps), z. B. „L16A … für Kollegen“ */if(!u||u.type!=='classroom-lerneinheit'||!(u.def||(u.lps&&typeof u.lps==='object')))return null;return {unit:u,reihe:grab(text,'CM_EMBED_REIHE')}};
- /* 12.32: jede exportierte Datei (Reihe, Paket, Einheit) kann als HTML reisen: window.CM_EMBED_FILE={name,data} trägt die Originaldatei */
- const embFile=t=>{const e=grab(t,'CM_EMBED_FILE');return e&&typeof e.name==='string'&&typeof e.data==='string'?e:null};
- 
- window.cmHtmlToFiles=async files=>{const out=[],R={};
-  for(const f of files||[]){if(!f||!isHtml(f)){out.push(f);continue}let p=null,t='';try{t=await f.text()}catch{}const ef=embFile(t);if(ef){out.push(new File([ef.data],ef.name,{type:'application/json'}));continue}try{p=cmHtmlParse(t)}catch{}
-   if(!p){out.push(f);continue}
-   const r=p.reihe;if(r&&r.id){(R[r.id]??={meta:r,units:{}}).units[p.unit.id]=p.unit;continue}
-   out.push(new File([JSON.stringify(p.unit)],f.name.replace(/\.html?$/i,'')+'.cmeinheit',{type:'application/json'}))}
-  for(const {meta,units} of Object.values(R)){const have=new Set(Object.keys(units));
-   /* Reihenfolge: wie in der Reihe angegeben; Einträge ohne Einheit (Texte) bleiben, fehlende Einheiten entfallen */
-   const entries=(meta.entries||[]).filter(e=>!e.u||have.has(e.u));const d={...meta,type:'classroom-reihe',entries,units:{}};
-   for(const e of entries)if(e.u&&units[e.u])d.units[e.u]=units[e.u];for(const [id,u] of Object.entries(units))if(!d.units[id])d.units[id]=u;
-   out.push(new File([JSON.stringify(d)],String(meta.title||'Reihe').replace(/[\/\\:*?"<>|]/g,'-')+'.cmreihe',{type:'application/json'}))}
-  return out};
- /* Text einer Datei lesen – bei HTML die eingebettete Einheit als JSON-Text */
- window.cmFileText=async f=>{const t=await f.text();if(!isHtml(f)&&!/^\s*</.test(t))return t;const ef=embFile(t);if(ef)return ef.data;const p=cmHtmlParse(t);return p?JSON.stringify(p.unit):t};
-
- /* 12.32: Übersicht für die Finder-Vorschau (Leertaste) – reines HTML ohne Skript, denn die Vorschau führt keine Skripte aus */
- const H=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const CSS='.cmq{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:#243247;max-width:860px;margin:0 auto;padding:28px 22px 40px}.cmq *{box-sizing:border-box}.cmq .k{font-size:12.5px;color:#6b7a90}.cmq h1{font-size:24px;line-height:1.2;margin:8px 0 4px}.cmq .s{color:#6b7a90;margin:0 0 14px}.cmq .ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.cmq .ch span{font-size:12.5px;font-weight:600;color:#2f5f9b;background:#e8eef7;border-radius:99px;padding:2px 10px}.cmq .ls{background:#fff;border:1px solid #dde3ec;border-radius:12px;padding:4px 16px}.cmq .it{display:flex;gap:10px;padding:9px 0;border-top:1px solid #eef1f6}.cmq .it:first-child{border:0}.cmq .it i{flex:none;width:23px;height:23px;border-radius:50%;background:#e8eef7;color:#2f5f9b;font:700 11.5px/23px sans-serif;text-align:center;font-style:normal}.cmq .it small{display:block;color:#7d8aa0;font-size:12.5px}.cmq .nt{margin-top:16px;padding:12px 14px;border-radius:10px;background:#fff6ec;border:1px solid #f3c99b;font-size:13.5px;color:#7a3f00}.cmq .ac{display:none;flex-wrap:wrap;gap:8px;margin:0 0 16px}.cmq .ac button{font:600 15px -apple-system,Inter,sans-serif;border-radius:10px;padding:11px 18px;border:1px solid #cfd8e5;background:#fff;color:#2f5f9b;cursor:pointer}.cmq .ac button.o{background:#2f5f9b;border-color:#2f5f9b;color:#fff}';
- window.cmOverviewHtml=o=>'<div class="cmq"><div class="k">▣ Classroom-Manager · '+H(o.kind||'Datei')+'</div><h1>'+H(o.title)+'</h1>'+(o.sub?'<p class="s">'+H(o.sub)+'</p>':'')+(o.chips&&o.chips.length?'<div class="ch">'+o.chips.map(c=>'<span>'+H(c)+'</span>').join('')+'</div>':'')+(o.actions||'')+(o.items&&o.items.length?'<div class="ls">'+o.items.map((x,i)=>'<div class="it"><i>'+(i+1)+'</i><div>'+H(x[0])+(x[1]?'<small>'+H(x[1])+'</small>':'')+'</div></div>').join('')+'</div>':'')+(o.note?'<div class="nt ql">'+H(o.note)+'</div>':'')+'</div>';
- /* Datei ohne Abspieler (Reihe, Paket): die Übersicht ist zugleich die Ansicht im Browser */
- window.cmWrapHtml=async o=>'<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+H(o.title)+'</title>'+await classroomSymbol()+'<style>body{margin:0;background:#f4f6fa}'+CSS+'</style></head><body>'+cmOverviewHtml(o)+'<script>window.CM_EMBED_FILE='+JSON.stringify(o.file).replace(/</g,'\\u003c')+';</'+'script></bo'+'dy></ht'+'ml>';
- /* Datei mit Abspieler (eine Lerneinheit): in der Finder-Vorschau nur die Übersicht, im Browser die Übersicht als Startseite mit „Einheit starten“ */
- window.cmQlInject=(html,o)=>{const blk='<style id="cmqls">body>*:not(#cmql){display:none!important}</style><style>#cmql{background:#f4f6fa;min-height:100vh}#cmql.live{position:fixed;inset:0;z-index:100000;overflow:auto}#cmql.live .ac{display:flex}#cmql.live .ql{display:none}'+CSS+'</style><div id="cmql">'+cmOverviewHtml(o)+'</div><script>(()=>{document.getElementById("cmqls").remove();const q=document.getElementById("cmql");q.classList.add("live");q.onclick=e=>{const b=e.target.closest("[data-cmq]");if(!b)return;q.remove();if(b.dataset.cmq==="sol")setTimeout(()=>{const a=document.querySelector("[data-a]");a&&!a.hidden&&a.click()},300)}})()</'+'script>';
-  return html.replace(/<body[^>]*>/i,m=>m+blk)};
-
-})();
-
-/* 13.06: Schülerfassung einer Lerneinheit – ohne Lehrkraft-Teile, mit Stand (Prüfsumme + Datum).
-   Gesperrte Einheiten (ganze Reihe verteilt) sind verschlüsselt; den Schlüssel bringt erst der Start-QR-Code mit.
-   Der Schlüssel ergibt sich aus dem Inhalt – ändert sich die Einheit, passt der alte Schlüssel nicht mehr. */
-(()=>{
- const te=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
- const b64u=b=>{const a=new Uint8Array(b);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
- const ub64=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const t=atob(s),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
- const sha=t=>crypto.subtle.digest('SHA-256',te.encode(t));
- const strip=u=>{const x=JSON.parse(JSON.stringify(u));if(x.def){delete x.def.vt;delete x.def.vtRec}delete x.stand;return x};
- const day=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
- 
- window.cmStuHash=async u=>hex(await sha('cm-stand|'+JSON.stringify(strip(u).def))).slice(0,12);
- window.cmStuKey=async u=>{const x=strip(u);return b64u((await sha('cm-key|'+x.id+'|'+JSON.stringify(x.def))).slice(0,16))};
- window.cmStuPlain=(u,stand)=>{const x=strip(u);x.stand={d:stand?.d||day(),h:stand.h};return x};
- window.cmStuLock=async(u,stand,k)=>{const x=cmStuPlain(u,stand),M=x.def.meta||{},key=await crypto.subtle.importKey('raw',ub64(k),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
-  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(x)));
-  return {type:'classroom-lerneinheit-locked',id:x.id,title:M.title||x.title||'Lerneinheit',meta:{subject:M.subject||'',jg:M.jg||0,reihe:M.reihe||'',n:x.def.steps.filter(s=>s&&s.k).length},stand:x.stand,enc:{iv:b64u(iv),data:b64u(data)}}};
- window.cmStuLocked=L=>!!(L&&L.type==='classroom-lerneinheit-locked'&&L.id&&/^[a-z0-9_-]+$/i.test(L.id)&&L.enc&&L.enc.data);
- window.cmStuUnlock=async(L,k)=>{try{const key=await crypto.subtle.importKey('raw',ub64(k),'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(L.enc.iv)},key,ub64(L.enc.data));const u=JSON.parse(new TextDecoder().decode(p));return u&&u.id===L.id?u:null}catch{return null}};
- /* Stand einer Einheit auf dem iPad – die Prüfsumme immer aus dem Inhalt (auch ältere Dateien ohne Stand) */
- window.cmStuStand=async u=>({h:await cmStuHash(u),d:u?.stand?.d||''});
- /* Neue Fassung geladen: nur die geänderten Stationen zurücksetzen – der Rest bleibt erhalten */
- window.cmStuReset=(id,oldU,newU)=>{if(!oldU||!oldU.def||!newU||!newU.def)return [];const sk=u=>{const o={};for(const s of u.def.steps||[])if(s&&s.k)o[s.key||s.k]=JSON.stringify(s);return o};const a=sk(oldU),b=sk(newU),ch=Object.keys(a).filter(k=>a[k]!==b[k]);
-  if(!ch.length)return ch;const K='cm-'+id+'-v1';let ST=null;try{ST=JSON.parse(localStorage.getItem(K)||'null')}catch{}if(!ST)return ch;
-  for(const k of ch){const re=new RegExp('^'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:[A-Z][A-Za-z0-9]*)?$');for(const s of Object.keys(ST))if(re.test(s))delete ST[s]}
-  try{localStorage.setItem(K,JSON.stringify(ST))}catch{}return ch};
- /* alle Einheiten aus einer Datei: Einheit, gesperrte Einheit, Reihe (auch gesperrt), Paket */
- window.cmStuUnits=d=>{if(!d)return [];const okU=u=>u&&((u.type==='classroom-lerneinheit'&&u.id&&/^[a-z0-9_-]+$/i.test(u.id)&&u.def&&Array.isArray(u.def.steps))||cmStuLocked(u));
-  if(okU(d))return [d];const L=d.type==='classroom-reihe'&&d.units?Object.values(d.units):d.type==='classroom-paket'&&Array.isArray(d.units)?d.units:[];return L.filter(okU)};
- window.cmStuDate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?m[3]+'.'+m[2]+'.':''};
-})();
-;
-
 /* ==== vocab-match.js ==== */
 /* 15.70: gemeinsame Bausteine für die Prüfung deutscher Vokabel-Bedeutungen – an EINER Stelle für
    iPad-Tests (Lehrkraft-Auswertung), Vokabelzettel (Üben) und Übersetzungs-Trainer.
@@ -6810,11 +6157,11 @@ window.LP=LP;window.lpLabels=labels;
 ;
 
 /* ==== noten/ipad-tests/daten.js ==== */
-/* iPad-Tests und Lerneinheiten 1/15 – Tests: Aufbau, Bewertung der Antworten, Verschlüsselung, Dateien.
+/* Latein-Tests am iPad 1/11 – Tests: Aufbau, Bewertung der Antworten, Verschlüsselung, Dateien.
    Was mehrere Dateien brauchen, liegt an window.cmTests (hier LT). */
 (()=>{
  const LT=window.cmTests??={};
- Object.assign(LT,{planDefault,lev,gradeLemma,gradeMeaning,synDialog,itemsOf,gradeAll,studentBase,studentUrl,studentUrlAll,vtSaveFile,vtShareFile,airdropTest,saveTestFile,parseLemmaText,normalizeTest});
+ Object.assign(LT,{leNames,planDefault,lev,gradeLemma,gradeMeaning,synDialog,itemsOf,gradeAll,studentBase,studentUrl,studentUrlAll,vtSaveFile,vtShareFile,airdropTest,saveTestFile,parseLemmaText,normalizeTest});
  const KEY='classroom-vocab-tests-v1';LT.RATIOS={'1':90,'2':80,'3':70,'4':60,'5':50};LT.SIGNS={1:'++',2:'+',3:'o',4:'-',5:'--',6:'---'};
  LT.esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  LT.isKB=t=>t?.kind==='combo';LT.vocOf=l=>(l||[]).filter(it=>!it.k);LT.grOf=l=>(l||[]).filter(it=>it&&it.k);
@@ -6822,6 +6169,10 @@ window.LP=LP;window.lpLabels=labels;
  /* 15.58: gelöschte iPad-Tests merken (mit Zeitpunkt) – damit ein Backup sie auf anderen Geräten ebenfalls entfernt */const TOMB='classroom-vt-deleted-v1';
  LT.persist=s=>{try{const old=JSON.parse(localStorage.getItem(KEY)||'{}')||{},gone=Object.keys(old).filter(id=>!(id in s));if(gone.length){let T={};try{T=JSON.parse(localStorage.getItem(TOMB)||'{}')||{}}catch{}const now=Date.now();for(const id of gone)T[id]=now;for(const id of Object.keys(T))if(id in s)delete T[id];localStorage.setItem(TOMB,JSON.stringify(T))}}catch{}try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){alert('Speichern nicht möglich: '+e.message)}};
  LT.classLabel=()=>{try{const c=classesBySubject[currentSubject].find(c=>c.id===currentClassId);return (subjects?.[currentSubject]?.name||'Latein')+' '+(c?.label||'')}catch{return 'Latein'}};
+ LT.leCls=()=>{try{return classesBySubject[currentSubject].find(c=>c.id===currentClassId)?.label||''}catch{return ''}};
+ function leNames(){const all=LT.roster(),first=n=>{const p=n.split(',');return (p.length>1?p.slice(1).join(',').trim():n.trim().split(/\s+/)[0])||n.trim()},last=n=>{const p=n.split(',');return p.length>1?p[0].trim():n.trim().split(/\s+/).slice(1).join(' ')};
+  const f=all.map(first),cnt={};f.forEach(x=>cnt[x]=(cnt[x]||0)+1);const out=all.map((full,i)=>({full,disp:cnt[f[i]]>1?f[i]+' '+((last(full)[0]||'')+'.'):f[i]}));
+  const c2={};out.forEach(x=>c2[x.disp]=(c2[x.disp]||0)+1);out.forEach(x=>{if(c2[x.disp]>1)x.disp=first(x.full)+' '+last(x.full)});return out.sort((a,b)=>a.disp.localeCompare(b.disp,'de'))}
  LT.today=()=>new Date().toLocaleDateString('sv-SE');
  /* 15.59: Schreibdatum – vorbelegt mit der nächsten Stunde dieser Klasse (läuft sie heute noch, dann heute) */
  function planDefault(){try{const TW=window.parent||window,ref=currentSubject+'::'+currentClassId,now=new Date();for(let d=0;d<42;d++){const day=new Date();day.setHours(12,0,0,0);day.setDate(day.getDate()+d);const w=day.getDay();if(w<1||w>5)continue;const pl=TW.classroomTimetableFor?.(day);if(!pl)break;const row=pl.days?.[String(w)]||{};
@@ -6940,7 +6291,7 @@ function gradeAll(test,sub){const items=itemsOf(test,sub)||[];return items.map((
 ;
 
 /* ==== noten/ipad-tests/verwaltung.js ==== */
-/* iPad-Tests und Lerneinheiten 2/15 – Fenster der Tests: Übersicht und Übungen */
+/* Latein-Tests am iPad 2/11 – Fenster der Tests: Übersicht und Übungen */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{openManager,exUrl,showExercises});
@@ -6983,7 +6334,7 @@ function gradeAll(test,sub){const items=itemsOf(test,sub)||[];return items.map((
 ;
 
 /* ==== noten/ipad-tests/uebersetzung.js ==== */
-/* iPad-Tests und Lerneinheiten 3/15 – Übersetzungs-Trainer, Nachhilfe-Paket, Anleitung */
+/* Latein-Tests am iPad 3/11 – Übersetzungs-Trainer, Nachhilfe-Paket, Anleitung */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{ttUnzip,ttDazu,ttImport,ttSchueler,ttUrl,showTextTrainer,nhLessons,nhPack,showGuide});
@@ -7104,10 +6455,12 @@ function gradeAll(test,sub){const items=itemsOf(test,sub)||[];return items.map((
 ;
 
 /* ==== noten/ipad-tests/testfenster.js ==== */
-/* iPad-Tests und Lerneinheiten 4/15 – Ein Test: Ansicht, QR-Code, Drucken */
+/* Latein-Tests am iPad 4/11 – Ein Test: Ansicht, QR-Code, Drucken */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{showTest,ratiosFor,printTest});
+ /* Kopf der Lösungen: nur für die Lehrkraft, bei mehreren Fassungen mit Auswahl */
+ LT.loesungsKopf=(t,g,groups,text)=>'<div class="vt-vokh"><span class="vt-lock">Nur für dich – wird am Smartboard nie gezeigt.</span>'+(groups.length>1?(t.gnames?'<select class="vt-gsel" onchange="this.parentNode.querySelector(\'[data-g=&quot;\'+this.value+\'&quot;]\')?.click()" aria-label="Schüler:in">'+groups.map(x=>'<option value="'+x+'"'+(x===g?' selected':'')+'>'+LT.esc((t.gnames[x]||x)+((t.fe?.noTr||[]).some(n=>t.indiv?.[n]===x)?' · ohne Übersetzung':''))+'</option>').join('')+'</select><span hidden>'+groups.map(x=>'<button type="button" data-g="'+x+'"></button>').join('')+'</span>':'<div class="vt-seg">'+groups.map(x=>'<button type="button" data-g="'+x+'" class="'+(x===g?'on':'')+'">Gruppe '+x+'</button>').join('')+'</div>'):'')+'<span class="vt-sub">'+text+'</span></div>';
  /* 10.61: drei Reiter – „Ausgeben“ (nur Sitzplan aus Schülersicht + QR-Codes, smartboardtauglich), „Vokabeln & Lösungen“ (nur für dich), „Abgaben“ */
  async function showTest(){LT.DROP=f=>LT.readSubs(f);const t=LT.state.test,groups=Object.keys(t.groups);/* 15.78: Abgaben aus Nachschreibtests automatisch übernehmen */if(!t.nachOf){let mv=false;for(const o of Object.values(LT.store()))if(o&&o.nachOf===t.id)for(const x of Object.values(o.subs||{}))if(LT.vtAdopt(o.id,t.id,LT.subName(x)))mv=true;if(mv){LT.state.test=LT.store()[t.id];return showTest()}}if(!groups.includes(LT.state.g))LT.state.g=groups[0];const g=LT.state.g,items=t.groups[g];LT.state.tab=LT.state.tab||'aus';const tab=LT.state.tab;
   const qrOf=u=>{try{return classroomQrSvg(u,{ecc:'M',boost:false,dark:'#243247',border:3})}catch(e){return '<p class="vt-warn">QR-Code nicht möglich: '+LT.esc(e.message)+'</p>'}};
@@ -7117,12 +6470,12 @@ function gradeAll(test,sub){const items=itemsOf(test,sub)||[];return items.map((
   const qrCard=x=>'<div class="vt-card vt-qr vt-qr2"><b>'+(groups.length>1?'<b class="vg vg'+LT.esc(x)+'">'+LT.esc(x)+'</b> Gruppe '+LT.esc(x):'Test ausgeben')+'</b><button type="button" class="vt-qrimg vt-qrtap" data-bigqr="'+LT.esc(x)+'" title="Antippen: groß zeigen">'+qrs[x]+'</button></div>';
   const isG=t.kind==='grammar';let body='';
   if(tab==='vok'&&isG)body=LT.grammarSolutions(t,g,groups,items,total);
-  else if(tab==='aus')body='<div class="vt-aus'+(t.indiv?' vt-indiv':'')+'"><div class="vt-aus-plan">'+(t.indiv?'<div class="vt-card vt-seats"><b>Individueller Test</b><div class="vt-sub">Jede:r hat einen eigenen Test ('+Object.keys(t.groups).length+' Fassungen). Verteile die Test-Datei oder den Link – beim Öffnen wählt jede:r den eigenen Namen und bekommt automatisch die eigene Fassung. Einzelne QR-Codes zum Ausgeben gibt es dafür nicht.</div></div>':'')+(t.indiv?'':(seatMapHtml(t)||'<div class="vt-card vt-seats"><b>Gruppen im Sitzplan</b><div class="vt-sub">Nur eine Gruppe – kein Sitzplan nötig.</div></div>'))+rulesHtml(t)+'</div><div class="vt-aus-side">'
+  else if(tab==='aus'){const QRS='<div class="vt-qrs">'+groups.map(qrCard).join('')+'</div>'+(groups.length>1?'<button type="button" class="vt-btn vt-bothqr" data-bothqr title="Beide QR-Codes bildschirmfüllend nebeneinander zeigen – antippen schließt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="8" height="8" rx="1"/><rect x="14" y="6" width="8" height="8" rx="1"/><path d="M4.5 8.5h3v3h-3zM16.5 8.5h3v3h-3z" fill="currentColor"/><path d="M2 18h20"/></svg>Beide QR-Codes groß zeigen</button>':'');body='<div class="vt-aus'+(t.indiv?' vt-indiv':'')+'"><div class="vt-aus-plan">'+(t.indiv?'<div class="vt-card vt-seats"><b>Individueller Test</b><div class="vt-sub">Jede:r hat einen eigenen Test ('+Object.keys(t.groups).length+' Fassungen). Verteile die Test-Datei oder den Link – beim Öffnen wählt jede:r den eigenen Namen und bekommt automatisch die eigene Fassung. Einzelne QR-Codes zum Ausgeben gibt es dafür nicht.</div></div>':'')+(t.indiv?'':(seatMapHtml(t)||'<div class="vt-card vt-seats"><b>Gruppen im Sitzplan</b><div class="vt-sub">Nur eine Gruppe – kein Sitzplan nötig.</div></div>'))+rulesHtml(t)+'</div><div class="vt-aus-side">'
    +'<div class="vt-card vt-abw"><b>Abgabe</b><div class="vt-seg" role="group" aria-label="Abgabe"><button type="button" data-abw="i" class="'+(t.ab==='i'?'on':'')+'">IServ-Aufgabe</button><button type="button" data-abw="q" class="'+(t.ab==='i'?'':'on')+'">QR-Code</button></div><div class="vt-sub">'+(t.ab==='i'?'Schüler sichern am Ende eine Abgabe-Datei und laden sie in IServ → Aufgaben hoch. Lege dort vorher eine Aufgabe mit dem Titel „'+LT.esc(t.title)+'“ an (Abgabe: Datei-Upload).'+'<div style="margin-top:8px"><button type="button" class="vt-btn vt-pri vt-fbtn" data-tfile>'+LT.FILEIC+'<span>Test als Datei speichern</span></button></div><div class="vt-sub" style="margin-top:4px">„'+LT.esc(LT.fname(t.title))+'.cmtest“ – in der IServ-Aufgabe anhängen. Die Schüler sichern sie und öffnen sie im Lernordner mit „Datei öffnen“.'+(groups.length>1?' Beim Öffnen wählt jeder seine Gruppe.':'')+'</div><button type="button" class="vt-btn vt-adrop" data-tmsg>Nachricht an die Klasse kopieren</button><div class="vt-sub vt-adsub">Für die Beschreibung der Aufgabe, mit dem Link zum Lernordner.</div>'+/* 15.65: Link und AirDrop als Notlösung */'<button type="button" class="vt-btn vt-adrop" data-adrop>'+LT.ADROP+'Test-Datei per AirDrop</button><div class="vt-sub vt-adsub">Mit Apple Classroom erscheint die ganze Klasse als ein Symbol. Die Schüler öffnen die Datei im Lernordner.</div><div class="vt-lkbox"><b>Ohne Lernordner: per Link</b><div class="vt-sub">Der Test öffnet sich in Safari – gut für iPads ohne die App.</div><div class="vt-lkrow"><button type="button" class="vt-btn" data-iserv>Link für IServ kopieren</button><button type="button" class="vt-btn vt-adrop" data-adlink>'+LT.ADROP+'Link per AirDrop</button></div></div>':'Nach dem Abgeben zeigt jedes iPad einen QR-Code, den du scannst.'+'<div style="margin-top:10px"><button type="button" class="vt-btn vt-adrop" data-adrop>'+LT.ADROP+'Test-Datei per AirDrop</button><div class="vt-sub vt-adsub">Mit Apple Classroom erscheint die ganze Klasse als ein Symbol. Die Schüler öffnen die Datei im Lernordner.</div><div class="vt-lkbox"><b>Ohne Lernordner: per Link</b><div class="vt-sub">Der Test öffnet sich in Safari – gut für iPads ohne die App.</div><div class="vt-lkrow"><button type="button" class="vt-btn vt-adrop" data-adlink>'+LT.ADROP+'Link per AirDrop</button></div></div></div>')+'</div></div>'
-   +/* 14.80: bei IServ-Abgabe die Ausgabe-QR-Codes zugeklappt */(t.ab==='i'?'<details class="vt-card vt-prepd vt-qrfold"><summary>Ausgabe per QR-Code <small>falls die Datei nicht geht</small></summary>'+'<div class="vt-qrs">'+groups.map(qrCard).join('')+'</div>'+(groups.length>1?'<button type="button" class="vt-btn vt-bothqr" data-bothqr title="Beide QR-Codes bildschirmfüllend nebeneinander zeigen – antippen schließt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="8" height="8" rx="1"/><rect x="14" y="6" width="8" height="8" rx="1"/><path d="M4.5 8.5h3v3h-3zM16.5 8.5h3v3h-3z" fill="currentColor"/><path d="M2 18h20"/></svg>Beide QR-Codes groß zeigen</button>':'')+'</details>':'<div class="vt-qrs">'+groups.map(qrCard).join('')+'</div>'+(groups.length>1?'<button type="button" class="vt-btn vt-bothqr" data-bothqr title="Beide QR-Codes bildschirmfüllend nebeneinander zeigen – antippen schließt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="8" height="8" rx="1"/><rect x="14" y="6" width="8" height="8" rx="1"/><path d="M4.5 8.5h3v3h-3zM16.5 8.5h3v3h-3z" fill="currentColor"/><path d="M2 18h20"/></svg>Beide QR-Codes groß zeigen</button>':''))
+   +/* 14.80: bei IServ-Abgabe die Ausgabe-QR-Codes zugeklappt */(t.ab==='i'?'<details class="vt-card vt-prepd vt-qrfold"><summary>Ausgabe per QR-Code <small>falls die Datei nicht geht</small></summary>'+QRS+'</details>':QRS)
    +'<div class="vt-card vt-jamf"><b>Jamf: diese Adresse freigeben</b><div class="vt-sub">In der Teacher-App bei der Klasse unter „Web-Links“ eintragen – alle anderen Webseiten sind dann gesperrt. Gilt für alle Gruppen.</div><code class="vt-url">'+LT.esc(base)+'</code><button type="button" class="vt-btn vt-pri" data-jamf>Link für Jamf kopieren</button></div>'
-   +'<details class="vt-card vt-prepd"><summary>Ohne Jamf: iPads offline vorbereiten</summary><div class="vt-prep"><div class="vt-prepimg">'+qrPrep+'</div><div><div class="vt-sub">Mit Internet scannen. Das iPad speichert den Test und zeigt die Anleitung: Internet trennen, dann den Gruppen-QR-Code scannen.</div><button type="button" class="vt-btn" data-beamer-prep>Groß am Smartboard</button></div></div></details></div></div>';
-  else if(tab==='vok')body='<div class="vt-vok"><div class="vt-vokh"><span class="vt-lock">Nur für dich – wird am Smartboard nie gezeigt.</span>'+(groups.length>1?(t.gnames?'<select class="vt-gsel" onchange="this.parentNode.querySelector(\'[data-g=&quot;\'+this.value+\'&quot;]\')?.click()" aria-label="Schüler:in">'+groups.map(x=>'<option value="'+x+'"'+(x===g?' selected':'')+'>'+LT.esc((t.gnames[x]||x)+((t.fe?.noTr||[]).some(n=>t.indiv?.[n]===x)?' · ohne Übersetzung':''))+'</option>').join('')+'</select><span hidden>'+groups.map(x=>'<button type="button" data-g="'+x+'"></button>').join('')+'</span>':'<div class="vt-seg">'+groups.map(x=>'<button type="button" data-g="'+x+'" class="'+(x===g?'on':'')+'">Gruppe '+x+'</button>').join('')+'</div>'):'')+'<span class="vt-sub">'+(LT.isKB(t)?'Teil A: '+LT.vocOf(items).length+' Vokabeln · '+LT.vocOf(items).reduce((a,it)=>a+LT.maxOf(it),0)+' Punkte · Teil B: '+LT.grOf(items).length+' Aufgaben · '+String(LT.grOf(items).reduce((a,it)=>a+LT.maxOf(it),0)).replace('.',',')+' Punkte':items.length+' Vokabeln · '+total+' Punkte (je 1 P für jedes Wort der Grundform, das Genus und die Bedeutung)')+'</span></div>'
+   +'<details class="vt-card vt-prepd"><summary>Ohne Jamf: iPads offline vorbereiten</summary><div class="vt-prep"><div class="vt-prepimg">'+qrPrep+'</div><div><div class="vt-sub">Mit Internet scannen. Das iPad speichert den Test und zeigt die Anleitung: Internet trennen, dann den Gruppen-QR-Code scannen.</div><button type="button" class="vt-btn" data-beamer-prep>Groß am Smartboard</button></div></div></details></div></div>';}
+  else if(tab==='vok')body='<div class="vt-vok">'+LT.loesungsKopf(t,g,groups,(LT.isKB(t)?'Teil A: '+LT.vocOf(items).length+' Vokabeln · '+LT.vocOf(items).reduce((a,it)=>a+LT.maxOf(it),0)+' Punkte · Teil B: '+LT.grOf(items).length+' Aufgaben · '+String(LT.grOf(items).reduce((a,it)=>a+LT.maxOf(it),0)).replace('.',',')+' Punkte':items.length+' Vokabeln · '+total+' Punkte (je 1 P für jedes Wort der Grundform, das Genus und die Bedeutung)'))
    +(LT.isKB(t)?'<h3 class="vt-kbh">Teil A · Vokabeln</h3>':'')+'<div class="vt-tab"><table class="vt-prev vt-p4"><thead><tr><th>Form (Schüler sehen)</th><th>Grundform (Lösung)</th><th>Bedeutungen (Lösung)</th><th class="vt-c">P</th></tr></thead><tbody>'+LT.vocOf(items).map((it,i)=>'<tr><td><input class="vt-in vt-form" data-f="form" data-i="'+i+'" value="'+LT.esc(it.form)+'">'+LT.cxHtml(it.cx)+'</td><td>'+(it.kind==='x'?'<span class="vt-sub">— unveränderlich</span>':'<input class="vt-in" data-f="lemma" data-i="'+i+'" value="'+LT.esc(LT.lemmaText(it))+'">')+'</td><td><input class="vt-in" data-f="meanings" data-i="'+i+'" value="'+LT.esc(it.meanings.join('; '))+'"></td><td class="vt-c">'+LT.maxOf(it)+'</td></tr>').join('')+'</tbody></table></div>'+(LT.isKB(t)?'<h3 class="vt-kbh">Teil B · Grammatik</h3><div class="vg-prev">'+LT.grOf(items).map((it,i)=>'<div class="vg-it"><div class="vg-h"><b>'+(LT.vocOf(items).length+i+1)+'</b> '+LT.esc(it.ti||'')+' <span class="vt-sub">· '+String(LT.GR().pts(it)).replace('.',',')+' P</span></div>'+LT.itemHtml(it,true)+LT.cxHtml(it.cx)+'</div>').join('')+'</div>':'')+'</div>';
   else if(tab==='aw'){/* 15.75: eigener Reiter „Auswertung“ – Abschluss (prüfen/Test anlegen, PDF, freigeben) und Fehleranalyse */let q=0;try{for(const s of Object.values(t.subs||{})){const res=LT.gradeAll(t,s);res.forEach((r,i)=>{for(const part of ['lemma','meaning'])if(r[part]?.q&&s.over?.[i+':'+part]==null)q++})}}catch{}
    if(!nSubs)body='<div class="vt-aw"><div class="vt-card"><b>Noch keine Abgaben</b><div class="vt-sub">Sobald im Reiter „Abgaben“ Abgaben eingelesen sind, findest du hier Punkte, Noten, PDF, Ergebnisse freigeben und die Fehleranalyse.</div></div></div>';
@@ -7224,7 +6577,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 ;
 
 /* ==== noten/ipad-tests/ergebnisse.js ==== */
-/* iPad-Tests und Lerneinheiten 5/15 – Abgaben: einlesen, Nachschreiben, PDF, Fehleranalyse */
+/* Latein-Tests am iPad 5/11 – Abgaben: einlesen, Nachschreiben, PDF, Fehleranalyse */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{ingest,pickDir,dropFiles,phoneScanInfo,subsMenu,missingOf,nachCard,nachDialog,readSubs,jsqr,unpack,subListHtml,allPdf,anBlock,anBind,giveMenu,showSub,findTaskByPage,taskOfVt,showTaskCol,vtForTask,vtAdopt});
@@ -7423,7 +6776,6 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
  function showSub(testId,key,back){const t=LT.store()[testId];if(!t){alert('Dieser iPad-Test ist nicht mehr vorhanden.');return}const sub=t.subs?.[key];if(!sub){alert('Abgabe nicht gefunden.');return}
   const keys=Object.entries(t.subs).sort((a,b)=>LT.subDisp(a[1]).localeCompare(LT.subDisp(b[1]),'de')).map(x=>x[0]),idx=keys.indexOf(key),items=LT.itemsOf(t,sub)||[],res=LT.gradeAll(t,sub),sc=LT.scoreOf(t,sub),isG=t.kind==='grammar';
   const eff=(x,k)=>sub.over?.[k]??(x.q?x.s:x.p);
-  const box=()=>'';/* 14.04: kein Kästchen vorne – die Haken stehen an den Wörtern */
   const fix=(x,k)=>{if(!x.max)return '';const v=eff(x,k);return ' <button type="button" class="vx-fix" data-fix="'+k+'" data-v="'+(v>=x.max?0:x.max)+'">'+(v>=x.max?'doch falsch':'doch richtig')+'</button>'+(sub.over?.[k]!=null?' <button type="button" class="vx-fix" data-unfix="'+k+'">zurück</button>':'')};
   const pts=x=>String(x).replace('.',',');
   /* 1.810: Formentest – Bestimmung und Übersetzung getrennt, beide mit „doch richtig/falsch“ */
@@ -7440,12 +6792,8 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
     else h='<div><b class="vx-f">'+LT.esc(it.p)+'</b></div>'+it.sub.map((l,si)=>{const v=a.v?.[si]||'',ok=!!v&&it.sol[si].some(x=>window.classroomGrammar.norm(x)===window.classroomGrammar.norm(v));return '<div>'+LT.esc(l)+': <b class="'+(ok?'vx-ok':'vx-no')+'">'+LT.esc(v||'—')+'</b>'+(ok?'':' <span class="vx-sol">('+LT.esc(it.sol[si][0])+')</span>')+'</div>'}).join('');
     return '<div class="vt-card vx-it"><div class="vx-h"><b>'+(i+1)+'</b> '+LT.esc(it.ti||'')+'<span style="flex:1"></span>'+pts(L.p)+'/'+L.max+' P</div>'+h+'</div>'};
   if(!isG)body=(kb?'<h3 class="vt-kbh">Teil A · Vokabeln</h3>':'')+'<table class="vx-tb"><thead><tr><th>Nr</th><th>Form</th><th>Grundform</th><th>Bedeutung</th><th>Punkte</th></tr></thead><tbody>'+items.slice(0,nv).map((it,i)=>{const r=res[i],a=r.ans||{},L=r.lemma,M=r.meaning,kl=i+':lemma',km=i+':meaning',got=(L.max?eff(L,kl):0)+(M.max?eff(M,km):0),mx=(L.max||0)+(M.max||0);
-    return '<tr><td>'+(i+1)+'</td><td><b>'+LT.esc(it.form)+'</b>'+(a.sx?'<div class="vx-sx" title="Den Satz aus dem Lektionstext hat sich die Person angesehen.">Satz angesehen</div>':'')+'</td><td>'+(it.kind==='x'?'<span class="vt-sub">—</span>':box(L,kl)+lemHtml(it,a,eff(L,kl)>=L.max)+(eff(L,kl)<L.max||sub.over?.[kl]!=null?'<div class="vx-sol">'+fix(L,kl)+'</div>':''))+'</td><td>'+box(M,km)+(eff(M,km)>=M.max?LT.esc(a.m||'–')+'<i class="rck">✓</i>':'<del class="rx">'+LT.esc(a.m||'–')+'</del><i class="rf">f</i> <span class="rc">'+LT.esc((it.meanings||[]).join('; '))+'</span>')+(eff(M,km)<M.max||M.q||M.tol||M.syn||sub.over?.[km]!=null?'<div class="vx-sol">'+(M.note&&!/^(falsch|leer)$/.test(M.note)?LT.esc(M.note):'')+fix(M,km)+(sub.over?.[km]>=M.max&&a.m&&!M.syn?' <button type="button" class="vx-fix" data-synlearn="'+i+'">als Synonym für „'+LT.esc(it.form)+'“ merken</button>':'')+'</div>':'')+'</td><td>'+pts(got)+'/'+mx+'</td></tr>'}).join('')+'</tbody></table>'+(kb?'<h3 class="vt-kbh">Teil B · Grammatik</h3>'+items.slice(nv).map((it,j)=>gCard(it,nv+j)).join(''):'');
-  else body=items.map((it,i)=>{if(it.k==='fb')return fbCard(it,i);const r=res[i],a=r.ans||{},L=r.lemma;let h='';
-    if(it.k==='tab')h='<table class="vx-tb vx-gt"><tr><th></th>'+it.cl.map(c=>'<th>'+LT.esc(c)+'</th>').join('')+'</tr>'+it.rw.map((rw,ri)=>'<tr><th>'+LT.esc(rw)+'</th>'+it.sol[ri].map((f,ci)=>{if(f==null)return '<td class="vt-sub">–</td>';if(it.gv[ri][ci])return '<td class="vt-sub">'+LT.esc(f)+'</td>';const v=a.c?.[ri]?.[ci]||'',ok=!!v&&String(f).split('/').some(x=>window.classroomGrammar.norm(x)===window.classroomGrammar.norm(v));return '<td class="'+(ok?'vx-cok':'vx-cno')+'">'+LT.esc(v||'—')+(ok?'':'<div class="vx-sol">'+LT.esc(f)+'</div>')+'</td>'}).join('')+'</tr>').join('')+'</table>';
-    else if(it.k==='det')h='<div><b class="vx-f">'+LT.esc(it.f)+'</b></div>'+it.d.map(([l],di)=>{const v=a.d?.[di]||'—',ok=it.sol.some(sl=>sl[di]===v);return '<div>'+LT.esc(l)+': <b class="'+(ok?'vx-ok':'vx-no')+'">'+LT.esc(v)+'</b></div>'}).join('')+'<div class="vx-sol">Lösung: '+LT.esc(window.classroomGrammar.solText(it))+'</div>';
-    else h='<div><b class="vx-f">'+LT.esc(it.p)+'</b></div>'+it.sub.map((l,si)=>{const v=a.v?.[si]||'',ok=!!v&&it.sol[si].some(x=>window.classroomGrammar.norm(x)===window.classroomGrammar.norm(v));return '<div>'+LT.esc(l)+': <b class="'+(ok?'vx-ok':'vx-no')+'">'+LT.esc(v||'—')+'</b>'+(ok?'':' <span class="vx-sol">('+LT.esc(it.sol[si][0])+')</span>')+'</div>'}).join('');
-    return '<div class="vt-card vx-it"><div class="vx-h"><b>'+(i+1)+'</b> '+LT.esc(it.ti||'')+'<span style="flex:1"></span>'+pts(L.p)+'/'+L.max+' P</div>'+h+'</div>'}).join('');
+    return '<tr><td>'+(i+1)+'</td><td><b>'+LT.esc(it.form)+'</b>'+(a.sx?'<div class="vx-sx" title="Den Satz aus dem Lektionstext hat sich die Person angesehen.">Satz angesehen</div>':'')+'</td><td>'+(it.kind==='x'?'<span class="vt-sub">—</span>':lemHtml(it,a,eff(L,kl)>=L.max)+(eff(L,kl)<L.max||sub.over?.[kl]!=null?'<div class="vx-sol">'+fix(L,kl)+'</div>':''))+'</td><td>'+(eff(M,km)>=M.max?LT.esc(a.m||'–')+'<i class="rck">✓</i>':'<del class="rx">'+LT.esc(a.m||'–')+'</del><i class="rf">f</i> <span class="rc">'+LT.esc((it.meanings||[]).join('; '))+'</span>')+(eff(M,km)<M.max||M.q||M.tol||M.syn||sub.over?.[km]!=null?'<div class="vx-sol">'+(M.note&&!/^(falsch|leer)$/.test(M.note)?LT.esc(M.note):'')+fix(M,km)+(sub.over?.[km]>=M.max&&a.m&&!M.syn?' <button type="button" class="vx-fix" data-synlearn="'+i+'">als Synonym für „'+LT.esc(it.form)+'“ merken</button>':'')+'</div>':'')+'</td><td>'+pts(got)+'/'+mx+'</td></tr>'}).join('')+'</tbody></table>'+(kb?'<h3 class="vt-kbh">Teil B · Grammatik</h3>'+items.slice(nv).map((it,j)=>gCard(it,nv+j)).join(''):'');
+  else body=items.map(gCard).join('');
   const when=sub.ts?new Date(sub.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
   LT.dlg.innerHTML='<form method="dialog" class="vx">'+classroomLeiste(LT.esc(LT.subDisp(sub)),back&&['data-back','‹ Zurück'],null,'<small>'+LT.esc(t.name||t.title)+(Object.keys(t.groups).length>1?' · Gruppe '+LT.esc(sub.g):'')+'</small>')+'<div class="vt-top"><div class="vt-sub">'+[sub.nach&&'Nachschreibtest'+(sub.nach.date?' vom '+String(sub.nach.date).split('-').reverse().join('.'):''),when&&'abgegeben '+when,pts(sc.pts)+' von '+sc.tot+' Punkten','Zeichen '+sc.sign].filter(Boolean).join(' · ')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="vt-btn" data-prev'+(idx>0?'':' disabled')+'>‹ Vorheriger</button><button type="button" class="vt-btn" data-next'+(idx<keys.length-1?'':' disabled')+'>Nächster ›</button><button type="button" class="vt-btn" data-print>Drucken</button></div></div>'
    +'<div class="vx-body">'+body+'</div></form>';
@@ -7480,7 +6828,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 ;
 
 /* ==== noten/ipad-tests/scannen.js ==== */
-/* iPad-Tests und Lerneinheiten 6/15 – Tabelle ergänzen, Abgaben scannen, Freigabe und Kontrolle */
+/* Latein-Tests am iPad 6/11 – Tabelle ergänzen, Abgaben scannen, Freigabe und Kontrolle */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{scoreOf,scan,roster,matchName,shareLink,releaseQr,review,fromPdf});
@@ -7495,7 +6843,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
     for(const [n,x] of Object.entries(nach)){const r=look(n,x?.vt);if(r){ext.set(n,r);names.add(n)}}
     for(const tr of pn.querySelectorAll('.test-detail-results tbody tr')){const n=String(tr.querySelector('th,td')?.textContent||'').replace(/\s+/g,' ').trim();if(!n||names.has(n))continue;const raw=tr.querySelector('[data-test-raw]');if(!raw||String(raw.value??'').trim()==='')continue;const r=look(n,null);if(r){ext.set(n,r);names.add(n)}}}
    if(ext.size){let mv=false;for(const [n,[vt]] of ext)if(LT.vtAdopt(vt,t.id,n))mv=true;if(mv){setTimeout(decorateTests,0);return}}open=n=>{const e=subs.find(([,x])=>LT.subName(x)===n);if(e)LT.showSub(t.id,e[0]);else if(n&&ext.has(n)){const [vt,k]=ext.get(n);LT.showSub(vt,k)}else{LT.state={test:t,g:Object.keys(t.groups)[0],tab:'abg'};LT.showTest()}}}
-  else if(src==='lerneinheit'){const c=task.testDetail,u=c.leUnit||String(c.leId||'').split('::').pop();if(!u)return;/* 1.831: ohne gespeicherte Abgaben trotzdem „Antworten ansehen“ (führt zur Auswertung mit „Mit Claude prüfen“) */const A=LT.leAll(),R=A[c.leId]||A[LT.leId(u)]||{subs:{}};for(const n of Object.keys(R.subs||{}))names.add(n);open=n=>LT.leOverview(u,n&&R.subs[n]?n:null)}
+  else if(src==='lerneinheit'){const e=LT.leAntworten?.(task);if(!e)return;({names,open}=e)}
   else return;
   if(src==='lerneinheit'){const hd=pn.querySelector('.test-detail-head');hd?.classList.add('le-head');const ov=hd?.querySelector('.test-head-overview');if(ov&&ov.textContent!=='Übersicht iPad-Übungen')ov.textContent='Übersicht iPad-Übungen';const ip=pn.querySelector('.test-detail-head+p');if(ip&&/Tests-Übersicht/.test(ip.textContent))ip.textContent=ip.textContent.replace('verknüpfte Tests-Übersicht','verknüpfte Übersicht iPad-Übungen')}
   /* 14.62: iPad-Auswertung in die zweite Kopfzeile (links) */const head=pn.querySelector('.test-detail-head')||pn.querySelector('.test-detail-head .test-head-left');if(head){let b=pn.querySelector('.test-detail-head .vx-head');if(b&&b.parentElement!==head)head.append(b);if(!b){b=document.createElement('button');b.type='button';b.className='vt-btn vx-head'+(src==='lerneinheit'?'':' vx-ipad');b.onclick=()=>open(null);head.append(b)}
@@ -7599,7 +6947,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
      for(const st of data.students||[]){const n=String(st.name||'').trim(),x=scores.get(n);if(!x)continue;st.rawScores??={};st.rawScores[task.id]=String(x.p);if(ab){st.testGroups??={};st.testGroups[task.id]=x.g==='B'?'B':'A'}}}});
    /* Der Test entsteht in der Klasse, für die der iPad-Test ausgegeben wurde */
    if(t.classId!==currentClassId&&!(await classroomConfirm('Achtung: Der iPad-Test wurde für '+t.className+' ausgegeben, gerade ist eine andere Klasse gewählt. Trotzdem hier anlegen?')))return;
-   go();t.done=true;LT.saveTest(t);/* 13.47: offen bleiben – jetzt ist „Ergebnisse freigeben“ der nächste Schritt */review()};
+   if(!go())return;t.done=true;LT.saveTest(t);/* 13.47: offen bleiben – jetzt ist „Ergebnisse freigeben“ der nächste Schritt */review()};
   if(!LT.dlg.open)LT.dlg.showModal()}
  /* ---------- 10.24: Test aus der Vokabel-PDF ---------- */
  LT.FOCUS=[['mixed','Gemischt'],['verbs','Nur Verben'],['nominal','Nur Substantive & Co.'],['ppp','Nur PPP'],['ppa','Nur PPA']];
@@ -7616,7 +6964,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 ;
 
 /* ==== noten/ipad-tests/bibliothek.js ==== */
-/* iPad-Tests und Lerneinheiten 7/15 – Pontes-Bibliothek: Vokabular, Grammatik und Texte je Lektion, einlesen, weitergeben, ansehen und verwalten */
+/* Latein-Tests am iPad 7/11 – Pontes-Bibliothek: Vokabular, Grammatik und Texte je Lektion, einlesen, weitergeben, ansehen und verwalten */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{importieren,mergeLib,mergeGram,homeLessons,openHome,openBook,openLesson});
@@ -7649,7 +6997,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
    LT.bookSel=new Set();zurueck('Gelesen: '+zahl(Object.keys(lessons).length,'Lektion','Lektionen')+', '+zahl(words,'Vokabel','Vokabeln')+(loose?' ('+loose+' Wendungen u. Ä.: nur die Bedeutung wird abgefragt)':'')+(unk?' ('+unk+' nicht erkannt – werden nicht abgefragt)':'')+(skipped.length?' · ohne Vokabular: '+skipped.join(', '):'')+'.')}
   catch(e){console.error(e);zurueck('Vokabular: '+(e.message||e))}}
  /* ---------- Bibliothek exportieren und importieren (.cmlatein): Vokabular, Wiederholung, Grammatik, Texte, Testvorlagen, nie Schülerdaten ---------- */
- const DBX='classroom-latein-db-backup-v1';LT.DBT='classroom-latein-datenbank';
+ const DBX='classroom-latein-db-backup-v1';LT.DBT='classroom-latein-datenbank';LT.PKT='classroom-paket';
  const DI=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
  const DBI={main:DI('<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h12v4H6a2 2 0 0 1-2-2zM8 7h6"/>'),wh:DI('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/>'),gr:DI('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'),tt:DI('<path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'),tests:DI('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),merge:DI('<path d="M6 3v6a6 6 0 0 0 6 6h6"/><path d="M18 3v12"/><path d="m15 18 3 3 3-3"/>'),replace:DI('<path d="M4 7h13l-3-3M20 17H7l3 3"/>'),file:DI('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>')};
  const DBSAFE=t=>'<div class="dbsafe">'+DI('<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>')+'<span>'+t+'</span></div>';
@@ -7784,7 +7132,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 ;
 
 /* ==== noten/ipad-tests/assistent.js ==== */
-/* iPad-Tests und Lerneinheiten 8/15 – Assistent: Vokabeltest in Schritten anlegen */
+/* Latein-Tests am iPad 8/11 – Assistent: Vokabeltest in Schritten anlegen */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{openWizard,wizPhase});
@@ -7917,7 +7265,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 ;
 
 /* ==== noten/ipad-tests/grammatik.js ==== */
-/* iPad-Tests und Lerneinheiten 9/15 – Grammatiktests, Ausdruck und Auswahl der Vokabeln */
+/* Latein-Tests am iPad 9/11 – Grammatiktests, Ausdruck und Auswahl der Vokabeln */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{topicsOf,grDirect,grammarSetup,itemHtml,grammarSolutions,printGrammar,fromBook,vStats,pdfSetup,pdfPreview});
@@ -7969,7 +7317,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
   LT.dlg.querySelectorAll('[data-gtopic]').forEach(b=>b.onclick=()=>{const x=TPS[+b.dataset.gtopic];if(!x||(x.g===st.topic.g&&x.t===st.topic.t))return;grammarSetup(st.les,x,{keep:true})});
   LT.dlg.querySelector('[data-gmake]').onclick=()=>{const groups=gBuild(true);const short=(st.topic.t.split(/[(,]/)[0]||'').trim();if(LT.combo?.voc){const v=LT.combo.voc,gs=[...new Set([...Object.keys(v.groups),...Object.keys(groups)])].sort(),G={};for(const g of gs)G[g]=[...(v.groups[g]||v.groups.A||[]),...(groups[g]||groups.A||[])];const wh=!!LT.combo.wh,t={...v,kind:'combo',title:'Kombitest '+(wh?'(Wdh.) ':'')+LT.lesTag(st.les)+' · Vokabeln '+(wh?'(Wdh.) ':'')+'+ '+st.topic.t,name:(LT.lesTag(st.les)+' Kombi '+(wh?'Wdh. ':'')+short).slice(0,40),groups:G,created:Date.now(),gram:{les:st.les,code:st.topic.g}};LT.combo=null;LT.saveTest(t);LT.state={test:t,g:'A',tab:'aus'};LT.showTest();return}const t={id:Math.random().toString(36).slice(2,8),kind:'grammar',title:'Grammatiktest '+LT.lesTag(st.les)+' · '+st.topic.t,name:(LT.lesTag(st.les)+' '+short).slice(0,40),groups,date:LT.planDefault(),created:Date.now(),subject:currentSubject,classId:currentClassId,halfYearId:currentHalfYearId,className:LT.classLabel(),subs:{},gram:{les:st.les,code:st.topic.g},...(st.meta?{indiv:st.meta.indiv,gnames:st.meta.gnames}:{})};LT.saveTest(t);LT.state={test:t,g:Object.keys(groups)[0]||'A',tab:'aus'};LT.showTest()};
   if(!LT.dlg.open)LT.dlg.showModal()}
- function grammarSolutions(t,g,groups,items,total){return '<div class="vt-vok"><div class="vt-vokh"><span class="vt-lock">Nur für dich – wird am Smartboard nie gezeigt.</span>'+(groups.length>1?(t.gnames?'<select class="vt-gsel" onchange="this.parentNode.querySelector(\'[data-g=&quot;\'+this.value+\'&quot;]\')?.click()" aria-label="Schüler:in">'+groups.map(x=>'<option value="'+x+'"'+(x===g?' selected':'')+'>'+LT.esc((t.gnames[x]||x)+((t.fe?.noTr||[]).some(n=>t.indiv?.[n]===x)?' · ohne Übersetzung':''))+'</option>').join('')+'</select><span hidden>'+groups.map(x=>'<button type="button" data-g="'+x+'"></button>').join('')+'</span>':'<div class="vt-seg">'+groups.map(x=>'<button type="button" data-g="'+x+'" class="'+(x===g?'on':'')+'">Gruppe '+x+'</button>').join('')+'</div>'):'')+'<span class="vt-sub">'+items.length+' Aufgaben · '+String(total).replace('.',',')+' Punkte</span></div>'+(gEditable(t)?'<div class="vt-sub vg-edh">Solange niemand abgegeben hat, kannst du einzelne Aufgaben neu auslosen (⟳) oder entfernen (✕). Hast du den Test schon verteilt, bitte danach neu verteilen.</div>':'')+'<div class="vg-prev">'+items.map((it,i)=>'<div class="vg-it"><div class="vg-h">'+(gEditable(t)?'<span class="vg-eb">'+(t.gram?.code&&t.gram.code!=='ft'?'<button type="button" class="vg-ebtn" data-gre="'+i+'" title="Andere Aufgabe auslosen" aria-label="Andere Aufgabe auslosen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>':'')+(items.length>1?'<button type="button" class="vg-ebtn" data-gdel="'+i+'" title="Aufgabe entfernen" aria-label="Aufgabe entfernen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</span>':'')+'<b>'+(i+1)+'</b> '+LT.esc(it.ti||'')+' <span class="vt-sub">· '+String(LT.GR().pts(it)).replace('.',',')+' P</span></div>'+itemHtml(it,true)+LT.cxHtml(it.cx)+'</div>').join('')+'</div></div>'}
+ function grammarSolutions(t,g,groups,items,total){return '<div class="vt-vok">'+LT.loesungsKopf(t,g,groups,items.length+' Aufgaben · '+String(total).replace('.',',')+' Punkte')+(gEditable(t)?'<div class="vt-sub vg-edh">Solange niemand abgegeben hat, kannst du einzelne Aufgaben neu auslosen (⟳) oder entfernen (✕). Hast du den Test schon verteilt, bitte danach neu verteilen.</div>':'')+'<div class="vg-prev">'+items.map((it,i)=>'<div class="vg-it"><div class="vg-h">'+(gEditable(t)?'<span class="vg-eb">'+(t.gram?.code&&t.gram.code!=='ft'?'<button type="button" class="vg-ebtn" data-gre="'+i+'" title="Andere Aufgabe auslosen" aria-label="Andere Aufgabe auslosen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>':'')+(items.length>1?'<button type="button" class="vg-ebtn" data-gdel="'+i+'" title="Aufgabe entfernen" aria-label="Aufgabe entfernen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</span>':'')+'<b>'+(i+1)+'</b> '+LT.esc(it.ti||'')+' <span class="vt-sub">· '+String(LT.GR().pts(it)).replace('.',',')+' P</span></div>'+itemHtml(it,true)+LT.cxHtml(it.cx)+'</div>').join('')+'</div></div>'}
  /* 1.823: Grammatik-/Formentest nachträglich bearbeiten (nur ohne Abgaben) */
  const gEditable=t=>t&&(t.kind==='grammar')&&!Object.keys(t.subs||{}).length;
  function gReplace(t,arr,old){let gen=null;try{gen=LT.GR().gen(t.gram.code,t.gram.les)}catch{}if(!gen)return null;const N=x=>LT.GR().norm(x.f||x.p||''),used=new Set(arr.map(N));
@@ -8044,19 +7392,463 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
    const raw={type:'classroom-vokabeltest',version:1,...(st.info.lesson!=null&&!/,/.test(String(st.info.lesson))?{les:String(st.info.lesson)}:{}),title:'Vokabeltest '+(st.info.label||(st.info.lesson?'Lektion '+st.info.lesson:st.name)),name:st.name,groups:Object.fromEntries(Object.entries(st.draw).map(([k,v])=>[k,v.map(strip)]))};
    const t=LT.normalizeTest(raw);t.date=st.date||LT.today();t.source=st.file;if(st.meta){t.indiv=st.meta.indiv;t.gnames=st.meta.gnames}/* 15.78: Herkunft merken – für Nachschreibtests */if(st.book&&st.keys)t.mk={keys:st.keys,cur:st.cur||'main',focus:st.focus};if(st.nach){const N=st.nach;Object.assign(t,{name:N.name,title:N.title,nachOf:N.of,nachN:N.names,...(N.ab?{ab:N.ab}:{}),...(N.mk?{mk:N.mk}:{})})}if(LT.combo){LT.combo.voc=t;themen(LT.combo.les,'Kombitest'+(LT.combo.wh?' (Wdh.)':'')+' – Teil A ('+(Object.values(t.groups)[0]||[]).length+' Vokabeln) steht. Wähle jetzt das Grammatikthema für Teil B.');return}LT.saveTest(t);LT.state={test:t,g:Object.keys(t.groups)[0]||'A'};LT.showTest()};
   if(!LT.dlg.open)LT.dlg.showModal()}
- /* ---------- 11.16: Lerneinheiten (iPad) – Start-QR mit Vornamen der Klasse, Abgabe-QR scannen, Übersicht ---------- */
- LT.LE_KEY='classroom-lerneinheiten-v1';
- /* 11.57: Lerneinheiten kommen aus Reihen-Dateien (.cmreihe) bzw. Einheiten-Dateien mit Daten (.cmeinheit) – nichts davon steckt mehr in der App.
-    Register: beim Start sofort aus der Kurzfassung im Speicher (Titel, Spalten), danach vollständig aus dem Gerätespeicher (IndexedDB). */
- LT.UNITS={};
 })();
 ;
 
-/* ==== noten/ipad-tests/lerneinheiten.js ==== */
-/* iPad-Tests und Lerneinheiten 10/15 – Lerneinheiten: Übersicht, Start-QR, Lernordner */
+/* ==== noten/ipad-tests/lernordner.js ==== */
+/* Latein-Tests am iPad 10/11 – Lernordner: Adresse, auf die iPads bringen; Link kopieren */
+(()=>{
+ const LT=window.cmTests;
+ /* Fach zu einem Schlüssel aus den Noten: Ein selbst angelegtes „Latein“ kann dort „latein-2“ heißen */
+ LT.fach=s=>String(s||'').replace(/-\d+$/,'');
+ /* 11.91: Lernordner – die App der Schüler:innen für den Home-Bildschirm. Wege wie beim Verteilen, der schnellste für die ganze Klasse zuerst */
+ const SUBJ_LO={latein:'Latein',erdkunde:'Erdkunde',geschichte:'Geschichte',deutsch:'Deutsch',mathematik:'Mathematik',englisch:'Englisch',franzoesisch:'Französisch',musik:'Musik',kunst:'Kunst',religion:'Religion',biologie:'Biologie',physik:'Physik',politik:'Politik'};
+ /* 11.94: Fach-Ordner – Name und Symbol des Fachs auf dem Home-Bildschirm */const loFach=fs=>{const f=LT.fach(fs||currentSubject);return SUBJ_LO[f]?f:''};
+ LT.loUrl=fs=>{const F=loFach(fs);return LT.studentBase().replace(/vokabeltest\.html.*$/,'lernordner.html')+(F?'?fach='+F:'')};
+ /* der Knopf bestätigt kurz, was er getan hat */LT.erledigt=(b,text)=>{const t=b.textContent;b.textContent=text;setTimeout(()=>{b.textContent=t},2500)};
+ /* kopieren darf nur das Dokument, in dem der Knopf liegt */LT.kopieren=async(b,text)=>{try{await b.ownerDocument.defaultView.navigator.clipboard.writeText(text);LT.erledigt(b,'Kopiert ✓')}catch{await classroomPrompt('Kopieren:',text)}};
+ /* zurueck = Fenster, aus dem es geöffnet wurde (aus „Unterricht“ keines) */
+ LT.loStart=(fs,zurueck)=>{const F=loFach(fs),basis=LT.studentBase().replace(/vokabeltest\.html.*$/,''),url=LT.loUrl(fs);
+  const weg=(k,titel,text,knoepfe)=>'<div class="vt-li"><span class="dbi"><svg viewBox="0 0 24 24" aria-hidden="true">'+LT.WEGIC[k]+'</svg></span><div class="vt-lit"><b>'+titel+'</b><div class="vt-sub">'+text+'</div></div>'+knoepfe.map(([w,t])=>'<button type="button" class="vt-btn" data-weg="'+w+'">'+t+'</button>').join('')+'</div>';
+  LT.dlg.innerHTML='<form method="dialog" class="vw">'+classroomLeiste('Lernordner einrichten',zurueck&&['data-back','‹ Zurück'],null,F?'<small>'+SUBJ_LO[F]+'</small>':'')
+   +'<p>Im Lernordner landen alle Aufgaben mit Fortschritt. Er kommt einmal als App auf jedes iPad.</p><div class="vt-homecap">So kommt die Seite auf die iPads</div><div class="vt-list">'
+   +weg('a','AirDrop','Mit der App Classroom an die ganze Klasse auf einmal, sonst an einzelne iPads.',[['a','Link senden …']])
+   +weg('b','IServ','Fertige Nachricht mit Link zum Einfügen, dazu ein PDF mit Bildern.',[['t','Text kopieren'],['p','PDF öffnen']])
+   +weg('i','Jamf','Die IT legt ihn als Web-Clip im Vollbild auf alle iPads. Die Klasse muss nichts tun.',[['l','Link kopieren']])
+   +weg('q','QR-Code','Am Smartboard zeigen, die Klasse scannt mit der Kamera.',[['q','Groß zeigen']])
+   +'</div><div class="vt-homecap">Dann auf jedem iPad</div><ol><li>Die Seite in Safari öffnen.</li><li>Auf <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b> tippen.</li><li>Den Lernordner ab jetzt über sein Symbol öffnen: Dateien mit <b>„Datei öffnen“</b>, Codes mit <b>„QR scannen“</b>.</li></ol>'
+   +'<p class="vt-sub">Der Lernordner hat einen eigenen Speicher, „Safari-Verlauf löschen“ trifft ihn nicht. Was vorher in Safari bearbeitet wurde, holst du bei Bedarf mit „Wiederherstellen-QR“ hinein.</p></form>';
+  if(zurueck)LT.dlg.querySelector('[data-back]').onclick=()=>zurueck();LT.dlg.querySelector('[data-x]').onclick=()=>LT.dlg.close();
+  const TUN={a:()=>LT.shareLink('Lernordner',url),l:b=>LT.kopieren(b,url),p:()=>window.open(basis+encodeURI('Schüler-Anleitung Lernordner.pdf'),'_blank'),q:()=>{const d=document.createElement('div');d.innerHTML=classroomQrSvg(url,{ecc:'M',boost:false,dark:'#243247',border:3});LT.qrGross(d.firstElementChild,'Lernordner'+(F?' · '+SUBJ_LO[F]:''))},
+   t:b=>LT.kopieren(b,'Bitte richtet einmal den Lernordner auf eurem iPad ein:\n\n1. Diesen Link in Safari öffnen: '+url+'\n2. Auf „Teilen“ und dann auf „Zum Home-Bildschirm“ tippen.\n3. Den Lernordner ab jetzt über sein Symbol öffnen. Dateien aus IServ öffnet ihr dort mit „Datei öffnen“.')};
+  LT.dlg.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>TUN[b.dataset.weg](b));if(!LT.dlg.open)LT.dlg.showModal()};
+})();
+;
+
+/* ==== noten/ipad-tests/schnittstelle.js ==== */
+/* Latein-Tests am iPad 11/11 – Üben, Pakete lesen und schreiben, Menü hinter „+ Test“, Gruppen aus dem Sitzplan; Schnittstelle zu „Unterricht“ und Heute */
 (()=>{
  const LT=window.cmTests??={};
- Object.assign(LT,{leNames,leWer,bibStand,stuPrep,bibStuFile,openUnits,loStart,leStand,leAdresse,leStart,leIngest});
+ const LAT_JG=[[6,0,9],[7,10,15],[8,16,23],[9,24,1e9]];
+ /* 11.71: eigener Jahrgang je Latein-Lektion (z. B. Transitio in Jahrgang 10) */const LJK='classroom-latein-jg-v1',latJge=LT.latJge=()=>{try{return JSON.parse(localStorage.getItem(LJK)||'{}')||{}}catch{return {}}};
+ LT.latJgeSichern=a=>{try{localStorage.setItem(LJK,JSON.stringify(a))}catch{}};
+ const latJg=k=>{const ov=+latJge()[String(k)];if(ov)return ov;const o=window.classroomVocabPdf?.lessonOrder(k)??+k;return (LAT_JG.find(([,a,b])=>o>=a&&o<=b)||LAT_JG.at(-1))[0]};
+ /* 11.29: Inhaltsverzeichnis (privat, per Paket geladen): Lektionsname, Lektionstext, Sachinfo, Kompetenzen */
+ const TOCKEY='classroom-pontes-toc-v1',tocStore=LT.tocStore=()=>{try{return JSON.parse(localStorage.getItem(TOCKEY)||'null')}catch{return null}};
+ const ttTitle=k=>/·\s*(.+)$/.exec(LT.ttTexte(k)[0]?.title||'')?.[1].trim()||'';
+ /* 15.85: Übungsvokabeln pro Lektion zum Lernvokabular dazunehmen (Schalter an der Kachel) – gilt für Ansehen, Üben, An die Klasse geben und Abgabe */
+ const UEBK='cm-lv-ueb-v1',uebAll=()=>{try{return JSON.parse(localStorage.getItem(UEBK)||'{}')||{}}catch{return {}}},uebOn=k=>!!uebAll()[k],uebSet=(k,v)=>{const o=uebAll();if(v)o[k]=1;else delete o[k];try{localStorage.setItem(UEBK,JSON.stringify(o))}catch{}};
+ function bibLesson(k){const m=LT.libOf('main'),w=LT.libOf('wh'),g=LT.glib(),L=g?.lessons?.[k],tps=L?LT.topicsOf(L).filter(x=>x.g):[],tts=LT.ttOrd(k);
+  const nV=m?.lessons?.[k]?m.lessons[k].sections.filter(x=>!/^(Wiederholung|Übungen)$/.test(x.name)).reduce((a,x)=>a+x.entries.length,0):0,nW=w?.lessons?.[k]?w.lessons[k].sections.reduce((a,x)=>a+x.entries.length,0):0;const nU=m?.lessons?.[k]?m.lessons[k].sections.filter(x=>x.name==='Übungen').reduce((a,x)=>a+x.entries.length,0):0;
+  const T=tocStore()?.lessons?.[k]||null;return {k,tag:LT.lesTag(k),label:window.classroomVocabPdf.lessonLabel(k),name:T?.t||ttTitle(k),toc:T,jg:latJg(k),nV,nW,nU,uebOn:uebOn(k),gr:tps.map(x=>x.t),formen:(L?.formen||[]).map(x=>x.t),syntax:L?.syntax||'',ueb:k==='16'||k==='17',tt:tts.map(x=>({title:x.t.title,kurz:LT.ttKurz(x.t),n:x.t.s.length,hunt:x.t.hunt?.name||x.t.hu?.name||'',u:x.t.u||''}))}}
+ const bibList=(id,k)=>{const l=LT.libOf(id),L=l?.lessons?.[k];if(!L)return [];return L.sections.filter(x=>id==='wh'||!/^(Wiederholung|Übungen)$/.test(x.name)).map(s=>({name:s.name,rows:(s.entries||[]).map(e=>[e.lemma||'',e.info||'',e.meaning||''])}))};
+ /* Übersetzungs-Trainer verteilen: Link und .cmtext-Datei mit Namensliste und versiegelten Lösungen. frei: zum Selbststudium ohne Abgabe, die Musterübersetzung erscheint nach dem Abschließen */
+ async function bibTtGive(k,i=0,frei){const t=LT.ttOrd(k)[i]?.t;if(!t)return null;const w=frei?{...t,op:1,fr:1}:LT.ttWho(t),url=await LT.ttUrl(w,frei);return {url,hash:url.slice(url.indexOf('#')),title:t.title||'Übersetzungs-Trainer',file:await LT.ttSchueler(w,frei)}}
+ async function bibTtHash(k,i=0){const t=LT.ttOrd(k)[i]?.t;if(!t)return '';const u=await LT.ttUrl(t,true);return u.slice(u.indexOf('#'))}
+ function bibAct(kind,k,von){LT.combo=null;
+  /* 12.38: ohne geladenes Lernvokabular nicht abstürzen – Bibliothek öffnen */if((kind==='voc'||kind==='kb')&&!LT.libOf('main')){LT.openHome();return LT.dlg}if((kind==='wh'||kind==='kbw')&&!LT.libOf('wh')){LT.openHome();return LT.dlg}if(kind==='gr'){let g=null;try{g=LT.glib()}catch{}if(!g?.lessons?.[k]){LT.openHome();return LT.dlg}}
+  if(kind==='voc'){LT.cur='main';LT.bookSel=new Set([k]);LT.fromBook([k],von)}else if(kind==='wh'){LT.cur='wh';LT.bookSel=new Set([k]);LT.libOf('wh')?.lessons?.[k]?LT.fromBook([k],von):LT.openBook()}else if(kind==='gr')LT.grDirect(k,von);else if(kind==='ft')window.classroomFormTest?.open(k,{von});
+  else if(kind==='kb'){LT.combo={les:k};LT.cur='main';LT.bookSel=new Set([k]);LT.fromBook([k],von)}/* 12.79: Kombitest (Wdh.) – Teil A aus dem Wiederholungsvokabular */else if(kind==='kbw'){LT.combo={les:k,wh:1};LT.cur='wh';LT.bookSel=new Set([k]);LT.libOf('wh')?.lessons?.[k]?LT.fromBook([k],von):LT.openBook()}
+  else if(kind==='ueb')LT.showExercises(k);else if(kind==='tt')LT.showTextTrainer(k);else if(kind==='nh')LT.nhPack();else if(LT.einheitTun?.[kind])LT.einheitTun[kind](k);/* 12.71 */else if(kind==='loqr')LT.loStart(k||currentSubject);/* 12.67 */else if(kind==='vtopen'){const t=LT.store()[k];if(!t)return null;LT.state={test:t,g:Object.keys(t.groups)[0]||'A',tab:'aus'};LT.showTest()}else return null;
+  return [LT.dlg,document.getElementById('vtEx'),document.getElementById('vtTT'),document.getElementById('vtNH')].find(d=>d?.open)||LT.dlg}
+ /* Paket: sel={lessons:[k…],units:[u…],parts:{toc,voc,wh,gr,tt,le}} – mit „le“ kommen auch die Buchdateien und Lateinarbeiten der Lektionen mit */
+ async function bibExport(sel,title){const P=sel.parts||{},ks=new Set((sel.lessons||[]).map(String)),cut=l=>{if(!l?.lessons)return null;const lessons=Object.fromEntries(Object.entries(l.lessons).filter(([k])=>ks.has(k)));return Object.keys(lessons).length?{...l,lessons}:null};
+  const d={type:LT.PKT,v:1,title:title||'Einheiten',created:new Date().toISOString()};
+  if(P.voc){const x=cut(LT.libOf('main'));if(x)d.vocab=x}if(P.wh){const x=cut(LT.libOf('wh'));if(x)d.wh=x}if(P.gr){const x=cut(LT.glib());if(x)d.grammar=x}
+  if(P.toc){const T=tocStore();if(T?.lessons){const lessons=Object.fromEntries(Object.entries(T.lessons).filter(([k])=>ks.has(k)));if(Object.keys(lessons).length)d.toc={...T,lessons}}}
+  if(P.tt){const t=LT.ttTexte().filter(t=>ks.has(LT.ttLesson(t)));if(t.length)d.texts=t}
+  if(P.le){const us=await LT.einheitenVon?.(sel.units||[],ks);if(us?.length)d.units=us}
+  const n=(d.vocab?1:0)+(d.wh?1:0)+(d.grammar?1:0)+(d.toc?1:0)+(d.texts?.length||0)+(d.units?.length||0);return n?d:null}
+ const teileZahl=d=>{const n={toc:0,voc:0,wh:0,gr:0,tt:0,le:0},w=l=>Object.values(l?.lessons||{}).reduce((a,L)=>a+(L.sections||[]).filter(x=>x.name!=='Wiederholung').reduce((b,x)=>b+(x.entries||[]).length,0),0),R=d?.type==='classroom-reihe',p=R?d.paket||{}:d?.type===LT.PKT||d?.type===LT.DBT?d:{};
+  n.toc=Math.max(Object.keys(p.toc?.lessons||{}).length,R?d.entries?.length||0:0);n.voc=w(p.vocab);n.wh=Object.values(p.wh?.lessons||{}).reduce((a,L)=>a+(L.sections||[]).reduce((b,x)=>b+(x.entries||[]).length,0),0);n.gr=Object.values(p.grammar?.lessons||{}).reduce((a,L)=>a+(L.formen||[]).length,0);n.tt=(p.texts||[]).length+(R?(d.texts||[]).length:0);
+  for(const u of [...(p.units||[]),...(R?Object.values(d.units||{}):[])])n.le+=Math.max(1,Object.keys(u?.lps||{}).length);return n};
+ /* nur die gewählten Teile einer Paket- oder Reihen-Datei; ohne „toc“ bleibt von einer Reihe nur ihr Inhalt */
+ function nurTeile(d,P){const R=d?.type==='classroom-reihe';if(!R&&d?.type!==LT.PKT&&d?.type!==LT.DBT)return d;const p={...(R?d.paket:d)};for(const [k,f] of [['toc','toc'],['voc','vocab'],['wh','wh'],['gr','grammar'],['tt','texts'],['le','units']])if(!P[k])delete p[f];if(!R)return p;
+  const units=P.le?d.units||{}:{},texts=P.tt?d.texts||[]:[];return P.toc?{...d,paket:d.paket&&p,units,texts}:{...p,type:LT.PKT,units:[...(p.units||[]),...Object.values(units)],texts:[...(p.texts||[]),...texts]}}
+ /* wahl(Anzahl je Teil) → gewählte Teile oder null (abgebrochen); gefragt wird nur, wenn mehr als ein Teil enthalten ist */
+ async function bibImport(files,wahl){const out={voc:0,wh:0,gr:0,tt:0,le:0,/* Namen der Dateien, die nicht (ganz) gelesen wurden */weg:[]},texts=[],text=(n,t)=>{if(LT.istText(t))texts.push(t);else weg(n)},weg=n=>{if(!out.weg.includes(n))out.weg.push(n)};let D=[];const lies=(n,t)=>{try{const d=JSON.parse(t);D.push([n,d])}catch{weg(n)}};
+  for(const f of files){try{if(/\.zip$/i.test(f.name)||f.type==='application/zip')for(const x of await LT.ttUnzip(await f.arrayBuffer()))lies(x.name,x.text);else lies(f.name,await f.text())}catch{weg(f.name)}}
+  if(wahl){const n=D.map(([,d])=>teileZahl(d)).reduce((a,z)=>{for(const k in z)a[k]=(a[k]||0)+z[k];return a},{});if(Object.values(n).filter(Boolean).length>1){const P=await wahl(n);if(!P)return null;D=D.map(([n,d])=>[n,nurTeile(d,P)])}}
+  const one=async(n,d)=>{
+   if(d?.type===LT.PKT||d?.type===LT.DBT){for(const [id,inc,key] of [['main',d.vocab,'voc'],['wh',d.wh,'wh']]){if(!inc?.lessons)continue;const r=LT.mergeLib(LT.libOf(id),inc);localStorage.setItem(LT.BOOKS[id].key,JSON.stringify(r.lib));out[key]+=r.add}
+    if(d.grammar?.lessons){const r=LT.mergeGram(LT.glib(),d.grammar);localStorage.setItem(LT.GKEY,JSON.stringify(r.g));out.gr+=r.add}
+    if(d.toc?.lessons){const own=tocStore()||{};const m={...own,...d.toc,lessons:{...(own.lessons||{}),...d.toc.lessons}};localStorage.setItem(TOCKEY,JSON.stringify(m));out.toc=(out.toc||0)+Object.keys(d.toc.lessons).length}
+    for(const t of d.texts||[])text(n,t);for(const u of d.units||[])await unit(n,u);if(d.type===LT.DBT&&d.tests?.length)out.tests=(out.tests||0)+d.tests.length}
+   else if(d?.type===LT.TTT)text(n,d);else if(d?.type==='classroom-lerneinheit')await unit(n,d);else if(d?.type==='classroom-reihe'&&d.id&&Array.isArray(d.entries)&&LT.reiheSave){try{await LT.reiheSave(d);out.reihe=(out.reihe||0)+1;out.le+=Object.keys(d.units||{}).length}catch(e){if(e?.name==='QuotaExceededError')throw e;weg(n)}}else weg(n)};
+  const unit=async(n,u)=>{if(await LT.einheitLaden?.(u))out.le++;else weg(n)};
+  for(const [n,d] of D){try{await one(n,d)}catch(e){if(e?.name==='QuotaExceededError')throw e;weg(n)}}
+  if(texts.length)out.tt+=LT.ttDazu(texts).length;
+  if(out.le)await LT.regLoad?.();return out}
+ /* 11.23: Üben (ohne Note) – Wörter bzw. Aufgaben mit Lösungen reisen im Link (#…) zur Seite ueben.html, nicht zum Server */
+ LT.z1=async o=>{const bytes=new TextEncoder().encode(JSON.stringify(o));try{return 'z1.'+LT.b64url(new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}catch{return 'j1.'+LT.b64url(bytes)}};
+ const QRMAX=2300,QRG=1300;
+ /* 15.82: Lektionsvokabeln als Trainer in Stationen – „Angaben-Detektiv“: zum Wort die richtigen Angaben (Stammformen bzw. Genitiv/Genus) aus vier wählen */
+ function angDet(w){/* 1.738: reine Hinweise in Klammern („(duco, duxi)“) nicht verwenden */const grp=x=>/^\s*\(.*\)\s*$/.test(x)?'':/\b[mfn]\.?\s*(pl\.?)?\s*$/i.test(x)?'n':/,/.test(x)?'v':'',out=[];
+  for(const [lat,info] of w){const g=grp(info||'');if(!info||!g){out.push(null);continue}const pool=[...new Set(w.filter(x=>x[1]&&x[1]!==info&&grp(x[1])===g).map(x=>x[1]))];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+   out.push(pool.length?{f:lat,a:info,o:pool.slice(0,3)}:null)}return out}
+ /* Üben: v = Lernvokabular, w = Wiederholung, g = Formen, p = PPP, a = Passiv (ueben.html), x = Training zu L16 und L17 (uebungen.html). anon: ohne Namen und Abgabe */
+ const TRAINING={16:'Training Relativpronomen Passiv',17:'Training i-Deklination Satzanschluss'};
+ async function bibPractice(kind,k,anon){const V=window.classroomVocabPdf,lab=V.lessonLabel(String(k)),c=LT.leCls();let o;
+  if(kind==='x'){if(!TRAINING[k])return null;const url=LT.exUrl(k,anon);return {title:TRAINING[k],url,hash:url.slice(url.indexOf('#')),page:'uebungen.html'}}
+  if(kind==='v'||kind==='w'){const l=LT.libOf(kind==='w'?'wh':'main'),L=l?.lessons?.[k];if(!L)return null;
+   const w=L.sections.filter(x=>kind==='w'||x.name!=='Wiederholung'&&(x.name!=='Übungen'||uebOn(String(k)))).flatMap(x=>x.entries||[]).map(e=>[e.lemma||'',e.info||'',e.meaning||'']).filter(x=>x[0]&&x[2]);if(!w.length)return null;
+   o={k:'v',st:1,gd:'ang',t:(kind==='w'?'Wiederholung ':'Vokabeln ')+lab,c,w,d:angDet(w),...(anon?{}:{u:'p'+kind+'-'+k,n:LT.leNames().map(x=>x.disp)})}}
+  else if(kind==='g'){const g=LT.glib(),L=g?.lessons?.[k],tps=L?LT.topicsOf(L).filter(x=>x.g):[];if(!tps.length||!LT.GR())return null;
+   const keep=it=>it.k==='tab'?{k:'tab',ti:it.ti,rw:it.rw,cl:it.cl,sol:it.sol,gv:it.gv}:it.k==='det'?{k:'det',ti:it.ti,f:it.f,d:it.d,sol:it.sol}:{k:'inp',ti:it.ti,p:it.p,sub:it.sub,sol:it.sol};
+   const seed=Math.floor(Math.random()*1e9),make=n=>{const r=LT.GR().rngOf(seed);const out=[];for(const tp of tps){let gen=null;try{gen=LT.GR().gen(tp.g,k)}catch{}if(!gen)continue;for(const [code,,cnt,mk] of gen.types){if(code==='detde'||code==='trde')continue;try{out.push(...mk(r,cnt?n:1).map(keep))}catch{}}}return out};
+   let n=4,q=make(n);o={k:'g',t:'Grammatik '+lab,c,q,...(anon?{}:{u:'pg-'+k,n:LT.leNames().map(x=>x.disp)})};
+   /* passend für einen QR-Code: notfalls weniger Aufgaben. 12.11: höchstens ~1300 Zeichen – dichtere Codes erkennt die iPad-Kamera am Bildschirm oft nicht */while(n>1&&(await LT.z1(o)).length>QRG){n--;q=make(n);o.q=q}if(!q.length)return null}
+  else if(kind==='p'||kind==='a'){const pas=kind==='a';/* 1.716: PPP-Training = Verben dieser Lektion mit PPP (in Buchreihenfolge, abwählbar, deutsche Übersetzung änderbar); Passiv-Trainer wahlweise nur diese Lektion oder alle Verben bis zur Lektion */
+   const R=pppRows(k);if(!R)return null;const st=pppSel(k),off=new Set(st.off||[]),de=st.de||{};
+   const pick=rows=>rows.filter(x=>!off.has(V.plain(x[0]))).map(x=>{const d=de[V.plain(x[0])];return [x[0],x[1],x[2],x[3],x[4],x[5],d?String(d).split(/\s*[,;]\s*/).filter(Boolean):null,x[7]]});
+   if(pas){const w=(st.pas==='lesson'?pick(R.own):R.all.map(x=>{const d=de[V.plain(x[0])];return d?[...x.slice(0,6),String(d).split(/\s*[,;]\s*/).filter(Boolean),x[7]]:x})).filter(x=>/^[aeikm]$/.test(x[7]));if(!w.length)return null;o={k:'a',t:'Passiv-Trainer '+(st.pas==='lesson'?lab:'bis '+lab),c,/* 1.718: L15 Präsens/Imperfekt/Futur, L16 nur Perfekt/Plusquamperfekt (PPP + esse), danach alle */ts:Array.isArray(st.ts)&&st.ts.length?st.ts:(()=>{const o=V.lessonOrder(String(k));return o<V.lessonOrder('16')?['pr','im','fu']:o===V.lessonOrder('16')?['pf','pq']:['pr','im','fu','pf','pq']})(),pf:V.lessonOrder(String(k))>=V.lessonOrder('16')?1:0,n:+st.n||20,w}}
+   else{const w=pick(R.own);if(!w.length)return null;o={k:'p',t:'PPP-Training '+lab,c,w:w.map(x=>x[6]?x.slice(0,7):x.slice(0,6))}}}
+  else return null;
+  const h=await LT.z1(o);return {hash:'#'+h,url:LT.studentBase().replace(/vokabeltest\.html$/,'ueben.html')+'#'+h,qr:h.length<=QRMAX,n:o.k==='v'||o.k==='p'||o.k==='a'?o.w.length:o.q.length,title:o.t,...(o.k==='p'||o.k==='a'?{self:true}:{})}}
+ /* Übung oder Übersetzungs-Trainer als Datei für den Lernordner, etwa in einer IServ-Aufgabe: [Name, Inhalt] */
+ LT.uebungsDatei=u=>u.file?[LT.fname(u.title)+'.cmtext',u.file]:[LT.fname(u.title)+'.cmuebung',{type:'classroom-uebung',v:1,title:u.title,h:u.hash,...(u.page?{page:u.page}:{})}];
+ /* Üben ansehen, wie es die Klasse sieht, und von dort verteilen; t = Übersetzungs-Trainer zum i-ten Text der Lektion. Liefert false, wenn dafür Inhalte fehlen */
+ LT.ueben=async(art,k,i,ohneKlasse)=>{const text=art==='t',geben=frei=>text?bibTtGive(k,i,frei):bibPractice(art,k,frei),probe=await geben(true);if(!probe)return false;
+  try{const W=window.classroomPreview?window:parent,box=W.classroomPreview({title:probe.title,url:text?'texttrainer.html?vorschau=1'+await bibTtHash(k,i):(probe.page||'ueben.html')+'?vorschau=1'+probe.hash});
+   /* Abgaben zeigt nur „Unterricht“, sonst bleiben die Namen aus dem Link; aus den Einstellungen gehört der Text zu keiner Klasse */LT.giveMenu(box,W.document,classroomAn('unterricht')&&!ohneKlasse?await geben():{...probe,frei:true})}catch(e){alert('Vorschau nicht möglich: '+e.message)}return true};
+ /* 1.716: Verben mit PPP – own: nur diese Lektion (Lern- und Übungsvokabeln, PPP aus dem Buch bzw. regelmäßig), all: alle bis zur Lektion (fehlende PPP ergänzt) */
+ const PSK='classroom-ppp-sel-v1',pppSel=k=>{try{return (JSON.parse(localStorage.getItem(PSK)||'{}')||{})[String(k)]||{}}catch{return {}}},pppSelSet=(k,v)=>{try{const a=JSON.parse(localStorage.getItem(PSK)||'{}')||{};a[String(k)]=v;localStorage.setItem(PSK,JSON.stringify(a))}catch{}};
+ function pppRows(k){const V=window.classroomVocabPdf,l=LT.libOf('main');if(!l?.lessons)return null;const lim=V.lessonOrder(String(k)),seen=new Map(),own=[],ownK=new Set();
+  for(const [lk,L] of Object.entries(l.lessons)){if(V.lessonOrder(lk)>lim)continue;const here=V.lessonOrder(lk)===lim;for(const sec of L.sections||[]){if(sec.name==='Wiederholung')continue;for(const e of sec.entries||[]){let a=null;try{if(V.isHeading?.(e))continue;a=V.analyze(e)}catch{}if(!a||a.kind!=='v'||a.dep||a.irr)continue;
+    const perf=(a.also||[]).find(x=>!/um$/.test(V.plain(x)))||'',ppp=a.ppp||pppGuess(a.lemma,a.sg,perf,a.conj);if(!ppp)continue;const key=V.plain(a.lemma),prev=seen.get(key);
+    const row=[a.lemma,a.sg||'',perf,ppp,String(e.meaning||'').replace(/\s+/g,' ').trim(),String(lk),null,a.conj||''];if(!row[4])continue;
+    if(here&&a.ppp&&!ownK.has(key)){own.push(row);ownK.add(key)}
+    if(!prev||(!prev.book&&a.ppp)||(V.lessonOrder(lk)>=V.lessonOrder(prev.row[5])&&(!!a.ppp||!prev.book)))seen.set(key,{row,book:!!a.ppp})}}}
+  const all=[...seen.values()].map(x=>x.row).sort((x,y)=>V.plain(x[0]).localeCompare(V.plain(y[0]),'de'));return {own,all}}
+ /* 1.715: PPP älterer Verben, wenn das Buch es (noch) nicht nennt – regelmäßig bei -āvī/-īvī, sonst aus einer Liste (auch Komposita: per-mittere → per-missum, ac-cipere → ac-ceptum) */
+ const PPPL={agere:'āctum',aperīre:'apertum',capere:'captum',cipere:'ceptum',claudere:'clausum',clūdere:'clūsum',cōgere:'coāctum',cognōscere:'cognitum',colere:'cultum',condere:'conditum',trādere:'trāditum',prōdere:'prōditum',ēdere:'ēditum',addere:'additum',reddere:'redditum',perdere:'perditum',abdere:'abditum',dēdere:'dēditum',cōnsulere:'cōnsultum',corrumpere:'corruptum',rumpere:'ruptum',crēdere:'crēditum',dare:'datum',fendere:'fēnsum',dēlēre:'dēlētum',dēserere:'dēsertum',dīcere:'dictum',docēre:'doctum',dūcere:'ductum',emere:'ēmptum',imere:'ēmptum',pellere:'pulsum',facere:'factum',ficere:'fectum',ferre:'lātum',fingere:'fictum',frangere:'frāctum',fringere:'frāctum',gerere:'gestum',habēre:'habitum',hibēre:'hibitum',iacere:'iactum',icere:'iectum',implēre:'implētum',plēre:'plētum',incendere:'incēnsum',legere:'lēctum',ligere:'lēctum',legere_:'',iubēre:'iussum',iungere:'iūnctum',mittere:'missum',monēre:'monitum',movēre:'mōtum',nōscere:'nōtum',ostendere:'ostentum',petere:'petītum',pōnere:'positum',prehendere:'prehēnsum',premere:'pressum',primere:'pressum',quaerere:'quaesītum',quīrere:'quīsītum',rapere:'raptum',ripere:'reptum',regere:'rēctum',rigere:'rēctum',linquere:'lictum',scīre:'scītum',scrībere:'scrīptum',sentīre:'sēnsum',solvere:'solūtum',spargere:'sparsum',spergere:'spersum',spicere:'spectum',statuere:'statūtum',stituere:'stitūtum',struere:'strūctum',sūmere:'sūmptum',tangere:'tāctum',tingere:'tāctum',tegere:'tēctum',tenēre:'tentum',tinēre:'tentum',tollere:'sublātum',trahere:'tractum',vehere:'vectum',vendere:'venditum',vertere:'versum',vidēre:'vīsum',vincere:'victum',volvere:'volūtum',cingere:'cīnctum',cupere:'cupītum',terrēre:'territum',augēre:'auctum',cēdere_:'',canere:'cantum',caedere:'caesum',cīdere:'cīsum',dēcernere:'dēcrētum',cernere:'crētum',spernere:'sprētum',pandere:'passum',tendere:'tentum',tribuere:'tribūtum',minuere:'minūtum',metuere:'',timēre:'',dividere:'dīvīsum',dīvidere:'dīvīsum',invenīre:'inventum',venīre:'',iuvāre:'iūtum',vetāre:'vetitum',sonāre:'',stāre:'',lavāre:'lautum',domāre:'domitum',secāre:'sectum',fallere:'falsum',haurīre:'haustum',sepelīre:'sepultum',ūtī:'',premere_:''};
+ function pppGuess(lemma,sg,perf,conj){const P=window.classroomVocabPdf.plain,pf=P(perf||'');
+  if(Object.prototype.hasOwnProperty.call(PPPL,lemma))return PPPL[lemma]||null;
+  const keys=Object.keys(PPPL).filter(x=>!x.endsWith('_')&&!/^(ēdere|emere|addere|abdere)$/.test(x)&&lemma.endsWith(x)&&lemma.length>x.length).sort((a,b)=>b.length-a.length);if(keys.length){const x=keys[0];return PPPL[x]?lemma.slice(0,-x.length)+PPPL[x]:null}
+  if(conj==='a'&&/avi$/.test(pf))return lemma.slice(0,-3)+'ātum';if(conj==='i'&&/ivi$/.test(pf))return lemma.slice(0,-3)+'ītum';return null}
+ /* 1.810: Formentest (form-test.js) */window.classroomVocabHooks={libOf:id=>LT.libOf(id),ttTexte:k=>LT.ttTexte(k),lesTag:k=>LT.lesTag(k),classLabel:()=>LT.classLabel(),planDefault:()=>LT.planDefault(),saveTest:t=>LT.saveTest(t),openTest:t=>{LT.state={test:t,g:Object.keys(t.groups)[0]||'A',tab:'aus'};LT.showTest()},dlg:()=>LT.dlg,openHome:()=>LT.openHome(),store:()=>LT.store(),leNames:()=>LT.leNames(),openWizard:k=>{LT.openWizard(k&&LT.homeLessons().includes(String(k))?String(k):null)}};
+ window.classroomBibliothek={ttReady:()=>LT.ttReady,ueben:LT.ueben,uebungsDatei:LT.uebungsDatei,ueberIserv:LT.ueberIserv,ueb:{on:uebOn,set:uebSet},nhCount:()=>Object.keys(LT.nhLessons().by).length,unzip:LT.ttUnzip,setLessonJg:(keys,jg)=>{const a=latJge();for(const k of keys||[]){if(+jg)a[String(k)]=+jg;else delete a[String(k)]}LT.latJgeSichern(a)},lessonJgDefault:k=>{const o=window.classroomVocabPdf?.lessonOrder(k)??+k;return (LAT_JG.find(([,a,b])=>o>=a&&o<=b)||LAT_JG.at(-1))[0]},practice:bibPractice,pppRows,pppSel,pppSelSet,qr:(u,o)=>classroomQrSvg(u,o),lesson:bibLesson,list:bibList,ttHash:bibTtHash,ttGive:bibTtGive,act:bibAct,exportPkg:bibExport,importFiles:bibImport};
+ 
+ /* Menü der Latein-Tests hinter „+ Test“ (test-create.js), auch ohne den Bereich „Unterricht“.
+    Lektion: die aktuelle aus „Unterricht“, sonst die zuletzt hier gewählte, sonst die erste des Jahrgangs, sonst die letzte geladene. */
+ const LKK='classroom-lk-lesson-v1';
+ const lkLessons=()=>{const L=LT.libOf('main')?.lessons||{};return Object.keys(L).sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||a.localeCompare(b))};
+ LT.lkCur=()=>{let k=null;try{const st=JSON.parse(localStorage.getItem('classroom-unterricht-stand-v1')||'{}')||{},v=st['latein::'+currentClassId];if(classroomAn('unterricht')&&/^l:/.test(v||''))k=v.slice(2)}catch{}
+  if(!k)try{k=(JSON.parse(localStorage.getItem(LKK)||'{}')||{})[currentClassId]||null}catch{}const all=lkLessons();if(!k||(all.length&&!all.includes(k))){const jg=classroomJahrgang((classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)?.label);k=all.find(x=>latJg(x)===jg)||all.at(-1)||k}return k};
+ const lkSet=k=>{try{const o=JSON.parse(localStorage.getItem(LKK)||'{}')||{};o[currentClassId]=k;localStorage.setItem(LKK,JSON.stringify(o))}catch{}};
+ window.classroomLkMenu=(anchor,emptyFn)=>{document.getElementById('vtLkMenu')?.remove();const m=document.createElement('div');m.id='vtLkMenu';m.className='vt-lkm';m.setAttribute('role','menu');
+  const I=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+  const IC={all:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',wiz:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',e:'<path d="M12 5v14M5 12h14"/>',wh:'<path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/>',voc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>',gr:'<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',ft:classroomFHaken,kbw:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M20.5 15.5a3.5 3.5 0 1 1-1-2.5"/><path d="M20.5 11.5v2h-2"/>',kb:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M14 16.5l2 2 3.5-3.5"/>',nav:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>',home:'<path d="M4 5.5A2 2 0 0 1 6 4h13v14H6a2 2 0 0 0-2 2z"/><path d="M4 20V5.5M8 8h7M8 11h5"/>'};
+  const it=(a,t,s)=>'<button type="button" role="menuitem" data-lkm="'+a+'">'+I(IC[a])+'<span><b>'+LT.esc(t)+'</b>'+(s?'<small>'+LT.esc(s)+'</small>':'')+'</span></button>';
+  let pick=false;const draw=()=>{const k=LT.lkCur(),lab=k?LT.lesTag(k):'';
+   m.innerHTML=pick?'<div class="vt-lkm-h">Lektion wählen</div><div class="vt-lkm-les">'+(lkLessons().map(x=>'<button type="button" data-lkl="'+LT.esc(x)+'"'+(x===k?' class="on"':'')+'>'+LT.esc(LT.lesTag(x))+'</button>').join('')||'<span class="vt-sub">Noch kein Vokabular geladen.</span>')+'</div>'
+    :it('wiz','Test mit Assistent','Schritt für Schritt – Lektion, Testart, Vokabeln, Gruppen')+it('e','Leerer Test …','Rohpunkte, Fehler oder Note direkt')+'<hr>'+(k?'<div class="vt-lkm-h">Lernkontrolle · '+LT.esc(lab)+' <button type="button" data-lkch>ändern ›</button></div>'+it('wh','Vokabeltest (Wdh.) '+lab)+it('voc','Vokabeltest '+lab)+it('gr','Grammatiktest '+lab)+it('ft','Formentest '+lab,'Bestimmen und übersetzen')+it('kbw','Kombitest (Wdh.) '+lab)+it('kb','Kombitest '+lab):'')
+    /* 15.60: Reihenfolge wie im Unterricht: Alle iPad-Tests direkt nach den Tests, dann Pontes-Bibliothek und Navigium */+/* 14.80 */it('all','Alle iPad-Tests','Übersicht aller Tests und Abgaben')+'<hr>'+it('home','Pontes-Bibliothek …','Andere Lektionen, Üben, Anleitung')+it('nav','Navigium importieren …','Ergebnisse aus PDF');
+   /* „Test“ in der Zeile „Seite“ steht in der Kopfleiste des Hauptfensters: Das Menü erscheint dann oben rechts, dort war das Plus */const r=getComputedStyle(anchor).visibility==='hidden'?{right:innerWidth-12,top:0,bottom:2}:anchor.getBoundingClientRect(),w=Math.min(330,innerWidth-16);m.style.width=w+'px';m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';const h=m.offsetHeight||420;m.style.top=(r.bottom+6+h<innerHeight?r.bottom+6:Math.max(8,innerHeight-h-8))+'px'};
+  const close=()=>{m.remove();document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',key,true)};const out=e=>{if(!m.contains(e.target))close()},key=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
+  m.onclick=e=>{const l=e.target.closest('[data-lkl]');if(l){lkSet(l.dataset.lkl);pick=false;draw();return}if(e.target.closest('[data-lkch]')){pick=true;draw();return}const b=e.target.closest('[data-lkm]');if(!b)return;const a=b.dataset.lkm;close();
+   if(a==='e')return emptyFn();if(a==='nav')return classroomNavigiumPick();if(a==='home')return LT.openHome();if(a==='all')return LT.openManager(true);if(a==='wiz'){const k=LT.lkCur();return LT.openWizard(k&&LT.homeLessons().includes(String(k))?String(k):null)}const k=LT.lkCur();if(k)lkSet(k);bibAct(a,k)};
+  document.body.append(m);draw();draw();setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',key,true)},0);m.querySelector('button')?.focus()};
+ /* 12.82: Erinnerung (Glocke) nach dem Wiederherstellen – neue bzw. ergänzte iPad-Tests, z. B. am iPhone angelegt und gescannt */
+ const NEWS='classroom-vt-news-v1',newsAll=()=>{try{return classroomAn('latein')?(JSON.parse(localStorage.getItem(NEWS)||'[]')||[]).filter(n=>LT.store()[n.id]):[]}catch{return []}},newsDrop=id=>{try{localStorage.setItem(NEWS,JSON.stringify(newsAll().filter(n=>n.id!==id)))}catch{}};
+ window.classroomVtNews=newsAll;window.classroomVtNewsDone=newsDrop;
+ /* 12.86: Laufenden Test merken – das iPhone kehrt nach einer Pause (auch nach einem Neustart der App) dorthin zurück statt in den Stundenplan.
+    Gilt bis „Schließen“, höchstens 3 Stunden. */
+ {const AK='classroom-vt-active-v1',MAX=3*3600e3;/* die geöffnete Übersicht einer Lerneinheit */LT.LEU=null;
+  const cur=()=>{if(!LT.dlg.open)return null;if(LT.dlg.querySelector('[data-tsw]')&&LT.state?.test?.id)return {k:'t',id:LT.state.test.id,tab:LT.state.tab,g:LT.state.g,s:currentSubject,c:currentClassId};if(LT.dlg.querySelector('.le-ov')&&LT.LEU)return {k:'le',u:LT.LEU,s:currentSubject,c:currentClassId};return null};
+  const rec=()=>{try{const x=JSON.parse(localStorage.getItem(AK)||'null');return x&&Date.now()-x.at<MAX?x:null}catch{return null}};
+  const mark=()=>{try{const c=cur();if(c)localStorage.setItem(AK,JSON.stringify({...c,at:Date.now()}));else if(!LT.dlg.open)localStorage.removeItem(AK)}catch{}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)mark()});addEventListener('pagehide',mark);setInterval(()=>{if(LT.dlg.open)mark()},20000);
+  LT.dlg.addEventListener('close',()=>setTimeout(()=>{if(!LT.dlg.open)try{localStorage.removeItem(AK)}catch{}},300));
+  window.classroomVtActive=()=>!!cur()||!!rec();
+  window.classroomVtResume=()=>{if(cur())return true;const x=rec();if(!x)return false;if(x.k==='t'&&!LT.store()[x.id]){try{localStorage.removeItem(AK)}catch{}return false}
+   try{if(x.s&&x.s!==currentSubject)setSubject(x.s);if(x.c&&x.c!==currentClassId)selectClass(x.c)}catch(e){console.warn(e)}
+   setTimeout(()=>{try{if(x.k==='t'){LT.state={test:LT.store()[x.id],g:x.g,tab:x.tab||'aus'};LT.showTest()}else LT.leOverview?.(x.u)}catch(e){console.warn('Test wieder öffnen',e)}},350);return true}}
+ window.classroomVtNewsOpen=(id,o={})=>{const t=LT.store()[id];newsDrop(id);if(!t)return;try{parent.selectView?.('noten')}catch{}try{if(t.subject&&t.subject!==currentSubject)setSubject(t.subject);if(t.classId&&t.classId!==currentClassId)selectClass(t.classId)}catch(e){console.warn(e)}setTimeout(()=>{LT.state={test:LT.store()[id],g:Object.keys(t.groups||{})[0]||'A',tab:o.tab||(o.release?'aw':'abg'),rel:!!o.release};LT.showTest();/* 15.92: aus „Heute“ – Nachschreibtest gleich anbieten */if(o.nach)setTimeout(()=>{try{if(LT.missingOf(LT.state.test).length)LT.nachDialog(LT.state.test)}catch(e){console.warn(e)}},120)},350)};
+})();
+
+/* 10.58: Gruppen A/B direkt aus dem aktuellen Sitzplan – im Wechsel (auch nach vorn/hinten), Punkt oben rechts am Tisch.
+   Liest nur; am Sitzplan ändert sich nichts. Quelle: der gerade offene Sitzplan dieser Klasse, sonst der gespeicherte. */
+function vtSeatGrid(t){try{const subj=t.subject||currentSubject,cls=t.classId||currentClassId;const model=JSON.parse(localStorage.getItem('classroom-manager-common-v2')||'{}');const gid=model.sourceClasses?.[subj+'::'+cls];if(!gid)return null;
+ const links=JSON.parse(localStorage.getItem('classroom-manager-linked-classes-v1')||'{}');const sn=links[gid]?.storageName||('NM:'+encodeURIComponent(gid));let grid=null;
+ try{const sp=parent.document.getElementById('view-sitzplan')?.contentWindow;if(sp&&sp.eval('typeof aktuelleKlasse!=="undefined"?aktuelleKlasse:""')===sn)grid=JSON.parse(JSON.stringify(sp.eval('gridData')))}catch{}
+ if(!grid)grid=JSON.parse(localStorage.getItem('sitzplan_'+sn.replace(/\s+/g,'_')+'_grid')||'null');return Array.isArray(grid)?grid:null}catch{return null}}
+/* 11.04: im Sitzplan als abwesend markierte Schüler:innen (nur wenn der Sitzplan gerade diese Klasse zeigt) */
+function vtAbsentNames(t){try{const subj=t.subject||currentSubject,cls=t.classId||currentClassId;const model=JSON.parse(localStorage.getItem('classroom-manager-common-v2')||'{}');const gid=model.sourceClasses?.[subj+'::'+cls];if(!gid)return [];
+ const links=JSON.parse(localStorage.getItem('classroom-manager-linked-classes-v1')||'{}');const sn=links[gid]?.storageName||('NM:'+encodeURIComponent(gid));
+ const sp=parent.document.getElementById('view-sitzplan')?.contentWindow;if(!sp||sp.eval('typeof aktuelleKlasse!=="undefined"?aktuelleKlasse:""')!==sn)return [];
+ return (sp.eval('typeof schuelerEinzel!=="undefined"?schuelerEinzel:[]')||[]).filter(x=>x&&x.abwesend&&String(x.name||'').trim()).map(x=>String(x.name).trim())}catch{return []}}
+/* 10.71: „So wird bewertet“ – für die Schüler unter dem Sitzplan und am Smartboard */
+function rulesHtml(t,big){/* 1.810: Formentest */if(t?.ft)return '<div class="vt-card vt-rules'+(big?' big':'')+'"><b class="vr-t">So wird bewertet</b><div class="vr-two"><div><div class="vr-h">Bestimmen</div><div class="vr-ex"><span class="vr-ok">✓</span>alle Merkmale richtig → 1 P</div><div class="vr-n">Bei drei und mehr Merkmalen: ein Fehler → ½ P</div></div><div><div class="vr-h">Übersetzen</div><div class="vr-ex"><span class="vr-ok">✓</span>passende Übersetzung → 1 P</div><div class="vr-n">Andere Formulierungen prüft die Lehrkraft.</div></div></div></div>';if(t?.kind==='combo')return rulesHtml({...t,kind:''},big)+rulesHtml({...t,kind:'grammar'},big);if(t.kind==='grammar')return '<div class="vt-card vt-rules'+(big?' big':'')+'"><b class="vr-t">So wird bewertet</b><div class="vr-two"><div><div class="vr-h">Formen – genau</div><div class="vr-ex"><span class="vr-ok">✓</span><i>quibus</i></div><div class="vr-ex"><span class="vr-no">✗</span><i>quibos</i> → 0 P</div><div class="vr-n">j = i · Längenzeichen (ā) nicht nötig</div></div><div><div class="vr-h">Punkte</div><div class="vr-ex"><span class="vr-hf">½</span><div class="vr-tx">Form in m, f, n gleich (z. B. <i>cuius</i>) → je ½ P</div></div><div class="vr-ex"><span class="vr-ok">✓</span>Bestimmen: je Merkmal 1 P</div><div class="vr-n">Mehrdeutige Formen: jede richtige Bestimmung zählt</div></div></div></div>';const lat=Object.values(t.groups||{}).some(l=>l.some(it=>it.kind&&it.kind!=='x'));
+ const ex=(c,T)=>{/* 14.08: wie in der Auswertung – grüner Haken hinter dem Wort, falsches Wort rot unterstrichen mit f */const m=/^(<i>[^<]*<\/i>|[^→·<]+?)(\s*(?:→|·)[\s\S]*)?$/.exec(T);const w=m?m[1]:T,r=m&&m[2]||'';return '<div class="vr-ex vr-ex2">'+(c==='no'?'<u class="vr-u">'+w+'</u><i class="vr-f">f</i>':w+(c==='ok'?'<i class="vr-c">✓</i>':''))+r+'</div>'};
+ return '<div class="vt-card vt-rules'+(big?' big':'')+'"><b class="vr-t">So wird bewertet</b><div class="vr-two">'
+  +(lat?'<div><div class="vr-h">Latein – genau</div>'+ex('ok','<i>amicus</i> · m')+ex('no','<i>amikus</i> → 0 P')+'<div class="vr-n">j = i · Längenzeichen (ā) nicht nötig · Formen mit Komma oder Leerzeichen trennen</div></div>':'')
+  +'<div><div class="vr-h">Deutsch – kleine Schreibfehler zählen nicht</div>'+ex('ok','Freund')+ex('ok','Freunt → voller Punkt, mit Hinweis zur Schreibweise')+ex('no','Feind → 0 P')+'<div class="vr-n">Eine richtige Bedeutung reicht · Groß-/Kleinschreibung egal</div></div></div></div>'}
+/* 12.89: Gruppe je Schüler:in laut Sitzplan (gleiche Verteilung wie „Gruppen im Sitzplan“) – Name → A/B */
+function seatGroupMap(t){const m=new Map(),groups=Object.keys(t.groups||{});if(groups.length<2)return m;const grid=vtSeatGrid(t);if(!grid)return m;
+ const isName=v=>typeof v==='string'&&v&&v!=='X'&&v!=='PULT';const sRows=[...grid.keys()].filter(r=>(grid[r]||[]).some(isName)),sCols=[...new Set(sRows.flatMap(r=>grid[r].map((v,c)=>isName(v)?c:-1).filter(c=>c>=0)))].sort((a,b)=>a-b);
+ for(const r of sRows)(grid[r]||[]).forEach((v,c)=>{if(isName(v))m.set(v.trim(),groups[(sRows.indexOf(r)+sCols.indexOf(c))%2])});return m}
+function seatGroupOf(t,name,gm){gm=gm||seatGroupMap(t);if(!name)return '';name=String(name).trim();if(gm.has(name))return gm.get(name);/* 13.76: lfName liegt in einem anderen Block – hier eigene Fassung */const lf=n=>{n=String(n||'').trim();if(n.includes(','))return n.replace(/\s*,\s*/,', ');const p=n.split(/\s+/);return p.length>1?p.slice(-1)[0]+', '+p.slice(0,-1).join(' '):n};const l=lf(name);for(const [k,g] of gm)if(lf(k)===l)return g;return ''}
+function seatMapHtml(t,big){/* ohne Sitzplan sagt die Lehrkraft die Gruppen an, die Schüler:innen wählen A oder B am iPad */if(!classroomAn('sitzplan'))return big?'':'<div class="vt-card vt-seats"><b>Gruppen ansagen</b><div class="vt-sub">Die Schüler:innen wählen A oder B selbst am iPad – sag an, wer welche Gruppe schreibt.</div></div>';const groups=Object.keys(t.groups||{});if(groups.length<2)return '';const grid=vtSeatGrid(t);const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ if(!grid)return big?'':'<div class="vt-card vt-seats"><b>Gruppen im Sitzplan</b><div class="vt-sub">Für diese Klasse gibt es noch keinen Sitzplan.</div></div>';
+ const isName=v=>typeof v==='string'&&v&&v!=='X'&&v!=='PULT';const used=(r,c)=>{const v=grid[r]?.[c];return typeof v==='string'&&v!==''};
+ const usedRows=[...grid.keys()].filter(r=>(grid[r]||[]).some((v,c)=>used(r,c))),rows=usedRows.length?Array.from({length:usedRows[usedRows.length-1]-usedRows[0]+1},(_,i)=>usedRows[0]+i):[],cols=[...new Set(rows.flatMap(r=>(grid[r]||[]).map((v,c)=>used(r,c)?c:-1).filter(c=>c>=0)))].sort((a,b)=>a-b);if(!rows.length)return '';
+ const minC=cols[0],maxC=cols[cols.length-1],sRows=rows.filter(r=>(grid[r]||[]).some(isName)),sCols=[...new Set(sRows.flatMap(r=>grid[r].map((v,c)=>isName(v)?c:-1).filter(c=>c>=0)))].sort((a,b)=>a-b);
+ const firsts={};for(const r of rows)for(const v of grid[r]||[])if(isName(v)){const f=(v.split(',')[1]||v).trim().split(/\s+/)[0];firsts[f]=(firsts[f]||0)+1}
+ const short=v=>{const [ln,fn]=v.split(',').map(x=>x.trim());if(!fn)return v;const f=fn.split(/\s+/)[0];return firsts[f]>1?f+' '+ln[0]+'.':f};
+ const cnt={};groups.forEach(g=>cnt[g]=0);
+ /* immer Schülerperspektive (Pult vorn = oben) */const order=[...rows].reverse();const colOrder=[];for(let c=minC;c<=maxC;c++)colOrder.push(c);colOrder.reverse();
+ const cells=order.map(r=>{const gapRow=!usedRows.includes(r);return colOrder.map(c=>{const v=grid[r]?.[c];if(gapRow)return '<i class="vs sp"></i>';if(!used(r,c))return '<i class="vs e"></i>';if(v==='PULT')return '<i class="vs p">Pult</i>';if(v==='X')return '<i class="vs x"></i>';
+   const ri=sRows.indexOf(r),ci=sCols.indexOf(c),g=groups[(ri+ci)%2];cnt[g]++;return '<i class="vs n" title="'+e(v)+' · Gruppe '+g+'"><span>'+e(short(v))+'</span><b class="vg vg'+g+'">'+g+'</b></i>'}).join('')}).join('');
+ return '<div class="vt-card vt-seats'+(big?' big':'')+'">'+(big?'':'<div class="vt-seats-h"><b>Gruppen im Sitzplan</b><span class="vt-sub">'+groups.map(g=>'<b class="vg vg'+g+'">'+g+'</b> '+cnt[g]).join(' · ')+'</span></div>')
+  +'<div class="vt-sgrid" style="grid-template-columns:repeat('+colOrder.length+',minmax(0,'+(big?130:75)+'px))">'+cells+'</div>'+(big?'<p class="vt-sub">Ansicht von den Plätzen aus (Pult vorn) · '+groups.map(g=>'Gruppe '+g+': '+cnt[g]).join(' · ')+'</p>':'<div class="vt-sub" style="margin-top:6px">Im Wechsel verteilt – Nachbarn daneben, davor und dahinter haben die andere Gruppe. Ansicht von den Plätzen aus (Pult vorn).</div>')+'</div>'}
+(()=>{
+
+ /* 12.81: iPhone – selten gebrauchte Knöpfe unter „⋯“, lange Karten in „Ausgeben“ zum Aufklappen. Am Mac/iPad unsichtbar (nur CSS ≤600px). */
+ {const dlg=document.querySelector('dialog.vt-dialog');if(dlg){const MORE='.vt-prwrap,[data-guide],[data-rel]:not(.primary),[data-hguide],[data-hvoc]';
+  const COL=[['.vt-aus .vt-seats:not(.big)','Gruppen im Sitzplan'],['.vt-aus-plan>.vt-rules','So wird bewertet'],['.vt-aus-side>.vt-jamf','Jamf: Adresse freigeben']];
+  const fix=()=>{{const tb=dlg.querySelector('.vt-tabs [aria-selected=true]'),k=tb?(dlg.querySelector('h2')?.textContent||'')+'|'+tb.dataset.tab:'';if(k&&dlg.dataset.phTab!==k){dlg.dataset.phTab=k;dlg.scrollTop=0;dlg.querySelector('form')&&(dlg.querySelector('form').scrollTop=0)}}for(const act of dlg.querySelectorAll('.dialog-actions:not([data-phm])')){const els=[...act.children].filter(e=>e.matches(MORE));act.dataset.phm='1';if(!els.length||act.children.length<3)continue;
+    const mb=document.createElement('button');mb.type='button';mb.className='vt-phmore';mb.textContent='⋯';mb.setAttribute('aria-label','Weitere');const mn=document.createElement('div');mn.className='vt-phmenu';mn.hidden=true;
+    for(const e of els){e.classList.add('vt-phhide');const its=e.matches('.vt-prwrap')?[...e.querySelectorAll('[data-pr]')].map(b=>['Drucken: '+(()=>{const c=b.cloneNode(true);c.querySelectorAll('small,svg').forEach(x=>x.remove());return c.textContent.trim()})(),b]):[[e.textContent.trim(),e]];
+     for(const [l,b] of its){const it=document.createElement('button');it.type='button';it.textContent=l;it.onclick=ev=>{ev.stopPropagation();mn.hidden=true;b.click()};mn.append(it)}}
+    mb.onclick=ev=>{ev.stopPropagation();mn.hidden=!mn.hidden};act.prepend(mb);act.append(mn)}
+   /* 12.89: iPhone – „Gruppen im Sitzplan“ direkt über „Jamf: Adresse freigeben“ */if(matchMedia('(max-width:600px)').matches){const side=dlg.querySelector('.vt-aus-side'),seats=dlg.querySelector('.vt-aus-plan>.vt-seats'),j=side&&side.querySelector(':scope>.vt-jamf');if(seats&&j)j.before(seats)}
+   for(const [q,l] of COL)for(const c of dlg.querySelectorAll(q)){if(c.querySelector(':scope>.vt-phtog'))continue;c.classList.add('vt-phcol');const b=document.createElement('button');b.type='button';b.className='vt-phtog';b.innerHTML=l+'<span>›</span>';b.onclick=()=>c.classList.toggle('vt-open');c.prepend(b)}};
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{fix()}catch(e){}})}).observe(dlg,{childList:true,subtree:true});
+  dlg.addEventListener('click',e=>{if(!e.target.closest('.vt-phmore,.vt-phmenu'))dlg.querySelectorAll('.vt-phmenu').forEach(m=>m.hidden=true)})}}
+})();
+/* 13.15: Start-QR und Ergebnis-QR antippen = bildschirmfüllend (über die ganze App). Antippen oder Esc schließt. */
+(()=>{const SEL='.le-qr,.vt-relqr,.vt-exqr',LT=window.cmTests;
+ LT.qrGross=(svg,title)=>{let D=document;try{if(top.document&&top.document.body)D=top.document}catch{}
+  const o=D.createElement('div');o.setAttribute('role','dialog');o.setAttribute('aria-label','QR-Code groß');
+  o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:zoom-out;padding:16px;box-sizing:border-box';
+  const c=svg.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.style.cssText='width:min(92vw,calc(100vh - 90px));height:min(92vw,calc(100vh - 90px));display:block';
+  const t=D.createElement('div');t.style.cssText='font:600 20px/1.3 system-ui,-apple-system,sans-serif;color:var(--cm-text);text-align:center';t.textContent=title||'';
+  const h=D.createElement('div');h.style.cssText='font:14px system-ui,-apple-system,sans-serif;color:var(--cm-text-hell)';h.textContent='Antippen oder Esc: schließen';
+  o.append(t,c,h);D.body.append(o);
+  const close=()=>{o.remove();D.removeEventListener('keydown',key,true);document.removeEventListener('keydown',key,true)};const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
+  o.onclick=close;D.addEventListener('keydown',key,true);document.addEventListener('keydown',key,true)};
+ document.addEventListener('click',e=>{const box=e.target.closest?.(SEL);if(!box)return;const svg=box.querySelector('svg');if(!svg)return;e.preventDefault();e.stopPropagation();
+  const h=box.closest('dialog')?.querySelector('h2,h3')||document.querySelector('dialog[open] h2');LT.qrGross(svg,h?h.textContent.trim():'')},true);
+})();
+;
+
+/* ==== unterricht/seiten/cm-html.js ==== */
+/* 12.25: Lerneinheiten als HTML-Datei einlesen.
+   Eine HTML-Datei einer Lerneinheit („Für Kollegen …“ oder eine exportierte Einheit) trägt die Einheit selbst in sich
+   (window.CM_EMBED_BOOK=…). Optional: window.CM_EMBED_REIHE=… (Titel, Einträge und Angaben der Reihe, ohne die Einheiten).
+   cmHtmlToFiles(Dateien) ersetzt HTML-Dateien durch gleichwertige .cmeinheit-/.cmreihe-Dateien – Einheiten derselben Reihe
+   werden wieder zu einer Reihe zusammengesetzt. Aus der Datei wird kein Programmcode ausgeführt, nur die Daten gelesen. */
+(()=>{
+ const grab=(t,name)=>{const m='window.'+name+'=';let i=t.indexOf(m);while(i>=0&&t[i+m.length]!=='{'&&t[i+m.length]!=='[')i=t.indexOf(m,i+1);if(i<0)return null;let j=i+m.length;
+  /* JSON-Wert vom Anfang bis zum passenden Ende lesen (Klammern zählen, Zeichenketten überspringen) */
+  const c0=t[j];if(c0!=='{'&&c0!=='[')return null;let d=0,s=false,e=false;for(let k=j;k<t.length;k++){const c=t[k];
+   if(s){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')s=false;continue}
+   if(c==='"')s=true;else if(c==='{'||c==='[')d++;else if(c==='}'||c===']'){d--;if(!d){try{return JSON.parse(t.slice(j,k+1))}catch{return null}}}}
+  return null};
+ const isHtml=f=>/\.html?$/i.test(f.name||'')||/^text\/html/.test(f.type||'');
+ window.cmHtmlParse=text=>{const u=grab(text,'CM_EMBED_BOOK');/* 12.31: auch Buchdateien mit Lernpaketen (lps), z. B. „L16A … für Kollegen“ */if(!u||u.type!=='classroom-lerneinheit'||!(u.def||(u.lps&&typeof u.lps==='object')))return null;return {unit:u,reihe:grab(text,'CM_EMBED_REIHE')}};
+ /* 12.32: jede exportierte Datei (Reihe, Paket, Einheit) kann als HTML reisen: window.CM_EMBED_FILE={name,data} trägt die Originaldatei */
+ const embFile=t=>{const e=grab(t,'CM_EMBED_FILE');return e&&typeof e.name==='string'&&typeof e.data==='string'?e:null};
+ 
+ window.cmHtmlToFiles=async files=>{const out=[],R={};
+  for(const f of files||[]){if(!f||!isHtml(f)){out.push(f);continue}let p=null,t='';try{t=await f.text()}catch{}const ef=embFile(t);if(ef){out.push(new File([ef.data],ef.name,{type:'application/json'}));continue}try{p=cmHtmlParse(t)}catch{}
+   if(!p){out.push(f);continue}
+   const r=p.reihe;if(r&&r.id){(R[r.id]??={meta:r,units:{}}).units[p.unit.id]=p.unit;continue}
+   out.push(new File([JSON.stringify(p.unit)],f.name.replace(/\.html?$/i,'')+'.cmeinheit',{type:'application/json'}))}
+  for(const {meta,units} of Object.values(R)){const have=new Set(Object.keys(units));
+   /* Reihenfolge: wie in der Reihe angegeben; Einträge ohne Einheit (Texte) bleiben, fehlende Einheiten entfallen */
+   const entries=(meta.entries||[]).filter(e=>!e.u||have.has(e.u));const d={...meta,type:'classroom-reihe',entries,units:{}};
+   for(const e of entries)if(e.u&&units[e.u])d.units[e.u]=units[e.u];for(const [id,u] of Object.entries(units))if(!d.units[id])d.units[id]=u;
+   out.push(new File([JSON.stringify(d)],String(meta.title||'Reihe').replace(/[\/\\:*?"<>|]/g,'-')+'.cmreihe',{type:'application/json'}))}
+  return out};
+ /* Text einer Datei lesen – bei HTML die eingebettete Einheit als JSON-Text */
+ window.cmFileText=async f=>{const t=await f.text();if(!isHtml(f)&&!/^\s*</.test(t))return t;const ef=embFile(t);if(ef)return ef.data;const p=cmHtmlParse(t);return p?JSON.stringify(p.unit):t};
+
+ /* 12.32: Übersicht für die Finder-Vorschau (Leertaste) – reines HTML ohne Skript, denn die Vorschau führt keine Skripte aus */
+ const H=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const CSS='.cmq{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:#243247;max-width:860px;margin:0 auto;padding:28px 22px 40px}.cmq *{box-sizing:border-box}.cmq .k{font-size:12.5px;color:#6b7a90}.cmq h1{font-size:24px;line-height:1.2;margin:8px 0 4px}.cmq .s{color:#6b7a90;margin:0 0 14px}.cmq .ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.cmq .ch span{font-size:12.5px;font-weight:600;color:#2f5f9b;background:#e8eef7;border-radius:99px;padding:2px 10px}.cmq .ls{background:#fff;border:1px solid #dde3ec;border-radius:12px;padding:4px 16px}.cmq .it{display:flex;gap:10px;padding:9px 0;border-top:1px solid #eef1f6}.cmq .it:first-child{border:0}.cmq .it i{flex:none;width:23px;height:23px;border-radius:50%;background:#e8eef7;color:#2f5f9b;font:700 11.5px/23px sans-serif;text-align:center;font-style:normal}.cmq .it small{display:block;color:#7d8aa0;font-size:12.5px}.cmq .nt{margin-top:16px;padding:12px 14px;border-radius:10px;background:#fff6ec;border:1px solid #f3c99b;font-size:13.5px;color:#7a3f00}.cmq .ac{display:none;flex-wrap:wrap;gap:8px;margin:0 0 16px}.cmq .ac button{font:600 15px -apple-system,Inter,sans-serif;border-radius:10px;padding:11px 18px;border:1px solid #cfd8e5;background:#fff;color:#2f5f9b;cursor:pointer}.cmq .ac button.o{background:#2f5f9b;border-color:#2f5f9b;color:#fff}';
+ window.cmOverviewHtml=o=>'<div class="cmq"><div class="k">▣ Classroom-Manager · '+H(o.kind||'Datei')+'</div><h1>'+H(o.title)+'</h1>'+(o.sub?'<p class="s">'+H(o.sub)+'</p>':'')+(o.chips&&o.chips.length?'<div class="ch">'+o.chips.map(c=>'<span>'+H(c)+'</span>').join('')+'</div>':'')+(o.actions||'')+(o.items&&o.items.length?'<div class="ls">'+o.items.map((x,i)=>'<div class="it"><i>'+(i+1)+'</i><div>'+H(x[0])+(x[1]?'<small>'+H(x[1])+'</small>':'')+'</div></div>').join('')+'</div>':'')+(o.note?'<div class="nt ql">'+H(o.note)+'</div>':'')+'</div>';
+ /* Datei ohne Abspieler (Reihe, Paket): die Übersicht ist zugleich die Ansicht im Browser */
+ window.cmWrapHtml=async o=>'<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+H(o.title)+'</title>'+await classroomSymbol()+'<style>body{margin:0;background:#f4f6fa}'+CSS+'</style></head><body>'+cmOverviewHtml(o)+'<script>window.CM_EMBED_FILE='+JSON.stringify(o.file).replace(/</g,'\\u003c')+';</'+'script></bo'+'dy></ht'+'ml>';
+ /* Datei mit Abspieler (eine Lerneinheit): in der Finder-Vorschau nur die Übersicht, im Browser die Übersicht als Startseite mit „Einheit starten“ */
+ window.cmQlInject=(html,o)=>{const blk='<style id="cmqls">body>*:not(#cmql){display:none!important}</style><style>#cmql{background:#f4f6fa;min-height:100vh}#cmql.live{position:fixed;inset:0;z-index:100000;overflow:auto}#cmql.live .ac{display:flex}#cmql.live .ql{display:none}'+CSS+'</style><div id="cmql">'+cmOverviewHtml(o)+'</div><script>(()=>{document.getElementById("cmqls").remove();const q=document.getElementById("cmql");q.classList.add("live");q.onclick=e=>{const b=e.target.closest("[data-cmq]");if(!b)return;q.remove();if(b.dataset.cmq==="sol")setTimeout(()=>{const a=document.querySelector("[data-a]");a&&!a.hidden&&a.click()},300)}})()</'+'script>';
+  return html.replace(/<body[^>]*>/i,m=>m+blk)};
+
+})();
+
+/* 13.06: Schülerfassung einer Lerneinheit – ohne Lehrkraft-Teile, mit Stand (Prüfsumme + Datum).
+   Gesperrte Einheiten (ganze Reihe verteilt) sind verschlüsselt; den Schlüssel bringt erst der Start-QR-Code mit.
+   Der Schlüssel ergibt sich aus dem Inhalt – ändert sich die Einheit, passt der alte Schlüssel nicht mehr. */
+(()=>{
+ const te=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const b64u=b=>{const a=new Uint8Array(b);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+ const ub64=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const t=atob(s),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+ const sha=t=>crypto.subtle.digest('SHA-256',te.encode(t));
+ const strip=u=>{const x=JSON.parse(JSON.stringify(u));if(x.def){delete x.def.vt;delete x.def.vtRec}delete x.stand;return x};
+ const day=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+ 
+ window.cmStuHash=async u=>hex(await sha('cm-stand|'+JSON.stringify(strip(u).def))).slice(0,12);
+ window.cmStuKey=async u=>{const x=strip(u);return b64u((await sha('cm-key|'+x.id+'|'+JSON.stringify(x.def))).slice(0,16))};
+ window.cmStuPlain=(u,stand)=>{const x=strip(u);x.stand={d:stand?.d||day(),h:stand.h};return x};
+ window.cmStuLock=async(u,stand,k)=>{const x=cmStuPlain(u,stand),M=x.def.meta||{},key=await crypto.subtle.importKey('raw',ub64(k),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(x)));
+  return {type:'classroom-lerneinheit-locked',id:x.id,title:M.title||x.title||'Lerneinheit',meta:{subject:M.subject||'',jg:M.jg||0,reihe:M.reihe||'',n:x.def.steps.filter(s=>s&&s.k).length},stand:x.stand,enc:{iv:b64u(iv),data:b64u(data)}}};
+ window.cmStuLocked=L=>!!(L&&L.type==='classroom-lerneinheit-locked'&&L.id&&/^[a-z0-9_-]+$/i.test(L.id)&&L.enc&&L.enc.data);
+ window.cmStuUnlock=async(L,k)=>{try{const key=await crypto.subtle.importKey('raw',ub64(k),'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(L.enc.iv)},key,ub64(L.enc.data));const u=JSON.parse(new TextDecoder().decode(p));return u&&u.id===L.id?u:null}catch{return null}};
+ /* Stand einer Einheit auf dem iPad – die Prüfsumme immer aus dem Inhalt (auch ältere Dateien ohne Stand) */
+ window.cmStuStand=async u=>({h:await cmStuHash(u),d:u?.stand?.d||''});
+ /* Neue Fassung geladen: nur die geänderten Stationen zurücksetzen – der Rest bleibt erhalten */
+ window.cmStuReset=(id,oldU,newU)=>{if(!oldU||!oldU.def||!newU||!newU.def)return [];const sk=u=>{const o={};for(const s of u.def.steps||[])if(s&&s.k)o[s.key||s.k]=JSON.stringify(s);return o};const a=sk(oldU),b=sk(newU),ch=Object.keys(a).filter(k=>a[k]!==b[k]);
+  if(!ch.length)return ch;const K='cm-'+id+'-v1';let ST=null;try{ST=JSON.parse(localStorage.getItem(K)||'null')}catch{}if(!ST)return ch;
+  for(const k of ch){const re=new RegExp('^'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:[A-Z][A-Za-z0-9]*)?$');for(const s of Object.keys(ST))if(re.test(s))delete ST[s]}
+  try{localStorage.setItem(K,JSON.stringify(ST))}catch{}return ch};
+ /* alle Einheiten aus einer Datei: Einheit, gesperrte Einheit, Reihe (auch gesperrt), Paket */
+ window.cmStuUnits=d=>{if(!d)return [];const okU=u=>u&&((u.type==='classroom-lerneinheit'&&u.id&&/^[a-z0-9_-]+$/i.test(u.id)&&u.def&&Array.isArray(u.def.steps))||cmStuLocked(u));
+  if(okU(d))return [d];const L=d.type==='classroom-reihe'&&d.units?Object.values(d.units):d.type==='classroom-paket'&&Array.isArray(d.units)?d.units:[];return L.filter(okU)};
+ window.cmStuDate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?m[3]+'.'+m[2]+'.':''};
+})();
+;
+
+/* ==== unterricht/seiten/lp-data.js ==== */
+/* 11.38: Lernpakete (iPad) zu Lektionen – Stationen, eigene Beispielinhalte und Lösungsbeschriftungen.
+   Wird von lernpaket.html (Schüler) und vom Noten-Manager (Übersicht, Präsentationsmodus) geladen.
+   Inhalte aus dem Schulbuch stehen NICHT hier, sondern nur in der privaten Lehrkraft-Datei (.cmeinheit, „ex“) –
+   ist sie geladen, ersetzt sie die eigenen Beispiele Station für Station. */
+(()=>{
+const S=(k,t,d,min,type,own,book)=>({k,t,d,min,type,own,book:book===undefined?k:book});
+const LP={
+ l16a:{lesson:'16',part:'sach',title:'L16 · exempla – Wie die Römer an Vorbildern lernten',short:'Sachinfo',sub:'Latein · L16 · Sachinfo',bookId:'pontes-l16',
+  text:'lie',steps:[
+   S('lie','Wie die Römer an Vorbildern lernten','{T}Sachinfo · Sätze antippen',5,'read',{h:'Wie die Römer an Vorbildern lernten',task:'Lies den Text. Tippe dann zu jeder Frage den Satz an, in dem die Antwort steht.',src:'Eigener Lesetext (ohne Buchdatei)',
+    paras:[['Die Römer erzählten sich gern Geschichten von Menschen, die für Rom Großes geleistet hatten.', 'Solche Vorbilder nannten sie exempla (Singular: exemplum = „Beispiel“, „Vorbild“).', 'Die exempla zeigten vor allem virtus: Mut und Einsatz für die Gemeinschaft.'], ['Um 500 v. Chr. griff der Etruskerkönig Porsenna Rom an.', 'Horatius Cocles hielt die Tiberbrücke gegen die Etrusker, bis die Römer sie hinter ihm eingerissen hatten.', 'Dann sprang er in voller Rüstung in den Tiber und schwamm zurück nach Rom.', 'Später schlich sich der junge Mucius ins Lager der Etrusker, um Porsenna zu töten.', 'Doch er verwechselte den König mit dessen Schreiber und tötete den Falschen.', 'Vor Porsenna gebracht, drohte er, viele andere junge Römer stünden schon für den nächsten Anschlag bereit.', 'Dann hielt er seine rechte Hand in ein Becken mit glühenden Kohlen, ohne einen Laut von sich zu geben.', 'Porsenna ließ ihn beeindruckt frei; seitdem trug Mucius den Beinamen Scaevola, „Linkshänder“.', 'Schließlich schlossen Rom und Porsenna Frieden, und die Römer mussten Geiseln stellen, darunter das Mädchen Cloelia.', 'Sie floh mit den anderen Mädchen aus dem Lager und schwamm durch den Tiber nach Rom.', 'Zur Ehre erhielt sie ein Reiterstandbild an der Via Sacra.', 'Noch Jahrhunderte später meinte der Philosoph Seneca, diese Statue müsse die jungen Männer beschämen, die sich bequem in Sänften tragen ließen.'], ['Ob alles wirklich so geschah, weiß niemand: Es sind Sagen aus der Frühzeit Roms, die der Geschichtsschreiber Livius aufgeschrieben hat.'], ['Vor allem die Adelsfamilien pflegten solche exempla.', 'Starb ein berühmter Adliger, erzählte ein Sohn bei der Begräbnisfeier von den Taten des Toten und seiner Vorfahren.', 'Der Grieche Polybios hielt diese Reden für ein Erfolgsgeheimnis Roms: Sie spornten die Jugend an, für das Vaterland alles zu ertragen.', 'Auch Redner nutzten exempla, denn Beispiele aus der Geschichte galten als überzeugende Beweise.', 'Später schrieben Autoren sogar ganze Sammlungen von exempla.', 'Dabei ging es fast nur um die Taten von Adligen.', 'Was die „kleinen Leute“ für Rom geleistet hatten, erzählte kaum jemand – obwohl auch sie viele Opfer gebracht hatten.']],
+    qs:[['Was bedeutet das Wort exemplum?', 1], ['Was zeigten die exempla vor allem?', 2], ['Welcher Fehler passierte Mucius im Lager?', 7], ['Woher hat Mucius seinen Beinamen?', 10], ['Wie ehrten die Römer Cloelia?', 13], ['Sind die Geschichten sicher wahr?', 15], ['Warum hielt Polybios die Begräbnisreden für wichtig?', 18], ['Wozu nutzten Redner exempla?', 19], ['Wessen Leistungen kamen in den exempla kaum vor?', 22]],
+    done:'Jetzt kennst du die drei Helden – weiter geht es mit den Stationen.'}),
+   S('hel','Drei Helden, drei Taten','Cloelia, Horatius, Mucius · zuordnen',3,'sorter',{h:'Wer hat was getan?',task:'Ziehe jede Tat zum passenden Helden.',cats:['Cloelia','Horatius Cocles','Mucius Scaevola'],
+    items:[['verteidigte eine Tiberbrücke gegen die Etrusker',1],['sprang in voller Rüstung in den Tiber und schwamm nach Rom',1],['schlich sich ins Lager, um Porsenna zu töten',2],['hielt seine rechte Hand ins Feuer',2],['erhielt den Beinamen „Linkshänder“',2],['floh mit den Mädchen aus dem Lager der Etrusker',0],['bekam ein Reiterstandbild an der Via Sacra',0]],done:'Alle drei gelten als exempla: Vorbilder für Mut und Einsatz für Rom.'},null),
+   S('exe','Was ist ein exemplum?','Aussagen wischen',2,'swiper',{h:'Stimmt die Aussage?',task:'Wische nach rechts (stimmt) oder links (stimmt nicht).',l:'stimmt nicht',r:'stimmt',
+    cards:[['Ein exemplum ist ein Beispiel oder Vorbild.',true,'exemplum = „Beispiel“, „Vorbild“.'],['Bei Begräbnissen berühmter Adliger erzählte ein Sohn von den Taten seiner Vorfahren.',true,'Diese Reden sollten an die Verdienste der Familie erinnern.'],['Der Grieche Polybios hielt diese Reden für ein Erfolgsgeheimnis Roms.',true,'Sie spornten die Jugend an, für das Vaterland alles zu ertragen.'],['exempla erzählen vor allem von den Leistungen der „kleinen Leute“.',false,'Sie zeigen vor allem die Verdienste des Adels.'],['Auch Redner nutzten exempla als überzeugende Beweise.',true,'Geschichtliche Beispiele galten als starkes Argument.'],['Die Geschichten von Cloelia, Horatius und Mucius sind sicher bewiesen.',false,'Es sind Sagen aus der Frühzeit Roms.']],done:'Die Römer lernten an Vorbildern – an exempla.'},null),
+   S('seq','Rom gegen König Porsenna','Szenen in die richtige Reihenfolge',2,'order',{h:'Was geschah nacheinander?',task:'Tippe die Szenen in der richtigen Reihenfolge an.',
+    items:['Der Etruskerkönig Porsenna greift Rom an.','Horatius Cocles verteidigt die Tiberbrücke, bis sie eingerissen ist.','Mucius Scaevola schleicht sich ins Lager der Etrusker.','Mucius hält seine Hand ins Feuer – Porsenna lässt ihn frei.','Rom schließt Frieden und gibt Porsenna Geiseln, darunter Cloelia.','Cloelia flieht mit den Mädchen durch den Tiber.'],done:'So erzählt es der Geschichtsschreiber Livius.'},null),
+   S('mk','Wozu dienten die exempla?','Text markieren',4,'mark',{"h": "Text markieren", "task": "Markiere, wer die exempla erzählte, wozu sie dienten – und wer dabei vergessen wurde.", "cap": "Aus dem Lesetext: Wer erzählte die exempla – und wozu?", "text": [{"a": "Die Römer erzählten sich gern Geschichten von Menschen, die für Rom Großes geleistet hatten.| Solche Vorbilder nannten sie exempla."}, {"a": "Vor allem die Adelsfamilien pflegten solche exempla.| Starb ein berühmter Adliger, erzählte ein Sohn bei der Begräbnisfeier von den Taten des Toten und seiner Vorfahren.| Der Grieche Polybios meinte: Diese Reden spornten die Jugend an, für das Vaterland alles zu ertragen.| Auch Redner nutzten exempla, denn Beispiele aus der Geschichte galten als überzeugende Beweise.| Später schrieben Autoren sogar ganze Sammlungen von exempla."}, {"a": "Dabei ging es fast nur um die Taten von Adligen.| Was die „kleinen Leute“ für Rom geleistet hatten, erzählte kaum jemand – obwohl auch sie viele Opfer gebracht hatten."}], "pens": [["Wer erzählt?", "Wo und von wem?"], ["Wozu?", "Wirkung der exempla"], ["Wer fehlt?", "Was wird nicht erzählt?"]], "marks": [[2, 0], [3, 0], [4, 1], [5, 1], [6, 0], [7, 2], [8, 2]], "free": [0], "qs": [["Warum hielt Polybios die exempla für ein Erfolgsgeheimnis Roms?", ["Sie spornten die Jugend an, für das Vaterland alles zu ertragen.", "Sie machten die Adligen reich.", "Sie ersetzten die Gesetze."], 0, "", [4]]], "done": "exempla dienten dem Ruhm des Adels – und der Erziehung der Jugend."},null),
+   S('hgr','Drei Helden im Vergleich','Tabelle füllen',3,'grid',{"h": "Drei Helden im Vergleich", "task": "Lege jede Karte in das passende Feld.", "rows": ["Was tat er/sie?", "Wie wurde er/sie geehrt bzw. genannt?", "Welche Tugend zeigt die Tat?"], "cols": ["Horatius Cocles", "Mucius Scaevola", "Cloelia"], "items": [["hielt die Tiberbrücke gegen die Etrusker", 0, 0], ["hielt seine rechte Hand ins Feuer", 0, 1], ["floh mit den Mädchen durch den Tiber", 0, 2], ["schwamm in voller Rüstung zurück nach Rom", 1, 0], ["Beiname „Scaevola“ (Linkshänder)", 1, 1], ["Reiterstandbild an der Via Sacra", 1, 2], ["Tapferkeit im Kampf", 2, 0], ["Standhaftigkeit gegenüber dem Feind", 2, 1], ["Mut und Verantwortung für die anderen", 2, 2]], "done": "Alle drei zeigen virtus – Mut und Einsatz für Rom."},null),
+   S('kette','Rom gegen Porsenna – Ursache und Folge','Pfeile setzen',4,'chain',{"h": "Was führt wozu?", "task": "Verbinde die Kärtchen: Tippe zuerst auf die Ursache, dann auf die Folge. Es gibt 8 Pfeile.", "nodes": ["Porsenna greift Rom an", "Horatius hält die Brücke", "Mucius will Porsenna töten", "Mucius verwechselt den König mit dem Schreiber", "Mucius droht und hält die Hand ins Feuer", "Porsenna lässt Mucius beeindruckt frei", "Frieden – Rom stellt Geiseln", "Cloelia flieht durch den Tiber", "Reiterstandbild an der Via Sacra"], "edges": [[0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]], "pos": [[0.5, 0.08], [0.17, 0.3], [0.83, 0.3], [0.83, 0.54], [0.5, 0.54], [0.17, 0.54], [0.17, 0.8], [0.5, 0.8], [0.83, 0.8]], "hgt": 620, "done": "Eine Kette von Heldentaten – so erzählt es Livius."},null)]},
+ l16b:{lesson:'16',part:'ueb',title:'L16 · Übungen 1–6',short:'Übungen 1–6',sub:'Latein · L16 · Ü 1–6 · D 1–3',bookId:'pontes-l16',
+  steps:[
+   S('ppp','Zurückführen erwünscht','{U}Ü 1 · D 1 · PPP antippen',2,'tarn',{h:'Finde alle PPP',task:'Tippe alle Formen an, die ein PPP sind (Partizip Perfekt Passiv).',
+    words:[['vocātum','vocāre'],['templum'],['audītum','audīre'],['dōnum'],['laudātum','laudāre'],['nōndum'],['pūnītum','pūnīre'],['verbum'],['mūtātum','mūtāre'],['iterum']],done:'PPP auf -tum/-sum kommen vom Verb: vocātum ← vocāre.'}),
+   S('whl','Vergangen und passiv','{U}Ü 2 · Form an drei Rädern einstellen',3,'wheels',{h:'Bestimme die Form',task:'Stelle Person, Numerus und Tempus an den Rädern ein.',
+    forms:[['laudātī sumus',1,1,0,'wir sind gelobt worden'],['monitae erant',3,1,1,'sie waren ermahnt worden'],['vocātus sum',1,0,0,'ich bin gerufen worden'],['missa es',2,0,0,'du bist geschickt worden'],['audītī erātis',2,1,1,'ihr wart gehört worden'],['captum erat',3,0,1,'es war gefangen worden']]}),
+   S('tar','Gut getarnt','{U}Ü 3 a · PPP antippen, Lösungswort finden',2,'tarn',{h:'Gut getarnt',task:'Tippe alle PPP an. Ihre Buchstaben ergeben ein lateinisches Wort.',sol:'VIRTUS',
+    words:[['vocātus','vocāre','V','Subst.'],['amīcus',null,'A','Substantiv'],['missī','mittere','I','Subst.'],['templum',null,'E','Substantiv'],['rogāta','rogāre','R','Subst.'],['magna',null,'N','Adjektiv'],['captī','capere','T','Subst.'],['hortī',null,'O','Substantiv'],['ductum','dūcere','U','Subst.'],['bona',null,'L','Adjektiv'],['laudātās','laudāre','S','Subst.']],done:'virtūs – Tapferkeit, Tüchtigkeit: das große Thema der Lektion.'}),
+   S('wor','Wortarten der übrigen Wörter','{U}Ü 3 b · Substantiv oder Adjektiv?',1,'sorter',{h:'Substantiv oder Adjektiv?',task:'Ziehe die Wörter, die kein PPP sind, in die passende Spalte.',cats:['Substantiv','Adjektiv'],
+    items:[['amīcus',0],['templum',0],['magna',1],['hortī',0],['bona',1]]}),
+   S('mem','Infinitive aus PPPs erschließen','{U}Ü 4 · Memory: PPP und Infinitiv',3,'memory',{h:'Memory: PPP und Infinitiv',task:'Decke zwei Karten auf: ein PPP und den passenden Infinitiv.',
+    pairs:[['captum','capere'],['missum','mittere'],['vīsum','vidēre'],['datum','dare'],['positum','pōnere'],['mōtum','movēre'],['scrīptum','scrībere'],['ductum','dūcere']]}),
+   S('end','Jeder Anfang hat auch ein Ende','{U}Ü 5 · Satzanfang und Ende verbinden',2,'pairs',{h:'Welches Ende passt?',task:'Tippe einen Satzanfang an und dann das passende Ende. Achte auf Kasus, Numerus und Genus.',
+    pairs:[['Puellae ā mātre …','vocātae sunt.'],['Templum ā Rōmānīs …','aedificātum est.'],['Mārcus ā patre …','laudātus est.'],['Servī ā dominō …','pūnītī sunt.'],['Villa ab hostibus …','dēlēta est.']]}),
+   S('bau','Formen-Baukasten','{U}D 2 · PPP und esse zusammenstecken',3,'build',{h:'Baue das Perfekt Passiv',task:'Wähle das PPP mit der passenden Endung und die Form von esse. Beachte die KNG-Regel.',
+    items:[['Mārcus ā patre ___ (laudāre).','laudāt',['us','a','ī','ae','um'],0,['est','sunt','erat'],0,'Markus ist vom Vater gelobt worden.'],['Puellae ā magistrō ___ (vocāre).','vocāt',['us','a','ī','ae','um'],3,['est','sunt','erat'],1,'Die Mädchen sind vom Lehrer gerufen worden.'],['Templum ā Rōmānīs ___ (aedificāre).','aedificāt',['us','a','ī','ae','um'],4,['est','sunt','erant'],0,'Der Tempel ist von den Römern gebaut worden.'],['Servī ā dominō ___ (pūnīre).','pūnīt',['us','a','ī','ae','um'],2,['est','sunt','erat'],1,'Die Sklaven sind vom Herrn bestraft worden.']]}),
+   S('cha','Chaos','{U}Ü 6 · D 3 · Pronomina in Spalten ziehen',2,'sorter',{h:'Welche Art von Pronomen?',task:'Ziehe jedes Pronomen in die passende Spalte.',cats:['Relativpronomen','Personalpronomen','Demonstrativpronomen'],
+    items:[['quem',0],['quae',0],['cuius',0],['vōbīs',1],['ego',1],['nōbīs',1],['hic',2],['illa',2],['eius',2],['huius',2]]})]},
+ l16c:{lesson:'16',part:'ueb',title:'L16 · Übungen 7–11',short:'Übungen 7–11',sub:'Latein · L16 · Ü 7–11 · D 4–5',bookId:'pontes-l16',
+  steps:[
+   S('sgl','Hier dreht sich alles um eine Person','{U}Ü 7 · D 4 · Satzglied antippen',3,'quiz',{h:'Welches Satzglied ist das Relativpronomen?',opts:['Subjekt','Akkusativobjekt','Dativobjekt','adverbiale Bestimmung','Attribut'],
+    qs:[['Amīcus, **quī** in forō stat, Mārcum salūtat.',0,'quī ist Subjekt des Relativsatzes.'],['Amīcus, **quem** Mārcus salūtat, laetus est.',1,'quem = wen? → Akkusativobjekt.'],['Amīcus, **cui** Mārcus librum dat, gaudet.',2,'cui = wem? → Dativobjekt.'],['Amīcus, **quōcum** Mārcus ambulat, rīdet.',3,'quōcum = mit dem → adverbiale Bestimmung.'],['Der Hund, **dessen** Besitzer krank ist, bellt.',4,'dessen bestimmt das Nomen „Besitzer“ näher → Attribut.'],['Die Lehrerin, **mit der** wir sprechen, lacht.',3,'mit der → adverbiale Bestimmung (Begleitung).']]}),
+   S('arr','Manches ist relativ','{U}Ü 8 · D 5 · Pronomen wählen, Pfeil zum Bezugswort',4,'arrow',{h:'Wähle das Relativpronomen – und zeige auf sein Bezugswort',task:'1. Tippe das passende Relativpronomen an. 2. Tippe dann das Wort an, auf das es sich bezieht.',
+    items:[{s:['Mārcus','amīcōs','salūtat,','?','in','forō','vīdit.'],opt:['quōs','quās','quem'],ans:0,gap:3,ref:1,kng:'m',de:'Markus grüßt die Freunde, die er auf dem Forum gesehen hat.'},{s:['Puella,','?','māter','vocāverat,','domum','properāvit.'],opt:['quam','quae','cuius'],ans:2,gap:1,ref:0,kng:'f',de:'Das Mädchen, dessen Mutter gerufen hatte, eilte nach Hause.'},{s:['Templum,','?','Rōmānī','aedificāvērunt,','magnum','est.'],opt:['quem','quod','quae'],ans:1,gap:1,ref:0,kng:'n',de:'Der Tempel, den die Römer gebaut haben, ist groß.'},{s:['Senātor','servōs,','?','in','urbem','vēnerat,','dīmīsit.'],opt:['quibuscum','quōcum','quōs'],ans:0,gap:2,ref:1,kng:'m',de:'Der Senator entließ die Sklaven, mit denen er in die Stadt gekommen war.'}]}),
+   S('pan','Pantomime','{U}Ü 9 · iPad als Spielkarte',1,'pant',{words:['currere','dormīre','rīdēre','legere','scrībere','clāmāre','natāre','ambulāre','dīcere','pūnīre','trānāre','pugnāre']},null),
+   S('aci','AcI im Passiv: vorher oder gleichzeitig?','{U}Ü 10 · auf den Zeitstrahl ziehen',2,'sorter',{h:'Zeitverhältnis im AcI',task:'Ziehe jeden Satz zum passenden Zeitverhältnis. Achte auf den Infinitiv.',cats:['vorzeitig (Infinitiv Perfekt Passiv)','gleichzeitig (Infinitiv Präsens Passiv)'],
+    items:[['Mārcus audit amīcum laudātum esse.',0],['Mārcus audit amīcum laudārī.',1],['Constat urbem dēlētam esse.',0],['Videō puellās vocārī.',1]]}),
+   S('deu','Fit für Deutsch','{U}Ü 11 · Fremdwort und lateinisches Verb verbinden',2,'pairs',{h:'Woher kommt das Fremdwort?',task:'Tippe ein Fremdwort an und dann das lateinische Verb, von dessen PPP es stammt.',
+    pairs:[['Diktat','dīcere (dictum)'],['Produkt','prōdūcere (prōductum)'],['Motiv','movēre (mōtum)'],['Version','vertere (versum)']]})]},
+ l16d:{lesson:'16',part:'pont',title:'L16 · Ponticulus',short:'Ponticulus',sub:'Latein · L16 · Ponticulus 1–3',bookId:'pontes-l16',
+  steps:[
+   S('tab','Kasus und Numerus','{U}Ponticulus 1 · Formen ins Raster ziehen',3,'sorter',{h:'In welches Feld gehört die Form?',task:'Ziehe jede Form in das passende Feld. Manche Formen passen in zwei Felder – sie kommen zweimal vor.',grid:true,
+    cats:['Nom. Sg.','Nom. Pl.','Gen. Sg.','Gen. Pl.','Dat. Sg.','Dat. Pl.','Akk. Sg.','Akk. Pl.','Abl. Sg.','Abl. Pl.'],
+    items:[['rēgum',3],['mīlitī',4],['pācem',6],['patrēs',[1,7]],['patrēs',[1,7]],['homō',0],['corpore',8],['nōminibus',[5,9]],['nōminibus',[5,9]],['vōcis',2]]}),
+   S('adj','Adjektiv anpassen','{U}Ponticulus 2 · Endung wählen',2,'quiz',{h:'Welche Form passt (KNG)?',
+    qs:[['templō ___ (magnus)',['magnō','magnā','magnum'],0,'templō ist Dat./Abl. Sg. n. → magnō.'],['puellās ___ (bonus)',['bonōs','bonās','bona'],1,'puellās ist Akk. Pl. f. → bonās.'],['mīlitum ___ (fortis)',['fortium','fortibus','fortem'],0,'mīlitum ist Gen. Pl. → fortium.'],['nocte ___ (longus)',['longā','longō','longa'],0,'nocte ist Abl. Sg. f. → longā.']]}),
+   S('rel','Relativsatz oder Hauptsatz?','{U}Ponticulus 3 · Unterschied erkennen',1,'quiz',{h:'Was ist der Unterschied?',
+    qs:[['Mārcus amīcum, **quem** in forō vīdit, salūtat.',['Relativsatz – „den“ bezieht sich auf amīcum.','Hauptsatz – „ihn“ ist ein Personalpronomen.','AcI'],0,'quem leitet einen Relativsatz ein.'],['Mārcus amīcum salūtat. **Eum** in forō vīdit.',['Relativsatz','Zwei Hauptsätze – eum ist ein Personalpronomen („ihn“).','AcI'],1,'Statt eines Relativsatzes stehen zwei Hauptsätze.']]})]},
+ /* 1.720: „Lektion kompakt“ – Selbststudium: Pflicht der Reihe nach, danach Additum; Abgabe nur bei Bedarf (1.721). Eigene Beispiele (Buchinhalte nur in der privaten Datei, „lps“). */
+ l17k:{lesson:'17',part:'komp',self:1,seq:1,title:'L17 · Lektion kompakt',short:'Lektion kompakt',sub:'Latein · L17 · Pflicht und Additum',bookId:'pontes-l17',
+  text:'sum',steps:[
+   S('sum','Worum geht es?','{T}Zusammenfassung lesen · Sätze antippen',6,'read',{h:'Hannibal zieht über die Alpen',task:'Lies die Zusammenfassung. Tippe dann zu jeder Frage den Satz an, in dem die Antwort steht.',src:'Eigene Zusammenfassung (Beispiel, ohne Buchdatei)',
+    paras:[['Im Jahr 218 v. Chr. begann der Zweite Punische Krieg zwischen Rom und Karthago.','Der karthagische Feldherr Hannibal wollte Rom nicht über das Meer, sondern über Land angreifen.','Deshalb zog er mit einem großen Heer und vielen Elefanten von Spanien aus nach Norden.'],['Der schwierigste Teil des Weges waren die Alpen.','Schnee, Kälte und steile Pfade machten den Soldaten große Angst.','Viele Männer und Tiere stürzten ab oder erfroren.'],['Hannibal ermutigte seine Soldaten mit einer Rede: Von oben könne man schon Italien sehen.','Nach etwa zwei Wochen erreichte das Heer die Poebene – aber es hatte fast die Hälfte der Soldaten verloren.','Trotzdem besiegte Hannibal die Römer danach in mehreren Schlachten.']],
+    qs:[['Wann begann der Zweite Punische Krieg?',0],['Wie wollte Hannibal Rom angreifen?',1],['Was war der schwierigste Teil des Weges?',3],['Was machte den Soldaten Angst?',4],['Wie ermutigte Hannibal seine Soldaten?',6],['Welchen Preis zahlte das Heer für den Weg?',7]],
+    done:'Jetzt kennst du die Geschichte – weiter mit den Vokabeln.'},null),
+   S('v1','Vokabeln I','Bedeutung eintippen',8,'vcard',{h:'Was bedeutet das Wort?',task:'Tippe die deutsche Bedeutung ein. Eine Bedeutung reicht.',
+    items:[['ācer, ācris, ācre','Adj.','scharf, heftig, energisch'],['fortis, fortis, forte','Adj.','tapfer, stark'],['celer, celeris, celere','Adj.','schnell'],['omnis, omnis, omne','Adj.','jeder, ganz; Pl.: alle'],['fēlīx, Gen. fēlīcis','Adj.','glücklich, erfolgreich'],['ingēns, Gen. ingentis','Adj.','gewaltig, riesig'],['mōns, montis m.','Subst.','Berg'],['iter, itineris n.','Subst.','Weg, Reise, Marsch']]},null),
+   S('idk','Adjektive der i-Deklination','Endungen erkennen · zuordnen',8,'sorter',{h:'Woran erkennst du die i-Deklination?',task:'Ziehe jede Form zu der Endung, die typisch für die i-Deklination ist.',
+    info:'<table class="ift"><tr><th></th><th>3 Endungen</th><th>2 Endungen</th><th>1 Endung</th></tr><tr><td>Nom. Sg.</td><td>ācer, ācris, ācre</td><td>fortis, forte</td><td>fēlīx</td></tr><tr><td>Gen. Sg.</td><td colspan="3">ācris · fortis · fēlīcis</td></tr></table><p><b>Typisch i:</b> Abl. Sg. auf <b>-ī</b> (fortī) · Gen. Pl. auf <b>-ium</b> (fortium) · Nom./Akk. Pl. n. auf <b>-ia</b> (fortia)</p>',
+    cats:['Abl. Sg. -ī','Gen. Pl. -ium','Nom./Akk. Pl. n. -ia'],
+    items:[['fortī',0],['ācrī',0],['fēlīcī',0],['celerī',0],['omnium',1],['ingentium',1],['ācrium',1],['fortium',1],['omnia',2],['ingentia',2],['gravia',2],['fēlīcia',2]],done:'Merke: -ī, -ium, -ia – daran erkennst du die i-Deklination.'},null),
+   S('kp','KNG-Partner','Nomen und Adjektiv verbinden',10,'pairs',{h:'Welches Adjektiv passt?',task:'Tippe ein Nomen an und dann die Adjektivform, die in Kasus, Numerus und Genus passt.',
+    pairs:[['mīlitum','fortium'],['montem','ingentem'],['itinera','brevia'],['hostibus','ācribus'],['ducis','fēlīcis'],['templō','nōbilī'],['elephantōs','celerēs']],done:'KNG-gleich heißt nicht endungsgleich: mīlit-um, aber fort-ium.'},null),
+   S('v2','Vokabeln II','Bedeutung eintippen',8,'vcard',{h:'Was bedeutet das Wort?',task:'Tippe die deutsche Bedeutung ein. Eine Bedeutung reicht.',
+    items:[['brevis, breve','Adj.','kurz'],['gravis, grave','Adj.','schwer, ernst'],['facilis, facile','Adj.','leicht'],['difficilis, difficile','Adj.','schwierig'],['nōbilis, nōbile','Adj.','berühmt, adlig, vornehm'],['potēns, Gen. potentis','Adj.','mächtig'],['hostis, hostis m.','Subst.','Feind'],['trānsīre','Verb','hinübergehen, überschreiten']]},null),
+   S('rsa','Relativer Satzanschluss','Erkennen und übersetzen',10,'quiz',{h:'Wie übersetzt du den Satzanfang?',
+    info:'<p>Steht ein Relativpronomen <b>am Satzanfang nach einem Punkt</b>, ist es ein <b>relativer Satzanschluss</b>. Es bezieht sich auf den Satz davor.</p><p>Übersetze es mit einem <b>Demonstrativpronomen</b> (dieser, diese, dieses) – der Satz bleibt ein Hauptsatz:<br><i>Hannibal Alpēs vīdit. <b>Quās</b> trānsiit.</i> – Hannibal sah die Alpen. <b>Diese</b> überquerte er.</p>',
+    qs:[['Hannibal ad Alpēs vēnit. **Quās** cum elephantīs trānsiit.',['Die er mit den Elefanten überquerte.','Diese überquerte er mit den Elefanten.','Welche überquerte er mit den Elefanten?'],1,'Quās bezieht sich auf Alpēs (f. Pl.) → „Diese überquerte er …“ – ein Hauptsatz.'],
+     ['Mīlitēs nivem vīdērunt. **Quae** eōs terruit.',['Dieser erschreckte sie.','Der sie erschreckte.','Was erschreckte sie?'],0,'Quae bezieht sich auf nivem (f. Sg.): „Dieser (Schnee) erschreckte sie.“'],
+     ['Dux mīlitēs convocāvit. **Quibus** dīxit: „Nōlīte timēre!“',['Welchen sagte er: „Fürchtet euch nicht!“?','Denen er sagte: „Fürchtet euch nicht!“','Diesen sagte er: „Fürchtet euch nicht!“'],2,'Quibus = et eīs → „Diesen sagte er …“'],
+     ['Rōmānī Hannibalem timēbant. **Cuius** exercitus ingēns erat.',['Dessen Heer war gewaltig.','Dessen Heer gewaltig war.','Wessen Heer war gewaltig?'],0,'Cuius → „dessen“ – aber als Hauptsatz: „Dessen Heer war gewaltig.“'],
+     ['Hannibal, **quī** dux fortis erat, Rōmānōs vīcit.',['relativer Satzanschluss','Relativsatz'],1,'Hier steht quī nach einem Komma mitten im Satz → normaler Relativsatz.'],
+     ['Iter longum et difficile erat. **Quod** mīlitēs tamen superāvērunt.',['Den die Soldaten trotzdem überwanden.','Was überwanden die Soldaten trotzdem?','Diesen überwanden die Soldaten trotzdem.'],2,'Quod bezieht sich auf iter (n. Sg.) → „Diesen (Weg) überwanden die Soldaten trotzdem.“']],
+    done:'Relativpronomen nach Punkt → mit „dieser, diese, dieses“ übersetzen.'},null),
+   S('pt','Probetest','Vokabeln und KNG · so oft du willst',8,'ptest',{h:'Probetest',nA:8,nB:5,
+    voc:[['ācer, ācris, ācre','Adj.','scharf, heftig, energisch'],['fortis, forte','Adj.','tapfer, stark'],['celer, celeris, celere','Adj.','schnell'],['omnis, omne','Adj.','jeder, ganz; Pl.: alle'],['fēlīx, Gen. fēlīcis','Adj.','glücklich, erfolgreich'],['ingēns, Gen. ingentis','Adj.','gewaltig, riesig'],['mōns, montis m.','Subst.','Berg'],['iter, itineris n.','Subst.','Weg, Reise, Marsch'],['brevis, breve','Adj.','kurz'],['gravis, grave','Adj.','schwer, ernst'],['facilis, facile','Adj.','leicht'],['difficilis, difficile','Adj.','schwierig'],['nōbilis, nōbile','Adj.','berühmt, adlig, vornehm'],['potēns, Gen. potentis','Adj.','mächtig'],['hostis, hostis m.','Subst.','Feind'],['trānsīre','Verb','hinübergehen, überschreiten']],
+    kng:[['mīlitum','Gen. Pl. m.',['fortium','fortibus','fortēs'],0,['fortis','fēlīx','ācer'],0],['montem','Akk. Sg. m.',['ingēns','ingentem','ingentī'],1,['potēns','ingēns','gravis'],1],['itinere','Abl. Sg. n.',['brevī','breve','brevem'],0,['brevis','celer','facilis'],0],['hostēs','Nom./Akk. Pl. m.',['ācria','ācrēs','ācrium'],1,['ācer','fortis','omnis'],0],['ducis','Gen. Sg. m.',['fēlīcī','fēlīcis','fēlīcem'],1,['nōbilis','fēlīx','potēns'],1],['templa','Nom./Akk. Pl. n.',['nōbilēs','nōbilia','nōbilibus'],1,['gravis','facilis','nōbilis'],2],['mīlitibus','Dat./Abl. Pl. m.',['omnēs','omnium','omnibus'],2,['omnis','ingēns','celer'],0],['nāvem','Akk. Sg. f.',['celerem','celerī','celere'],0,['brevis','celer','ācer'],1],['labōre','Abl. Sg. m.',['gravī','gravem','grave'],0,['gravis','difficilis','fortis'],0],['urbis','Gen. Sg. f.',['potentem','potentis','potentium'],1,['potēns','ingēns','fēlīx'],0]]},null),
+   S('ab','Vokabel-Memory','Latein und Deutsch finden',5,'memory',{h:'Memory: Vokabel und Bedeutung',task:'Decke zwei Karten auf: ein lateinisches Wort und seine Bedeutung.',
+    pairs:[['ācer','scharf'],['celer','schnell'],['fēlīx','glücklich'],['ingēns','gewaltig'],['brevis','kurz'],['gravis','schwer'],['potēns','mächtig'],['mōns','Berg']]},null),
+   S('ac','Satzanschluss übersetzen','Die richtige Übersetzung wählen',5,'quiz',{h:'Welche Übersetzung ist richtig?',
+    qs:[['Caesar mīlitēs mīsit. **Quōs** hostēs nōn vīdērunt.',['Diese sahen die Feinde nicht.','Die die Feinde nicht sahen.','Welche sahen die Feinde nicht?'],0,'Quōs (Akk. Pl. m.) = „diese“ – Objekt, die Feinde sind Subjekt.'],
+     ['Puella epistulam lēgit. **Quā** lēctā flēvit.',['Die gelesen sie weinte.','Nachdem sie diesen gelesen hatte, weinte sie.','Welchen las sie weinend?'],1,'Quā lēctā = Ablativus absolutus mit Satzanschluss: „Nachdem sie diesen (Brief) gelesen hatte …“'],
+     ['Hannibal Rōmānōs vīcit. **Quōrum** dux fūgit.',['Deren Anführer floh.','Dessen Anführer floh.','Wessen Anführer floh?'],0,'Quōrum (Gen. Pl.) → „deren“.'],
+     ['Urbs magna erat. **In quā** multī hominēs habitābant.',['In der viele Menschen wohnten.','In welcher wohnten viele Menschen?','In dieser wohnten viele Menschen.'],2,'In quā → „In dieser“ – Hauptsatz.']]},null),
+   S('ad','Fremdwörter','Fremdwort und lateinisches Wort verbinden',4,'pairs',{h:'Woher kommt das Fremdwort?',task:'Tippe ein Fremdwort an und dann das lateinische Wort, von dem es kommt.',
+    pairs:[['Omnibus („für alle“)','omnis'],['Brief','brevis'],['gravierend','gravis'],['Potenz','potēns'],['Transit','trānsīre'],['nobel','nōbilis'],['Fort','fortis']]},null),
+   S('ae','KNG-Profi','Form und Grundform finden',6,'kng3',{h:'Welche Adjektivform passt – und wie lautet die Grundform?',task:'Wähle zuerst die passende Adjektivform, dann die Grundform (Nom. Sg. m.).',
+    items:[['mare','Nom./Akk. Sg. n.',['ācer','ācre','ācrem'],1,['ācer','fortis','omnis'],0],['nocte','Abl. Sg. f.',['brevī','breve','brevis'],0,['brevis','gravis','celer'],0],['corpora','Nom./Akk. Pl. n.',['fortēs','fortia','fortium'],1,['fortis','fēlīx','potēns'],0],['rēgum','Gen. Pl. m.',['potentum','potentium','potentibus'],1,['ingēns','potēns','nōbilis'],1],['patrī','Dat. Sg. m.',['fēlīcī','fēlīcem','fēlīcis'],0,['fēlīx','celer','ācer'],0],['flūmina','Nom./Akk. Pl. n.',['celeria','celerēs','celerium'],0,['celer','facilis','brevis'],0]]},null)]},
+ /* 1.720: Test zu „L17 kompakt“ – nur für die Lehrkraft zum Verteilen: ein Versuch, keine Lösungen, Abgabe; Teil A und B zählen 50:50 */
+ l17t:{lesson:'17',part:'ktest',exam:1,title:'L17 · Test Vokabeln und KNG',short:'Test L17',sub:'Latein · L17 · Vokabeln und KNG (50:50)',bookId:'pontes-l17',
+  steps:[]}
+
+};
+/* Beschriftungen (Aufgabe → Lösung) je Station – gleiche Reihenfolge wie die Fehlernummern in der Abgabe */
+const TP=['','1. Person','2. Person','3. Person'],NU=['Singular','Plural'],TE=['Perfekt Passiv','Plusquamperfekt Passiv'];
+function labels(st,d){const o=d||st.own;if(!o)return [];switch(st.type){
+ case 'sorter':return o.items.map(([t,c])=>[t,(Array.isArray(c)?c:[c]).map(i=>o.cats[i]).join(' / ')]);
+ case 'swiper':return o.cards.map(c=>[c[0],c[1]?o.r:o.l]);
+ case 'quiz':return o.qs.map(q=>Array.isArray(q[1])?[q[0].replace(/\*\*/g,''),q[1][q[2]]]:[q[0].replace(/\*\*/g,''),o.opts[q[1]]]);
+ case 'pairs':case 'memory':return o.pairs.map(p=>[p[0],p[1]]);
+ case 'order':return o.items.map((t,i)=>['Schritt '+(i+1),t]);
+ case 'tarn':return o.words.map(w=>[w[0],w[1]?'PPP ← '+w[1]:'kein PPP']);
+ case 'wheels':return o.forms.map(f=>[f[0],TP[f[1]]+', '+NU[f[2]]+', '+TE[f[3]]+(f[4]?' – „'+f[4]+'“':'')]);
+ case 'build':return o.items.map(it=>[it[0],it[1]+it[2][it[3]]+(it[7]?' '+it[7]:'')+' '+it[4][it[5]]]);
+ case 'read':{const T=o.paras.flat();return o.qs.map(q=>[q[0],T[q[1]]])}
+ case 'arrow':return o.items.map(it=>[it.s.map((w,i)=>i===it.gap?'___':w).join(' '),it.opt[it.ans]+' → '+it.s[[].concat(it.ref)[0]].replace(/[,.]$/,'')]);
+ case 'kolo':return o.lines.map(l=>[l[0].replace(/\*\*/g,''),['Hauptsatz','Nebensatz 1. Grades','Nebensatz 2. Grades','Nebensatz 3. Grades'][l[1]]]);
+ case 'duel':return o.items.map(it=>[(it.m==='e'?'(eingerückt) ':'(Blocksatz) ')+it.lines.map(x=>x[0]).join(' ').replace(/\*\*/g,''),'Prädikat des Hauptsatzes: '+[].concat(it.ans).join(' … ')]);
+ case 'vcard':return o.items.map(it=>[it[0],it[2]]);
+ case 'kng3':return o.items.map(it=>[it[0]+' ('+it[1]+')',it[2][it[3]]+' ← '+it[4][it[5]]]);
+ case 'ptest':return [...o.voc.map(v=>[v[0],v[2]]),...o.kng.map(it=>[it[0]+' ('+it[1]+')',it[2][it[3]]+' ← '+it[4][it[5]]])];
+ default:return []}}
+/* 1.720: Test L17 = Probetest-Station als Prüfung (ein Versuch, keine Lösungen) */
+for(const st of LP.l17k.steps.slice(7))st.add=1;
+LP.l17t.steps=[{...LP.l17k.steps.find(x=>x.k==='pt'),k:'te',t:'Test',d:'Vokabeln und KNG · ein Versuch',min:15,own:{...LP.l17k.steps.find(x=>x.k==='pt').own,h:'Test',exam:1,nA:10,nB:6}}];
+const C={mk:'Markieren',hgr:'Tabelle',kette:'Gefüge',lie:'Lesen',hel:'Helden',exe:'exemplum',seq:'Reihenfolge',ppp:'PPP',mem:'Memory',whl:'Formen',bau:'Baukasten',end:'Satzenden',tar:'Getarnt',wor:'Wortarten',cha:'Chaos',arr:'Relativ',sgl:'Satzglied',tab:'Kasus',adj:'Adjektiv',aci:'AcI',deu:'Fremdwörter',rel:'Unterschied',pan:'Pantomime',sum:'Lesen',v1:'Vokabeln I',idk:'i-Dekl.',kp:'KNG-Partner',v2:'Vokabeln II',rsa:'Satzanschluss',pt:'Probetest',ab:'Memory',ac:'Übersetzen',ad:'Fremdwörter',ae:'KNG-Profi',te:'Test'};
+for(const P of Object.values(LP))for(const st of P.steps)st.c=C[st.k]||st.k;
+window.LP=LP;window.lpLabels=labels;
+})();
+;
+
+/* ==== unterricht/noten/lerneinheiten.js ==== */
+/* Unterrichts-Manager im Noten-Fenster 1/7 – Lerneinheiten: Übersicht, Start-QR, Fassung für die Klasse, Abgaben annehmen */
+(()=>{
+ const LT=window.cmTests??={};
+ Object.assign(LT,{leWer,bibStand,stuPrep,bibStuFile,openUnits,leStand,leAdresse,leStart,leIngest});
  /* 11.32: Antworten (Texte) je Lerneinheit – Schlüssel und Überschriften */
  LT.LE_VIEW='p';LT.KTD=null;/* 12.26: Übersetzungs-Trainer – Auswertung je Spalte und Schüler {u,k,key} */
  const LE_ANS={'welthandel':[['verm','Vermutung am Anfang'],['a1','Aufgabe 1 · Entwicklung des Welthandels'],['a2b','Aufgabe 2B · Handel im Vergleich'],['a3a','Aufgabe 3A · Wirtschaftsbündnisse'],['e1','Aufgabe 4 · Erörterung: Einleitung'],['e2','Aufgabe 4 · Erörterung: Chancen'],['e3','Aufgabe 4 · Erörterung: Risiken'],['e4','Aufgabe 4 · Erörterung: Fazit'],['a5','Aufgabe 5 · Meine Position'],['rueck','Was ich jetzt weiß']],
@@ -8065,14 +7857,8 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
  LT.leAll=()=>{try{return JSON.parse(localStorage.getItem(LT.LE_KEY)||'{}')||{}}catch{return {}}};
  LT.leSave=a=>{try{localStorage.setItem(LT.LE_KEY,JSON.stringify(a))}catch(e){alert('Speichern nicht möglich: '+e.message)}};
  LT.leId=u=>currentSubject+'::'+currentClassId+'::'+u;
- /* Fach der Einheiten zu einem Schlüssel aus den Noten: Ein selbst angelegtes „Latein“ kann dort „latein-2“ heißen */
- LT.fach=s=>String(s||'').replace(/-\d+$/,'');
  /* ohne freie Texte: nichts zu bewerten und keine Gewichtung (notx = die Einheit kündigt keine an, es kann trotzdem welche geben) */
  LT.leOhneText=(u,R)=>!!LT.UNITS[u].notx&&!Object.values(R.subs||{}).some(x=>Object.keys(x.w||{}).length);
- LT.leCls=()=>{try{return classesBySubject[currentSubject].find(c=>c.id===currentClassId)?.label||''}catch{return ''}};
- function leNames(){const all=LT.roster(),first=n=>{const p=n.split(',');return (p.length>1?p.slice(1).join(',').trim():n.trim().split(/\s+/)[0])||n.trim()},last=n=>{const p=n.split(',');return p.length>1?p[0].trim():n.trim().split(/\s+/).slice(1).join(' ')};
-  const f=all.map(first),cnt={};f.forEach(x=>cnt[x]=(cnt[x]||0)+1);const out=all.map((full,i)=>({full,disp:cnt[f[i]]>1?f[i]+' '+((last(full)[0]||'')+'.'):f[i]}));
-  const c2={};out.forEach(x=>c2[x.disp]=(c2[x.disp]||0)+1);out.forEach(x=>{if(c2[x.disp]>1)x.disp=first(x.full)+' '+last(x.full)});return out.sort((a,b)=>a.disp.localeCompare(b.disp,'de'))}
  /* 12.09: Reihe der Einheit (mit den Änderungen der Lehrkraft) – im Lernordner der Schüler wird daraus ein Ordner */
  function leReihe(u){let E={};try{E=JSON.parse(localStorage.getItem('classroom-reihen-edit-v1')||'{}')||{}}catch{}for(const r of Object.values(LT.REIHEN_||{})){const e=E[r.id]||{},del=new Set(e.del||[]);if([...(r.entries||[]),...(e.own||[])].some(x=>x&&x.u===u&&!del.has(x.k)))return String(e.title||r.title||'').trim()}return ''}
  /* 13.06: Stand der Schülerfassung je Einheit (Prüfsumme, Datum der letzten Änderung, Schlüssel für gesperrte Einheiten) */
@@ -8108,7 +7894,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
   /* 12.56: Seitenleiste mit Umschalter Klassen · Fächer · Datum (Standard: Klassen = die aktuelle Lerngruppe) */
   const all=Object.entries(LT.UNITS).filter(([,U])=>!U.prac);const meta=u=>LT.UNIT_META[u]||{},sl=k=>SN[k]||(typeof classroomSubjectLabel==='function'?classroomSubjectLabel(k):'')||k;
   const q=LU_Q.trim().toLowerCase(),inQ=u=>!q||((LT.UNITS[u]?.title||'')+' '+(LT.UNITS[u]?.sub||'')).toLowerCase().includes(q);
-  const names=leNames(),absent=new Set(vtAbsentNames({subject:currentSubject,classId:currentClassId}).map(x=>LT.matchName(x,names.map(y=>y.full))||x)),tot=names.filter(x=>!absent.has(x.full)).length;
+  const names=LT.leNames(),absent=new Set(vtAbsentNames({subject:currentSubject,classId:currentClassId}).map(x=>LT.matchName(x,names.map(y=>y.full))||x)),tot=names.filter(x=>!absent.has(x.full)).length;
   const curK=currentSubject+'::'+currentClassId,ST=luStats(),stOf=(k,u)=>ST.find(x=>x.k===k&&x.u===u);
   const R=Object.values(LT.REIHEN_||{}),inR=new Map();for(const r of R)for(const e of r.entries||[])if(e.u&&!inR.has(e.u))inR.set(e.u,r);
   const CL=[];for(const [sid,cs] of Object.entries(classesBySubject||{})){const s=LT.fach(sid);if(!all.some(([u])=>meta(u).subject===s))continue;for(const c of cs||[])CL.push({k:sid+'::'+c.id,s,c:c.id,label:c.label||'',jg:jgOf(c.label||'')})}CL.sort((a,b)=>(a.s===subj?0:1)-(b.s===subj?0:1));
@@ -8157,40 +7943,19 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
   LT.dlg.querySelectorAll('[data-lqr]').forEach(b=>b.onclick=()=>go(b,()=>leStart(b.dataset.lqr)));LT.dlg.querySelectorAll('[data-lscan]').forEach(b=>b.onclick=()=>go(b,()=>LT.leScan(b.dataset.lscan)));LT.dlg.querySelectorAll('[data-lov]').forEach(b=>b.onclick=()=>go(b,()=>LT.leOverview(b.dataset.lov)));
   LT.dlg.querySelectorAll('[data-luv]').forEach(b=>b.onclick=()=>{LU_V=b.dataset.luv;try{localStorage.setItem('classroom-le-view-v1',LU_V)}catch{}openUnits()});
   LT.dlg.querySelectorAll('[data-lus]').forEach(b=>b.onclick=()=>{LU_S[LU_V==='kl'?'kl':LU_V==='f'?'f':'d']=b.dataset.lus;if(LU_Q){LU_Q=''}openUnits()});
-  LT.dlg.querySelector('[data-lo]').onclick=()=>loStart(loS,openUnits);
+  LT.dlg.querySelector('[data-lo]').onclick=()=>LT.loStart(loS,openUnits);
   LT.dlg.querySelectorAll('[data-lug]').forEach(b=>b.onclick=()=>{const id=b.dataset.lug;LU_OPEN[id]=!LU_OPEN[id];try{localStorage.setItem('classroom-le-open-v1',JSON.stringify(LU_OPEN))}catch{}openUnits()});
   const qi=LT.dlg.querySelector('.lu-q');qi.oninput=()=>{LU_Q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{openUnits();const n=LT.dlg.querySelector('.lu-q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
   LT.dlg.querySelector('[data-x]').onclick=()=>LT.dlg.close();if(!LT.dlg.open){/* 12.58: Noten im Hintergrund – Datenschutzmodus an, beim Schließen wieder aus (nur wenn er vorher aus war) */try{const P=window.parent!==window?window.parent.classroomPrivacy:window.classroomPrivacy;if(P&&!P.active()){P.toggle(true);LT.dlg.addEventListener('close',()=>{try{if(P.active())P.toggle(false)}catch{}},{once:true})}}catch{}LT.dlg.showModal()}}
  /* 12.56: Einsatz je Lerngruppe – erste/letzte Aktivität (Start-QR oder Abgabe) */
  function luStats(){const a=LT.leAll(),out=[];for(const [id,e] of Object.entries(a)){const p=id.split('::');if(p.length<3)continue;const u=p.slice(2).join('::');if(!LT.UNITS[u]||LT.UNITS[u].prac)continue;const subs=e?.subs||{},ts=Object.values(subs).map(x=>x?.at||x?.ts||0).filter(Boolean),n=Object.keys(subs).length;if(!n&&!e?.st)continue;const T=[...ts,...(e?.st?[e.st]:[])];out.push({k:p[0]+'::'+p[1],u,n,first:Math.min(...T),last:Math.max(...T)})}return out}
- /* 11.91: Lernordner – die App der Schüler:innen für den Home-Bildschirm. Wege wie beim Verteilen, der schnellste für die ganze Klasse zuerst */
- const SUBJ_LO={latein:'Latein',erdkunde:'Erdkunde',geschichte:'Geschichte',deutsch:'Deutsch',mathematik:'Mathematik',englisch:'Englisch',franzoesisch:'Französisch',musik:'Musik',kunst:'Kunst',religion:'Religion',biologie:'Biologie',physik:'Physik',politik:'Politik'};
- /* 11.94: Fach-Ordner – Name und Symbol des Fachs auf dem Home-Bildschirm */const loFach=fs=>{const f=LT.fach(fs||currentSubject);return SUBJ_LO[f]?f:''};
- LT.loUrl=fs=>{const F=loFach(fs);return LT.studentBase().replace(/vokabeltest\.html.*$/,'lernordner.html')+(F?'?fach='+F:'')};
- /* der Knopf bestätigt kurz, was er getan hat */LT.erledigt=(b,text)=>{const t=b.textContent;b.textContent=text;setTimeout(()=>{b.textContent=t},2500)};
- /* kopieren darf nur das Dokument, in dem der Knopf liegt */LT.kopieren=async(b,text)=>{try{await b.ownerDocument.defaultView.navigator.clipboard.writeText(text);LT.erledigt(b,'Kopiert ✓')}catch{await classroomPrompt('Kopieren:',text)}};
- /* zurueck = Fenster, aus dem es geöffnet wurde (aus „Unterricht“ keines) */
- function loStart(fs,zurueck){const F=loFach(fs),basis=LT.studentBase().replace(/vokabeltest\.html.*$/,''),url=LT.loUrl(fs);
-  const weg=(k,titel,text,knoepfe)=>'<div class="vt-li"><span class="dbi"><svg viewBox="0 0 24 24" aria-hidden="true">'+LT.WEGIC[k]+'</svg></span><div class="vt-lit"><b>'+titel+'</b><div class="vt-sub">'+text+'</div></div>'+knoepfe.map(([w,t])=>'<button type="button" class="vt-btn" data-weg="'+w+'">'+t+'</button>').join('')+'</div>';
-  LT.dlg.innerHTML='<form method="dialog" class="vw">'+classroomLeiste('Lernordner einrichten',zurueck&&['data-back','‹ Zurück'],null,F?'<small>'+SUBJ_LO[F]+'</small>':'')
-   +'<p>Im Lernordner landen alle Aufgaben mit Fortschritt. Er kommt einmal als App auf jedes iPad.</p><div class="vt-homecap">So kommt die Seite auf die iPads</div><div class="vt-list">'
-   +weg('a','AirDrop','Mit der App Classroom an die ganze Klasse auf einmal, sonst an einzelne iPads.',[['a','Link senden …']])
-   +weg('b','IServ','Fertige Nachricht mit Link zum Einfügen, dazu ein PDF mit Bildern.',[['t','Text kopieren'],['p','PDF öffnen']])
-   +weg('i','Jamf','Die IT legt ihn als Web-Clip im Vollbild auf alle iPads. Die Klasse muss nichts tun.',[['l','Link kopieren']])
-   +weg('q','QR-Code','Am Smartboard zeigen, die Klasse scannt mit der Kamera.',[['q','Groß zeigen']])
-   +'</div><div class="vt-homecap">Dann auf jedem iPad</div><ol><li>Die Seite in Safari öffnen.</li><li>Auf <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b> tippen.</li><li>Den Lernordner ab jetzt über sein Symbol öffnen: Dateien mit <b>„Datei öffnen“</b>, Codes mit <b>„QR scannen“</b>.</li></ol>'
-   +'<p class="vt-sub">Der Lernordner hat einen eigenen Speicher, „Safari-Verlauf löschen“ trifft ihn nicht. Was vorher in Safari bearbeitet wurde, holst du bei Bedarf mit „Wiederherstellen-QR“ hinein.</p></form>';
-  if(zurueck)LT.dlg.querySelector('[data-back]').onclick=()=>zurueck();LT.dlg.querySelector('[data-x]').onclick=()=>LT.dlg.close();
-  const TUN={a:()=>LT.shareLink('Lernordner',url),l:b=>LT.kopieren(b,url),p:()=>window.open(basis+encodeURI('Schüler-Anleitung Lernordner.pdf'),'_blank'),q:()=>{const d=document.createElement('div');d.innerHTML=classroomQrSvg(url,{ecc:'M',boost:false,dark:'#243247',border:3});LT.qrGross(d.firstElementChild,'Lernordner'+(F?' · '+SUBJ_LO[F]:''))},
-   t:b=>LT.kopieren(b,'Bitte richtet einmal den Lernordner auf eurem iPad ein:\n\n1. Diesen Link in Safari öffnen: '+url+'\n2. Auf „Teilen“ und dann auf „Zum Home-Bildschirm“ tippen.\n3. Den Lernordner ab jetzt über sein Symbol öffnen. Dateien aus IServ öffnet ihr dort mit „Datei öffnen“.')};
-  LT.dlg.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>TUN[b.dataset.weg](b));if(!LT.dlg.open)LT.dlg.showModal()}
- async function leStart(u){await leStand(u);/* 12.56: Startzeit je Lerngruppe für die Ansichten „Klassen“ und „Datum“ */try{const A=LT.leAll(),k=LT.leId(u);(A[k]??={}).st=Date.now();LT.leSave(A)}catch{}const U=LT.UNITS[u],names=leNames(),url=leAdresse(u)+'#k1.'+LT.b64url(new TextEncoder().encode(JSON.stringify({c:LT.leCls(),n:names.map(x=>x.disp)})));let qr='';try{qr=classroomQrSvg(url,{ecc:'L',boost:false,dark:'#243247',border:3})}catch(e){qr='<p class="vt-warn">QR-Code nicht möglich: '+LT.esc(e.message)+'</p>'}
+ async function leStart(u){await leStand(u);/* 12.56: Startzeit je Lerngruppe für die Ansichten „Klassen“ und „Datum“ */try{const A=LT.leAll(),k=LT.leId(u);(A[k]??={}).st=Date.now();LT.leSave(A)}catch{}const U=LT.UNITS[u],names=LT.leNames(),url=leAdresse(u)+'#k1.'+LT.b64url(new TextEncoder().encode(JSON.stringify({c:LT.leCls(),n:names.map(x=>x.disp)})));let qr='';try{qr=classroomQrSvg(url,{ecc:'L',boost:false,dark:'#243247',border:3})}catch(e){qr='<p class="vt-warn">QR-Code nicht möglich: '+LT.esc(e.message)+'</p>'}
   LT.dlg.innerHTML='<form method="dialog">'+classroomLeiste('Start-QR',['data-back','‹ Zurück'],null,'<small>'+LT.esc(U.title)+' · '+LT.esc(LT.leCls())+'</small>')+'<div class="le-start"><div class="le-qr" title="Antippen: groß zeigen">'+qr+'</div><div><p style="margin-top:0"><b>So geht’s:</b> Die Schüler scannen den Code mit der iPad-Kamera, öffnen die Seite und tippen ihren Namen an. Der Name steht danach groß über ihrem Abgabe-QR.</p>'
    +(names.length?'<p class="vt-sub">Im Code stehen nur die Vornamen ('+names.length+'): '+LT.esc(names.map(x=>x.disp).join(', '))+'. Sie bleiben auf den iPads und werden nicht an einen Server geschickt.</p>':'<p class="vt-warn">Für diese Lerngruppe ist keine Schülerliste vorhanden – die Schüler tragen ihren Namen dann selbst ein.</p>')
    +'<p class="vt-sub">Tipp: Über das Smartboard zeigen. Die Schulbuch-Datei (.cmeinheit) verteilst du zusätzlich per AirDrop.</p><button type="button" class="vt-btn" data-copy>Link kopieren</button></div></div></form>';
   LT.dlg.querySelector('[data-back]').onclick=openUnits;LT.dlg.querySelector('[data-x]').onclick=()=>LT.dlg.close();LT.dlg.querySelector('[data-copy]').onclick=async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='Kopiert ✓'}catch{(await classroomPrompt('Link:',url))}};if(!LT.dlg.open)LT.dlg.showModal()}
  /* Wem gehört die Abgabe: Name aus dem Start-QR, sonst ein eindeutig passender aus der Liste */
- function leWer(n){const N=leNames(),x=N.find(y=>y.disp===n||y.full===n)||N.find(y=>y.full===LT.matchName(n,N.map(z=>z.full)));return {key:x?x.full:String(n),disp:x?x.disp:n,matched:!!x}}
+ function leWer(n){const N=LT.leNames(),x=N.find(y=>y.disp===n||y.full===n)||N.find(y=>y.full===LT.matchName(n,N.map(z=>z.full)));return {key:x?x.full:String(n),disp:x?x.disp:n,matched:!!x}}
  /* ersetzen: die Lehrkraft hat eine spätere Abgabe angenommen, auch von einem anderen iPad. Was sie schon bewertet hat, bleibt; Korrekturen einzelner Prüfstellen (kx, kxe) nur bei Sätzen, die gleich geblieben sind */
  function leIngest(u,j,ersetzen){LT.ensureP(u);if(window.classroomTtExpand)j=classroomTtExpand(j);/* Die Abgabe kommt von einem fremden Gerät: Punkte sind Zahlen, sonst nichts */j={...j,s:Object.fromEntries(Object.entries(j.s||{}).map(([k,v])=>[k,Array.isArray(v)?v.slice(0,2).map(n=>+n||0):v&&1]))};const all=LT.leAll(),R=all[LT.leId(u)]??={unit:u},wer=leWer(j.n),{key}=wer;R.subs??={}/* 1.864: Eintrag nur „durchgeführt“ (ohne Abgaben) hatte keine subs – Einlesen brach ab */;const old=R.subs[key];
   if(old&&!ersetzen){if(old.dv&&j.dv&&old.dv!==j.dv)return {r:'dev',...wer};if(old.ts>=j.ts)return {r:'same',...wer}}
@@ -8199,8 +7964,8 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 })();
 ;
 
-/* ==== noten/ipad-tests/uebersetzungsvergleich.js ==== */
-/* iPad-Tests und Lerneinheiten 11/15 – Übersetzungsvergleich in Gruppen */
+/* ==== unterricht/noten/uebersetzungsvergleich.js ==== */
+/* Unterrichts-Manager im Noten-Fenster 2/7 – Übersetzungsvergleich in Gruppen */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{uvState,uvUrl,uvSetup,uvIngest,uvBoard});
@@ -8276,8 +8041,8 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 })();
 ;
 
-/* ==== noten/ipad-tests/einheiten-ergebnisse.js ==== */
-/* iPad-Tests und Lerneinheiten 12/15 – Ergebnisse der Lerneinheiten: scannen, bewerten, vorzeigen, vergleichen */
+/* ==== unterricht/noten/einheiten-ergebnisse.js ==== */
+/* Unterrichts-Manager im Noten-Fenster 3/7 – Ergebnisse der Lerneinheiten: scannen, bewerten, vorzeigen, vergleichen */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{leScan,leGradeSetup,leToNotes,lePresent,leRestore,kxTrainer,kxRun,leFiles,leImpBox,ktDetail,leSimBox});
@@ -8320,20 +8085,33 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
   LT.dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const r={};let prev=101;for(const i of LT.dlg.querySelectorAll('[data-rt]')){const v=Number(i.value);if(!(v>=0&&v<prev)){alert('Bitte die Grenzen absteigend eingeben.');return}r[i.dataset.rt]=v;prev=v}const ww=Number(w.value);if(!(ww>=0&&ww<=100)){alert('Bitte eine Gewichtung zwischen 0 und 100 eingeben.');return}
    const b=LT.leAll(),X=b[LT.leId(u)]??={unit:u,subs:{}};X.grade={ratios:r,w:ww};LT.leSave(b);LT.leOverview(u,sel)};
   if(!LT.dlg.open)LT.dlg.showModal()}
- /* 11.30: Ergebnisse als Test „Digitale Lerneinheit: …“ in den Noten-Manager (wie beim iPad-Vokabeltest) */
- function leToNotes(u,list,RT,sel){const U=LT.UNITS[u],R=LT.leAll()[LT.leId(u)]||{};
-  LT.dlg.innerHTML='<form method="dialog"><h2>'+LT.esc(U.title)+' · in die Noten übernehmen</h2><p class="vt-sub">'+LT.esc(LT.leCls())+' · '+list.length+' Bewertung'+(list.length===1?'':'en')+(R.done?' · <b>wurde schon einmal übernommen</b>':'')+'</p>'
-   +'<label class="le-f">Name <input data-ln value="'+LT.esc(U.title)+'"></label><label class="le-f">Datum <input type="date" data-ld value="'+LT.today()+'"></label>'
-   +'<p class="vt-sub">Die Ergebnisse kommen mit deinen Notengrenzen in die Rubrik <b>„iPad-Übungen“</b> des Quartals, in dem das Datum liegt – neben „Mündliche Mitarbeit“ und „Tests“. In der Sonstigen Mitarbeit zählen sie 15 % (Mündlich 70 · Tests 15 · Digital 15); ohne Tests im Quartal 20 % (Mündlich 80 · Digital 20). Ändern kannst du das auf der Seite „Quartalsnote“.</p>'
+ /* Ergebnisse als Spalte bei den „iPad-Übungen“ in die Noten (wie beim iPad-Vokabeltest). Steht die Einheit dort schon, lässt sich die zuletzt angelegte Spalte aktualisieren.
+    leStand hält fest, was übernommen wurde: Steht in der Spalte etwas anderes, hat die Lehrkraft es geändert, und es bleibt. Ältere Spalten haben das nicht, dort zählt nur eine spätere Abgabe als neu */
+ function leToNotes(u,list,RT,sel){const U=LT.UNITS[u],id=LT.leId(u),R=LT.leAll()[id]||{},viele=(n,eins,mehr)=>n+' '+(n===1?eins:mehr),
+   /* Punktwert: berechneter Anteil; bei selbst gesetztem Zeichen und beim Übersetzungs-Trainer die Untergrenze dieses Zeichens */
+   wert=({i,auto,sc},G)=>auto&&!LT.kxTrainer(u)?Math.floor(sc.comb+1e-9):i<6?G[i]:Math.max(0,(G[5]||50)-10),werte=G=>Object.fromEntries(list.map(x=>[x.name,wert(x.m,G)])),
+   alt=subjectExamGroups(currentSubject).filter(g=>g.digital).flatMap(g=>g.pages.filter(Boolean)).flatMap(pageKey=>(customPageValues(currentSubject,pageKey).tasks||[]).filter(t=>t.testDetail?.leId===id).map(task=>({pageKey,task}))).at(-1),
+   c=alt?.task.testDetail,zu=alt&&(c.locked||!!classroomAbschnitt.seite(alt.pageKey)),gleich=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  let neu=null,satz=zu?'Die vorhandene Spalte ist gesperrt und bleibt, wie sie ist.':'';
+  if(alt&&!zu){const S=c.leStand,G=S&&gleich(S.grenzen,c.manualRatios)?{...RT}:c.manualRatios,W=werte(G),roh=v=>v==null?'':String(c.errors?c.total-v:v),zeichen=(r,G)=>LT.SIGNS[[1,2,3,4,5].find(i=>(c.errors?c.total-r:+r)>=G[i])||6],anders=[];let dazu=0,bleibt=0;neu={G,W,setzen:[]};
+   for(const st of taskPageData(currentSubject,alt.pageKey).students){const n=String(st.name||'').trim(),steht=String(st.rawScores[alt.task.id]??''),soll=n in W?roh(W[n]):steht;let wird=steht;
+    if(soll!==steht){if(S?steht===roh(S.werte[n]):!steht||R.subs?.[n]?.at>R.done)neu.setzen.push([st,wird=soll]);else bleibt++}
+    if(!steht)dazu+=!!wird;else{const [a,b]=[zeichen(steht,c.manualRatios),zeichen(wird,G)];if(a!==b)anders.push('<span>'+LT.esc(n.split(',').reverse().join(' ').trim())+' ('+a+' → '+b+')</span>')}}
+   satz=[gleich(G,c.manualRatios)?'':'Deine neuen Notengrenzen gelten dann auch dort.',dazu?viele(dazu,'Ergebnis kommt','Ergebnisse kommen')+' dazu.':'',anders.length?viele(anders.length,'Bewertung ändert','Bewertungen ändern')+' sich: '+anders.slice(0,6).join(', ')+(anders.length>6?' und '+viele(anders.length-6,'weitere','weitere'):'')+'.':'',
+    dazu||anders.length?'':neu.setzen.length?'Es ändern sich nur Punkte, keine Bewertung.':'Die Spalte ist schon auf dem neuesten Stand.',bleibt?viele(bleibt,(S?'von Hand geänderter':'abweichender')+' Wert bleibt',(S?'von Hand geänderte':'abweichende')+' Werte bleiben')+' stehen.':''].filter(Boolean).join(' ')}
+  LT.dlg.innerHTML='<form method="dialog"><h2>'+LT.esc(U.title)+' · in die Noten übernehmen</h2><p class="vt-sub">'+LT.esc(LT.leCls())+' · '+viele(list.length,'Bewertung','Bewertungen')+'</p>'
+   +(alt?'<div class="sp-z le-ziel"><span>Steht schon in den Noten</span><div class="sp-seg" role="radiogroup" aria-label="Ziel"><label><input type="radio" name="leZiel" value="alt"'+(zu?' disabled':' checked')+'>Spalte aktualisieren</label><label><input type="radio" name="leZiel" value="neu"'+(zu?' checked':'')+'>Neue Spalte</label></div></div>':'')
+   +'<label class="le-f">Name <input data-ln></label><label class="le-f">Datum <input type="date" data-ld></label>'
+   +'<div class="le-wie">'+(alt?'<p class="vt-sub" data-wie="alt">'+satz+'</p>':'')+'<p class="vt-sub" data-wie="neu">'+(zu?satz+' ':'')+'Die Ergebnisse kommen mit deinen Notengrenzen in die Rubrik <b>„iPad-Übungen“</b> des Quartals, in dem das Datum liegt – neben „Mündliche Mitarbeit“ und „Tests“. In der Sonstigen Mitarbeit zählen sie 15 % (Mündlich 70 · Tests 15 · Digital 15); ohne Tests im Quartal 20 % (Mündlich 80 · Digital 20). Ändern kannst du das auf der Seite „Quartalsnote“.</p></div>'
    +'<div class="dialog-actions"><span style="flex:1"></span><button type="button" data-x>Abbrechen</button><button type="submit" class="primary">Übernehmen</button></div></form>';
-  LT.dlg.querySelector('[data-x]').onclick=()=>LT.leOverview(u,sel);
-  LT.dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const label=LT.dlg.querySelector('[data-ln]').value.trim()||U.title,date=LT.dlg.querySelector('[data-ld]').value;
-   /* Punktwert: berechneter Anteil; bei selbst gesetztem Zeichen die Untergrenze dieses Zeichens */
-   const val=x=>{if(!x.m.auto)return x.m.i>=6?Math.max(0,(RT[5]||50)-10):RT[x.m.i];return Math.floor(x.m.sc.comb+1e-9)};
-   const scores=new Map(list.map(x=>[x.name,val(x)]));
-   window.classroomCreateRawTest({label,date,system:'participation',digital:true,init(task,data){const c=task.testDetail;Object.assign(c,{total:100,pass:50,halfPoints:false,useSubject:false,manual:true,manualRatios:{...RT},tendencies:false,source:'lerneinheit',leId:LT.leId(u),leUnit:u});
-    for(const st of data.students||[]){const n=String(st.name||'').trim();if(scores.has(n)){st.rawScores??={};st.rawScores[task.id]=String(scores.get(n))}}}});
-   const b=LT.leAll();if(b[LT.leId(u)])b[LT.leId(u)].done=Date.now();LT.leSave(b);LT.dlg.close()};
+  const q=s=>LT.dlg.querySelector(s),name=q('[data-ln]'),datum=q('[data-ld]'),aktualisieren=()=>!!q('[name=leZiel][value=alt]:checked'),
+   zeigen=()=>{const a=aktualisieren();name.value=a?alt.task.name:U.title;datum.value=a?alt.task.date:LT.today();name.disabled=datum.disabled=a;for(const p of LT.dlg.querySelectorAll('[data-wie]'))p.classList.toggle('weg',(p.dataset.wie==='alt')!==a)};
+  LT.dlg.querySelectorAll('[name=leZiel]').forEach(r=>r.onchange=zeigen);zeigen();q('[data-x]').onclick=()=>LT.leOverview(u,sel);
+  q('form').onsubmit=e=>{e.preventDefault();
+   if(aktualisieren()){for(const [st,roh] of neu.setzen)st.rawScores[alt.task.id]=roh;c.manualRatios={...neu.G};c.leStand={grenzen:{...neu.G},werte:{...c.leStand?.werte,...neu.W}};classroomTestsBerechnen(currentSubject,alt.pageKey);saveCurrentSubject();classroomZeigeSeite({pageKey:alt.pageKey,taskId:alt.task.id})}
+   else{const W=werte(RT);if(!classroomCreateRawTest({label:name.value.trim()||U.title,date:datum.value,system:'participation',digital:true,init(task,data){Object.assign(task.testDetail,{total:100,pass:50,halfPoints:false,useSubject:false,manual:true,manualRatios:{...RT},tendencies:false,source:'lerneinheit',leId:id,leUnit:u,leStand:{grenzen:{...RT},werte:W}});
+    for(const st of data.students||[]){const n=String(st.name||'').trim();if(n in W)(st.rawScores??={})[task.id]=String(W[n])}}}))return}
+   const b=LT.leAll();if(b[id])b[id].done=Date.now();LT.leSave(b);LT.dlg.close()};
   if(!LT.dlg.open)LT.dlg.showModal()}
  /* 11.34: Präsentationsmodus fürs Smartboard – ohne Namen: Durchschnitt je Station, häufigste Fehler, Lösungen */
  function lePresent(u){const U=LT.UNITS[u],R=LT.leAll()[LT.leId(u)]||{subs:{}},SV=Object.values(R.subs||{});const D=window.parent.document,W=window.parent;
@@ -8454,8 +8232,8 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 })();
 ;
 
-/* ==== noten/ipad-tests/ki-auswertung.js ==== */
-/* iPad-Tests und Lerneinheiten 13/15 – Auswertung mit KI und Fehlerdiagnose */
+/* ==== unterricht/noten/ki-auswertung.js ==== */
+/* Unterrichts-Manager im Noten-Fenster 4/7 – Auswertung mit KI und Fehlerdiagnose */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{kiExportText,kiImportText,kiDialog,kxFrag,faDialog});
@@ -8585,8 +8363,8 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
 })();
 ;
 
-/* ==== noten/ipad-tests/einheiten-uebersicht.js ==== */
-/* iPad-Tests und Lerneinheiten 14/15 – Antworten vergleichen, Übersicht je Einheit */
+/* ==== unterricht/noten/einheiten-uebersicht.js ==== */
+/* Unterrichts-Manager im Noten-Fenster 5/7 – Antworten vergleichen, Übersicht je Einheit */
 (()=>{
  const LT=window.cmTests??={};
  Object.assign(LT,{feCompare,feDialog,leOverview});
@@ -8646,7 +8424,7 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
     d.close();LT.saveTest(t);LT.state={test:t,g:Object.keys(groups)[0]||'A',tab:'aus'};LT.showTest()}};
 
   d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d)d.close()});render();d.showModal()}
- LT.LEU=null;function leOverview(u,sel){LT.LEU=u;LT.ensureP(u);LT.DROP=f=>LT.leFiles(u,sel,f);const U=LT.UNITS[u],names=LT.leNames(),R=LT.leAll()[LT.leId(u)]||{subs:{}},subs=(R.subs??={})/* 16.09: Eintrag ohne Abgaben (nur „durchgeführt“) */,absent=new Set(vtAbsentNames({subject:currentSubject,classId:currentClassId}).map(a=>LT.matchName(a,names.map(x=>x.full))||a));
+ function leOverview(u,sel){LT.LEU=u;LT.ensureP(u);LT.DROP=f=>LT.leFiles(u,sel,f);const U=LT.UNITS[u],names=LT.leNames(),R=LT.leAll()[LT.leId(u)]||{subs:{}},subs=(R.subs??={})/* 16.09: Eintrag ohne Abgaben (nur „durchgeführt“) */,absent=new Set(vtAbsentNames({subject:currentSubject,classId:currentClassId}).map(a=>LT.matchName(a,names.map(x=>x.full))||a));
   const SV=Object.values(subs),cols0=[...U.cols,...U.book],want=U.modes?new Set(U.modes[SV.some(x=>x.b)?'b':'n']):null,cols=cols0.filter(([k])=>!want||want.has(k)||SV.some(x=>x.s&&x.s[k]!=null));
   const rows=[...names.map(x=>({key:x.full,disp:LT.lfName(x.full),abs:absent.has(x.full)})).sort((a,b)=>a.disp.localeCompare(b.disp,'de')),...Object.keys(subs).filter(k=>!names.some(x=>x.full===k)).map(k=>({key:k,disp:subs[k].n+' (?)'}))];
   const pct=v=>Array.isArray(v)&&v[1]?v[0]/v[1]:null,cell=v=>v==null?'<span class="le-no">–</span>':v===1?'<span class="le-c le-ok">✓</span>':(()=>{const p=pct(v);return '<span class="le-c '+(p>=.85?'le-ok':p>=.6?'le-mid':'le-low')+'">'+v[0]+'/'+v[1]+'</span>'})();
@@ -8711,129 +8489,59 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
   const rst=LT.dlg.querySelector('[data-rst]');if(rst)rst.onclick=()=>LT.leRestore(u,sel);const del=LT.dlg.querySelector('[data-del]');if(del)del.onclick=async ()=>{if(!(await classroomConfirm('Abgabe von '+(t.n||'')+' löschen?')))return;const a=LT.leAll();delete a[LT.leId(u)].subs[sel];LT.leSave(a);leOverview(u)};
   /* 12.89: alle Abgaben dieser Lerneinheit (für diese Lerngruppe) auf einmal löschen – z. B. nach einem Probelauf */LT.dlg.querySelector('[data-ldelall]')?.addEventListener('click',async()=>{const n=Object.keys(subs).length;if(!(await classroomConfirm('Alle '+n+' Abgabe'+(n===1?'':'n')+' zu „'+U.title+'“ ('+LT.leCls()+') löschen?\n\nBereits in die Noten übernommene Ergebnisse bleiben dort stehen.')))return;const a=LT.leAll();if(a[LT.leId(u)]){a[LT.leId(u)].subs={};delete a[LT.leId(u)].done;/* 13.03: ohne Abgaben auch kein „durchgeführt am“ mehr */delete a[LT.leId(u)].st}LT.leSave(a);leOverview(u)});
   (LT.dlg.querySelector('[data-lqr]')||{}).onclick=()=>LT.leStart(u);LT.dlg.querySelector('[data-lscan]').onclick=()=>LT.leScan(u);/* aus der Auswertung eines Schülers zuerst zurück zur Tabelle */LT.dlg.querySelector('[data-back]').onclick=()=>{if(!(KT&&LT.KTD))return LT.openUnits();LT.KTD=null;leOverview(u,sel)};LT.dlg.querySelector('[data-x]').onclick=()=>LT.dlg.close();if(!LT.dlg.open)LT.dlg.showModal()}
- /* ---------- 11.22: Einheiten-Bibliothek (Umschalter im Sitzplan-Kopf) – Daten, Aktionen und Paket (.cmpaket). Nie im Backup. ---------- */
- LT.PKT='classroom-paket';
- LT.UNIT_META={};
 })();
 ;
 
-/* ==== noten/ipad-tests/schnittstelle.js ==== */
-/* iPad-Tests und Lerneinheiten 15/15 – Schnittstelle zu Unterricht, Sitzplan und Heute; Einheiten und Reihen laden, speichern, ausgeben */
+/* ==== unterricht/noten/lateinarbeit.js ==== */
+/* Unterrichts-Manager im Noten-Fenster 6/7 – Alternative Lateinarbeit → Klassenarbeit in „Noten“: mit Rohpunkteskala in der gewählten Klasse, Gesamtpunktzahl und
+   Notengrenzen aus dem Notenschlüssel der Arbeit. Die Felder A · B · C zeichnet noten/ala-notes.js */
+window.cmTests.alaNotiz=async ala=>{
+ if(!ala||ala.kind!=='lateinarbeit')throw new Error('Keine Lateinarbeit.');
+ if(!currentClassId)throw new Error('Bitte zuerst in „Noten“ eine Klasse wählen.');
+ const tasks=ala.tasks||[],sum=f=>tasks.filter(t=>t.f===f).reduce((a,t)=>a+t.pts,0),parts={A:sum('A'),B:sum('B'),C:sum('C')},total=ala.total||parts.A+parts.B+parts.C;
+ const label='Alternative Lateinarbeit · L'+ala.lesson;
+ if(subjectExamGroups(currentSubject).some(g=>g.label===label&&g.halfYearId===currentHalfYearId)&&!(await classroomConfirm('„'+label+'“ gibt es in diesem Halbjahr schon. Noch einmal anlegen?')))return null;
+ showAddExamDialog('raw');
+ $('addExamName').value=label;confirmAddExam();
+ const g=subjectExamGroups(currentSubject).filter(x=>x.label===label&&x.halfYearId===currentHalfYearId).at(-1);if(!g)throw new Error('Die Klassenarbeit konnte nicht angelegt werden.');
+ const pk=g.pages.find(k=>/^points-/.test(k))||g.pages[0],d=customPageValues(currentSubject,pk);
+ const pct=n=>Math.round(n/total*100000)/1000,sc=Object.fromEntries((ala.scale||[]).map(([n,m])=>[String(n),m]));
+ Object.assign(d,{total,pass:pct(sc['4']??total/2),halfPoints:true,tendencies:false,manual:true,
+  manualPercentages:{'grade:1':pct(sc['1']),'grade:2':pct(sc['2']),'grade:3':pct(sc['3']),'grade:5':pct(sc['5'])},
+  alaParts:parts,alaId:ala.id,alaScores:d.alaScores||{}});
+ g.alaId=ala.id;persistExamGroups(currentSubject);saveCurrentSubject();buildCustomSubjectPanels(currentSubject);setPage(pk);return {group:g,page:pk}};;
+;
+
+/* ==== unterricht/noten/register.js ==== */
+/* Unterrichts-Manager im Noten-Fenster 7/7 – Lerneinheiten und Reihen: Verzeichnis, laden, speichern, ausgeben; Schnittstelle zu „Unterricht“ */
 (()=>{
- const LT=window.cmTests??={};
- Object.assign(LT,{ensureP});
- /* 11.38: Lernpakete (lp-data.js) als Lerneinheiten – Fach Latein, an der Lektion angezeigt */
- for(const [u,P] of Object.entries(window.LP||{})){LT.UNITS[u]={title:P.title,sub:P.sub,file:'lernpaket.html?u='+u,cols:P.steps.filter(st=>st.type!=='pant').map(st=>[st.k,st.c||st.k]),book:[],qs:[],notx:true,gl:{n:P.steps.length,min:Math.round(P.steps.reduce((a,x)=>a+x.min,0))},lp:P,bookId:P.bookId,short:P.short};LT.UNIT_META[u]={subject:'latein',jg:0,lesson:P.lesson}}
- const LAT_JG=[[6,0,9],[7,10,15],[8,16,23],[9,24,1e9]];
- /* 11.71: eigener Jahrgang je Latein-Lektion (z. B. Transitio in Jahrgang 10) */const LJK='classroom-latein-jg-v1',LJ=()=>{try{return JSON.parse(localStorage.getItem(LJK)||'{}')||{}}catch{return {}}};
- const latJg=k=>{const ov=+LJ()[String(k)];if(ov)return ov;const o=window.classroomVocabPdf?.lessonOrder(k)??+k;return (LAT_JG.find(([,a,b])=>o>=a&&o<=b)||LAT_JG.at(-1))[0]};
+ const LT=window.cmTests;window.classroomUnterricht=true;
+ Object.assign(LT,{ensureP,regLoad,reiheSave});
+ LT.LE_KEY='classroom-lerneinheiten-v1';
+ /* 11.57: Lerneinheiten kommen aus Reihen-Dateien (.cmreihe) bzw. Einheiten-Dateien mit Daten (.cmeinheit) – nichts davon steckt mehr in der App.
+    Register: beim Start sofort aus der Kurzfassung im Speicher (Titel, Spalten), danach vollständig aus dem Gerätespeicher (IndexedDB). */
+ LT.UNITS={};LT.UNIT_META={};
  LT.leIDB=(mode,fn)=>new Promise((res,rej)=>{try{const r=indexedDB.open('cm-lerneinheiten',1);r.onupgradeneeded=()=>r.result.createObjectStore('u');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('u',mode),q=fn(tx.objectStore('u'));tx.oncomplete=()=>{res(q&&q.result);db.close()};tx.onerror=()=>rej(tx.error)}}catch(e){rej(e)}});
- /* 11.29: Inhaltsverzeichnis (privat, per Paket geladen): Lektionsname, Lektionstext, Sachinfo, Kompetenzen */
- const TOCKEY='classroom-pontes-toc-v1',tocStore=()=>{try{return JSON.parse(localStorage.getItem(TOCKEY)||'null')}catch{return null}};
- const ttTitle=k=>/·\s*(.+)$/.exec(LT.ttTexte(k)[0]?.title||'')?.[1].trim()||'';
- /* 15.85: Übungsvokabeln pro Lektion zum Lernvokabular dazunehmen (Schalter an der Kachel) – gilt für Ansehen, Üben, An die Klasse geben und Abgabe */
- const UEBK='cm-lv-ueb-v1',uebAll=()=>{try{return JSON.parse(localStorage.getItem(UEBK)||'{}')||{}}catch{return {}}},uebOn=k=>!!uebAll()[k],uebSet=(k,v)=>{const o=uebAll();if(v)o[k]=1;else delete o[k];try{localStorage.setItem(UEBK,JSON.stringify(o))}catch{}};
- function bibLesson(k){const m=LT.libOf('main'),w=LT.libOf('wh'),g=LT.glib(),L=g?.lessons?.[k],tps=L?LT.topicsOf(L).filter(x=>x.g):[],tts=LT.ttOrd(k);
-  const nV=m?.lessons?.[k]?m.lessons[k].sections.filter(x=>!/^(Wiederholung|Übungen)$/.test(x.name)).reduce((a,x)=>a+x.entries.length,0):0,nW=w?.lessons?.[k]?w.lessons[k].sections.reduce((a,x)=>a+x.entries.length,0):0;const nU=m?.lessons?.[k]?m.lessons[k].sections.filter(x=>x.name==='Übungen').reduce((a,x)=>a+x.entries.length,0):0;
-  const T=tocStore()?.lessons?.[k]||null;return {k,tag:LT.lesTag(k),label:window.classroomVocabPdf.lessonLabel(k),name:T?.t||ttTitle(k),toc:T,jg:latJg(k),nV,nW,nU,uebOn:uebOn(k),gr:tps.map(x=>x.t),formen:(L?.formen||[]).map(x=>x.t),syntax:L?.syntax||'',ueb:k==='16'||k==='17',tt:tts.map(x=>({title:x.t.title,kurz:LT.ttKurz(x.t),n:x.t.s.length,hunt:x.t.hunt?.name||x.t.hu?.name||'',u:x.t.u||''}))}}
- /* Wer kein Latein hat, findet in der Bibliothek auch keine Lektionen und Lernpakete */const latein=()=>classroomAn('latein')||Object.values(subjects).some(s=>/latein/i.test(s.label));
- function bibLessons(){if(!latein())return [];const V=window.classroomVocabPdf,set=new Set(Array.from({length:32},(_,i)=>String(i)));for(const k of LT.homeLessons(true))set.add(k);for(const k of Object.keys(tocStore()?.lessons||{}))set.add(k);
-  return [...set].sort((a,b)=>V.lessonOrder(a)-V.lessonOrder(b)).map(bibLesson)}
- async function bibUnits(){await regReady;const a=LT.leAll();let have={};try{for(const u of Object.keys(LT.UNITS)){if(LT.UNITS[u].prac)continue;const x=await LT.leIDB('readonly',st=>st.get(LT.UNITS[u].bookId||u));have[u]=!!x}}catch{}
-  return Object.entries(LT.UNITS).filter(([,U])=>!U.prac&&(!U.lp||latein())).map(([u,U])=>({u,title:U.title,sub:U.sub,file:U.file,subject:LT.UNIT_META[u]?.subject||'erdkunde',jg:LT.UNIT_META[u]?.jg||0,lesson:LT.UNIT_META[u]?.lesson||null,short:U.short||'',dat:!!U.dat,book:!!have[u],gl:U.gl||null,vt:U.vt||0,afb1:!!U.afb1,unk:!!U.unk,part:U.lp?.part||null,self:!!U.lp?.self,exam:!!U.lp?.exam,subs:Object.keys(a[LT.leId(u)]?.subs||{}).length}))}
- const bibList=(id,k)=>{const l=LT.libOf(id),L=l?.lessons?.[k];if(!L)return [];return L.sections.filter(x=>id==='wh'||!/^(Wiederholung|Übungen)$/.test(x.name)).map(s=>({name:s.name,rows:(s.entries||[]).map(e=>[e.lemma||'',e.info||'',e.meaning||''])}))};
- /* Übersetzungs-Trainer verteilen: Link und .cmtext-Datei mit Namensliste und versiegelten Lösungen. frei: zum Selbststudium ohne Abgabe, die Musterübersetzung erscheint nach dem Abschließen */
- async function bibTtGive(k,i=0,frei){const t=LT.ttOrd(k)[i]?.t;if(!t)return null;const w=frei?{...t,op:1,fr:1}:LT.ttWho(t),url=await LT.ttUrl(w,frei);return {url,hash:url.slice(url.indexOf('#')),title:t.title||'Übersetzungs-Trainer',file:await LT.ttSchueler(w,frei)}}
- async function bibTtHash(k,i=0){const t=LT.ttOrd(k)[i]?.t;if(!t)return '';const u=await LT.ttUrl(t,true);return u.slice(u.indexOf('#'))}
+ /* 11.38: Lernpakete (lp-data.js) als Lerneinheiten – Fach Latein, an der Lektion angezeigt */
+ function regLP(u,P){LT.UNITS[u]={title:P.title,sub:P.sub,file:'lernpaket.html?u='+u,cols:P.steps.filter(st=>st.type!=='pant').map(st=>[st.k,st.c||st.k]),book:[],qs:[],notx:true,gl:{n:P.steps.length,min:Math.round(P.steps.reduce((a,x)=>a+x.min,0))},lp:P,bookId:P.bookId,short:P.short};LT.UNIT_META[u]={subject:'latein',jg:0,lesson:P.lesson}}
+ for(const [u,P] of Object.entries(window.LP||{}))regLP(u,P);
  /* 11.45: Abgaben auch aus Üben (Vokabeln pv-, Wiederholung pw-, Grammatik pg-), den Übungen (px) und dem Übersetzungs-Trainer (pt-) */
  const PCOLS={z:[['te','Test (zuletzt)'],['zk','Zettel ausgefüllt']],v:[['abf','Abfrage']],w:[['abf','Abfrage']],g:[['abf','Abfrage']],x17:[['i1','Formen-Regler'],['i2','KNG-Paare'],['i3','Passt das?'],['i4','Adjektiv im Satz'],['s1','Relativsatz/Satzanschluss'],['s2','Bezug ziehen'],['s3','Übersetzung bauen']],x:[['r1','Formen-Regler'],['r2','Bezug ziehen'],['r3','Satzglied'],['p1','Formen bestimmen'],['p2','Baukasten'],['p3','Formenschlange'],['p4','KöNiGs-Regel']],t:[['vo','Vokabeln (1. Runde)'],['fe','Sätze fertig'],['oh','ohne Hilfe']]};
  function ensureP(u){if(LT.UNITS[u])return LT.UNITS[u];/* 1.720: Vokabelzettel (Pflicht) – Abgabe des Tests */{const mz=/^pz-(.+)$/.exec(String(u||''));if(mz){let z=null;try{z=(JSON.parse(localStorage.getItem('classroom-ueben-zettel-v1')||'{}')||{})[mz[1]]}catch{}LT.UNITS[u]={title:z?.t||'Vokabelzettel',sub:'Latein · Abgabe · gewertet: letzter Test',file:'ueben.html',cols:PCOLS.z,book:[],qs:[],notx:true,prac:true};LT.UNIT_META[u]={subject:z?.subject||'latein',jg:0,lesson:z?.les||null};return LT.UNITS[u]}}const m=/^p([vwgxt])(?:-(.+))?$/.exec(String(u||''));if(!m)return null;const k=(m[2]||'').split('.')[0],ti=m[2]&&m[2].includes('.')?LT.ttOrd(k)[+m[2].split('.')[1]-1]?.t?.title:null,V=window.classroomVocabPdf,lab=k&&V?V.lessonLabel(k):(k?'Lektion '+k:'');
   const T={v:'Vokabeln üben',w:'Wiederholung üben',g:'Grammatik üben',x:'Interaktive Übungen',t:'Übersetzungs-Trainer'}[m[1]];
   LT.UNITS[u]={title:(ti&&m[1]==='t'?T+' · '+ti:T+(lab?' · '+lab:'')),sub:'Latein · Abgabe als Datei, AirDrop oder QR',file:{v:'ueben.html',w:'ueben.html',g:'ueben.html',x:'uebungen.html',t:'texttrainer.html'}[m[1]],cols:m[1]==='t'?(()=>{const tt=LT.ttOrd(k)[(+(m[2]||'').split('.')[1]||1)-1]?.t||{};return [...(tt.gram?[['gr','Grammatik']]:[]),['vo','Vokabeln (1. Runde)'],...((tt.pp||[]).length?[['pp',(tt.hunt&&tt.hunt.name)||'Passiv-Jäger']]:[]),...((tt.abl?.it||[]).length?[['ab','Ablativ-Detektiv']]:[]),['fe','Sätze fertig'],['oh','ohne Hilfe'],...((tt.ev||[]).length?[['ev','Zeitstrahl']]:[]),...((tt.pron||[]).length?[['pr','Wer ist gemeint?']]:[]),...((tt.sm||[]).length?[['sm','Stilmittel']]:[])]})():PCOLS[m[1]==='x'&&k==='17'?'x17':m[1]],book:[],qs:[],notx:true,prac:true};LT.UNIT_META[u]={subject:'latein',jg:0,lesson:k||null};return LT.UNITS[u]}
- function bibAct(kind,k,von){LT.combo=null;
-  /* 12.38: ohne geladenes Lernvokabular nicht abstürzen – Bibliothek öffnen */if((kind==='voc'||kind==='kb')&&!LT.libOf('main')){LT.openHome();return LT.dlg}if((kind==='wh'||kind==='kbw')&&!LT.libOf('wh')){LT.openHome();return LT.dlg}if(kind==='gr'){let g=null;try{g=LT.glib()}catch{}if(!g?.lessons?.[k]){LT.openHome();return LT.dlg}}
-  if(kind==='voc'){LT.cur='main';LT.bookSel=new Set([k]);LT.fromBook([k],von)}else if(kind==='wh'){LT.cur='wh';LT.bookSel=new Set([k]);LT.libOf('wh')?.lessons?.[k]?LT.fromBook([k],von):LT.openBook()}else if(kind==='gr')LT.grDirect(k,von);else if(kind==='ft')window.classroomFormTest?.open(k,{von});
-  else if(kind==='kb'){LT.combo={les:k};LT.cur='main';LT.bookSel=new Set([k]);LT.fromBook([k],von)}/* 12.79: Kombitest (Wdh.) – Teil A aus dem Wiederholungsvokabular */else if(kind==='kbw'){LT.combo={les:k,wh:1};LT.cur='wh';LT.bookSel=new Set([k]);LT.libOf('wh')?.lessons?.[k]?LT.fromBook([k],von):LT.openBook()}
-  else if(kind==='ueb')LT.showExercises(k);else if(kind==='tt')LT.showTextTrainer(k);else if(kind==='nh')LT.nhPack();else if(kind==='qr')LT.leStart(k);else if(kind==='scan'){ensureP(k);LT.leScan(k)}else if(kind==='ov'){ensureP(k);LT.leOverview(k)}/* 12.71 */else if(kind==='loqr')LT.loStart(k||currentSubject);/* 12.67 */else if(kind==='vtopen'){const t=LT.store()[k];if(!t)return null;LT.state={test:t,g:Object.keys(t.groups)[0]||'A',tab:'aus'};LT.showTest()}else return null;
-  return [LT.dlg,document.getElementById('vtEx'),document.getElementById('vtTT'),document.getElementById('vtNH')].find(d=>d?.open)||LT.dlg}
- /* Paket: sel={lessons:[k…],units:[u…],parts:{toc,voc,wh,gr,tt,le}} – mit „le“ kommen auch die Buchdateien und Lateinarbeiten der Lektionen mit */
+ /* Wer kein Latein hat, findet in der Bibliothek auch keine Lektionen und Lernpakete */const latein=()=>classroomAn('latein')||Object.values(subjects).some(s=>/latein/i.test(s.label));
+ function bibLessons(){if(!latein())return [];const V=window.classroomVocabPdf,set=new Set(Array.from({length:32},(_,i)=>String(i)));for(const k of LT.homeLessons(true))set.add(k);for(const k of Object.keys(LT.tocStore()?.lessons||{}))set.add(k);
+  return [...set].sort((a,b)=>V.lessonOrder(a)-V.lessonOrder(b)).map(classroomBibliothek.lesson)}
+ async function bibUnits(){await regReady;const a=LT.leAll();let have={};try{for(const u of Object.keys(LT.UNITS)){if(LT.UNITS[u].prac)continue;const x=await LT.leIDB('readonly',st=>st.get(LT.UNITS[u].bookId||u));have[u]=!!x}}catch{}
+  return Object.entries(LT.UNITS).filter(([,U])=>!U.prac&&(!U.lp||latein())).map(([u,U])=>({u,title:U.title,sub:U.sub,file:U.file,subject:LT.UNIT_META[u]?.subject||'erdkunde',jg:LT.UNIT_META[u]?.jg||0,lesson:LT.UNIT_META[u]?.lesson||null,short:U.short||'',dat:!!U.dat,book:!!have[u],gl:U.gl||null,vt:U.vt||0,afb1:!!U.afb1,unk:!!U.unk,part:U.lp?.part||null,self:!!U.lp?.self,exam:!!U.lp?.exam,subs:Object.keys(a[LT.leId(u)]?.subs||{}).length}))}
+ /* Pakete: die gewählten Einheiten, dazu Buchdateien und Lateinarbeiten der Lektionen */
  const lesDateien=ks=>[...new Set([...ks].flatMap(k=>['ala-'+k,...Object.keys(LT.UNITS).filter(u=>LT.UNIT_META[u]?.subject==='latein'&&String(LT.UNIT_META[u].lesson)===k).map(u=>LT.UNITS[u].bookId||u)]))];
- async function bibExport(sel,title){const P=sel.parts||{},ks=new Set((sel.lessons||[]).map(String)),cut=l=>{if(!l?.lessons)return null;const lessons=Object.fromEntries(Object.entries(l.lessons).filter(([k])=>ks.has(k)));return Object.keys(lessons).length?{...l,lessons}:null};
-  const d={type:LT.PKT,v:1,title:title||'Einheiten',created:new Date().toISOString()};
-  if(P.voc){const x=cut(LT.libOf('main'));if(x)d.vocab=x}if(P.wh){const x=cut(LT.libOf('wh'));if(x)d.wh=x}if(P.gr){const x=cut(LT.glib());if(x)d.grammar=x}
-  if(P.toc){const T=tocStore();if(T?.lessons){const lessons=Object.fromEntries(Object.entries(T.lessons).filter(([k])=>ks.has(k)));if(Object.keys(lessons).length)d.toc={...T,lessons}}}
-  if(P.tt){const t=LT.ttTexte().filter(t=>ks.has(LT.ttLesson(t)));if(t.length)d.texts=t}
-  if(P.le){const us=[];for(const u of new Set([...(sel.units||[]),...lesDateien(ks)])){try{let x=await LT.leIDB('readonly',st=>st.get(u));const ov=ASG()[u];if(x&&ov&&x.def){x={...x,def:{...x.def,meta:{...(x.def.meta||{}),subject:ov.subject,jg:ov.jg}}}}if(x)us.push(x)}catch{}}if(us.length)d.units=us}
-  const n=(d.vocab?1:0)+(d.wh?1:0)+(d.grammar?1:0)+(d.toc?1:0)+(d.texts?.length||0)+(d.units?.length||0);return n?d:null}
- const teileZahl=d=>{const n={toc:0,voc:0,wh:0,gr:0,tt:0,le:0},w=l=>Object.values(l?.lessons||{}).reduce((a,L)=>a+(L.sections||[]).filter(x=>x.name!=='Wiederholung').reduce((b,x)=>b+(x.entries||[]).length,0),0),R=d?.type==='classroom-reihe',p=R?d.paket||{}:d?.type===LT.PKT||d?.type===LT.DBT?d:{};
-  n.toc=Math.max(Object.keys(p.toc?.lessons||{}).length,R?d.entries?.length||0:0);n.voc=w(p.vocab);n.wh=Object.values(p.wh?.lessons||{}).reduce((a,L)=>a+(L.sections||[]).reduce((b,x)=>b+(x.entries||[]).length,0),0);n.gr=Object.values(p.grammar?.lessons||{}).reduce((a,L)=>a+(L.formen||[]).length,0);n.tt=(p.texts||[]).length+(R?(d.texts||[]).length:0);
-  for(const u of [...(p.units||[]),...(R?Object.values(d.units||{}):[])])n.le+=Math.max(1,Object.keys(u?.lps||{}).length);return n};
- /* nur die gewählten Teile einer Paket- oder Reihen-Datei; ohne „toc“ bleibt von einer Reihe nur ihr Inhalt */
- function nurTeile(d,P){const R=d?.type==='classroom-reihe';if(!R&&d?.type!==LT.PKT&&d?.type!==LT.DBT)return d;const p={...(R?d.paket:d)};for(const [k,f] of [['toc','toc'],['voc','vocab'],['wh','wh'],['gr','grammar'],['tt','texts'],['le','units']])if(!P[k])delete p[f];if(!R)return p;
-  const units=P.le?d.units||{}:{},texts=P.tt?d.texts||[]:[];return P.toc?{...d,paket:d.paket&&p,units,texts}:{...p,type:LT.PKT,units:[...(p.units||[]),...Object.values(units)],texts:[...(p.texts||[]),...texts]}}
- /* wahl(Anzahl je Teil) → gewählte Teile oder null (abgebrochen); gefragt wird nur, wenn mehr als ein Teil enthalten ist */
- async function bibImport(files,wahl){const out={voc:0,wh:0,gr:0,tt:0,le:0,/* Namen der Dateien, die nicht (ganz) gelesen wurden */weg:[]},texts=[],text=(n,t)=>{if(LT.istText(t))texts.push(t);else weg(n)},weg=n=>{if(!out.weg.includes(n))out.weg.push(n)};let D=[];const lies=(n,t)=>{try{const d=JSON.parse(t);D.push([n,d])}catch{weg(n)}};
-  for(const f of files){try{if(/\.zip$/i.test(f.name)||f.type==='application/zip')for(const x of await LT.ttUnzip(await f.arrayBuffer()))lies(x.name,x.text);else lies(f.name,await f.text())}catch{weg(f.name)}}
-  if(wahl){const n=D.map(([,d])=>teileZahl(d)).reduce((a,z)=>{for(const k in z)a[k]=(a[k]||0)+z[k];return a},{});if(Object.values(n).filter(Boolean).length>1){const P=await wahl(n);if(!P)return null;D=D.map(([n,d])=>[n,nurTeile(d,P)])}}
-  const one=async(n,d)=>{
-   if(d?.type===LT.PKT||d?.type===LT.DBT){for(const [id,inc,key] of [['main',d.vocab,'voc'],['wh',d.wh,'wh']]){if(!inc?.lessons)continue;const r=LT.mergeLib(LT.libOf(id),inc);localStorage.setItem(LT.BOOKS[id].key,JSON.stringify(r.lib));out[key]+=r.add}
-    if(d.grammar?.lessons){const r=LT.mergeGram(LT.glib(),d.grammar);localStorage.setItem(LT.GKEY,JSON.stringify(r.g));out.gr+=r.add}
-    if(d.toc?.lessons){const own=tocStore()||{};const m={...own,...d.toc,lessons:{...(own.lessons||{}),...d.toc.lessons}};localStorage.setItem(TOCKEY,JSON.stringify(m));out.toc=(out.toc||0)+Object.keys(d.toc.lessons).length}
-    for(const t of d.texts||[])text(n,t);for(const u of d.units||[])await unit(n,u);if(d.type===LT.DBT&&d.tests?.length)out.tests=(out.tests||0)+d.tests.length}
-   else if(d?.type===LT.TTT)text(n,d);else if(d?.type==='classroom-lerneinheit')await unit(n,d);else if(d?.type==='classroom-reihe'&&d.id&&Array.isArray(d.entries)){try{await reiheSave(d);out.reihe=(out.reihe||0)+1;out.le+=Object.keys(d.units||{}).length}catch(e){if(e?.name==='QuotaExceededError')throw e;weg(n)}}else weg(n)};
-  const unit=async(n,u)=>{if(!u?.id||!(u.def||u.lps||LT.UNITS[u.id]||Object.values(LT.UNITS).some(x=>x.bookId===u.id)||(u.kind==='lateinarbeit'&&/^ala-\d+$/.test(u.id)))){weg(n);return}for(const x of Object.values(LT.UNITS))if(x.bookId===u.id)delete x._book;
-   /* 11.57: alte Schulbuch-Datei ohne Stationen – die gespeicherten Stationen bleiben erhalten */if(!u.def){let o=null;try{o=await LT.leIDB('readonly',st=>st.get(u.id))}catch{}if(o&&o.def)u={...u,def:o.def}}
-   const nw=!!u.def&&!LT.UNITS[u.id];try{await LT.leIDB('readwrite',st=>st.put(u,u.id));out.le++;if(nw)neuMark(A=>{A['u:'+u.id]={t:Date.now()}})}catch{weg(n)}};
-  for(const [n,d] of D){try{await one(n,d)}catch(e){if(e?.name==='QuotaExceededError')throw e;weg(n)}}
-  if(texts.length)out.tt+=LT.ttDazu(texts).length;
-  if(out.le)await regLoad();return out}
- /* 11.23: Üben (ohne Note) – Wörter bzw. Aufgaben mit Lösungen reisen im Link (#…) zur Seite ueben.html, nicht zum Server */
- LT.z1=async o=>{const bytes=new TextEncoder().encode(JSON.stringify(o));try{return 'z1.'+LT.b64url(new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}catch{return 'j1.'+LT.b64url(bytes)}};
- const QRMAX=2300,QRG=1300;
- /* 15.82: Lektionsvokabeln als Trainer in Stationen – „Angaben-Detektiv“: zum Wort die richtigen Angaben (Stammformen bzw. Genitiv/Genus) aus vier wählen */
- function angDet(w){/* 1.738: reine Hinweise in Klammern („(duco, duxi)“) nicht verwenden */const grp=x=>/^\s*\(.*\)\s*$/.test(x)?'':/\b[mfn]\.?\s*(pl\.?)?\s*$/i.test(x)?'n':/,/.test(x)?'v':'',out=[];
-  for(const [lat,info] of w){const g=grp(info||'');if(!info||!g){out.push(null);continue}const pool=[...new Set(w.filter(x=>x[1]&&x[1]!==info&&grp(x[1])===g).map(x=>x[1]))];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-   out.push(pool.length?{f:lat,a:info,o:pool.slice(0,3)}:null)}return out}
- /* Üben: v = Lernvokabular, w = Wiederholung, g = Formen, p = PPP, a = Passiv (ueben.html), x = Training zu L16 und L17 (uebungen.html). anon: ohne Namen und Abgabe */
- const TRAINING={16:'Training Relativpronomen Passiv',17:'Training i-Deklination Satzanschluss'};
- async function bibPractice(kind,k,anon){const V=window.classroomVocabPdf,lab=V.lessonLabel(String(k)),c=LT.leCls();let o;
-  if(kind==='x'){if(!TRAINING[k])return null;const url=LT.exUrl(k,anon);return {title:TRAINING[k],url,hash:url.slice(url.indexOf('#')),page:'uebungen.html'}}
-  if(kind==='v'||kind==='w'){const l=LT.libOf(kind==='w'?'wh':'main'),L=l?.lessons?.[k];if(!L)return null;
-   const w=L.sections.filter(x=>kind==='w'||x.name!=='Wiederholung'&&(x.name!=='Übungen'||uebOn(String(k)))).flatMap(x=>x.entries||[]).map(e=>[e.lemma||'',e.info||'',e.meaning||'']).filter(x=>x[0]&&x[2]);if(!w.length)return null;
-   o={k:'v',st:1,gd:'ang',t:(kind==='w'?'Wiederholung ':'Vokabeln ')+lab,c,w,d:angDet(w),...(anon?{}:{u:'p'+kind+'-'+k,n:LT.leNames().map(x=>x.disp)})}}
-  else if(kind==='g'){const g=LT.glib(),L=g?.lessons?.[k],tps=L?LT.topicsOf(L).filter(x=>x.g):[];if(!tps.length||!LT.GR())return null;
-   const keep=it=>it.k==='tab'?{k:'tab',ti:it.ti,rw:it.rw,cl:it.cl,sol:it.sol,gv:it.gv}:it.k==='det'?{k:'det',ti:it.ti,f:it.f,d:it.d,sol:it.sol}:{k:'inp',ti:it.ti,p:it.p,sub:it.sub,sol:it.sol};
-   const seed=Math.floor(Math.random()*1e9),make=n=>{const r=LT.GR().rngOf(seed);const out=[];for(const tp of tps){let gen=null;try{gen=LT.GR().gen(tp.g,k)}catch{}if(!gen)continue;for(const [code,,cnt,mk] of gen.types){if(code==='detde'||code==='trde')continue;try{out.push(...mk(r,cnt?n:1).map(keep))}catch{}}}return out};
-   let n=4,q=make(n);o={k:'g',t:'Grammatik '+lab,c,q,...(anon?{}:{u:'pg-'+k,n:LT.leNames().map(x=>x.disp)})};
-   /* passend für einen QR-Code: notfalls weniger Aufgaben. 12.11: höchstens ~1300 Zeichen – dichtere Codes erkennt die iPad-Kamera am Bildschirm oft nicht */while(n>1&&(await LT.z1(o)).length>QRG){n--;q=make(n);o.q=q}if(!q.length)return null}
-  else if(kind==='p'||kind==='a'){const pas=kind==='a';/* 1.716: PPP-Training = Verben dieser Lektion mit PPP (in Buchreihenfolge, abwählbar, deutsche Übersetzung änderbar); Passiv-Trainer wahlweise nur diese Lektion oder alle Verben bis zur Lektion */
-   const R=pppRows(k);if(!R)return null;const st=pppSel(k),off=new Set(st.off||[]),de=st.de||{};
-   const pick=rows=>rows.filter(x=>!off.has(V.plain(x[0]))).map(x=>{const d=de[V.plain(x[0])];return [x[0],x[1],x[2],x[3],x[4],x[5],d?String(d).split(/\s*[,;]\s*/).filter(Boolean):null,x[7]]});
-   if(pas){const w=(st.pas==='lesson'?pick(R.own):R.all.map(x=>{const d=de[V.plain(x[0])];return d?[...x.slice(0,6),String(d).split(/\s*[,;]\s*/).filter(Boolean),x[7]]:x})).filter(x=>/^[aeikm]$/.test(x[7]));if(!w.length)return null;o={k:'a',t:'Passiv-Trainer '+(st.pas==='lesson'?lab:'bis '+lab),c,/* 1.718: L15 Präsens/Imperfekt/Futur, L16 nur Perfekt/Plusquamperfekt (PPP + esse), danach alle */ts:Array.isArray(st.ts)&&st.ts.length?st.ts:(()=>{const o=V.lessonOrder(String(k));return o<V.lessonOrder('16')?['pr','im','fu']:o===V.lessonOrder('16')?['pf','pq']:['pr','im','fu','pf','pq']})(),pf:V.lessonOrder(String(k))>=V.lessonOrder('16')?1:0,n:+st.n||20,w}}
-   else{const w=pick(R.own);if(!w.length)return null;o={k:'p',t:'PPP-Training '+lab,c,w:w.map(x=>x[6]?x.slice(0,7):x.slice(0,6))}}}
-  else return null;
-  const h=await LT.z1(o);return {hash:'#'+h,url:LT.studentBase().replace(/vokabeltest\.html$/,'ueben.html')+'#'+h,qr:h.length<=QRMAX,n:o.k==='v'||o.k==='p'||o.k==='a'?o.w.length:o.q.length,title:o.t,...(o.k==='p'||o.k==='a'?{self:true}:{})}}
- /* Übung oder Übersetzungs-Trainer als Datei für den Lernordner, etwa in einer IServ-Aufgabe: [Name, Inhalt] */
- LT.uebungsDatei=u=>u.file?[LT.fname(u.title)+'.cmtext',u.file]:[LT.fname(u.title)+'.cmuebung',{type:'classroom-uebung',v:1,title:u.title,h:u.hash,...(u.page?{page:u.page}:{})}];
- /* Üben ansehen, wie es die Klasse sieht, und von dort verteilen; t = Übersetzungs-Trainer zum i-ten Text der Lektion. Liefert false, wenn dafür Inhalte fehlen */
- LT.ueben=async(art,k,i,ohneKlasse)=>{const text=art==='t',geben=frei=>text?bibTtGive(k,i,frei):bibPractice(art,k,frei),probe=await geben(true);if(!probe)return false;
-  try{const W=window.classroomPreview?window:parent,box=W.classroomPreview({title:probe.title,url:text?'texttrainer.html?vorschau=1'+await bibTtHash(k,i):(probe.page||'ueben.html')+'?vorschau=1'+probe.hash});
-   /* Abgaben zeigt nur „Unterricht“, sonst bleiben die Namen aus dem Link; aus den Einstellungen gehört der Text zu keiner Klasse */LT.giveMenu(box,W.document,classroomAn('unterricht')&&!ohneKlasse?await geben():{...probe,frei:true})}catch(e){alert('Vorschau nicht möglich: '+e.message)}return true};
- /* 1.716: Verben mit PPP – own: nur diese Lektion (Lern- und Übungsvokabeln, PPP aus dem Buch bzw. regelmäßig), all: alle bis zur Lektion (fehlende PPP ergänzt) */
- const PSK='classroom-ppp-sel-v1',pppSel=k=>{try{return (JSON.parse(localStorage.getItem(PSK)||'{}')||{})[String(k)]||{}}catch{return {}}},pppSelSet=(k,v)=>{try{const a=JSON.parse(localStorage.getItem(PSK)||'{}')||{};a[String(k)]=v;localStorage.setItem(PSK,JSON.stringify(a))}catch{}};
- function pppRows(k){const V=window.classroomVocabPdf,l=LT.libOf('main');if(!l?.lessons)return null;const lim=V.lessonOrder(String(k)),seen=new Map(),own=[],ownK=new Set();
-  for(const [lk,L] of Object.entries(l.lessons)){if(V.lessonOrder(lk)>lim)continue;const here=V.lessonOrder(lk)===lim;for(const sec of L.sections||[]){if(sec.name==='Wiederholung')continue;for(const e of sec.entries||[]){let a=null;try{if(V.isHeading?.(e))continue;a=V.analyze(e)}catch{}if(!a||a.kind!=='v'||a.dep||a.irr)continue;
-    const perf=(a.also||[]).find(x=>!/um$/.test(V.plain(x)))||'',ppp=a.ppp||pppGuess(a.lemma,a.sg,perf,a.conj);if(!ppp)continue;const key=V.plain(a.lemma),prev=seen.get(key);
-    const row=[a.lemma,a.sg||'',perf,ppp,String(e.meaning||'').replace(/\s+/g,' ').trim(),String(lk),null,a.conj||''];if(!row[4])continue;
-    if(here&&a.ppp&&!ownK.has(key)){own.push(row);ownK.add(key)}
-    if(!prev||(!prev.book&&a.ppp)||(V.lessonOrder(lk)>=V.lessonOrder(prev.row[5])&&(!!a.ppp||!prev.book)))seen.set(key,{row,book:!!a.ppp})}}}
-  const all=[...seen.values()].map(x=>x.row).sort((x,y)=>V.plain(x[0]).localeCompare(V.plain(y[0]),'de'));return {own,all}}
- /* 1.715: PPP älterer Verben, wenn das Buch es (noch) nicht nennt – regelmäßig bei -āvī/-īvī, sonst aus einer Liste (auch Komposita: per-mittere → per-missum, ac-cipere → ac-ceptum) */
- const PPPL={agere:'āctum',aperīre:'apertum',capere:'captum',cipere:'ceptum',claudere:'clausum',clūdere:'clūsum',cōgere:'coāctum',cognōscere:'cognitum',colere:'cultum',condere:'conditum',trādere:'trāditum',prōdere:'prōditum',ēdere:'ēditum',addere:'additum',reddere:'redditum',perdere:'perditum',abdere:'abditum',dēdere:'dēditum',cōnsulere:'cōnsultum',corrumpere:'corruptum',rumpere:'ruptum',crēdere:'crēditum',dare:'datum',fendere:'fēnsum',dēlēre:'dēlētum',dēserere:'dēsertum',dīcere:'dictum',docēre:'doctum',dūcere:'ductum',emere:'ēmptum',imere:'ēmptum',pellere:'pulsum',facere:'factum',ficere:'fectum',ferre:'lātum',fingere:'fictum',frangere:'frāctum',fringere:'frāctum',gerere:'gestum',habēre:'habitum',hibēre:'hibitum',iacere:'iactum',icere:'iectum',implēre:'implētum',plēre:'plētum',incendere:'incēnsum',legere:'lēctum',ligere:'lēctum',legere_:'',iubēre:'iussum',iungere:'iūnctum',mittere:'missum',monēre:'monitum',movēre:'mōtum',nōscere:'nōtum',ostendere:'ostentum',petere:'petītum',pōnere:'positum',prehendere:'prehēnsum',premere:'pressum',primere:'pressum',quaerere:'quaesītum',quīrere:'quīsītum',rapere:'raptum',ripere:'reptum',regere:'rēctum',rigere:'rēctum',linquere:'lictum',scīre:'scītum',scrībere:'scrīptum',sentīre:'sēnsum',solvere:'solūtum',spargere:'sparsum',spergere:'spersum',spicere:'spectum',statuere:'statūtum',stituere:'stitūtum',struere:'strūctum',sūmere:'sūmptum',tangere:'tāctum',tingere:'tāctum',tegere:'tēctum',tenēre:'tentum',tinēre:'tentum',tollere:'sublātum',trahere:'tractum',vehere:'vectum',vendere:'venditum',vertere:'versum',vidēre:'vīsum',vincere:'victum',volvere:'volūtum',cingere:'cīnctum',cupere:'cupītum',terrēre:'territum',augēre:'auctum',cēdere_:'',canere:'cantum',caedere:'caesum',cīdere:'cīsum',dēcernere:'dēcrētum',cernere:'crētum',spernere:'sprētum',pandere:'passum',tendere:'tentum',tribuere:'tribūtum',minuere:'minūtum',metuere:'',timēre:'',dividere:'dīvīsum',dīvidere:'dīvīsum',invenīre:'inventum',venīre:'',iuvāre:'iūtum',vetāre:'vetitum',sonāre:'',stāre:'',lavāre:'lautum',domāre:'domitum',secāre:'sectum',fallere:'falsum',haurīre:'haustum',sepelīre:'sepultum',ūtī:'',premere_:''};
- function pppGuess(lemma,sg,perf,conj){const P=window.classroomVocabPdf.plain,pf=P(perf||'');
-  if(Object.prototype.hasOwnProperty.call(PPPL,lemma))return PPPL[lemma]||null;
-  const keys=Object.keys(PPPL).filter(x=>!x.endsWith('_')&&!/^(ēdere|emere|addere|abdere)$/.test(x)&&lemma.endsWith(x)&&lemma.length>x.length).sort((a,b)=>b.length-a.length);if(keys.length){const x=keys[0];return PPPL[x]?lemma.slice(0,-x.length)+PPPL[x]:null}
-  if(conj==='a'&&/avi$/.test(pf))return lemma.slice(0,-3)+'ātum';if(conj==='i'&&/ivi$/.test(pf))return lemma.slice(0,-3)+'ītum';return null}
+ LT.einheitenVon=async(units,ks)=>{const us=[];for(const u of new Set([...units,...lesDateien(ks)])){try{let x=await LT.leIDB('readonly',st=>st.get(u));const ov=ASG()[u];if(x&&ov&&x.def){x={...x,def:{...x.def,meta:{...(x.def.meta||{}),subject:ov.subject,jg:ov.jg}}}}if(x)us.push(x)}catch{}}return us};
+ /* eine Einheit aus einer Datei in den Gerätespeicher; false: nicht lesbar oder kein Platz */
+ LT.einheitLaden=async u=>{if(!u?.id||!(u.def||u.lps||LT.UNITS[u.id]||Object.values(LT.UNITS).some(x=>x.bookId===u.id)||(u.kind==='lateinarbeit'&&/^ala-\d+$/.test(u.id))))return false;for(const x of Object.values(LT.UNITS))if(x.bookId===u.id)delete x._book;
+  /* 11.57: alte Schulbuch-Datei ohne Stationen – die gespeicherten Stationen bleiben erhalten */if(!u.def){let o=null;try{o=await LT.leIDB('readonly',st=>st.get(u.id))}catch{}if(o&&o.def)u={...u,def:o.def}}
+  const nw=!!u.def&&!LT.UNITS[u.id];try{await LT.leIDB('readwrite',st=>st.put(u,u.id))}catch{return false}if(nw)neuMark(A=>{A['u:'+u.id]={t:Date.now()}});return true};
  /* 11.42: Schulbuch-Datei einer Lerneinheit zum Weitergeben (AirDrop) – dieselbe Datei, die die Schüler mit „Datei laden …“ öffnen */
  const BOOKNAMES={'pontes-l16':'Pontes-L16-Uebungen'};
  /* ---------- 11.57: Register der Lerneinheiten und Reihen (Daten aus privaten Dateien) ---------- */
@@ -8848,7 +8556,6 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
  /* alle Einträge des Gerätespeichers (Schlüssel + Wert) */
  const leEntries=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('cm-lerneinheiten',1);r.onupgradeneeded=()=>r.result.createObjectStore('u');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const db=r.result,out=[],tx=db.transaction('u','readonly'),c=tx.objectStore('u').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out.push([x.key,x.value]);x.continue()}};tx.oncomplete=()=>{db.close();res(out)};tx.onerror=()=>rej(tx.error)}}catch(e){rej(e)}});
  LT.REIHEN_={};
- function regLP(u,P){LT.UNITS[u]={title:P.title,sub:P.sub,file:'lernpaket.html?u='+u,cols:P.steps.filter(st=>st.type!=='pant').map(st=>[st.k,st.c||st.k]),book:[],qs:[],notx:true,gl:{n:P.steps.length,min:Math.round(P.steps.reduce((a,x)=>a+x.min,0))},lp:P,bookId:P.bookId,short:P.short};LT.UNIT_META[u]={subject:'latein',jg:0,lesson:P.lesson}}
  async function regLoad(){for(const k in LT.STC)delete LT.STC[k];let all=[];try{all=await leEntries()}catch{}const c={},R={};
   for(const id of Object.keys(LT.UNITS))if(LT.UNITS[id].dat){delete LT.UNITS[id];delete LT.UNIT_META[id]}
   for(const [u,P] of Object.entries(window.LP||{}))if(!LT.UNITS[u])regLP(u,P);
@@ -8861,9 +8568,9 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
   await regReady;const old=LT.REIHEN_[d.id]||null,us=d.units||{};const neu=old?d.entries.filter(e=>!old.entries.some(o=>o.k===e.k)):[],upd=[];
   for(const [id,u] of Object.entries(us)){if(!u||u.type!=='classroom-lerneinheit'||!u.def)continue;let x=null;try{x=await LT.leIDB('readonly',st=>st.get(id))}catch{}if(old&&x&&x.def&&JSON.stringify(x.def.steps)!==JSON.stringify(u.def.steps))upd.push(id)}
   return {d,old,neu,upd,size:text.length,nUnits:Object.keys(us).length}}
- async function reiheSave(d,o){/* 12.58: Übersetzungs-Trainer, die in der Reihen-Datei mitkommen */if(d?.texts?.length)LT.ttDazu(d.texts);if(d&&d.ljg&&typeof d.ljg==='object')try{const a=LJ();let ch=0;for(const [k,v] of Object.entries(d.ljg))if(!(k in a)&&+v){a[k]=+v;ch=1}if(ch)localStorage.setItem(LJK,JSON.stringify(a))}catch{}o=o||{};const us=d.units||{},meta={type:'classroom-reihe-meta',v:d.v||1,n:+d.n||0,id:String(d.id),subject:o.subject||d.subject||'erdkunde',jg:+(o.jg||d.jg)||0,ch:d.ch||'',title:d.title||d.id,src:d.src||'',created:d.created||'',loaded:new Date().toISOString(),lab:d.lab||'',docs:[...new Set([...(LT.REIHEN_[d.id]?.docs||[]),...(d.paket&&Array.isArray(d.paket.units)?d.paket.units.map(x=>x&&x.id).filter(Boolean):[])])],entries:d.entries.map(e=>({k:String(e.k),t:String(e.t||''),...(e.u?{u:String(e.u)}:{}),...(e.les!=null?{les:String(e.les)}:{}),...(e.own?{own:1}:{}),...(e.hid?{hid:1}:{})}))};
+ async function reiheSave(d,o){/* 12.58: Übersetzungs-Trainer, die in der Reihen-Datei mitkommen */if(d?.texts?.length)LT.ttDazu(d.texts);if(d&&d.ljg&&typeof d.ljg==='object'){const a=LT.latJge();let ch=0;for(const [k,v] of Object.entries(d.ljg))if(!(k in a)&&+v){a[k]=+v;ch=1}if(ch)LT.latJgeSichern(a)}o=o||{};const us=d.units||{},meta={type:'classroom-reihe-meta',v:d.v||1,n:+d.n||0,id:String(d.id),subject:o.subject||d.subject||'erdkunde',jg:+(o.jg||d.jg)||0,ch:d.ch||'',title:d.title||d.id,src:d.src||'',created:d.created||'',loaded:new Date().toISOString(),lab:d.lab||'',docs:[...new Set([...(LT.REIHEN_[d.id]?.docs||[]),...(d.paket&&Array.isArray(d.paket.units)?d.paket.units.map(x=>x&&x.id).filter(Boolean):[])])],entries:d.entries.map(e=>({k:String(e.k),t:String(e.t||''),...(e.u?{u:String(e.u)}:{}),...(e.les!=null?{les:String(e.les)}:{}),...(e.own?{own:1}:{}),...(e.hid?{hid:1}:{})}))};
   /* 11.58: Latein-Sequenz – Inhaltsverzeichnis, Grammatik, Texte, Lernpakete und Lateinarbeit werden zusammengeführt (nichts wird gelöscht) */
-  if(d.paket&&typeof d.paket==='object'){const r=await bibImport([new File([JSON.stringify({...d.paket,type:LT.PKT})],'reihe.cmpaket')]);if(r.weg.length)throw new Error('Teile der Reihe konnten nicht gelesen werden.')}
+  if(d.paket&&typeof d.paket==='object'){const r=await classroomBibliothek.importFiles([new File([JSON.stringify({...d.paket,type:LT.PKT})],'reihe.cmpaket')]);if(r.weg.length)throw new Error('Teile der Reihe konnten nicht gelesen werden.')}
   for(const [id,u] of Object.entries(us)){if(!u||u.type!=='classroom-lerneinheit'||!u.def||u.id!==id)continue;const x={...u,def:{...u.def,meta:{...(u.def.meta||{}),subject:meta.subject,jg:meta.jg}}};await LT.leIDB('readwrite',st=>st.put(x,id))}
   /* 11.59: mitgelieferte Änderungen an den Lernpaketen der Lektionen übernehmen – eigene Änderungen auf diesem Gerät haben Vorrang */
   if(d.ledits&&typeof d.ledits==='object')try{const K='classroom-reihen-edit-v1',a=JSON.parse(localStorage.getItem(K)||'{}')||{};for(const [k,v] of Object.entries(d.ledits))if(v&&typeof v==='object'&&!a['les:'+k])a['les:'+k]=v;localStorage.setItem(K,JSON.stringify(a))}catch{}
@@ -8878,8 +8585,8 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
  /* Export mit den eigenen Änderungen (Reihenfolge, Namen, ausgeblendet, eigene Einträge) */
  async function reiheExport(id,entries,ledits,ov){await regReady;const m=LT.REIHEN_[id];if(!m)throw new Error('Diese Reihe ist nicht geladen.');const E=entries||m.entries,units={};
   for(const e of E)if(e.u&&!units[e.u]){const x=await LT.leIDB('readonly',st=>st.get(e.u));if(x)units[e.u]=x}
-  const d={type:'classroom-reihe',v:m.v||1,n:m.n||0,id:m.id,subject:m.subject,jg:m.jg,ch:ov&&typeof ov.ch==='string'?ov.ch:m.ch,title:ov&&ov.title||m.title,lab:m.lab||'',src:m.src,created:new Date().toISOString().slice(0,10),entries:E,units,...(ledits&&Object.keys(ledits).length?{ledits}:{})};/* 11.72: eigener Latein-Jahrgang reist mit */{const lj=LJ(),o={};for(const e of E)if(e.les!=null&&lj[String(e.les)])o[String(e.les)]=lj[String(e.les)];if(Object.keys(o).length)d.ljg=o}
-  /* Latein: Inhalte der Lektionen mitnehmen */const les=E.filter(e=>e.les!=null).map(e=>String(e.les));if(les.length){const pk=await bibExport({lessons:les,units:m.docs||[],parts:{toc:1,voc:1,wh:1,gr:1,tt:1,le:1}},m.title);if(pk){if(tocStore()?.seq&&pk.toc)pk.toc.seq=tocStore().seq;d.paket=pk}}
+  const d={type:'classroom-reihe',v:m.v||1,n:m.n||0,id:m.id,subject:m.subject,jg:m.jg,ch:ov&&typeof ov.ch==='string'?ov.ch:m.ch,title:ov&&ov.title||m.title,lab:m.lab||'',src:m.src,created:new Date().toISOString().slice(0,10),entries:E,units,...(ledits&&Object.keys(ledits).length?{ledits}:{})};/* 11.72: eigener Latein-Jahrgang reist mit */{const lj=LT.latJge(),o={};for(const e of E)if(e.les!=null&&lj[String(e.les)])o[String(e.les)]=lj[String(e.les)];if(Object.keys(o).length)d.ljg=o}
+  /* Latein: Inhalte der Lektionen mitnehmen */const les=E.filter(e=>e.les!=null).map(e=>String(e.les));if(les.length){const pk=await classroomBibliothek.exportPkg({lessons:les,units:m.docs||[],parts:{toc:1,voc:1,wh:1,gr:1,tt:1,le:1}},m.title);if(pk){if(LT.tocStore()?.seq&&pk.toc)pk.toc.seq=LT.tocStore().seq;d.paket=pk}}
   return new File([JSON.stringify(d)],(m.subject==='latein'?'Pontes '+asciiName((m.lab||'').replace(/–/g,'-'))+' '+asciiName(m.title).replace(/-/g,' '):'Reihe '+asciiName((m.subject==='erdkunde'?'Ek':m.subject==='geschichte'?'Ge':'')+m.jg+' '+(ov&&ov.title||m.title)).replace(/-/g,' '))+'.cmreihe',{type:'application/octet-stream'})}
  /* 13.32: Lektionsdatei – Pontes-Übungen und alle Übersetzungs-Trainer einer Lektion in einer Datei für den Lernordner der Schüler */
  async function bibLessonFile(k,bookU){k=String(k);const out={type:'classroom-lektion',v:1,lesson:k,title:'Lektion '+k,at:Date.now(),book:null,tt:[]};
@@ -8904,112 +8611,13 @@ pb.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;/* 12.33: Menü immer ga
  /* 12.67: iPad-Tests einer Lerngruppe mit Lektion, Datum und Notenschnitt – für die Lektion im Unterricht */
  const testsOf=(subject,classId)=>!classroomAn('latein')?[]:Object.values(LT.store()).filter(t=>t.subject===subject&&t.classId===classId&&Object.keys(t.subs||{}).length).map(t=>{const S=Object.values(t.subs);let sum=0,n=0;for(const x of S){try{const g=Object.keys(LT.SIGNS).find(k=>LT.SIGNS[k]===LT.scoreOf(t,x).sign);if(g){sum+=+g;n++}}catch{}}
   const m=/\bL(?:ektion)?\s*(\d+[a-z]?)\b/i.exec(t.title||'');return {id:t.id,title:t.title,les:t.les!=null?String(t.les):m?m[1]:null,n:S.length,last:(()=>{/* 12.74: Zeitstempel können fehlen oder Text sein – sonst „Invalid Date“ */const n=v=>{const x=typeof v==='number'?v:Date.parse(v);return Number.isFinite(x)?x:0};const m=Math.max(n(t.created),...S.map(x=>n(x.ts)));return m||n(t.date)||Date.now()})(),avg:n?sum/n:null}});
- /* 12.71: keine Lesezeichen-Zeilen in der Leiste (die aktuelle Stunde öffnet sich beim Klassenwechsel von selbst) */window.classroomClassTabsDeco=()=>{};
- /* 1.810: Formentest (form-test.js) */window.classroomVocabHooks={leTask:task=>{const c=task?.testDetail||{},u=c.leUnit||String(c.leId||'').split('::').pop();if(!u)return false;try{if(!ensureP(u))return false;LT.leOverview(u);return true}catch(e){console.error(e);return false}},libOf:id=>LT.libOf(id),ttTexte:k=>LT.ttTexte(k),lesTag:k=>LT.lesTag(k),classLabel:()=>LT.classLabel(),planDefault:()=>LT.planDefault(),saveTest:t=>LT.saveTest(t),openTest:t=>{LT.state={test:t,g:Object.keys(t.groups)[0]||'A',tab:'aus'};LT.showTest()},dlg:()=>LT.dlg,openHome:()=>LT.openHome(),store:()=>LT.store(),leNames:()=>LT.leNames(),openWizard:k=>{LT.openWizard(k&&LT.homeLessons().includes(String(k))?String(k):null)}};
- window.classroomBibliothek={ttReady:()=>LT.ttReady,ueben:LT.ueben,uebungsDatei:LT.uebungsDatei,ueberIserv:LT.ueberIserv,ueb:{on:uebOn,set:uebSet},nhPack:LT.nhPack,nhCount:()=>Object.keys(LT.nhLessons().by).length,unzip:LT.ttUnzip,unitVt,tests:testsOf,/* 12.67: alle Lerngruppen (für „Lesezeichen“ im Fenster Material) */classes:()=>Object.entries(classesBySubject||{}).flatMap(([s,L])=>(L||[]).map(c=>({s,id:c.id,label:String(c.label||'')}))),/* 12.62: Nutzung aller Materialien (auch Übungen) je Lerngruppe für das Fenster „Material“ *//* 13.03: „Als nicht durchgeführt markieren“ – Startzeit (und auf Wunsch Abgaben) einer Lerngruppe entfernen */undone:(k,u,subsToo)=>{const a=LT.leAll(),id=k+'::'+u,e=a[id];if(!e)return false;delete e.st;delete e.done;if(subsToo)e.subs={};if(!Object.keys(e.subs||{}).length&&!Object.keys(e).some(x=>!['subs'].includes(x)))delete a[id];LT.leSave(a);return true},subsOf:(k,u)=>Object.keys(LT.leAll()[k+'::'+u]?.subs||{}).length,usage:()=>{const a=LT.leAll(),out=[];for(const [id,e] of Object.entries(a)){const p=id.split('::');if(p.length<3)continue;const u=p.slice(2).join('::'),subs=e?.subs||{},ts=Object.values(subs).map(x=>x?.at||x?.ts||0).filter(Boolean);if(!ts.length&&!e?.st)continue;const c=(classesBySubject?.[p[0]]||[]).find(x=>x.id===p[1]);out.push({k:p[0]+'::'+p[1],u,n:Object.keys(subs).length,last:Math.max(...ts,e?.st||0),lab:String(c?.label||'').replace(/^Klasse\s+/,'')})}return out},setLessonJg:(keys,jg)=>{const a=LJ();for(const k of keys||[]){if(+jg)a[String(k)]=+jg;else delete a[String(k)]}try{localStorage.setItem(LJK,JSON.stringify(a))}catch{}},lessonJgDefault:k=>{const o=window.classroomVocabPdf?.lessonOrder(k)??+k;return (LAT_JG.find(([,a,b])=>o>=a&&o<=b)||LAT_JG.at(-1))[0]},assignUnit:(id,subject,jg)=>{const a=ASG();a[id]={subject,jg:+jg||0};try{localStorage.setItem(ASGK,JSON.stringify(a))}catch{}const U=LT.UNITS[id];if(U)U.unk=false;LT.UNIT_META[id]={...(LT.UNIT_META[id]||{}),subject,jg:+jg||0}},/* 11.53: Alternative Lateinarbeit je Lektion (private Datei) */ala:k=>LT.leIDB('readonly',st=>st.get('ala-'+k)).catch(()=>null),alaNotes:async k=>{const x=await LT.leIDB('readonly',st=>st.get('ala-'+k));if(!x)throw new Error('Die Lateinarbeit ist auf diesem Gerät nicht gespeichert.');return window.classroomAlaToNotes(x)},lessons:bibLessons,bookFile:bibBookFile,lessonFile:bibLessonFile,stuFile:LT.bibStuFile,stand:LT.bibStand,/* 11.57: Reihen */ready:()=>regReady,reihen:async()=>{await regReady;return Object.values(LT.REIHEN_)},reiheParse,reiheSave,reiheRemove,removeUnit:async id=>{await LT.leIDB('readwrite',st=>st.delete(id));try{const a=ASG();delete a[id];localStorage.setItem(ASGK,JSON.stringify(a))}catch{}await regLoad();return true},reiheExport,practice:bibPractice,who:()=>({c:LT.leCls(),n:LT.leNames().map(x=>x.disp)}),pppRows,pppSel,pppSelSet,qr:(u,o)=>classroomQrSvg(u,o),lesson:bibLesson,units:bibUnits,list:bibList,ttHash:bibTtHash,ttGive:bibTtGive,act:bibAct,exportPkg:bibExport,importFiles:bibImport,
-  context:()=>({subject:currentSubject,classId:currentClassId,label:LT.leCls()})};
- 
- /* Menü der Latein-Tests hinter „+ Test“ (test-create.js), auch ohne den Bereich „Unterricht“.
-    Lektion: die aktuelle aus „Unterricht“, sonst die zuletzt hier gewählte, sonst die erste des Jahrgangs, sonst die letzte geladene. */
- const LKK='classroom-lk-lesson-v1';
- const lkLessons=()=>{const L=LT.libOf('main')?.lessons||{};return Object.keys(L).sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||a.localeCompare(b))};
- LT.lkCur=()=>{let k=null;try{const st=JSON.parse(localStorage.getItem('classroom-unterricht-stand-v1')||'{}')||{},v=st['latein::'+currentClassId];if(classroomAn('unterricht')&&/^l:/.test(v||''))k=v.slice(2)}catch{}
-  if(!k)try{k=(JSON.parse(localStorage.getItem(LKK)||'{}')||{})[currentClassId]||null}catch{}const all=lkLessons();if(!k||(all.length&&!all.includes(k))){const jg=classroomJahrgang((classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)?.label);k=all.find(x=>latJg(x)===jg)||all.at(-1)||k}return k};
- const lkSet=k=>{try{const o=JSON.parse(localStorage.getItem(LKK)||'{}')||{};o[currentClassId]=k;localStorage.setItem(LKK,JSON.stringify(o))}catch{}};
- window.classroomLkMenu=(anchor,emptyFn)=>{document.getElementById('vtLkMenu')?.remove();const m=document.createElement('div');m.id='vtLkMenu';m.className='vt-lkm';m.setAttribute('role','menu');
-  const I=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
-  const IC={all:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',wiz:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',e:'<path d="M12 5v14M5 12h14"/>',wh:'<path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/>',voc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>',gr:'<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',ft:classroomFHaken,kbw:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M20.5 15.5a3.5 3.5 0 1 1-1-2.5"/><path d="M20.5 11.5v2h-2"/>',kb:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M14 16.5l2 2 3.5-3.5"/>',nav:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>',home:'<path d="M4 5.5A2 2 0 0 1 6 4h13v14H6a2 2 0 0 0-2 2z"/><path d="M4 20V5.5M8 8h7M8 11h5"/>'};
-  const it=(a,t,s)=>'<button type="button" role="menuitem" data-lkm="'+a+'">'+I(IC[a])+'<span><b>'+LT.esc(t)+'</b>'+(s?'<small>'+LT.esc(s)+'</small>':'')+'</span></button>';
-  let pick=false;const draw=()=>{const k=LT.lkCur(),lab=k?LT.lesTag(k):'';
-   m.innerHTML=pick?'<div class="vt-lkm-h">Lektion wählen</div><div class="vt-lkm-les">'+(lkLessons().map(x=>'<button type="button" data-lkl="'+LT.esc(x)+'"'+(x===k?' class="on"':'')+'>'+LT.esc(LT.lesTag(x))+'</button>').join('')||'<span class="vt-sub">Noch kein Vokabular geladen.</span>')+'</div>'
-    :it('wiz','Test mit Assistent','Schritt für Schritt – Lektion, Testart, Vokabeln, Gruppen')+it('e','Leerer Test …','Rohpunkte, Fehler oder Note direkt')+'<hr>'+(k?'<div class="vt-lkm-h">Lernkontrolle · '+LT.esc(lab)+' <button type="button" data-lkch>ändern ›</button></div>'+it('wh','Vokabeltest (Wdh.) '+lab)+it('voc','Vokabeltest '+lab)+it('gr','Grammatiktest '+lab)+it('ft','Formentest '+lab,'Bestimmen und übersetzen')+it('kbw','Kombitest (Wdh.) '+lab)+it('kb','Kombitest '+lab):'')
-    /* 15.60: Reihenfolge wie im Unterricht: Alle iPad-Tests direkt nach den Tests, dann Pontes-Bibliothek und Navigium */+/* 14.80 */it('all','Alle iPad-Tests','Übersicht aller Tests und Abgaben')+'<hr>'+it('home','Pontes-Bibliothek …','Andere Lektionen, Üben, Anleitung')+it('nav','Navigium importieren …','Ergebnisse aus PDF');
-   /* „Test“ in der Zeile „Seite“ steht in der Kopfleiste des Hauptfensters: Das Menü erscheint dann oben rechts, dort war das Plus */const r=getComputedStyle(anchor).visibility==='hidden'?{right:innerWidth-12,top:0,bottom:2}:anchor.getBoundingClientRect(),w=Math.min(330,innerWidth-16);m.style.width=w+'px';m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';const h=m.offsetHeight||420;m.style.top=(r.bottom+6+h<innerHeight?r.bottom+6:Math.max(8,innerHeight-h-8))+'px'};
-  const close=()=>{m.remove();document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',key,true)};const out=e=>{if(!m.contains(e.target))close()},key=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
-  m.onclick=e=>{const l=e.target.closest('[data-lkl]');if(l){lkSet(l.dataset.lkl);pick=false;draw();return}if(e.target.closest('[data-lkch]')){pick=true;draw();return}const b=e.target.closest('[data-lkm]');if(!b)return;const a=b.dataset.lkm;close();
-   if(a==='e')return emptyFn();if(a==='nav')return classroomNavigiumPick();if(a==='home')return LT.openHome();if(a==='all')return LT.openManager(true);if(a==='wiz'){const k=LT.lkCur();return LT.openWizard(k&&LT.homeLessons().includes(String(k))?String(k):null)}const k=LT.lkCur();if(k)lkSet(k);bibAct(a,k)};
-  document.body.append(m);draw();draw();setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',key,true)},0);m.querySelector('button')?.focus()};
- /* 12.82: Erinnerung (Glocke) nach dem Wiederherstellen – neue bzw. ergänzte iPad-Tests, z. B. am iPhone angelegt und gescannt */
- const NEWS='classroom-vt-news-v1',newsAll=()=>{try{return classroomAn('latein')?(JSON.parse(localStorage.getItem(NEWS)||'[]')||[]).filter(n=>LT.store()[n.id]):[]}catch{return []}},newsDrop=id=>{try{localStorage.setItem(NEWS,JSON.stringify(newsAll().filter(n=>n.id!==id)))}catch{}};
- window.classroomVtNews=newsAll;window.classroomVtNewsDone=newsDrop;
- /* 12.86: Laufenden Test merken – das iPhone kehrt nach einer Pause (auch nach einem Neustart der App) dorthin zurück statt in den Stundenplan.
-    Gilt bis „Schließen“, höchstens 3 Stunden. */
- {const AK='classroom-vt-active-v1',MAX=3*3600e3;
-  const cur=()=>{if(!LT.dlg.open)return null;if(LT.dlg.querySelector('[data-tsw]')&&LT.state?.test?.id)return {k:'t',id:LT.state.test.id,tab:LT.state.tab,g:LT.state.g,s:currentSubject,c:currentClassId};if(LT.dlg.querySelector('.le-ov')&&LT.LEU)return {k:'le',u:LT.LEU,s:currentSubject,c:currentClassId};return null};
-  const rec=()=>{try{const x=JSON.parse(localStorage.getItem(AK)||'null');return x&&Date.now()-x.at<MAX?x:null}catch{return null}};
-  const mark=()=>{try{const c=cur();if(c)localStorage.setItem(AK,JSON.stringify({...c,at:Date.now()}));else if(!LT.dlg.open)localStorage.removeItem(AK)}catch{}};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)mark()});addEventListener('pagehide',mark);setInterval(()=>{if(LT.dlg.open)mark()},20000);
-  LT.dlg.addEventListener('close',()=>setTimeout(()=>{if(!LT.dlg.open)try{localStorage.removeItem(AK)}catch{}},300));
-  window.classroomVtActive=()=>!!cur()||!!rec();
-  window.classroomVtResume=()=>{if(cur())return true;const x=rec();if(!x)return false;if(x.k==='t'&&!LT.store()[x.id]){try{localStorage.removeItem(AK)}catch{}return false}
-   try{if(x.s&&x.s!==currentSubject)setSubject(x.s);if(x.c&&x.c!==currentClassId)selectClass(x.c)}catch(e){console.warn(e)}
-   setTimeout(()=>{try{if(x.k==='t'){LT.state={test:LT.store()[x.id],g:x.g,tab:x.tab||'aus'};LT.showTest()}else LT.leOverview(x.u)}catch(e){console.warn('Test wieder öffnen',e)}},350);return true}}
- window.classroomVtNewsOpen=(id,o={})=>{const t=LT.store()[id];newsDrop(id);if(!t)return;try{parent.selectView?.('noten')}catch{}try{if(t.subject&&t.subject!==currentSubject)setSubject(t.subject);if(t.classId&&t.classId!==currentClassId)selectClass(t.classId)}catch(e){console.warn(e)}setTimeout(()=>{LT.state={test:LT.store()[id],g:Object.keys(t.groups||{})[0]||'A',tab:o.tab||(o.release?'aw':'abg'),rel:!!o.release};LT.showTest();/* 15.92: aus „Heute“ – Nachschreibtest gleich anbieten */if(o.nach)setTimeout(()=>{try{if(LT.missingOf(LT.state.test).length)LT.nachDialog(LT.state.test)}catch(e){console.warn(e)}},120)},350)};
-})();
-
-/* 10.58: Gruppen A/B direkt aus dem aktuellen Sitzplan – im Wechsel (auch nach vorn/hinten), Punkt oben rechts am Tisch.
-   Liest nur; am Sitzplan ändert sich nichts. Quelle: der gerade offene Sitzplan dieser Klasse, sonst der gespeicherte. */
-function vtSeatGrid(t){try{const subj=t.subject||currentSubject,cls=t.classId||currentClassId;const model=JSON.parse(localStorage.getItem('classroom-manager-common-v2')||'{}');const gid=model.sourceClasses?.[subj+'::'+cls];if(!gid)return null;
- const links=JSON.parse(localStorage.getItem('classroom-manager-linked-classes-v1')||'{}');const sn=links[gid]?.storageName||('NM:'+encodeURIComponent(gid));let grid=null;
- try{const sp=parent.document.getElementById('view-sitzplan')?.contentWindow;if(sp&&sp.eval('typeof aktuelleKlasse!=="undefined"?aktuelleKlasse:""')===sn)grid=JSON.parse(JSON.stringify(sp.eval('gridData')))}catch{}
- if(!grid)grid=JSON.parse(localStorage.getItem('sitzplan_'+sn.replace(/\s+/g,'_')+'_grid')||'null');return Array.isArray(grid)?grid:null}catch{return null}}
-/* 11.04: im Sitzplan als abwesend markierte Schüler:innen (nur wenn der Sitzplan gerade diese Klasse zeigt) */
-function vtAbsentNames(t){try{const subj=t.subject||currentSubject,cls=t.classId||currentClassId;const model=JSON.parse(localStorage.getItem('classroom-manager-common-v2')||'{}');const gid=model.sourceClasses?.[subj+'::'+cls];if(!gid)return [];
- const links=JSON.parse(localStorage.getItem('classroom-manager-linked-classes-v1')||'{}');const sn=links[gid]?.storageName||('NM:'+encodeURIComponent(gid));
- const sp=parent.document.getElementById('view-sitzplan')?.contentWindow;if(!sp||sp.eval('typeof aktuelleKlasse!=="undefined"?aktuelleKlasse:""')!==sn)return [];
- return (sp.eval('typeof schuelerEinzel!=="undefined"?schuelerEinzel:[]')||[]).filter(x=>x&&x.abwesend&&String(x.name||'').trim()).map(x=>String(x.name).trim())}catch{return []}}
-/* 10.71: „So wird bewertet“ – für die Schüler unter dem Sitzplan und am Smartboard */
-function rulesHtml(t,big){/* 1.810: Formentest */if(t?.ft)return '<div class="vt-card vt-rules'+(big?' big':'')+'"><b class="vr-t">So wird bewertet</b><div class="vr-two"><div><div class="vr-h">Bestimmen</div><div class="vr-ex"><span class="vr-ok">✓</span>alle Merkmale richtig → 1 P</div><div class="vr-n">Bei drei und mehr Merkmalen: ein Fehler → ½ P</div></div><div><div class="vr-h">Übersetzen</div><div class="vr-ex"><span class="vr-ok">✓</span>passende Übersetzung → 1 P</div><div class="vr-n">Andere Formulierungen prüft die Lehrkraft.</div></div></div></div>';if(t?.kind==='combo')return rulesHtml({...t,kind:''},big)+rulesHtml({...t,kind:'grammar'},big);if(t.kind==='grammar')return '<div class="vt-card vt-rules'+(big?' big':'')+'"><b class="vr-t">So wird bewertet</b><div class="vr-two"><div><div class="vr-h">Formen – genau</div><div class="vr-ex"><span class="vr-ok">✓</span><i>quibus</i></div><div class="vr-ex"><span class="vr-no">✗</span><i>quibos</i> → 0 P</div><div class="vr-n">j = i · Längenzeichen (ā) nicht nötig</div></div><div><div class="vr-h">Punkte</div><div class="vr-ex"><span class="vr-hf">½</span><div class="vr-tx">Form in m, f, n gleich (z. B. <i>cuius</i>) → je ½ P</div></div><div class="vr-ex"><span class="vr-ok">✓</span>Bestimmen: je Merkmal 1 P</div><div class="vr-n">Mehrdeutige Formen: jede richtige Bestimmung zählt</div></div></div></div>';const lat=Object.values(t.groups||{}).some(l=>l.some(it=>it.kind&&it.kind!=='x'));
- const ex=(c,T)=>{/* 14.08: wie in der Auswertung – grüner Haken hinter dem Wort, falsches Wort rot unterstrichen mit f */const m=/^(<i>[^<]*<\/i>|[^→·<]+?)(\s*(?:→|·)[\s\S]*)?$/.exec(T);const w=m?m[1]:T,r=m&&m[2]||'';return '<div class="vr-ex vr-ex2">'+(c==='no'?'<u class="vr-u">'+w+'</u><i class="vr-f">f</i>':w+(c==='ok'?'<i class="vr-c">✓</i>':''))+r+'</div>'};
- return '<div class="vt-card vt-rules'+(big?' big':'')+'"><b class="vr-t">So wird bewertet</b><div class="vr-two">'
-  +(lat?'<div><div class="vr-h">Latein – genau</div>'+ex('ok','<i>amicus</i> · m')+ex('no','<i>amikus</i> → 0 P')+'<div class="vr-n">j = i · Längenzeichen (ā) nicht nötig · Formen mit Komma oder Leerzeichen trennen</div></div>':'')
-  +'<div><div class="vr-h">Deutsch – kleine Schreibfehler zählen nicht</div>'+ex('ok','Freund')+ex('ok','Freunt → voller Punkt, mit Hinweis zur Schreibweise')+ex('no','Feind → 0 P')+'<div class="vr-n">Eine richtige Bedeutung reicht · Groß-/Kleinschreibung egal</div></div></div></div>'}
-/* 12.89: Gruppe je Schüler:in laut Sitzplan (gleiche Verteilung wie „Gruppen im Sitzplan“) – Name → A/B */
-function seatGroupMap(t){const m=new Map(),groups=Object.keys(t.groups||{});if(groups.length<2)return m;const grid=vtSeatGrid(t);if(!grid)return m;
- const isName=v=>typeof v==='string'&&v&&v!=='X'&&v!=='PULT';const sRows=[...grid.keys()].filter(r=>(grid[r]||[]).some(isName)),sCols=[...new Set(sRows.flatMap(r=>grid[r].map((v,c)=>isName(v)?c:-1).filter(c=>c>=0)))].sort((a,b)=>a-b);
- for(const r of sRows)(grid[r]||[]).forEach((v,c)=>{if(isName(v))m.set(v.trim(),groups[(sRows.indexOf(r)+sCols.indexOf(c))%2])});return m}
-function seatGroupOf(t,name,gm){gm=gm||seatGroupMap(t);if(!name)return '';name=String(name).trim();if(gm.has(name))return gm.get(name);/* 13.76: lfName liegt in einem anderen Block – hier eigene Fassung */const lf=n=>{n=String(n||'').trim();if(n.includes(','))return n.replace(/\s*,\s*/,', ');const p=n.split(/\s+/);return p.length>1?p.slice(-1)[0]+', '+p.slice(0,-1).join(' '):n};const l=lf(name);for(const [k,g] of gm)if(lf(k)===l)return g;return ''}
-function seatMapHtml(t,big){/* ohne Sitzplan sagt die Lehrkraft die Gruppen an, die Schüler:innen wählen A oder B am iPad */if(!classroomAn('sitzplan'))return big?'':'<div class="vt-card vt-seats"><b>Gruppen ansagen</b><div class="vt-sub">Die Schüler:innen wählen A oder B selbst am iPad – sag an, wer welche Gruppe schreibt.</div></div>';const groups=Object.keys(t.groups||{});if(groups.length<2)return '';const grid=vtSeatGrid(t);const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- if(!grid)return big?'':'<div class="vt-card vt-seats"><b>Gruppen im Sitzplan</b><div class="vt-sub">Für diese Klasse gibt es noch keinen Sitzplan.</div></div>';
- const isName=v=>typeof v==='string'&&v&&v!=='X'&&v!=='PULT';const used=(r,c)=>{const v=grid[r]?.[c];return typeof v==='string'&&v!==''};
- const usedRows=[...grid.keys()].filter(r=>(grid[r]||[]).some((v,c)=>used(r,c))),rows=usedRows.length?Array.from({length:usedRows[usedRows.length-1]-usedRows[0]+1},(_,i)=>usedRows[0]+i):[],cols=[...new Set(rows.flatMap(r=>(grid[r]||[]).map((v,c)=>used(r,c)?c:-1).filter(c=>c>=0)))].sort((a,b)=>a-b);if(!rows.length)return '';
- const minC=cols[0],maxC=cols[cols.length-1],sRows=rows.filter(r=>(grid[r]||[]).some(isName)),sCols=[...new Set(sRows.flatMap(r=>grid[r].map((v,c)=>isName(v)?c:-1).filter(c=>c>=0)))].sort((a,b)=>a-b);
- const firsts={};for(const r of rows)for(const v of grid[r]||[])if(isName(v)){const f=(v.split(',')[1]||v).trim().split(/\s+/)[0];firsts[f]=(firsts[f]||0)+1}
- const short=v=>{const [ln,fn]=v.split(',').map(x=>x.trim());if(!fn)return v;const f=fn.split(/\s+/)[0];return firsts[f]>1?f+' '+ln[0]+'.':f};
- const cnt={};groups.forEach(g=>cnt[g]=0);
- /* immer Schülerperspektive (Pult vorn = oben) */const order=[...rows].reverse();const colOrder=[];for(let c=minC;c<=maxC;c++)colOrder.push(c);colOrder.reverse();
- const cells=order.map(r=>{const gapRow=!usedRows.includes(r);return colOrder.map(c=>{const v=grid[r]?.[c];if(gapRow)return '<i class="vs sp"></i>';if(!used(r,c))return '<i class="vs e"></i>';if(v==='PULT')return '<i class="vs p">Pult</i>';if(v==='X')return '<i class="vs x"></i>';
-   const ri=sRows.indexOf(r),ci=sCols.indexOf(c),g=groups[(ri+ci)%2];cnt[g]++;return '<i class="vs n" title="'+e(v)+' · Gruppe '+g+'"><span>'+e(short(v))+'</span><b class="vg vg'+g+'">'+g+'</b></i>'}).join('')}).join('');
- return '<div class="vt-card vt-seats'+(big?' big':'')+'">'+(big?'':'<div class="vt-seats-h"><b>Gruppen im Sitzplan</b><span class="vt-sub">'+groups.map(g=>'<b class="vg vg'+g+'">'+g+'</b> '+cnt[g]).join(' · ')+'</span></div>')
-  +'<div class="vt-sgrid" style="grid-template-columns:repeat('+colOrder.length+',minmax(0,'+(big?130:75)+'px))">'+cells+'</div>'+(big?'<p class="vt-sub">Ansicht von den Plätzen aus (Pult vorn) · '+groups.map(g=>'Gruppe '+g+': '+cnt[g]).join(' · ')+'</p>':'<div class="vt-sub" style="margin-top:6px">Im Wechsel verteilt – Nachbarn daneben, davor und dahinter haben die andere Gruppe. Ansicht von den Plätzen aus (Pult vorn).</div>')+'</div>'}
-(()=>{
-
- /* 12.81: iPhone – selten gebrauchte Knöpfe unter „⋯“, lange Karten in „Ausgeben“ zum Aufklappen. Am Mac/iPad unsichtbar (nur CSS ≤600px). */
- {const dlg=document.querySelector('dialog.vt-dialog');if(dlg){const MORE='.vt-prwrap,[data-guide],[data-rel]:not(.primary),[data-hguide],[data-hvoc]';
-  const COL=[['.vt-aus .vt-seats:not(.big)','Gruppen im Sitzplan'],['.vt-aus-plan>.vt-rules','So wird bewertet'],['.vt-aus-side>.vt-jamf','Jamf: Adresse freigeben']];
-  const fix=()=>{{const tb=dlg.querySelector('.vt-tabs [aria-selected=true]'),k=tb?(dlg.querySelector('h2')?.textContent||'')+'|'+tb.dataset.tab:'';if(k&&dlg.dataset.phTab!==k){dlg.dataset.phTab=k;dlg.scrollTop=0;dlg.querySelector('form')&&(dlg.querySelector('form').scrollTop=0)}}for(const act of dlg.querySelectorAll('.dialog-actions:not([data-phm])')){const els=[...act.children].filter(e=>e.matches(MORE));act.dataset.phm='1';if(!els.length||act.children.length<3)continue;
-    const mb=document.createElement('button');mb.type='button';mb.className='vt-phmore';mb.textContent='⋯';mb.setAttribute('aria-label','Weitere');const mn=document.createElement('div');mn.className='vt-phmenu';mn.hidden=true;
-    for(const e of els){e.classList.add('vt-phhide');const its=e.matches('.vt-prwrap')?[...e.querySelectorAll('[data-pr]')].map(b=>['Drucken: '+(()=>{const c=b.cloneNode(true);c.querySelectorAll('small,svg').forEach(x=>x.remove());return c.textContent.trim()})(),b]):[[e.textContent.trim(),e]];
-     for(const [l,b] of its){const it=document.createElement('button');it.type='button';it.textContent=l;it.onclick=ev=>{ev.stopPropagation();mn.hidden=true;b.click()};mn.append(it)}}
-    mb.onclick=ev=>{ev.stopPropagation();mn.hidden=!mn.hidden};act.prepend(mb);act.append(mn)}
-   /* 12.89: iPhone – „Gruppen im Sitzplan“ direkt über „Jamf: Adresse freigeben“ */if(matchMedia('(max-width:600px)').matches){const side=dlg.querySelector('.vt-aus-side'),seats=dlg.querySelector('.vt-aus-plan>.vt-seats'),j=side&&side.querySelector(':scope>.vt-jamf');if(seats&&j)j.before(seats)}
-   for(const [q,l] of COL)for(const c of dlg.querySelectorAll(q)){if(c.querySelector(':scope>.vt-phtog'))continue;c.classList.add('vt-phcol');const b=document.createElement('button');b.type='button';b.className='vt-phtog';b.innerHTML=l+'<span>›</span>';b.onclick=()=>c.classList.toggle('vt-open');c.prepend(b)}};
-  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{fix()}catch(e){}})}).observe(dlg,{childList:true,subtree:true});
-  dlg.addEventListener('click',e=>{if(!e.target.closest('.vt-phmore,.vt-phmenu'))dlg.querySelectorAll('.vt-phmenu').forEach(m=>m.hidden=true)})}}
-})();
-/* 13.15: Start-QR und Ergebnis-QR antippen = bildschirmfüllend (über die ganze App). Antippen oder Esc schließt. */
-(()=>{const SEL='.le-qr,.vt-relqr,.vt-exqr',LT=window.cmTests;
- LT.qrGross=(svg,title)=>{let D=document;try{if(top.document&&top.document.body)D=top.document}catch{}
-  const o=D.createElement('div');o.setAttribute('role','dialog');o.setAttribute('aria-label','QR-Code groß');
-  o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:zoom-out;padding:16px;box-sizing:border-box';
-  const c=svg.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.style.cssText='width:min(92vw,calc(100vh - 90px));height:min(92vw,calc(100vh - 90px));display:block';
-  const t=D.createElement('div');t.style.cssText='font:600 20px/1.3 system-ui,-apple-system,sans-serif;color:var(--cm-text);text-align:center';t.textContent=title||'';
-  const h=D.createElement('div');h.style.cssText='font:14px system-ui,-apple-system,sans-serif;color:var(--cm-text-hell)';h.textContent='Antippen oder Esc: schließen';
-  o.append(t,c,h);D.body.append(o);
-  const close=()=>{o.remove();D.removeEventListener('keydown',key,true);document.removeEventListener('keydown',key,true)};const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
-  o.onclick=close;D.addEventListener('keydown',key,true);document.addEventListener('keydown',key,true)};
- document.addEventListener('click',e=>{const box=e.target.closest?.(SEL);if(!box)return;const svg=box.querySelector('svg');if(!svg)return;e.preventDefault();e.stopPropagation();
-  const h=box.closest('dialog')?.querySelector('h2,h3')||document.querySelector('dialog[open] h2');LT.qrGross(svg,h?h.textContent.trim():'')},true);
+ /* gescannte oder geladene Abgaben, Übersicht und Start-QR aus „Unterricht“ */
+ LT.einheitTun={qr:k=>LT.leStart(k),scan:k=>{ensureP(k);LT.leScan(k)},ov:k=>{ensureP(k);LT.leOverview(k)}};
+ /* Testseite einer übernommenen Lerneinheit: wer abgegeben hat, und die Auswertung öffnen. Auch ohne gespeicherte Abgaben (führt zu „Mit Claude prüfen“) */
+ LT.leAntworten=task=>{const c=task.testDetail,u=c.leUnit||String(c.leId||'').split('::').pop();if(!u)return null;const A=LT.leAll(),R=A[c.leId]||A[LT.leId(u)]||{subs:{}};return {names:new Set(Object.keys(R.subs||{})),open:n=>LT.leOverview(u,n&&R.subs[n]?n:null)}};
+ classroomVocabHooks.leTask=task=>{const c=task?.testDetail||{},u=c.leUnit||String(c.leId||'').split('::').pop();if(!u)return false;try{if(!ensureP(u))return false;LT.leOverview(u);return true}catch(e){console.error(e);return false}};
+ Object.assign(classroomBibliothek,{unitVt,tests:testsOf,/* 12.67: alle Lerngruppen (für „Lesezeichen“ im Fenster Material) */classes:()=>Object.entries(classesBySubject||{}).flatMap(([s,L])=>(L||[]).map(c=>({s,id:c.id,label:String(c.label||'')}))),/* 12.62: Nutzung aller Materialien (auch Übungen) je Lerngruppe für das Fenster „Material“ *//* 13.03: „Als nicht durchgeführt markieren“ – Startzeit (und auf Wunsch Abgaben) einer Lerngruppe entfernen */undone:(k,u,subsToo)=>{const a=LT.leAll(),id=k+'::'+u,e=a[id];if(!e)return false;delete e.st;delete e.done;if(subsToo)e.subs={};if(!Object.keys(e.subs||{}).length&&!Object.keys(e).some(x=>!['subs'].includes(x)))delete a[id];LT.leSave(a);return true},subsOf:(k,u)=>Object.keys(LT.leAll()[k+'::'+u]?.subs||{}).length,usage:()=>{const a=LT.leAll(),out=[];for(const [id,e] of Object.entries(a)){const p=id.split('::');if(p.length<3)continue;const u=p.slice(2).join('::'),subs=e?.subs||{},ts=Object.values(subs).map(x=>x?.at||x?.ts||0).filter(Boolean);if(!ts.length&&!e?.st)continue;const c=(classesBySubject?.[p[0]]||[]).find(x=>x.id===p[1]);out.push({k:p[0]+'::'+p[1],u,n:Object.keys(subs).length,last:Math.max(...ts,e?.st||0),lab:String(c?.label||'').replace(/^Klasse\s+/,'')})}return out},assignUnit:(id,subject,jg)=>{const a=ASG();a[id]={subject,jg:+jg||0};try{localStorage.setItem(ASGK,JSON.stringify(a))}catch{}const U=LT.UNITS[id];if(U)U.unk=false;LT.UNIT_META[id]={...(LT.UNIT_META[id]||{}),subject,jg:+jg||0}},/* 11.53: Alternative Lateinarbeit je Lektion (private Datei) */ala:k=>LT.leIDB('readonly',st=>st.get('ala-'+k)).catch(()=>null),alaNotes:async k=>{const x=await LT.leIDB('readonly',st=>st.get('ala-'+k));if(!x)throw new Error('Die Lateinarbeit ist auf diesem Gerät nicht gespeichert.');return LT.alaNotiz(x)},lessons:bibLessons,bookFile:bibBookFile,lessonFile:bibLessonFile,stuFile:LT.bibStuFile,stand:LT.bibStand,/* 11.57: Reihen */reihen:async()=>{await regReady;return Object.values(LT.REIHEN_)},reiheParse,reiheSave,reiheRemove,removeUnit:async id=>{await LT.leIDB('readwrite',st=>st.delete(id));try{const a=ASG();delete a[id];localStorage.setItem(ASGK,JSON.stringify(a))}catch{}await regLoad();return true},reiheExport,units:bibUnits,who:()=>({c:LT.leCls(),n:LT.leNames().map(x=>x.disp)}),
+  context:()=>({subject:currentSubject,classId:currentClassId,label:LT.leCls()})});
 })();
 ;
 
@@ -9092,6 +8700,10 @@ function seatMapHtml(t,big){/* ohne Sitzplan sagt die Lehrkraft die Gruppen an, 
  try{lastWritten=localStorage.getItem(key);remembered=JSON.parse(lastWritten||'null')}catch{}
  const views={...(remembered?.views||{})};
  const scope=()=>currentSubject+'::'+currentClassId;
+ /* Nadeln (pins.js): die offene Seite mit ihren Bezeichnungen; eine angeheftete Seite öffnen, false: gibt es nicht mehr */
+ window.classroomOffeneSeite=()=>{if(!currentSubject||!currentClassId||!activePage)return null;const G=subjectExamGroups(currentSubject),teil=G.find(g=>g.pages?.includes(activePage));
+  return {s:currentSubject,c:currentClassId,p:activePage,seite:customPage(currentSubject,activePage)?.label||'',teil:teil?.label||'',arbeit:/^exam/.test(teil?.id||''),halbjahr:teil?.halfYearId&&G.find(g=>g.id===teil.halfYearId)?.label||''}};
+ window.classroomSeiteOeffnen=p=>{if(p!==cmKlassenarbeit.OVERVIEW&&!customPagesFor(currentSubject).some(s=>s.key===p))return false;setPage(p);return true};
  if(remembered?.subject&&remembered?.classId)views[remembered.subject+'::'+remembered.classId]??=remembered;
  function holder(){return (classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)}
  function remember(event){if(!currentSubject||!currentClassId||window.classroomStorageReplaced)return;let raw=null;try{raw=localStorage.getItem(key)}catch{}if(raw!==lastWritten){lastWritten=raw;try{const stored=JSON.parse(raw||'null');for(const k of Object.keys(views))delete views[k];Object.assign(views,stored?.views||{})}catch{}if(event?.type==='pagehide')return}const view={subject:currentSubject,classId:currentClassId,page:activePage,halfYearId:currentHalfYearId,quarter:Number(holder()?.sharedQuarterSelection?.[currentHalfYearId])||0,at:today()};views[scope()]=view;try{const text=JSON.stringify({...view,views});localStorage.setItem(key,text);lastWritten=text}catch{}}
@@ -9101,7 +8713,7 @@ function seatMapHtml(t,big){/* ohne Sitzplan sagt die Lehrkraft die Gruppen an, 
  function today(){return classroomHeute()}
  const isDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');
  /* Zeitraum der offenen Klasse an einem Tag */
- function periodFor(date,fallbackYearId){const z=isDate(date)&&classroomZeitraum(holder()||subjectPageSource(currentSubject)||{},date,subjectExamGroups(currentSubject).find(g=>g.type==='halfYear'&&g.id===fallbackYearId));return z?{yearId:z.year.id,quarter:z.quarter}:null}
+ function periodFor(date,fallbackYearId){const z=isDate(date)&&classroomZeitraum(holder()||subjects[currentSubject]||{},date,subjectExamGroups(currentSubject).find(g=>g.type==='halfYear'&&g.id===fallbackYearId));return z?{yearId:z.year.id,quarter:z.quarter}:null}
  function currentPeriodTarget(view){
   const now=periodFor(today(),view.halfYearId);if(!now)return null;
   const then=view.at?periodFor(view.at,view.halfYearId):null;
@@ -9332,20 +8944,16 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
  const normalize=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
  const reply=(msg,data)=>parent.postMessage({type:msg.type+'-result',id:msg.id,ok:true,...data},'*');
  const fail=(msg,error)=>parent.postMessage({type:msg.type+'-result',id:msg.id,ok:false,message:error?.message||String(error)},'*');
- function blocksFor(sheets,keys,name){
-  const wanted=normalize(name),out=[];
-  for(const sheet of sheets){
-   if(keys&&!keys.includes(sheet.classKey))continue;let title='',header=[],klasse=[];
-   for(const row of sheet.rows){
-    if(row.kind==='title')title=row.cells[0]?.v||'';
-    else if(row.kind==='header'){header=row.cells.map(c=>({label:String(c.v??''),summary:!!c.summary,task:c.task}));klasse=header.slice(1).map(()=>[])}
-    else if(row.kind==='data'){const /* mündlicher Eintrag −−−: Warndreieck (KT.warn) */zeichen=(c,i)=>/^−\s−\s−$/.test(c.v)&&/^MM · \d/.test(header[i+1]?.label)?'⚠':c.v;
-     if(normalize(row.cells[0]?.v)===wanted)out.push({classKey:sheet.classKey,title,header:header.slice(1),cells:row.cells.slice(1).map((c,i)=>({v:zeichen(c,i),grade:c.grade,summary:!!c.summary,raw:c.raw,note:c.note,prozent:c.prozent})),points:!!sheet.points,/* je Spalte die Ergebnisse der übrigen, für die Einzelheiten beim Antippen und den Verlauf */klasse});
-     else row.cells.slice(1).forEach((c,i)=>klasse[i].push({n:row.cells[0].v,v:zeichen(c,i),grade:c.grade,raw:c.raw,note:c.note}))}
-   }
-  }
-  return out;
- }
+ /* Abschnitte der Übersichten (Quartal, Halbjahr …) mit den Zeilen aller Personen */
+ function abschnitte(sheets,keys){const out=[];
+  for(const sheet of sheets){if(keys&&!keys.includes(sheet.classKey))continue;let title='',header=[],zeilen=[];
+   for(const {kind,cells:[erste,...rest]} of sheet.rows){
+    if(kind==='title')title=erste?.v||'';
+    else if(kind==='header')out.push({classKey:sheet.classKey,title,points:!!sheet.points,header:header=rest.map(c=>({label:String(c.v??''),summary:!!c.summary,task:c.task})),zeilen:zeilen=[]});
+    else if(kind==='data')zeilen.push({n:erste?.v,wer:normalize(erste?.v),cells:rest.map((c,i)=>({v:/* mündlicher Eintrag −−−: Warndreieck (KT.warn) *//^−\s−\s−$/.test(c.v)&&/^MM · \d/.test(header[i]?.label)?'⚠':c.v,grade:c.grade,summary:!!c.summary,raw:c.raw,note:c.note,prozent:c.prozent}))})}}
+  return out}
+ const zeilenVon=(teile,name,wanted=normalize(name))=>teile.flatMap(({zeilen,...teil})=>zeilen.filter(z=>z.wer===wanted).map(({cells})=>({...teil,cells,andere:zeilen.filter(z=>z.wer!==wanted)})));
+ const blocksFor=(sheets,keys,name)=>zeilenVon(abschnitte(sheets,keys),name).map(({andere,...b})=>({...b,/* je Spalte die Ergebnisse der übrigen, für die Einzelheiten beim Antippen und den Verlauf */klasse:b.header.map((_,i)=>andere.map(({n,cells:{[i]:c}})=>({n,v:c.v,grade:c.grade,raw:c.raw,note:c.note})))}));
  /* 14.56: Notenbesprechung aus der Schülerübersicht – Selbsteinschätzung, Quartalsnote und eigene Halbjahresnote in jedem Fach der Klasse.
     Gespeichert genau dort, wo die Quartals- bzw. Halbjahresübersicht sie ablegt (Fach kurz als aktuelles Fach, danach zurück). */
  function inClass(key,fn){const [subject,classId]=String(key||'').split('::');if(!subjects[subject]||!(classesBySubject[subject]||[]).some(c=>c.id===classId))throw new Error('Fach nicht gefunden');classroomSaveOnce();const s0=currentSubject,c0=currentClassId,sw=s0!==subject||c0!==classId;let r;
@@ -9403,21 +9011,21 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
   for(const [subject,list] of Object.entries(classesBySubject)){
    for(let i=list.length-1;i>=0;i--){
     const item=list[i],key=subject+'::'+item.id,scope=`${subject}::class::${item.id}`;
-    if(drop.has(key)){list.splice(i,1);delete subjectStates[scope];delete manualPercentages[scope];if(activeClassesBySubject[subject]===item.id)delete activeClassesBySubject[subject];continue}
+    if(drop.has(key)){list.splice(i,1);delete subjectStates[scope];if(activeClassesBySubject[subject]===item.id)delete activeClassesBySubject[subject];continue}
     if(key in keep){
      window.classroomAbitur.abschluss(subject,item);item.label=keep[key]||item.label;for(const k of ['sharedQuarterSelection','sharedQuarterCounts','sharedQuarterNames','epoch'])delete item[k];
      if(/(^|\D)(11|12|13|Q1|Q2|EF)(\D|$)/i.test(item.label))item.gradingSystem='gradePoints';
-     subjectStates[scope]={customValues:window.classroomHalfYearNext.neuesSchuljahr(item,subjectStates[scope]?.customValues||{})};delete manualPercentages[scope];
+     subjectStates[scope]={customValues:window.classroomHalfYearNext.neuesSchuljahr(item,subjectStates[scope]?.customValues||{})};
     }
    }
    if(!activeClassesBySubject[subject]&&list[0])activeClassesBySubject[subject]=list[0].id;
-   /* Seiten, die keine Klasse mehr benutzt */const quelle=subjectPageSource(subject),da=new Set([quelle,...list].flatMap(c=>c?.examGroups||[]).flatMap(g=>g.pages||[]));
-   if(quelle){quelle.pages=(quelle.pages||[]).filter(k=>da.has(k));for(const o of [quelle.pageNames,quelle.pageSystems])for(const k of Object.keys(o||{}))if(!da.has(k))delete o[k];const record=customSubjects.find(x=>x.id===subject);if(record)Object.assign(record,{pages:quelle.pages,pageNames:quelle.pageNames,pageSystems:quelle.pageSystems})}
+   /* Seiten, die keine Klasse mehr benutzt */const quelle=subjects[subject],da=new Set([quelle,...list].flatMap(c=>c?.examGroups||[]).flatMap(g=>g.pages||[]));
+   if(quelle){quelle.pages=quelle.pages.filter(k=>da.has(k));for(const o of [quelle.pageNames,quelle.pageSystems])for(const k of Object.keys(o))if(!da.has(k))delete o[k]}
   }
   /* Notizen zu Seiten und Stunden, erledigte und abgelaufene Hinweise gehören zum alten Jahr; allgemeine Notizen übernommener Klassen bleiben */
   const behalten=(name,bleibt)=>{const alt=localStorage.getItem(name);if(alt)localStorage.setItem(name,JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(alt)).filter(([k,x])=>bleibt(k,x)))))};
   behalten('notenrechner-notizen-v1',k=>{const [subject,classId,rest]=k.split('::');return subject+'::'+classId in keep&&!/^[pd]:/.test(rest)});behalten('notenrechner-klassenhinweise-v1',(k,x)=>x.subject+'::'+x.classId in keep&&!x.done&&x.due>Date.now());
-  persistCustomSubjects();localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistClasses();
+  persistCustomSubjects();persistClasses();
   try{notenSpeichern()}catch{}
   try{localStorage.setItem('notenrechner-period-dates','{}')}catch{}
   return {ok:true};
@@ -9492,7 +9100,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
   /* erster Eintrag der Klasse */const beginn=groups.flatMap(g=>g.pages||[]).flatMap(k=>[...values[k]?.tasks||[],...values[k]?.assignments||[]]).map(t=>t.date).filter(Boolean).sort()[0]||'';
   /* Tag der letzten mündlichen Note je Person, auch aus dem vorigen Halbjahr */const mmZuletzt={};for(const k of groups.filter(g=>g.type==='performance').flatMap(g=>g.pages))for(const t of values[k]?.tasks||[])if(t.date&&t.date<=today)for(const st of values[k].students||[])if(Number.isFinite(parseFloat(st.grades?.[t.id]))&&!(mmZuletzt[st.name]>=t.date))mmZuletzt[st.name]=t.date;
   /* Halbjahresstand wie in der Schülerübersicht (Halbjahresübersicht → Halbjahresnote) */
-  const half={},somi={},quartal={},erst={},vorig=years[years.indexOf(year)-1],jahr=classroomJahr(item,year.id),gj=jahr?{}:null,gjAus={};let points=false;try{const sheets=collect([key]);for(const name of studs.values()){const all=blocksFor(sheets,[key],name),bl=all.filter(b=>/Halbjahresübersicht/.test(b.title));
+  const half={},somi={},quartal={},erst={},vorig=years[years.indexOf(year)-1],jahr=classroomJahr(item,year.id),gj=jahr?{}:null,gjAus={};let points=false;try{const teile=abschnitte(collect([key]),[key]);for(const name of studs.values()){const all=zeilenVon(teile,name),bl=all.filter(b=>/Halbjahresübersicht/.test(b.title));
    /* Sonstige Mitarbeit je Quartal eines Halbjahrs (für „Abwärtstrend“) */const somiVon=h=>all.filter(b=>!/Halbjahresübersicht/.test(b.title)&&b.title.includes(h.label)&&/· Q\d/.test(b.title)).map(b=>{const P=/Notenpunkte/.test(b.title);let x=null;b.header.forEach((h,i)=>{if(/^Sonstige Mitarbeit/.test(h.label)&&h.summary){const c=b.cells[i],raw=c&&(P?c.v:c.grade);if(raw!==null&&raw!==undefined&&raw!==''&&Number.isFinite(Number(raw)))x=Number(raw)}});return x});somi[name]=somiVon(year);const b=bl.find(x=>year.label&&x.title.includes(year.label))||bl.at(-1);if(!b)continue;if(/Notenpunkte/.test(b.title))points=true;let v=null;const P=/Notenpunkte/.test(b.title),val=c=>{if(!c)return null;const raw=P?c.v:c.grade;if(raw===null||raw===undefined||raw==='')return null;const x=Number(raw);return Number.isFinite(x)?x:null};/* Quartalsnoten: eingetragen, sonst berechnet */const quartale=b=>b.header.flatMap((h,i)=>/^Quartalsnote/.test(h.label)?[val(b.cells[i])]:[]),note=b=>{const i=b?b.header.findIndex(h=>/^Halbjahresnote/.test(h.label)&&h.summary):-1;return i<0?null:val(b.cells[i])};/* Hat das laufende Halbjahr noch gar keine Noten, ist b das vorige */const laufend=b.title.includes(year.label);quartal[name]=laufend?quartale(b):[];
     /* im 2. Halbjahr: Note und Sonstige Mitarbeit des 2. Quartals und berechnete Halbjahresnote des 1. Halbjahrs */const V=vorig&&bl.find(x=>x.title.includes(vorig.label));if(V)erst[name]={quartal:quartale(V).at(-1),somi:somiVon(vorig).at(-1),note:note(V)};b.header.forEach((h,i)=>{if(/^Halbjahresnote/.test(h.label)&&h.summary){const x=val(b.cells[i]);if(x!==null)v=x}});
     /* ohne Halbjahresnote (noch keine Klassenarbeit): Sonstige Mitarbeit des Halbjahres, sonst letzte Quartalsnote */if(v===null)b.header.forEach((h,i)=>{if(/^Sonstige Mitarbeit/.test(h.label)&&h.summary){const x=val(b.cells[i]);if(x!==null)v=x}});if(v===null)b.header.forEach((h,i)=>{if(/Quartalsnote/.test(h.label)){const x=val(b.cells[i]);if(x!==null)v=x}});if(v!==null)half[name]=v;
@@ -9685,15 +9293,15 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
  panel.querySelectorAll('[data-test-student-group]').forEach(button=>button.onclick=()=>{const id=button.dataset.testStudentGroup,s=data.students.find(s=>s.id===id);s.testGroups??={};s.testGroups[task.id]=button.dataset.group==='B'?'A':'B';synchronize(record);saveCurrentSubject();const keep=document.activeElement===button;render(record);if(keep)panel.querySelector('[data-test-student-group="'+CSS.escape(id)+'"]')?.focus({preventScroll:true})});
  // Rohpunkte: Enter schließt die Eingabe ab (ohne Sprung in eine andere Zeile); ist keine weitere Ziffer
  // mehr möglich (z. B. „19“ bei max. 21), geschieht das automatisch.
- const advance=input=>input.blur();
+ const was=config.errors?'Fehler':'Punkte';
  const rawCheck=input=>{const t=input.value.trim().replace(',','.'),max=Number(input.dataset.max)||0,half=input.dataset.half==='1';if(t==='')return '';const v=Number(t);if(!/^\d+(\.\d)?$/.test(t)||!Number.isFinite(v)||v<0||v>max||(half?Math.abs(v*2-Math.round(v*2))>1e-9:!Number.isInteger(v)))return 'Bitte eine Punktzahl zwischen 0 und '+String(max).replace('.',',')+(half?' (halbe Punkte erlaubt)':' (ganze Punkte)')+' eingeben.';return null};
  panel.querySelectorAll('[data-test-raw]').forEach(input=>{
   input.dataset.prev=input.value;
-  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();advance(input)}});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
   input.addEventListener('input',()=>{const max=Number(input.dataset.max)||0,half=input.dataset.half==='1';let t=input.value.replace(/[^0-9.,]/g,'').replace('.',',');if(!half)t=t.replace(/,/g,'');const parts=t.split(',');if(parts.length>2)t=parts[0]+','+parts.slice(1).join('');if(/,\d{2,}$/.test(t))t=t.slice(0,t.indexOf(',')+2);
-   const v=Number(t.replace(',','.'));if(t!==''&&!t.endsWith(',')&&(v>max||/^0\d/.test(t)||(/,\d$/.test(t)&&!/,[05]$/.test(t)))){input.value=input.dataset.prev||'';return}
+   const v=Number(t.replace(',','.'));if(t!==''&&!t.endsWith(',')&&(v>max||/^0\d/.test(t)||(/,\d$/.test(t)&&!/,[05]$/.test(t)))){input.value=input.dataset.prev||'';if(v>max)classroomZuViel(input,max,was);return}
    input.value=t;input.dataset.prev=t;if(t===''||t.endsWith(','))return;
-   const done=/,\d$/.test(t)||!((v>0&&v*10<=max)||(half&&v+.5<=max));if(done)advance(input)});
+   const done=/,\d$/.test(t)||!((v>0&&v*10<=max)||(half&&v+.5<=max));if(done)classroomEingabeFertig(input,max,was)});
  });
  panel.querySelectorAll('[data-test-raw]').forEach(input=>input.onchange=()=>{const problem=rawCheck(input);if(problem){input.setCustomValidity(problem);input.reportValidity();input.setCustomValidity('');return}const s=data.students.find(s=>s.id===input.dataset.testRaw);s.rawScores[task.id]=input.value.trim().replace(',','.');synchronize(record);saveCurrentSubject();let td=input.closest('td');for(const h of felder(s.rawScores[task.id],variant(config,s,task)))(td=td.nextElementSibling).innerHTML=h;for(const neu of amSchieber)neu()});
  if(!config.abGroups){const slot=panel.querySelector('.ng-settings-slot'),card=panel.querySelector('.test-variant-scales .test-variant-card'),settings=card?.querySelector('.test-detail-settings');if(slot&&settings)slot.replaceWith(settings);card?.querySelector('.test-scale-head')?.remove()}
@@ -9722,7 +9330,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
     h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
    track.addEventListener('keydown',e=>{const h=e.target.closest('.tsl-handle');if(!h)return;const d={ArrowLeft:.5,ArrowUp:.5,ArrowRight:-.5,ArrowDown:-.5}[e.key];if(d===undefined)return;e.preventDefault();const i=Number(h.dataset.i),v=clamp(i,pct[i]+d*(e.shiftKey?10:1));if(v===pct[i])return;pct[i]=v;commit();setTimeout(()=>panel.querySelector('[data-tsl="'+box.dataset.tsl+'"] .tsl-handle[data-i="'+i+'"]')?.focus({preventScroll:true}),0)});
   }
-  draw();requestAnimationFrame(draw);amSchieber.push(()=>{punkte=ergebnisse();track.querySelector('.tsl-punkte')?.remove();draw()});
+  draw();amSchieber.push(()=>{punkte=ergebnisse();track.querySelector('.tsl-punkte')?.remove();draw()});
  });
  // Gemeinsames „Manuell“ und Zurücksetzen für den Regler.
  const allConfigs=()=>config.abGroups?[config,config.variants.A,config.variants.B]:[config];
@@ -9735,15 +9343,15 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
 
  }
  /* 11.48: Rubrik „Digitale Lerneinheit(en)“ – ein eigener Bereich vom Typ „tests“ mit digital:true, neben „Tests“ */
- const digLabel=g=>{const n=(g.pages||[]).filter(Boolean).reduce((a,k)=>a+(customPageValues(currentSubject,k).tasks||[]).length,0),l=n>=2?'iPad-Übungen':'iPad-Übung';if(g.label!==l)g.label=l;const src=subjectPageSource(currentSubject);if(src?.pageNames)for(const k of g.pages||[])if(k)src.pageNames[k]=l};
+ const digLabel=g=>{const n=(g.pages||[]).filter(Boolean).reduce((a,k)=>a+(customPageValues(currentSubject,k).tasks||[]).length,0),l=n>=2?'iPad-Übungen':'iPad-Übung';if(g.label!==l)g.label=l;const src=subjects[currentSubject];if(src?.pageNames)for(const k of g.pages||[])if(k)src.pageNames[k]=l};
  
- window.classroomDigitalGroup=(q,halfYearId=currentHalfYearId)=>{const groups=subjectExamGroups(currentSubject),source=subjectPageSource(currentSubject)||(builtInExtraPages[currentSubject]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};
-  const mk=()=>{const ex=new Set(customPagesFor(currentSubject).map(p=>p.key));let key='tasks',i=2;while(ex.has(key))key='tasks-'+i++;source.pages.push(key);source.pageNames[key]='iPad-Übung';source.pageSystems[key]='grades';const data=customPageValues(currentSubject,key);data.tasks=[];data.students=taskRosterForHalfYear(currentSubject,halfYearId);data.numericParticipation=false;data.tendencies=false;data.upperPointsDefaultInitialized=true;return key};
+ window.classroomDigitalGroup=(q,halfYearId=currentHalfYearId)=>{const groups=subjectExamGroups(currentSubject);
+  const mk=()=>{const key=neueSeite('tasks','iPad-Übung','grades'),data=customPageValues(currentSubject,key);data.tasks=[];data.students=taskRosterForHalfYear(currentSubject,halfYearId);data.numericParticipation=false;data.tendencies=false;data.upperPointsDefaultInitialized=true;return key};
   let g=groups.find(x=>x.type==='tests'&&x.digital&&x.halfYearId===halfYearId);
   if(!g){const pages=Array(q+1).fill(null);g={id:makeTaskId('digital'),type:'tests',digital:true,label:'iPad-Übung',pages,halfYearId,enabledQuarters:[q]};pages[q]=mk();groups.push(g)}
   else if(!g.pages[q]){while(g.pages.length<q)g.pages.push(null);g.pages[q]=mk();g.enabledQuarters??=g.pages.map((k,i)=>k?i:null).filter(i=>i!==null);if(!g.enabledQuarters.includes(q))g.enabledQuarters.push(q)}
   else if(Array.isArray(g.enabledQuarters)&&!g.enabledQuarters.includes(q))g.enabledQuarters.push(q);
-  const record=customSubjects.find(item=>item.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems}}return g};
+  seitenSpeichern();return g};
  /* 11.48: bisher übernommene Lerneinheiten (bei den „Tests“) in die Rubrik „Digitale Lerneinheiten“ desselben Quartals verschieben */
  let migBusy=false;
  function migrateLe(){if(migBusy||!currentSubject)return;let moved=false;migBusy=true;
@@ -9756,20 +9364,20 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
     if(!data.tasks.length){/* Tests-Seite war nur für die Lerneinheit da – wieder entfernen */const grp=subjectExamGroups(currentSubject);g.pages[q]=null;if(Array.isArray(g.enabledQuarters))g.enabledQuarters=g.enabledQuarters.filter(x=>x!==q);while(g.pages.length&&!g.pages[g.pages.length-1])g.pages.pop();if(!g.pages.some(Boolean)&&grp.includes(g))grp.splice(grp.indexOf(g),1)}
     try{rebalanceTaskWeights(data);rebalanceTaskWeights(dd)}catch{}digLabel(dg);moved=true})}
    /* 1.765: „Digitale Lerneinheit(en)“ heißt jetzt „iPad-Übung(en)“ – gespeicherte Namen einmalig umstellen */
-   for(const g of subjectExamGroups(currentSubject).filter(x=>x.type==='tests'&&x.digital)){const src=subjectPageSource(currentSubject);if(/^Digitale Lerneinheit/.test(g.label||'')||(g.pages||[]).some(k=>k&&/^Digitale Lerneinheit/.test(src?.pageNames?.[k]||''))){digLabel(g);const record=customSubjects.find(item=>item.id===currentSubject);if(record&&src?.pageNames)record.pageNames={...src.pageNames};moved=true}}
-   if(moved){persistExamGroups(currentSubject);saveCurrentSubject();if(subjects[currentSubject]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}buildCustomSubjectPanels(currentSubject)}}
+   for(const g of subjectExamGroups(currentSubject).filter(x=>x.type==='tests'&&x.digital)){const src=subjects[currentSubject];if(/^Digitale Lerneinheit/.test(g.label||'')||(g.pages||[]).some(k=>k&&/^Digitale Lerneinheit/.test(src?.pageNames?.[k]||''))){digLabel(g);moved=true}}
+   if(moved){seitenSpeichern();saveCurrentSubject();buildCustomSubjectPanels(currentSubject)}}
   catch(e){console.error(e)}finally{migBusy=false}}
  classroomHooks.add('refreshExamNavigation','test-details: Lerneinheiten in eigene Rubrik',{before(){migrateLe()}});
  /* 14.60: Reparatur – jeder Test braucht eine eigene, eingetragene Detailseite. Nach dem Zusammenführen zweier Geräte konnten zwei Tests
     dieselbe Seitennummer tragen oder die Seite fehlte in der Seitenliste (leere Seite beim „Öffnen“). Rohpunkte stehen am Test selbst und bleiben. */
  let repBusy=false;function repairDetailPages(){if(repBusy)return;repBusy=true;try{let changedCur=false;
-  for(const subject of Object.keys(classesBySubject||{})){const src=subjectPageSource(subject);if(!src)continue;src.pages??=[];src.pageNames??={};src.pageSystems??={};const seen=new Set(),known=new Set(src.pages);let ch=false;
+  for(const subject of Object.keys(classesBySubject||{})){const src=subjects[subject];if(!src)continue;src.pages??=[];src.pageNames??={};src.pageSystems??={};const seen=new Set(),known=new Set(src.pages);let ch=false;
    const fresh=()=>{let k;do{k='tasks-'+String(Date.now()).slice(-9)+String(Math.floor(Math.random()*900)+100)}while(known.has(k));known.add(k);return k};
    for(const item of classesBySubject[subject]||[]){const CV=subjectStates[subject+'::class::'+item.id]?.customValues;if(!CV)continue;const sys=(typeof classGradingSystem==='function'&&classGradingSystem(item)==='gradePoints')?'gradePoints':'grades';
     for(const v of Object.values(CV)){if(!v||!Array.isArray(v.tasks))continue;for(const t of v.tasks){const td=t?.testDetail;if(!td?.pageKey)continue;let k=td.pageKey;
      if(seen.has(k)){const nk=fresh();td.pageKey=nk;src.pages.push(nk);src.pageNames[nk]=t.name||'Test';src.pageSystems[nk]=src.pageSystems[k]||sys;seen.add(nk);ch=true;if(subject===currentSubject)changedCur=true;continue}
      seen.add(k);if(!src.pages.includes(k)){src.pages.push(k);known.add(k);src.pageNames[k]??=t.name||'Test';src.pageSystems[k]??=sys;ch=true;if(subject===currentSubject)changedCur=true}}}}
-   if(ch){try{if(subjects[subject]?.custom)persistCustomSubjects();else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch(e){console.warn(e)}try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}}}
+   if(ch){seitenSpeichern(subject);try{localStorage.setItem(storageKey,JSON.stringify(subjectStates))}catch{}}}
   if(changedCur){saveCurrentSubject();try{buildCustomSubjectPanels(currentSubject)}catch{}}}catch(e){console.error('Detailseiten-Reparatur',e)}finally{repBusy=false}}
  classroomHooks.add('refreshExamNavigation','test-details: Detailseiten reparieren',{before(){repairDetailPages()}});setTimeout(repairDetailPages,0);
  /* 14.60: Nachschreiber – Ergebnisse dieses Tests in einen anderen Test übernehmen (nur wer dort noch kein Ergebnis hat), anteilig nach Prozent */
@@ -9784,8 +9392,9 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
   synchronize({data,task:target,config:tc});saveCurrentSubject();try{buildCustomSubjectPanels(currentSubject)}catch{}
   await classroomAlert(n?n+' Ergebnis'+(n===1?'':'se')+' in „'+(target.name||'Test')+'“ übernommen.'+(skip?' '+skip+' übersprungen, weil dort schon ein Ergebnis steht.':''):'Es gab nichts zu übernehmen'+(skip?' – alle haben dort schon ein Ergebnis.':'.'));
   if(n&&typeof removeTask==='function'&&await classroomConfirm('Den Test „'+(task.name||'Test')+'“ ('+String(task.date||'').split('-').reverse().join('.')+') jetzt aus der Tests-Übersicht entfernen?'))removeTask(currentSubject,task.id,record.pageKey)}
- window.classroomCreateRawTest=({label:caption,date,system,abGroups=false,errors=false,direct=false,init=null,digital=false})=>{classroomSelectTestQuarter(date);const isT=g=>g.type==='tests'&&!g.digital&&g.halfYearId===currentHalfYearId;let group;const holder=classesBySubject[currentSubject]?.find(c=>c.id===currentClassId),q=holder?.sharedQuarterSelection?.[currentHalfYearId]||0;
- if(digital)group=classroomDigitalGroup(q);else{group=subjectExamGroups(currentSubject).find(isT);if(!group){addTests();group=subjectExamGroups(currentSubject).find(isT)}if(!group.pages[q]){addTests();group=subjectExamGroups(currentSubject).find(isT)}}const pageKey=group.pages[q],data=taskPageData(currentSubject,pageKey),source=subjectPageSource(currentSubject),existing=new Set(customPagesFor(currentSubject).map(p=>p.key));/* 14.60: eindeutige Seitennummer – fortlaufende Nummern kollidierten, wenn Mac und iPad unabhängig Tests anlegten */let key='tasks-'+String(Date.now()).slice(-9)+String(Math.floor(Math.random()*90)+10);while(existing.has(key))key='tasks-'+String(Date.now()).slice(-9)+String(Math.floor(Math.random()*900)+100);source.pages??=[];source.pageNames??={};source.pageSystems??={};source.pages.push(key);source.pageNames[key]=caption;source.pageSystems[key]=system==='gradePoints'?'gradePoints':'grades';const task={id:makeTaskId('test'),name:caption,date:date||classroomHeute(),weight:0,weightEdited:false,testDetail:{pageKey:key,abGroups,direct:!!direct,errors:!!errors,total:errors?20:30,pass:system==='participation'?defaultsOf(currentSubject).pass:system==='gradePoints'?45:50,halfPoints:system!=='participation'||defaultsOf(currentSubject).halfPoints,system,tendencies:false,useSubject:system==='participation',...(system==='participation'&&!direct&&!digital&&{intern:structuredClone(defaultsOf(currentSubject).intern)})}};data.tasks=[...classroomTestsIn(pageKey),task];/* 10.20: z. B. Navigium-Import füllt Grenzen und Rohpunkte */if(typeof init==='function')try{init(task,data)}catch(e){console.error(e)}rebalanceTaskWeights(data);if(digital)digLabel(group);persistExamGroups(currentSubject);saveCurrentSubject();if(subjects[currentSubject].custom)persistCustomSubjects();else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));buildCustomSubjectPanels(currentSubject);if(digital&&typeof refreshExamNavigation==='function')refreshExamNavigation();setPage(key)};
+ /* legt einen Test an; false: das Quartal seines Datums ist gesperrt */
+ window.classroomCreateRawTest=({label:caption,date,system,abGroups=false,errors=false,direct=false,init=null,digital=false})=>{classroomSelectTestQuarter(date);const isT=g=>g.type==='tests'&&!g.digital&&g.halfYearId===currentHalfYearId;let group;const holder=classesBySubject[currentSubject]?.find(c=>c.id===currentClassId),q=holder?.sharedQuarterSelection?.[currentHalfYearId]||0,zu=classroomAbschnitt.gesperrt(subjectExamGroups(currentSubject).find(g=>g.id===currentHalfYearId),q);if(zu){classroomAbschnitt.hinweis(zu);return false}
+ if(digital)group=classroomDigitalGroup(q);else{group=subjectExamGroups(currentSubject).find(isT);if(!group){addTests();group=subjectExamGroups(currentSubject).find(isT)}if(!group.pages[q]){addTests();group=subjectExamGroups(currentSubject).find(isT)}}const pageKey=group.pages[q],data=taskPageData(currentSubject,pageKey),/* 14.60: eindeutige Seitennummer – fortlaufende Nummern kollidierten, wenn Mac und iPad unabhängig Tests anlegten */key=neueSeite('tasks-'+String(Date.now()).slice(-9)+String(Math.floor(Math.random()*90)+10),caption,system==='gradePoints'?'gradePoints':'grades'),task={id:makeTaskId('test'),name:caption,date:date||classroomHeute(),weight:0,weightEdited:false,testDetail:{pageKey:key,abGroups,direct:!!direct,errors:!!errors,total:errors?20:30,pass:system==='participation'?defaultsOf(currentSubject).pass:system==='gradePoints'?45:50,halfPoints:system!=='participation'||defaultsOf(currentSubject).halfPoints,system,tendencies:false,useSubject:system==='participation',...(system==='participation'&&!direct&&!digital&&{intern:structuredClone(defaultsOf(currentSubject).intern)})}};data.tasks=[...classroomTestsIn(pageKey),task];/* 10.20: z. B. Navigium-Import füllt Grenzen und Rohpunkte */if(typeof init==='function')try{init(task,data)}catch(e){console.error(e)}rebalanceTaskWeights(data);if(digital)digLabel(group);seitenSpeichern();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);if(digital&&typeof refreshExamNavigation==='function')refreshExamNavigation();setPage(key);return true};
  function decorateTestsOverview(key){const pn=document.querySelector('[data-custom-panel="'+CSS.escape(key)+'"]');if(!pn)return;if(subjectExamGroups(currentSubject).some(g=>g.digital&&g.pages?.includes(key))){pn.classList.add('tests-ov-reduced','digital-ov');const fix=()=>{pn.querySelectorAll('thead th.task-add-column').forEach(th=>th.style.visibility='hidden');const w=document.createTreeWalker(pn,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.replace(/Leere Tests werden beim Testmittel/g,'Leere Lerneinheiten werden beim Mittelwert').replace(/Testmittel/g,'Mittelwert');if(t!==n.nodeValue)n.nodeValue=t}};fix();setTimeout(fix,0);return}pn.classList.add('tests-ov-reduced');const ab=pn.querySelector('thead th.task-add-column .task-add-button');if(ab)window.classroomPlusKnopf(ab,'Test')}
 /* 9.31: Daten für den A4-Druck einer Testseite (exam-print.js) */
  window.classroomTestPrintData=key=>{const r=find(key);if(!r)return null;const {data,task,config}=r,panel=document.querySelector('[data-custom-panel="'+CSS.escape(key)+'"]');
@@ -9808,29 +9417,11 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
 ;
 
 /* ==== noten/ala-notes.js ==== */
-/* 11.54: Alternative Lateinarbeit → Klassenarbeit in „Noten“.
-   Legt in der gewählten Klasse eine Klassenarbeit mit Rohpunkteskala an: Gesamtpunktzahl und Notengrenzen kommen aus dem
-   Notenschlüssel der Arbeit (eigene Werte). Pro Schüler gibt es drei Felder A · B · C; ihre Summe wird in das normale
+/* 11.54: Klassenarbeit aus einer Alternativen Lateinarbeit (unterricht/noten/lateinarbeit.js): je Schüler drei Felder A · B · C, ihre Summe wird in das normale
    Rohpunkte-Feld geschrieben – die Notenberechnung selbst bleibt unverändert. */
 (()=>{
  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const fmt=v=>String(Math.round(v*100)/100).replace('.',',');
- window.classroomAlaToNotes=async function(ala){
-  if(!ala||ala.kind!=='lateinarbeit')throw new Error('Keine Lateinarbeit.');
-  if(!currentClassId)throw new Error('Bitte zuerst in „Noten“ eine Klasse wählen.');
-  const tasks=ala.tasks||[],sum=f=>tasks.filter(t=>t.f===f).reduce((a,t)=>a+t.pts,0),parts={A:sum('A'),B:sum('B'),C:sum('C')},total=ala.total||parts.A+parts.B+parts.C;
-  const label='Alternative Lateinarbeit · L'+ala.lesson;
-  if(subjectExamGroups(currentSubject).some(g=>g.label===label&&g.halfYearId===currentHalfYearId)&&!(await classroomConfirm('„'+label+'“ gibt es in diesem Halbjahr schon. Noch einmal anlegen?')))return null;
-  showAddExamDialog('raw');
-  $('addExamName').value=label;confirmAddExam();
-  const g=subjectExamGroups(currentSubject).filter(x=>x.label===label&&x.halfYearId===currentHalfYearId).at(-1);if(!g)throw new Error('Die Klassenarbeit konnte nicht angelegt werden.');
-  const pk=g.pages.find(k=>/^points-/.test(k))||g.pages[0],d=customPageValues(currentSubject,pk);
-  const pct=n=>Math.round(n/total*100000)/1000,sc=Object.fromEntries((ala.scale||[]).map(([n,m])=>[String(n),m]));
-  Object.assign(d,{total,pass:pct(sc['4']??total/2),halfPoints:true,tendencies:false,manual:true,
-   manualPercentages:{'grade:1':pct(sc['1']),'grade:2':pct(sc['2']),'grade:3':pct(sc['3']),'grade:5':pct(sc['5'])},
-   alaParts:parts,alaId:ala.id,alaScores:d.alaScores||{}});
-  g.alaId=ala.id;persistExamGroups(currentSubject);saveCurrentSubject();buildCustomSubjectPanels(currentSubject);setPage(pk);return {group:g,page:pk}};
-
  /* Eingabe A · B · C je Schüler auf der Klassenarbeitsseite */
  function decorate(){const key=typeof activePage==='string'?activePage:null;if(!key)return;const g=subjectExamGroups(currentSubject).find(x=>x.alaId&&x.pages?.includes(key));if(!g)return;
   const pk=g.pages.find(k=>/^points-/.test(k))||g.pages[0],d=customPageValues(currentSubject,pk),P=d.alaParts;if(!P)return;
@@ -9841,7 +9432,7 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
    const tr=inp.closest('tr'),name=(tr?.querySelector('td input:not(.task-raw-score)')?.value||tr?.querySelector('td,th')?.textContent||'').trim();if(!name)continue;const cur=S[name]||{};
    const box=document.createElement('span');box.className='ala-abc';box.innerHTML=['A','B','C'].map(f=>'<label>'+f+'<input inputmode="decimal" data-f="'+f+'" value="'+esc(cur[f]??'')+'" aria-label="'+f+' (max. '+fmt(P[f])+')" title="max. '+fmt(P[f])+'"></label>').join('');
    inp.before(box);
-   box.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{const v=i.value.trim().replace(',','.'),n=Number(v);const f=i.dataset.f;i.classList.toggle('bad',v!==''&&(!Number.isFinite(n)||n<0||n>P[f]));if(i.classList.contains('bad'))return;
+   box.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{const v=i.value.trim().replace(',','.'),n=Number(v);const f=i.dataset.f;i.classList.toggle('bad',v!==''&&(!Number.isFinite(n)||n<0||n>P[f]));if(n>P[f])classroomZuViel(i,P[f],'Punkte');if(i.classList.contains('bad'))return;
     const o=S[name]??={};if(v==='')delete o[f];else o[f]=n;const vals=['A','B','C'].map(k=>o[k]);
     if(vals.every(x=>x==null)){inp.value=''}else{const s=vals.reduce((a,x)=>a+(Number(x)||0),0);inp.value=String(Math.round(s*2)/2).replace('.',',')}
     saveCurrentSubject();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}))}}
@@ -9879,14 +9470,12 @@ window.classroomExamParts=(d,wanted,norm)=>{if(!d||!Array.isArray(d.tasks)||d.ta
  document.addEventListener('click',e=>{const p=e.target.closest?.('thead th.task-add-column .task-add-button'),seite=p&&p.closest('[data-custom-panel]')?.dataset.customPanel;if(!seite||!isTestsPage(currentSubject,seite))return;
   e.preventDefault();e.stopImmediatePropagation();starten(p,()=>oeffnen(true))},true);
 
- function seiteAnlegen(label,system){classroomSelectTestQuarter();const groups=subjectExamGroups(currentSubject),holder=classesBySubject[currentSubject]?.find(c=>c.id===currentClassId),quarter=holder?.sharedQuarterSelection?.[currentHalfYearId]||0,source=subjectPageSource(currentSubject);if(!source)return;
-  const keys=new Set(customPagesFor(currentSubject).map(p=>p.key));let key='tasks',n=2;while(keys.has(key))key='tasks-'+n++;
-  const roster=taskRosterForHalfYear(currentSubject,currentHalfYearId);source.pages??=[];source.pageNames??={};source.pageSystems??={};source.pages.push(key);source.pageNames[key]=label;source.pageSystems[key]=system==='gradePoints'?'gradePoints':'grades';
+ function seiteAnlegen(label,system){classroomSelectTestQuarter();const groups=subjectExamGroups(currentSubject),holder=classesBySubject[currentSubject]?.find(c=>c.id===currentClassId),quarter=holder?.sharedQuarterSelection?.[currentHalfYearId]||0,roster=taskRosterForHalfYear(currentSubject,currentHalfYearId),key=neueSeite('tasks',label,system==='gradePoints'?'gradePoints':'grades');
   const pages=Array(quarter+1).fill(null);pages[quarter]=key;groups.push({id:makeTaskId('tests'),type:'tests',label,pages,halfYearId:currentHalfYearId,enabledQuarters:[quarter],testSystem:system});
   Object.assign(customPageValues(currentSubject,key),{tasks:[{id:makeTaskId('task'),name:label,date:classroomHeute(),weight:100}],students:roster,numericParticipation:system!=='participation',upperPointsDefaultInitialized:true,tendencies:false});
-  persistExamGroups(currentSubject);saveCurrentSubject();if(subjects[currentSubject].custom)persistCustomSubjects();else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));buildCustomSubjectPanels(currentSubject);refreshExamNavigation();setPage(key)}
+  seitenSpeichern();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);refreshExamNavigation();setPage(key)}
  q('form').onsubmit=e=>{e.preventDefault();const label=q('[data-test-name]').value.trim(),system=wahl('test-system'),entry=wahl('test-entry'),abGroups=wahl('test-groups')==='ab';if(!label)return;
-  /* A- und B-Gruppen brauchen auch bei direkter Eingabe eine eigene Testseite */if(entry!=='direct'||abGroups)classroomCreateRawTest({label,system,abGroups,errors:entry==='errors',direct:entry==='direct'});else if(plus)addTask(currentSubject,activePage,label);else seiteAnlegen(label,system);
+  /* A- und B-Gruppen brauchen auch bei direkter Eingabe eine eigene Testseite */if(entry!=='direct'||abGroups){if(!classroomCreateRawTest({label,system,abGroups,errors:entry==='errors',direct:entry==='direct'}))return}else if(plus)addTask(currentSubject,activePage,label);else seiteAnlegen(label,system);
   dialog.close()};
 })();
 ;
@@ -9901,7 +9490,6 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  const KA=window.cmKlassenarbeit??={};
  Object.assign(KA,{restore,navigation,combine,examLockRefresh});
  KA.combined=null;let locations=[];
- const rename=document.createElement('button');rename.type='button';rename.className='rename-row-button hide';rename.textContent='✎';rename.title='Klausuren verwalten';rename.setAttribute('aria-label','Klausuren verwalten');document.getElementById('examPageTabs').before(rename);rename.onclick=()=>{const groups=KA.exams();openRenameRow('Klausuren verwalten',groups.map(g=>({label:'',value:g.label,save:name=>g.label=name})),()=>{persistExamGroups(currentSubject);restore();refreshExamNavigation();combine()})};
  KA.excluded=new Set(['halfYear','schoolYear','performance','homework','tests','quarterSummary','semester']);
  KA.exams=()=>subjectExamGroups(currentSubject).filter(g=>!KA.excluded.has(g.type)&&g.halfYearId===currentHalfYearId&&(!window.classroomQuarterGroupVisible||classroomQuarterGroupVisible(g)));
  KA.resultKey=g=>g.pages.find(k=>customPage(currentSubject,k)?.system==='tasks')||g.pages.at(-1);
@@ -9925,8 +9513,8 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  KA.examPlural=()=>{const item=classesBySubject[currentSubject]?.find(c=>c.id===currentClassId);return classGradingSystem(item)==='gradePoints'?'Klausuren':'Klassenarbeiten'};
  function restore(){KA.overviewRoot?.remove();KA.overviewRoot=null;for(const {panel,parent,next} of locations){if(parent.isConnected){parent.insertBefore(panel,next?.parentElement===parent?next:null)}}locations=[];KA.combined?.remove();KA.combined=null}
  // Jede Klassenarbeit/Klausur erscheint als eigener Reiter in der Bereichszeile – auch bei mehreren.
- function navigation(){rename.classList.add('hide');const groups=KA.exams(),selected=groups.find(g=>g.pages.includes(activePage)),tabs=document.getElementById('examTabs');tabs.replaceChildren();tabs.classList.toggle('hide',!groups.length);if(groups.length){const b=document.createElement('button');b.type='button';b.className='page-tab exam-overview-tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(!!selected||activePage===KA.OVERVIEW));b.textContent=KA.exams().length===1?(KA.examPlural()==='Klausuren'?'Klausur':'Klassenarbeit'):KA.examPlural();b.title='Übersicht aller '+KA.examPlural()+' dieses Halbjahres öffnen.';b.onclick=()=>setPage(KA.OVERVIEW);tabs.append(b)}if(!selected&&activePage!==KA.OVERVIEW)return;const pages=document.getElementById('examPageTabs');pages.replaceChildren();pages.classList.add('hide');const row=document.getElementById('pageNavGroup');row.classList.add('hide');document.getElementById('addPageQuick').classList.add('hide');document.getElementById('editPagesQuick').classList.add('hide')}
- function combine(fresh){if(KA.combined)return;const group=KA.exams().find(g=>g.pages.includes(activePage));if(!group)return;const panels=group.pages.map(key=>document.querySelector('[data-custom-panel="'+CSS.escape(key)+'"]')||document.getElementById(({words:'words-panel',points:'points-panel','new-format':'new-format-panel','latin-points':'latin-points-panel','latin-format':'latin-new-format-panel'})[key])).filter(Boolean);if(!panels.length)return;const result=KA.resultKey(group);/* Lazy navigation may have rendered only a calculation page. Render this exam's result before combining its panels. *//* 12.53: die gerade von setPage gebaute Seite nicht ein zweites Mal bauen */const cps=customPagesFor(currentSubject);for(const k of group.pages){const pg=cps.find(page=>page.key===k&&page.system!=='homework');if(!pg||(fresh&&k===activePage&&!['semester','schoolYear'].includes(pg.gradeSystem)))continue;try{renderCustomSubjectPages(k)}catch{}}const root=document.createElement('section');root.className='panel exam-combined-page';root.dataset.examCombined=group.id;const heading=document.createElement('div');heading.className='section-title';const title=document.createElement('h2');title.textContent=group.label;title.dataset.examCombinedTitle='';const date=document.createElement('label');date.className='exam-combined-date';date.textContent='Datum ';const input=document.createElement('input');input.type='date';input.value=group.examDate||'';input.onchange=()=>{group.examDate=input.value;persistExamGroups(currentSubject);saveCurrentSubject()};date.append(input);const topicLabel=document.createElement('label');topicLabel.className='exam-combined-date exam-combined-topic';topicLabel.textContent='Thema ';const topicInput=document.createElement('input');topicInput.type='text';topicInput.dataset.examTopicField='';topicInput.placeholder='optional';topicInput.autocomplete='off';topicInput.maxLength=120;topicInput.value=customPageValues(currentSubject,result).examTopic||'';topicInput.onchange=()=>{customPageValues(currentSubject,result).examTopic=topicInput.value.trim();saveCurrentSubject()};topicLabel.append(topicInput);/* Thema wächst mit dem Text (bis zur verfügbaren Breite). */const fitTopic=()=>{topicInput.style.width='calc('+Math.max(18,topicInput.value.length+2)+'ch + 20px)'};topicInput.addEventListener('input',fitTopic);fitTopic();const back=document.createElement('button');back.type='button';back.className='exam-overview-back';back.textContent=KA.examPlural()+'-Übersicht';back.title='Zurück zur Übersicht aller '+KA.examPlural();back.onclick=()=>setPage(KA.OVERVIEW);const acts=document.createElement('div');acts.className='exam-head-actions';const pr=document.createElement('button');pr.type='button';pr.className='exam-head-print';pr.textContent='Drucken';pr.title='Ergebnisse drucken';pr.onclick=()=>{const b=root.querySelector('.exam-combined-results .page-print-button')||[...root.querySelectorAll('button')].find(x=>x!==pr&&x.textContent.trim()==='Drucken');b?.click()};acts.append(date,lockControl(()=>{try{return subjectExamGroups(currentSubject).find(x=>x.id===group.id)||group}catch{return group}},()=>root));const left=document.createElement('div');left.className='exam-head-left';left.append(title,topicLabel);heading.classList.add('exam-head');heading.append(left,back,acts);root.append(heading);setTimeout(()=>untisPlace(root,group),0);document.getElementById('customPanels').append(root);document.getElementById('customPanels').classList.remove('hide');for(const panel of panels){locations.push({panel,parent:panel.parentElement,next:panel.nextSibling});panel.classList.remove('hide');if(panel.dataset.customPanel===result){panel.classList.add('exam-combined-results');root.append(panel)}else{const details=document.createElement('details');details.className='exam-calculation-section';const summary=document.createElement('summary');const key=panel.dataset.customPanel||group.pages.find(k=>panel.id===({words:'words-panel',points:'points-panel','new-format':'new-format-panel','latin-points':'latin-points-panel','latin-format':'latin-new-format-panel'})[k]);const caption=examPageLabel(currentSubject,key)||panel.querySelector('h2')?.textContent||'Berechnung';summary.textContent=['Punkte','Rohpunkte'].includes(caption)?'Rohpunkteskala':caption==='Fehler'?'Fehlerskala':caption;details.append(summary,panel);root.append(details)}}const resultPanel=root.querySelector('.exam-combined-results');if(resultPanel)root.append(resultPanel);KA.combined=root;window.classroomRefreshExamTopic();KA.cardify(root.querySelector('.exam-combined-results'));try{KA.enhanceScales()}catch(e){console.error(e)}}
+ function navigation(){const groups=KA.exams(),selected=groups.find(g=>g.pages.includes(activePage)),tabs=document.getElementById('examTabs');tabs.replaceChildren();tabs.classList.toggle('hide',!groups.length);if(groups.length){const b=document.createElement('button');b.type='button';b.className='page-tab exam-overview-tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(!!selected||activePage===KA.OVERVIEW));b.textContent=KA.exams().length===1?(KA.examPlural()==='Klausuren'?'Klausur':'Klassenarbeit'):KA.examPlural();b.title='Übersicht aller '+KA.examPlural()+' dieses Halbjahres öffnen.';b.onclick=()=>setPage(KA.OVERVIEW);tabs.append(b)}}
+ function combine(fresh){if(KA.combined)return;const group=KA.exams().find(g=>g.pages.includes(activePage));if(!group)return;const panels=group.pages.map(key=>document.querySelector('[data-custom-panel="'+CSS.escape(key)+'"]')).filter(Boolean);if(!panels.length)return;const result=KA.resultKey(group);/* Lazy navigation may have rendered only a calculation page. Render this exam's result before combining its panels. *//* 12.53: die gerade von setPage gebaute Seite nicht ein zweites Mal bauen */const cps=customPagesFor(currentSubject);for(const k of group.pages){const pg=cps.find(page=>page.key===k&&page.system!=='homework');if(!pg||(fresh&&k===activePage&&!['semester','schoolYear'].includes(pg.gradeSystem)))continue;try{renderCustomSubjectPages(k)}catch{}}const root=document.createElement('section');root.className='panel exam-combined-page';root.dataset.examCombined=group.id;const heading=document.createElement('div');heading.className='section-title';const title=document.createElement('h2');title.textContent=group.label;title.dataset.examCombinedTitle='';const date=document.createElement('label');date.className='exam-combined-date';date.textContent='Datum ';const input=document.createElement('input');input.type='date';input.value=group.examDate||'';input.onchange=()=>{group.examDate=input.value;persistExamGroups(currentSubject);saveCurrentSubject()};date.append(input);const topicLabel=document.createElement('label');topicLabel.className='exam-combined-date exam-combined-topic';topicLabel.textContent='Thema ';const topicInput=document.createElement('input');topicInput.type='text';topicInput.dataset.examTopicField='';topicInput.placeholder='optional';topicInput.autocomplete='off';topicInput.maxLength=120;topicInput.value=customPageValues(currentSubject,result).examTopic||'';topicInput.onchange=()=>{customPageValues(currentSubject,result).examTopic=topicInput.value.trim();saveCurrentSubject()};topicLabel.append(topicInput);/* Thema wächst mit dem Text (bis zur verfügbaren Breite). */const fitTopic=()=>{topicInput.style.width='calc('+Math.max(18,topicInput.value.length+2)+'ch + 20px)'};topicInput.addEventListener('input',fitTopic);fitTopic();const back=document.createElement('button');back.type='button';back.className='exam-overview-back';back.textContent=KA.examPlural()+'-Übersicht';back.title='Zurück zur Übersicht aller '+KA.examPlural();back.onclick=()=>setPage(KA.OVERVIEW);const acts=document.createElement('div');acts.className='exam-head-actions';const pr=document.createElement('button');pr.type='button';pr.className='exam-head-print';pr.textContent='Drucken';pr.title='Ergebnisse drucken';pr.onclick=()=>{const b=root.querySelector('.exam-combined-results .page-print-button')||[...root.querySelectorAll('button')].find(x=>x!==pr&&x.textContent.trim()==='Drucken');b?.click()};acts.append(date,lockControl(()=>{try{return subjectExamGroups(currentSubject).find(x=>x.id===group.id)||group}catch{return group}},()=>root));const left=document.createElement('div');left.className='exam-head-left';left.append(title,topicLabel);heading.classList.add('exam-head');heading.append(left,back,acts);root.append(heading);setTimeout(()=>untisPlace(root,group),0);document.getElementById('customPanels').append(root);document.getElementById('customPanels').classList.remove('hide');for(const panel of panels){locations.push({panel,parent:panel.parentElement,next:panel.nextSibling});panel.classList.remove('hide');if(panel.dataset.customPanel===result){panel.classList.add('exam-combined-results');root.append(panel)}else{const details=document.createElement('details');details.className='exam-calculation-section';const summary=document.createElement('summary');const key=panel.dataset.customPanel;const caption=examPageLabel(currentSubject,key)||panel.querySelector('h2')?.textContent||'Berechnung';summary.textContent=['Punkte','Rohpunkte'].includes(caption)?'Rohpunkteskala':caption==='Fehler'?'Fehlerskala':caption;details.append(summary,panel);root.append(details)}}const resultPanel=root.querySelector('.exam-combined-results');if(resultPanel)root.append(resultPanel);KA.combined=root;window.classroomRefreshExamTopic();KA.cardify(root.querySelector('.exam-combined-results'));try{KA.enhanceScales()}catch(e){console.error(e)}}
  // Übersicht: je Klassenarbeit Datum, Thema und Note; rechts der Durchschnitt; unten Klassenschnitt (nur lesen).
  /* Sperre „Zurückgegeben“: Arbeit nur noch ansehen/drucken. Gilt für Klassenarbeiten/Klausuren (Gruppe) und Tests (testDetail). */
  const LOCK_BLOCK=KA.LOCK_BLOCK='.task-remove,[data-task-action="remove-task"],[data-task-action="add-student"],[data-task-action="add-task"],[data-task-action="clear-grades"],[data-assessment-import],[data-tproxy="add-student"],[data-tproxy="import"],[data-tclear],.test-defaults-badge button,.ng-mode button,.tsl-mode button,.tsl-handle,.test-ab-toggle,.exam-task-card button,.exam-task-card select,.exam-task-card input,.exs-btn,.seg-toggle:has(+.task-weight-mode) button';
@@ -9945,8 +9533,8 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  try{for(const k of ['classroom-heute-signatures-v1','classroom-signatures-reset-1617','classroom-av-v1'])localStorage.removeItem(k);for(const L of Object.values(classesBySubject))for(const c of L)for(const g of c.examGroups||[])delete g.sigFrom}catch(e){console.warn(e)}
  document.addEventListener('click',e=>{const t=e.target.closest?.(LOCK_BLOCK);if(t&&t.closest('.exam-locked')){e.preventDefault();e.stopImmediatePropagation()}},true);
  /* 13.65: Gewichtungen und manuelle Grenzen – einzelne Felder, keine Listen */const WSEL=',input[aria-label="Gewichtung mündliche Mitarbeit in Prozent"],input[aria-label="Gewichtung Tests in Prozent"],input[aria-label="Gewichtung Klausuren in Prozent"],input[aria-label="Gewichtung erstes Halbjahr in Prozent"],input[aria-label="Gewichtung zweites Halbjahr in Prozent"],input[aria-label$=" Prozentwert"],input[aria-label="Prozentgrenze"]';
- /* 13.65: Namensfelder in den Fenstern zum Anlegen – Enter bestätigt (wie „Hinzufügen“) statt das Fenster ohne Speichern zu schließen */document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const M={addExamName:'confirmAddExam',addPerformanceName:'confirmAddPerformance',addPageName:'confirmAddPage',newSubjectName:'saveNewSubject'},b=M[e.target?.id]&&document.getElementById(M[e.target.id]);if(!b)return;e.preventDefault();e.stopPropagation();if(!b.disabled)b.click()},true);
- /* 13.50: Thema (Klausur/Test) – Enter beendet die Eingabe */document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target;/* 13.65: auch Rohpunkte, Fehler-/Wortzahl und Grenze für ausreichend */if(!t.matches?.('[data-exam-topic-field],.test-detail-topic input,.field input:not([type=checkbox]):not([type=radio]),#pointsPassLimit,#newFormatPassLimit,#errorLimit,#latinPointsPassLimit,#latinNewFormatPassLimit,[id^=custom-total-],[id^=custom-pass-]'+WSEL))return;e.preventDefault();e.stopPropagation();t.blur()},true);
+ /* 13.65: Namensfelder in den Fenstern zum Anlegen – Enter bestätigt (wie „Hinzufügen“) statt das Fenster ohne Speichern zu schließen */document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const M={addExamName:'confirmAddExam',addPerformanceName:'confirmAddPerformance',newSubjectName:'saveNewSubject'},b=M[e.target?.id]&&document.getElementById(M[e.target.id]);if(!b)return;e.preventDefault();e.stopPropagation();if(!b.disabled)b.click()},true);
+ /* 13.50: Thema (Klausur/Test) – Enter beendet die Eingabe */document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target;/* 13.65: auch Rohpunkte, Fehler-/Wortzahl und Grenze für ausreichend */if(!t.matches?.('[data-exam-topic-field],.test-detail-topic input,.field input:not([type=checkbox]):not([type=radio]),[id^=custom-total-],[id^=custom-pass-]'+WSEL))return;e.preventDefault();e.stopPropagation();t.blur()},true);
  document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(!t.matches?.('.exam-combined-page input.task-grade-input'))return;e.preventDefault();e.stopImmediatePropagation();t.blur()},true);
  /* Notenspiegel: Überschrift mit Art und Thema der Arbeit, darunter Fach · Klasse. */
  classroomHooks.add('showNotenspiegel','exam-overview: Notenspiegel-Titel',{after(r,[subject,pageKey]){KA.nsTitle(subject,pageKey)}});
@@ -9971,7 +9559,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
   let sub=document.getElementById('notenspiegelSub');if(!sub){sub=document.createElement('p');sub.id='notenspiegelSub';sub.className='ns-sub';t.after(sub)}const cls=(classesBySubject[subject]||[]).find(c=>c.id===currentClassId)?.label||'';sub.textContent=[subjects[subject]?.label,cls].filter(Boolean).join(' · ')}
  /* Einzahl bei genau einer Arbeit: „Klausur“/„Klassenarbeit“/„Test“, ab der zweiten Mehrzahl. */
  function numberLabels(){const plural=KA.examPlural(),singular=plural==='Klausuren'?'Klausur':'Klassenarbeit',n=KA.exams().length,tab=document.querySelector('.exam-overview-tab'),want=n===1?singular:plural;if(tab&&tab.textContent!==want)tab.textContent=want;
-  for(const b of document.querySelectorAll('[data-exam-group-id^="tests"]')){const g=subjectExamGroups(currentSubject).find(x=>x.id===b.dataset.examGroupId);if(!g||!/^Tests?$/.test(b.textContent.trim()))continue;const holder=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)||subjectPageSource(currentSubject),q=Number(holder?.sharedQuarterSelection?.[currentHalfYearId])||0,key=g.pages?.[q]||g.pages?.[0];let c=0;try{c=(taskPageData(currentSubject,key).tasks||[]).length}catch{}const w=c===1?'Test':'Tests';if(b.textContent!==w)b.textContent=w;
+  for(const b of document.querySelectorAll('[data-exam-group-id^="tests"]')){const g=subjectExamGroups(currentSubject).find(x=>x.id===b.dataset.examGroupId);if(!g||!/^Tests?$/.test(b.textContent.trim()))continue;const holder=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId)||subjects[currentSubject],q=Number(holder?.sharedQuarterSelection?.[currentHalfYearId])||0,key=g.pages?.[q]||g.pages?.[0];let c=0;try{c=(taskPageData(currentSubject,key).tasks||[]).length}catch{}const w=c===1?'Test':'Tests';if(b.textContent!==w)b.textContent=w;
    const h=document.querySelector('[data-custom-panel="'+CSS.escape(key)+'"] .task-results-heading h2');if(h&&/^Tests?\b/.test(h.textContent)){const t=h.textContent.replace(/^Tests?\b/,w);if(t!==h.textContent)h.textContent=t}}}
  
  for(const name of ['refreshExamNavigation','setPage'])classroomHooks.add(name,'exam-overview: Einzahl/Mehrzahl',{after(){numberLabels()}});
@@ -10010,8 +9598,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
    root.querySelector('.nsh-knopf').onclick=()=>classroomArbeitenHalbjahr(0,{umfang:'klasse',ansicht:'spiegel'});
    root.querySelector('.nachschreib-button').onclick=()=>parent.classroomNachschreibtermine(currentSubject+'::'+currentClassId)}
 
-  for(const panel of host.querySelectorAll('[data-custom-panel]'))panel.classList.add('hide');host.append(root);host.classList.remove('hide');KA.overviewRoot=root;
-  const pages=document.getElementById('examPageTabs');pages?.classList.add('hide');document.getElementById('pageNavGroup')?.classList.add('hide');document.getElementById('addPageQuick')?.classList.add('hide');document.getElementById('editPagesQuick')?.classList.add('hide')}
+  for(const panel of host.querySelectorAll('[data-custom-panel]'))panel.classList.add('hide');host.append(root);host.classList.remove('hide');KA.overviewRoot=root;}
  // Detailseite: Aufgaben als Karten über der Tabelle (Name, Skala, Gewicht, entfernen); Kopfzeile zeigt nur noch Name und Gewicht.
  function cardify(panel){if(!panel||!KA.combined||!KA.combined.contains(panel))return;const table=panel.querySelector('.task-table');if(!table)return;
   const editors=[...table.querySelectorAll('thead .task-header-editor')];if(!editors.length)return;panel.querySelectorAll('.exam-task-cards').forEach(x=>x.remove());
@@ -10027,7 +9614,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
    if(sel&&sel.options.length>1){const row=document.createElement('div');row.className='ng-basis-row';row.innerHTML='<span>Bewertung nach</span>';const proxy=sel.cloneNode(true);proxy.removeAttribute('data-task-edit');proxy.removeAttribute('data-task-id');proxy.value=sel.value;proxy.onchange=()=>{sel.value=proxy.value;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{try{KA.enhanceScales()}catch{}},0)};row.append(proxy);const first=KA.combined.querySelector('details.exam-calculation-section');(first||panel).before(row)}}
   for(const l of panel.querySelectorAll('.task-results-heading label.toggle'))if(l.textContent.trim()==='Tendenzen')l.style.display='none';
   progressSetup(panel);try{KA.examLockRefresh();setTimeout(KA.examLockRefresh,0)}catch{}
-  wrap.append(head,list);const anchor=panel.querySelector('.task-results-heading')||panel.querySelector('.table-wrap')||table;anchor.before(wrap);if(typeof KA.enhanceScales==='function')try{KA.enhanceScales()}catch{}}
+  wrap.append(head,list);const anchor=panel.querySelector('.task-results-heading')||panel.querySelector('.table-wrap')||table;anchor.before(wrap)}
  // „Fortschritt“: wie viele Arbeiten sind korrigiert (alle Aufgaben eingetragen)? Balken von Rot nach Grün, klebt oben.
  /* 15.07: aufgabenweise Korrektur einer Klassenarbeit oder Klausur erkennen (auch für den Live-Notenspiegel) */window.classroomExamTaskMode=key=>{if(!subjectExamGroups(currentSubject).some(g=>!KA.excluded.has(g.type)&&g.pages?.includes(key)))return null;let d;try{d=taskPageData(currentSubject,key)}catch{return null}const st=(d.students||[]).filter(x=>(x.name||'').trim()),T=d.tasks||[];if(T.length<2||!st.length)return null;const has=(x,t)=>{const v=t.basisPage?x.rawScores?.[t.id]:x.grades?.[t.id];return v!==''&&v!=null&&Number.isFinite(Number(v))};const complete=st.filter(x=>T.every(t=>has(x,t))).length,total=st.length,per=T.map(t=>st.filter(x=>has(x,t)).length);if(Math.max(0,...per)-complete<2)return null;let i=per.findIndex(c=>c>0&&c<total);if(i<0)i=per.findIndex(c=>c<total);if(i<0)i=per.length-1;return {i,taskId:T[i].id,name:String(T[i].name||('Aufgabe '+(i+1))).trim(),done:per[i],total}};
  /* ein oder aus: „ka“ gilt für alle Klassenarbeiten (bis 2.095 stand dort nur 1 oder 0), „test:…“ für einen Test. Passt nichts mehr in den Browserspeicher, gilt es bis zum Schließen */
@@ -10062,7 +9649,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
  Object.assign(KA,{enhanceScales});
  const syncHeads=e=>{const input=e.target.closest?.('.exam-task-card [data-task-edit="name"], .exam-task-card .task-weight-control input');if(!input)return;const panel=input.closest('[data-custom-panel]'),cards=[...panel.querySelectorAll('.exam-task-card')],i=cards.indexOf(input.closest('.exam-task-card')),ths=[...panel.querySelectorAll('.task-table thead th.task-assessment-column')];const th=ths[i];if(!th)return;if(input.dataset.taskEdit==='name'){if(!(th.dataset.oneTask&&(/^Aufgabe\s*1?$/i.test(input.value.trim())||!input.value.trim())))th.firstChild.textContent=input.value;return}else{const w=th.querySelector('.exam-th-weight');if(w)w.textContent=cmFmtW(input.value)+(w.textContent.endsWith('×')?'×':' %')}};
  document.addEventListener('input',syncHeads);
- classroomHooks.add('renderTasksPage','exam-overview: Aufgabenkarten',{after(out,[subject,key]){try{KA.numberLabels()}catch{}if(KA.combined){const panel=KA.combined.querySelector('[data-custom-panel="'+CSS.escape(key)+'"]');if(panel)KA.cardify(panel)}}});
+ classroomHooks.add('renderTasksPage','exam-overview: Aufgabenkarten',{after(out,[subject,key]){try{KA.numberLabels()}catch{}if(KA.combined){const panel=KA.combined.querySelector('[data-custom-panel="'+CSS.escape(key)+'"]');if(panel){KA.cardify(panel);enhanceScales()}}}});
  // Notengrenzen der Klassenarbeit wie bei Tests: einklappbarer Kasten, bunte Skala (bei „Manuell“ mit Schiebern), Tabelle in zwei Spalten.
  const NG_COLORS=['#5fcf91','#b9e08f','#fff36b','#f6d36b','#e6877d','#c8635e'],NG_HATCH='repeating-linear-gradient(135deg,#f68880 0 3px,#ffd65c 3px 8px)';
  function ngCap(key,fallback){try{const resKey=KA.combined?.querySelector('.exam-combined-results')?.dataset.customPanel,d=resKey&&taskPageData(currentSubject,resKey);if(!d)return fallback;if(d.tasks.length<=1)return '';const names=d.tasks.map((t,i)=>({t,i})).filter(x=>x.t.basisPage===key).map(x=>String(x.t.name||'').trim()||'Aufgabe '+(x.i+1));return names.length?names.join(', '):fallback+' (nicht verwendet)'}catch{return fallback}}
@@ -10160,7 +9747,7 @@ function cmFmtW(v){const n=Number(String(v??'').replace(',','.'));return String(
    const move=e=>{const r=track.getBoundingClientRect(),p=(e.clientX-r.left)/r.width*100;dynSet(i,err?p*axis/100:100-p,pct0);schatten(ghosts);draw();drawLive()};
    const up=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);ghosts.forEach(gh=>gh.remove());h.classList.remove('is-active');zieht=false;if(pct.some((v,n)=>v!==pct0[n]))commit();else drawLive()};
    schatten(ghosts);h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)})}
-  const tw=document.getElementById('custom-rows-'+key)?.closest('.table-wrap');/* neu gezeichnet am selben Platz, über der Tabelle */if(vorher)vorher.replaceWith(box);else if(tw)tw.before(box);else (panel.querySelector('.custom-entry')||panel.firstElementChild)?.after(box);for(const h2 of panel.querySelectorAll('.section-title h2'))if(h2.textContent.trim()==='Notengrenzen')h2.classList.add('ng-hidden-title');if(vorher?.dataset.vorschau==='')tabelle();draw();requestAnimationFrame(draw);drawLive();ngDynToggle(panel,key,manual,saved);ngPassField(panel,manual,gp,entries,idx,commit,saved,dynSet)}
+  const tw=document.getElementById('custom-rows-'+key)?.closest('.table-wrap');/* neu gezeichnet am selben Platz, über der Tabelle */if(vorher)vorher.replaceWith(box);else if(tw)tw.before(box);else (panel.querySelector('.custom-entry')||panel.firstElementChild)?.after(box);for(const h2 of panel.querySelectorAll('.section-title h2'))if(h2.textContent.trim()==='Notengrenzen')h2.classList.add('ng-hidden-title');if(vorher?.dataset.vorschau==='')tabelle();draw();drawLive();ngDynToggle(panel,key,manual,saved);ngPassField(panel,manual,gp,entries,idx,commit,saved,dynSet)}
  /* haben sich Ergebnisse geändert, rechnen die Notengrenzen damit neu, auch zugeklappt: Von hier kommt die Vorschau der 30-%-Regel */
  let stand='';const ergebnisse=()=>{const k=KA.combined?.querySelector('.exam-combined-results')?.dataset.customPanel;return k?JSON.stringify(taskPageData(currentSubject,k).students.map(s=>[s.name,s.rawScores,s.grades,s.sr])):''};
  classroomHooks.add('saveCurrentSubject','exam-overview: Notengrenzen mit neuen Ergebnissen',{after(){const neu=ergebnisse();if(!neu||neu===stand)return;stand=neu;
@@ -10328,7 +9915,7 @@ window.classroomTendenz=g=>{const one=f=>{const b=Math.round(f/3),r=f-3*b;return
  /* Die gezeigte Seite und das andere Quartal (q: 0 oder 1). Klassenarbeiten und Halbjahresnoten gelten fürs ganze Halbjahr, dort gibt es nichts zu vergleichen.
     Die Karten (iPhone, Seitenleiste) nutzen die Spalten des 1. Quartals, das 2. gibt es dort nicht. */
  function seite(){
-  const wahl=(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId)||subjectPageSource(currentSubject))?.sharedQuarterSelection,jetzt=Number(wahl?.[currentHalfYearId]);
+  const wahl=(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId)||subjects[currentSubject])?.sharedQuarterSelection,jetzt=Number(wahl?.[currentHalfYearId]);
   if(jetzt!==1&&(jetzt!==0||classroomLetztesQuartal()===0||document.documentElement.matches('.ph-lite,.cm-quick')))return null;
   const group=subjectExamGroups(currentSubject).find(g=>g.pages.includes(activePage));if(!['performance','homework','tests','quarterSummary'].includes(group?.type))return null;
   const root=document.querySelector(`[data-custom-panel="${CSS.escape(activePage)}"]`);if(!root||root.classList.contains('hide'))return null;
@@ -10484,12 +10071,12 @@ function classroomRouteOralTask(pageKey,taskId){
  const item=classesBySubject[currentSubject]?.find(c=>c.id===currentClassId),tracker=item?.examGroups?.find(g=>g.type==='performance'&&g.pages?.includes(pageKey));if(!tracker)return;
  const year=item.examGroups.find(g=>g.id===tracker.halfYearId),data=taskPageData(currentSubject,pageKey),task=data.tasks.find(t=>t.id===taskId);if(!task?.date)return;
  const index=classroomQuarterForDate(year,task.date,tracker.pages.indexOf(pageKey));if(index===tracker.pages.indexOf(pageKey))return;
- const source=subjectPageSource(currentSubject),state=subjectStates[stateScope(currentSubject)];state.customValues??={};source.pages??=[];source.pageNames??={};source.pageSystems??={};
+ const source=subjects[currentSubject],state=subjectStates[stateScope(currentSubject)];state.customValues??={};
  for(let i=0;i<=index;i++)if(!tracker.pages[i]){let key='tasks-quarter-'+makeTaskId('auto');source.pages.push(key);source.pageNames[key]=`${i+1}. Quartal`;source.pageSystems[key]='participation';tracker.pages[i]=key;state.customValues[key]={tasks:[],students:[],numericParticipation:data.numericParticipation}}
  const target=taskPageData(currentSubject,tracker.pages[index]);let dest=target.tasks.find(t=>t.date===task.date);if(!dest){dest={...task,id:makeTaskId('task')};target.tasks.push(dest)}
  for(const pupil of data.students){let other=target.students.find(s=>s.id===pupil.id);if(!other){other={...pupil,grades:{},rawScores:{},statuses:{}};delete other.quarterReview;target.students.push(other)}other.grades??={};if(pupil.grades?.[task.id]!==undefined&&pupil.grades[task.id]!=='')other.grades[dest.id]=pupil.grades[task.id];delete pupil.grades?.[task.id]}
  data.tasks=data.tasks.filter(t=>t.id!==task.id);rebalanceTaskWeights(data);rebalanceTaskWeights(target);tracker.enabledQuarters??=[];if(!tracker.enabledQuarters.includes(index))tracker.enabledQuarters.push(index);item.sharedQuarterCounts??={};item.sharedQuarterCounts[year.id]=Math.max(index+1,item.sharedQuarterCounts[year.id]||1);item.sharedQuarterSelection??={};item.sharedQuarterSelection[year.id]=index;
- const record=customSubjects.find(s=>s.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};persistCustomSubjects()}else localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages));persistClasses();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);refreshExamNavigation();setPage(tracker.pages[index]);
+ seitenSpeichern();saveCurrentSubject();buildCustomSubjectPanels(currentSubject);refreshExamNavigation();setPage(tracker.pages[index]);
 }
 const classroomOriginalSaveGrade=saveStudentGrade;
 saveStudentGrade=function(input,...args){const page=input.closest('[data-custom-panel]')?.dataset.customPanel,id=input.dataset.taskId,result=classroomOriginalSaveGrade(input,...args);if(page&&!input.validationMessage)classroomRouteOralTask(page,id);return result};
@@ -10737,12 +10324,11 @@ function classroomSelectTestQuarter(date){const holder=classesBySubject[currentS
    Notenfelder heben den Filter auf (hue-rotate + invert + contrast = Umkehrung von invert(.9) hue-rotate(180deg)) und bekommen gleich helle, klar getrennte Töne. */
 (()=>{let top=null;try{top=window.parent!==window?window.parent.document.documentElement:null}catch{}if(!top)return;
  const own=document.documentElement,sync=()=>{const d=top.classList.contains('classroom-dark');if(own.classList.contains('cm-dark-grades')!==d)own.classList.toggle('cm-dark-grades',d)};sync();
- /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}})();
+ /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}
 /* 1.939: Safari zeichnet die eigenen Filter der Notenfelder (oben) innerhalb des Dunkel-Filters beim Scrollen nicht – Noten erschienen erst verzögert.
    In Safari darum ohne Filter: dieselbe Farbumrechnung wird einmal ausgerechnet und als feste Farbe gesetzt (sieht gleich aus, kostet beim Scrollen nichts). */
-(()=>{let top=null;try{top=window.parent!==window?window.parent.document.documentElement:null}catch{}if(!top)return;
  const ua=navigator.userAgent||'';const wk=(/AppleWebKit/.test(ua)&&!/Chrome|Chromium|CriOS|Android|Edg\//.test(ua))||/iPad|iPhone/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let force=false;try{force=localStorage.getItem('cm-dark-js')==='1'}catch{}if(!wk&&!force)return;
- const own=document.documentElement;own.classList.add('cm-dark-js');
+ own.classList.add('cm-dark-js');
  const SEL=':is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6,.notenfarben) *):not(input.task-raw-score),.nsc-bar>i,.exam-progress .ep-fill,.classroom-quick .classroom-rating-choice,i.hs-sw';
  const st=document.createElement('style');st.textContent='html.cm-dark-js.cm-dark-grades :is('+SEL+'){filter:none!important}';document.head.append(st);
  /* brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25) – Schritt für Schritt wie im Browser (sRGB, nach jedem Schritt begrenzt) */
@@ -10973,15 +10559,16 @@ function openSubjectGradeSettings(subject,ende){
  function stsStaffeln(track){const width=track.getBoundingClientRect().width||1,items=[...track.children].map(h=>({h,x:(parseFloat(h.style.left)||0)/100*width})).sort((a,b)=>a.x-b.x),used={};
   for(const sel of ['.sts-tag','.sts-lab']){const rows=[];for(const it of items){const el=it.h.querySelector(sel),w=el.getBoundingClientRect().width||40,l=it.x-w/2,r=it.x+w/2;let row=rows.findIndex(end=>l>=end+4);if(row<0){row=rows.length;rows.push(r)}else rows[row]=r;if(sel==='.sts-tag')el.style.bottom=(46+row*30)+'px';else el.style.top=(42+row*22)+'px'}used[sel]=Math.max(1,rows.length)}
   track.style.marginTop=(50+(used['.sts-tag']-1)*30)+'px';track.style.marginBottom=(62+(used['.sts-lab']-1)*22)+'px'}
- // Regler 0–100 % der Rohpunkte mit einem Griff je Grenze
- function renderSlider(){for(const art of tests.intern?['z','n']:['z']){const track=d.querySelector('[data-sts-track='+art+']'),G=testGrenzen(art),namen=art==='n'?[1,2,3,4,5,6]:SYMBOLS;
-  if(track.children.length!==G.length)track.innerHTML=G.map((_,i)=>{const t=namen[i]+' / '+namen[i+1];return '<button type="button" class="sts-handle" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Grenze '+t+'"><span class="sts-tag"></span><span class="sts-lab">'+t+'</span></button>'}).join('');
+ /* Schieber der Notengrenzen: ein Griff je Grenze, ziehen oder mit den Pfeiltasten verschieben. namen an den Griffen, werte() in Prozent, setze(i,wert); links steht 100 %, bei Fehlern 0 und rechts achse(). Zurück kommt der Farbverlauf */
+ function schieber(track,{namen,werte,setze,fehler=()=>false,achse}){const ort=v=>fehler()?Math.min(100,v/achse()*100):100-v;
+  if(track.children.length!==namen.length)track.innerHTML=namen.map(n=>'<button type="button" class="sts-handle" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Grenze '+n+'"><span class="sts-tag"></span><span class="sts-lab">'+n+'</span></button>').join('');
   const griff=e=>{const h=e.target.closest('.sts-handle');return [h,[...track.children].indexOf(h)]};
-  track.onpointerdown=e=>{const [h,i]=griff(e);if(!h)return;e.preventDefault();h.setPointerCapture(e.pointerId);h.classList.add('is-drag');h.onpointermove=ev=>{const r=track.getBoundingClientRect();stsSet(art,i,Math.round((100-(ev.clientX-r.left)/r.width*100)*2)/2)};h.onpointerup=h.onpointercancel=()=>{h.classList.remove('is-drag');h.onpointermove=null}};
-  track.onkeydown=e=>{const [h,i]=griff(e),step={ArrowLeft:.5,ArrowDown:-.5,ArrowRight:-.5,ArrowUp:.5}[e.key];if(!h||step===undefined)return;e.preventDefault();stsSet(art,i,testGrenzen(art)[i]+step*(e.shiftKey?10:1))};
-  const b=[0,...G.map(x=>100-x),100];track.style.background='linear-gradient(90deg,'+b.slice(1).map((x,i)=>STS_COLORS[i]+' '+b[i]+'% '+x+'%').join(',')+')';
-  G.forEach((x,i)=>{const h=track.children[i],tag=h.firstElementChild;h.style.left=(100-x)+'%';h.setAttribute('aria-valuenow',String(x));h.setAttribute('aria-valuetext',fmt(x)+' %');tag.textContent=fmt(x)+' %';tag.style.background=STS_COLORS[i]});
-  stsStaffeln(track)}}
+  track.onpointerdown=e=>{const [h,i]=griff(e);if(!h)return;e.preventDefault();h.setPointerCapture(e.pointerId);h.classList.add('is-drag');h.onpointermove=ev=>{const r=track.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*100;setze(i,Math.round((fehler()?x*achse()/100:100-x)*2)/2)};h.onpointerup=h.onpointercancel=()=>{h.classList.remove('is-drag');h.onpointermove=null}};
+  track.onkeydown=e=>{const [h,i]=griff(e),schritt={ArrowLeft:.5,ArrowUp:.5,ArrowRight:-.5,ArrowDown:-.5}[e.key];if(!h||schritt===undefined)return;e.preventDefault();setze(i,werte()[i]+(fehler()?-schritt:schritt)*(e.shiftKey?10:1))};
+  const W=werte(),kanten=[0,...W.map(ort),100],verlauf='linear-gradient(90deg,'+kanten.slice(1).map((x,i)=>STS_COLORS[i]+' '+kanten[i]+'% '+x+'%').join(',')+')';track.style.background=verlauf;
+  W.forEach((x,i)=>{const h=track.children[i],tag=h.firstElementChild;h.style.left=ort(x)+'%';h.setAttribute('aria-valuenow',String(x));h.setAttribute('aria-valuetext',fmt(x)+' %');tag.textContent=fmt(x)+' %';tag.style.background=STS_COLORS[i]});
+  stsStaffeln(track);return verlauf}
+ function renderSlider(){for(const art of tests.intern?['z','n']:['z']){const namen=art==='n'?[1,2,3,4,5,6]:SYMBOLS;schieber(d.querySelector('[data-sts-track='+art+']'),{namen:testGrenzen(art).map((_,i)=>namen[i]+' / '+namen[i+1]),werte:()=>testGrenzen(art),setze:(i,v)=>stsSet(art,i,v)})}}
  function stsSet(art,i,value){const G=testGrenzen(art);value=Math.max((G[i+1]??0)+.5,Math.min(i?G[i-1]-.5:100,value));if(!Number.isFinite(value))return;
   if(art==='n')tests.intern.grenzen={...alsNoten(G),[i+1]:value};
   else if(i===3&&!tests.manual)tests.pass=Math.max(1,value);
@@ -11005,7 +10592,7 @@ function openSubjectGradeSettings(subject,ende){
  function readTests(){captureTests();if(ow&&!(Number(ow.participation)>=0&&Number(ow.tests)>=0&&Math.abs(Number(ow.participation)+Number(ow.tests)-100)<.001))return 'Tests: Mündliche Mitarbeit und Tests müssen zusammen 100 % ergeben.';const p=Number(tests.pass);if(!(p>0&&p<=100))return 'Bitte eine Grenze für ausreichend zwischen 1 und 100 % eingeben.';if(tests.manual){let prev=101;for(let v=1;v<=(tests.intern?4:5);v++){const x=Number(tests.ratios?.[v]);if(!Number.isFinite(x)||x<0||x>100||x>=prev)return 'Bitte die Prozentgrenzen der Zeichen absteigend eingeben; „'+SYMBOLS[v-1]+'“ passt nicht.';prev=x}}return ''}
  // Reiter „Klausuren“ (Oberstufe): eigener Zustand, gespeichert unter __klausurSettings.
  const klausurPrior=klausurSaved(subject),kcfg=structuredClone(klausurSettings(klausurPrior));let kbasis=kcfg.mode==='direct'?'direct':kcfg.mode==='errors'?'errors':'points',klausurDirty=false,kErrAxis=null;kcfg.other2??=kcfg.other;kcfg.ratioOther2??=kcfg.ratioOther;kcfg.ratioExams2??=kcfg.ratioExams;
- const K_COLORS=['#5fcf91','#b9e08f','#fff36b','#f6d36b','#e6877d','#c8635e'],K_HANDLES=['13','10','7','4','1'],K_LABELS=['13 | 12','10 | 9','7 | 6','4 | 3','1 | 0'],K_POINTS=60,K_WORDS=100;
+ const K_HANDLES=['13','10','7','4','1'],K_LABELS=['13 | 12','10 | 9','7 | 6','4 | 3','1 | 0'],K_POINTS=60,K_WORDS=100;
  const kB=()=>kbasis==='direct'?'points':kbasis;function kVal(label){return Number(kcfg[kB()][label])}
  function kAxis(){if(kbasis!=='errors')return 100;if(kErrAxis===null)kErrAxis=Math.min(100,Math.max(20,Math.ceil(kVal('1')*1.5/10)*10));return kErrAxis}
  function kX(v){return kbasis==='errors'?Math.min(100,v/kAxis()*100):100-v}
@@ -11016,15 +10603,9 @@ function openSubjectGradeSettings(subject,ende){
  function kSet(n,value){if(!kcfg.manual){if(n===3){kRescale(Math.round(value*2)/2);return}kcfg.manual=true}const err=kbasis==='errors',vals=K_HANDLES.map(kVal),i=n;value=Math.round(value*2)/2;
   const hi=err?(i===4?kAxis()-.5:vals[i+1]-.5):(i===0?99.5:vals[i-1]-.5),lo=err?(i===0?.5:vals[i-1]+.5):(i===4?.5:vals[i+1]+.5);value=Math.max(lo,Math.min(hi,value));if(!Number.isFinite(value))return;
   kCapture();kcfg[kB()][K_HANDLES[i]]=value;kSpread();klausurDirty=true;renderKlausur()}
- function renderKlausurSlider(){const track=d.querySelector('[data-ks-track]');if(!track)return;const err=kbasis==='errors',vals=K_HANDLES.map(kVal);
-  if(!track.children.length){K_HANDLES.forEach((l,i)=>{const h=document.createElement('button');h.type='button';h.className='sts-handle';h.dataset.i=i;h.setAttribute('role','slider');h.setAttribute('aria-label','Grenze '+K_LABELS[i]);h.innerHTML='<span class="sts-tag"></span><span class="sts-lab">'+K_LABELS[i]+'</span>';track.append(h)});
-   track.addEventListener('pointerdown',e=>{const h=e.target.closest('.sts-handle');if(!h)return;e.preventDefault();h.setPointerCapture(e.pointerId);h.classList.add('is-drag');const move=ev=>{const r=track.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*100;kSet(Number(h.dataset.i),kbasis==='errors'?x*kAxis()/100:100-x)};const up=()=>{h.classList.remove('is-drag');h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
-   track.addEventListener('keydown',e=>{const h=e.target.closest('.sts-handle');if(!h)return;const dir={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(dir===undefined)return;e.preventDefault();const i=Number(h.dataset.i),v=kVal(K_HANDLES[i]),step=.5*(e.shiftKey?10:1);kSet(i,v+(kbasis==='errors'?dir:-dir)*step)})}
-  const edges=[0,...vals.map(kX),100],base='linear-gradient(90deg,'+K_COLORS.map((c,i)=>c+' '+edges[i]+'% '+edges[i+1]+'%').join(',')+')';
+ function renderKlausurSlider(){const track=d.querySelector('[data-ks-track]');if(!track)return;const err=kbasis==='errors',base=schieber(track,{namen:K_LABELS,werte:()=>K_HANDLES.map(kVal),setze:kSet,fehler:()=>kbasis==='errors',achse:kAxis});
   // 4 Punkte = nicht bestanden: immer schraffiert (wie überall in der App).
-  {const tw=track.getBoundingClientRect().width||0,a=kX(Number(kcfg[kB()]['5'])),b=kX(kVal('4')),l=Math.min(a,b)/100*tw,w=Math.abs(b-a)/100*tw;track.style.background=tw?'repeating-linear-gradient(135deg,#f68880 0 3px,#ffd65c 3px 8px) '+l+'px 0/'+w+'px 100% no-repeat,'+base:base}
-  for(const h of track.children){const i=Number(h.dataset.i),v=vals[i];h.style.left=kX(v)+'%';h.setAttribute('aria-valuenow',String(v));h.setAttribute('aria-valuetext',fmt(v)+' %');const tag=h.querySelector('.sts-tag');tag.textContent=fmt(v)+' %';tag.style.background=K_COLORS[i]}
-  stsStaffeln(track);
+  const tw=track.getBoundingClientRect().width,a=kX(Number(kcfg[kB()]['5'])),b=kX(kVal('4')),l=Math.min(a,b)/100*tw,w=Math.abs(b-a)/100*tw;if(tw)track.style.background='repeating-linear-gradient(135deg,#f68880 0 3px,#ffd65c 3px 8px) '+l+'px 0/'+w+'px 100% no-repeat,'+base;
   d.querySelector('[data-ks-left]').textContent=err?'0 % Fehler':'100 % der Rohpunkte';d.querySelector('[data-ks-right]').textContent=err?kAxis()+' % Fehler':'0 %';}
  function renderKlausur(){const err=kbasis==='errors',sc=kcfg[kB()];{const dir=kbasis==='direct';d.querySelector('.k-scale-area').hidden=dir;d.querySelector('[data-kind-panel=klausuren] .k-direct-hint').hidden=!dir;sgAuto('k',!!kcfg.manual,dir);const pi=field('kPass');pi.value=subjectRound(kVal('4'));pi.disabled=!!kcfg.manual;sgPassText('k',kbasis==='errors');d.querySelectorAll('[data-k-sep]').forEach(x=>x.textContent=kcfg.weightMode==='ratio'?':':'·')}
   d.querySelectorAll('[data-k-basis]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.kBasis===kbasis)));
@@ -11062,20 +10643,13 @@ function openSubjectGradeSettings(subject,ende){
  function spreadTendencies(b){const error=b==='errors',scale=config[b];for(let n=1;n<=5;n++){const low=subjectBoundary(config,b,n+'−'),edge=n===1?(error?0:100):subjectBoundary(config,b,(n-1)+'−'),step=(edge-low)/3;scale[n+'']=subjectRound(low+step);scale[n+'+']=subjectRound(low+2*step)}}
  // „Grenzen verschieben“ für Klassenarbeiten: fünf Griffe an den Grenzen zwischen ganzen Noten (1/2 … 5/6).
  // Links immer die beste Note (grün). Tendenzen werden beim Ziehen gleichmäßig im Notenbereich verteilt.
- const EX_POINTS=40,EX_WORDS=100,ESS_COLORS=['#5fcf91','#b9e08f','#fff36b','#f6d36b','#e6877d','#c8635e'];
+ const EX_POINTS=40,EX_WORDS=100;
  function essValues(){return [1,2,3,4,5].map(n=>Number(subjectBoundary(config,basis,n+'−')))}
  let errAxis=null;function essAxis(){if(basis!=='errors')return 100;if(errAxis===null)errAxis=Math.min(100,Math.max(20,Math.ceil(Number(subjectBoundary(config,'errors','5−'))*2/10)*10));return errAxis}
- function essX(v){return basis==='errors'?Math.min(100,v/essAxis()*100):100-v}
  function essSet(n,value){if(!config.manual){if(n===4){eRescale(Math.round(value*2)/2);return}config.manual=true}const err=basis==='errors',vals=essValues(),i=n-1;value=Math.round(value*2)/2;
   const hi=err?(n===5?essAxis()-.5:vals[i+1]-.5):(n===1?99.5:vals[i-1]-.5),lo=err?(n===1?.5:vals[i-1]+.5):(n===5?.5:vals[i+1]+.5);value=Math.max(lo,Math.min(hi,value));if(!Number.isFinite(value))return;
   capture();config[basis][n+'−']=value;spreadTendencies(basis);examsDirty=true;render()}
- function renderExamSlider(){const track=d.querySelector('[data-ess-track]');if(!track)return;const err=basis==='errors',vals=essValues();
-  if(!track.children.length){for(let n=1;n<=5;n++){const h=document.createElement('button');h.type='button';h.className='sts-handle';h.dataset.n=n;h.setAttribute('role','slider');h.setAttribute('aria-label','Grenze '+n+' / '+(n+1));h.innerHTML='<span class="sts-tag"></span><span class="sts-lab">'+n+' / '+(n+1)+'</span>';track.append(h)}
-   track.addEventListener('pointerdown',e=>{const h=e.target.closest('.sts-handle');if(!h)return;e.preventDefault();h.setPointerCapture(e.pointerId);h.classList.add('is-drag');const move=ev=>{const r=track.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*100;essSet(Number(h.dataset.n),basis==='errors'?x*essAxis()/100:100-x)};const up=()=>{h.classList.remove('is-drag');h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
-   track.addEventListener('keydown',e=>{const h=e.target.closest('.sts-handle');if(!h)return;const dir={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(dir===undefined)return;e.preventDefault();const n=Number(h.dataset.n),v=essValues()[n-1],step=.5*(e.shiftKey?10:1);essSet(n,v+(basis==='errors'?dir:-dir)*step)})}
-  const edges=[0,...vals.map(essX),100];track.style.background='linear-gradient(90deg,'+ESS_COLORS.map((c,i)=>c+' '+edges[i]+'% '+edges[i+1]+'%').join(',')+')';
-  for(const h of track.children){const n=Number(h.dataset.n),v=vals[n-1];h.style.left=essX(v)+'%';h.setAttribute('aria-valuenow',String(v));h.setAttribute('aria-valuetext',fmt(v)+' %');const tag=h.querySelector('.sts-tag');tag.textContent=fmt(v)+' %';tag.style.background=ESS_COLORS[n-1]}
-  stsStaffeln(track);
+ function renderExamSlider(){const track=d.querySelector('[data-ess-track]');if(!track)return;const err=basis==='errors';schieber(track,{namen:['1 / 2','2 / 3','3 / 4','4 / 5','5 / 6'],werte:essValues,setze:(i,v)=>essSet(i+1,v),fehler:()=>basis==='errors',achse:essAxis});
   d.querySelector('[data-ess-left]').textContent=err?'0 % Fehler':'100 % der Rohpunkte';d.querySelector('[data-ess-right]').textContent=err?essAxis()+' % Fehler':'0 %';}
  function render(){
   const error=basis==='errors',rows=subjectScaleRows(config,error,config.tendencies);
@@ -11143,9 +10717,9 @@ d.querySelector('[data-cancel]').onclick=()=>d.close();d.onclose=()=>{d.remove()
  const visible=row=>!row.classList.contains('hide')&&!row.hidden;
  function snapshot(){
   const rows=[];[...source.children].forEach((row,rowIndex)=>{if(!visible(row))return;
-   const clone=row.cloneNode(true);clone.querySelectorAll('button').forEach((b,i)=>b.dataset.navIndex=String(i));clone.querySelector('#addPageQuick')?.remove();/* „＋ Details“ erscheint nicht im Navigationsmenü. */if(![...clone.querySelectorAll('button')].some(b=>!b.closest('.hide')&&!b.hidden))return;clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-   const selected=[...row.querySelectorAll('[aria-selected="true"]')].filter(b=>!b.closest('.hide'));const font=selected[0]?getComputedStyle(selected[0]).font:'';
-   rows.push({rowIndex,className:row.className,html:clone.outerHTML,selected:selected.map(b=>[...b.childNodes].filter(n=>!(n.classList&&n.classList.contains('ct-st'))).map(n=>n.textContent).join('').trim()),font})});
+   const clone=row.cloneNode(true);clone.querySelectorAll('button').forEach((b,i)=>b.dataset.navIndex=String(i));if(![...clone.querySelectorAll('button')].some(b=>!b.closest('.hide')&&!b.hidden))return;clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+   const selected=[...row.querySelectorAll('[aria-selected="true"]')].filter(b=>!b.closest('.hide'));
+   rows.push({rowIndex,className:row.className,html:clone.outerHTML,selected:selected.map(b=>[...b.childNodes].filter(n=>!(n.classList&&n.classList.contains('ct-st'))).map(n=>n.textContent).join('').trim())})});
   return {rows,examSelected:!!source.querySelector('#examTabs [aria-selected="true"]')};
  }
  let timer=0;
@@ -11747,7 +11321,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
     if((classesBySubject[id]||[]).some(c=>norm(c.label)===norm(g.display))){skipped.push(g.display+' ('+g.subject+', schon vorhanden)');continue}
     window.classroomCreateClassDialog=()=>Promise.resolve({label:g.display,people:g.students.map(p=>({name:p.name,gender:p.gender||''})),gradingSystem:g.system});
     await addClass();const item=(classesBySubject[id]||[]).find(c=>norm(c.label)===norm(g.display));if(item){if(g.epoch!=='year')item.epoch=g.epoch;made++}}
-   /* Fächer ohne Lerngruppe ausblenden */for(const [sid,v] of Object.entries(subjects))if(!(classesBySubject[sid]||[]).length){try{v.custom?await removeCustomSubject(sid,true):await removeBuiltInSubject(sid,true)}catch(e){console.error(e)}}
+   /* Fächer ohne Lerngruppe ausblenden */for(const sid of Object.keys(subjects))if(!(classesBySubject[sid]||[]).length){try{await removeSubject(sid,true)}catch(e){console.error(e)}}
   }finally{window.classroomCreateClassDialog=orig;persistClasses();/* 1.933: Epochal (2. Hj.) gleich mit 2. Halbjahr */try{window.classroomHalfYearNext?.epochFix?.()}catch{}renderClassNavigation();renderAll?.()}
   try{window.classroomEmptyStart?.()}catch{}
   return `${made} Klasse${made===1?'':'n'} angelegt.`+(skipped.length?' Übersprungen: '+skipped.join(', ')+'.':'')}
@@ -12094,22 +11668,23 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
   const prev=D.activeElement;D.addEventListener('copy',h,true);try{t.select();t.setSelectionRange(0,txt.length);done=D.execCommand('copy')&&done||done}catch{}finally{D.removeEventListener('copy',h,true);t.remove();try{prev?.focus?.({preventScroll:true})}catch{}}
   return done}
  function isvSend(box,o){const url=isvUrl();box.hidden=false;
-  if(!url){box.innerHTML=`<p><b>IServ-Elternbrief</b> – einmalig die Adresse der Seite „Neuer Elternbrief“ eintragen (in IServ: Elternbriefe → Neu, dann aus der Adresszeile kopieren):</p><label class="cr-sig"><input type="url" placeholder="https://meine-schule.de/iserv/parentletter/create/new"></label><div class="cr-row"><button type="button" class="cr-pri" data-isv-save>Speichern</button></div>`;
-   box.querySelector('[data-isv-save]').onclick=()=>{const v=box.querySelector('input').value.trim();if(!/^https:\/\//i.test(v)){box.querySelector('input').focus();return}let t={};try{t=JSON.parse(localStorage.getItem(TKEY)||'{}')||{}}catch{}t.iserv=v;try{localStorage.setItem(TKEY,JSON.stringify(t))}catch{}isvSend(box,o)};return false}
+  if(!url){isvSetup(box,()=>isvSend(box,o));return false}
   /* 15.47: Brieftext sofort (im selben Klick) kopieren, dann IServ öffnen – dort nur noch ⌘V */const cp=Promise.resolve(isvCopySync(o.text()));
   if(!o.linked)try{TOP.defaultView.open(url,'_blank','noopener')}catch{}
   box.innerHTML=`<p><b>IServ-Elternbrief</b> – IServ ist geöffnet (rechts). <b>Der Brieftext ist schon kopiert:</b> in IServ ins Textfeld klicken und ⌘V drücken. Name und Titel bei Bedarf hier kopieren, dann in IServ „Senden“:</p><div class="cr-row"><button type="button" data-isv-c="n">① Name: ${esc(o.name)}</button><button type="button" data-isv-c="t">② Titel kopieren</button><button type="button" data-isv-c="b">③ Text kopieren</button><button type="button" data-isv-open>IServ erneut öffnen</button></div><p class="cr-isvst" role="status"></p><p class="cr-isvhint">Den Namen bei „Eltern von“ einfügen und in der Liste auswählen. Wer eine Bestätigung möchte, wählt unter „Rückmeldung“ eine Option. Die IServ-Adresse lässt sich unter Elternbrief-Vorlagen ändern.</p>`;
   const st=box.querySelector('.cr-isvst');
   cp.then(ok=>{if(!st.textContent)st.textContent=ok?'✓ Brieftext kopiert – in IServ ins Textfeld klicken und ⌘V drücken.':'Automatisches Kopieren nicht möglich – bitte ③ „Text kopieren“ drücken.'});
-  box.querySelectorAll('[data-isv-c]').forEach(b=>b.onclick=async()=>{const k=b.dataset.isvC,txt=k==='n'?o.name:k==='t'?o.title:o.text();/* 15.52: erst synchron kopieren (zuverlässig in der Chrome-Web-App), sonst Zwischenablage-API mit Zeitlimit */let ok=false;try{ok=isvCopySync(txt,k==='b')}catch{}if(!ok)ok=await Promise.race([isvCopy(txt,k==='b'),new Promise(r=>setTimeout(()=>r(false),1500))]);b.classList.toggle('cr-copied',ok);setTimeout(()=>b.classList.remove('cr-copied'),1600);st.textContent=ok?({n:'Name',t:'Titel',b:'Text'}[k])+' kopiert – jetzt in IServ einfügen (⌘V).':'Kopieren nicht möglich – bitte von Hand markieren und kopieren.'});
+  isvKnoepfe(box,o,st);
   box.querySelector('[data-isv-open]').onclick=()=>{try{TOP.defaultView.open(isvUrl(),'_blank','noopener')}catch{}};return true}
  /* 15.53: Elternbrief-Fenster zeigt die Kopierknöpfe sofort; der blaue Knopf kopiert nur den Link zu „Neuer Elternbrief“ (nichts wird geöffnet) */
  async function isvCopyAny(txt,rich){let ok=false;try{ok=isvCopySync(txt,rich)}catch{}if(!ok)ok=await Promise.race([isvCopy(txt,rich),new Promise(r=>setTimeout(()=>r(false),1500))]);return ok}
  function isvFlash(b,ok){b.classList.toggle('cr-copied',ok);setTimeout(()=>b.classList.remove('cr-copied'),1600)}
+ /* ①–③: Name, Titel und Text einzeln kopieren */
+ function isvKnoepfe(box,o,st){box.querySelectorAll('[data-isv-c]').forEach(b=>b.onclick=async()=>{const k=b.dataset.isvC,ok=await isvCopyAny(k==='n'?o.name:k==='t'?o.title:o.text(),k==='b');isvFlash(b,ok);st.textContent=ok?({n:'Name',t:'Titel',b:'Text'}[k])+' kopiert – jetzt in IServ einfügen (⌘V).':'Kopieren nicht möglich – bitte von Hand markieren und kopieren.';if(ok&&k==='b')o.onText?.()})}
  function isvPanel(box,o){box.hidden=false;
   box.innerHTML=`<p><b>IServ-Elternbrief</b> – mit dem blauen Knopf den Link kopieren und im Browser öffnen (Adresszeile, ⌘V). Dann nacheinander kopieren und in IServ einfügen (⌘V), zum Schluss „Senden“:</p><div class="cr-row"><button type="button" data-isv-c="n">① Name: ${esc(o.name)}</button><button type="button" data-isv-c="t">② Titel kopieren</button><button type="button" data-isv-c="b">③ Text kopieren</button></div><p class="cr-isvst" role="status"></p><p class="cr-isvhint">Den Namen bei „Eltern von“ einfügen und in der Liste auswählen. Wer eine Bestätigung möchte, wählt unter „Rückmeldung“ eine Option. Die IServ-Adresse lässt sich unter Elternbrief-Vorlagen ändern.</p>`;
   const st=box.querySelector('.cr-isvst');o.status=t=>{st.textContent=t};
-  box.querySelectorAll('[data-isv-c]').forEach(b=>b.onclick=async()=>{const k=b.dataset.isvC,ok=await isvCopyAny(k==='n'?o.name:k==='t'?o.title:o.text(),k==='b');isvFlash(b,ok);st.textContent=ok?({n:'Name',t:'Titel',b:'Text'}[k])+' kopiert – jetzt in IServ einfügen (⌘V).':'Kopieren nicht möglich – bitte von Hand markieren und kopieren.';if(ok&&k==='b')o.onText?.()})}
+  isvKnoepfe(box,o,st)}
  function isvSetup(box,done){box.hidden=false;box.innerHTML=`<p><b>IServ-Elternbrief</b> – einmalig die Adresse der Seite „Neuer Elternbrief“ eintragen (in IServ: Elternbriefe → Neu, dann aus der Adresszeile kopieren):</p><label class="cr-sig"><input type="url" placeholder="https://meine-schule.de/iserv/parentletter/create/new"></label><div class="cr-row"><button type="button" class="cr-pri" data-isv-save>Speichern</button></div>`;
   box.querySelector('[data-isv-save]').onclick=()=>{const v=box.querySelector('input').value.trim();if(!/^https:\/\//i.test(v)){box.querySelector('input').focus();return}let t={};try{t=JSON.parse(localStorage.getItem(TKEY)||'{}')||{}}catch{}t.iserv=v;try{localStorage.setItem(TKEY,JSON.stringify(t))}catch{}done()}}
  window.classroomIServLetter=isvSend;
@@ -12276,15 +11851,13 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  const cardVal=c=>parse(c.querySelector('.qs-big')?.textContent);
 
  function order(cards){let mode=get();cards.forEach((c,i)=>{if(!c.dataset.idx)c.dataset.idx=String(i)});const items=cards.map(c=>({c,n:(c.querySelector('.qs-name')?.textContent||'').trim(),i:Number(c.dataset.idx),v:mode==='grade'?cardVal(c):null}));return items.sort(sorter(mode,(a,b)=>a.i-b.i)).map(x=>x.c)}
- /* kein Tooltip am iPhone: Antippen des blassen Knopfs zeigt kurz den Hinweis */
- function hint(btn,text){document.querySelector('.ps-hint')?.remove();const h=document.createElement('div');h.className='ps-hint';h.textContent=text;document.body.append(h);const r=btn.getBoundingClientRect();h.style.top=Math.min(window.innerHeight-h.offsetHeight-8,r.bottom+6)+'px';h.style.left=Math.max(8,Math.min(window.innerWidth-h.offsetWidth-8,r.right-h.offsetWidth))+'px';setTimeout(()=>h.remove(),2600)}
  window.classroomPerfOrder=order;
  /* 9.83: Für Druck/Übersicht – Zeilen (mit .name) in der Reihenfolge der sichtbaren Ergebnistabelle */
  window.classroomVisibleOrder=rows=>{if(get()==='name'&&!rev())return rows;const t=[...document.querySelectorAll('.test-detail-panel table.test-detail-results, .exam-combined-results table.task-table')].find(x=>x.offsetParent);if(!t?.tBodies[0])return rows;
   const nm=r=>String(r.cells[0]?.querySelector('input')?.value||r.cells[0]?.textContent||'').trim(),list=[...t.tBodies[0].children].filter(r=>r.cells?.length>1).map(nm),pos=new Map(list.map((n,i)=>[n,i]));
   return rows.map((r,i)=>({r,i,k:pos.has(String(r.name||'').trim())?pos.get(String(r.name||'').trim()):1e6+i})).sort((a,b)=>a.k-b.k).map(x=>x.r)};
  function run(){try{placeDesktop();placePhone()}catch(e){console.warn('Sortierung',e)}}window.classroomPerfSort=run;
- document.addEventListener('click',e=>{const b=e.target.closest?.('[data-psort]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.classList.contains('ps-off')){hint(b,'Noch '+(b.closest('[data-open]')?.dataset.open||'')+' offen – erst möglich, wenn alle Noten da sind');return}if(b.dataset.psort===get())setRev(!rev());else{set(b.dataset.psort);setRev(false)}run()},true);
+ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-psort]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.classList.contains('ps-off')){/* kein Tooltip am iPhone */classroomHinweisBei(b,'Noch '+(b.closest('[data-open]')?.dataset.open||'')+' offen – erst möglich, wenn alle Noten da sind');return}if(b.dataset.psort===get())setRev(!rev());else{set(b.dataset.psort);setRev(false)}run()},true);
  /* nach dem Verlassen eines Feldes der Tabelle umsortieren */
  document.addEventListener('focusout',e=>{const t=e.target.closest?.('table');if(!t||t.contains(e.relatedTarget))return;setTimeout(run,0)},true);
  classroomOnDomChange(run);run();
@@ -12994,13 +12567,12 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  /* „Zurück zum Notenspiegel“ öffnet dieselbe Ansicht wieder – im Unterrichts-Manager, sobald die Noten-Schnellansicht steht */
  function zurueck(von,oben){parent.selectView(von);let n=0;const t=setInterval(()=>{if(von==='sitzplan'&&window.classroomQuickView!==true&&n++<30)return;clearInterval(t);openList(oben)},100)}
  function goTo(it,oben){try{const von=parent.document.querySelector('[data-view][aria-selected="true"]')?.dataset.view;if(von)parent.classroomRueckweg('Zurück zum Notenspiegel',()=>zurueck(von,oben))}catch{}seite(it)}
- /* Seite eines Tests, einer Klassenarbeit oder der Mitarbeit öffnen */
+ /* Seite eines Tests, einer Klassenarbeit oder der Mitarbeit öffnen, mit ihrem Halbjahr und Quartal */
+ window.classroomZeigeSeite=({pageKey,taskId})=>{const g=subjectExamGroups(currentSubject).find(x=>x.pages?.includes(pageKey));
+  if(g){if(g.halfYearId)currentHalfYearId=g.halfYearId;if(g.type==='tests'||g.type==='performance'){(classesBySubject[currentSubject].find(c=>c.id===currentClassId).sharedQuarterSelection??={})[currentHalfYearId]=g.pages.indexOf(pageKey);persistClasses()}else openExamGroup(g)}
+  setPage(taskId&&customPageValues(currentSubject,pageKey).tasks?.find(x=>x.id===taskId)?.testDetail?.pageKey||pageKey)};
  function seite(it){try{if(parent!==window&&typeof parent.selectView==='function')parent.selectView('noten')}catch{}
-  setTimeout(()=>{try{const groups=subjectExamGroups(currentSubject)||[],g=groups.find(x=>(x.pages||[]).includes(it.pageKey));
-   if(g){if(g.halfYearId&&g.halfYearId!==currentHalfYearId)currentHalfYearId=g.halfYearId;if(g.type==='tests'||g.type==='performance'){const q=g.pages.indexOf(it.pageKey);const h=(classesBySubject[currentSubject]||[]).find(c=>c.id===currentClassId);if(h&&q>=0){h.sharedQuarterSelection??={};h.sharedQuarterSelection[currentHalfYearId]=q;try{persistClasses()}catch{}}}
-    else if(typeof openExamGroup==='function'){try{openExamGroup(g)}catch{}}}
-   let key=it.pageKey;if(it.taskId){try{const t=customPageValues(currentSubject,it.pageKey)?.tasks?.find(x=>x.id===it.taskId);if(t?.testDetail?.pageKey)key=t.testDetail.pageKey}catch{}}
-   setPage(key)}catch(e){console.warn('Notenspiegel → Seite',e)}},120)}
+  setTimeout(()=>{try{classroomZeigeSeite(it)}catch(e){console.warn('Notenspiegel → Seite',e)}},120)}
  /* ---------- Auswahl zum Vergleichen ---------- */
  let pick=null;
  function openPick(keep){const n=N();if(!n)return;const own=ownItems(),label=className(),subject=currentSubject;
@@ -13236,13 +12808,16 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
 /* Rohpunkte/Fehler bei Klassenarbeiten: neutrale Felder wie bei Tests (Rahmen, ohne Pfeile) – die Farbe zeigt die Teilnote daneben.
    Enter schließt die Eingabe ab (ohne Sprung); passt keine weitere Ziffer mehr (z. B. „19“ bei max. 20), geschieht das automatisch. */
 (()=>{
- const done=input=>input.blur();
- document.addEventListener('keydown',e=>{const input=e.target.closest?.('input.task-raw-score');if(!input||e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();done(input)},true);
+ /* Hinweis am Feld, wenn mehr eingetippt wird als möglich (auch in den Tests, test-details.js). War das Feld nach der letzten möglichen Ziffer schon fertig, zeigt ihn die nächste Ziffer */
+ const zuViel=window.classroomZuViel=(input,max,was)=>classroomHinweisBei(input,was==='Note'?'Noten von 1 bis '+max:'Höchstens '+max.toLocaleString('de-DE')+' '+was.replace('Roh','').replace(/^p/,'P'));
+ let danach=null;const fertig=window.classroomEingabeFertig=(input,max,was)=>{input.blur();danach={bis:Date.now()+1500,zeigen:()=>zuViel(input,max,was)}};
+ document.addEventListener('keydown',e=>{if(danach&&Date.now()<danach.bis&&/^\d$/.test(e.key)&&document.activeElement===document.body)danach.zeigen();danach=null},true);
+ document.addEventListener('keydown',e=>{const input=e.target.closest?.('input.task-raw-score');if(!input||e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();input.blur()},true);
  const zahl=(e,weiter)=>{const input=e.target.closest?.('input.task-raw-score');if(!input||e.inputType?.startsWith('delete'))return;
   const max=Number(input.max),t=input.value.replace(/,/g,'.');if(max>0&&/^\d+(\.\d+)?$/.test(t))weiter(input,t,Number(t),max)};
  /* mehr als die Höchstzahl: Die Ziffer verschwindet, bevor die Tabelle speichert */
- document.addEventListener('input',e=>zahl(e,(input,t,v,max)=>{if(v>max)input.value=(input.dataset.prevRaw||'').replace(/\./g,',');else input.dataset.prevRaw=t}),true);
- document.addEventListener('input',e=>zahl(e,(input,t,v,max)=>{const step=Number(input.step)||1,half=step<1,decimal=t.includes('.');const more=!decimal&&((v>0&&v*10<=max)||(half&&v+step<=max));if(!more)done(input)}));
+ document.addEventListener('input',e=>zahl(e,(input,t,v,max)=>{if(v>max){input.value=(input.dataset.prevRaw||'').replace(/\./g,',');zuViel(input,max,input.placeholder)}else input.dataset.prevRaw=t}),true);
+ document.addEventListener('input',e=>zahl(e,(input,t,v,max)=>{const step=Number(input.step)||1,half=step<1,decimal=t.includes('.');const more=!decimal&&(/* hinter der Note fehlt vielleicht noch + oder − */input.placeholder==='Note'||(v>0&&v*10<=max)||(half&&v+step<=max));if(!more)fertig(input,max,input.placeholder)}));
  document.addEventListener('focusin',e=>{const input=e.target.closest?.('input.task-raw-score');if(input)input.dataset.prevRaw=input.value});
  /* 1.776: Rohwerte mit Komma (5,5); „,5“ bzw. „.5“ = 0,5. Gespeichert wird mit Punkt (saveTaskRaw), angezeigt mit Komma */const showComma=i=>{const v=i.value,n=v.replace(/\./g,',').replace(/^\s*,/,'0,');if(n===v)return;const pos=(i.selectionStart??v.length)+(n.length-v.length);i.value=n;try{if(document.activeElement===i)i.setSelectionRange(pos,pos)}catch{}};document.addEventListener('input',e=>{const i=e.target;if(i?.matches?.('input.task-raw-score'))showComma(i)},true);classroomOnDomChange(()=>{for(const i of document.querySelectorAll('input.task-raw-score'))if(i.value.includes('.'))showComma(i)});
 })();
@@ -13447,11 +13022,12 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
  let qlSig='';const sigNow=()=>{const b=document.querySelector('.qs-cards');return (b?b.textContent:'')+'|'+(document.querySelector('.pl-seg.pl-view [aria-pressed=true]')?.textContent||'')+'|'+LAND.matches};
  window.classroomCardsLandAuto=force=>{if(qlBusy)return;if(force)qlSig='';const g=sigNow();if(g===qlSig&&!ql.hidden===landOn())return;qlSig=g;qlLater()};
  /* Halbjahresnote aus der Halbjahresübersicht lesen (die Seite wird dazu unsichtbar aufgebaut, höchstens alle 3 s) */
- PK.semAt=0;PK.semKey='';
- function halfYearNote(name){try{if(!window.classroomRenderSummary)return null;const sem=subjectExamGroups(currentSubject).find(g=>g.type==='semester'&&g.halfYearId===currentHalfYearId),key=sem?.pages?.[0];if(!key||key===activePage)return null;
+ let semAt=0,semKey='';const semSeite=()=>subjectExamGroups(currentSubject).find(g=>g.type==='semester'&&g.halfYearId===currentHalfYearId)?.pages?.[0];
+ PK.semTable=()=>{const key=semSeite();if(!key)return null;
   const pn=document.querySelector(`[data-custom-panel="${CSS.escape(key)}"]`);if(!pn)return null;
-  if(!pn.querySelector('table:not(.kn)')||PK.semKey!==currentSubject+'|'+currentClassId+'|'+key||Date.now()-PK.semAt>3000){classroomRenderSummary(currentSubject,key);PK.semAt=Date.now();PK.semKey=currentSubject+'|'+currentClassId+'|'+key}
-  const t=pn.querySelector('table:not(.kn)');if(!t?.tHead)return null;const heads=[...t.tHead.rows[0].cells].map(c=>c.textContent.replace(/\s+/g,' ').trim());
+  if(!pn.querySelector('table:not(.kn)')||semKey!==currentSubject+'|'+currentClassId+'|'+key||Date.now()-semAt>3000){classroomRenderSummary(currentSubject,key);semAt=Date.now();semKey=currentSubject+'|'+currentClassId+'|'+key}
+  const t=pn.querySelector('table:not(.kn)');return t?.tHead?t:null}
+ function halfYearNote(name){try{const t=semSeite()===activePage?null:PK.semTable();if(!t)return null;const heads=[...t.tHead.rows[0].cells].map(c=>c.textContent.replace(/\s+/g,' ').trim());
   const row=[...t.tBodies[0].rows].find(r=>r.cells[0]?.textContent.trim()===name);if(!row)return null;let calc=null,set=null;
   let other=null;heads.forEach((h,k)=>{if(/^Sonstige Mitarbeit/.test(h)){const c=row.cells[k],sp=c?.querySelector('span'),tx=(sp||c)?.textContent.trim();if(tx&&tx!=='—'){const f=PK.fmtMean(tx,sp?.className||'');other={text:f.text,cls:f.cls,soft:true,hint:'Vorschlag aus der Sonstigen Mitarbeit (noch keine Klassenarbeit)'}}return}if(!/^Halbjahresnote/.test(h))return;const c=row.cells[k];if(!c)return;const inp=c.querySelector('input');if(inp){if(inp.value.trim())set={text:inp.value.trim(),cls:inp.className.replace(/\bquarter-summary-input\b/,'')}}else{const sp=c.querySelector('span'),tx=(sp||c).textContent.trim();if(tx&&tx!=='—'){const f=PK.fmtMean(tx,sp?.className||'');calc={text:f.text,cls:f.cls,soft:true}}}});
   /* 8.11: ohne Klassenarbeit ist die Halbjahresnote noch nicht errechenbar – dann die Sonstige Mitarbeit des Halbjahres als Vorschlag */
@@ -13524,7 +13100,7 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
 /* iPhone-Karten 3/3 – Halbjahr, Gewichtung und Aufbau der Liste */
 (()=>{
  const PK=window.cmNotenIphone??={};
- Object.assign(PK,{schedule,semTable});
+ Object.assign(PK,{schedule});
  let planned=false;
  document.addEventListener('classroom-student-note',()=>schedule());
  function schedule(){if(planned)return;planned=true;requestAnimationFrame(()=>{planned=false;run()})}
@@ -13533,17 +13109,13 @@ if(parent!==window)for(const name of ['pointerdown','input','change','paste','dr
     (keine eigene Rechnung); Ø Mündlich/Tests = Ø Q1 und Ø Q2 je zur Hälfte (nur Anzeige); darunter klein „Q1 … · Q2 …“ */
  const viewHj=()=>{try{return localStorage.getItem('classroom-cards-view-v1')!=='q'}catch{return true}};
  window.classroomCardsHalf={on:viewHj,refresh(){for(const b of document.querySelectorAll('.qs-cards'))b.dataset.sig='';schedule()}};
- function semTable(){const sem=subjectExamGroups(currentSubject).find(g=>g.type==='semester'&&g.halfYearId===currentHalfYearId),key=sem?.pages?.[0];if(!key)return null;
-  const pn=document.querySelector(`[data-custom-panel="${CSS.escape(key)}"]`);if(!pn)return null;
-  if(!pn.querySelector('table:not(.kn)')||PK.semKey!==currentSubject+'|'+currentClassId+'|'+key||Date.now()-PK.semAt>3000){classroomRenderSummary(currentSubject,key);PK.semAt=Date.now();PK.semKey=currentSubject+'|'+currentClassId+'|'+key}
-  const t=pn.querySelector('table:not(.kn)');return t?.tHead?t:null}
  function cellOf(table,name,re){const heads=[...table.tHead.rows[0].cells].map(c=>c.textContent.replace(/\s+/g,' ').trim()),k=heads.findIndex(h=>re.test(h));if(k<0)return null;const row=[...table.tBodies[0].rows].find(r=>r.cells[0]?.textContent.trim()===name);const c=row?.cells[k];if(!c)return null;const sp=c.querySelector('span'),tx=(sp||c).textContent.trim();return tx&&tx!=='—'?{text:tx,cls:sp?.className||'',...(c.dataset?.alt!=null?{alt:Number(c.dataset.alt)}:{})}:null}
  const numOf=t=>{if(t==null||!String(t).trim())return null;const v=Number(String(t).trim().replace(',','.'));return Number.isFinite(v)?v:null};
  function setVal(el,it){if(!el||!it)return;const f=PK.fmtMean(it.text,it.cls);el.textContent=f.text;el.className=f.cls||'';}
  function halfify(panel){
   if(!document.documentElement.classList.contains('ph-lite')||!viewHj())return;const table=panel.querySelector('table:not(.kn)');if(!table?.tHead)return;
   const heads=[...table.tHead.rows[0].cells].map(c=>c.textContent.replace(/\s+/g,' ').trim());if(!heads.some(h=>/^Q1 · /.test(h)))return;
-  const sem=semTable(),pts=typeof classUsesGradePoints==='function'&&classUsesGradePoints();let changed=false;
+  const sem=PK.semTable(),pts=typeof classUsesGradePoints==='function'&&classUsesGradePoints();let changed=false;
   for(const card of panel.querySelectorAll('.qs-cards>.qs-card:not(.qd-card)')){if(card.dataset.hj==='1')continue;const name=card.querySelector('.qs-name')?.textContent.trim();if(!name)continue;
    const big=card.querySelector('.qs-top .qs-big');
    card.querySelectorAll('.qs-top .qs-qtag,.qs-top .qs-q1chip,.qs-top .qs-q1sep').forEach(x=>x.style.display='none');
@@ -14218,14 +13790,8 @@ return}
  const DIRECT='__direct';const isRes=k=>/^tasks(-\d+)?$/.test(k),isPts=k=>/^points-/.test(k),isTxt=k=>/^text-/.test(k);
  const groupOf=pageKey=>{try{return subjectExamGroups(currentSubject).find(g=>(!g.type||g.type==='exam')&&(g.pages||[]).includes(pageKey))||null}catch{return null}};
  const scaleOf=(g,base)=>g.pages.find(base==='text'?isTxt:isPts)||null;
- function persist(){const source=subjectPageSource(currentSubject);const record=customSubjects.find(i=>i.id===currentSubject);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems};if(!currentClassId)record.examGroups=source.examGroups}
-  if(subjects[currentSubject].custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}
-  persistExamGroups(currentSubject);if(!subjects[currentSubject].custom)try{localStorage.setItem(defaultsStorageKey,JSON.stringify(percentageDefaults))}catch{}}
- function ensureScale(g,base){const have=scaleOf(g,base);if(have)return {key:have,added:false};const source=subjectPageSource(currentSubject);
-  const system=classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'?'gradePoints':'grades';
-  const existing=new Set(customPagesFor(currentSubject).map(p=>p.key)),baseKey=base+'-'+system;let key=baseKey,n=2;while(existing.has(key))key=baseKey+'-'+n++;
-  source.pages.push(key);source.pageNames[key]=base==='text'?'Fehlerskala':'Rohpunkteskala';const page=customPageForKey(key);percentageDefaults['custom-'+currentSubject+'-'+key+'-pass']=page.defaultPass;
-  const res=g.pages.find(isRes);g.pages.splice(Math.max(0,g.pages.indexOf(res)),0,key);persist();return {key,added:true}}
+ function ensureScale(g,base){const have=scaleOf(g,base);if(have)return {key:have,added:false};
+  const key=neueSkala(base,base==='text'?'Fehlerskala':'Rohpunkteskala');g.pages.splice(Math.max(0,g.pages.indexOf(g.pages.find(isRes))),0,key);seitenSpeichern();return {key,added:true}}
  function refresh(pageKey,added){saveCurrentSubject();if(added){buildCustomSubjectPanels(currentSubject);setPage(pageKey)}else renderTasksPage(currentSubject,pageKey)}
  function assign(pageKey,taskId,base){const g=groupOf(pageKey);if(!g)return;const {key,added}=base==='direct'?{key:DIRECT,added:false}:ensureScale(g,base);const data=taskPageData(currentSubject,pageKey);const t=data.tasks.find(x=>x.id===taskId);if(!t)return;t.basisPage=key;t.basisPageEdited=true;delete t.maximumEdited;delete t.maximum;refresh(pageKey,added)}
  function ask(pageKey,n){return new Promise(done=>{const letzte=taskPageData(currentSubject,pageKey).tasks.at(-1)?.basisPage,d=document.createElement('dialog');d.className='add-page-dialog';
@@ -14235,7 +13801,7 @@ return}
   d.querySelector('[data-c]').onclick=()=>d.close();
   const ok=()=>{res={name:nm.value.trim()||('Aufgabe '+n),base:{raw:'points',errors:'text',direct:'direct'}[eingabe('taEingabe')[0]]};d.close()};d.querySelector('[data-ok]').onclick=ok;nm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ok()}})})}
  /* „Direkt“ je Aufgabe: Skala __direct – der eingetragene Wert ist die Note (Sek. I mit Tendenz) bzw. die Notenpunkte (Sek. II) */
- const upper=()=>{try{return classGradingSystem(classesBySubject[currentSubject]?.find(c=>c.id===currentClassId))==='gradePoints'}catch{return false}};
+ const upper=()=>klassenSystem()==='gradePoints';
  const prevCfg=window.taskBasisConfig;if(typeof prevCfg==='function')window.taskBasisConfig=taskBasisConfig=function(subject,key){if(key!==DIRECT)return prevCfg.apply(this,arguments);const gp=upper();return {base:'direct',system:gp?'gradePoints':'grades',total:gp?15:6,pass:.5,tendencies:!gp,allowHalf:false,manualPercentages:{}}};
  const parseGrade=raw=>{const s=String(raw??'').trim().replace(/,/g,'.').replace(/[–−]/g,'-');if(s==='')return null;if(upper()){const n=Number(s);return Number.isFinite(n)&&n>=0&&n<=15?Math.round(n):null}
   const m=s.match(/^([1-6])\s*([+-]?)$/);if(m){const v=Number(m[1])+(m[2]==='+'?-1/3:m[2]==='-'?1/3:0);return v<0.6||v>6?null:v}const n=Number(s);return Number.isFinite(n)&&n>=1&&n<=6?n:null};
@@ -14279,25 +13845,21 @@ return}
  function leereSeite(art,vorlage,personen){const d=JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(vorlage||{}).filter(([k])=>!COPY_SKIP.has(k))))),students=personen.map(p=>({...p,grades:{},rawScores:{}}));
   return art==='homework'?{...d,assignments:[],students:students.map(p=>({...p,statuses:{}}))}:art==='performance'||art==='tests'?{...d,tasks:art==='tests'?[]:[{id:makeTaskId('task'),name:'',date:'',weight:100}],students}:d}
  function cloneStructure(s,firstId,secondId,onlyMissing){
-  const groups=subjectExamGroups(s),source=subjectPageSource(s)||(builtInExtraPages[s]={pages:[],pageNames:{},pageSystems:{},examGroups:[]});source.pages??=[];source.pageNames??={};source.pageSystems??={};
-  const used=new Set(customPagesFor(s).map(p=>p.key));/* Schlüssel wie in der App: Hausaufgaben-/Materialseiten heißen homework…, alle anderen tasks… (daran erkennt die App die Seitenart) */const newKey=(base='tasks')=>{let k=base,n=2;while(used.has(k)||source.pages.includes(k))k=base+'-'+n++;used.add(k);return k};
+  const groups=subjectExamGroups(s),source=subjects[s];
   const have=new Set(groups.filter(g=>g.halfYearId===secondId).map(g=>g.type+'|'+(g.material?1:0)));const firstGroups=groups.filter(g=>g.halfYearId===firstId&&['performance','homework','tests','quarterSummary'].includes(g.type)&&!(onlyMissing&&have.has(g.type+'|'+(g.material?1:0))));
   const created=[],anzahl=groups.find(g=>g.id===secondId).einQuartal?1:undefined;
   for(const G of firstGroups){
    const g={...G,id:G.type+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),pages:[],halfYearId:secondId};delete g.lastPage;if(G.type==='quarterSummary')g.enabledQuarters=[0];else if(epochH2(s)&&['performance','homework'].includes(G.type))g.enabledQuarters=G.pages.slice(0,anzahl).map((_,i)=>i);
    /* Seiten einfügen: Gruppe vor die Halbjahresnote des neuen Halbjahres */
    const sem=groups.find(x=>x.type==='semester'&&x.halfYearId===secondId);groups.splice(sem?groups.indexOf(sem):groups.length,0,g);
-   G.pages.slice(0,G.type==='quarterSummary'?undefined:anzahl).forEach((old,qi)=>{const k=newKey(/^homework/.test(old)?'homework':'tasks');source.pages.push(k);
-    const nm=String(source.pageNames[old]||'');source.pageNames[k]=/^\d+\.\s*Quartal$/i.test(nm)?(qi+3)+'. Quartal':nm;if(source.pageSystems[old])source.pageSystems[k]=source.pageSystems[old];
+   G.pages.slice(0,G.type==='quarterSummary'?undefined:anzahl).forEach((old,qi)=>{const nm=String(source.pageNames[old]||''),k=/* Hausaufgaben- und Materialseiten heißen homework…, alle anderen tasks…, daran erkennt die App die Seitenart */neueSeite(/^homework/.test(old)?'homework':'tasks',/^\d+\.\s*Quartal$/i.test(nm)?(qi+3)+'. Quartal':nm,source.pageSystems[old],s);
     g.pages.push(k);
     const d=customPageValues(s,k),roster=taskRosterForHalfYear(s,secondId,g).map(st=>({id:makeTaskId('student'),name:st.name}));if(G.type==='quarterSummary'){delete d.tasks;delete d.students}
     Object.assign(d,leereSeite(G.type,customPageValues(s,old),roster.length?roster:[{id:makeTaskId('student'),name:'',placeholder:true}]))});
    created.push(g)}
   /* Gewichtung der Halbjahresnote wie im 1. Halbjahr */
   try{const a=groups.find(x=>x.type==='semester'&&x.halfYearId===firstId),b=groups.find(x=>x.type==='semester'&&x.halfYearId===secondId);if(a&&b){const pa=customPageValues(s,a.pages[0]),pb=customPageValues(s,b.pages[0]);for(const k of ['finalWeights','semesterWeights','otherParticipationWeights'])if(pa?.[k])pb[k]=JSON.parse(JSON.stringify(pa[k]))}}catch{}
-  const record=(typeof customSubjects!=='undefined'?customSubjects:[]).find(item=>item.id===s);if(record){record.pages=source.pages;record.pageNames={...source.pageNames};record.pageSystems={...source.pageSystems}}
-  if(subjects[s]?.custom)persistCustomSubjects();else try{localStorage.setItem(builtInExtraPagesKey,JSON.stringify(builtInExtraPages))}catch{}
-  persistExamGroups(s);try{saveCurrentSubject()}catch{}return created}
+  seitenSpeichern(s);try{saveCurrentSubject()}catch{}return created}
  /* übernommene Klasse im neuen Schuljahr: Seiten und Gewichtungen des 1. Halbjahrs ohne Einträge; Arbeiten und 2. Halbjahr fallen weg. Gibt die neuen Seiteninhalte zurück */
  function neuesSchuljahr(item,values){const G=item.examGroups||[],erst=G.find(g=>g.type==='halfYear')||{id:makeTaskId('halfyear'),type:'halfYear',label:'1. Halbjahr',pages:[],createdManually:true};
   item.examGroups=[erst,...G.filter(g=>g.type!=='halfYear'&&classroomNonExamTypes.includes(g.type)&&(g.halfYearId||erst.id)===erst.id)];
@@ -14359,7 +13921,7 @@ return}
 /* Der Start des Noten-Managers, als letzter Baustein. Erst jetzt gelten alle Regeln, nach denen Noten entstehen, etwa der Notenschlüssel des Fachs:
    Vorher gerechnete Arbeiten bekämen Noten nach dem allgemeinen Schlüssel */
 if(parent!==window)parent.postMessage({type:'classroom:noten-ready'},'*');/* die Antwort kommt erst nach dem Zeichnen an */
-alleArbeitenBerechnen();
+alleArbeitenBerechnen(true);
 if(currentSubject)classroomStartansicht();else updateEmptyAppState();
 classroomDomGeaendert();
 ;

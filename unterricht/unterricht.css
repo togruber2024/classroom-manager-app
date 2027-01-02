@@ -253,7 +253,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 /* 1.720: Teilen-Knopf weiß wie die anderen Symbolknöpfe */.ein-tile>.ein-acts>button.pri:not(#_):not(#__):not(#___){background:#fff;border-color:var(--cm-linie);color:var(--cm-knopf)}
 .ein-tile>.ein-acts>button.pri:not(#_):not(#__):not(#___):hover{background:var(--cm-grund)}
 .ein-acts button.abg{border-color:var(--cm-linie)}
-/* 16.06: „Abgaben“ mit Text *//* 16.11: „Entfernen“ mit Text, rot nur fürs Löschen */.ein-acts button.abg.ein-zdel{color:var(--cm-rot);border-color:var(--cm-rot-rand)}
+/* 16.11: „Entfernen“ mit Text, rot nur fürs Löschen */.ein-acts button.abg.ein-zdel{color:var(--cm-rot);border-color:var(--cm-rot-rand)}
 .ein-acts button.abg:is([data-do="ov"],[data-do="alan"],[data-do="zx"]){display:inline-flex;align-items:center;gap:7px;padding:0 14px}
 .ein-acts button.abg:is([data-do="ov"],[data-do="alan"],[data-do="zx"]) svg{flex:none}
 .ein-acts button.ghost{border-style:dashed;color:var(--cm-text-hell)}
@@ -486,7 +486,7 @@ html.ein-dragging,html.ein-dragging *{cursor:col-resize!important;user-select:no
 .ein-tile>.ein-acts>button.look:not(#_){order:1}
 .ein-tile>.ein-acts>button.pri:not(#_){order:2}
 .ein-acts>button.air.ein-icb:not(#_):not(#__){order:3;width:40px;height:40px;display:inline-grid;place-items:center;padding:0}
-/* 1.614: Lerneinheit – drei Knöpfe nur als Symbol *//* 1.616: in allen Zeilen nur Symbole */html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg):not([hidden]):not(#_):not(#__):not(#___){font-size:0;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px;border-radius:10px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;gap:0}
+/* 1.616: in allen Zeilen nur Symbole */html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg):not([hidden]):not(#_):not(#__):not(#___){font-size:0;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px;border-radius:10px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;gap:0}
 /* 1.620: Symbol-Knöpfe in allen Zeilen rechtsbündig */html body .ein-tile>.ein-acts:has(>button:is(.look,.pri,.abg)>svg):not(#_):not(#__):not(#___){justify-content:flex-end;justify-self:end;margin-left:auto}
 html body .ein-tile>.ein-acts>button:is(.look,.pri,.abg):has(>svg) svg{width:20px!important;height:20px!important;margin:0}
 /* 1.614: AirDrop steckt im Menü „Verteilen“ – der versteckte Knopf bleibt nur als Datenquelle */

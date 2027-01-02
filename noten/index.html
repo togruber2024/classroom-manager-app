@@ -6,133 +6,34 @@ addEventListener('error',e=>{const t=e.target;if(fehlt||document.readyState==='c
 addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}})})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f6f8fc">
-<link rel="icon" type="image/svg+xml" href="../icon-klein.svg?v=2112">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2112">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2112">
+<link rel="icon" type="image/svg+xml" href="../icon-klein.svg?v=2113">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2113">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2113">
 <title>Classroom-Manager · Noten</title>
-<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2112">
-<link rel="stylesheet" data-farben href="../design.css?v=2112"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2112"><link rel="stylesheet" data-farben data-farbe="studio" media="not all" href="../stil/farbe-studio.css?v=2112"><link rel="stylesheet" data-farben data-farbe="rainbow" media="not all" href="../stil/farbe-rainbow.css?v=2112"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2112"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2112"><link rel="stylesheet" data-farben href="../stil/notenkarten.css?v=2112"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2112">
+<link rel="stylesheet" data-farben href="../stil/noten-grund.css?v=2113">
+<link rel="stylesheet" data-farben href="../design.css?v=2113"><link rel="stylesheet" data-farben href="../stil/gemeinsam.css?v=2113"><link rel="stylesheet" data-farben data-farbe="studio" media="not all" href="../stil/farbe-studio.css?v=2113"><link rel="stylesheet" data-farben data-farbe="rainbow" media="not all" href="../stil/farbe-rainbow.css?v=2113"><link rel="stylesheet" data-farben data-stil href="../stil/noten.css?v=2113"><link rel="stylesheet" data-farben href="../stil/noten-tests.css?v=2113"><!-- Unterrichts-Manager --><link rel="stylesheet" data-farben href="../unterricht/noten.css?v=2113"><!-- /Unterrichts-Manager --><link rel="stylesheet" data-farben href="../stil/notenkarten.css?v=2113"><link rel="stylesheet" data-farben href="../stil/bausteine.css?v=2113">
 </head>
 <body data-module="noten">
 <main>
-  <header>
-    <div class="header-main"><div class="header-copy">
-      <div class="eyebrow" id="eyebrow">Noten-Manager · Erdkunde</div>
-      <h1>Noten-Manager</h1>
-    </div><div class="header-actions"><button class="settings-button" id="settingsButton" type="button">Backup</button><button class="export-button" id="exportButton" type="button">Drucken</button></div></div>
-    <p id="intro">Noten berechnen · Klausuren, Tests und Mitarbeit verwalten · Halbjahre auswerten.</p>
-  </header>
-  <div class="navigation-frame" id="navigationFrame"><div class="subject-picker"><button class="rename-row-button" id="editSubjectsQuick" type="button" title="Fächer verwalten" aria-label="Fächer verwalten">✎</button><nav class="subject-tabs" id="subjectTabs" role="tablist" aria-label="Fach auswählen">
-    <button class="subject-tab" id="subject-erdkunde" role="tab" aria-selected="true" type="button">Erdkunde</button>
-    <button class="subject-tab" id="subject-geschichte" role="tab" aria-selected="false" type="button">Geschichte</button>
-    <button class="subject-tab" id="subject-latein" role="tab" aria-selected="false" type="button">Latein</button>
-  </nav><button class="add-subject-button quick-add" id="addSubjectQuick" type="button" title="Fach hinzufügen" aria-label="Fach hinzufügen">＋ Fach</button></div>
+  <div class="navigation-frame" id="navigationFrame"><div class="subject-picker"><button class="rename-row-button" id="editSubjectsQuick" type="button" title="Fächer verwalten" aria-label="Fächer verwalten">✎</button><nav class="subject-tabs" id="subjectTabs" role="tablist" aria-label="Fach auswählen"></nav><button class="add-subject-button quick-add" id="addSubjectQuick" type="button" title="Fach hinzufügen" aria-label="Fach hinzufügen">＋ Fach</button></div>
   <div class="class-picker"><button class="rename-row-button hide" id="editClassesQuick" type="button" title="Klassen verwalten" aria-label="Klassen verwalten">✎</button><nav class="subject-tabs" id="classTabs" role="tablist" aria-label="Klasse auswählen"></nav><button class="add-subject-button quick-add" id="addClassQuick" type="button" title="Klasse hinzufügen" aria-label="Klasse hinzufügen">＋ Klasse</button></div>
   <div class="half-year-picker hide" id="halfYearPicker"><button class="rename-row-button hide" id="editHalfYearsQuick" type="button" title="Halbjahre verwalten" aria-label="Halbjahre verwalten">✎</button><nav class="page-tabs" id="halfYearTabs" role="tablist" aria-label="Halbjahr auswählen"></nav><button class="add-subject-button quick-add" id="addHalfYearQuick" type="button">＋ Halbjahr</button></div>
   <div class="exam-picker" id="examPicker"><button class="rename-row-button hide" id="editExamsQuick" type="button" title="Bereiche verwalten" aria-label="Bereiche verwalten">✎</button><nav class="page-tabs hide" id="performanceTabs" role="tablist" aria-label="Mündliche Mitarbeit auswählen"></nav><nav class="page-tabs hide" id="homeworkTabs" role="tablist" aria-label="Hausaufgaben auswählen"></nav><nav class="page-tabs hide" id="testTabs" role="tablist" aria-label="Tests auswählen"></nav><nav class="page-tabs hide" id="examTabs" role="tablist" aria-label="Klausur auswählen"></nav><nav class="page-tabs hide" id="semesterTabs" role="tablist" aria-label="Halbjahresnote auswählen"></nav><button class="add-subject-button quick-add" id="addPerformanceQuick" type="button" title="Mündliche Mitarbeit hinzufügen" aria-label="Mündliche Mitarbeit hinzufügen">＋ Mündliche Mitarbeit</button><button class="add-subject-button quick-add" id="addHomeworkQuick" type="button" title="Hausaufgabenübersicht hinzufügen" aria-label="Hausaufgabenübersicht hinzufügen">＋ Hausaufgaben</button><button class="add-subject-button quick-add" id="addExamQuick" type="button" title="Klausur hinzufügen" aria-label="Klausur hinzufügen">＋ Klausur</button></div>
-  <div class="toolbar" id="toolbar">
-    <div class="page-nav-group" id="pageNavGroup"><button class="rename-row-button" id="editPagesQuick" type="button" title="Berechnungsseiten verwalten" aria-label="Berechnungsseiten verwalten">✎</button><nav class="page-tabs hide" id="normalTabs" role="tablist" aria-label="Berechnungsart">
-      <button class="page-tab" id="tab-points" role="tab" aria-selected="true" aria-controls="points-panel" type="button">Noten (Sek. I)</button>
-      <button class="page-tab" id="tab-new-format" role="tab" aria-selected="false" aria-controls="new-format-panel" type="button">Notenpunkte (Sek. II)</button>
-    </nav>
-    <nav class="page-tabs hide" id="latinTabs" role="tablist" aria-label="Lateinischer Notenbereich">
-      <button class="page-tab" id="tab-words" role="tab" aria-selected="true" aria-controls="words-panel" type="button">Übersetzung</button>
-      <button class="page-tab" id="tab-latin-points" role="tab" aria-selected="false" aria-controls="latin-points-panel" type="button">Weitere Aufgaben</button>
-      <button class="page-tab" id="tab-latin-format" role="tab" aria-selected="false" aria-controls="latin-format-panel" type="button">Neues Klausurformat</button>
-    </nav>
-    <nav class="page-tabs hide" id="customTabs" role="tablist" aria-label="Berechnungsart des Fachs"></nav>
-    <nav class="page-tabs hide" id="examPageTabs" role="tablist" aria-label="Bereich der Klausur"></nav>
-    <button class="add-subject-button quick-add hide" id="addPageQuick" type="button" title="Berechnungsseite ergänzen" aria-label="Details ergänzen">＋ Details</button></div>
-  </div>
   </div>
   <section class="panel empty-custom-panel hide" id="emptyClassPanel" aria-label="Noch keine Klausur angelegt"></section>
-  <div id="normalPanels" class="hide">
-    <section class="panel" id="points-panel" role="tabpanel" aria-labelledby="tab-points">
-      <div class="entry">
-        <div class="field"><label for="pointCount">Rohpunkte</label><div class="input-wrap"><input id="pointCount" type="number" min="1" step="1" value="50" inputmode="numeric"><span class="unit">Rohpunkte</span></div></div>
-        <div class="field approval-field"><div class="field-label-row"><label for="pointsPassLimit">Grenze für ausreichend</label></div><div class="input-wrap"><input id="pointsPassLimit" type="number" min="0.5" max="100" step="0.5" value="50" inputmode="decimal" aria-describedby="pointsPassLimitHint"><span class="unit">%</span></div><span class="field-hint" id="pointsPassLimitHint" role="tooltip">Eine Änderung dieses Werts kann vom Beschluss der jeweiligen Fachkonferenz abweichen.</span></div>
-        <div class="options-stack"><label class="toggle"><input id="halfPoints" type="checkbox"> Halbe Punkte</label><label class="toggle"><input id="tendenciesPoints" type="checkbox"> Tendenzen</label></div>
-      </div>
-      <div class="section-title"><h2>Notengrenzen</h2><div class="manual-actions"><label class="manual-toggle"><input id="manualPoints" type="checkbox"> Manuell</label><button class="manual-reset" type="button" data-manual-reset="points" title="Automatische Werte wiederherstellen" aria-label="Automatische Werte wiederherstellen" hidden>↺</button></div></div>
-      <div class="table-wrap"><table><thead><tr><th>Rohpunkte</th><th>Note</th><th>Anteil der Rohpunkte</th></tr></thead><tbody id="pointRows"></tbody></table></div>
-      <blockquote class="rule"><p>Der konkrete Notenschlüssel richtet sich nach der Beschlusslage der jeweiligen Fachkonferenz.</p></blockquote>
-    </section>
-    <section class="panel hide" id="new-format-panel" role="tabpanel" aria-labelledby="tab-new-format">
-      <div class="entry">
-        <div class="field"><label for="newFormatPointCount">Rohpunkte</label><div class="input-wrap"><input id="newFormatPointCount" type="number" min="1" step="1" value="50" inputmode="numeric"><span class="unit">Rohpunkte</span></div></div>
-        <div class="field approval-field"><div class="field-label-row"><label for="newFormatPassLimit">Grenze für 5 Punkte</label></div><div class="input-wrap"><input id="newFormatPassLimit" type="number" min="0.5" max="100" step="0.5" value="45" inputmode="decimal" aria-describedby="newFormatPassLimitHint"><span class="unit">%</span></div><span class="field-hint" id="newFormatPassLimitHint" role="tooltip">Eine Änderung dieses Werts kann vom Beschluss der KMK bzw. der VO-GO/AVO-GOBAK abweichen.</span></div>
-        <div class="options-stack"><label class="toggle"><input id="halfNewFormat" type="checkbox"> Halbe Punkte</label><label class="toggle"><input id="showGradeBands" type="checkbox"> Notenbereiche</label></div>
-      </div>
-      <div class="section-title"><h2>Notenpunkte</h2><div class="manual-actions"><label class="manual-toggle"><input id="manualNewFormat" type="checkbox"> Manuell</label><button class="manual-reset" type="button" data-manual-reset="new-format" title="Automatische Werte wiederherstellen" aria-label="Automatische Werte wiederherstellen" hidden>↺</button></div></div>
-      <div class="table-wrap"><table><thead><tr><th>Rohpunkte</th><th>Notenpunkte</th><th>Anteil der Rohpunkte</th></tr></thead><tbody id="newFormatPointRows"></tbody></table></div>
-      <div class="decision"><p>Ständige Konferenz der Kultusminister der Länder in der Bundesrepublik Deutschland (KMK): <em>Vereinbarung zur Gestaltung der gymnasialen Oberstufe und der Abiturprüfung</em> (i.d. jeweils gültigen Fassung) i. V. m. den bundeseinheitlichen <em>Bildungsstandards für die Allgemeine Hochschulreife</em>.</p><p>In Niedersachsen rechtlich bindend umgesetzt durch das Niedersächsische Kultusministerium über die <em>Verordnung über die gymnasiale Oberstufe (VO-GO)</em> sowie die <em>Verordnung über die Abschlüsse in der gymnasialen Oberstufe (AVO-GOBAK)</em> in Verbindung mit den länderspezifischen Bestimmungen zur Bewertung von Prüfungsleistungen.</p></div>
-    </section>
-  </div>
-  <div id="latinPanels" class="hide">
-    <section class="panel" id="words-panel" role="tabpanel" aria-labelledby="tab-words">
-      <div class="entry">
-        <div class="field"><label for="wordCount">Wörter im lateinischen Text</label><div class="input-wrap"><input id="wordCount" type="number" min="1" step="1" value="65" inputmode="numeric"><span class="unit">Wörter</span></div></div>
-        <div class="field approval-field"><div class="field-label-row"><label for="errorLimit">Grenze für ausreichend</label></div><div class="input-wrap"><input id="errorLimit" type="number" min="0.5" max="100" step="0.5" value="15" inputmode="decimal" aria-describedby="errorLimitHint"><span class="unit">%</span></div><span class="field-hint" id="errorLimitHint" role="tooltip">Eine Änderung dieses Werts kann von den Vorgaben des Kerncurriculums im Fach Latein abweichen.</span></div>
-        <div class="options-stack"><label class="toggle"><input id="halfErrors" type="checkbox" checked> Halbe Fehler</label><label class="toggle"><input id="tendenciesWords" type="checkbox"> Tendenzen</label></div>
-      </div>
-      <div class="section-title"><h2>Notengrenzen</h2><div class="manual-actions"><label class="manual-toggle"><input id="manualWords" type="checkbox"> Manuell</label><button class="manual-reset" type="button" data-manual-reset="words" title="Automatische Werte wiederherstellen" aria-label="Automatische Werte wiederherstellen" hidden>↺</button></div></div>
-      <div class="table-wrap"><table><thead><tr><th>Fehler</th><th>Note</th><th>Anteil der Wörter</th></tr></thead><tbody id="wordRows"></tbody></table></div>
-      <blockquote class="rule"><p>Der konkrete Notenschlüssel richtet sich nach der Beschlusslage der jeweiligen Fachkonferenz.</p></blockquote>
-    </section>
-    <section class="panel hide" id="latin-points-panel" role="tabpanel" aria-labelledby="tab-latin-points">
-      <div class="entry">
-        <div class="field"><label for="latinPointCount">Rohpunkte</label><div class="input-wrap"><input id="latinPointCount" type="number" min="1" step="1" value="45" inputmode="numeric"><span class="unit">Rohpunkte</span></div></div>
-        <div class="field approval-field"><div class="field-label-row"><label for="latinPointsPassLimit">Grenze für ausreichend</label></div><div class="input-wrap"><input id="latinPointsPassLimit" type="number" min="0.5" max="100" step="0.5" value="40" inputmode="decimal" aria-describedby="latinPointsPassLimitHint"><span class="unit">%</span></div><span class="field-hint" id="latinPointsPassLimitHint" role="tooltip">Eine Änderung dieses Werts kann vom Beschluss der Fachkonferenz Latein abweichen.</span></div>
-        <div class="options-stack"><label class="toggle"><input id="halfLatinPoints" type="checkbox" checked> Halbe Punkte</label><label class="toggle"><input id="tendenciesLatinPoints" type="checkbox"> Tendenzen</label></div>
-      </div>
-      <div class="section-title"><h2>Notengrenzen</h2><div class="manual-actions"><label class="manual-toggle"><input id="manualLatinPoints" type="checkbox"> Manuell</label><button class="manual-reset" type="button" data-manual-reset="latin-points" title="Automatische Werte wiederherstellen" aria-label="Automatische Werte wiederherstellen" hidden>↺</button></div></div>
-      <div class="table-wrap"><table><thead><tr><th>Rohpunkte</th><th>Note</th><th>Anteil der Rohpunkte</th></tr></thead><tbody id="latinPointRows"></tbody></table></div>
-      <blockquote class="rule"><p>Der konkrete Notenschlüssel richtet sich nach der Beschlusslage der jeweiligen Fachkonferenz.</p></blockquote>
-    </section>
-    <section class="panel hide" id="latin-format-panel" role="tabpanel" aria-labelledby="tab-latin-format">
-      <div class="entry">
-        <div class="field"><label for="latinNewFormatPointCount">Rohpunkte</label><div class="input-wrap"><input id="latinNewFormatPointCount" type="number" min="1" step="1" value="45" inputmode="numeric"><span class="unit">Rohpunkte</span></div></div>
-        <div class="field approval-field"><div class="field-label-row"><label for="latinNewFormatPassLimit">Grenze für ausreichend</label></div><div class="input-wrap"><input id="latinNewFormatPassLimit" type="number" min="0.5" max="100" step="0.5" value="50" inputmode="decimal" aria-describedby="latinNewFormatPassLimitHint"><span class="unit">%</span></div><span class="field-hint" id="latinNewFormatPassLimitHint" role="tooltip">Eine Änderung dieses Werts kann vom Beschluss der Fachkonferenz Latein abweichen.</span></div>
-        <div class="options-stack"><label class="toggle"><input id="halfLatinFormat" type="checkbox"> Halbe Punkte</label><label class="toggle"><input id="tendenciesLatinFormat" type="checkbox"> Tendenzen</label></div>
-      </div>
-      <div class="section-title"><h2>Notengrenzen</h2><div class="manual-actions"><label class="manual-toggle"><input id="manualLatinFormat" type="checkbox"> Manuell</label><button class="manual-reset" type="button" data-manual-reset="latin-format" title="Automatische Werte wiederherstellen" aria-label="Automatische Werte wiederherstellen" hidden>↺</button></div></div>
-      <div class="table-wrap"><table><thead><tr><th>Rohpunkte</th><th>Note</th><th>Anteil der Rohpunkte</th></tr></thead><tbody id="latinNewFormatRows"></tbody></table></div>
-      <div class="decision">Der Notenschlüssel richtet sich nach der Beschlusslage der Fachkonferenz Latein.</div>
-    </section>
-  </div>
   <div id="customPanels" class="hide"></div>
   <dialog class="export-dialog" id="exportDialog" aria-labelledby="exportTitle">
     <form method="dialog">
       <h2 id="exportTitle">Seiten für den Export auswählen</h2>
       <p>Wähle eine oder mehrere Seiten für den Export.</p>
-      <div class="export-options" id="normalExportOptions">
-        <label class="export-option"><input id="exportNormalPoints" type="checkbox"><span>Noten (Sek. I)</span></label>
-        <label class="export-option"><input id="exportNormalNewFormat" type="checkbox"><span>Notenpunkte (Sek. II)</span></label>
-      </div>
-      <div class="export-options hide" id="customExportOptions"></div>
+      <div class="export-options" id="customExportOptions"></div>
       <fieldset class="export-style hide" id="taskExportOptions"><legend>Ergebnisse exportieren</legend>
         <label class="export-option"><input type="radio" name="taskExportMode" id="exportTaskRaw" value="raw" checked><span>Rohpunkte / Fehler</span></label>
         <label class="export-option"><input type="radio" name="taskExportMode" id="exportTaskGrades" value="grades"><span>Noten</span></label>
         <label class="export-option hide" id="exportTaskTendenciesOption"><input type="checkbox" id="exportTaskTendencies" checked><span>Mit Tendenzen</span></label>
       </fieldset>
-      <div class="export-options hide" id="latinExportOptions">
-        <label class="export-option"><input id="exportWords" type="checkbox"><span>Übersetzung</span></label>
-        <label class="export-option"><input id="exportLatinPoints" type="checkbox"><span>Weitere Aufgaben</span></label>
-        <label class="export-option"><input id="exportLatinFormat" type="checkbox"><span>Neues Klausurformat</span></label>
-      </div>
       <fieldset class="export-style"><legend>Dateiformat</legend><label class="export-option"><input type="radio" name="exportFormat" id="exportPdf" value="pdf" checked><span>PDF</span></label><label class="export-option"><input type="radio" name="exportFormat" id="exportDocx" value="docx"><span>DOCX</span></label><label class="export-option"><input type="radio" name="exportFormat" id="exportExcel" value="xlsx"><span>XLSX</span></label></fieldset><p id="exportPdfHint" class="hide">Die App-Ansicht wird im Druckdialog geöffnet. Wähle dort „Als PDF sichern“.</p>
       <div class="dialog-actions"><button id="cancelExport" type="button">Abbrechen</button><button id="confirmExport" class="primary" type="button">Auswahl exportieren</button></div>
-    </form>
-  </dialog>
-  <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle" tabindex="-1">
-    <form method="dialog" id="settingsForm">
-      <h2 id="settingsTitle">Backup</h2>
-      <section class="settings-data-tools" aria-label="Backup-Aktionen">
-        <p class="settings-backup-note">Gesichert werden Fächer, Klassen, Klausuren und Seiten sowie Eingaben, Ergebnisse und Einstellungen.</p>
-        <div class="settings-data-actions"><button id="exportSettings" type="button">Exportieren</button><button id="importSettings" type="button">Importieren</button><button id="resetApp" class="settings-reset-button" type="button">Zurücksetzen</button><input id="settingsImportFile" type="file" accept=".json,application/json" hidden></div>
-        <p class="settings-import-status" id="settingsImportStatus" role="status" aria-live="polite"></p>
-      </section>
-      <div class="dialog-actions"><button id="cancelSettings" type="button">Schließen</button></div>
     </form>
   </dialog>
   <dialog class="rename-row-dialog" id="renameRowDialog" aria-labelledby="renameRowTitle">
@@ -170,32 +71,6 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
       <div class="dialog-actions"><button id="cancelAddPerformance" type="button">Abbrechen</button><button id="confirmAddPerformance" class="primary" type="button">Hinzufügen</button></div>
     </form>
   </dialog>
-  <dialog class="add-page-dialog" id="addPageDialog" aria-labelledby="addPageTitle">
-    <form method="dialog">
-      <h2 id="addPageTitle">Details hinzufügen</h2>
-      <p id="addPageDescription">Wähle eine Notenberechnung oder eine Klausur mit gewichteten Aufgaben und das jeweilige Notensystem.</p>
-      <label for="addPageName">Name</label>
-      <input id="addPageName" type="text" maxlength="40" autocomplete="off" placeholder="Noten (Sek. I)">
-      <div class="option-groups">
-        <fieldset id="addPageBasisGroup" class="new-subject-options">
-          <legend>Format</legend>
-          <label><input id="addPagePoints" type="checkbox"> Punkte</label>
-          <label><input id="addPageText" type="checkbox"> Fehler</label>
-        </fieldset>
-        <fieldset id="addPageSystemGroup" class="new-subject-options">
-          <legend>Notensystem</legend>
-          <label><input id="addPageGrades" name="addPageSystem" type="checkbox"> Noten</label>
-          <label><input id="addPageGradePoints" name="addPageSystem" type="checkbox"> Notenpunkte</label>
-        </fieldset>
-        <fieldset id="addPageResultsGroup" class="new-subject-options">
-          <legend>Ergebnisse</legend>
-          <label><input id="addPageTasks" type="checkbox"> Ergebnisse</label>
-        </fieldset>
-      </div>
-      <div class="form-error" id="addPageError" aria-live="polite"></div>
-      <div class="dialog-actions"><button id="cancelAddPage" type="button">Abbrechen</button><button id="confirmAddPage" class="primary" type="button">Hinzufügen</button></div>
-    </form>
-  </dialog>
   <dialog class="new-subject-dialog" id="newSubjectDialog" aria-labelledby="newSubjectTitle">
     <form method="dialog" id="newSubjectForm">
       <h2 id="newSubjectTitle">Fach hinzufügen</h2>
@@ -227,6 +102,8 @@ addEventListener('load',()=>{if(!fehlt)try{sessionStorage.removeItem(k)}catch{}}
   </dialog>
 </main>
 <script data-keep>/* Beispieldaten nur laden, wenn es noch keine Klassen gibt (erster Start) oder in der Demo; data-keep: bleibt in der Auslieferung vor noten.js */{let demo;try{demo=window.top.cmDemo}catch{}if(demo||localStorage.getItem('notenrechner-klassen-v1')===null)document.write('<script src="beispieldaten.js"><\/script>')}</script>
-<script src="noten.js?v=2112"></script>
+<!-- Unterrichts-Manager -->
+<!-- /Unterrichts-Manager -->
+<script src="noten.js?v=2113"></script>
 </body>
 </html>

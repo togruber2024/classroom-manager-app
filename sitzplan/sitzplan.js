@@ -15,7 +15,7 @@
     for(const g of c.examGroups){g.pages.forEach((k,i)=>{seiten.add(k);const v=werte[k];if(g.type==='semester')delete v.finalGrades;
      for(const art of ['tasks','assignments']){if(!v[art])continue;const da=v[art].filter(t=>t.date<=bis),ids=new Set(da.map(t=>t.id));if(g.type!=='exam')v[art]=da.map(t=>'weight' in t?{...t,weight:100/da.length}:t);
       for(const s of v.students){for(const f of ['grades','rawScores','statuses'])if(s[f])s[f]=nur(s[f],ids);if(g.type==='performance'&&i)delete s.quarterReview}}})}}
-   const q=d.customSubjects.find(x=>x.id===fach)||d.builtInExtraPages[fach];q.pages=q.pages.filter(k=>seiten.has(k));q.pageNames=nur(q.pageNames,seiten);q.pageSystems=nur(q.pageSystems,seiten)}}
+   const q=d.customSubjects.find(x=>x.id===fach);q.pages=q.pages.filter(k=>seiten.has(k));q.pageNames=nur(q.pageNames,seiten);q.pageSystems=nur(q.pageSystems,seiten)}}
  /* Klassennamen der Beispiele deutlich erfunden */
  const geladen=window.NOTENRECHNER_BEISPIEL_BACKUP;let b;Object.defineProperty(window,'NOTENRECHNER_BEISPIEL_BACKUP',{configurable:true,get:()=>b,set:v=>{b=JSON.parse(JSON.stringify(v).replace(/"Klasse (\d+)[a-e]"/g,'"Klasse $1x"'));stand(b.data,'2026-11-07')}});
  /* in der Auslieferung stehen die Beispieldaten schon davor */if(geladen)window.NOTENRECHNER_BEISPIEL_BACKUP=geladen;
@@ -428,6 +428,9 @@ window.classroomDruck=async(blatt,ms=300)=>{let rahmen=!!blatt.rahmen,f=null,w;t
   box.append(t);while(box.children.length>3)box.firstChild.remove();requestAnimationFrame(()=>t.classList.add('in'));
   if(!(err||o.sticky))setTimeout(close,Math.min(6000,2600+String(text).length*35));return t}
  window.classroomToast=(text,o={})=>{try{if(window.parent!==window&&window.parent.classroomToast&&window.parent.document.body)return window.parent.classroomToast(text,o)}catch{}return toastHere(text,o)};
+ /* kurzer Hinweis direkt an einem Feld (darüber, unten läge am iPad die Tastatur) oder an einem Knopf */
+ window.classroomHinweisBei=(e,text)=>{document.querySelector('.cm-hinweis')?.remove();const h=document.createElement('div');h.className='cm-hinweis';h.setAttribute('role','alert');h.textContent=text;(e.closest('dialog')||document.body).append(h);
+  const r=e.getBoundingClientRect(),b=h.offsetWidth,hoch=h.offsetHeight,oben=e.matches('input')&&r.top-hoch-6;h.style.top=(oben>8?oben:Math.min(innerHeight-hoch-8,r.bottom+6))+'px';h.style.left=Math.max(8,Math.min(innerWidth-b-8,r.left+(r.width-b)/2))+'px';setTimeout(()=>h.remove(),2600)};
  /* Datei sichern. Am Mac legt der Browser sie in „Downloads“ und zeigt das im Vollbild nicht an, deshalb die Meldung ('' = ohne, wenn das Fenster selbst etwas dazu sagt).
     iPhone und iPad zeigen einen Download in einer Vorschau, die die App verdeckt – dort öffnet sich stattdessen das Teilen-Menü (In Dateien sichern, AirDrop, Mail).
     Antwort: 'geteilt', 'gesichert' oder '' für abgebrochen */
@@ -1276,6 +1279,17 @@ function berechneSitzpositionen(musterId, anzahl, zentrieren = true) {
  return result.map(([r,c]) => [r+dr,c+dc]);
 }
 
+/* kleine Vorschau einer Tischanordnung; farbe(r, c) = Farbe des Tischs an dieser Stelle, null = kein Tisch */
+const TISCH_GRAU = { fill: '#64748b', stroke: '#475569' };
+function anordnungsBild(beschriftung, farbe) {
+ const neu = (name, werte) => { const element = document.createElementNS('http://www.w3.org/2000/svg', name); for (const [key, wert] of Object.entries(werte)) element.setAttribute(key, wert); return element; };
+ const svg = neu('svg', { viewBox: `0 0 116 ${8 + ROWS * 9.2}`, role: 'img', 'aria-label': beschriftung });
+ for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  const { fill, stroke } = farbe(r, c) || { fill: '#f1f5f9', stroke: '#cbd5e1' };
+  svg.appendChild(neu('rect', { x: 7 + c * 10.2, y: 4 + r * 9.2, width: 8.4, height: 7.2, rx: 1.2, fill, stroke, 'stroke-width': .7 }));
+ }
+ return svg;
+}
 function renderTischanordnungen(modus = layoutViewMode) {
  const container = document.getElementById('layoutPresets');
  if (!container) return;
@@ -1302,28 +1316,11 @@ function renderTischanordnungen(modus = layoutViewMode) {
    ? `${muster.description}. ${gruppen.length} farblich markierte Gruppen.`
    : muster.description);
 
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', `0 0 116 ${8 + ROWS * 9.2}`);
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', muster.description);
-  for (let r = 0; r < ROWS; r++) {
-   for (let c = 0; c < COLS; c++) {
-    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    rect.setAttribute('x', String(7 + c * 10.2));
-    rect.setAttribute('y', String(4 + r * 9.2));
-    rect.setAttribute('width', '8.4');
-    rect.setAttribute('height', '7.2');
-    rect.setAttribute('rx', '1.2');
-    const istTisch = sitze.some(([seatRow, seatCol]) => seatRow === r && seatCol === c);
-    const gruppenIndex = gruppenIndexProSitz.get(`${r},${c}`);
-    const farbe = istTisch && gruppenIndex !== undefined ? FARBEN_TISCHGRUPPEN[gruppenIndex % FARBEN_TISCHGRUPPEN.length] : null;
-    rect.setAttribute('fill', farbe ? farbe.fill : istTisch ? '#64748b' : '#f1f5f9');
-    rect.setAttribute('stroke', farbe ? farbe.stroke : istTisch ? '#475569' : '#cbd5e1');
-    rect.setAttribute('stroke-width', '0.7');
-    svg.appendChild(rect);
-   }
-  }
-  button.appendChild(svg);
+  button.appendChild(anordnungsBild(muster.description, (r, c) => {
+   if (!sitze.some(([seatRow, seatCol]) => seatRow === r && seatCol === c)) return null;
+   const gruppenIndex = gruppenIndexProSitz.get(`${r},${c}`);
+   return gruppenIndex === undefined ? TISCH_GRAU : FARBEN_TISCHGRUPPEN[gruppenIndex % FARBEN_TISCHGRUPPEN.length];
+  }));
   const caption = document.createElement('span');
   caption.textContent = muster.name;
   button.appendChild(caption);
@@ -1357,26 +1354,7 @@ function renderTischanordnungen(modus = layoutViewMode) {
    button.setAttribute('aria-pressed', String(ausgewaehlteAnordnung === id));
    button.setAttribute('aria-label', `${eigene.name}, ${eigene.positions.length} Tische`);
 
-   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-   svg.setAttribute('viewBox', `0 0 116 ${8 + ROWS * 9.2}`);
-   svg.setAttribute('role', 'img');
-   svg.setAttribute('aria-label', `Vorschau: ${eigene.name}`);
-   for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-     const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-     rect.setAttribute('x', String(7 + c * 10.2));
-     rect.setAttribute('y', String(4 + r * 9.2));
-     rect.setAttribute('width', '8.4');
-     rect.setAttribute('height', '7.2');
-     rect.setAttribute('rx', '1.2');
-     const istTisch = eigene.positions.some(([seatRow, seatCol]) => seatRow === r && seatCol === c);
-     rect.setAttribute('fill', istTisch ? '#64748b' : '#f1f5f9');
-     rect.setAttribute('stroke', istTisch ? '#475569' : '#cbd5e1');
-     rect.setAttribute('stroke-width', '0.7');
-     svg.appendChild(rect);
-    }
-   }
-   button.appendChild(svg);
+   button.appendChild(anordnungsBild(`Vorschau: ${eigene.name}`, (r, c) => eigene.positions.some(([seatRow, seatCol]) => seatRow === r && seatCol === c) ? TISCH_GRAU : null));
    const caption = document.createElement('span');
    caption.textContent = eigene.name;
    button.appendChild(caption);
@@ -3004,6 +2982,30 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
  new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class','hidden']});addEventListener('resize',go);})();
 ;
 
+/* ==== vollbild.js ==== */
+/* Vollbild für „Noten“ und „Sitzplan“: echtes Vollbild, wo der Browser es erlaubt, sonst legt sich der Bereich über die ganze App (z. B. iPad-App).
+   klasse = Kennzeichen an der App, solange der Ersatz gilt, text = Hinweis am Knopf, geaendert läuft nach jedem Wechsel */
+(()=>{
+ const REIN=window.classroomVollbildsymbol='<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>';
+ const RAUS='<path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/>';
+ window.classroomVollbild=({klasse,text,geaendert})=>{const root=document.documentElement;let ersatz=false;
+  const echt=()=>document.fullscreenElement||document.webkitFullscreenElement,darf=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!!(root.requestFullscreen||root.webkitRequestFullscreen);
+  const app=()=>{try{return frameElement&&parent.document}catch{return null}},setzen=an=>{const d=app();if(!d)return;ersatz=an;d.body.classList.toggle(klasse,an);geaendert()},an=()=>!!echt()||ersatz;
+  const wechseln=()=>{try{
+   if(ersatz){setzen(false);return}
+   if(echt()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+   if(!darf()){setzen(true);return}
+   const r=(root.requestFullscreen||root.webkitRequestFullscreen).call(root);r?.catch?.(()=>setzen(true));
+   /* Safari ohne Promise: wenn nach kurzer Zeit kein Vollbild da ist, Ersatz nehmen */if(!r?.then)setTimeout(()=>{if(!an())setzen(true)},400)
+  }catch{setzen(true)}};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&ersatz&&!document.querySelector('dialog[open]')){e.preventDefault();setzen(false)}});
+  for(const art of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(art,geaendert);
+  return {an,kann:()=>(darf()||!!app())&&!root.classList.contains('ph-lite'),
+   knopf:name=>{const b=document.createElement('button');b.type='button';b.className=name;b.addEventListener('click',e=>{e.stopPropagation();wechseln()});return b},
+   zeichnen:b=>{const on=an(),k=on?'on':'off';if(b.dataset.fs===k)return;b.dataset.fs=k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(on?RAUS:REIN)+'</svg>';b.title=on?'Vollbild beenden (Esc)':text;b.setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');b.setAttribute('aria-pressed',String(on))}}};
+})();
+;
+
 /* ==== sitzplan/plan-zoom.js ==== */
 /* 12.24: Safari (iPad) zeichnet die verkleinerte Sitzplan-Fläche nach Farbwechseln nicht immer vollständig neu – Fläche kurz unsichtbar machen und sofort wieder zeigen, das erzwingt ein komplettes Neuzeichnen. */
 /* 12.53: mehrere Aufrufe im selben Moment zu einem Neuzeichnen bündeln – ohne erzwungene Zwischenmessungen */
@@ -3139,38 +3141,18 @@ window.classroomTeacher=()=>{try{const v=localStorage.getItem('classroom-lehrkra
 /* 13.10: Vollbild-Knopf auch im Sitzplan – rechts neben der Perspektive, wie im Noten-Manager.
    Echtes Vollbild für den Sitzplan-Bereich; wo der Browser das nicht erlaubt (iPad-App), legt sich der Bereich über die ganze App. */
 (()=>{
- const root=document.documentElement;
- const IN='<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>';
- const OUT='<path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/>';
- const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
- const canReal=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!!(root.requestFullscreen||root.webkitRequestFullscreen);
- const pdoc=()=>{try{return frameElement&&parent.document}catch{return null}};
- let pseudo=false;
- function setPseudo(on){const d=pdoc();if(!d)return;pseudo=on;
-  d.body.classList.toggle('sitzplan-fs',on);changed()}
- const isOn=()=>!!fsEl()||pseudo;
- function toggle(){try{
-  if(pseudo){setPseudo(false);return}
-  if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
-  if(!canReal()){setPseudo(true);return}
-  const r=(root.requestFullscreen||root.webkitRequestFullscreen).call(root);r?.catch?.(()=>setPseudo(true));
-  if(!r||!r.then)setTimeout(()=>{if(!fsEl()&&!pseudo)setPseudo(true)},400)}catch{setPseudo(true)}}
- function paint(b){const on=isOn(),k=on?'on':'off';if(b.dataset.fs===k)return;b.dataset.fs=k;
-  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(on?OUT:IN)+'</svg>';
-  b.title=on?'Vollbild beenden (Esc)':'Vollbild: Sitzplan über den ganzen Bildschirm';b.setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');b.setAttribute('aria-pressed',on?'true':'false')}
+ const V=classroomVollbild({klasse:'sitzplan-fs',text:'Vollbild: Sitzplan über den ganzen Bildschirm',geaendert:changed});
  function place(){const bar=document.querySelector('.sp-leiste');if(!bar)return;
-  const show=(canReal()||!!pdoc())&&!root.classList.contains('ph-lite');let b=bar.querySelector('.sp-fs-btn');
-  if(!show){b?.remove();return}
-  if(!b){b=document.createElement('button');b.type='button';b.className='sp-rund sp-fs-btn';b.addEventListener('click',e=>{e.stopPropagation();toggle()})}
+  let b=bar.querySelector('.sp-fs-btn');
+  if(!V.kann()){b?.remove();return}
+  b??=V.knopf('sp-rund sp-fs-btn');
   if(!b.parentElement)document.getElementById('classroomRotateButton').after(b);
-  paint(b)}
+  V.zeichnen(b)}
  /* 13.11: im Vollbild die Seitenleiste (Einstellungen) einklappen und danach den vorigen Zustand wiederherstellen */
  let sideWas=null;
  function side(on){const b=document.querySelector('.classroom-sidebar-toggle');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
   if(on){if(sideWas===null){sideWas=open;if(open)b.click()}}else if(sideWas!==null){const w=sideWas;sideWas=null;if(w&&!open)b.click()}}
- function changed(){const on=isOn();root.classList.toggle('sp-fs-view',on);classroomPlanVollbild(on);side(on);place();setTimeout(()=>dispatchEvent(new Event('resize')),60)}
- addEventListener('keydown',e=>{if(e.key==='Escape'&&pseudo&&!document.querySelector('dialog[open]')){e.preventDefault();setPseudo(false)}});
- document.addEventListener('fullscreenchange',changed);document.addEventListener('webkitfullscreenchange',changed);
+ function changed(){const on=V.an();document.documentElement.classList.toggle('sp-fs-view',on);classroomPlanVollbild(on);side(on);place();setTimeout(()=>dispatchEvent(new Event('resize')),60)}
  addEventListener('resize',place);setTimeout(place,0);setTimeout(place,800);
  try{classroomHooks.add('initGrid','plan-zoom: Vollbild',{after(){setTimeout(place,0)}})}catch{}
  
@@ -3350,21 +3332,20 @@ document.getElementById('classroomEditRoom').addEventListener('change',e=>{if(!e
    oder gespeicherter Sitzplan), › zuletzt zurück zu heute. Der eigene Kalender markiert gehaltene Stunden (hellblau gefüllt)
    und kommende Stunden laut Stundenplan (gestrichelt). Das versteckte <input type=date> bleibt die Quelle für alle anderen Module. */
 (()=>{
- const input=window.classroomDateInput;const label=input?.closest('.classroom-date-only');if(!input||!label)return;
- const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
- const today=()=>iso(new Date()),parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
- const DAYS=['So','Mo','Di','Mi','Do','Fr','Sa'],MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
- const fmt=s=>s?s.split('-').reverse().join('.'):'';
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
-
- // Noten-Manager-Klassen (subject::classId) zur aktuellen Sitzplan-Klasse
- function refs(){
+ // Noten-Manager-Klassen (subject::classId) zur aktuellen Sitzplan-Klasse, auch für die Hausaufgaben (homework-pop.js)
+ const refs=window.classroomFachklassen=()=>{
   const g=typeof classroomCurrentGroup==='function'?classroomCurrentGroup():null,sc=(typeof classroomLinkedModel!=='undefined'&&classroomLinkedModel?.sourceClasses)||read('classroom-manager-common-v2')?.sourceClasses||{};
   const L=g?Object.keys(sc).filter(k=>sc[k]===g.id):[];
   /* 1.735: dieselbe Klasse in mehreren Fächern – ‹ / › und der Kalender nur für das gerade gewählte Fach (wie beim Hausaufgaben-Knopf) */
   try{const c=parent.classroomNotes?.contentWindow?.classroomCurrentSelection?.(),r=c&&c.subject+'::'+c.classId;if(r&&L.includes(r))return [r]}catch{}
   return L;
- }
+ };
+ const input=window.classroomDateInput;const label=input?.closest('.classroom-date-only');if(!input||!label)return;
+ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ const today=()=>iso(new Date()),parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+ const DAYS=['So','Mo','Di','Mi','Do','Fr','Sa'],MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+ const fmt=s=>s?s.split('-').reverse().join('.'):'';
  function heldDates(){
   const out=new Set(),states=read('notenrechner-fachwahl-states-v1')||{};
   for(const ref of refs()){const [subject,cls]=ref.split('::');const cv=states[subject+'::class::'+cls]?.customValues||{};
@@ -3617,12 +3598,11 @@ window.classroomTendenz=g=>{const one=f=>{const b=Math.round(f/3),r=f-3*b;return
    Notenfelder heben den Filter auf (hue-rotate + invert + contrast = Umkehrung von invert(.9) hue-rotate(180deg)) und bekommen gleich helle, klar getrennte Töne. */
 (()=>{let top=null;try{top=window.parent!==window?window.parent.document.documentElement:null}catch{}if(!top)return;
  const own=document.documentElement,sync=()=>{const d=top.classList.contains('classroom-dark');if(own.classList.contains('cm-dark-grades')!==d)own.classList.toggle('cm-dark-grades',d)};sync();
- /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}})();
+ /* auch die eigene Klasse beobachten – manche Seiten setzen className neu */try{const mo=new MutationObserver(sync);mo.observe(top,{attributes:true,attributeFilter:['class']});mo.observe(own,{attributes:true,attributeFilter:['class']})}catch{}
 /* 1.939: Safari zeichnet die eigenen Filter der Notenfelder (oben) innerhalb des Dunkel-Filters beim Scrollen nicht – Noten erschienen erst verzögert.
    In Safari darum ohne Filter: dieselbe Farbumrechnung wird einmal ausgerechnet und als feste Farbe gesetzt (sieht gleich aus, kostet beim Scrollen nichts). */
-(()=>{let top=null;try{top=window.parent!==window?window.parent.document.documentElement:null}catch{}if(!top)return;
  const ua=navigator.userAgent||'';const wk=(/AppleWebKit/.test(ua)&&!/Chrome|Chromium|CriOS|Android|Edg\//.test(ua))||/iPad|iPhone/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let force=false;try{force=localStorage.getItem('cm-dark-js')==='1'}catch{}if(!wk&&!force)return;
- const own=document.documentElement;own.classList.add('cm-dark-js');
+ own.classList.add('cm-dark-js');
  const SEL=':is(.g1,.g2,.g3,.g4,.g5,.g6):not(:is(.g1,.g2,.g3,.g4,.g5,.g6,.notenfarben) *):not(input.task-raw-score),.nsc-bar>i,.exam-progress .ep-fill,.classroom-quick .classroom-rating-choice,i.hs-sw';
  const st=document.createElement('style');st.textContent='html.cm-dark-js.cm-dark-grades :is('+SEL+'){filter:none!important}';document.head.append(st);
  /* brightness(.74) saturate(1.6) hue-rotate(180deg) invert(1) contrast(1.25) – Schritt für Schritt wie im Browser (sRGB, nach jedem Schritt begrenzt) */
@@ -4001,13 +3981,12 @@ window.classroomTendenz=g=>{const one=f=>{const b=Math.round(f/3),r=f-3*b;return
  const group=()=>{try{return typeof classroomCurrentGroup==='function'?classroomCurrentGroup():null}catch{return null}};
  const gkey=()=>group()?.id||(typeof aktuelleKlasse!=='undefined'?aktuelleKlasse:'')||'';
  const day=()=>{const v=window.classroomDateInput?.value;return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:iso(new Date())};
- function refs(){const g=group(),sc=(typeof classroomLinkedModel!=='undefined'&&classroomLinkedModel?.sourceClasses)||read('classroom-manager-common-v2')?.sourceClasses||{};const L=g?Object.keys(sc).filter(k=>sc[k]===g.id):[];/* 15.93: dieselbe Klasse in mehreren Fächern (z. B. Latein und Erdkunde) – nur das gerade gewählte Fach zählt */try{const c=parent.classroomNotes?.contentWindow?.classroomCurrentSelection?.(),r=c&&c.subject+'::'+c.classId;if(r&&L.includes(r))return [r]}catch{}return L}
  /* 1.735: Schlüssel je Fach (fach::klasse), nicht je Lerngruppe – sonst mischen sich Latein und Erdkunde derselben Klasse */
- const hkey=()=>{try{parent.classroomHwMigrate?.()}catch{}const r=refs();return r.length===1?r[0]:gkey()};
- function hasLesson(date){const r=new Set(refs());if(!r.size)return false;let tt=null;try{tt=parent.classroomTimetableFor?.(parse(date))}catch{}tt??=read('notenrechner-stundenplan-v1');
+ const hkey=()=>{try{parent.classroomHwMigrate?.()}catch{}const r=classroomFachklassen();return r.length===1?r[0]:gkey()};
+ function hasLesson(date){const r=new Set(classroomFachklassen());if(!r.size)return false;let tt=null;try{tt=parent.classroomTimetableFor?.(parse(date))}catch{}tt??=read('notenrechner-stundenplan-v1');
   return Object.values(tt?.days?.[parse(date).getDay()]||{}).some(e=>e&&!e.ab&&r.has(e.ref))}
  function nextLesson(from){const d=parse(from);for(let i=1;i<=21;i++){d.setDate(d.getDate()+1);const s=iso(d);if(hasLesson(s))return s}return ''}
- function due(today){const m=all()[hkey()]||{};/* 1.626: nur was in der Stunde direkt davor aufgegeben wurde (wie in „Heute“) */{const d=parse(today);for(let i=1;i<=28;i++){d.setDate(d.getDate()-1);const k=iso(d);if(hasLesson(k))return String(m[k]||'').trim()?{date:k,text:m[k]}:null}}const ks=Object.keys(m).filter(x=>x<today&&String(m[x]||'').trim()),own=ks.filter(hasLesson)/* 15.93: nur Stunden dieses Fachs */;const k=(own.length||refs().length?own:ks).sort().at(-1);return k?{date:k,text:m[k]}:null}
+ function due(today){const m=all()[hkey()]||{};/* 1.626: nur was in der Stunde direkt davor aufgegeben wurde (wie in „Heute“) */{const d=parse(today);for(let i=1;i<=28;i++){d.setDate(d.getDate()-1);const k=iso(d);if(hasLesson(k))return String(m[k]||'').trim()?{date:k,text:m[k]}:null}}const ks=Object.keys(m).filter(x=>x<today&&String(m[x]||'').trim()),own=ks.filter(hasLesson)/* 15.93: nur Stunden dieses Fachs */;const k=(own.length||classroomFachklassen().length?own:ks).sort().at(-1);return k?{date:k,text:m[k]}:null}
 
  const IC='<svg class="spi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg>';
  const btn=document.createElement('button');btn.type='button';btn.id='classroomHomeworkButton';btn.className='btn btn-secondary spi-btn hwp-btn';
@@ -4024,9 +4003,9 @@ window.classroomTendenz=g=>{const one=f=>{const b=Math.round(f/3),r=f-3*b;return
  function open(){
   close();const today=day(),g=group(),k=hkey(),d=due(today),next=nextLesson(today),cur=(all()[k]||{})[today]||'';
   /* 1.874: Klassenarbeit heute → automatisch als Thema der Stunde (nur wenn noch kein Thema eingetragen ist) */
-  {const t0=(tall()[k]||{})[today];if(!String(t0||'').trim()){let L=[];try{L=(parent.classroomNotes?.contentWindow?.classroomKaAll?.()||parent.document.getElementById('classroomNotes')?.contentWindow?.classroomKaAll?.()||[])}catch{}const R=refs(),kt=L.find(x=>x.date===today&&R.includes(x.ref));if(kt){const o=tall();o[k]??={};o[k][today]=(kt.label||'Klassenarbeit')+(kt.topic?': '+kt.topic:'');tstore(o)}}}
+  {const t0=(tall()[k]||{})[today];if(!String(t0||'').trim()){let L=[];try{L=(parent.classroomNotes?.contentWindow?.classroomKaAll?.()||parent.document.getElementById('classroomNotes')?.contentWindow?.classroomKaAll?.()||[])}catch{}const R=classroomFachklassen(),kt=L.find(x=>x.date===today&&R.includes(x.ref));if(kt){const o=tall();o[k]??={};o[k][today]=(kt.label||'Klassenarbeit')+(kt.topic?': '+kt.topic:'');tstore(o)}}}
   const tm=tall()[k]||{},topic=tm[today]||'',prevK=(()=>{const ks=Object.keys(tm).filter(x=>x<today&&String(tm[x]||'').trim()).sort();const own=ks.filter(hasLesson);return (own.length?own:ks).at(-1)||''})();
-  let sug='';try{const r=refs()[0];const st=r&&window.classroomEinheiten?.standOf?.(r);sug=st?.t||''}catch{}
+  let sug='';try{const r=classroomFachklassen()[0];const st=r&&window.classroomEinheiten?.standOf?.(r);sug=st?.t||''}catch{}
   const olds=[...new Set(Object.values(tm).map(x=>String(x||'').trim()).filter(Boolean))].slice(-30);
   pop=document.createElement('div');pop.className='hwp';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Stunde: Thema und Hausaufgaben');
   pop.innerHTML='<div class="hwp-hd"><h3>Stunde<small>'+esc(g?.name||k||'')+'</small></h3>'+(parent.classroomKlassenbuch?'<button type="button" class="hwp-gr" aria-label="Klassenbuch öffnen" title="Klassenbuch: alle Themen und Hausaufgaben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>':'')+'<button type="button" class="hwp-x" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
@@ -4742,7 +4721,7 @@ async function clearNames(){
 })();
 ;
 
-/* ==== cm-html.js ==== */
+/* ==== unterricht/seiten/cm-html.js ==== */
 /* 12.25: Lerneinheiten als HTML-Datei einlesen.
    Eine HTML-Datei einer Lerneinheit („Für Kollegen …“ oder eine exportierte Einheit) trägt die Einheit selbst in sich
    (window.CM_EMBED_BOOK=…). Optional: window.CM_EMBED_REIHE=… (Titel, Einträge und Angaben der Reihe, ohne die Einheiten).
@@ -5425,9 +5404,9 @@ async function clearNames(){
  function lesParts(k,us,p){const e=UN.edOf('les:'+k),del=new Set(e.del||[]),hid=new Set(e.hid||[]),names=e.names||{},ord=e.order||[],pos=x=>{const i=ord.indexOf(x);return i<0?1e6:i};
   return [...us.filter(u=>u.part===p&&!del.has(u.u)).map((u,i)=>({key:u.u,u,i,t:names[u.u]||u.title.replace(/^L\d+ · /,'')})),...(e.own||[]).filter(o=>o.part===p).map((o,i)=>({key:o.k,own:1,i:1000+i,t:o.t}))]
    .sort((a,b)=>pos(a.key)-pos(b.key)||a.i-b.i).map(x=>({...x,hid:hid.has(x.key)}))}
- function lesEditHtml(p,L){return '<div class="rh-list rh-ed" data-part="'+p+'" style="grid-column:1/-1">'+L.map((x,i)=>'<div class="rh-er'+(x.hid?' hid':'')+(x.own?' own':'')+'" data-k="'+UN.esc(x.key)+'"><span class="rh-grip" data-grip title="Ziehen zum Verschieben">⠿</span><span class="rh-n">'+String.fromCharCode(65+i)+'</span>'
-   +(x.hid?'<span class="rh-t">'+UN.esc(x.t)+'<small>ausgeblendet</small></span>':'<input class="rh-in" value="'+UN.esc(x.t)+'" data-name aria-label="Name">')
-   +'<button type="button" class="rh-b'+(x.hid?' on':'')+'" data-hid title="'+(x.hid?'Wieder einblenden':'Ausblenden')+'">'+(x.hid?UN.ICO.noeye:UN.ICO.eye)+'</button><button type="button" class="rh-b del" data-del title="Löschen">'+UN.ICO.del+'</button></div>').join('')
+ /* eine Zeile beim Bearbeiten: Griff, Nummer, Name, ausblenden, löschen */
+ const zeileHtml=(x,k,nr)=>'<div class="rh-er'+(x.hid?' hid':'')+(x.own?' own':'')+'" data-k="'+UN.esc(k)+'"><span class="rh-grip" data-grip title="Ziehen zum Verschieben">⠿</span><span class="rh-n">'+nr+'</span>'+(x.hid?'<span class="rh-t">'+UN.esc(x.t)+'<small>ausgeblendet</small></span>':'<input class="rh-in" value="'+UN.esc(x.t)+'" data-name aria-label="Name">')+'<button type="button" class="rh-b'+(x.hid?' on':'')+'" data-hid title="'+(x.hid?'Wieder einblenden':'Ausblenden')+'">'+(x.hid?UN.ICO.noeye:UN.ICO.eye)+'</button><button type="button" class="rh-b del" data-del title="Löschen">'+UN.ICO.del+'</button></div>';
+ function lesEditHtml(p,L){return '<div class="rh-list rh-ed" data-part="'+p+'" style="grid-column:1/-1">'+L.map((x,i)=>zeileHtml(x,x.key,String.fromCharCode(65+i))).join('')
   +'<button type="button" class="rh-add" data-add>+ Eigenen Eintrag hinzufügen</button></div>'}
  /* Einträge am Griff verschieben, mit Finger oder Maus; fertig bekommt die neue Reihenfolge der Schlüssel.
     Gelauscht wird am Fenster: Beim Umsortieren verliert der Griff seine Bindung an den Zeiger */
@@ -5461,9 +5440,7 @@ async function clearNames(){
    +'<p class="ein-sub">'+[r.ch&&UN.esc(r.ch),UN.esc(subj)+(r.subject==='latein'?'':' · Jahrgang '+r.jg),r.src&&UN.esc(r.src),vis.length+' Einträge'+(nh?' · '+nh+' ausgeblendet':'')].filter(Boolean).join(' · ')+'</p>';
   if(!UN.rEdit)return head+'<div class="rh-list">'+vis.map((x,i)=>{const un=x.u&&UN.data.units.find(y=>y.u===x.u),ll=x.les!=null?UN.data.lessons.find(l=>l.k===x.les):null;return '<button type="button" class="rh-row" data-go="'+UN.esc(UN.topicId(r,r.jg,x,un))+'"><span class="rh-n">'+(ll?UN.esc(ll.tag):i+1)+'</span><span class="rh-t">'+UN.esc(x.t)+'<small>'+(ll?lesSum(ll):un?(un.gl?un.gl.n+' Stationen · ca. '+un.gl.min+' Min.':'Lerneinheit'):x.own?'eigener Eintrag':r.subject==='latein'?'im Buch':'noch keine Lerneinheit')+'</small></span>'+((UN.NEU['r:'+r.id]?.k||[]).includes(x.k)||(un&&UN.NEU['u:'+un.u])?UN.NEUB:'')+(UN.isStand(UN.topicId(r,r.jg,x,un))?'<span class="stand">aktuell</span>':'')+'</button>'}).join('')+'</div>'
    +'<p class="ein-foot" style="margin:14px 2px 0">Mit dem Stift kannst du die Reihe ändern. Die Änderungen gelten nur auf diesem Gerät; „Reihe exportieren“ speichert sie in eine neue Datei.</p>';
-  return head+'<div class="rh-list rh-ed">'+L.map((x,i)=>'<div class="rh-er'+(x.hid?' hid':'')+(x.own?' own':'')+'" data-k="'+UN.esc(x.k)+'"><span class="rh-grip" data-grip title="Ziehen zum Verschieben">⠿</span><span class="rh-n">'+(i+1)+'</span>'
-    +(x.hid?'<span class="rh-t">'+UN.esc(x.t)+'<small>ausgeblendet</small></span>':'<input class="rh-in" value="'+UN.esc(x.t)+'" data-name aria-label="Name">')
-    +'<button type="button" class="rh-b'+(x.hid?' on':'')+'" data-hid title="'+(x.hid?'Wieder einblenden':'Ausblenden')+'">'+(x.hid?UN.ICO.noeye:UN.ICO.eye)+'</button><button type="button" class="rh-b del" data-del title="Löschen">'+UN.ICO.del+'</button></div>').join('')
+  return head+'<div class="rh-list rh-ed">'+L.map((x,i)=>zeileHtml(x,x.k,i+1)).join('')
    +'<button type="button" class="rh-add" data-add>+ Eigenen Eintrag hinzufügen (z. B. Test, Wiederholung, Exkursion)</button></div>'
    +'<p class="ein-foot" style="margin:12px 2px 0">Umbenennen ändert nur die Anzeige. Die Notenspalten heißen dann genauso, und die Ergebnisse bleiben bei der richtigen Einheit.'+(Object.keys(UN.edOf(r.id)).length?' · <a data-reset>Ursprüngliche Reihe wiederherstellen</a>':'')+'</p>'}
  function wireReihe(r){const M=UN.view.querySelector('.ein-main');if(!M)return;
