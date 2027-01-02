@@ -1852,11 +1852,13 @@ html.is-phone .classroom-global-actions>.cm-hpin{display:none}
 /* Farbe der Statusleiste (iPad, iPhone): Findet Safari am oberen Rand keine, nimmt es die der Seite. Darum hat die Seite die Farbe der Kopfleiste, den Grund darunter zeichnet eine eigene Fläche */
 body{background:#fff}
 @media screen{html:not(.is-phone,.classroom-dark) body::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--cm-grund)}}
-/* Streifen über offenen Fenstern (ui-dialogs.js). Safari zählt ihn ab 11 px Höhe, gezeichnet sind nur die oberen 5 px */
-#cmRand{inset:0 0 auto;box-sizing:border-box;width:auto;height:12px;margin:0;padding:0 0 7px;border:0;background:#fff content-box;pointer-events:none}
-#cmRand::backdrop{display:none}
-html.classroom-dark #cmRand{background-color:#1a1a1a;filter:none}
-@media print{#cmRand{display:none}}
+/* Streifen ganz oben, nur in Safari auf iPad und iPhone (ui-dialogs.js), gezählt wird er ab 11 px Höhe. Am iPad zeichnet er nichts, Safari nimmt dann die Farbe der Seite; am iPhone zeichnet er die oberen 5 px */
+@supports (-webkit-touch-callout:none){
+ #cmRand{display:block;position:fixed;z-index:2147483647;inset:0 0 auto;box-sizing:border-box;width:auto;height:12px;margin:0;padding:0;border:0;background:#fff;-webkit-background-clip:text;background-clip:text;pointer-events:none}
+ #cmRand::backdrop{display:none}
+ html.classroom-dark #cmRand{background-color:#1a1a1a;filter:none}
+ @media screen{html.is-phone #cmRand{padding-bottom:7px;-webkit-background-clip:content-box;background-clip:content-box}}
+}
 html.classroom-dark{background:#1a1a1a}
 html.classroom-dark body{background:#1a1a1a}
 html.classroom-dark body>*:not(.app-header):not(script):not(style):not(dialog){filter:invert(.9) hue-rotate(180deg)}
